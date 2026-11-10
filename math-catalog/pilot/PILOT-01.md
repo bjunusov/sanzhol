@@ -144,6 +144,7 @@ Grades for the grade-1 skills are **provisional** until the grade-1 books and th
 - **ru:** Для заданного двузначного числа указать, сколько в нём десятков и единиц, и объяснить значение каждой цифры по её разряду (например, в 37 цифра 3 означает 3 десятка).
 - **kk:** Берілген екі таңбалы санда неше ондық және неше бірлік бар екенін көрсету және әр цифрдың мәнін оның разряды бойынша түсіндіру (мысалы, 37 санындағы 3 цифры 3 ондықты білдіреді).
 - Concepts C05, C06 · Method M05 · The inverse of P02.
+- Excludes: composing a two-digit number from a given count of tens and ones (the inverse direction) → P02; comparing two two-digit numbers → P32.
 
 ### P04 — Distinguish a digit from a number · conceptual · classify · G1 · 1
 - **ru:** Различать цифру (знак) и число (количество). Определять, какие и сколько различных цифр использовано в записи чисел.

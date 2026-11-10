@@ -367,6 +367,7 @@ Format per skill: kind · task · grade_typical · complexity (1–5) — ru / k
 *procedural · compare · G2 · complexity 1 · concepts C04, C10 · method M13*
 - **ru:** Сравнить двузначные числа (в том числе заданные десятками и единицами, моделями или выражениями), сравнивая сначала десятки, затем единицы; записать результат знаками >, <, =.
 - **kk:** Екі таңбалы сандарды (оның ішінде ондықтар мен бірліктер, модельдер немесе өрнектер арқылы берілген) алдымен ондықтарын, содан соң бірліктерін салыстыру арқылы салыстыру; нәтижесін >, <, = белгілерімен жазу.
+- Excludes: comparing two numbers within 20, where no place-value step is needed → P14.
 
 ### P33 — Запись выражения, равенства, неравенства или уравнения по словесной формулировке / Сөздік тұжырым бойынша өрнекті, теңдікті, теңсіздікті немесе теңдеуді жазу
 *representational · represent · G2 · complexity 2 · concepts C18, C19, C20, C21 · method M26*
@@ -570,7 +571,7 @@ Format per skill: kind · task · grade_typical · complexity (1–5) — ru / k
 
 ## 4a. Scope clarifications to existing Pilot-01 skills
 
-- **P03:** Also covers the reverse representation: building a graphical model of a given number (p.10 №3, p.15 №6) and changing one digit's place value (p.11 №6).
+- **P03:** Also covers the reverse representation: building a graphical model of a given number (p.10 №3, p.15 №6). The "change one digit's place value" exercise (p.11 №6) is a composite task, not a widening of P03 alone: P03 (place value) is primary and P02 (recompose the resulting number) is secondary, per the composite-exercise rule (§4.5). The exercise table above already maps it this way.
 - **P07 / P08:** Also cover naming the neighbours (next / previous number) of a number within 100 (p.15 №4а).
 - **P11:** Also covers missing numbers on a number line 0–20 (p.12 №1). The number line is a surface representation.
 - **P13:** Also covers ordering the values of computed expressions, ascending or descending (p.27 №8, p.31 №8, p.33 №7).
