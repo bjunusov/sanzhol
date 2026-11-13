@@ -1,0 +1,158 @@
+name: "Agent 1 Test 2 - identify atomic skills in one Grade 2 PDF (manual)"
+
+# Manual trigger only. No schedule. You choose the exact file and page
+# range each time you run this, so cost stays small and predictable.
+# This workflow DOES fetch PDF content (unlike the two Drive list tests)
+# because Agent 1 needs to actually read the pages to classify them -
+# but it never writes back to Drive and never commits to this repo.
+on:
+  workflow_dispatch:
+    inputs:
+      pdf_filename:
+        description: "Exact filename of the PDF inside the 'grade 2' Drive folder to analyze"
+        required: true
+        type: string
+      page_range:
+        description: "Pages to read, e.g. 1-3 (keep small to keep cost small)"
+        required: true
+        default: "1-3"
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: agent1-pdf-skill-test
+  cancel-in-progress: false
+
+jobs:
+  classify-pdf-skills:
+    # Matches the Google Cloud provider, which only trusts tokens whose
+    # ref is refs/heads/main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LIBRARY_FOLDER_ID: "1UMaV4hOCtPwEizlf15VyJuxjmc2gaMd4"
+    steps:
+      - name: Checkout the existing classification methodology (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: math-catalog-pilot
+          sparse-checkout: |
+            math-catalog/METHODOLOGY.md
+          sparse-checkout-cone-mode: false
+
+      - name: Verify the methodology file actually exists (before any paid API call)
+        run: |
+          set -euo pipefail
+          if [ ! -f "math-catalog/METHODOLOGY.md" ]; then
+            echo "::error::math-catalog/METHODOLOGY.md was not found on the math-catalog-pilot branch. Stopping - no Google or Claude API call made, so no usage was spent."
+            exit 1
+          fi
+          echo "Found math-catalog/METHODOLOGY.md - proceeding."
+
+      - name: Install poppler-utils (Claude Code's headless PDF page-range reader needs pdftoppm)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          # NOTE: broader than the metadata-only Drive tests - this scope can
+          # read file CONTENT (needed to actually analyze the PDF), but it is
+          # still read-only: it cannot create, edit, or delete anything in Drive.
+          access_token_scopes: https://www.googleapis.com/auth/drive.readonly
+
+      - name: Find the requested PDF and download it (content, read-only)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PDF_FILENAME: ${{ inputs.pdf_filename }}
+        run: |
+          set -euo pipefail
+
+          FOLDER_RESPONSE=$(curl -sS -G \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            --data-urlencode "q=name='grade 2' and '${LIBRARY_FOLDER_ID}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false" \
+            --data-urlencode "fields=files(id,name)" \
+            "https://www.googleapis.com/drive/v3/files")
+          FOLDER_ID=$(echo "$FOLDER_RESPONSE" | jq -r '.files[0].id // empty')
+          if [ -z "$FOLDER_ID" ]; then
+            echo "::error::Could not find the 'grade 2' Drive folder. Stopping - no PDF downloaded, no Claude call made."
+            exit 1
+          fi
+
+          FILE_RESPONSE=$(curl -sS -G \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            --data-urlencode "q=name='${PDF_FILENAME}' and '${FOLDER_ID}' in parents and trashed=false" \
+            --data-urlencode "fields=files(id,name,mimeType)" \
+            "https://www.googleapis.com/drive/v3/files")
+          FILE_ID=$(echo "$FILE_RESPONSE" | jq -r '.files[0].id // empty')
+          if [ -z "$FILE_ID" ]; then
+            echo "::error::Could not find a file named '${PDF_FILENAME}' in the 'grade 2' folder. Stopping - nothing downloaded, no Claude call made."
+            echo "$FILE_RESPONSE"
+            exit 1
+          fi
+
+          mkdir -p drive-input
+          curl -sS -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            "https://www.googleapis.com/drive/v3/files/${FILE_ID}?alt=media" \
+            -o "drive-input/${PDF_FILENAME}"
+          echo "Downloaded ${PDF_FILENAME} into the job's temporary workspace only (not committed to the repo)."
+
+      - name: "Agent 1 (Curriculum Analyst) - identify atomic skills, read-only"
+        id: agent
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are the Curriculum Analyst agent for the Sanzhol project.
+
+            Read the existing methodology: math-catalog/METHODOLOGY.md
+
+            Then read ONLY pages ${{ inputs.page_range }} of: drive-input/${{ inputs.pdf_filename }}
+            Do not read any other page range, and do not read any other file.
+
+            Rules for this run:
+            - Follow the entity types, record schema, and duplicate-prevention rules in
+              METHODOLOGY.md exactly as written there.
+            - Do not invent new methodology or override anything in METHODOLOGY.md.
+            - Do not write, edit, or save anything anywhere - this is analysis only, for review.
+            - Do not assign permanent SNJ-* IDs; use provisional IDs clearly marked "DRAFT-".
+            - This is a test on one file/page range, not a full-book classification.
+            - Never quote or reproduce the PDF's text or image content verbatim in your report.
+              Describe each skill in your own words and cite only page numbers - nothing you
+              write should let someone reconstruct the original page from your report.
+
+            Produce a short report:
+            1. For each distinct atomic math skill you find in these pages, give a short name,
+               a one-line description, and the page(s) it appears on.
+            2. Note anything that looks ambiguous or needs a human decision (do not resolve it
+               yourself).
+            Keep the whole report under 400 words.
+          claude_args: >-
+            --allowedTools "Read(drive-input/**),Read(math-catalog/METHODOLOGY.md)"
+            --max-turns 4
+            --model claude-sonnet-5-5
+
+      - name: Report actual token usage (best effort - not guaranteed by the action)
+        if: always()
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          {
+            echo "## Claude usage for this run (best effort)"
+            if [ -n "$FILE" ] && [ -f "$FILE" ]; then
+              jq -r '"turns: \(.num_turns // "n/a"), cost_usd: \(.total_cost_usd // "n/a"), input_tokens: \(.usage.input_tokens // "n/a"), output_tokens: \(.usage.output_tokens // "n/a")"' "$FILE" 2>/dev/null \
+                || echo "Could not parse usage from the action's execution file - check the Anthropic Console usage page for the exact figure."
+            else
+              echo "This version of the action did not provide an execution file to read usage from - check the Anthropic Console usage page for the exact figure."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the downloaded PDF from the runner
+        if: always()
+        run: rm -rf drive-input
