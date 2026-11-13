@@ -36,10 +36,24 @@ jobs:
     env:
       LIBRARY_FOLDER_ID: "1UMaV4hOCtPwEizlf15VyJuxjmc2gaMd4"
     steps:
-      - name: Checkout the existing classification methodology (read-only)
+      - name: Checkout this repo at the triggering ref (required by claude-code-action)
+        # anthropics/claude-code-action refuses to run unless it can find an
+        # unmodified local copy of THIS workflow file matching the default
+        # branch - that's "Workflow validation failed" in run #43479184778.
+        # The job previously only ever checked out math-catalog-pilot with a
+        # sparse path, so .github/workflows/ never existed on disk and the
+        # action silently self-skipped (its own step still reported
+        # "success", which is why nothing downstream caught it). A plain,
+        # full checkout of the triggering ref fixes that.
+        uses: actions/checkout@v4
+
+      - name: Checkout the existing classification methodology (read-only, separate path)
+        # Placed under its own path so it cannot overwrite the checkout above
+        # (which must stay an exact match of this workflow file on main).
         uses: actions/checkout@v4
         with:
           ref: math-catalog-pilot
+          path: methodology-ref
           sparse-checkout: |
             math-catalog/METHODOLOGY.md
           sparse-checkout-cone-mode: false
@@ -47,7 +61,7 @@ jobs:
       - name: Verify the methodology file actually exists (before any paid API call)
         run: |
           set -euo pipefail
-          if [ ! -f "math-catalog/METHODOLOGY.md" ]; then
+          if [ ! -f "methodology-ref/math-catalog/METHODOLOGY.md" ]; then
             echo "::error::math-catalog/METHODOLOGY.md was not found on the math-catalog-pilot branch. Stopping - no Google or Claude API call made, so no usage was spent."
             exit 1
           fi
@@ -112,7 +126,7 @@ jobs:
           prompt: |
             You are the Curriculum Analyst agent for the Sanzhol project.
 
-            Read the existing methodology: math-catalog/METHODOLOGY.md
+            Read the existing methodology: methodology-ref/math-catalog/METHODOLOGY.md
 
             Then read ONLY pages ${{ inputs.page_range }} of: drive-input/${{ inputs.pdf_filename }}
             Do not read any other page range, and do not read any other file.
@@ -147,7 +161,7 @@ jobs:
                yourself).
             Keep the whole report under 400 words.
           claude_args: >-
-            --allowedTools "Read(drive-input/**),Read(math-catalog/METHODOLOGY.md)"
+            --allowedTools "Read(drive-input/**),Read(methodology-ref/math-catalog/METHODOLOGY.md)"
             --max-turns 4
             --model claude-sonnet-5-5
 
@@ -207,6 +221,16 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Remove the downloaded PDF from the runner
+      - name: Fail clearly if Claude was skipped or produced no analysis
         if: always()
-        run: rm -rf drive-input
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          if [ -z "$FILE" ] || [ ! -s "$FILE" ]; then
+            echo "::error::Claude Code did not actually run - no non-empty execution file was produced. This step's own status can still say 'success' even when the action skips itself (e.g. on its internal workflow-validation check), so this explicit check is what catches that. See the job summary for details; this job is being failed on purpose instead of reporting success with no analysis."
+            exit 1
+          fi
+          echo "Confirmed a non-empty execution file was produced - Claude Code actually ran."
+
+      - name: Remove the downloaded PDF and methodology checkout from the runner
+        if: always()
+        run: rm -rf drive-input methodology-ref
