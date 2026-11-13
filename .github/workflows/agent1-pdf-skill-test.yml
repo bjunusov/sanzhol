@@ -139,17 +139,42 @@ jobs:
             --max-turns 4
             --model claude-sonnet-5-5
 
-      - name: Report actual token usage (best effort - not guaranteed by the action)
+      - name: Write Agent 1's analysis and usage to the job summary
         if: always()
+        env:
+          PDF_FILENAME: ${{ inputs.pdf_filename }}
+          PAGE_RANGE: ${{ inputs.page_range }}
         run: |
           FILE="${{ steps.agent.outputs.execution_file }}"
           {
-            echo "## Claude usage for this run (best effort)"
-            if [ -n "$FILE" ] && [ -f "$FILE" ]; then
-              jq -r '"turns: \(.num_turns // "n/a"), cost_usd: \(.total_cost_usd // "n/a"), input_tokens: \(.usage.input_tokens // "n/a"), output_tokens: \(.usage.output_tokens // "n/a")"' "$FILE" 2>/dev/null \
-                || echo "Could not parse usage from the action's execution file - check the Anthropic Console usage page for the exact figure."
+            echo "## Agent 1 analysis - ${PDF_FILENAME}, pages ${PAGE_RANGE}"
+            echo
+            if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
+              echo "_No execution file was produced by the action for this run, so the analysis text"
+              echo "cannot be shown here. This is the one place it was written - it was never saved"
+              echo "anywhere else, so if this message is all you see, the result is not recoverable."
+              echo "Check the Anthropic Console usage page to at least confirm the run was billed._"
             else
-              echo "This version of the action did not provide an execution file to read usage from - check the Anthropic Console usage page for the exact figure."
+              RESULT_TEXT=$(jq -r '.result // .response // empty' "$FILE" 2>/dev/null || true)
+              if [ -n "$RESULT_TEXT" ]; then
+                echo "$RESULT_TEXT"
+              else
+                echo "_Claude Code's execution file didn't have a '.result' or '.response' field this run._"
+                echo "_Raw top-level fields found, for debugging:_"
+                echo '```'
+                jq -r 'keys | join(", ")' "$FILE" 2>/dev/null || echo "(could not read the execution file as JSON)"
+                echo '```'
+              fi
+              echo
+              echo "**Limitations:** this is a ${PAGE_RANGE}-page sample read by one agent in at most"
+              echo "4 turns, following the existing METHODOLOGY.md - it is a draft for human review, not"
+              echo "a final or complete classification of the textbook."
+              echo
+              echo "### Usage (best effort)"
+              jq -r '"- turns used: \(.num_turns // "not reported")", "- cost (USD): \(.total_cost_usd // "not reported")", "- API duration (ms): \(.duration_ms // "not reported")", "- model(s): \((.modelUsage // {} | keys) as $k | if ($k | length) > 0 then ($k | join(", ")) else "not reported" end)"' "$FILE" 2>/dev/null \
+                || echo "- Could not parse usage fields from the execution file - check the Anthropic Console usage page for the exact figure."
+              echo
+              echo "_Anthropic Console usage dashboards remain the authoritative source for token counts and billed cost._"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
