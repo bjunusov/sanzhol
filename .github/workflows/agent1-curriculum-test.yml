@@ -1,0 +1,55 @@
+name: "Agent 1 Test - Curriculum Analyst (manual, read-only)"
+
+# Manual trigger only. There is no `schedule:` here on purpose -
+# the nightly automation is not enabled by this file.
+on:
+  workflow_dispatch: {}
+
+# Read-only: this job cannot push, open PRs, or write to the repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: agent1-curriculum-test
+  cancel-in-progress: false
+
+jobs:
+  curriculum-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check the expected curriculum file exists (before spending any API usage)
+        id: preflight
+        run: |
+          FILE="curriculum/grade-2-analysis.md"
+          if [ ! -f "$FILE" ]; then
+            echo "::error::Expected file '$FILE' was not found in this repo. Stopping now - no Claude API call was made, so no usage was spent."
+            exit 1
+          fi
+          echo "Found $FILE - proceeding to the read-only report step."
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Curriculum Analyst - read-only progress report
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.SANZHOL_AUTOMATION_API_KEY }}
+          prompt: |
+            You are the Curriculum Analyst agent for the Sanzhol project.
+
+            Read ONLY this file: ${{ steps.preflight.outputs.file }}
+
+            Rules for this run:
+            - Do not read or open any other file in this repository.
+            - Do not analyze any textbook pages or content beyond what is already written in that file.
+            - Do not create, edit, or propose changes to any skill or curriculum classification.
+            - Do not touch app.js, index.html, style.css, server.js, package.json, or any other application file.
+            - This is a status check on existing work, not new analysis.
+
+            Produce a short progress report (150 words or fewer) describing:
+            1. What the file currently covers.
+            2. How complete it looks.
+            3. Anything that looks unclear or missing - describe it only, do not fix it.
+          claude_args: '--allowedTools "Read" --max-turns 1 --model claude-haiku-5-5'
