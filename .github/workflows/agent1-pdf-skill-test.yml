@@ -13,9 +13,9 @@ on:
         required: true
         type: string
       page_range:
-        description: "Pages to read, e.g. 1-15 (keep small to keep cost small)"
+        description: "Pages to read, e.g. 1-3 (keep small to keep cost small)"
         required: true
-        default: "1-15"
+        default: "1-3"
         type: string
 
 permissions:
@@ -43,6 +43,18 @@ jobs:
           sparse-checkout: |
             math-catalog/METHODOLOGY.md
           sparse-checkout-cone-mode: false
+
+      - name: Verify the methodology file actually exists (before any paid API call)
+        run: |
+          set -euo pipefail
+          if [ ! -f "math-catalog/METHODOLOGY.md" ]; then
+            echo "::error::math-catalog/METHODOLOGY.md was not found on the math-catalog-pilot branch. Stopping - no Google or Claude API call made, so no usage was spent."
+            exit 1
+          fi
+          echo "Found math-catalog/METHODOLOGY.md - proceeding."
+
+      - name: Install poppler-utils (Claude Code's headless PDF page-range reader needs pdftoppm)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: Authenticate to Google Cloud via Workload Identity Federation
         id: auth
@@ -93,6 +105,7 @@ jobs:
           echo "Downloaded ${PDF_FILENAME} into the job's temporary workspace only (not committed to the repo)."
 
       - name: "Agent 1 (Curriculum Analyst) - identify atomic skills, read-only"
+        id: agent
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -111,6 +124,9 @@ jobs:
             - Do not write, edit, or save anything anywhere - this is analysis only, for review.
             - Do not assign permanent SNJ-* IDs; use provisional IDs clearly marked "DRAFT-".
             - This is a test on one file/page range, not a full-book classification.
+            - Never quote or reproduce the PDF's text or image content verbatim in your report.
+              Describe each skill in your own words and cite only page numbers - nothing you
+              write should let someone reconstruct the original page from your report.
 
             Produce a short report:
             1. For each distinct atomic math skill you find in these pages, give a short name,
@@ -120,8 +136,22 @@ jobs:
             Keep the whole report under 400 words.
           claude_args: >-
             --allowedTools "Read(drive-input/**),Read(math-catalog/METHODOLOGY.md)"
-            --max-turns 6
+            --max-turns 4
             --model claude-sonnet-5-5
+
+      - name: Report actual token usage (best effort - not guaranteed by the action)
+        if: always()
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          {
+            echo "## Claude usage for this run (best effort)"
+            if [ -n "$FILE" ] && [ -f "$FILE" ]; then
+              jq -r '"turns: \(.num_turns // "n/a"), cost_usd: \(.total_cost_usd // "n/a"), input_tokens: \(.usage.input_tokens // "n/a"), output_tokens: \(.usage.output_tokens // "n/a")"' "$FILE" 2>/dev/null \
+                || echo "Could not parse usage from the action's execution file - check the Anthropic Console usage page for the exact figure."
+            else
+              echo "This version of the action did not provide an execution file to read usage from - check the Anthropic Console usage page for the exact figure."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the downloaded PDF from the runner
         if: always()
