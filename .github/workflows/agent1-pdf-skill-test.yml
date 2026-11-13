@@ -127,11 +127,23 @@ jobs:
             - Never quote or reproduce the PDF's text or image content verbatim in your report.
               Describe each skill in your own words and cite only page numbers - nothing you
               write should let someone reconstruct the original page from your report.
+            - Never invent a mathematical skill. Only name a skill you can point to a specific
+              exercise or explanation for on a specific page. If you are not confident a page
+              demonstrates a distinct skill, say so instead of guessing.
+            - For every page in the range, classify it as exactly one of: "explanation" (teaches
+              a concept without practice items), "exercise" (contains practice items/problems),
+              or "non-mathematical" (cover, table of contents, illustration-only, etc.).
+            - If a page is classified "exercise" or "explanation" but you find no actual
+              exercises on it, write "No exercises found" for that page instead of inventing one
+              or skipping the page silently.
 
             Produce a short report:
-            1. For each distinct atomic math skill you find in these pages, give a short name,
-               a one-line description, and the page(s) it appears on.
-            2. Note anything that looks ambiguous or needs a human decision (do not resolve it
+            1. For each page in the range, state its classification (explanation / exercise /
+               non-mathematical) in one line.
+            2. For each distinct atomic math skill you find, give a short name, a one-line
+               description, and the page(s) it appears on. If no skills were found anywhere in
+               the range, say that plainly instead of leaving this section empty.
+            3. Note anything that looks ambiguous or needs a human decision (do not resolve it
                yourself).
             Keep the whole report under 400 words.
           claude_args: >-
@@ -155,23 +167,40 @@ jobs:
               echo "anywhere else, so if this message is all you see, the result is not recoverable."
               echo "Check the Anthropic Console usage page to at least confirm the run was billed._"
             else
-              RESULT_TEXT=$(jq -r '.result // .response // empty' "$FILE" 2>/dev/null || true)
+              # The execution file's top level can be a single result object, OR an array of
+              # every streamed message (system/assistant/tool/result) - observed directly as an
+              # array with indices 0-6 in run #43477543371. Normalize both shapes to the one
+              # "result"-type record before reading anything out of it.
+              NORMALIZED=$(jq -c '
+                if type == "array" then
+                  ([ .[] | select(.type == "result") ] | last) // (last // {})
+                else
+                  .
+                end
+              ' "$FILE" 2>/dev/null)
+              if [ -z "$NORMALIZED" ] || [ "$NORMALIZED" = "null" ]; then
+                NORMALIZED='{}'
+              fi
+
+              RESULT_TEXT=$(echo "$NORMALIZED" | jq -r '.result // .response // empty' 2>/dev/null || true)
               if [ -n "$RESULT_TEXT" ]; then
                 echo "$RESULT_TEXT"
               else
-                echo "_Claude Code's execution file didn't have a '.result' or '.response' field this run._"
-                echo "_Raw top-level fields found, for debugging:_"
+                echo "_Could not find a '.result' or '.response' field in the execution file this run._"
+                echo "_Top-level fields found on the record checked, for debugging:_"
                 echo '```'
-                jq -r 'keys | join(", ")' "$FILE" 2>/dev/null || echo "(could not read the execution file as JSON)"
+                echo "$NORMALIZED" | jq -r 'keys | join(", ")' 2>/dev/null || echo "(could not read as JSON)"
                 echo '```'
               fi
               echo
               echo "**Limitations:** this is a ${PAGE_RANGE}-page sample read by one agent in at most"
               echo "4 turns, following the existing METHODOLOGY.md - it is a draft for human review, not"
-              echo "a final or complete classification of the textbook."
+              echo "a final or complete classification of the textbook. A missing skill list or an"
+              echo "unclassified page above means Agent 1 found nothing it was confident about, not"
+              echo "that nothing exists on those pages."
               echo
               echo "### Usage (best effort)"
-              jq -r '"- turns used: \(.num_turns // "not reported")", "- cost (USD): \(.total_cost_usd // "not reported")", "- API duration (ms): \(.duration_ms // "not reported")", "- model(s): \((.modelUsage // {} | keys) as $k | if ($k | length) > 0 then ($k | join(", ")) else "not reported" end)"' "$FILE" 2>/dev/null \
+              echo "$NORMALIZED" | jq -r '"- turns used: \(.num_turns // "not reported")", "- cost (USD): \(.total_cost_usd // "not reported")", "- input tokens: \(.usage.input_tokens // "not reported")", "- output tokens: \(.usage.output_tokens // "not reported")", "- API duration (ms): \(.duration_ms // "not reported")", "- model(s): \((.modelUsage // {} | keys) as $k | if ($k | length) > 0 then ($k | join(", ")) else "not reported" end)"' 2>/dev/null \
                 || echo "- Could not parse usage fields from the execution file - check the Anthropic Console usage page for the exact figure."
               echo
               echo "_Anthropic Console usage dashboards remain the authoritative source for token counts and billed cost._"
