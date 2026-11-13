@@ -1,0 +1,56 @@
+name: "Drive Connection Test - list filenames only (manual, read-only)"
+
+# Manual trigger only. No schedule. This workflow does not call Claude at all -
+# it only proves GitHub Actions can list files in the Drive folder, nothing more.
+on:
+  workflow_dispatch: {}
+
+# No downloadable key: id-token is what lets GitHub mint a short-lived OIDC
+# token that Google exchanges for a short-lived access token (Workload
+# Identity Federation). contents:read is unused (no checkout) but kept
+# explicit to document intent - nothing in this repo is read or written.
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: gdrive-folder-list-test
+  cancel-in-progress: false
+
+jobs:
+  list-filenames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          # These two values are not secret (they're resource names, not
+          # keys) - store them as repository VARIABLES, not secrets.
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          # Metadata-only scope: can list names/ids/sizes, cannot fetch file
+          # content. This makes "no downloading" a technical limit, not just
+          # an instruction.
+          access_token_scopes: https://www.googleapis.com/auth/drive.metadata.readonly
+
+      - name: List filenames in the textbook library folder (metadata only)
+        env:
+          FOLDER_ID: "1UMaV4hOCtPwEizlf15VyJuxjmc2gaMd4"
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          RESPONSE=$(curl -sS -G \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            --data-urlencode "q=('${FOLDER_ID}' in parents) and (trashed = false)" \
+            --data-urlencode "fields=files(name,mimeType,size)" \
+            --data-urlencode "pageSize=200" \
+            "https://www.googleapis.com/drive/v3/files")
+          echo "$RESPONSE" | python3 -m json.tool
+
+          echo "## Drive folder contents (names only, nothing downloaded)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          echo "$RESPONSE" | python3 -m json.tool >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
