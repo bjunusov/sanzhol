@@ -19,6 +19,10 @@ concurrency:
 
 jobs:
   list-filenames:
+    # Matches the Google Cloud provider, which only trusts tokens whose
+    # ref is refs/heads/main. If this is ever dispatched from another
+    # branch, skip before even attempting auth, rather than fail on it.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
