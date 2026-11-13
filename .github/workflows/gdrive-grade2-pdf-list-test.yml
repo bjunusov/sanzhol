@@ -1,0 +1,68 @@
+name: "Drive Test 2 - list Grade 2 PDF filenames (manual, read-only)"
+
+# Manual trigger only. No schedule. Metadata only - no file content is
+# fetched, no Claude call happens in this workflow.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: gdrive-grade2-pdf-list-test
+  cancel-in-progress: false
+
+jobs:
+  list-grade2-pdfs:
+    # Matches the Google Cloud provider, which only trusts tokens whose
+    # ref is refs/heads/main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LIBRARY_FOLDER_ID: "1UMaV4hOCtPwEizlf15VyJuxjmc2gaMd4"
+    steps:
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          # Metadata-only scope - cannot fetch file content, same as Drive Test 1.
+          access_token_scopes: https://www.googleapis.com/auth/drive.metadata.readonly
+
+      - name: Find the "grade 2" subfolder, then list its PDFs (metadata only)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+
+          FOLDER_RESPONSE=$(curl -sS -G \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            --data-urlencode "q=name='grade 2' and '${LIBRARY_FOLDER_ID}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false" \
+            --data-urlencode "fields=files(id,name)" \
+            "https://www.googleapis.com/drive/v3/files")
+
+          FOLDER_ID=$(echo "$FOLDER_RESPONSE" | jq -r '.files[0].id // empty')
+          if [ -z "$FOLDER_ID" ]; then
+            echo "::error::Could not find a subfolder named 'grade 2' inside the library folder. Stopping - no further API calls made."
+            echo "$FOLDER_RESPONSE"
+            exit 1
+          fi
+          echo "Found 'grade 2' folder: $FOLDER_ID"
+
+          PDF_RESPONSE=$(curl -sS -G \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            --data-urlencode "q='${FOLDER_ID}' in parents and mimeType='application/pdf' and trashed=false" \
+            --data-urlencode "fields=files(id,name,mimeType,size)" \
+            --data-urlencode "pageSize=200" \
+            "https://www.googleapis.com/drive/v3/files")
+
+          echo "$PDF_RESPONSE" | jq .
+
+          echo "## PDF textbooks in the 'grade 2' folder (names/metadata only)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          echo "$PDF_RESPONSE" | jq . >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
