@@ -72,6 +72,16 @@ jobs:
           path: agent1-input
 
       - name: Verify the downloaded artifact exists and is itself valid (before any paid API call)
+        env:
+          # Passed via env, not interpolated directly into the script below:
+          # inputs.artifact_name/agent1_run_id are workflow_dispatch strings
+          # anyone who can trigger this workflow controls, and splicing them
+          # straight into a run: script would let a crafted value (e.g.
+          # containing `"; rm -rf . #`) execute as shell. Reading them back
+          # as ordinary quoted shell variables instead removes that risk
+          # entirely - the value can't become code no matter what it contains.
+          AGENT1_RUN_ID: ${{ inputs.agent1_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
         run: |
           set -euo pipefail
           JSON_FILE="agent1-input/draft-results.repaired.json"
@@ -80,7 +90,7 @@ jobs:
             JSON_FILE="agent1-input/draft-results.json"
           fi
           if [ ! -f "$JSON_FILE" ]; then
-            echo "::error::No Agent 1 JSON file found after downloading artifact '${{ inputs.artifact_name }}' from run ${{ inputs.agent1_run_id }}. Stopping - no Claude call made. Remember artifacts are not permanent: this run may have expired (Agent 1 sets 30-day retention) or the run-id/artifact name may be wrong."
+            echo "::error::No Agent 1 JSON file found after downloading artifact '${ARTIFACT_NAME}' from run ${AGENT1_RUN_ID}. Stopping - no Claude call made. Remember artifacts are not permanent: this run may have expired (Agent 1 sets 30-day retention) or the run-id/artifact name may be wrong."
             exit 1
           fi
           echo "AGENT1_JSON_FILE=$JSON_FILE" >> "$GITHUB_ENV"
@@ -189,10 +199,16 @@ jobs:
 
       - name: Write Agent 2's review and usage to the job summary
         if: always()
+        env:
+          # Same reasoning as the artifact-verification step above: these
+          # are attacker-shapeable workflow_dispatch inputs, so they go
+          # through env vars, never spliced directly into the script text.
+          AGENT1_RUN_ID: ${{ inputs.agent1_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
         run: |
           FILE="${{ steps.agent.outputs.execution_file }}"
           {
-            echo "## Agent 2 review of run ${{ inputs.agent1_run_id }} / ${{ inputs.artifact_name }}"
+            echo "## Agent 2 review of run ${AGENT1_RUN_ID} / ${ARTIFACT_NAME}"
             echo
             if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
               echo "_No execution file was produced - the result is not recoverable. Check the Anthropic Console usage page to confirm the run was billed._"
