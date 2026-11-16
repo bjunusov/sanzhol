@@ -184,9 +184,21 @@ jobs:
               fields. Describe everything in your own words and cite only page numbers -
               nothing you write should let someone reconstruct the original page.
             - Never invent a mathematical skill, a page, or an exercise number. Only propose a
-              skill you can point to a specific page (and exercise, when one exists) for. If
-              you are not confident, set a low confidence and a non-null uncertainty_note
-              instead of guessing.
+              skill you can point to a specific page (and exercise, when one exists) for.
+            - Whenever you set confidence below 0.70 on a draft_skills entry, uncertainty_note
+              on that SAME entry is not optional - it must be a specific, substantive sentence
+              explaining exactly what you are unsure about and why (e.g. "the page scan is
+              partly illegible around this exercise's numbers", "this could be the same skill
+              as the one on page 4, or a harder variant - the textbook doesn't show enough
+              examples to tell", "the exercise's intent is ambiguous between two task types").
+              An empty string, "N/A", "unsure", or restating the skill's title is not
+              acceptable and will be rejected. Never raise confidence just to avoid writing
+              this note - low confidence plus a real explanation is the correct, expected
+              output, not a problem to hide.
+            - Before you write the JSON file, re-check every draft_skills entry you are about
+              to include: for each one where confidence < 0.70, confirm uncertainty_note is a
+              real, specific sentence. Fix any entry that fails this check (by writing the
+              actual explanation, never by raising its confidence) before finalizing the file.
             - For every page in the range, classify it as exactly one of: "explanation" (teaches
               a concept without practice items), "exercise" (contains practice items/problems),
               or "non_mathematical" (cover, table of contents, illustration-only, etc.).
@@ -348,6 +360,16 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Repair minor JSON formatting issues (no content changes)
+        if: always()
+        run: |
+          JSON_FILE="agent1-output/draft-results.json"
+          if [ -f "$JSON_FILE" ]; then
+            python3 .github/scripts/repair_agent1_output.py "$JSON_FILE" "agent1-output/draft-results.repaired.json"
+          else
+            echo "No ${JSON_FILE} to repair - the next step will report this."
+          fi
+
       - name: Fail clearly if Claude was skipped, produced no analysis, or wrote bad JSON
         id: validate
         if: always()
@@ -367,16 +389,33 @@ jobs:
             exit 1
           fi
 
-          python3 .github/scripts/validate_agent1_output.py "$JSON_FILE" --expect-page-range "$PAGE_RANGE"
+          # Validate the REPAIRED file (falls back to the raw one if the repair
+          # step somehow didn't produce it). The repair pass only fixes
+          # formatting (stray code fences, a BOM, a number written as a
+          # string) - it never changes a confidence value, never invents an
+          # uncertainty_note, and never adds/removes/edits a skill. A real
+          # content gap (like a low-confidence record with no explanation)
+          # still fails here exactly as it would without the repair step.
+          VALIDATE_FILE="agent1-output/draft-results.repaired.json"
+          if [ ! -f "$VALIDATE_FILE" ]; then
+            VALIDATE_FILE="$JSON_FILE"
+          fi
+
+          python3 .github/scripts/validate_agent1_output.py "$VALIDATE_FILE" --expect-page-range "$PAGE_RANGE"
 
       - name: Upload Agent 1's draft classification as a workflow artifact
         # No "if:" here on purpose: the default behaviour already skips this step
         # if the validation step above failed, so a malformed/incomplete JSON file
         # is never published as if it were a finished artifact (requirement 5).
+        # Uploads the repaired file - the single file that actually passed
+        # validation in the step above (the repair step always writes this,
+        # even when it made no changes, so it exists whenever validation
+        # passed; if-no-files-found: error still catches a genuinely missing
+        # file as a hard failure rather than an empty artifact).
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.artifact_name.outputs.name }}
-          path: agent1-output/draft-results.json
+          path: agent1-output/draft-results.repaired.json
           if-no-files-found: error
           retention-days: 30
 
