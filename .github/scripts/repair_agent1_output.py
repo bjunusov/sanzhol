@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Repair trivial, purely-mechanical formatting problems in Agent 1's JSON output
-before it goes through the strict validator (validate_agent1_output.py).
+"""Repair trivial, purely-mechanical formatting problems in Agent 1's or Agent
+2's JSON output before it goes through the matching strict validator
+(validate_agent1_output.py / validate_agent2_output.py). Shared because both
+outputs are the same kind of thing (an array of pending_review records with a
+confidence field and free-text explanation fields) - the file-level fixes
+(BOM, Markdown fence) and the per-record fixes apply the same way to Agent 1's
+draft_skills/draft_taxonomy_proposals and Agent 2's findings.
 
 This script is deliberately narrow. It fixes things like a stray Markdown code
 fence Claude's Write tool left around the JSON, or a number written as the
@@ -118,6 +123,7 @@ def repair(raw_text):
         return raw_text, changes
 
     if isinstance(doc, dict):
+        # Agent 1's shape.
         for i, rec in enumerate(doc.get("draft_skills") or []):
             repair_record(rec, f"draft_skills[{i}]", changes)
         # draft_taxonomy_proposals records don't have confidence/no_exercises_found,
@@ -126,6 +132,20 @@ def repair(raw_text):
             if isinstance(rec, dict) and "review_notes" in rec:
                 rec["review_notes"] = normalize_blank_string(
                     rec["review_notes"], f"draft_taxonomy_proposals[{i}].review_notes", changes)
+        # Agent 2's shape (review findings). Same narrow rules: confidence's
+        # type may be coerced (never its value), and a blank reasoning/notes
+        # string is normalized to null - it is never filled in with invented
+        # text, so a genuinely empty reasoning still fails validation
+        # afterwards, exactly as it should.
+        for i, rec in enumerate(doc.get("findings") or []):
+            if not isinstance(rec, dict):
+                continue
+            if "confidence" in rec:
+                rec["confidence"] = coerce_numeric_string(
+                    rec["confidence"], f"findings[{i}].confidence", changes)
+            if "reasoning" in rec:
+                rec["reasoning"] = normalize_blank_string(
+                    rec["reasoning"], f"findings[{i}].reasoning", changes)
 
     return json.dumps(doc, ensure_ascii=False, indent=2), changes
 

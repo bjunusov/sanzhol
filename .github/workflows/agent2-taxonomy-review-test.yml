@@ -1,0 +1,291 @@
+name: "Agent 2 Test - review Agent 1's draft skills (manual)"
+
+# Manual trigger only. No schedule. This workflow does NOT run Agent 1 and
+# does NOT touch Google Drive or any PDF - it only reads a structured JSON
+# artifact that a PAST Agent 1 run already produced and uploaded, plus the
+# read-only methodology file. It needs no Google credentials at all.
+#
+# Artifacts are not permanent (GitHub's default is 90 days; Agent 1's
+# workflow sets 30). You must give the exact run that produced the artifact
+# you want reviewed - this workflow does not guess "the latest" run, since
+# that could silently pick up something unexpected once several runs exist.
+# If the artifact has expired or been deleted, the download step below fails
+# clearly rather than reviewing nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      agent1_run_id:
+        description: "The Agent 1 workflow RUN ID that produced the artifact to review (from its Actions run URL)"
+        required: true
+        type: string
+      artifact_name:
+        description: "The exact artifact name from that run (e.g. agent1-draft_2-sinip-1-bolim_pages-4-10)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  # Needed to download an artifact from a DIFFERENT, earlier workflow run in
+  # this same repo via actions/download-artifact's run-id input. This is the
+  # only extra permission Agent 2 needs beyond Agent 1's - no id-token/Google
+  # scope at all, since Agent 2 never talks to Drive.
+  actions: read
+
+concurrency:
+  group: agent2-taxonomy-review-test
+  cancel-in-progress: false
+
+jobs:
+  review-draft-skills:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout this repo at the triggering ref (required by claude-code-action)
+        uses: actions/checkout@v4
+
+      - name: Checkout the existing classification methodology (read-only, separate path)
+        uses: actions/checkout@v4
+        with:
+          ref: math-catalog-pilot
+          path: methodology-ref
+          sparse-checkout: |
+            math-catalog/METHODOLOGY.md
+          sparse-checkout-cone-mode: false
+
+      - name: Verify the methodology file actually exists (before any paid API call)
+        run: |
+          set -euo pipefail
+          if [ ! -f "methodology-ref/math-catalog/METHODOLOGY.md" ]; then
+            echo "::error::math-catalog/METHODOLOGY.md was not found on the math-catalog-pilot branch. Stopping - no API call made, so no usage was spent."
+            exit 1
+          fi
+          echo "Found math-catalog/METHODOLOGY.md - proceeding."
+
+      - name: Download Agent 1's draft-classification artifact (read-only)
+        id: download
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          run-id: ${{ inputs.agent1_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: agent1-input
+
+      - name: Verify the downloaded artifact exists and is itself valid (before any paid API call)
+        env:
+          # Passed via env, not interpolated directly into the script below:
+          # inputs.artifact_name/agent1_run_id are workflow_dispatch strings
+          # anyone who can trigger this workflow controls, and splicing them
+          # straight into a run: script would let a crafted value (e.g.
+          # containing `"; rm -rf . #`) execute as shell. Reading them back
+          # as ordinary quoted shell variables instead removes that risk
+          # entirely - the value can't become code no matter what it contains.
+          AGENT1_RUN_ID: ${{ inputs.agent1_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        run: |
+          set -euo pipefail
+          JSON_FILE="agent1-input/draft-results.repaired.json"
+          if [ ! -f "$JSON_FILE" ]; then
+            # Older Agent 1 runs (before the repair step existed) uploaded this name instead.
+            JSON_FILE="agent1-input/draft-results.json"
+          fi
+          if [ ! -f "$JSON_FILE" ]; then
+            echo "::error::No Agent 1 JSON file found after downloading artifact '${ARTIFACT_NAME}' from run ${AGENT1_RUN_ID}. Stopping - no Claude call made. Remember artifacts are not permanent: this run may have expired (Agent 1 sets 30-day retention) or the run-id/artifact name may be wrong."
+            exit 1
+          fi
+          echo "AGENT1_JSON_FILE=$JSON_FILE" >> "$GITHUB_ENV"
+
+          # Reuse Agent 1's own validator: if the artifact we just downloaded
+          # isn't even valid by its own rules, don't spend Claude's time
+          # reviewing it.
+          python3 .github/scripts/validate_agent1_output.py "$JSON_FILE"
+
+      - name: Create the output directory Agent 2 is allowed to write to
+        run: mkdir -p agent2-output
+
+      - name: "Agent 2 (Skill Taxonomy Reviewer) - review drafts, read-only"
+        id: agent
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are the Skill Taxonomy Manager agent for the Sanzhol project, acting as a
+            reviewer of the Curriculum Analyst's (Agent 1's) draft output.
+
+            Read the existing methodology: methodology-ref/math-catalog/METHODOLOGY.md
+            (pay particular attention to §4 - the atomicity/duplicate decision tests - and
+            §5.1a - overlap vs. duplication - and §10.3 - the review lifecycle.)
+
+            Then read ONLY the Agent 1 output you are reviewing: ${{ env.AGENT1_JSON_FILE }}
+            Do not read any other file. Do not re-derive anything from the original
+            textbook - you were not given it and must not need it; you are reviewing
+            Agent 1's draft records, not re-classifying the source material yourself.
+
+            Rules for this run:
+            - You are reviewing, not deciding. Every finding you write has
+              status: "pending_review" and reviewed_by: null, exactly like Agent 1's own
+              drafts - you never approve, reject, merge, delete, or promote anything
+              yourself, even provisionally labeled as done. A human makes that call later.
+            - Every finding must name the specific draft_id(s) it is about, copied exactly
+              as they appear in the file you read - never invent or guess an ID.
+            - Check specifically for: (a) duplicate or overlapping skills (§5.1a - is this
+              really the same skill, or related-but-different, most often because the
+              method differs?), (b) differences in solving method that should keep two
+              skills separate (§4.3), (c) atomicity problems (§4.4's grain-size test - is a
+              skill too coarse to assess on its own, or too fine to stand alone?),
+              (d) taxonomy placement (does the proposed taxonomy_path/draft_taxonomy_id
+              make sense, or would a different existing topic fit better?), and
+              (e) missing or questionable prerequisite relationships between the drafts.
+            - Write your reasoning in the language of the skill(s) you are discussing -
+              Kazakh skills get Kazakh reasoning, Russian skills get Russian reasoning.
+              If a finding compares a Kazakh and a Russian skill, write the reasoning in
+              whichever language dominates the comparison and say so.
+            - Never invent a problem that isn't there. If two skills are merely similar but
+              correctly kept separate (different method, different structural condition),
+              say so explicitly with recommended_action "no_action_needed" or
+              "keep_separate" - that is a valid, useful finding, not something to omit.
+            - If you are not sure whether something is a real issue, say so with a lower
+              confidence and recommended_action "needs_human_review" rather than guessing
+              either way.
+
+            You have two deliverables. Produce both:
+
+            1. **Write the structured JSON file** `agent2-output/review-results.json` (you
+               have Write access ONLY to that one path) with exactly this shape:
+               ```json
+               {
+                 "schema_version": "sanzhol-agent2-review-v1",
+                 "generated_at": "<ISO 8601 UTC timestamp of now>",
+                 "methodology_version": "1.2",
+                 "reviewed_artifact": {
+                   "run_id": "${{ inputs.agent1_run_id }}",
+                   "artifact_name": "${{ inputs.artifact_name }}",
+                   "pdf_filename": "<copy pdf_filename from the file you read>",
+                   "page_range": "<copy page_range from the file you read>"
+                 },
+                 "reviewer": "agent2_skill_taxonomy_manager",
+                 "findings": [
+                   {
+                     "finding_id": "REVIEW-<today's date>-0001, 0002, ... (sequential, unique)",
+                     "finding_type": "duplicate | overlap | atomicity_too_coarse | atomicity_too_fine | taxonomy_placement | prerequisite_issue | method_difference | other",
+                     "draft_ids": ["DRAFT-... (exact IDs from the file you read, one or more)"],
+                     "recommended_action": "merge_candidate | keep_separate | split_candidate | reclassify_taxonomy | add_prerequisite | needs_human_review | no_action_needed",
+                     "reasoning": "a specific explanation citing the methodology section/test it applies, in the source language of the skill(s) discussed",
+                     "confidence": 0.0,
+                     "status": "pending_review",
+                     "reviewed_by": null,
+                     "created_by": "agent2_skill_taxonomy_manager",
+                     "created_at": "<ISO 8601 UTC timestamp of now>"
+                   }
+                 ]
+               }
+               ```
+               `findings` may be an empty array `[]` if you genuinely find nothing worth
+               flagging - do not invent findings to avoid an empty list.
+
+            2. **Then write a short prose summary as your final answer** (not in the JSON
+               file): how many drafts you reviewed, how many findings of each type, and
+               the single most important thing a human should look at first. Under 300
+               words.
+          # Both Write(...) and Edit(...) are granted for agent2-output/** for the same
+          # reason as Agent 1's workflow: some Claude Code CLI versions reportedly only
+          # consult Edit(path)/Read(path) permission rules, not Write(path) - unconfirmed
+          # against official docs, so granting both keeps the one writable path covered
+          # either way without widening scope.
+          claude_args: >-
+            --allowedTools "Read(agent1-input/**),Read(methodology-ref/math-catalog/METHODOLOGY.md),Write(agent2-output/**),Edit(agent2-output/**)"
+            --max-turns 5
+            --model claude-sonnet-5-5
+
+      - name: Write Agent 2's review and usage to the job summary
+        if: always()
+        env:
+          # Same reasoning as the artifact-verification step above: these
+          # are attacker-shapeable workflow_dispatch inputs, so they go
+          # through env vars, never spliced directly into the script text.
+          AGENT1_RUN_ID: ${{ inputs.agent1_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          {
+            echo "## Agent 2 review of run ${AGENT1_RUN_ID} / ${ARTIFACT_NAME}"
+            echo
+            if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
+              echo "_No execution file was produced - the result is not recoverable. Check the Anthropic Console usage page to confirm the run was billed._"
+            else
+              NORMALIZED=$(jq -c '
+                if type == "array" then
+                  ([ .[] | select(.type == "result") ] | last) // (last // {})
+                else
+                  .
+                end
+              ' "$FILE" 2>/dev/null)
+              if [ -z "$NORMALIZED" ] || [ "$NORMALIZED" = "null" ]; then
+                NORMALIZED='{}'
+              fi
+              RESULT_TEXT=$(echo "$NORMALIZED" | jq -r '.result // .response // empty' 2>/dev/null || true)
+              if [ -n "$RESULT_TEXT" ]; then
+                echo "$RESULT_TEXT"
+              else
+                echo "_Could not find a '.result' or '.response' field in the execution file this run._"
+              fi
+              echo
+              echo "**Limitations:** this review is Agent 2's own judgment of Agent 1's drafts,"
+              echo "not a final decision - every finding is status: pending_review, for a human"
+              echo "to act on separately. Nothing was approved, merged, or promoted by this run."
+              echo
+              echo "### Usage (best effort)"
+              echo "$NORMALIZED" | jq -r '"- turns used: \(.num_turns // "not reported")", "- cost (USD): \(.total_cost_usd // "not reported")", "- input tokens: \(.usage.input_tokens // "not reported")", "- output tokens: \(.usage.output_tokens // "not reported")"' 2>/dev/null \
+                || echo "- Could not parse usage fields - check the Anthropic Console usage page."
+              echo
+              echo "_Anthropic Console usage dashboards remain the authoritative source for token counts and billed cost._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Repair minor JSON formatting issues (no content changes)
+        if: always()
+        run: |
+          JSON_FILE="agent2-output/review-results.json"
+          if [ -f "$JSON_FILE" ]; then
+            python3 .github/scripts/repair_agent1_output.py "$JSON_FILE" "agent2-output/review-results.repaired.json"
+          else
+            echo "No ${JSON_FILE} to repair - the next step will report this."
+          fi
+
+      - name: Fail clearly if Claude was skipped, produced no review, or wrote bad JSON
+        if: always()
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          if [ -z "$FILE" ] || [ ! -s "$FILE" ]; then
+            echo "::error::Claude Code did not actually run - no non-empty execution file was produced. This step's own status can still say 'success' even when the action skips itself, so this explicit check is what catches that."
+            exit 1
+          fi
+          echo "Confirmed a non-empty execution file was produced - Claude Code actually ran."
+
+          JSON_FILE="agent2-output/review-results.json"
+          if [ ! -f "$JSON_FILE" ]; then
+            echo "::error::Agent 2 did not write ${JSON_FILE}. The prose summary above (if any) is not a substitute - this run is being failed rather than treated as a success with no structured output."
+            exit 1
+          fi
+
+          VALIDATE_FILE="agent2-output/review-results.repaired.json"
+          if [ ! -f "$VALIDATE_FILE" ]; then
+            VALIDATE_FILE="$JSON_FILE"
+          fi
+
+          python3 .github/scripts/validate_agent2_output.py "$VALIDATE_FILE" "$AGENT1_JSON_FILE"
+
+      - name: Upload Agent 2's review as a workflow artifact
+        # No "if:" here on purpose - the default behaviour skips this step if
+        # the validation step above failed, so a malformed/incomplete review
+        # is never published as if it were finished.
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent2-review_${{ inputs.agent1_run_id }}
+          path: agent2-output/review-results.repaired.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove downloaded inputs and generated outputs from the runner
+        if: always()
+        run: rm -rf agent1-input methodology-ref agent2-output
