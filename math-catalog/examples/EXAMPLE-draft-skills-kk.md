@@ -51,6 +51,7 @@ proposed_skill:
     - "цифрларды ауыстырып жазу"
 
 no_exercises_found: false
+unmapped_reason: null
 overlap_candidates:
   - skill_id: "P03 (provisional - PILOT-01.md §5)"
     same_method: false
@@ -84,6 +85,7 @@ page_role: non_mathematical
 
 proposed_skill: null
 no_exercises_found: false
+unmapped_reason: null
 overlap_candidates: []
 confidence: 1.0
 uncertainty_note: null
