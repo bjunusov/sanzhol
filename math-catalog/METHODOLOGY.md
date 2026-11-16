@@ -19,9 +19,12 @@ Everything in v1.0 is kept unless noted below.
    text is added later, only when the same skill is independently confirmed from a
    textbook in the other language — and even then only after it passes §4.4, not
    automatically.
-2. **Hierarchy (§3.1a, new):** `taxonomy_path` is no longer a free-text string. It is
-   now a chain of real `taxonomy` node records (grade → topic → subtopic), so the
-   hierarchy can be browsed and validated instead of only sorted as a string.
+2. **Hierarchy (§3.1a, §10.1a, new):** `taxonomy_path` is no longer a free-text string. It
+   is now a chain of real `taxonomy` node records (grade → topic → subtopic), so the
+   hierarchy can be browsed and validated instead of only sorted as a string. §10.1a lets
+   the Curriculum Analyst propose a new topic/subtopic (`draft_taxonomy_id`,
+   `pending_review`) when none of the existing ones fit - reviewed the same way as a draft
+   skill, never self-approved.
 3. **Exercise coverage (§4.6):** made explicit that *every* exercise or page-level item
    touched in a run must produce exactly one record — mapped or unmapped — and the
    `unmapped` vocabulary was extended to name puzzles, diagrams, and measurement/practical
@@ -145,7 +148,14 @@ expressed as a **conceptual skill** (§2.2), and the edge points to it.
 ### 2.3 Task types (controlled vocabulary, extendable by the Taxonomy Manager)
 
 `compute`, `simplify`, `transform`, `solve`, `compare`, `estimate`, `convert`, `construct`,
-`measure`, `represent`, `read`, `classify`, `model`, `prove`, `verify`, `count`, `find_parameter`.
+`measure`, `represent`, `read`, `classify`, `model`, `prove`, `verify`, `count`,
+`find_parameter`, `compose`, `decompose`, `name`.
+
+*(`compose`, `decompose`, and `name` were missing from the v1.0 list even though Pilot 01
+already uses them — P02 `compose`, P03 `decompose`, P11 `name`. Added here so §10 drafts
+built from real pilot skills, like this revision's own worked example, don't reference an
+undeclared task_type. This list is not yet audited against Pilot 02's fuller set
+(P21–P75) — a good follow-up, out of scope for this revision.)*
 
 ---
 
@@ -460,8 +470,8 @@ release and never against a working draft. Each release contains a redirect tabl
 
 | Agent | Owns | Reads | Never does |
 |---|---|---|---|
-| **Curriculum Analyst** | Source store: textbook records, ingestion (PDF text layer / OCR for kk+ru scans / plain text), exercise references, *draft skill proposals* (§10, `status: pending_review`), *proposed* exercise→skill mappings, official objective records, *proposed* crosswalk links | Master catalog | Create or edit skills; issue IDs; promote a draft itself |
-| **Skill Taxonomy Manager** | Master catalog: concepts, methods, skills, prerequisite graph, ID issuing, review of draft proposals (§10: `approved` / `rejected` / `needs_clarification` / `duplicate_of`) and all mappings and crosswalk links, merges and splits, releases | Everything | Copy textbook text into the catalog; promote a draft to a permanent ID without a human sign-off (§10) |
+| **Curriculum Analyst** | Source store: textbook records, ingestion (PDF text layer / OCR for kk+ru scans / plain text), exercise references, *draft skill proposals* (§10, `status: pending_review`), *draft taxonomy node proposals* (§10.1a, new topics/subtopics, `status: pending_review`), *proposed* exercise→skill mappings, official objective records, *proposed* crosswalk links | Master catalog | Create or edit skills or taxonomy nodes; issue IDs; approve, reject, or promote its own (or anyone's) draft |
+| **Skill Taxonomy Manager** | Master catalog: concepts, methods, skills, taxonomy tree, prerequisite graph, ID issuing, review of draft skill and taxonomy proposals (§10, §10.1a: `approved` / `rejected` / `needs_clarification` / `duplicate_of`) and all mappings and crosswalk links, merges and splits, releases | Everything | Copy textbook text into the catalog; promote a draft skill or taxonomy node to a permanent ID without a human sign-off (§10.3, §10.1a) |
 | **Exercise Designer** | Original Санжол exercises (a separate store with its own IDs, `SNJ-EX-...`), tagged with skill IDs; grain-size feedback (reports skills that are too coarse or too fine) | Released catalog, mappings (to see how textbooks vary a skill) | Copy or lightly paraphrase textbook exercises; edit skills |
 | **Санжол App Developer** | App data model, import of releases, resolution of redirects, use of the prerequisite graph for sequencing | Released catalog, crosswalk, Санжол exercises | Edit catalog data; depend on taxonomy paths or titles as keys |
 
@@ -575,6 +585,52 @@ created_by: agent1_curriculum_analyst
 created_at: 2026-11-14T18:05:00Z
 ```
 
+A skill proposal's `taxonomy_path` may be either a real, existing `taxonomy_id` chain
+(§3.1a) or a `draft_taxonomy_id` from §10.1a below, when no existing topic/subtopic fits.
+Referencing a draft node this way never approves it - see §10.1a.
+
+### 10.1a Draft taxonomy node (proposing a new topic or subtopic)
+
+§3.1a requires a skill's `taxonomy_path` to resolve to a real node, but the Curriculum
+Analyst reads textbook pages before any human has necessarily built out the full topic
+tree for that grade. This is how it proposes a **new** topic or subtopic without that
+proposal being approved just by existing - the same `pending_review` pattern as §10.1,
+applied to the hierarchy instead of to a skill:
+
+```yaml
+draft_taxonomy_id: DRAFT-TAX-2026-11-16-0001   # <date>-<sequence>, stable once issued
+status: pending_review          # pending_review | needs_clarification | approved |
+                                 # rejected | promoted
+reviewed_by: null
+review_notes: null
+promoted_to: null                # the permanent taxonomy_id (§3.1a), once promoted
+
+level: subtopic                  # topic | subtopic only - grade nodes (1-11) are fixed
+                                  # and are never proposed by an agent
+proposed_parent: TAX-0010         # an existing taxonomy_id, OR another draft_taxonomy_id
+                                   # (a subtopic may be proposed under a topic that is
+                                   # itself still pending_review)
+proposed_slug: PLACE_VALUE
+proposed_title: "Орын мәні (ондық/бірлік құрамы)"
+rationale: "Қолданыстағы бөлімшелердің ешқайсысына сәйкес келмейтін дағды табылды."
+created_by: agent1_curriculum_analyst
+created_at: 2026-11-16T00:00:00Z
+```
+
+Rules, mirroring §10.3 exactly so there is only one pattern to remember:
+
+- The Curriculum Analyst may only write `pending_review`. It never approves, rejects, or
+  promotes its own (or anyone else's) taxonomy proposal - same restriction as §10.3 for
+  skills, and for the same reason: proposing new structure is cheap and useful; deciding
+  whether it's *actually* new (vs. a duplicate topic under a different name, or too narrow
+  to be its own subtopic) needs the same review a skill gets.
+- Referencing a `draft_taxonomy_id` from a skill proposal (§10.1) does **not** approve the
+  taxonomy node. The skill stays linked to a *pending* location until the node itself is
+  reviewed - it is not blocked waiting for that, but it is not final either.
+- Promotion (issuing the permanent `taxonomy_id`) requires the same human approval as a
+  skill's promotion (§10.3) - a topic/subtopic is structural for the whole catalog, not a
+  single skill's property, so it deserves at least as much scrutiny.
+
 ### 10.2 What every page produces
 
 Matching §0a and §4.6, a draft record is written for **every** page an agent reads, not
@@ -624,8 +680,11 @@ ones. Worth confirming explicitly:
    to confirm it reads naturally, not just mathematically equivalently. If you'd rather
    have Agent 2 add the translation automatically on a confirmed match, that's a small
    change to §1a.
-3. **`taxonomy_path` now requires a real node (§3.1a).** Before any draft can reference a
-   grade/topic/subtopic, those nodes need to exist. For the first real catalog pass,
-   someone (probably the Skill Taxonomy Manager, manually, once) needs to seed the Grade 2
-   topic tree before Agent 1's drafts can be fully placed in it - until then, drafts can
-   still be written with a best-guess `taxonomy_path` and reconciled at review time.
+3. **`taxonomy_path` now requires a real node (§3.1a), but Agent 1 can propose a new one
+   (§10.1a).** For the very first run, before even the grade 2 node itself exists, someone
+   still needs to seed that one root node manually. From then on, Agent 1 proposes new
+   topics/subtopics itself via `draft_taxonomy_id` - it does not need to wait for a human
+   to pre-build the tree, but every proposed node still needs the same review a skill
+   gets (§10.1a) before it's promoted. Confirm this two-step (one manual seed, then
+   agent-proposed from there) is what you want, rather than the whole tree being hand-built
+   up front.
