@@ -25,10 +25,20 @@ on:
 
 permissions:
   contents: read
+  # anthropics/claude-code-action@v1 requests its own GitHub OIDC token on
+  # every run (independent of the anthropic_api_key input, and independent
+  # of Google/WIF) - without this, the action itself fails outright with
+  # "Failed to get OIDC token" / "Unable to get ACTIONS_ID_TOKEN_REQUEST_URL
+  # env variable" before it ever reaches Claude (confirmed in run
+  # #43835314263). Agent 1's workflow has this too, but only incidentally,
+  # via the id-token it needs for Google Workload Identity Federation -
+  # Agent 2 has no Google step at all, so it needs this granted directly.
+  # Granting it does NOT reopen any Google/Drive access: there is still no
+  # google-github-actions/auth step here to spend the token on, so there is
+  # nothing for it to authenticate to on the Google side.
+  id-token: write
   # Needed to download an artifact from a DIFFERENT, earlier workflow run in
-  # this same repo via actions/download-artifact's run-id input. This is the
-  # only extra permission Agent 2 needs beyond Agent 1's - no id-token/Google
-  # scope at all, since Agent 2 never talks to Drive.
+  # this same repo via actions/download-artifact's run-id input.
   actions: read
 
 concurrency:
