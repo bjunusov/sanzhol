@@ -212,7 +212,7 @@ jobs:
                {
                  "schema_version": "sanzhol-agent1-draft-v1",
                  "generated_at": "<ISO 8601 UTC timestamp of now>",
-                 "methodology_version": "1.1",
+                 "methodology_version": "1.2",
                  "textbook_id": null,
                  "pdf_filename": "${{ inputs.pdf_filename }}",
                  "page_range": "${{ inputs.page_range }}",
@@ -271,8 +271,18 @@ jobs:
                for each page, its classification in one line; for each skill found, a short
                name/description/pages; anything ambiguous needing a human decision. Under 400
                words. This is unchanged from before and is what appears in the job summary.
+          # Both Write(...) and Edit(...) are granted for agent1-output/** on purpose:
+          # several independent reports (Claude Code GitHub issues #55165, #43667,
+          # #16170) say that in some CLI versions, path-scoped permission rules are only
+          # actually consulted for Edit(path) and Read(path) - a Write(path) rule can be
+          # accepted but silently never checked. This has not been confirmed against
+          # official docs or tested against the exact version this action pins, so
+          # granting both is the safe way to make sure the ONE path Agent 1 can write to
+          # is agent1-output/** under either enforcement behaviour, without widening it
+          # to anywhere else either way. Watch the first real run to see which (if
+          # either) actually lets Agent 1 write the file.
           claude_args: >-
-            --allowedTools "Read(drive-input/**),Read(methodology-ref/math-catalog/METHODOLOGY.md),Write(agent1-output/**)"
+            --allowedTools "Read(drive-input/**),Read(methodology-ref/math-catalog/METHODOLOGY.md),Write(agent1-output/**),Edit(agent1-output/**)"
             --max-turns 6
             --model claude-sonnet-5-5
 
