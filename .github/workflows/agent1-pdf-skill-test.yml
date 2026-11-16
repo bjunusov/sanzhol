@@ -5,6 +5,15 @@ name: "Agent 1 Test 2 - identify atomic skills in one Grade 2 PDF (manual)"
 # This workflow DOES fetch PDF content (unlike the two Drive list tests)
 # because Agent 1 needs to actually read the pages to classify them -
 # but it never writes back to Drive and never commits to this repo.
+#
+# Output: Agent 1 writes a structured draft-classification JSON
+# (METHODOLOGY.md §10 / §10.1a) to agent1-output/draft-results.json,
+# which is validated (.github/scripts/validate_agent1_output.py) before
+# being published as a downloadable workflow artifact. A malformed or
+# incomplete file is never uploaded - the job fails instead. Nothing is
+# ever promoted, approved, or merged into the permanent catalog by this
+# workflow; every record it writes is status: pending_review, for a
+# human (or a future Agent 2 workflow) to review separately.
 on:
   workflow_dispatch:
     inputs:
@@ -118,6 +127,30 @@ jobs:
             -o "drive-input/${PDF_FILENAME}"
           echo "Downloaded ${PDF_FILENAME} into the job's temporary workspace only (not committed to the repo)."
 
+      - name: Compute a safe artifact name from the textbook filename and page range
+        id: artifact_name
+        env:
+          PDF_FILENAME: ${{ inputs.pdf_filename }}
+          PAGE_RANGE: ${{ inputs.page_range }}
+        run: |
+          set -euo pipefail
+          # Strip the .pdf extension and replace only the characters GitHub Actions
+          # artifact names actually disallow (" : < > | * ? \ /) plus whitespace, with
+          # "-". Kazakh/Russian (Cyrillic) letters are kept as-is, so a real textbook
+          # filename stays readable in the artifact name - this is the textbook
+          # identifier required in the filename (requirement 3), deliberately the
+          # actual filename rather than a fabricated catalog textbook_id, since Agent 1
+          # is never asked to invent one (§0a).
+          BASE="${PDF_FILENAME%.pdf}"
+          SAFE_BASE=$(echo "$BASE" | sed -E 's/["\:<>|*?\\\/[:space:]]+/-/g; s/-+/-/g; s/^-|-$//g')
+          SAFE_PAGES=$(echo "$PAGE_RANGE" | sed -E 's/["\:<>|*?\\\/[:space:]]+/-/g')
+          NAME="agent1-draft_${SAFE_BASE}_pages-${SAFE_PAGES}"
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+          echo "Artifact will be named: ${NAME}.json"
+
+      - name: Create the output directory Agent 1 is allowed to write to
+        run: mkdir -p agent1-output
+
       - name: "Agent 1 (Curriculum Analyst) - identify atomic skills, read-only"
         id: agent
         uses: anthropics/claude-code-action@v1
@@ -127,6 +160,8 @@ jobs:
             You are the Curriculum Analyst agent for the Sanzhol project.
 
             Read the existing methodology: methodology-ref/math-catalog/METHODOLOGY.md
+            (pay particular attention to §10 "Draft skill proposals" and §10.1a "Draft
+            taxonomy node" - that is the exact format you must write below.)
 
             Then read ONLY pages ${{ inputs.page_range }} of: drive-input/${{ inputs.pdf_filename }}
             Do not read any other page range, and do not read any other file.
@@ -135,34 +170,120 @@ jobs:
             - Follow the entity types, record schema, and duplicate-prevention rules in
               METHODOLOGY.md exactly as written there.
             - Do not invent new methodology or override anything in METHODOLOGY.md.
-            - Do not write, edit, or save anything anywhere - this is analysis only, for review.
-            - Do not assign permanent SNJ-* IDs; use provisional IDs clearly marked "DRAFT-".
+            - Do not edit METHODOLOGY.md or any other existing file - the only file you write
+              is the one new JSON file described below.
+            - Do not assign permanent SNJ-* or TAX-* IDs. Every draft_id/draft_taxonomy_id you
+              write is provisional, and every status you write is "pending_review" - never
+              "approved", "rejected", "duplicate_of", or "promoted". Leave reviewed_by,
+              review_notes, duplicate_of (skills) and promoted_to null on everything you write.
+              You are the Curriculum Analyst, not the Skill Taxonomy Manager - you propose,
+              you never approve, reject, merge, or promote your own or anyone else's draft.
             - This is a test on one file/page range, not a full-book classification.
-            - Never quote or reproduce the PDF's text or image content verbatim in your report.
-              Describe each skill in your own words and cite only page numbers - nothing you
-              write should let someone reconstruct the original page from your report.
-            - Never invent a mathematical skill. Only name a skill you can point to a specific
-              exercise or explanation for on a specific page. If you are not confident a page
-              demonstrates a distinct skill, say so instead of guessing.
+            - Never quote or reproduce the PDF's text or image content verbatim anywhere -
+              not in the report, not in the JSON's title/definition/common_errors/rationale
+              fields. Describe everything in your own words and cite only page numbers -
+              nothing you write should let someone reconstruct the original page.
+            - Never invent a mathematical skill, a page, or an exercise number. Only propose a
+              skill you can point to a specific page (and exercise, when one exists) for. If
+              you are not confident, set a low confidence and a non-null uncertainty_note
+              instead of guessing.
             - For every page in the range, classify it as exactly one of: "explanation" (teaches
               a concept without practice items), "exercise" (contains practice items/problems),
-              or "non-mathematical" (cover, table of contents, illustration-only, etc.).
-            - If a page is classified "exercise" or "explanation" but you find no actual
-              exercises on it, write "No exercises found" for that page instead of inventing one
-              or skipping the page silently.
+              or "non_mathematical" (cover, table of contents, illustration-only, etc.).
+            - Every page must produce at least one draft_skills record - mapped (proposed_skill
+              set), "no exercises found" (no_exercises_found: true), or unmapped with a reason
+              (unmapped_reason set to one of: non_math, needs_review, open_project,
+              puzzle_or_game, measurement_practical, unusual_format). Never skip a page
+              silently and never leave page_role "exercise" with proposed_skill null,
+              no_exercises_found false, AND unmapped_reason null all at once - that combination
+              is rejected as "unexplained."
+            - If none of the existing topics/subtopics in METHODOLOGY.md's taxonomy fit a
+              skill you're proposing, write a draft_taxonomy_proposals entry for the new
+              topic/subtopic (§10.1a) rather than forcing the skill into the wrong place or
+              inventing a taxonomy_path that doesn't exist.
+            - source_language must be "kk" or "ru" and must match the language actually
+              printed on the pages you read - never translate or guess the other language.
 
-            Produce a short report:
-            1. For each page in the range, state its classification (explanation / exercise /
-               non-mathematical) in one line.
-            2. For each distinct atomic math skill you find, give a short name, a one-line
-               description, and the page(s) it appears on. If no skills were found anywhere in
-               the range, say that plainly instead of leaving this section empty.
-            3. Note anything that looks ambiguous or needs a human decision (do not resolve it
-               yourself).
-            Keep the whole report under 400 words.
+            You have two deliverables. Produce both:
+
+            1. **Write the structured JSON file** `agent1-output/draft-results.json` (you have
+               Write access ONLY to that one path - nothing else) with exactly this shape:
+               ```json
+               {
+                 "schema_version": "sanzhol-agent1-draft-v1",
+                 "generated_at": "<ISO 8601 UTC timestamp of now>",
+                 "methodology_version": "1.2",
+                 "textbook_id": null,
+                 "pdf_filename": "${{ inputs.pdf_filename }}",
+                 "page_range": "${{ inputs.page_range }}",
+                 "source_language": "kk or ru - whichever the textbook actually is",
+                 "draft_skills": [
+                   {
+                     "draft_id": "DRAFT-<today's date>-0001, 0002, ... (sequential, unique)",
+                     "status": "pending_review",
+                     "reviewed_by": null, "review_notes": null, "duplicate_of": null, "promoted_to": null,
+                     "source_language": "kk or ru",
+                     "textbook_id": null,
+                     "locator": { "page": 6, "number": "2 or null", "item": "ә or null" },
+                     "page_role": "explanation | exercise | non_mathematical",
+                     "proposed_skill": {
+                       "skill_kind": "conceptual | procedural | representational | modelling | reasoning",
+                       "task_type": "one of §2.3's list",
+                       "concepts_text": ["free text concept names"],
+                       "method_text": "the actual procedure, in your own words",
+                       "structural_conditions": ["what defines this skill's boundaries"],
+                       "title": "short title, source language only",
+                       "definition": "one or two sentences, source language only",
+                       "common_errors": ["typical mistakes, source language only"]
+                     },
+                     "no_exercises_found": false,
+                     "unmapped_reason": null,
+                     "overlap_candidates": [],
+                     "confidence": 0.0,
+                     "uncertainty_note": null,
+                     "created_by": "agent1_curriculum_analyst",
+                     "created_at": "<ISO 8601 UTC timestamp of now>"
+                   }
+                 ],
+                 "draft_taxonomy_proposals": [
+                   {
+                     "draft_taxonomy_id": "DRAFT-TAX-<today's date>-0001",
+                     "status": "pending_review",
+                     "reviewed_by": null, "review_notes": null, "promoted_to": null,
+                     "level": "topic | subtopic",
+                     "proposed_parent": "existing taxonomy_id or another draft_taxonomy_id",
+                     "proposed_slug": "SHORT_SLUG",
+                     "proposed_title": "source language only",
+                     "rationale": "why no existing node fits, source language only",
+                     "created_by": "agent1_curriculum_analyst",
+                     "created_at": "<ISO 8601 UTC timestamp of now>"
+                   }
+                 ]
+               }
+               ```
+               `proposed_skill` is null whenever `no_exercises_found` is true or
+               `unmapped_reason` is set. Set `textbook_id` to null unless METHODOLOGY.md or
+               the pilot files already define a real `SRC-TB-...` id for this exact book -
+               never invent one. `draft_taxonomy_proposals` may be an empty array `[]` if
+               every skill fits an existing topic/subtopic.
+
+            2. **Then write a short prose report as your final answer** (not in the JSON file):
+               for each page, its classification in one line; for each skill found, a short
+               name/description/pages; anything ambiguous needing a human decision. Under 400
+               words. This is unchanged from before and is what appears in the job summary.
+          # Both Write(...) and Edit(...) are granted for agent1-output/** on purpose:
+          # several independent reports (Claude Code GitHub issues #55165, #43667,
+          # #16170) say that in some CLI versions, path-scoped permission rules are only
+          # actually consulted for Edit(path) and Read(path) - a Write(path) rule can be
+          # accepted but silently never checked. This has not been confirmed against
+          # official docs or tested against the exact version this action pins, so
+          # granting both is the safe way to make sure the ONE path Agent 1 can write to
+          # is agent1-output/** under either enforcement behaviour, without widening it
+          # to anywhere else either way. Watch the first real run to see which (if
+          # either) actually lets Agent 1 write the file.
           claude_args: >-
-            --allowedTools "Read(drive-input/**),Read(methodology-ref/math-catalog/METHODOLOGY.md)"
-            --max-turns 4
+            --allowedTools "Read(drive-input/**),Read(methodology-ref/math-catalog/METHODOLOGY.md),Write(agent1-output/**),Edit(agent1-output/**)"
+            --max-turns 6
             --model claude-sonnet-5-5
 
       - name: Write Agent 1's analysis and usage to the job summary
@@ -170,6 +291,7 @@ jobs:
         env:
           PDF_FILENAME: ${{ inputs.pdf_filename }}
           PAGE_RANGE: ${{ inputs.page_range }}
+          ARTIFACT_NAME: ${{ steps.artifact_name.outputs.name }}
         run: |
           FILE="${{ steps.agent.outputs.execution_file }}"
           {
@@ -208,7 +330,7 @@ jobs:
               fi
               echo
               echo "**Limitations:** this is a ${PAGE_RANGE}-page sample read by one agent in at most"
-              echo "4 turns, following the existing METHODOLOGY.md - it is a draft for human review, not"
+              echo "6 turns, following the existing METHODOLOGY.md - it is a draft for human review, not"
               echo "a final or complete classification of the textbook. A missing skill list or an"
               echo "unclassified page above means Agent 1 found nothing it was confident about, not"
               echo "that nothing exists on those pages."
@@ -218,11 +340,19 @@ jobs:
                 || echo "- Could not parse usage fields from the execution file - check the Anthropic Console usage page for the exact figure."
               echo
               echo "_Anthropic Console usage dashboards remain the authoritative source for token counts and billed cost._"
+              echo
+              echo "### Structured output"
+              echo "If this run passed validation (see below), the full structured draft is"
+              echo "attached to this run as a downloadable artifact named \`${ARTIFACT_NAME}\`"
+              echo "(bottom of this run's page, or the Actions API) - not duplicated here."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Fail clearly if Claude was skipped or produced no analysis
+      - name: Fail clearly if Claude was skipped, produced no analysis, or wrote bad JSON
+        id: validate
         if: always()
+        env:
+          PAGE_RANGE: ${{ inputs.page_range }}
         run: |
           FILE="${{ steps.agent.outputs.execution_file }}"
           if [ -z "$FILE" ] || [ ! -s "$FILE" ]; then
@@ -231,6 +361,25 @@ jobs:
           fi
           echo "Confirmed a non-empty execution file was produced - Claude Code actually ran."
 
-      - name: Remove the downloaded PDF and methodology checkout from the runner
+          JSON_FILE="agent1-output/draft-results.json"
+          if [ ! -f "$JSON_FILE" ]; then
+            echo "::error::Agent 1 did not write ${JSON_FILE}. The prose report above (if any) is not a substitute - this run is being failed rather than treated as a success with no structured output."
+            exit 1
+          fi
+
+          python3 .github/scripts/validate_agent1_output.py "$JSON_FILE" --expect-page-range "$PAGE_RANGE"
+
+      - name: Upload Agent 1's draft classification as a workflow artifact
+        # No "if:" here on purpose: the default behaviour already skips this step
+        # if the validation step above failed, so a malformed/incomplete JSON file
+        # is never published as if it were a finished artifact (requirement 5).
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact_name.outputs.name }}
+          path: agent1-output/draft-results.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove the downloaded PDF, methodology checkout, and JSON working copy
         if: always()
-        run: rm -rf drive-input methodology-ref
+        run: rm -rf drive-input methodology-ref agent1-output
