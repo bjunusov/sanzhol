@@ -1,6 +1,6 @@
 # Санжол Mathematics Atomic Skill Catalog — Classification Methodology
 
-Version: 1.1 (post-pilot refinement — see §0 Changelog)
+Version: 1.2 (§10.1 schema fix — see §0 Changelog)
 Scope: Mathematics, Grades 1–11, Republic of Kazakhstan
 Languages: each skill is written in the language of the textbook it was read from
 (kk or ru). Bilingual kk+ru text is never required up front — see §1a.
@@ -9,7 +9,18 @@ Languages: each skill is written in the language of the textbook it was read fro
 
 ## 0. Changelog
 
-### v1.1 (this revision)
+### v1.2 (this revision)
+A small, additive fix found while reviewing the GitHub Actions workflow that implements
+this schema (PR #8): §10.1's draft record had no field for "this is an exercise page, but
+it's a §4.6 case (puzzle, diagram that didn't map, measurement task, ...) rather than a
+skill or a confirmed absence of exercises." The workflow had been carrying this as an
+unofficial extra field (`unmapped_reason`) not defined here, which is exactly the kind of
+schema drift this section exists to prevent. Added `unmapped_reason` to §10.1 as a normal
+field (null unless a §4.6 reason applies), extended §10.2's table to cover it, and updated
+the worked example. Nothing else changes; every record from v1.1 is still valid once this
+one field is added as `null`.
+
+### v1.1
 Written after Agent 1's first real multi-page run (pages 1–25 of a Grade 2 Kazakh
 textbook, 13 draft skills) surfaced gaps the pre-pilot version (v1.0) didn't cover.
 Everything in v1.0 is kept unless noted below.
@@ -576,6 +587,10 @@ proposed_skill:                   # null when page_role has nothing to propose (
   common_errors: ["..."]
 
 no_exercises_found: false         # true when page_role = exercise but none were present
+unmapped_reason: null              # null when mapped/not-applicable, else one of §4.6's
+                                   # vocabulary: non_math | needs_review | open_project |
+                                   # puzzle_or_game | measurement_practical | unusual_format.
+                                   # proposed_skill must be null whenever this is set.
 overlap_candidates: []            # [{ skill_id, same_method: true|false, note }] - §5.1a;
                                    # never a merge instruction by itself
 confidence: 0.85                  # 0-1
@@ -636,12 +651,18 @@ Rules, mirroring §10.3 exactly so there is only one pattern to remember:
 Matching §0a and §4.6, a draft record is written for **every** page an agent reads, not
 only the pages that yield a skill:
 
-| `page_role` | `proposed_skill` | `no_exercises_found` |
-|---|---|---|
-| `exercise`, a skill found | the proposal | `false` |
-| `exercise`, nothing found | `null` | `true` |
-| `explanation` (teaches a concept, no practice items) | the proposal, if the explanation itself demonstrates a distinct skill; otherwise `null` with a note | `false` |
-| `non_mathematical` (cover, table of contents, decoration) | `null` | `false` |
+| `page_role` | `proposed_skill` | `no_exercises_found` | `unmapped_reason` |
+|---|---|---|---|
+| `exercise`, a skill found | the proposal | `false` | `null` |
+| `exercise`, nothing found | `null` | `true` | `null` |
+| `exercise`, a §4.6 case (puzzle, diagram that didn't map, measurement task, etc.) | `null` | `false` | the §4.6 reason |
+| `explanation` (teaches a concept, no practice items) | the proposal, if the explanation itself demonstrates a distinct skill; otherwise `null` with a note | `false` | `null` |
+| `non_mathematical` (cover, table of contents, decoration) | `null` | `false` | `null` (or `non_math` - either is acceptable, both mean the same thing here) |
+
+A page's outcome must always be explained by exactly one of these three signals
+(`proposed_skill` set, `no_exercises_found: true`, or `unmapped_reason` set) - leaving all
+three at their "nothing happened" value (`null`/`false`/`null`) on an `exercise` or
+`explanation` page is rejected as unexplained, the same silent-skip §4.6 already forbids.
 
 ### 10.3 Review lifecycle
 
