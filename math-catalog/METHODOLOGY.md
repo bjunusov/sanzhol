@@ -160,13 +160,17 @@ expressed as a **conceptual skill** (§2.2), and the edge points to it.
 
 `compute`, `simplify`, `transform`, `solve`, `compare`, `estimate`, `convert`, `construct`,
 `measure`, `represent`, `read`, `classify`, `model`, `prove`, `verify`, `count`,
-`find_parameter`, `compose`, `decompose`, `name`.
+`find_parameter`, `compose`, `decompose`, `name`, `find_missing`, `restore`, `substitute`,
+`apply`.
 
 *(`compose`, `decompose`, and `name` were missing from the v1.0 list even though Pilot 01
 already uses them — P02 `compose`, P03 `decompose`, P11 `name`. Added here so §10 drafts
 built from real pilot skills, like this revision's own worked example, don't reference an
-undeclared task_type. This list is not yet audited against Pilot 02's fuller set
-(P21–P75) — a good follow-up, out of scope for this revision.)*
+undeclared task_type. `find_missing`, `restore`, `substitute`, and `apply` were a second,
+later gap: Pilot 02 (P21–P75) already uses all four — P17/P36 `find_missing`, P39/P44
+`restore`, P46 `substitute`, P71 `apply` — found while materializing the Grade 2 pilot
+content into real draft data. This list is now audited against both pilots' full skill
+sets.)*
 
 ---
 
@@ -574,6 +578,9 @@ source_language: kk               # kk | ru - must match the textbook actually r
 textbook_id: SRC-TB-0001
 locator: { page: 6, number: "2", item: "ә" }   # number: null per §3.6 when none exists
 page_role: exercise               # explanation | exercise | non_mathematical
+taxonomy_path: TAX-0010            # a real taxonomy_id (§3.1a), OR a draft_taxonomy_id
+                                    # (§10.1a) when no existing topic/subtopic fits yet -
+                                    # see the note below the example
 
 proposed_skill:                   # null when page_role has nothing to propose (§10.2)
   skill_kind: representational
