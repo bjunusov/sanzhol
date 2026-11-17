@@ -7,10 +7,15 @@ name: "Agent 3 Test - build exercises for approved skills (manual)"
 # from (METHODOLOGY.md §11.4's pilot allowance: building from "approved",
 # not yet promoted, skills, specifically to test the pipeline end to end).
 #
-# It writes math-catalog/drafts/draft_exercises.jsonl-shaped records as a
-# workflow artifact - never directly to any branch. A human (or a follow-up
-# step outside this workflow) decides whether to materialize them into the
-# repo, same as every other agent output in this project.
+# It writes math-catalog/drafts/draft_exercises.jsonl-shaped records both
+# as a workflow artifact AND, once validated, as a commit on a dedicated
+# "agent3-results/<run_id>" branch (never main - never anything a human
+# hasn't reviewed). The artifact-download path for this project's agents
+# goes through a storage host that isn't reachable by the sandbox doing
+# the materializing, so the branch is the real, reliable handoff; the
+# artifact stays too, as a human-friendly fallback. A human (or a
+# follow-up step outside this workflow) still decides whether to
+# materialize these results into math-catalog/drafts/ for real.
 on:
   workflow_dispatch:
     inputs:
@@ -26,7 +31,11 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  # contents: write (a step up from Agent 1/2's read-only) is needed to push
+  # the results branch described above - still never main, never a merge,
+  # and still restricted to agent3-output/** content, never app or workflow
+  # files (that stays Agent 4's job, with its own separate write access).
+  contents: write
   # Same reasoning as Agent 2's workflow: anthropics/claude-code-action@v1
   # requests its own GitHub OIDC token every run, independent of Google/WIF.
   id-token: write
@@ -255,6 +264,25 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Push the validated output to a results branch (the reliable handoff)
+        # This is the step the artifact upload above can't be, for this project:
+        # artifact downloads go through a storage host that the sandbox doing
+        # the materializing can't reach. A plain git branch has no such problem.
+        # Never main, never merged by this workflow - just a place a human (or
+        # the materializing session) can `git fetch` the real output from.
+        if: steps.validate.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          BRANCH="agent3-results/${{ github.run_id }}"
+          git checkout -b "$BRANCH"
+          mkdir -p agent3-raw-output
+          cp agent3-output/exercise-results.repaired.json agent3-raw-output/exercise-results.json
+          git add agent3-raw-output/exercise-results.json
+          git commit -m "Agent 3 raw output for run ${{ github.run_id }} (not reviewed, not merged)"
+          git push -u origin "$BRANCH"
+
       - name: Remove generated inputs and outputs from the runner
         if: always()
-        run: rm -rf agent3-input agent3-output agent3-validate
+        run: rm -rf agent3-input agent3-output agent3-validate agent3-raw-output
