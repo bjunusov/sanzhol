@@ -1,0 +1,256 @@
+name: "Agent 4 Test - wire approved exercises into the app (manual)"
+
+# Manual trigger only. No schedule. This is the one agent workflow in this
+# project that touches real application code (app.js/index.html/style.css)
+# and pushes a branch + opens a pull request - every earlier agent workflow
+# (1, 2, 3) only ever produced a read-only artifact. It NEVER merges that
+# pull request itself; a human reviews and merges it, same as every other
+# PR in this project.
+#
+# It reads only the exercises a human has already set status: "approved" on
+# AND that are explicitly named in this run's exercise_ids input - never
+# "all approved exercises" implicitly (METHODOLOGY.md §12.1). If the named
+# ids don't resolve cleanly, the job fails before any paid API call and
+# before any file is touched.
+on:
+  workflow_dispatch:
+    inputs:
+      exercise_ids:
+        description: "Required: comma-separated draft_exercise_ids (must already be status: approved) to wire into the app this run"
+        required: true
+        type: string
+      lesson_title:
+        description: "Title for the new lesson node on the learning path (Kazakh)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+  # Same reasoning as Agent 2/3's workflows: anthropics/claude-code-action@v1
+  # requests its own GitHub OIDC token every run, independent of Google/WIF.
+  id-token: write
+
+concurrency:
+  group: agent4-app-builder-test
+  cancel-in-progress: false
+
+jobs:
+  wire-exercises:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout this repo at the triggering ref (required by claude-code-action)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify the methodology, draft exercises, and app files actually exist (before any paid API call)
+        run: |
+          set -euo pipefail
+          for f in math-catalog/METHODOLOGY.md math-catalog/drafts/draft_exercises.jsonl app.js index.html style.css; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f not found on this ref. Stopping - no API call made."
+              exit 1
+            fi
+          done
+          echo "Found all required input files - proceeding."
+
+      - name: Filter to the explicitly named, approved exercises only (this is Agent 4's entire allowlist)
+        env:
+          EXERCISE_IDS: ${{ inputs.exercise_ids }}
+        run: |
+          set -euo pipefail
+          mkdir -p agent4-input
+          python3 .github/scripts/filter_approved_exercises.py \
+            math-catalog/drafts/draft_exercises.jsonl agent4-input \
+            --exercise-ids "${EXERCISE_IDS}"
+
+      - name: Create a dedicated branch for this run (never commits directly to main)
+        run: |
+          set -euo pipefail
+          BRANCH="agent4/wire-exercises-${{ github.run_id }}"
+          git checkout -b "$BRANCH"
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
+
+      - name: Create the output directory Agent 4 is allowed to write to
+        run: mkdir -p agent4-output
+
+      - name: "Agent 4 (Санжол App Developer) - wire exercises into the app"
+        id: agent
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are the Санжол App Developer agent for the Sanzhol project.
+
+            Read math-catalog/METHODOLOGY.md §12 (what you produce, and the rule that
+            new exercise types are a human decision - §12.2) and §6 (your role: you
+            never edit catalog data, never depend on taxonomy paths or titles as keys).
+
+            Read ONLY agent4-input/approved-exercises.json - the exact, complete list of
+            exercises you may wire in this run, each already reviewed and approved by a
+            human. Do not read math-catalog/drafts/draft_exercises.jsonl itself or any
+            other draft file - only the filtered list you were given. Then read the
+            current app.js, index.html, and style.css to understand the existing app
+            before changing anything.
+
+            Your job: extend the app so a student can play through a new lesson built
+            from exactly these approved exercises, reusing the existing rendering
+            engine, hearts/XP system, and Барыс mascot exactly as they already look -
+            you are extending this app, not redesigning it.
+
+            Specifically:
+            - The app today has one playable lesson (a flat QUESTIONS array) and a PATH
+              with one playable node. Restructure this into multiple lessons (an array
+              of lesson objects, each with its own title and its own list of questions)
+              if it isn't already, and add ONE new lesson from this run's approved
+              exercises, unlocked (playable) on the path after the existing lesson.
+            - Each approved exercise already has an exercise_type (choice, visual,
+              input, missing, story) and an `exercise` object shaped exactly like the
+              app's existing QUESTIONS entries. Copy that `exercise` object's fields
+              into the app's data EXACTLY as given - prompt, numbers, options, answer,
+              item, text, whatever it has. Never recompute, "improve", or retype any of
+              it; a mechanical check after this run rejects the whole PR if anything
+              doesn't match byte-for-byte.
+            - If an approved exercise's exercise_type has no existing renderer (this
+              would only happen if Agent 3 had to propose a new type, which is unusual
+              for this run), you may write new, tested rendering code for it in the same
+              style as the existing types (§12.2) - but if you are not confident you can
+              do this correctly and keep the existing types working, skip that exercise
+              instead and say so plainly in your summary, rather than guessing.
+            - Keep every exercise traceable: next to where each exercise is wired into
+              the app's data, add its draft_exercise_id as a short code comment, so a
+              future correction to one exercise is a one-line change (this is required,
+              not optional - see the project's standing instruction on saving agent work
+              durably).
+            - Do not touch anything under math-catalog/, .github/, or any other
+              workflow file. Do not touch package.json or server.js unless the app
+              genuinely cannot run without a change there (explain why if you do).
+
+            You have two deliverables. Produce both:
+
+            1. **Edit app.js (and index.html/style.css only if genuinely needed)** to
+               add the new lesson, using the exact exercise content you were given.
+
+            2. **Write `agent4-output/manifest.json`** (you have Write access ONLY to
+               that one path) - a JSON array, one entry per exercise you wired in:
+               ```json
+               [
+                 {
+                   "draft_exercise_id": "DRAFT-EX-2026-11-17-0001",
+                   "wired_as": { /* the exact `exercise` object you put into app.js for
+                                    this one, field for field - this is checked
+                                    automatically against what you were given */ }
+                 }
+               ]
+               ```
+               Every exercise you were given in agent4-input/approved-exercises.json
+               must appear here exactly once, unless you explicitly skipped it (then
+               say why in your final summary, and leave it out of the manifest).
+
+            3. **Then write a short prose summary as your final answer** (not in a
+               file): what you changed in app.js/index.html/style.css, how many
+               exercises you wired in, any you skipped and why, and whether you had to
+               touch anything outside app.js. Under 300 words.
+          claude_args: >-
+            --allowedTools "Read(agent4-input/**),Read(math-catalog/METHODOLOGY.md),Read(app.js),Read(index.html),Read(style.css),Edit(app.js),Edit(index.html),Edit(style.css),Write(agent4-output/**),Edit(agent4-output/**)"
+            --max-turns 20
+            --model claude-sonnet-5-5
+
+      - name: Write Agent 4's summary and usage to the job summary
+        if: always()
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          {
+            echo "## Agent 4 (App Developer) run"
+            echo
+            if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
+              echo "_No execution file was produced - the result is not recoverable. Check the Anthropic Console usage page to confirm the run was billed._"
+            else
+              NORMALIZED=$(jq -c '
+                if type == "array" then
+                  ([ .[] | select(.type == "result") ] | last) // (last // {})
+                else
+                  .
+                end
+              ' "$FILE" 2>/dev/null)
+              if [ -z "$NORMALIZED" ] || [ "$NORMALIZED" = "null" ]; then
+                NORMALIZED='{}'
+              fi
+              RESULT_TEXT=$(echo "$NORMALIZED" | jq -r '.result // .response // empty' 2>/dev/null || true)
+              if [ -n "$RESULT_TEXT" ]; then
+                echo "$RESULT_TEXT"
+              else
+                echo "_Could not find a '.result' or '.response' field in the execution file this run._"
+              fi
+              echo
+              echo "**Limitations:** this run opens a pull request. It never merges it -"
+              echo "a human reviews the diff and merges it separately, same as every other"
+              echo "PR in this project."
+              echo
+              echo "### Usage (best effort)"
+              echo "$NORMALIZED" | jq -r '"- turns used: \(.num_turns // "not reported")", "- cost (USD): \(.total_cost_usd // "not reported")", "- input tokens: \(.usage.input_tokens // "not reported")", "- output tokens: \(.usage.output_tokens // "not reported")"' 2>/dev/null \
+                || echo "- Could not parse usage fields - check the Anthropic Console usage page."
+              echo
+              echo "_Anthropic Console usage dashboards remain the authoritative source for token counts and billed cost._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail clearly if Claude was skipped or wrote no manifest
+        id: check-ran
+        if: always()
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          if [ -z "$FILE" ] || [ ! -s "$FILE" ]; then
+            echo "::error::Claude Code did not actually run - no non-empty execution file was produced."
+            exit 1
+          fi
+          echo "Confirmed a non-empty execution file was produced - Claude Code actually ran."
+          if [ ! -f "agent4-output/manifest.json" ]; then
+            echo "::error::Agent 4 did not write agent4-output/manifest.json. The prose summary above (if any) is not a substitute."
+            exit 1
+          fi
+
+      - name: Check app.js still parses as valid JavaScript
+        id: syntax
+        if: steps.check-ran.outcome == 'success'
+        run: node --check app.js
+
+      - name: Verify every wired exercise's content matches exactly what was approved
+        id: validate
+        if: steps.syntax.outcome == 'success'
+        run: |
+          python3 .github/scripts/validate_app_integration.py \
+            agent4-input/approved-exercises.json agent4-output/manifest.json
+
+      - name: Commit, push, and open a draft pull request (never merged by this workflow)
+        if: steps.validate.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LESSON_TITLE: ${{ inputs.lesson_title }}
+          EXERCISE_IDS: ${{ inputs.exercise_ids }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app.js index.html style.css
+          if git diff --cached --quiet; then
+            echo "::error::Agent 4 wrote a valid manifest but made no changes to app.js/index.html/style.css - nothing to open a PR for."
+            exit 1
+          fi
+          git commit \
+            -m "Agent 4: wire approved exercises into the app" \
+            -m "Exercises: ${EXERCISE_IDS}" \
+            -m "Lesson title: ${LESSON_TITLE:-<untitled>}" \
+            -m "Opened automatically by agent4-app-builder-test.yml. Draft PR - not merged by this workflow. A human reviews and merges separately."
+          git push -u origin "$BRANCH"
+          gh pr create --draft \
+            --title "Agent 4: wire exercises into app (run ${{ github.run_id }})" \
+            --body "Wires these approved draft exercises into the app, reusing the existing lesson engine: ${EXERCISE_IDS}. This PR was opened automatically and is **not merged automatically** - please review the diff against app.js before merging, same as every other PR in this project. Every wired exercise's content was mechanically checked to match exactly what was approved (see the job summary for this run for the full check)."
+
+      - name: Remove generated inputs and outputs from the runner
+        if: always()
+        run: rm -rf agent4-input agent4-output

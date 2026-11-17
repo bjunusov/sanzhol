@@ -716,3 +716,153 @@ ones. Worth confirming explicitly:
    gets (§10.1a) before it's promoted. Confirm this two-step (one manual seed, then
    agent-proposed from there) is what you want, rather than the whole tree being hand-built
    up front.
+
+---
+
+## 11. Draft exercise proposals (Exercise Designer → human review)
+
+§6 already names the Exercise Designer's job: original Санжол exercises, tagged with
+skill IDs, in their own store (permanent IDs `SNJ-EX-...`). This section is the missing
+middle step for that role - the same `pending_review` pattern §10 gives the Curriculum
+Analyst, applied to exercises instead of skills.
+
+### 11.1 Schema
+
+```yaml
+draft_exercise_id: DRAFT-EX-2026-11-17-0001   # <date>-<sequence>, stable once issued
+status: pending_review            # pending_review | needs_clarification | approved |
+                                   # rejected | promoted
+reviewed_by: null
+review_notes: null
+promoted_to: null                 # the permanent SNJ-EX-... ID, set only when promoted
+
+skill_id: DRAFT-2026-11-17-0001   # the skill this exercise tests - a draft_id (§10.1) or,
+                                   # once one exists, a permanent skill_id (§3.1). Must be
+                                   # a skill a human has already approved (§11.4) - the
+                                   # Exercise Designer never builds exercises for a skill
+                                   # nobody has signed off on yet.
+
+exercise_type: choice             # one of §11.2's controlled vocabulary
+exercise:                         # shape depends on exercise_type - see §11.2. Field
+                                   # names and types must match the app's own QUESTIONS
+                                   # format exactly, so Agent 4 (§12) never has to
+                                   # reshape anything, only copy it in.
+  prompt: "Жауапты таңда"
+  a: 2
+  b: 3
+  options: [4, 5, 6, 3]
+  answer: 5
+
+correctness_check: "a + b == answer"   # the arithmetic identity this exercise must
+                                         # satisfy, written so a mechanical validator can
+                                         # re-derive and check it (§11.2) - never trust
+                                         # the model's own arithmetic unchecked
+difficulty: 2                      # 1-5, editorial guidance only - not mechanically checked
+created_by: agent3_exercise_designer
+created_at: 2026-11-17T00:00:00Z
+```
+
+### 11.2 Exercise types (controlled vocabulary, extendable by the App Developer)
+
+Five exercise types exist today, one per shape the app's own renderer already knows how
+to draw and check (`app.js`, `renderQuestion`/`equationHTML`/`check`). Each type's
+`exercise` object needs exactly these fields, and its own arithmetic identity -
+`validate_draft_exercises.py` recomputes it and rejects any exercise that doesn't hold:
+
+| `exercise_type` | Required fields | Identity checked |
+|---|---|---|
+| `choice` | `prompt, a, b, options[], answer` | `a + b == answer`, `answer` is one of `options` |
+| `visual` | `prompt, a, b, item, options[], answer` | `a + b == answer`, `answer` is one of `options`, `item` is one visible character |
+| `input` | `prompt, a, b, answer` | `a + b == answer` |
+| `missing` | `prompt, a, total, options[], answer` | `a + answer == total`, `answer` is one of `options` |
+| `story` | `prompt, text, options[], answer` | `answer` is one of `options` (no arithmetic identity to recompute - the story text itself must state it; `correctness_check` says what the human reviewer should verify by hand) |
+
+A skill that doesn't fit any of these five (comparison, place-value representation,
+anything not reducible to one addition fact) has no exercise type yet. The Exercise
+Designer does not invent a sixth shape on its own - it writes a
+`draft_exercise_type_proposal` instead, the same `pending_review` pattern as §10.1a's
+taxonomy proposals, and skips that skill this run:
+
+```yaml
+draft_exercise_type_id: DRAFT-EXTYPE-2026-11-17-0001
+status: pending_review
+reviewed_by: null
+review_notes: null
+promoted_to: null                  # the type's name, once the App Developer has actually
+                                    # built a renderer for it (§12.2) and a human has
+                                    # confirmed it - never set by the Exercise Designer
+proposed_type_name: compare
+proposed_shape: { prompt: str, a: int, b: int, answer: "lt | eq | gt" }
+proposed_render_notes: "two numbers either side of a blank comparison symbol; three
+  option buttons: <, =, >"
+rationale: "needed for P-series number-comparison skills; no existing type covers
+  anything but addition facts"
+created_by: agent3_exercise_designer
+created_at: 2026-11-17T00:00:00Z
+```
+
+Promoting a type proposal means the App Developer (§12) has actually written and tested
+the rendering code for it - a type is never "approved" on paper alone the way a skill or
+taxonomy node can be.
+
+### 11.3 Review lifecycle
+
+Same five states as §10.3, read for exercises instead of skills: `pending_review` (the
+Exercise Designer's only output status), `needs_clarification`, `approved` (correct,
+clear, actually tests the named skill - still not a permanent ID), `rejected`
+(`review_notes` required, record kept per Core Principle 6), `promoted` (a permanent
+`SNJ-EX-...` ID issued, `promoted_to` set - requires the same explicit human approval as
+§10.3, never done by any agent on its own).
+
+### 11.4 Pilot allowance - building from `approved` skills, not yet promoted ones
+
+§6 says the Exercise Designer reads the "released catalog" - meaning, strictly, only
+skills that already carry a permanent `SNJ-M-...` ID. No skill has one yet (§10.4 keeps
+promotion a manual, human step, and none has been done). Waiting for full promotion
+before testing whether the whole Agent 1→2→3→4 pipeline even works end to end would mean
+testing nothing for a long time.
+
+So, as a deliberate, reversible pilot allowance: the Exercise Designer (Agent 3) may
+build draft exercises from a draft skill record whose own `status` a human has set to
+`approved` - not `pending_review`, and this is never the Exercise Designer's own call to
+make. This is strictly for testing the pipeline shape; a production Exercise Designer run
+should wait for promoted skills, same as §6 says, once promotion is actually happening
+regularly.
+
+---
+
+## 12. App integration (Санжол App Developer → human review)
+
+§6 already names this role too: app data model, import of releases, sequencing - and
+explicitly bars it from depending on taxonomy paths or titles as keys, or from editing
+catalog data. This section says what it actually produces while skills aren't released
+yet either (§11.4's same pilot allowance applies here).
+
+### 12.1 What Agent 4 produces
+
+A pull request, never self-merged, that:
+- reads only `approved` draft exercises (§11.3) - never a `pending_review` one, never
+  writes exercise content itself;
+- extends the app's existing lesson data (today a single `QUESTIONS` array and a `PATH`
+  with one playable node, in `app.js`) with one new lesson per batch of approved
+  exercises that share a taxonomy topic, reusing the existing rendering, hearts/XP, and
+  mascot code exactly as styled - the App Developer never redesigns the app's look;
+- keeps every exercise's `draft_exercise_id` as a code comment or data attribute next to
+  where it's wired in, so a later correction to one exercise is a one-line change, not a
+  re-run of anything upstream (this is the whole point of saving every agent's work as
+  real files instead of ephemeral artifacts - see the project's standing instruction on
+  this).
+
+### 12.2 New exercise types stay a human decision
+
+If a batch of approved exercises uses an `exercise_type` the app doesn't render yet
+(§11.2's `draft_exercise_type_proposal`), Agent 4 does not improvise a rendering for it
+to get the PR green. It either:
+- builds and tests the new renderer itself, as real code in the same PR, if the proposal
+  is simple and self-contained (e.g. a new comparison-symbol question type) - clearly
+  called out in the PR description as new rendering code, not just new data; or
+- leaves that batch's exercises out of the PR and says so plainly, listing which
+  `draft_exercise_id`s were skipped and why.
+
+Either way, nothing merges without a human looking at it first - same rule as every other
+PR in this project.

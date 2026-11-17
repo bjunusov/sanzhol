@@ -29,3 +29,8 @@ UNMAPPED_REASONS = {
 TAXONOMY_LEVELS = {"grade", "topic", "subtopic"}
 
 PAGE_ROLES = {"explanation", "exercise", "non_mathematical"}
+
+# METHODOLOGY.md §11.2 - one entry per shape app.js's own renderer already knows how to
+# draw and check. Required fields and the arithmetic identity each type must satisfy are
+# enforced in validate_draft_exercises.py, not here.
+EXERCISE_TYPES = {"choice", "visual", "input", "missing", "story"}

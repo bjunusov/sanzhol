@@ -1,0 +1,260 @@
+name: "Agent 3 Test - build exercises for approved skills (manual)"
+
+# Manual trigger only. No schedule. This workflow does NOT touch Google
+# Drive or any PDF, and it does NOT read every skill in the catalog - only
+# the ones a human has already set status: "approved" on, in
+# math-catalog/drafts/draft_skills.jsonl, on the branch this workflow runs
+# from (METHODOLOGY.md §11.4's pilot allowance: building from "approved",
+# not yet promoted, skills, specifically to test the pipeline end to end).
+#
+# It writes math-catalog/drafts/draft_exercises.jsonl-shaped records as a
+# workflow artifact - never directly to any branch. A human (or a follow-up
+# step outside this workflow) decides whether to materialize them into the
+# repo, same as every other agent output in this project.
+on:
+  workflow_dispatch:
+    inputs:
+      max_skills:
+        description: "Build exercises for at most this many approved skills this run (keeps one run's turns/cost bounded)"
+        required: false
+        type: string
+        default: "15"
+      skill_ids:
+        description: "Optional: comma-separated draft_ids to restrict to (must already be status: approved). Leave blank to use the first <max_skills> approved skills found."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  # Same reasoning as Agent 2's workflow: anthropics/claude-code-action@v1
+  # requests its own GitHub OIDC token every run, independent of Google/WIF.
+  id-token: write
+
+concurrency:
+  group: agent3-exercise-builder-test
+  cancel-in-progress: false
+
+jobs:
+  build-exercises:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout this repo at the triggering ref (required by claude-code-action)
+        uses: actions/checkout@v4
+
+      - name: Verify the methodology and draft skills file actually exist (before any paid API call)
+        run: |
+          set -euo pipefail
+          if [ ! -f "math-catalog/METHODOLOGY.md" ]; then
+            echo "::error::math-catalog/METHODOLOGY.md not found on this ref. Stopping - no API call made."
+            exit 1
+          fi
+          if [ ! -f "math-catalog/drafts/draft_skills.jsonl" ]; then
+            echo "::error::math-catalog/drafts/draft_skills.jsonl not found on this ref. Stopping - no API call made."
+            exit 1
+          fi
+          echo "Found both input files - proceeding."
+
+      - name: Filter to approved skills only (this is Agent 3's entire allowlist)
+        env:
+          MAX_SKILLS: ${{ inputs.max_skills }}
+          SKILL_IDS: ${{ inputs.skill_ids }}
+        run: |
+          set -euo pipefail
+          mkdir -p agent3-input
+          python3 .github/scripts/filter_approved_skills.py \
+            math-catalog/drafts/draft_skills.jsonl agent3-input \
+            --max-skills "${MAX_SKILLS:-15}" \
+            --skill-ids "${SKILL_IDS:-}"
+
+      - name: Create the output directory Agent 3 is allowed to write to
+        run: mkdir -p agent3-output
+
+      - name: "Agent 3 (Exercise Designer) - build exercises, read-only inputs"
+        id: agent
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are the Exercise Designer agent for the Sanzhol project.
+
+            Read the existing methodology: math-catalog/METHODOLOGY.md - specifically
+            §11 (draft exercise proposals: schema, the five controlled exercise types
+            and their required fields/arithmetic identities, the review lifecycle, and
+            the §11.4 pilot allowance you are operating under) and §6 (your role: you
+            never edit skills, never invent catalog data, never copy or lightly
+            paraphrase textbook exercises verbatim - write an original exercise that
+            tests the same skill).
+
+            Then read ONLY agent3-input/approved-skills.json - the complete list of
+            skills you are allowed to build exercises for this run (a human has already
+            set status: "approved" on every one of these; you may not use any skill
+            that isn't in this file). Do not read any other file, and do not re-read
+            the full pilot textbook pages - each skill record already carries its own
+            title, definition, concepts, and common_errors, which is what you have to
+            work from.
+
+            For EACH skill in agent3-input/approved-skills.json, write one or two
+            draft_exercise records (§11.1) that:
+            - test that specific skill, not a neighboring one - re-read the skill's
+              own `definition` and `structural_conditions` before writing the exercise;
+            - pick whichever of the five existing exercise_types (§11.2: choice, visual,
+              input, missing, story) genuinely fits the skill. If NONE of the five fit
+              (e.g. the skill is about comparison, place-value representation, or
+              anything that isn't one addition fact), do not force it into a type that
+              doesn't belong - instead write a draft_exercise_type_proposal (§11.2) for
+              that skill and move on; do not write a draft_exercise for that skill this
+              run.
+            - are colorful and interesting to a Grade 2 child in tone (the prompt text
+              and, for "story" type, the word-problem text) while staying mathematically
+              exact - never sacrifice correctness for flavor;
+            - before writing, work out your own arithmetic by hand and set
+              `correctness_check` to the exact identity you used (e.g. "7 + 5 == 12") -
+              a mechanical validator re-derives this after you write it and will reject
+              the whole batch if your arithmetic is wrong, so check it yourself first;
+            - write every exercise in the same language as the skill's own
+              source_language field (kk or ru) - never translate a kk skill's exercise
+              into Russian or vice versa.
+
+            Rules for this run:
+            - Every draft_exercise and draft_exercise_type_proposal you write has
+              status: "pending_review", reviewed_by: null, promoted_to: null - you never
+              approve, promote, or assign a permanent SNJ-EX-... ID yourself, even
+              provisionally.
+            - draft_exercise_id values are "DRAFT-EX-<today's date, YYYY-MM-DD>-NNNN",
+              sequential and unique within this run's output.
+            - Use the skill's own exact draft_id (from approved-skills.json) as
+              skill_id - never invent or guess one.
+            - If you genuinely cannot write a good exercise for a skill (not just a
+              type mismatch, but the skill itself is too abstract or ambiguous to turn
+              into a concrete exercise), skip it and say so plainly in your final
+              summary rather than writing something weak just to cover every skill.
+
+            You have two deliverables. Produce both:
+
+            1. **Write the structured JSON file** `agent3-output/exercise-results.json`
+               (you have Write access ONLY to that one path) with exactly this shape:
+               ```json
+               {
+                 "schema_version": "sanzhol-agent3-exercises-v1",
+                 "generated_at": "<ISO 8601 UTC timestamp of now>",
+                 "methodology_version": "1.2",
+                 "draft_exercises": [ /* §11.1 records, as described above */ ],
+                 "draft_exercise_type_proposals": [ /* §11.2 records, may be [] */ ]
+               }
+               ```
+
+            2. **Then write a short prose summary as your final answer** (not in the
+               JSON file): how many skills you were given, how many exercises you
+               wrote, how many skills you skipped (and why - type mismatch vs. too
+               ambiguous), and any type proposals you had to write. Under 300 words.
+          # Both Write(...) and Edit(...) are granted for agent3-output/** for the same
+          # reason as Agent 1/2's workflows - some Claude Code CLI versions reportedly
+          # only consult Edit(path)/Read(path) permission rules, not Write(path).
+          claude_args: >-
+            --allowedTools "Read(agent3-input/**),Read(math-catalog/METHODOLOGY.md),Write(agent3-output/**),Edit(agent3-output/**)"
+            --max-turns 12
+            --model claude-sonnet-5-5
+
+      - name: Write Agent 3's output and usage to the job summary
+        if: always()
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          {
+            echo "## Agent 3 (Exercise Designer) run"
+            echo
+            if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
+              echo "_No execution file was produced - the result is not recoverable. Check the Anthropic Console usage page to confirm the run was billed._"
+            else
+              NORMALIZED=$(jq -c '
+                if type == "array" then
+                  ([ .[] | select(.type == "result") ] | last) // (last // {})
+                else
+                  .
+                end
+              ' "$FILE" 2>/dev/null)
+              if [ -z "$NORMALIZED" ] || [ "$NORMALIZED" = "null" ]; then
+                NORMALIZED='{}'
+              fi
+              RESULT_TEXT=$(echo "$NORMALIZED" | jq -r '.result // .response // empty' 2>/dev/null || true)
+              if [ -n "$RESULT_TEXT" ]; then
+                echo "$RESULT_TEXT"
+              else
+                echo "_Could not find a '.result' or '.response' field in the execution file this run._"
+              fi
+              echo
+              echo "**Limitations:** every exercise above is status: pending_review - a human"
+              echo "still has to approve each one (§11.3) before Agent 4 may wire it into the"
+              echo "app (§12.1). Nothing was approved, promoted, or wired into the app by this run."
+              echo
+              echo "### Usage (best effort)"
+              echo "$NORMALIZED" | jq -r '"- turns used: \(.num_turns // "not reported")", "- cost (USD): \(.total_cost_usd // "not reported")", "- input tokens: \(.usage.input_tokens // "not reported")", "- output tokens: \(.usage.output_tokens // "not reported")"' 2>/dev/null \
+                || echo "- Could not parse usage fields - check the Anthropic Console usage page."
+              echo
+              echo "_Anthropic Console usage dashboards remain the authoritative source for token counts and billed cost._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Repair minor JSON formatting issues (no content changes)
+        if: always()
+        run: |
+          JSON_FILE="agent3-output/exercise-results.json"
+          if [ -f "$JSON_FILE" ]; then
+            python3 .github/scripts/repair_agent1_output.py "$JSON_FILE" "agent3-output/exercise-results.repaired.json"
+          else
+            echo "No ${JSON_FILE} to repair - the next step will report this."
+          fi
+
+      - name: Fail clearly if Claude was skipped, produced no exercises, or wrote bad JSON
+        id: validate
+        if: always()
+        run: |
+          FILE="${{ steps.agent.outputs.execution_file }}"
+          if [ -z "$FILE" ] || [ ! -s "$FILE" ]; then
+            echo "::error::Claude Code did not actually run - no non-empty execution file was produced."
+            exit 1
+          fi
+          echo "Confirmed a non-empty execution file was produced - Claude Code actually ran."
+
+          JSON_FILE="agent3-output/exercise-results.json"
+          if [ ! -f "$JSON_FILE" ]; then
+            echo "::error::Agent 3 did not write ${JSON_FILE}. The prose summary above (if any) is not a substitute."
+            exit 1
+          fi
+
+          VALIDATE_FILE="agent3-output/exercise-results.repaired.json"
+          if [ ! -f "$VALIDATE_FILE" ]; then
+            VALIDATE_FILE="$JSON_FILE"
+          fi
+
+          # The combined file has draft_exercises/draft_exercise_type_proposals at
+          # its top level; validate_draft_exercises.py expects them as separate
+          # drafts/*.jsonl files under a directory, so unpack into that shape here.
+          mkdir -p agent3-validate/drafts
+          python3 -c "
+          import json, sys
+          doc = json.load(open('$VALIDATE_FILE', encoding='utf-8'))
+          with open('agent3-validate/drafts/draft_exercises.jsonl', 'w', encoding='utf-8') as f:
+              for rec in doc.get('draft_exercises') or []:
+                  f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+          with open('agent3-validate/drafts/draft_exercise_type_proposals.jsonl', 'w', encoding='utf-8') as f:
+              for rec in doc.get('draft_exercise_type_proposals') or []:
+                  f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+          "
+          python3 .github/scripts/validate_draft_exercises.py agent3-validate \
+            --known-skill-ids agent3-input/approved-skill-ids.txt
+
+      - name: Upload Agent 3's exercises as a workflow artifact
+        if: steps.validate.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent3-exercises_${{ github.run_id }}
+          path: agent3-output/exercise-results.repaired.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove generated inputs and outputs from the runner
+        if: always()
+        run: rm -rf agent3-input agent3-output agent3-validate
