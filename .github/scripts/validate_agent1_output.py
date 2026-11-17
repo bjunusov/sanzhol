@@ -21,19 +21,22 @@ UNMAPPED_REASONS = {
     "puzzle_or_game", "measurement_practical", "unusual_format",
 }
 SKILL_KINDS = {"conceptual", "procedural", "representational", "modelling", "reasoning"}
-# §2.3, including the compose/decompose/name fix from PR #7's review.
+# §2.3, including the compose/decompose/name fix from PR #7's review and the
+# find_missing/restore/substitute/apply fix found while materializing the
+# Grade 2 draft catalog.
 TASK_TYPES = {
     "compute", "simplify", "transform", "solve", "compare", "estimate", "convert",
     "construct", "measure", "represent", "read", "classify", "model", "prove",
     "verify", "count", "find_parameter", "compose", "decompose", "name",
+    "find_missing", "restore", "substitute", "apply",
 }
 TAXONOMY_LEVELS = {"topic", "subtopic"}
 
 DRAFT_SKILL_REQUIRED_KEYS = {
     "draft_id", "status", "reviewed_by", "review_notes", "duplicate_of", "promoted_to",
-    "source_language", "textbook_id", "locator", "page_role", "proposed_skill",
-    "no_exercises_found", "unmapped_reason", "overlap_candidates", "confidence",
-    "uncertainty_note", "created_by", "created_at",
+    "source_language", "textbook_id", "locator", "page_role", "taxonomy_path",
+    "proposed_skill", "no_exercises_found", "unmapped_reason", "overlap_candidates",
+    "confidence", "uncertainty_note", "created_by", "created_at",
 }
 PROPOSED_SKILL_REQUIRED_KEYS = {
     "skill_kind", "task_type", "concepts_text", "method_text",
@@ -135,6 +138,11 @@ def validate(doc, expect_page_range=None):
 
         if rec["page_role"] not in PAGE_ROLES:
             err(f"{where}.page_role must be one of {sorted(PAGE_ROLES)}, got {rec['page_role']!r}")
+
+        taxonomy_path = rec["taxonomy_path"]
+        if not taxonomy_path or not isinstance(taxonomy_path, str):
+            err(f"{where}.taxonomy_path must be a non-empty string (a real taxonomy_id or "
+                f"a draft_taxonomy_id - §3.1a/§10.1a), got {taxonomy_path!r}")
 
         locator = rec["locator"]
         page_num = None
