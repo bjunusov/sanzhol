@@ -16,14 +16,37 @@ A Duolingo-style math learning app for students in Kazakhstan. The student inter
 - A wrong answer comes back at the end of the lesson as "Қайталау" (review)
 - XP is saved in the browser only. There are no accounts and no database.
 
+## Milestone 1: Atomic Skills learning path
+
+- Grade screen (1–11). Grade 2 is open; the others say «Жақында».
+- 7 Grade 2 topics, each a visual path of its Atomic Skills (68 in total), grouped by subtopic.
+- Tap a skill to see its card: definition, skill type, concepts, textbook page.
+- All 68 skills are still drafts and are labelled «Жоба». In `student` mode (see `config.js`) drafts are hidden.
+- The original demo lesson is kept as «Демо сабақ».
+
+After the catalog changes, rebuild the path data:
+
+```bash
+python3 tools/build_learning_path.py
+```
+
 ## Files
 
 | File | What it does |
 |------|--------------|
 | `index.html` | The page skeleton |
 | `style.css` | Colors, fonts and layout |
-| `app.js` | Questions, hearts, XP and screens. **Edit the `QUESTIONS` list here to change the questions.** |
+| `config.js` | Development or student mode |
+| `app.js` | Exercise engine: lesson screen, hearts, XP, mascot, and the demo questions |
+| `js/path.js` | Grade, topic and learning-path screens, skill card |
+| `js/registry.js` | Finds and loads the exercises for each skill |
+| `js/progress.js` | Saves progress per skill (in this browser for now) |
+| `data/learning-path.json` | Generated from `math-catalog/` - do not edit by hand |
+| `data/exercise-registry.json` | Which exercise sets belong to which skill |
+| `tools/build_learning_path.py` | Builds `data/learning-path.json` from the catalog |
 | `server.js` | A tiny local web server |
+
+How the parts fit together: `docs/ARCHITECTURE.md`.
 
 ## Run it on your computer
 

@@ -1,7 +1,11 @@
-// Санжол — first version.
+// Санжол — exercise engine (lesson screen, hearts, XP, mascot).
 // Everything a student sees is in Kazakh. Progress is saved only in this browser (no accounts, no database).
+// The grade / topic / skill path lives in js/path.js; which exercises belong to which skill
+// lives in data/exercise-registry.json (see docs/ARCHITECTURE.md).
 
-// ---------- Lesson content ----------
+// ---------- Demo lesson content ----------
+// Registered in data/exercise-registry.json as set DEMO-ADDITION-01 (format "builtin").
+// It is not linked to any Atomic Skill. New exercises go into exercise files, not here.
 // Each question has a type that controls how it is shown.
 const QUESTIONS = [
   { type: "choice", prompt: "Жауапты таңда", a: 2, b: 3, options: [4, 5, 6, 3], answer: 5 },
@@ -20,15 +24,6 @@ const QUESTIONS = [
 const MAX_HEARTS = 5;
 const XP_PER_ANSWER = 10;
 const PERFECT_BONUS = 10;
-
-// The learning path. Only the first lesson is playable in this version.
-const PATH = [
-  { title: "Алғашқы қосу", playable: true, x: "0px" },
-  { title: "Алмалармен санау", x: "-62px" },
-  { title: "20-ға дейін қосу", x: "-30px" },
-  { title: "Бауырсақ есептері", x: "40px" },
-  { title: "Бөлім сыйлығы", chest: true, x: "64px" },
-];
 
 // ---------- Saving progress in the browser ----------
 const store = {
@@ -114,54 +109,23 @@ function topbar() {
   </header>`;
 }
 
-// ---------- Home screen: the learning path ----------
+// ---------- Home screen ----------
+// The home screen is the grade / topic / skill path (js/path.js).
 function showHome() {
   lesson = null;
-  const done = profile.lessonsDone > 0;
-  const nodes = PATH.map((node, i) => {
-    let state = "locked";
-    if (node.playable) state = done ? "done" : "current";
-    const icon = node.chest ? ICON.chest : state === "locked" ? ICON.lock : state === "done" ? ICON.check : ICON.star;
-    return `<li style="--x:${node.x}">
-      ${state === "current" ? `<span class="start-tag">Бастау</span>` : ""}
-      <div class="stone-wrap ${state}">
-        <button class="stone ${state}" data-node="${i}" aria-label="${node.title}">${icon}</button>
-      </div>
-      <span class="stone-label">${node.title}</span>
-    </li>`;
-  }).join("");
-
-  const bubble = done
-    ? `Жарайсың! Бірінші сабақ аяқталды.<small>Келесі сабақтар жақында ашылады. Қайта ойнап, тағы XP жина!</small>`
-    : `Сәлем! Мен Барыспын.<small>Бірге қосуды үйренейік. Бірінші сабақты бас!</small>`;
-
-  app.innerHTML = `${topbar()}
-    <main class="home">
-      <div class="greeting">${mascot()}<div class="bubble">${bubble}</div></div>
-      <section class="unit">
-        <div class="eyebrow">1-бөлім · 1-сынып</div>
-        <h1>Сандарды қосу</h1>
-        <p>${QUESTIONS.length} сұрақ · ${QUESTIONS.length * XP_PER_ANSWER + PERFECT_BONUS} XP дейін</p>
-      </section>
-      <ol class="path">${nodes}</ol>
-    </main>`;
-
-  app.querySelectorAll(".stone").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      const node = PATH[btn.dataset.node];
-      if (node.playable) startLesson();
-      else toast(node.chest ? "Сыйлық бөлімнің соңында ашылады" : "Бұл сабақ жақында ашылады");
-    })
-  );
-  window.scrollTo(0, 0);
+  window.SanzholPath.showHome();
 }
 
 // ---------- Lesson ----------
 let lesson = null;
 
-function startLesson() {
+// questions: an array of question objects (the shapes renderQuestion knows).
+// meta: { setId, skillIds } - who these questions belong to, for progress tracking.
+function startLesson(questions = QUESTIONS, meta = { setId: "DEMO-ADDITION-01", skillIds: [] }) {
   lesson = {
-    queue: QUESTIONS.map((_, i) => i), // questions still to solve; a wrong one goes back to the end
+    questions,
+    meta,
+    queue: questions.map((_, i) => i), // questions still to solve; a wrong one goes back to the end
     solved: 0,
     hearts: MAX_HEARTS,
     mistakes: 0,
@@ -192,10 +156,10 @@ function equationHTML(q) {
 }
 
 function renderQuestion() {
-  const q = QUESTIONS[lesson.current];
+  const q = lesson.questions[lesson.current];
   const isReview = lesson.seen.has(lesson.current);
   lesson.seen.add(lesson.current);
-  const pct = Math.round((lesson.solved / QUESTIONS.length) * 100);
+  const pct = Math.round((lesson.solved / lesson.questions.length) * 100);
 
   let body = "";
   if (q.type === "visual") {
@@ -279,7 +243,7 @@ function updateBlank() {
 function renderBar() {
   const bar = document.getElementById("bar");
   const inner = document.getElementById("bar-inner");
-  const q = QUESTIONS[lesson.current];
+  const q = lesson.questions[lesson.current];
   bar.className = "action-bar";
 
   if (!lesson.checked) {
@@ -307,7 +271,7 @@ function renderBar() {
 
 function check() {
   if (lesson.choice === null || lesson.checked) return;
-  const q = QUESTIONS[lesson.current];
+  const q = lesson.questions[lesson.current];
   const right = lesson.choice === q.answer;
   lesson.checked = true;
 
@@ -323,7 +287,7 @@ function check() {
   if (right) {
     lesson.solved += 1;
     lesson.xp += XP_PER_ANSWER;
-    const pct = Math.round((lesson.solved / QUESTIONS.length) * 100);
+    const pct = Math.round((lesson.solved / lesson.questions.length) * 100);
     document.getElementById("progress").style.width = pct + "%";
   } else {
     lesson.hearts -= 1;
@@ -349,11 +313,12 @@ function confetti() {
 function showResult() {
   const perfect = lesson.mistakes === 0;
   const earned = lesson.xp + (perfect ? PERFECT_BONUS : 0);
-  const accuracy = Math.round((QUESTIONS.length / (QUESTIONS.length + lesson.mistakes)) * 100);
+  const accuracy = Math.round((lesson.questions.length / (lesson.questions.length + lesson.mistakes)) * 100);
   profile.xp += earned;
   profile.lessonsDone += 1;
   store.set("sanzhol.xp", profile.xp);
   store.set("sanzhol.lessonsDone", profile.lessonsDone);
+  window.SanzholProgress?.recordSet(lesson.meta, { accuracy, mistakes: lesson.mistakes, xp: earned });
 
   app.innerHTML = `<main class="finish">
     ${confetti()}
@@ -383,14 +348,14 @@ function showOutOfHearts() {
       <button class="btn ghost" id="home">Басты бетке оралу</button>
     </div>
   </main>`;
-  document.getElementById("retry").addEventListener("click", startLesson);
+  document.getElementById("retry").addEventListener("click", () => startLesson(lesson.questions, lesson.meta));
   document.getElementById("home").addEventListener("click", showHome);
 }
 
 // ---------- Keyboard shortcuts (for computers) ----------
 document.addEventListener("keydown", (e) => {
   if (!lesson || lesson.current === null || !document.getElementById("bar")) return;
-  const q = QUESTIONS[lesson.current];
+  const q = lesson.questions[lesson.current];
   if (e.key === "Enter") {
     if (e.target.closest("button")) return; // the focused button handles Enter itself
     e.preventDefault();
@@ -403,5 +368,12 @@ document.addEventListener("keydown", (e) => {
     pick(q.options[Number(e.key) - 1]);
   }
 });
+
+// Other modules start lessons through this, never by touching the variables above.
+window.SanzholEngine = {
+  startLesson,
+  builtinSets: { QUESTIONS },
+  questionTypes: ["choice", "visual", "input", "missing", "story"],
+};
 
 showHome();
