@@ -20,6 +20,12 @@ from catalog_vocab import (
     SOURCE_LANGS, SKILL_KINDS, TASK_TYPES, UNMAPPED_REASONS, TAXONOMY_LEVELS,
 )
 
+# METHODOLOGY.md §10.3's full review lifecycle for a draft skill.
+SKILL_STATUSES = {
+    "pending_review", "needs_clarification", "approved", "rejected",
+    "duplicate_of", "promoted",
+}
+
 DRAFT_SKILL_REQUIRED_KEYS = {
     "draft_id", "status", "reviewed_by", "review_notes", "duplicate_of", "promoted_to",
     "source_language", "textbook_id", "locator", "page_role", "proposed_skill",
@@ -190,14 +196,35 @@ def validate(base_dir):
         else:
             seen_draft_ids.add(did)
 
-        if rec["status"] != "pending_review":
-            err(f"{where}.status must be 'pending_review' - got {rec['status']!r}")
-        if rec["reviewed_by"] is not None:
-            err(f"{where}.reviewed_by must be null")
-        if rec["promoted_to"] is not None:
-            err(f"{where}.promoted_to must be null")
-        if rec["duplicate_of"] is not None:
-            err(f"{where}.duplicate_of must be null")
+        status = rec["status"]
+        if status not in SKILL_STATUSES:
+            err(f"{where}.status must be one of {sorted(SKILL_STATUSES)} (§10.3) - "
+                f"got {status!r}")
+
+        # §10.3's lifecycle: pending_review is the only status with no reviewer yet.
+        # Everything else means a Taxonomy Manager (or, as a documented pilot
+        # allowance, a human directly via the review page) has looked at it.
+        if status == "pending_review":
+            if rec["reviewed_by"] is not None:
+                err(f"{where}.reviewed_by must be null while status is 'pending_review'")
+        elif rec["reviewed_by"] is None:
+            err(f"{where}.reviewed_by must be set once status leaves 'pending_review' "
+                f"(got status {status!r} with reviewed_by: null)")
+
+        if status == "rejected" and not rec["review_notes"]:
+            err(f"{where}.review_notes is required when status is 'rejected' (§10.3)")
+
+        if status == "duplicate_of":
+            if not rec["duplicate_of"]:
+                err(f"{where}.duplicate_of must be set when status is 'duplicate_of'")
+        elif rec["duplicate_of"] is not None:
+            err(f"{where}.duplicate_of must be null unless status is 'duplicate_of'")
+
+        if status == "promoted":
+            if not rec["promoted_to"]:
+                err(f"{where}.promoted_to must be set when status is 'promoted'")
+        elif rec["promoted_to"] is not None:
+            err(f"{where}.promoted_to must be null unless status is 'promoted'")
 
         if rec["source_language"] not in SOURCE_LANGS:
             err(f"{where}.source_language must be one of {sorted(SOURCE_LANGS)}")
