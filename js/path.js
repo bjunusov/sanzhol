@@ -36,12 +36,8 @@ window.SanzholPath = (() => {
   async function ensureData() {
     if (data || loadError) return;
     try {
-      const [res] = await Promise.all([
-        fetch(config.learningPathUrl),
-        window.SanzholRegistry.load(config.exerciseRegistryUrl),
-      ]);
-      if (!res.ok) throw new Error(`${config.learningPathUrl}: ${res.status}`);
-      data = filterForMode(await res.json());
+      // structuredClone: filtering for student mode must not change the loaded copy
+      data = filterForMode(structuredClone(await window.SanzholContent.load(config)));
     } catch (err) {
       loadError = err;
       console.error(err);
@@ -152,7 +148,7 @@ window.SanzholPath = (() => {
 
   function renderGrades() {
     const demo = window.SanzholRegistry.getSet(DEMO_SET);
-    const demoDone = window.SanzholProgress.set(DEMO_SET).completions > 0 || profile.lessonsDone > 0;
+    const demoDone = window.SanzholProgress.set(DEMO_SET).completions > 0;
     const cards = GRADES.map((n) => {
       const g = gradeData(n);
       if (!g) {

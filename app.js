@@ -25,29 +25,8 @@ const MAX_HEARTS = 5;
 const XP_PER_ANSWER = 10;
 const PERFECT_BONUS = 10;
 
-// ---------- Saving progress in the browser ----------
-const store = {
-  get(key, fallback) {
-    try {
-      const v = localStorage.getItem(key);
-      return v === null ? fallback : JSON.parse(v);
-    } catch {
-      return fallback;
-    }
-  },
-  set(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      /* storage blocked: the app still works, it just won't remember */
-    }
-  },
-};
-
-const profile = {
-  xp: store.get("sanzhol.xp", 0),
-  lessonsDone: store.get("sanzhol.lessonsDone", 0),
-};
+// Progress (XP, lessons, mastery) is loaded and saved only by js/progress.js, and
+// questions are loaded only by js/registry.js - this file just runs the lesson screens.
 
 // ---------- Small pictures (SVG) ----------
 const ICON = {
@@ -104,7 +83,7 @@ function topbar() {
     <div class="brand">${ICON.star}Санжол</div>
     <div class="stats">
       <span class="stat hearts" title="Жүрек">${ICON.heart}${MAX_HEARTS}</span>
-      <span class="stat xp" title="XP ұпай">${ICON.xp}${profile.xp} XP</span>
+      <span class="stat xp" title="XP ұпай">${ICON.xp}${window.SanzholProgress.profile().xp} XP</span>
     </div>
   </header>`;
 }
@@ -430,15 +409,16 @@ function confetti() {
   return `<div class="confetti" aria-hidden="true">${html}</div>`;
 }
 
-function showResult() {
+async function showResult() {
   const perfect = lesson.mistakes === 0;
   const earned = lesson.xp + (perfect ? PERFECT_BONUS : 0);
   const accuracy = Math.round((lesson.total / (lesson.total + lesson.mistakes)) * 100);
-  profile.xp += earned;
-  profile.lessonsDone += 1;
-  store.set("sanzhol.xp", profile.xp);
-  store.set("sanzhol.lessonsDone", profile.lessonsDone);
-  window.SanzholProgress?.recordSet(lesson.meta, { accuracy, mistakes: lesson.mistakes, xp: earned });
+  try {
+    await window.SanzholProgress.recordLesson(lesson.meta, { accuracy, mistakes: lesson.mistakes, xp: earned });
+  } catch (err) {
+    console.error(err);
+    toast("Нәтиже сақталмады");
+  }
 
   app.innerHTML = `<main class="finish">
     ${confetti()}
@@ -496,4 +476,5 @@ window.SanzholEngine = {
   questionTypes: ["choice", "visual", "input", "missing", "story", ...Object.keys(MULTI_BLANKS)],
 };
 
-showHome();
+// Load saved progress first, so the top bar and the path show it from the first screen.
+window.SanzholProgress.load().catch((err) => console.error(err)).finally(showHome);

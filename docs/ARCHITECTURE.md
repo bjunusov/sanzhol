@@ -27,7 +27,12 @@ exercises/*  ──(listed in)──▶  data/exercise-registry.json  ◀── 
 | Learning path | `tools/build_learning_path.py`, `data/learning-path.json`, `js/path.js` | skills by `skill_id`; asks the registry for exercises |
 | Exercise registry | `data/exercise-registry.json`, `exercises/`, `js/registry.js` | which sets serve which `skill_id`s, and how to load each format |
 | Engine | `app.js` | how to play a list of questions; nothing about grades or skills |
-| Progress | `js/progress.js` | results by set ID and skill ID (browser storage for now) |
+| Content loading | `js/content.js` (+ `js/registry.js` loaders) | downloads the learning path, registry and question files |
+| Progress | `js/progress.js` | XP, lessons done, results by set ID and skill ID |
+| Storage | `js/storage.js` | where progress is saved (this browser for now) |
+
+The screens (`app.js`, `js/path.js`) never call `fetch` or `localStorage`: they ask
+`SanzholContent` / `SanzholRegistry` for content and `SanzholProgress` for progress.
 
 ## Stable IDs
 
@@ -68,6 +73,16 @@ Sets without `recovery` keep the original behaviour: the same question returns a
 
 `js/progress.js` counts completions per set and per skill. A lesson finished with at least 80%
 accuracy adds one mastery level (max 3). On the path a played skill shows stars; 3/3 turns it gold.
+
+## Connecting a backend later
+
+- **Progress:** write an adapter with `async get(key, fallback)` and `async set(key, value)`
+  that calls the server, and register it with `SanzholStorage.use(adapter)`. `SanzholProgress`
+  already awaits every save, and screens draw from its in-memory copy, so nothing else changes.
+  (Tested: a slow pretend-backend adapter received all saves and the screens showed its data.)
+- **Content:** point `config.js` URLs at API endpoints, or change `js/content.js` and the
+  `json` loader in `js/registry.js`. The path and lesson screens stay as they are.
+- Accounts, a database and teacher dashboards come after the student experience is approved.
 
 ## Scaling to thousands of sets
 
