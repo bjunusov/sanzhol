@@ -1,8 +1,9 @@
 name: "Agent 4 Test - wire approved exercises into the app (manual)"
 
-# Manual trigger only. No schedule. This is the one agent workflow in this
-# project that touches real application code (app.js/index.html/style.css)
-# and pushes a branch + opens a pull request - every earlier agent workflow
+# Manual trigger only. No schedule. Agent 4 registers approved exercises with the
+# app: it writes one exercise file per skill under exercises/ and links it to the
+# skill's stable ID in data/exercise-registry.json (docs/ARCHITECTURE.md). It never
+# edits app.js/index.html/style.css. It pushes a branch + opens a pull request - every earlier agent workflow
 # (1, 2, 3) only ever produced a read-only artifact. It NEVER merges that
 # pull request itself; a human reviews and merges it, same as every other
 # PR in this project.
@@ -20,7 +21,7 @@ on:
         required: true
         type: string
       lesson_title:
-        description: "Title for the new lesson node on the learning path (Kazakh)"
+        description: "Title for the new exercise set, shown on the skill card (Kazakh)"
         required: false
         type: string
         default: ""
@@ -50,7 +51,7 @@ jobs:
       - name: Verify the methodology, draft exercises, and app files actually exist (before any paid API call)
         run: |
           set -euo pipefail
-          for f in math-catalog/METHODOLOGY.md math-catalog/drafts/draft_exercises.jsonl app.js index.html style.css; do
+          for f in math-catalog/METHODOLOGY.md math-catalog/drafts/draft_exercises.jsonl data/exercise-registry.json data/learning-path.json; do
             if [ ! -f "$f" ]; then
               echo "::error::$f not found on this ref. Stopping - no API call made."
               exit 1
@@ -61,14 +62,29 @@ jobs:
       - name: Filter to the explicitly named, approved exercises only (this is Agent 4's entire allowlist)
         env:
           EXERCISE_IDS: ${{ inputs.exercise_ids }}
+          LESSON_TITLE: ${{ inputs.lesson_title }}
         run: |
           set -euo pipefail
           mkdir -p agent4-input
           python3 .github/scripts/filter_approved_exercises.py \
             math-catalog/drafts/draft_exercises.jsonl agent4-input \
             --exercise-ids "${EXERCISE_IDS}"
+          # passed via env and a file, never spliced into a command or the prompt
+          printf '%s' "${LESSON_TITLE}" > agent4-input/lesson-title.txt
+
+      - name: Stop early if this exact batch is already registered (no paid API call, no PR)
+        id: registered
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/validate_exercise_registry.py \
+            --check-registered agent4-input/approved-exercises.json
+          if grep -q '^already=true$' "$GITHUB_OUTPUT"; then
+            echo "### Already registered" >> "$GITHUB_STEP_SUMMARY"
+            echo "These exact exercises are already in data/exercise-registry.json - nothing to do." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Create a dedicated branch for this run (never commits directly to main)
+        if: steps.registered.outputs.already != 'true'
         run: |
           set -euo pipefail
           BRANCH="agent4/wire-exercises-${{ github.run_id }}"
@@ -76,10 +92,12 @@ jobs:
           echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
 
       - name: Create the output directory Agent 4 is allowed to write to
+        if: steps.registered.outputs.already != 'true'
         run: mkdir -p agent4-output
 
       - name: "Agent 4 (Санжол App Developer) - wire exercises into the app"
         id: agent
+        if: steps.registered.outputs.already != 'true'
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -91,77 +109,80 @@ jobs:
             never edit catalog data, never depend on taxonomy paths or titles as keys).
 
             Read ONLY agent4-input/approved-exercises.json - the exact, complete list of
-            exercises you may wire in this run, each already reviewed and approved by a
+            exercises you may register this run, each already reviewed and approved by a
             human. Do not read math-catalog/drafts/draft_exercises.jsonl itself or any
-            other draft file - only the filtered list you were given. Then read the
-            current app.js, index.html, and style.css to understand the existing app
-            before changing anything.
+            other draft file - only the filtered list you were given. Also read
+            docs/ARCHITECTURE.md, data/exercise-registry.json, data/learning-path.json,
+            and the existing files in exercises/ before changing anything.
 
-            Your job: extend the app so a student can play through a new lesson built
-            from exactly these approved exercises, reusing the existing rendering
-            engine, hearts/XP system, and Барыс mascot exactly as they already look -
-            you are extending this app, not redesigning it.
+            Your job: make these approved exercises playable by registering them with the
+            app's existing exercise registry. You do NOT edit app.js, index.html or
+            style.css - the learning path and the exercise engine already know how to
+            play any registered set.
 
             Specifically:
-            - The app today has one playable lesson (a flat QUESTIONS array) and a PATH
-              with one playable node. Restructure this into multiple lessons (an array
-              of lesson objects, each with its own title and its own list of questions)
-              if it isn't already, and add ONE new lesson from this run's approved
-              exercises, unlocked (playable) on the path after the existing lesson.
-            - Each approved exercise already has an exercise_type (choice, visual,
-              input, missing, story) and an `exercise` object shaped exactly like the
-              app's existing QUESTIONS entries. Copy that `exercise` object's fields
-              into the app's data EXACTLY as given - prompt, numbers, options, answer,
-              item, text, whatever it has. Never recompute, "improve", or retype any of
-              it; a mechanical check after this run rejects the whole PR if anything
-              doesn't match byte-for-byte.
-            - If an approved exercise's exercise_type has no existing renderer (this
-              would only happen if Agent 3 had to propose a new type, which is unusual
-              for this run), you may write new, tested rendering code for it in the same
-              style as the existing types (§12.2) - but if you are not confident you can
-              do this correctly and keep the existing types working, skip that exercise
-              instead and say so plainly in your summary, rather than guessing.
-            - Keep every exercise traceable: next to where each exercise is wired into
-              the app's data, add its draft_exercise_id as a short code comment, so a
-              future correction to one exercise is a one-line change (this is required,
-              not optional - see the project's standing instruction on saving agent work
-              durably).
-            - Do not touch anything under math-catalog/, .github/, or any other
-              workflow file. Do not touch package.json or server.js unless the app
-              genuinely cannot run without a change there (explain why if you do).
+            - Group the approved exercises by their skill_id. For each skill_id:
+              * Check that the skill_id appears in data/learning-path.json (as a
+                "skill_id" value). Link by this ID only - never by a title or taxonomy
+                path. If it is not there, register nothing for that skill and say so.
+              * Create ONE new file exercises/SET-<skill_id>-<NN>.json, where <NN> is
+                the next unused two-digit number for that skill (01 if none exists).
+                Content:
+                {"set_id": "SET-<skill_id>-<NN>", "skill_id": "<skill_id>",
+                 "questions": [ {"id": "<draft_exercise_id>", "type": "<exercise_type>",
+                                 ...every field of that exercise's `exercise` object...} ]}
+                Keep the exercises in the order you were given them.
+              * Append ONE entry to the "exercise_sets" list in
+                data/exercise-registry.json:
+                {"set_id": "SET-<skill_id>-<NN>", "title": "<the text in
+                 agent4-input/lesson-title.txt, or the skill's title from
+                 data/learning-path.json if that file is empty>", "status": "approved",
+                 "format": "json", "source": "exercises/SET-<skill_id>-<NN>.json",
+                 "skill_ids": ["<skill_id>"], "exercise_ids": [...in order...],
+                 "question_types": [...in order...], "question_count": <n>}
+                Never edit, reorder or remove an existing registry entry or exercise file.
+            - Preserve every exercise ID and every approved word and number EXACTLY:
+              copy each `exercise` object field for field (prompt, numbers, options,
+              answer, item, text, fill_prompt, left_prompt, ...). Never recompute,
+              "improve", translate or retype any of it; a mechanical check after this run
+              rejects the whole PR if anything differs.
+            - The app can render these exercise types: choice, visual, input, missing,
+              story, make_ten_steps, ten_frame. If an approved exercise has any other
+              type, do not register it and do not try to build a renderer - list its
+              draft_exercise_id and type in your summary as skipped (§12.2).
+            - Do not touch anything under math-catalog/, .github/, app.js, index.html,
+              style.css, js/, package.json or server.js.
 
-            You have two deliverables. Produce both:
+            You have three deliverables. Produce all of them:
 
-            1. **Edit app.js (and index.html/style.css only if genuinely needed)** to
-               add the new lesson, using the exact exercise content you were given.
+            1. **The new exercise file(s) and registry entry(ies)** described above.
 
-            2. **Write `agent4-output/manifest.json`** (you have Write access ONLY to
-               that one path) - a JSON array, one entry per exercise you wired in:
+            2. **Write `agent4-output/manifest.json`** - a JSON array, one entry per
+               exercise you registered:
                ```json
                [
                  {
                    "draft_exercise_id": "DRAFT-EX-2026-11-17-0001",
-                   "wired_as": { /* the exact `exercise` object you put into app.js for
-                                    this one, field for field - this is checked
-                                    automatically against what you were given */ }
+                   "wired_as": { /* the exact `exercise` object you put into the exercise
+                                    file for this one (without "id"/"type"), field for
+                                    field - checked automatically against what you were
+                                    given */ }
                  }
                ]
                ```
-               Every exercise you were given in agent4-input/approved-exercises.json
-               must appear here exactly once, unless you explicitly skipped it (then
-               say why in your final summary, and leave it out of the manifest).
+               Every exercise you were given must appear here exactly once, unless you
+               explicitly skipped it (then say why in your final summary).
 
             3. **Then write a short prose summary as your final answer** (not in a
-               file): what you changed in app.js/index.html/style.css, how many
-               exercises you wired in, any you skipped and why, and whether you had to
-               touch anything outside app.js. Under 300 words.
+               file): which set file(s) you created, for which skill_id(s), how many
+               exercises you registered, and any you skipped and why. Under 300 words.
           claude_args: >-
-            --allowedTools "Read(agent4-input/**),Read(math-catalog/METHODOLOGY.md),Read(app.js),Read(index.html),Read(style.css),Edit(app.js),Edit(index.html),Edit(style.css),Write(agent4-output/**),Edit(agent4-output/**)"
+            --allowedTools "Read(agent4-input/**),Read(math-catalog/METHODOLOGY.md),Read(docs/ARCHITECTURE.md),Read(data/exercise-registry.json),Read(data/learning-path.json),Read(exercises/**),Write(exercises/**),Edit(data/exercise-registry.json),Write(agent4-output/**),Edit(agent4-output/**)"
             --max-turns 20
             --model claude-sonnet-5-5
 
       - name: Write Agent 4's summary and usage to the job summary
-        if: always()
+        if: always() && steps.registered.outcome == 'success' && steps.registered.outputs.already != 'true'
         run: |
           FILE="${{ steps.agent.outputs.execution_file }}"
           {
@@ -201,7 +222,7 @@ jobs:
 
       - name: Fail clearly if Claude was skipped or wrote no manifest
         id: check-ran
-        if: always()
+        if: always() && steps.registered.outcome == 'success' && steps.registered.outputs.already != 'true'
         run: |
           FILE="${{ steps.agent.outputs.execution_file }}"
           if [ -z "$FILE" ] || [ ! -s "$FILE" ]; then
@@ -214,10 +235,17 @@ jobs:
             exit 1
           fi
 
-      - name: Check app.js still parses as valid JavaScript
+      - name: Check the registry - skill IDs, file paths, duplicate IDs, exact approved content
         id: syntax
         if: steps.check-ran.outcome == 'success'
-        run: node --check app.js
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- app.js index.html style.css js; then
+            echo "::error::Agent 4 changed app code (app.js/index.html/style.css/js). It may only add exercise files and registry entries."
+            exit 1
+          fi
+          python3 .github/scripts/validate_exercise_registry.py \
+            --approved agent4-input/approved-exercises.json
 
       - name: Verify every wired exercise's content matches exactly what was approved
         id: validate
@@ -236,20 +264,20 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add app.js index.html style.css
+          git add exercises data/exercise-registry.json
           if git diff --cached --quiet; then
-            echo "::error::Agent 4 wrote a valid manifest but made no changes to app.js/index.html/style.css - nothing to open a PR for."
+            echo "::error::Agent 4 wrote a valid manifest but added no exercise files or registry entries - nothing to open a PR for."
             exit 1
           fi
           git commit \
-            -m "Agent 4: wire approved exercises into the app" \
+            -m "Agent 4: register approved exercises" \
             -m "Exercises: ${EXERCISE_IDS}" \
             -m "Lesson title: ${LESSON_TITLE:-<untitled>}" \
             -m "Opened automatically by agent4-app-builder-test.yml. Draft PR - not merged by this workflow. A human reviews and merges separately."
           git push -u origin "$BRANCH"
           gh pr create --draft \
-            --title "Agent 4: wire exercises into app (run ${{ github.run_id }})" \
-            --body "Wires these approved draft exercises into the app, reusing the existing lesson engine: ${EXERCISE_IDS}. This PR was opened automatically and is **not merged automatically** - please review the diff against app.js before merging, same as every other PR in this project. Every wired exercise's content was mechanically checked to match exactly what was approved (see the job summary for this run for the full check)."
+            --title "Agent 4: register exercises (run ${{ github.run_id }})" \
+            --body "Registers these approved draft exercises in data/exercise-registry.json, each set linked to its stable skill ID: ${EXERCISE_IDS}. No app code was changed. This PR was opened automatically and is **not merged automatically** - please review the new exercise file(s) and registry entry before merging, same as every other PR in this project. Skill IDs, file paths, duplicate IDs and the exact approved content were all checked mechanically (see the job summary for this run)."
 
       - name: Remove generated inputs and outputs from the runner
         if: always()

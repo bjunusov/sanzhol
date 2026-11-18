@@ -848,26 +848,27 @@ yet either (§11.4's same pilot allowance applies here).
 A pull request, never self-merged, that:
 - reads only `approved` draft exercises (§11.3) - never a `pending_review` one, never
   writes exercise content itself;
-- extends the app's existing lesson data (today a single `QUESTIONS` array and a `PATH`
-  with one playable node, in `app.js`) with one new lesson per batch of approved
-  exercises that share a taxonomy topic, reusing the existing rendering, hearts/XP, and
-  mascot code exactly as styled - the App Developer never redesigns the app's look;
-- keeps every exercise's `draft_exercise_id` as a code comment or data attribute next to
-  where it's wired in, so a later correction to one exercise is a one-line change, not a
-  re-run of anything upstream (this is the whole point of saving every agent's work as
-  real files instead of ephemeral artifacts - see the project's standing instruction on
-  this).
+- registers them with the app's exercise registry instead of editing app code: for each
+  skill, one new file `exercises/SET-<skill_id>-<NN>.json` holding the exercises (each with
+  its `draft_exercise_id` as `id` and its `exercise_type` as `type`, every approved field
+  copied exactly), plus one new entry in `data/exercise-registry.json` linking that file to
+  the skill's stable `skill_id` (never a title or taxonomy path). It never edits or removes
+  an existing entry or file, and never touches `app.js`, `index.html`, `style.css` or `js/`;
+- is checked mechanically before the PR opens (`validate_exercise_registry.py`): the skill
+  ID exists in `data/learning-path.json`, the file path is `exercises/<set_id>.json`, no
+  set or exercise ID is duplicated, and every registered exercise matches what was approved;
+- is skipped entirely, with no paid API call and no PR, when the exact same batch is
+  already registered. A batch that is only partly registered, or registered with different
+  content, stops the run for a human to resolve.
 
 ### 12.2 New exercise types stay a human decision
 
 If a batch of approved exercises uses an `exercise_type` the app doesn't render yet
-(§11.2's `draft_exercise_type_proposal`), Agent 4 does not improvise a rendering for it
-to get the PR green. It either:
-- builds and tests the new renderer itself, as real code in the same PR, if the proposal
-  is simple and self-contained (e.g. a new comparison-symbol question type) - clearly
-  called out in the PR description as new rendering code, not just new data; or
-- leaves that batch's exercises out of the PR and says so plainly, listing which
-  `draft_exercise_id`s were skipped and why.
+(§11.2's `draft_exercise_type_proposal`), Agent 4 does not improvise a rendering for it.
+It leaves those exercises out of the PR and says so plainly, listing which
+`draft_exercise_id`s were skipped and why. A new renderer is built and tested as app code
+in a separate, human-reviewed change (as `make_ten_steps` and `ten_frame` were in
+Milestone 2), and only then can Agent 4 register exercises of that type.
 
 Either way, nothing merges without a human looking at it first - same rule as every other
 PR in this project.
