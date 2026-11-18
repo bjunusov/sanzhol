@@ -119,12 +119,22 @@ function showHome() {
 // ---------- Lesson ----------
 let lesson = null;
 
+// Question types answered by filling several blanks in order: the exercise fields they check.
+const MULTI_BLANKS = {
+  make_ten_steps: ["complement", "rest", "answer"],
+  ten_frame: ["fill", "left"],
+};
+
 // questions: an array of question objects (the shapes renderQuestion knows).
-// meta: { setId, skillIds } - who these questions belong to, for progress tracking.
+// meta: { setId, skillIds, recovery } - who these questions belong to (for progress tracking)
+//       and, optionally, how to help after a wrong answer (see js/methods.js).
 function startLesson(questions = QUESTIONS, meta = { setId: "DEMO-ADDITION-01", skillIds: [] }) {
   lesson = {
-    questions,
+    questions: questions.slice(), // grows when a fresh question is added after a mistake
+    original: questions,
+    total: questions.length,
     meta,
+    usedPairs: new Set(questions.filter((q) => q.b !== undefined).map((q) => `${q.a}+${q.b}`)),
     queue: questions.map((_, i) => i), // questions still to solve; a wrong one goes back to the end
     solved: 0,
     hearts: MAX_HEARTS,
@@ -132,7 +142,9 @@ function startLesson(questions = QUESTIONS, meta = { setId: "DEMO-ADDITION-01", 
     xp: 0,
     seen: new Set(),
     current: null,
-    choice: null, // the answer the student picked or typed
+    choice: null, // the answer the student picked or typed (an array for MULTI_BLANKS types)
+    active: 0, // which blank the keypad types into, for MULTI_BLANKS types
+    freshComing: false,
     checked: false,
   };
   nextQuestion();
@@ -142,7 +154,10 @@ function nextQuestion() {
   if (lesson.hearts <= 0) return showOutOfHearts();
   if (lesson.queue.length === 0) return showResult();
   lesson.current = lesson.queue.shift();
-  lesson.choice = null;
+  const blanks = MULTI_BLANKS[lesson.questions[lesson.current].type];
+  lesson.choice = blanks ? blanks.map(() => null) : null;
+  lesson.active = 0;
+  lesson.freshComing = false;
   lesson.checked = false;
   renderQuestion();
 }
@@ -155,11 +170,26 @@ function equationHTML(q) {
   return `<div class="equation">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span>${blank(lesson.choice)}</div>`;
 }
 
+function blankButton(i) {
+  const v = lesson.choice[i];
+  return `<button class="blank ${v !== null ? "filled" : ""} ${i === lesson.active ? "active" : ""}" data-blank="${i}"
+    aria-label="Бос орын ${i + 1}">${v ?? "?"}</button>`;
+}
+
+function tenFrameHTML(q) {
+  const cells = Array.from({ length: 10 }, (_, i) =>
+    `<span class="cell ${i < q.a ? "full" : ""}">${i < q.a ? q.item : ""}</span>`).join("");
+  return `<div class="tenframe-wrap" aria-label="Он ұяшықта ${q.a}, бөлек ${q.b}">
+    <div class="tenframe">${cells}</div><span class="group-plus">+</span><div class="group">${q.item.repeat(q.b)}</div>
+  </div>`;
+}
+
 function renderQuestion() {
   const q = lesson.questions[lesson.current];
   const isReview = lesson.seen.has(lesson.current);
+  const isFresh = Boolean(q.variantOf);
   lesson.seen.add(lesson.current);
-  const pct = Math.round((lesson.solved / lesson.questions.length) * 100);
+  const pct = Math.round((lesson.solved / lesson.total) * 100);
 
   let body = "";
   if (q.type === "visual") {
@@ -168,12 +198,25 @@ function renderQuestion() {
     </div>`;
   } else if (q.type === "story") {
     body = `<div class="story">${mascot()}<div class="bubble">${q.text}</div></div>`;
+  } else if (q.type === "make_ten_steps") {
+    body = `<div class="equation compact">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span><span class="op">?</span></div>
+      <div class="steps">
+        <div class="step-row"><span class="step-n">1</span>${q.a}<span class="op">+</span>${blankButton(0)}<span class="op">=</span>10</div>
+        <div class="step-row"><span class="step-n">2</span>10<span class="op">+</span>${blankButton(1)}<span class="op">=</span>${blankButton(2)}</div>
+      </div>`;
+  } else if (q.type === "ten_frame") {
+    body = `${tenFrameHTML(q)}
+      <div class="equation compact">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span><span class="op">?</span></div>
+      <div class="frame-questions">
+        <div class="frame-q"><span>${q.fill_prompt}</span>${blankButton(0)}</div>
+        <div class="frame-q"><span>${q.left_prompt}</span>${blankButton(1)}</div>
+      </div>`;
   } else {
     body = equationHTML(q);
   }
 
   let answers = "";
-  if (q.type === "input") {
+  if (q.type === "input" || MULTI_BLANKS[q.type]) {
     const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "del"];
     answers = `<div class="keypad">${keys
       .map((k) =>
@@ -199,7 +242,7 @@ function renderQuestion() {
       <span class="stat hearts" id="hearts">${ICON.heart}${lesson.hearts}</span>
     </div>
     <main class="question">
-      <p class="q-kind ${isReview ? "review" : ""}">${isReview ? "Қайталау" : "Жаңа сұрақ"}</p>
+      <p class="q-kind ${isReview || isFresh ? "review" : ""}">${isFresh ? "Жаңа мысал" : isReview ? "Қайталау" : "Жаңа сұрақ"}</p>
       <h2 class="q-prompt">${q.prompt}</h2>
       ${body}
       ${q.type === "visual" ? `<div class="equation" style="font-size:2.2rem">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span><span class="blank" id="blank">?</span></div>` : ""}
@@ -211,6 +254,13 @@ function renderQuestion() {
   document.getElementById("quit").addEventListener("click", showHome);
   app.querySelectorAll(".option").forEach((btn) => btn.addEventListener("click", () => pick(Number(btn.dataset.value))));
   app.querySelectorAll(".keypad button").forEach((btn) => btn.addEventListener("click", () => typeKey(btn.dataset.key)));
+  app.querySelectorAll("[data-blank]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      if (lesson.checked) return;
+      lesson.active = Number(btn.dataset.blank);
+      updateBlank();
+    })
+  );
   renderBar();
   window.scrollTo(0, 0);
 }
@@ -225,6 +275,21 @@ function pick(value) {
 
 function typeKey(key) {
   if (lesson.checked) return;
+  const q = lesson.questions[lesson.current];
+  const blanks = MULTI_BLANKS[q.type];
+  if (blanks) {
+    let i = lesson.active;
+    if (key === "del" && lesson.choice[i] === null && i > 0) i = lesson.active = i - 1;
+    let text = lesson.choice[i] === null ? "" : String(lesson.choice[i]);
+    if (key === "del") text = text.slice(0, -1);
+    else if (text.length < 2) text += key;
+    lesson.choice[i] = text === "" ? null : Number(text);
+    // move on once the blank has as many digits as its answer
+    if (key !== "del" && text.length >= String(q[blanks[i]]).length && i < blanks.length - 1) lesson.active = i + 1;
+    updateBlank();
+    renderBar();
+    return;
+  }
   let text = lesson.choice === null ? "" : String(lesson.choice);
   if (key === "del") text = text.slice(0, -1);
   else if (text.length < 3) text += key;
@@ -234,25 +299,44 @@ function typeKey(key) {
 }
 
 function updateBlank() {
+  if (Array.isArray(lesson.choice)) {
+    app.querySelectorAll("[data-blank]").forEach((btn) => {
+      const i = Number(btn.dataset.blank);
+      btn.textContent = lesson.choice[i] ?? "?";
+      btn.classList.toggle("filled", lesson.choice[i] !== null);
+      btn.classList.toggle("active", i === lesson.active && !lesson.checked);
+    });
+    return;
+  }
   const blank = document.getElementById("blank");
   if (!blank) return;
   blank.textContent = lesson.choice ?? "?";
   blank.classList.toggle("filled", lesson.choice !== null);
 }
 
+function answered() {
+  return Array.isArray(lesson.choice) ? lesson.choice.every((v) => v !== null) : lesson.choice !== null;
+}
+
+function isRight(q) {
+  const blanks = MULTI_BLANKS[q.type];
+  return blanks ? blanks.every((k, i) => lesson.choice[i] === q[k]) : lesson.choice === q.answer;
+}
+
 function renderBar() {
   const bar = document.getElementById("bar");
   const inner = document.getElementById("bar-inner");
   const q = lesson.questions[lesson.current];
+  const method = window.SanzholMethods?.get(lesson.meta.recovery?.worked_steps);
   bar.className = "action-bar";
 
   if (!lesson.checked) {
-    inner.innerHTML = `<button class="btn good" id="check" ${lesson.choice === null ? "disabled" : ""}>Тексеру</button>`;
+    inner.innerHTML = `<button class="btn good" id="check" ${answered() ? "" : "disabled"}>Тексеру</button>`;
     document.getElementById("check").addEventListener("click", check);
     return;
   }
 
-  const right = lesson.choice === q.answer;
+  const right = isRight(q);
   bar.classList.add(right ? "good" : "bad");
   const praise = ["Дұрыс! Жарайсың!", "Керемет!", "Тамаша!", "Өте жақсы!"];
   inner.innerHTML = `
@@ -260,7 +344,7 @@ function renderBar() {
       <span class="badge">${right ? ICON.check : ICON.cross}</span>
       <div>
         <strong>${right ? praise[lesson.solved % praise.length] : "Қате"}</strong>
-        <span>${right ? `${q.type === "missing" ? `${q.a} + ${q.answer} = ${q.total}` : `${q.a ?? ""}${q.a !== undefined ? ` + ${q.b} = ` : "Жауабы: "}${q.answer}`}` : `Дұрыс жауап: ${q.answer}`}</span>
+        ${feedbackText(q, right, method)}
       </div>
       ${right ? `<span class="xp-pop">+${XP_PER_ANSWER} XP</span>` : ""}
     </div>
@@ -269,11 +353,47 @@ function renderBar() {
   document.getElementById("next").focus();
 }
 
+function feedbackText(q, right, method) {
+  if (right) {
+    if (method) return `<span>${method.summary(q)}</span>`;
+    if (q.type === "missing") return `<span>${q.a} + ${q.answer} = ${q.total}</span>`;
+    return `<span>${q.a !== undefined ? `${q.a} + ${q.b} = ` : "Жауабы: "}${q.answer}</span>`;
+  }
+  if (!method) return `<span>Дұрыс жауап: ${q.answer}</span>`;
+  return `<span>Былай шығарамыз:</span>
+    <ol class="worked">${method.steps(q).map((s) => `<li>${s}</li>`).join("")}</ol>
+    ${lesson.freshComing ? `<em class="fresh-note">Енді осы әдіспен жаңа мысалды шеш.</em>` : ""}`;
+}
+
+// After a mistake: a fresh question with new numbers (if the set has a method for it),
+// otherwise the same question again at the end of the lesson.
+function queueRecovery(q) {
+  const method = window.SanzholMethods?.get(lesson.meta.recovery?.fresh_variant);
+  const fresh = method && method.variant(q, lesson.usedPairs);
+  if (!fresh) {
+    lesson.queue.push(lesson.current);
+    return;
+  }
+  lesson.usedPairs.add(`${fresh.a}+${fresh.b}`);
+  lesson.questions.push(fresh);
+  lesson.queue.unshift(lesson.questions.length - 1);
+  lesson.freshComing = true;
+}
+
 function check() {
-  if (lesson.choice === null || lesson.checked) return;
+  if (!answered() || lesson.checked) return;
   const q = lesson.questions[lesson.current];
-  const right = lesson.choice === q.answer;
+  const right = isRight(q);
   lesson.checked = true;
+  const blanks = MULTI_BLANKS[q.type];
+  if (blanks) {
+    app.querySelectorAll("[data-blank]").forEach((btn) => {
+      const i = Number(btn.dataset.blank);
+      btn.disabled = true;
+      btn.classList.remove("active");
+      btn.classList.add(lesson.choice[i] === q[blanks[i]] ? "right" : "wrong");
+    });
+  }
 
   app.querySelectorAll(".option").forEach((b) => {
     const v = Number(b.dataset.value);
@@ -287,12 +407,12 @@ function check() {
   if (right) {
     lesson.solved += 1;
     lesson.xp += XP_PER_ANSWER;
-    const pct = Math.round((lesson.solved / lesson.questions.length) * 100);
+    const pct = Math.round((lesson.solved / lesson.total) * 100);
     document.getElementById("progress").style.width = pct + "%";
   } else {
     lesson.hearts -= 1;
     lesson.mistakes += 1;
-    lesson.queue.push(lesson.current); // try this one again later
+    queueRecovery(q);
     const hearts = document.getElementById("hearts");
     hearts.innerHTML = `${ICON.heart}${lesson.hearts}`;
     hearts.classList.add("hit");
@@ -313,7 +433,7 @@ function confetti() {
 function showResult() {
   const perfect = lesson.mistakes === 0;
   const earned = lesson.xp + (perfect ? PERFECT_BONUS : 0);
-  const accuracy = Math.round((lesson.questions.length / (lesson.questions.length + lesson.mistakes)) * 100);
+  const accuracy = Math.round((lesson.total / (lesson.total + lesson.mistakes)) * 100);
   profile.xp += earned;
   profile.lessonsDone += 1;
   store.set("sanzhol.xp", profile.xp);
@@ -348,7 +468,7 @@ function showOutOfHearts() {
       <button class="btn ghost" id="home">Басты бетке оралу</button>
     </div>
   </main>`;
-  document.getElementById("retry").addEventListener("click", () => startLesson(lesson.questions, lesson.meta));
+  document.getElementById("retry").addEventListener("click", () => startLesson(lesson.original, lesson.meta));
   document.getElementById("home").addEventListener("click", showHome);
 }
 
@@ -361,7 +481,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     if (lesson.checked) nextQuestion();
     else check();
-  } else if (q.type === "input") {
+  } else if (q.type === "input" || MULTI_BLANKS[q.type]) {
     if (/^[0-9]$/.test(e.key)) typeKey(e.key);
     else if (e.key === "Backspace") typeKey("del");
   } else if (/^[1-4]$/.test(e.key)) {
@@ -373,7 +493,7 @@ document.addEventListener("keydown", (e) => {
 window.SanzholEngine = {
   startLesson,
   builtinSets: { QUESTIONS },
-  questionTypes: ["choice", "visual", "input", "missing", "story"],
+  questionTypes: ["choice", "visual", "input", "missing", "story", ...Object.keys(MULTI_BLANKS)],
 };
 
 showHome();

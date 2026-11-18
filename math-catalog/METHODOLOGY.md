@@ -776,6 +776,11 @@ to draw and check (`app.js`, `renderQuestion`/`equationHTML`/`check`). Each type
 | `input` | `prompt, a, b, answer` | `a + b == answer` |
 | `missing` | `prompt, a, total, options[], answer` | `a + answer == total`, `answer` is one of `options` |
 | `story` | `prompt, text, options[], answer` | `answer` is one of `options` (no arithmetic identity to recompute - the story text itself must state it; `correctness_check` says what the human reviewer should verify by hand) |
+| `make_ten_steps` | `prompt, a, b, complement, rest, answer` | `a + complement == 10`, `complement + rest == b`, `10 + rest == answer == a + b`; `complement`, `rest` in 1-9. The student fills `a + __ = 10`, then `10 + __ = __` |
+| `ten_frame` | `prompt, a, b, item, fill_prompt, left_prompt, fill, left, answer` | same identity as `make_ten_steps` with `fill`/`left`. A ten-frame shows `a` items; the student answers `fill_prompt` (items to fill the frame) and `left_prompt` (items left over) |
+
+`make_ten_steps` and `ten_frame` were added in Milestone 2 at the product owner's request, for
+the "make 10" method (skill P60), with their renderers built and tested in `app.js` (§12.2).
 
 A skill that doesn't fit any of these five (comparison, place-value representation,
 anything not reducible to one addition fact) has no exercise type yet. The Exercise

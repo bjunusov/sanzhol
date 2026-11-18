@@ -44,6 +44,8 @@ EXERCISE_TYPE_SPECS = {
     "input": {"fields": {"prompt", "a", "b", "answer"}},
     "missing": {"fields": {"prompt", "a", "total", "options", "answer"}},
     "story": {"fields": {"prompt", "text", "options", "answer"}},
+    "make_ten_steps": {"fields": {"prompt", "a", "b", "complement", "rest", "answer"}},
+    "ten_frame": {"fields": {"prompt", "a", "b", "item", "fill_prompt", "left_prompt", "fill", "left", "answer"}},
 }
 
 
@@ -83,6 +85,19 @@ def check_identity(where, exercise_type, exercise, err):
                 err(f"{where}: {a} + {answer} != {total} (exercise_type=missing)")
             if answer not in exercise["options"]:
                 err(f"{where}.exercise.answer ({answer!r}) is not one of options {exercise['options']!r}")
+        elif exercise_type in ("make_ten_steps", "ten_frame"):
+            # Both show the "make 10" method: a + first = 10, then 10 + second = answer.
+            first, second = ("complement", "rest") if exercise_type == "make_ten_steps" else ("fill", "left")
+            a, b, answer = exercise["a"], exercise["b"], exercise["answer"]
+            f, s = exercise[first], exercise[second]
+            if a + f != 10:
+                err(f"{where}: {a} + {f} != 10 ({first} must complete a to 10)")
+            if f + s != b:
+                err(f"{where}: {f} + {s} != {b} ({first} + {second} must equal b)")
+            if 10 + s != answer or a + b != answer:
+                err(f"{where}: 10 + {s} and {a} + {b} must both equal answer {answer}")
+            if not (1 <= f <= 9 and 1 <= s <= 9):
+                err(f"{where}: {first} and {second} must each be 1-9 (the sum must cross 10)")
         elif exercise_type == "story":
             if exercise["answer"] not in exercise["options"]:
                 err(f"{where}.exercise.answer ({exercise['answer']!r}) is not one of "

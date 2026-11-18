@@ -33,4 +33,6 @@ PAGE_ROLES = {"explanation", "exercise", "non_mathematical"}
 # METHODOLOGY.md §11.2 - one entry per shape app.js's own renderer already knows how to
 # draw and check. Required fields and the arithmetic identity each type must satisfy are
 # enforced in validate_draft_exercises.py, not here.
-EXERCISE_TYPES = {"choice", "visual", "input", "missing", "story"}
+# make_ten_steps and ten_frame were added in Milestone 2 at the product owner's request
+# (worked "make 10" method for skill P60), with renderers built and tested in app.js.
+EXERCISE_TYPES = {"choice", "visual", "input", "missing", "story", "make_ten_steps", "ten_frame"}

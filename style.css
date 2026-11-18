@@ -474,3 +474,73 @@ body.sheet-open { overflow: hidden; }
 .sheet-actions .btn.small { width: 100%; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes slide-up { from { transform: translateY(40px); } }
+
+/* =========================================================
+   Milestone 2: P60 "make 10" lesson, recovery, labels, mastery
+   ========================================================= */
+.badge.approved { color: var(--good-deep); background: var(--good-soft); border: 1.5px solid var(--good); }
+:root[data-theme="dark"] .badge.approved { color: var(--good); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge.approved { color: var(--good); } }
+.notice.dev .badge { margin-inline: 2px; }
+
+/* Blanks the student fills with the keypad (make_ten_steps, ten_frame) */
+button.blank { font: inherit; cursor: pointer; }
+.blank.active { box-shadow: 0 0 0 4px var(--sun); }
+.blank.right { border-style: solid; border-color: var(--good); background: var(--good-soft); color: var(--good); }
+.blank.wrong { border-style: solid; border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+
+.equation.compact { font-size: clamp(1.6rem, 8vw, 2.1rem); padding-block: 0; color: var(--muted); }
+.steps { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.step-row {
+  display: flex; align-items: center; gap: 0.3em;
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 10vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.step-row .op { color: var(--muted); font-weight: 700; }
+.step-n {
+  width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; margin-right: 0.3rem;
+  font-size: 0.9rem; background: var(--sky-soft); color: var(--sky); align-self: center;
+}
+
+/* Ten-frame: 2 rows of 5 cells */
+.tenframe-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.tenframe {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px;
+  background: var(--surface); border: 3px solid var(--sky); border-radius: 12px;
+}
+.tenframe .cell {
+  width: clamp(34px, 9vw, 42px); aspect-ratio: 1; max-width: 100%; display: grid; place-items: center;
+  border: 2px dashed var(--line); border-radius: 8px; font-size: clamp(1.3rem, 6vw, 1.6rem); line-height: 1;
+}
+.tenframe .cell.full { border-style: solid; border-color: var(--sky-soft); background: var(--sky-soft); }
+.tenframe-wrap .group { font-size: clamp(1.3rem, 6vw, 1.6rem); max-width: 96px; padding: 8px; }
+.frame-questions { display: flex; flex-direction: column; gap: 10px; }
+.frame-q {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px 8px 14px;
+  font-weight: 700;
+}
+.frame-q > span { min-width: 0; }
+.frame-q .blank { flex: none; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; }
+
+/* Worked steps in the feedback panel */
+.feedback > div { min-width: 0; }
+.worked { margin: 4px 0 2px; padding-left: 1.3em; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.fresh-note { display: block; font-style: normal; font-weight: 800; color: var(--ink); }
+
+/* Mastery stars under a path step and on the skill card */
+.mastery { display: inline-flex; gap: 2px; margin-top: -2px; }
+.mastery span { width: 18px; height: 18px; color: var(--locked-deep); }
+.mastery span.on { color: var(--sun); }
+.mastery svg { width: 100%; height: 100%; }
+.mastery-dd { display: flex; align-items: center; gap: 6px; }
+
+/* Exercise sets on the skill card */
+.set-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border: 2px solid var(--line); border-radius: 14px;
+}
+.set-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.set-info span { color: var(--muted); font-weight: 700; font-size: 0.88rem; }
+.set-row .btn { width: auto; flex: none; padding: 12px 18px; }
+.feedback .badge { padding: 0; border: 0; letter-spacing: normal; }

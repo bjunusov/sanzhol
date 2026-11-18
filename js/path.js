@@ -5,7 +5,8 @@
 // Uses the shared helpers from app.js at runtime: app, topbar(), mascot(), ICON, toast().
 window.SanzholPath = (() => {
   const config = window.SANZHOL_CONFIG;
-  const DEV = config.mode === "development";
+  // "review" (formerly "development"): the private preview for the product owner.
+  const DEV = config.mode === "review" || config.mode === "development";
   const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const DEMO_SET = "DEMO-ADDITION-01";
   const ZIGZAG = [0, -52, -78, -52, 0, 52, 78, 52]; // node offsets in px, repeating
@@ -29,6 +30,7 @@ window.SanzholPath = (() => {
   let data = null;
   let loadError = null;
   let view = { screen: "grades" }; // { screen: "grades" | "topics" | "path", grade, topicId }
+  let lastSkillId = null; // the skill whose lesson was last started, to scroll back to it
 
   // ---------- Data ----------
   async function ensureData() {
@@ -46,10 +48,12 @@ window.SanzholPath = (() => {
     }
   }
 
-  // Student mode keeps only approved records. Drafts never reach students.
+  // Student mode shows a skill only once it has a permanent SNJ-M ID (it was promoted)
+  // AND at least one approved exercise set. Drafts and approved-but-unpromoted skills never
+  // reach students.
   function filterForMode(raw) {
     if (DEV) return raw;
-    const ok = (r) => r.status === "approved" || r.status === "active";
+    const ok = (skill) => isPromoted(skill) && playableSets(skill).length > 0;
     raw.grades.forEach((g) => {
       g.topics = g.topics
         .map((t) => ({
@@ -65,17 +69,36 @@ window.SanzholPath = (() => {
     return raw;
   }
 
-  const isDraft = (rec) => rec.status !== "approved" && rec.status !== "active";
+  const isPromoted = (skill) => String(skill.skill_id).startsWith("SNJ-M-");
+  const isDraft = (skill) => !isPromoted(skill) && skill.status !== "approved";
   const gradeData = (n) => data && data.grades.find((g) => g.grade === n && g.skill_count > 0);
   const topicData = (g, id) => g.topics.find((t) => t.topic_id === id);
-  const draftBadge = (rec) => (isDraft(rec) ? `<span class="badge draft" title="Тексерілмеген жоба">Жоба</span>` : "");
+
+  // Review labels: «Жоба» = still under review; «Бекітілді» = approved, awaiting a permanent ID.
+  // Promoted skills (permanent SNJ-M ID) need no label.
+  function statusBadge(skills) {
+    const list = Array.isArray(skills) ? skills : [skills];
+    if (!DEV || !list.length) return "";
+    if (list.some(isDraft)) return `<span class="badge draft" title="Тексерілуде">Жоба</span>`;
+    if (list.some((k) => !isPromoted(k))) return `<span class="badge approved" title="Бекітілді, тұрақты ID күтуде">Бекітілді</span>`;
+    return "";
+  }
+  const skillsOf = (topicOrSection) =>
+    topicOrSection.sections ? topicOrSection.sections.flatMap((s) => s.skills) : topicOrSection.skills;
+
+  // Exercise sets a viewer may play: approved ones for students; in the review preview,
+  // sets still awaiting review as well (labelled as such on the skill card).
+  function playableSets(skill) {
+    return window.SanzholRegistry.setsForSkill(skill.skill_id)
+      .filter((s) => s.status === "approved" || (DEV && s.status === "pending_review"));
+  }
 
   function esc(text) {
     return String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   }
 
   function skillState(skill) {
-    const sets = window.SanzholRegistry.setsForSkill(skill.skill_id);
+    const sets = playableSets(skill);
     const progress = window.SanzholProgress.skill(skill.skill_id);
     if (progress.mastery >= window.SanzholProgress.MAX_MASTERY) return { state: "mastered", sets, progress };
     if (progress.completions > 0) return { state: "started", sets, progress };
@@ -108,14 +131,15 @@ window.SanzholPath = (() => {
     if (view.screen === "topics") renderTopics();
     else if (view.screen === "path") renderPath();
     else renderGrades();
-    window.scrollTo(0, 0);
+    if (view.screen !== "path") window.scrollTo(0, 0); // renderPath handles its own scrolling
   }
 
   function devBanner() {
     if (!DEV) return "";
     return `<div class="notice dev" role="note">
-      <span class="badge draft">Жоба</span>
-      <span>Әзірлеу нұсқасы. «Жоба» белгісі бар дағдылар әлі тексерілмеген және оқушыларға жарияланбайды.</span>
+      <span>Шолу нұсқасы (тек сізге). <span class="badge draft">Жоба</span> тексерілуде ·
+      <span class="badge approved">Бекітілді</span> тұрақты ID күтуде. Оқушылар дағдыны тұрақты ID және бекітілген
+      жаттығулар болғанда ғана көреді.</span>
     </div>`;
   }
 
@@ -139,7 +163,7 @@ window.SanzholPath = (() => {
       return `<button class="grade-card open" data-grade="${n}">
         <span class="grade-num">${n}</span><span class="grade-word">сынып</span>
         <span class="grade-meta">${g.topics.length} тақырып · ${g.skill_count} дағды</span>
-        ${draftBadge({ status: g.topics.some((t) => isDraft(t)) ? "draft" : "approved" })}</button>`;
+        ${statusBadge(g.topics.flatMap(skillsOf))}</button>`;
     }).join("");
 
     app.innerHTML = `${topbar()}
@@ -184,7 +208,7 @@ window.SanzholPath = (() => {
         <span class="topic-num">${i + 1}</span>
         <span class="topic-body">
           <span class="topic-title">${esc(t.title)}</span>
-          <span class="topic-meta">${t.skill_count} дағды · ${t.sections.length} бөлім ${draftBadge(t)}</span>
+          <span class="topic-meta">${t.skill_count} дағды · ${t.sections.length} бөлім ${statusBadge(skillsOf(t))}</span>
           <span class="mini-bar" aria-label="${p.mastered} / ${p.total} дағды меңгерілді"><span style="width:${pct}%"></span></span>
         </span>
       </button>`;
@@ -215,15 +239,18 @@ window.SanzholPath = (() => {
     let n = 0;
     const sections = topic.sections.map((sec, si) => {
       const nodes = sec.skills.map((skill) => {
-        const { state } = skillState(skill);
+        const { state, progress } = skillState(skill);
         const x = ZIGZAG[n % ZIGZAG.length];
         n += 1;
         const icon = state === "mastered" ? ICON.check : state === "empty" ? `<span class="node-num">${n}</span>` : ICON.star;
+        const stars = state === "started" || state === "mastered" ? masteryStars(progress.mastery) : "";
         return `<li style="--x:${x}px">
-          <div class="stone-wrap">
+          ${state === "ready" ? `<span class="start-tag">Бастау</span>` : ""}
+          <div class="stone-wrap ${state === "ready" ? "current" : ""}">
             <button class="stone ${state}${isDraft(skill) ? " is-draft" : ""}" data-skill="${esc(skill.skill_id)}"
-              aria-label="${n}. ${esc(skill.title)}${isDraft(skill) ? " (жоба)" : ""}">${icon}</button>
+              aria-label="${n}. ${esc(skill.title)}${isDraft(skill) ? " (жоба)" : ""}${progress.completions ? `, меңгеру ${progress.mastery} / ${window.SanzholProgress.MAX_MASTERY}` : ""}">${icon}</button>
           </div>
+          ${stars}
           <span class="stone-label">${esc(skill.title)}</span>
         </li>`;
       }).join("");
@@ -231,7 +258,7 @@ window.SanzholPath = (() => {
         <div class="unit" style="--u: var(--${TOPIC_COLORS[si % TOPIC_COLORS.length]}); --ud: var(--${TOPIC_COLORS[si % TOPIC_COLORS.length]}-deep)">
           <div class="eyebrow">${si + 1}-бөлім · ${sec.skills.length} дағды</div>
           <h2>${esc(sec.title)}</h2>
-          ${isDraft(sec) ? `<p><span class="badge draft on-color">Жоба</span></p>` : ""}
+          ${statusBadge(sec.skills) ? `<p>${statusBadge(sec.skills).replace('class="badge', 'class="badge on-color')}</p>` : ""}
         </div>
         <ol class="path">${nodes}</ol>
       </section>`;
@@ -251,6 +278,17 @@ window.SanzholPath = (() => {
     app.querySelectorAll(".stone").forEach((btn) =>
       btn.addEventListener("click", () => openSkill(findSkill(topic, btn.dataset.skill), btn))
     );
+    // Coming back from a lesson: show that skill's step (and its new progress) on screen.
+    const back = lastSkillId && app.querySelector(`.stone[data-skill="${CSS.escape(lastSkillId)}"]`);
+    lastSkillId = null;
+    if (back) requestAnimationFrame(() => back.scrollIntoView({ block: "center" }));
+    else window.scrollTo(0, 0);
+  }
+
+  function masteryStars(level) {
+    const max = window.SanzholProgress.MAX_MASTERY;
+    const stars = Array.from({ length: max }, (_, i) => `<span class="${i < level ? "on" : ""}">${ICON.star}</span>`).join("");
+    return `<span class="mastery" aria-hidden="true">${stars}</span>`;
   }
 
   function findSkill(topic, id) {
@@ -270,15 +308,19 @@ window.SanzholPath = (() => {
     const { sets, progress } = skillState(skill);
     const concepts = skill.concepts.map((c) => `<span class="chip">${esc(c)}</span>`).join("");
     const exercises = sets.length
-      ? sets.map((s) => `<button class="btn small" data-set="${esc(s.set_id)}" ${window.SanzholRegistry.canLoad(s) ? "" : "disabled"}>
-          ${esc(s.title)}</button>`).join("")
+      ? sets.map((s) => `<div class="set-row">
+          <div class="set-info"><strong>${esc(s.title)}</strong>
+            <span>${s.question_count} сұрақ</span>
+            ${s.status !== "approved" ? `<span><span class="badge draft">Жаттығулар тексерілуде</span></span>` : ""}</div>
+          <button class="btn good" data-set="${esc(s.set_id)}" ${window.SanzholRegistry.canLoad(s) ? "" : "disabled"}>Бастау</button>
+        </div>`).join("")
       : `<button class="btn" disabled>Жаттығулар дайындалуда</button>`;
 
     const sheet = document.createElement("div");
     sheet.className = "sheet-backdrop";
     sheet.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-grip" aria-hidden="true"></div>
-      <div class="sheet-eyebrow">Атомдық дағды ${draftBadge(skill)}</div>
+      <div class="sheet-eyebrow">Атомдық дағды ${statusBadge(skill)}</div>
       <h2 id="sheet-title">${esc(skill.title)}</h2>
       <p class="sheet-def">${esc(skill.definition)}</p>
       ${skill.language === "ru" ? `<p class="notice warn">Бұл дағды тек орысша басылымда бар. Қазақша мәтіні әлі жоқ.</p>` : ""}
@@ -288,7 +330,7 @@ window.SanzholPath = (() => {
         ${skill.method ? `<div class="wide"><dt>Әдіс</dt><dd>${esc(skill.method)}</dd></div>` : ""}
         ${concepts ? `<div class="wide"><dt>Ұғымдар</dt><dd class="chips">${concepts}</dd></div>` : ""}
         <div class="wide"><dt>Дереккөз</dt><dd>${esc(skill.source.textbook || skill.source.textbook_id)}<br>${esc(sourceText(skill.source))}</dd></div>
-        <div><dt>Меңгеру</dt><dd>${progress.mastery} / ${window.SanzholProgress.MAX_MASTERY}</dd></div>
+        <div><dt>Меңгеру</dt><dd class="mastery-dd">${masteryStars(progress.mastery)} ${progress.mastery} / ${window.SanzholProgress.MAX_MASTERY}</dd></div>
         <div><dt>Жаттығулар</dt><dd>${sets.length}</dd></div>
       </dl>
       ${DEV ? `<details class="dev-details">
@@ -315,6 +357,7 @@ window.SanzholPath = (() => {
     sheet.querySelectorAll("[data-set]").forEach((b) =>
       b.addEventListener("click", () => {
         close();
+        lastSkillId = skill.skill_id;
         startSet(window.SanzholRegistry.getSet(b.dataset.set));
       })
     );
@@ -324,7 +367,11 @@ window.SanzholPath = (() => {
   async function startSet(set) {
     try {
       const questions = await window.SanzholRegistry.loadQuestions(set);
-      window.SanzholEngine.startLesson(questions, { setId: set.set_id, skillIds: set.skill_ids });
+      window.SanzholEngine.startLesson(questions, {
+        setId: set.set_id,
+        skillIds: set.skill_ids,
+        recovery: set.recovery || null,
+      });
     } catch (err) {
       console.error(err);
       toast("Жаттығуды ашу мүмкін болмады");
