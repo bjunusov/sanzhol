@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Exercise runner</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; }
+  #root { min-height: 100vh; }
+  #boot-error {
+    display: none; margin: 16px; padding: 16px; border-radius: 12px;
+    background: #fde2e2; color: #a92a30; font: 14px system-ui, sans-serif; white-space: pre-wrap;
+  }
+</style>
+<!-- Self-hosted, not loaded from a public CDN - see vendor/README.md.
+     This page only ever runs inside an iframe the Sanzhol app itself
+     embeds, never a page shown directly to a student on its own. -->
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<div id="boot-error"></div>
+<script>
+  // Hosts ONE exercise component - a .jsx file written in the
+  // "StudyPoint IXL plugin" convention: a default-exported React component
+  // that reads its own config from this page's own URL (?level=&seed=&
+  // questionData=&studentAnswer=&mode=&frozen=) and reports results to
+  // window.parent via postMessage (STUDENT_ANSWER, exercise-result,
+  // NEXT_QUESTION, HEIGHT_CHANGE) - never anything this runner invents.
+  //
+  // Which exercise file to load comes from THIS page's own ?src= - e.g.
+  // exercise-runner.html?src=exercises/fraction-ordering.jsx&level=2&seed=42
+  // Every other query parameter is left exactly as the host page set it, so
+  // the exercise component reads them itself via window.location.search.
+
+  function showError(message) {
+    var el = document.getElementById("boot-error");
+    el.textContent = message;
+    el.style.display = "block";
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var src = params.get("src");
+  if (!src) {
+    showError("No ?src= given - nothing to run.");
+  } else {
+    fetch(src)
+      .then(function (res) {
+        if (!res.ok) throw new Error("could not fetch " + src + " (HTTP " + res.status + ")");
+        return res.text();
+      })
+      .then(function (source) {
+        // Strip the ES module import line(s) - React/the hooks are globals
+        // here, loaded via the <script> tags above, not an ES module graph.
+        var stripped = source.replace(/^import\s+.*from\s+['"]react['"];?\s*$/m, "");
+        // "export default function Foo(...)" / "export default Foo;" both
+        // become a plain assignment - this is the one, deliberately narrow
+        // rewrite this runner does to the component's own source. It never
+        // changes anything else.
+        stripped = stripped.replace(/export\s+default\s+/, "window.__ExerciseComponent = ");
+
+        var transpiled = Babel.transform(stripped, { presets: ["react"] }).code;
+
+        var React = window.React;
+        var useState = React.useState, useEffect = React.useEffect, useMemo = React.useMemo,
+            useCallback = React.useCallback, useRef = React.useRef, Fragment = React.Fragment;
+
+        // eslint-disable-next-line no-new-func
+        var run = new Function(
+          "window", "React", "useState", "useEffect", "useMemo", "useCallback", "useRef", "Fragment",
+          transpiled
+        );
+        run(window, React, useState, useEffect, useMemo, useCallback, useRef, Fragment);
+
+        var Component = window.__ExerciseComponent;
+        if (typeof Component !== "function") {
+          throw new Error(src + " has no usable default export (expected a function component)");
+        }
+
+        var root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(React.createElement(Component));
+      })
+      .catch(function (err) {
+        showError("Could not load " + src + ":\n" + err.message);
+        console.error(err);
+      });
+  }
+</script>
+</body>
+</html>

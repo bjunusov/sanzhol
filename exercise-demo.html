@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Exercise demo - Санжол</title>
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #eff8fa; color: #15323a; }
+  #wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.1rem; }
+  #frame-wrap { border-radius: 18px; overflow: hidden; }
+  iframe { display: block; width: 100%; border: 0; min-height: 420px; }
+  #log {
+    margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: #fff;
+    border: 1px solid #d3e7ec; font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap;
+    max-height: 220px; overflow-y: auto;
+  }
+  #log div { border-bottom: 1px dashed #d3e7ec; padding: 4px 0; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Exercise demo - proving the iframe/postMessage plumbing works</h1>
+  <p>This page is the "host": it embeds one exercise component inside an iframe via
+  <code>exercise-runner.html</code>, and listens for the messages the component sends
+  back. This is not the real app yet - just the piece that proves the mechanism works
+  before it gets wired into the real lesson flow.</p>
+  <div id="frame-wrap">
+    <iframe id="frame" src="exercise-runner.html?src=exercises/fraction-ordering.jsx&level=2&seed=42"></iframe>
+  </div>
+  <div id="log"></div>
+</div>
+<script>
+  var log = document.getElementById("log");
+  function addLog(label, data) {
+    var div = document.createElement("div");
+    div.textContent = "[" + new Date().toLocaleTimeString() + "] " + label + ": " + JSON.stringify(data);
+    log.prepend(div);
+  }
+
+  window.addEventListener("message", function (event) {
+    var msg = event.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "HEIGHT_CHANGE") {
+      document.getElementById("frame").style.height = msg.height + "px";
+      return; // too noisy to log every resize
+    }
+    addLog(msg.type || "unknown", msg);
+  });
+</script>
+</body>
+</html>
