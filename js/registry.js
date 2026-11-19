@@ -20,6 +20,10 @@ window.SanzholRegistry = (() => {
     return sets.filter((s) => s.skill_ids.includes(skillId));
   }
 
+  function allSets() {
+    return sets.slice();
+  }
+
   function getSet(setId) {
     return sets.find((s) => s.set_id === setId);
   }
@@ -42,5 +46,5 @@ window.SanzholRegistry = (() => {
     return (await res.json()).questions;
   });
 
-  return { load, registerFormat, setsForSkill, getSet, canLoad, loadQuestions };
+  return { load, registerFormat, setsForSkill, allSets, getSet, canLoad, loadQuestions };
 })();

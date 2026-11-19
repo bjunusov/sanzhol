@@ -74,6 +74,18 @@ Sets without `recovery` keep the original behaviour: the same question returns a
 `js/progress.js` counts completions per set and per skill. A lesson finished with at least 80%
 accuracy adds one mastery level (max 3). On the path a played skill shows stars; 3/3 turns it gold.
 
+## Question gallery (review preview only)
+
+Open it from the grade screen ("Сұрақтар галереясы") or with a link ending in `#questions`.
+It lists every set in `data/exercise-registry.json` and draws each question through
+`js/question-view.js`, the same code the lesson screen uses, so it always matches what a student
+sees. Each card shows the exercise ID, the question type, a "show answer" toggle with the worked
+steps, and "try it", which plays that one question without saving XP or progress. For sets with
+`recovery` it also lists every number pair a fresh question can use (`SanzholMethods.pool()`,
+the same list the lesson draws from). New sets appear with no code change. It is read-only:
+review statuses are changed only in chat/commits, never from this page, and it does not exist
+in `student` mode.
+
 ## Connecting a backend later
 
 - **Progress:** write an adapter with `async get(key, fallback)` and `async set(key, value)`

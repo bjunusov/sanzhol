@@ -544,3 +544,62 @@ button.blank { font: inherit; cursor: pointer; }
 .set-info span { color: var(--muted); font-weight: 700; font-size: 0.88rem; }
 .set-row .btn { width: auto; flex: none; padding: 12px 18px; }
 .feedback .badge { padding: 0; border: 0; letter-spacing: normal; }
+
+/* =========================================================
+   Question gallery (review preview)
+   ========================================================= */
+.gallery { gap: 18px; }
+.gallery-icon { background: var(--violet); box-shadow: 0 4px 0 var(--violet-deep); }
+.preview-note { color: var(--muted); font-weight: 700; }
+
+.gskill { display: flex; flex-direction: column; gap: 14px; }
+.gskill + .gskill { margin-top: 10px; padding-top: 18px; border-top: 2px solid var(--line); }
+.gskill-head h2 { margin: 2px 0 2px; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 1.2; text-wrap: balance; }
+.gskill-src { margin: 0; color: var(--muted); font-weight: 700; font-size: 0.88rem; overflow-wrap: anywhere; }
+.gskill-src code, .set-meta code, .qcard-id { font-size: 0.78rem; }
+
+.gset { display: flex; flex-direction: column; gap: 14px; }
+.set-head h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.set-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; color: var(--muted); font-weight: 700; font-size: 0.88rem; }
+.set-meta code { overflow-wrap: anywhere; }
+
+.qcard {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px;
+}
+.qcard-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.qcard-n {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--sky); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 0.9rem;
+}
+.qcard-type { font-family: var(--font-display); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sky); }
+.qcard-id { margin-left: auto; color: var(--muted); overflow-wrap: anywhere; text-align: right; }
+.qcard-body { padding-top: 0; gap: 14px; min-width: 0; }
+.qcard-body .q-prompt { margin: 0; font-size: 1.25rem; }
+.qcard-view { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.qcard .equation { font-size: clamp(2rem, 9vw, 2.6rem); }
+.qcard .equation.compact { font-size: clamp(1.4rem, 7vw, 1.8rem); }
+.qcard .step-row { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+.qcard .blank { cursor: default; }
+.qcard .blank.filled { color: var(--good); background: var(--good-soft); border-color: var(--good); }
+.qcard .option { pointer-events: none; padding: 12px 8px; font-size: 1.5rem; }
+.qcard .option:disabled { opacity: 1; }
+.qcard .story .mascot { width: 60px; }
+.qcard-explain { background: var(--good-soft); border-radius: 14px; padding: 10px 14px; color: var(--ink); }
+.qcard-explain p { margin: 4px 0; }
+.qcard-explain .worked { margin: 2px 0; }
+.summary-line { font-family: var(--font-display); font-weight: 700; overflow-wrap: anywhere; }
+.qcard-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.qcard-actions .btn.small { flex: 1 1 140px; }
+.btn.ghost-outline { --b: var(--surface); --bd: var(--line); --bi: var(--sky); border: 2px solid var(--line); }
+
+.pool { background: var(--bg); border: 2px dashed var(--line); border-radius: 14px; padding: 10px 14px; }
+.pool summary { cursor: pointer; font-weight: 800; }
+.pool p { margin: 8px 0 0; font-size: 0.92rem; }
+.pool .chips { gap: 6px; }
+.pool .chip { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+@media (min-width: 760px) {
+  .gset { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .gset > .set-head, .gset > .pool, .gset > .notice { grid-column: 1 / -1; }
+}

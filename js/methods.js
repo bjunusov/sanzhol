@@ -22,16 +22,21 @@ window.SanzholMethods = (() => {
       return `${q.a} + ${q.b} = ${q.a} + ${first} + ${rest} = 10 + ${rest} = ${answer}`;
     },
 
+    // Every number pair a fresh question can use: [a, b] with a first addend of 6-9 and
+    // a sum above 10 (so both parts of the "make 10" steps are at least 1).
+    // The lesson draws from this list and the question gallery shows it, so they always agree.
+    pool() {
+      const pairs = [];
+      for (let a = 6; a <= 9; a++) {
+        for (let b = 11 - a; b <= 9; b++) pairs.push([a, b]);
+      }
+      return pairs;
+    },
+
     // A new question of the same type with numbers the student hasn't seen in this lesson.
     // usedPairs: Set of "a+b" strings already shown.
     variant(q, usedPairs) {
-      const pairs = [];
-      for (let a = 6; a <= 9; a++) {
-        for (let b = 11 - a; b <= 9; b++) {
-          // b > 10 - a, so both parts are at least 1 and the sum crosses 10
-          if (!usedPairs.has(`${a}+${b}`)) pairs.push([a, b]);
-        }
-      }
+      const pairs = makeTen.pool().filter(([a, b]) => !usedPairs.has(`${a}+${b}`));
       if (!pairs.length) return null;
       const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
       const { first, rest, answer } = makeTen.parts(a, b);

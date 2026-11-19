@@ -170,6 +170,17 @@ window.SanzholPath = (() => {
           <h2 class="block-title">Сыныпты таңда</h2>
           <div class="grade-grid">${cards}</div>
         </section>
+        ${DEV ? `<section class="block">
+          <h2 class="block-title">Сұрақтар галереясы</h2>
+          <div class="demo-card">
+            <div class="demo-icon gallery-icon">${ICON.star}</div>
+            <div class="demo-text">
+              <strong>Барлық сұрақтарды қарау</strong>
+              <span>Оқушы көретін күйінде, жауабымен және түсіндірмесімен</span>
+            </div>
+            <button class="btn small" id="gallery-open">Ашу</button>
+          </div>
+        </section>` : ""}
         ${demo ? `<section class="block">
           <h2 class="block-title">Демо сабақ</h2>
           <div class="demo-card">
@@ -193,6 +204,7 @@ window.SanzholPath = (() => {
       })
     );
     document.getElementById("demo")?.addEventListener("click", () => startSet(demo));
+    document.getElementById("gallery-open")?.addEventListener("click", () => window.SanzholGallery.show());
   }
 
   function renderTopics() {
@@ -374,5 +386,5 @@ window.SanzholPath = (() => {
     }
   }
 
-  return { showHome };
+  return { showHome, statusBadge, sourceText };
 })();

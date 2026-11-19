@@ -92,21 +92,22 @@ function topbar() {
 // The home screen is the grade / topic / skill path (js/path.js).
 function showHome() {
   lesson = null;
+  // A link ending in #questions opens the question gallery (review preview only).
+  if (location.hash === "#questions" && window.SanzholGallery.available()) return window.SanzholGallery.show();
   window.SanzholPath.showHome();
 }
 
 // ---------- Lesson ----------
 let lesson = null;
 
-// Question types answered by filling several blanks in order: the exercise fields they check.
-const MULTI_BLANKS = {
-  make_ten_steps: ["complement", "rest", "answer"],
-  ten_frame: ["fill", "left"],
-};
+// Question types answered by filling several blanks in order (defined in js/question-view.js).
+const MULTI_BLANKS = window.SanzholQuestionView.MULTI_BLANKS;
 
 // questions: an array of question objects (the shapes renderQuestion knows).
 // meta: { setId, skillIds, recovery } - who these questions belong to (for progress tracking)
 //       and, optionally, how to help after a wrong answer (see js/methods.js).
+//       meta.preview: true plays the lesson without saving XP or progress (the question gallery).
+//       meta.onExit: where to go when the lesson ends or is closed (default: the home screen).
 function startLesson(questions = QUESTIONS, meta = { setId: "DEMO-ADDITION-01", skillIds: [] }) {
   lesson = {
     questions: questions.slice(), // grows when a fresh question is added after a mistake
@@ -129,6 +130,17 @@ function startLesson(questions = QUESTIONS, meta = { setId: "DEMO-ADDITION-01", 
   nextQuestion();
 }
 
+// Leaves the lesson: back to wherever it was started from.
+function exitLesson() {
+  const exit = lesson && lesson.meta && lesson.meta.onExit;
+  if (exit) {
+    lesson = null;
+    exit();
+  } else {
+    showHome();
+  }
+}
+
 function nextQuestion() {
   if (lesson.hearts <= 0) return showOutOfHearts();
   if (lesson.queue.length === 0) return showResult();
@@ -141,28 +153,6 @@ function nextQuestion() {
   renderQuestion();
 }
 
-function equationHTML(q) {
-  const blank = (val) => `<span class="blank ${val !== null ? "filled" : ""}" id="blank">${val ?? "?"}</span>`;
-  if (q.type === "missing") {
-    return `<div class="equation">${q.a}<span class="op">+</span>${blank(lesson.choice)}<span class="op">=</span>${q.total}</div>`;
-  }
-  return `<div class="equation">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span>${blank(lesson.choice)}</div>`;
-}
-
-function blankButton(i) {
-  const v = lesson.choice[i];
-  return `<button class="blank ${v !== null ? "filled" : ""} ${i === lesson.active ? "active" : ""}" data-blank="${i}"
-    aria-label="Бос орын ${i + 1}">${v ?? "?"}</button>`;
-}
-
-function tenFrameHTML(q) {
-  const cells = Array.from({ length: 10 }, (_, i) =>
-    `<span class="cell ${i < q.a ? "full" : ""}">${i < q.a ? q.item : ""}</span>`).join("");
-  return `<div class="tenframe-wrap" aria-label="Он ұяшықта ${q.a}, бөлек ${q.b}">
-    <div class="tenframe">${cells}</div><span class="group-plus">+</span><div class="group">${q.item.repeat(q.b)}</div>
-  </div>`;
-}
-
 function renderQuestion() {
   const q = lesson.questions[lesson.current];
   const isReview = lesson.seen.has(lesson.current);
@@ -170,47 +160,10 @@ function renderQuestion() {
   lesson.seen.add(lesson.current);
   const pct = Math.round((lesson.solved / lesson.total) * 100);
 
-  let body = "";
-  if (q.type === "visual") {
-    body = `<div class="groups" aria-label="${q.a} алма және ${q.b} алма">
-      <div class="group">${q.item.repeat(q.a)}</div><span class="group-plus">+</span><div class="group">${q.item.repeat(q.b)}</div>
-    </div>`;
-  } else if (q.type === "story") {
-    body = `<div class="story">${mascot()}<div class="bubble">${q.text}</div></div>`;
-  } else if (q.type === "make_ten_steps") {
-    body = `<div class="equation compact">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span><span class="op">?</span></div>
-      <div class="steps">
-        <div class="step-row"><span class="step-n">1</span>${q.a}<span class="op">+</span>${blankButton(0)}<span class="op">=</span>10</div>
-        <div class="step-row"><span class="step-n">2</span>10<span class="op">+</span>${blankButton(1)}<span class="op">=</span>${blankButton(2)}</div>
-      </div>`;
-  } else if (q.type === "ten_frame") {
-    body = `${tenFrameHTML(q)}
-      <div class="equation compact">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span><span class="op">?</span></div>
-      <div class="frame-questions">
-        <div class="frame-q"><span>${q.fill_prompt}</span>${blankButton(0)}</div>
-        <div class="frame-q"><span>${q.left_prompt}</span>${blankButton(1)}</div>
-      </div>`;
-  } else {
-    body = equationHTML(q);
-  }
-
-  let answers = "";
-  if (q.type === "input" || MULTI_BLANKS[q.type]) {
-    const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "del"];
-    answers = `<div class="keypad">${keys
-      .map((k) =>
-        k === ""
-          ? `<span></span>`
-          : k === "del"
-          ? `<button data-key="del" aria-label="Өшіру">${ICON.back}</button>`
-          : `<button data-key="${k}">${k}</button>`
-      )
-      .join("")}</div>`;
-  } else {
-    answers = `<div class="options">${q.options
-      .map((o, i) => `<button class="option" data-value="${o}"><span class="key">${i + 1}</span>${o}</button>`)
-      .join("")}</div>`;
-  }
+  const view = window.SanzholQuestionView;
+  const state = { choice: lesson.choice, active: lesson.active, live: true };
+  const body = view.bodyHTML(q, state);
+  const answers = view.answersHTML(q, state);
 
   app.innerHTML = `<div class="lesson">
     <div class="lesson-top">
@@ -224,13 +177,12 @@ function renderQuestion() {
       <p class="q-kind ${isReview || isFresh ? "review" : ""}">${isFresh ? "Жаңа мысал" : isReview ? "Қайталау" : "Жаңа сұрақ"}</p>
       <h2 class="q-prompt">${q.prompt}</h2>
       ${body}
-      ${q.type === "visual" ? `<div class="equation" style="font-size:2.2rem">${q.a}<span class="op">+</span>${q.b}<span class="op">=</span><span class="blank" id="blank">?</span></div>` : ""}
       ${answers}
     </main>
     <footer class="action-bar" id="bar"><div class="action-inner" id="bar-inner"></div></footer>
   </div>`;
 
-  document.getElementById("quit").addEventListener("click", showHome);
+  document.getElementById("quit").addEventListener("click", exitLesson);
   app.querySelectorAll(".option").forEach((btn) => btn.addEventListener("click", () => pick(Number(btn.dataset.value))));
   app.querySelectorAll(".keypad button").forEach((btn) => btn.addEventListener("click", () => typeKey(btn.dataset.key)));
   app.querySelectorAll("[data-blank]").forEach((btn) =>
@@ -414,7 +366,9 @@ async function showResult() {
   const earned = lesson.xp + (perfect ? PERFECT_BONUS : 0);
   const accuracy = Math.round((lesson.total / (lesson.total + lesson.mistakes)) * 100);
   try {
-    await window.SanzholProgress.recordLesson(lesson.meta, { accuracy, mistakes: lesson.mistakes, xp: earned });
+    if (!lesson.meta.preview) {
+      await window.SanzholProgress.recordLesson(lesson.meta, { accuracy, mistakes: lesson.mistakes, xp: earned });
+    }
   } catch (err) {
     console.error(err);
     toast("Нәтиже сақталмады");
@@ -425,6 +379,7 @@ async function showResult() {
     ${mascot()}
     <h1>Сабақ аяқталды!</h1>
     <p>${perfect ? `Бірде-бір қате жоқ! Сыйлық: +${PERFECT_BONUS} XP.` : "Жарайсың! Қателерден үйрену — ең жақсы жол."}</p>
+    ${lesson.meta.preview ? `<p class="preview-note">Алдын ала қарау: XP және прогресс сақталмайды.</p>` : ""}
     <div class="tiles">
       <div class="tile xp"><b>XP</b><span>+${earned}</span></div>
       <div class="tile acc"><b>Дәлдік</b><span>${accuracy}%</span></div>
@@ -434,7 +389,7 @@ async function showResult() {
       <button class="btn" id="home">Жалғастыру</button>
     </div>
   </main>`;
-  document.getElementById("home").addEventListener("click", showHome);
+  document.getElementById("home").addEventListener("click", exitLesson);
   document.getElementById("home").focus();
 }
 
@@ -449,7 +404,7 @@ function showOutOfHearts() {
     </div>
   </main>`;
   document.getElementById("retry").addEventListener("click", () => startLesson(lesson.original, lesson.meta));
-  document.getElementById("home").addEventListener("click", showHome);
+  document.getElementById("home").addEventListener("click", exitLesson);
 }
 
 // ---------- Keyboard shortcuts (for computers) ----------
