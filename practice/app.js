@@ -104,7 +104,7 @@ function draw(s) {
     const inputs = [...app.querySelectorAll(".num")];
     const go = () => inputs.every((x) => x.value.trim()) && answer(s, inputs.map((x) => x.value), null);
     document.getElementById("go").onclick = go;
-    inputs.forEach((x) => (x.onkeydown = (e) => e.key === "Enter" && go()));
+    inputs.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
     inputs[0].focus();
   }
   if (q.type === "order") {
@@ -143,7 +143,8 @@ function answer(s, response, el) {
     <button class="btn alt" id="stop">Аяқтау және нәтиже</button>`);
   document.getElementById("next").onclick = () => (mastered ? summary(s, true) : next(s));
   document.getElementById("stop").onclick = () => summary(s, false);
-  document.getElementById("next").focus();
+  // Focus later: the Enter key that submitted the answer must not also press the new button.
+  setTimeout(() => { const n = document.getElementById("next"); if (n) n.focus(); }, 250);
 }
 
 function summary(s, mastered) {
