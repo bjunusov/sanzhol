@@ -20,6 +20,9 @@ for (const file of targets) {
         if (new Set(q.options).size !== 4 || !q.options.includes(q.answer)) throw new Error("bad options: " + q.text);
         if (!E.check(q, q.answer)) throw new Error("choice answer rejected");
       }
+      if (q.type === "text") {
+        if (new Set(q.options).size !== q.options.length || !q.options.includes(q.answer) || !E.check(q, q.answer) || E.check(q, "~nope~")) throw new Error("bad text options: " + q.text);
+      }
       if (q.type === "number") {
         q.fields.forEach((f) => { if (!Number.isFinite(f.answer) || f.answer <= 0) throw new Error("bad answer: " + q.text); });
         if (!E.check(q, q.fields.map((f) => E.fmt(f.answer)))) throw new Error("number answer rejected: " + q.text);
