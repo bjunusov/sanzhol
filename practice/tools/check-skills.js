@@ -15,7 +15,7 @@ for (const file of targets) {
     for (let i = 0; i < 500; i++) {
       const q = E.makeQuestion(skill);
       total++; seen.add(q.text); types[q.type] = (types[q.type] || 0) + 1;
-      if (/[{}]|NaN|undefined|Infinity/.test(q.text + q.explain)) throw new Error("bad text: " + q.text);
+      if (/[{}]|NaN|undefined|Infinity/.test(q.text + q.explain + (q.unit || "") + E.correctText(q))) throw new Error("bad text: " + q.text);
       if (q.type === "choice") {
         if (new Set(q.options).size !== 4 || !q.options.includes(q.answer)) throw new Error("bad options: " + q.text);
         if (!E.check(q, q.answer)) throw new Error("choice answer rejected");

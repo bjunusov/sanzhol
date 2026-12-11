@@ -44,14 +44,14 @@
       const variant = pick(skill.variants);
       const q = { type: variant.type, text: fill(variant.text, v), explain: variant.explain ? fill(variant.explain, v) : "" };
       if (variant.type === "number") {
-        q.fields = variant.fields.map((f) => ({ label: f.label || "", unit: f.unit || "", answer: evalExpr(f.answer, v) }));
+        q.fields = variant.fields.map((f) => ({ label: f.label ? fill(f.label, v) : "", unit: f.unit ? fill(f.unit, v) : "", answer: evalExpr(f.answer, v) }));
       } else if (variant.type === "choice") {
         const correct = evalExpr(variant.answer, v);
         const wrong = [...new Set(variant.distractors.map((d) => round2(evalExpr(d, v))))].filter((x) => Number.isFinite(x) && x > 0 && x !== correct);
         if (wrong.length < 3) continue;
         q.options = shuffle([correct, ...shuffle(wrong).slice(0, 3)]);
         q.answer = correct;
-        q.unit = variant.unit || "";
+        q.unit = variant.unit ? fill(variant.unit, v) : "";
       } else if (variant.type === "order") {
         q.steps = variant.steps.map((s) => fill(s, v)); // correct order
       } else throw new Error("Unknown type " + variant.type);
@@ -70,7 +70,12 @@
   }
   function correctText(q) {
     if (q.type === "choice") return fmt(q.answer) + (q.unit ? " " + q.unit : "");
-    if (q.type === "number") return q.fields.map((f) => (f.label ? f.label + ": " : "") + fmt(f.answer) + (f.unit ? " " + f.unit : "")).join("; ");
+    if (q.type === "number") return q.fields.map((f) => {
+      const val = fmt(f.answer) + (f.unit ? " " + f.unit : "");
+      const label = (f.label || "").trim();
+      if (!label) return val;
+      return /[\/=]$/.test(label) ? label + " " + val : label + ": " + val; // "1 /" + 30 -> "1 / 30"
+    }).join("; ");
     return q.steps.map((s, i) => i + 1 + ") " + s).join(" ");
   }
 
