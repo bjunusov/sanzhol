@@ -7,6 +7,8 @@ const store = {
 };
 const progress = store.get("sanzhol.progress", {}); // skillId -> { score, mastered }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// "as01-3" -> "AS01.3" (the code used in the teacher's files and Excel index)
+const code = (id) => id.replace("-", ".").toUpperCase();
 const cache = {};
 async function load(path) {
   if (!cache[path]) {
@@ -56,7 +58,7 @@ function topicPage(index, id) {
     t.skills.map((s) => {
       const p = progress[s.id] || { score: 0 };
       return `<a class="card" href="#/skill/${s.id}">
-        <em>${p.mastered ? "🏅 игерілді" : p.score ? p.score + "/100" : ""}</em><b>${esc(s.title)}</b>
+        <em>${p.mastered ? "🏅 игерілді" : p.score ? p.score + "/100" : ""}</em><b><span class="code">${code(s.id)}</span> ${esc(s.title)}</b>
         <div class="mini"><i style="width:${p.mastered ? 100 : p.score || 0}%"></i></div></a>`;
     }).join("");
 }
@@ -78,7 +80,7 @@ function next(s) {
 
 function meter(s) {
   return `<a class="back" href="#/topic/${s.meta.topic.id}">← ${esc(s.meta.topic.title)}</a>
-    <div class="skill">${esc(s.meta.title)}</div>
+    <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
 }
 
