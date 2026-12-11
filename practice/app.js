@@ -55,7 +55,7 @@ function topicPage(index, id) {
   const t = findTopic(index, id);
   if (!t) return homePage(index);
   app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` +
-    t.skills.map((s) => {
+    [...t.skills].sort((x, y) => y.id.localeCompare(x.id, "en", { numeric: true })).map((s) => { // highest code first
       const p = progress[s.id] || { score: 0 };
       return `<a class="card" href="#/skill/${s.id}">
         <em>${p.mastered ? "🏅 игерілді" : p.score ? p.score + "/100" : ""}</em><b><span class="code">${code(s.id)}</span> ${esc(s.title)}</b>
