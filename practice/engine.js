@@ -1,0 +1,80 @@
+// Санжол question engine. Turns a skill "generator" (JSON) into endless random questions.
+// Works in the browser and in Node (used by tools/check-skills.js).
+(function (root) {
+  const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const pick = (arr) => arr[rnd(0, arr.length - 1)];
+  const shuffle = (arr) => arr.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+
+  function evalExpr(expr, vars) {
+    const keys = Object.keys(vars);
+    // Expressions come from our own reviewed skill files, never from students.
+    return new Function(...keys, "Math", `"use strict"; return (${expr});`)(...keys.map((k) => vars[k]), Math);
+  }
+  const round2 = (x) => Math.round(x * 100) / 100;
+  function fmt(x) {
+    if (typeof x !== "number") return String(x);
+    return String(round2(x)).replace(".", ",");
+  }
+  function fill(tpl, vars) {
+    return String(tpl).replace(/\{([\w.]+)\}/g, (m, path) => {
+      let v = vars;
+      for (const p of path.split(".")) v = v == null ? undefined : v[p];
+      if (v === undefined) throw new Error("Unknown {" + path + "} in: " + tpl);
+      return fmt(v);
+    });
+  }
+
+  function drawParams(skill) {
+    const v = {};
+    for (const [k, spec] of Object.entries(skill.params || {})) {
+      if (spec.pick) v[k] = pick(spec.pick);
+      else if (spec.int) {
+        const step = spec.step || 1;
+        v[k] = rnd(0, Math.floor((spec.int[1] - spec.int[0]) / step)) * step + spec.int[0];
+      }
+    }
+    return v;
+  }
+
+  function makeQuestion(skill) {
+    for (let guard = 0; guard < 2000; guard++) {
+      const v = drawParams(skill);
+      if ((skill.where || []).some((c) => !evalExpr(c, v))) continue;
+      for (const [k, e] of Object.entries(skill.derive || {})) v[k] = evalExpr(e, v);
+      const variant = pick(skill.variants);
+      const q = { type: variant.type, text: fill(variant.text, v), explain: variant.explain ? fill(variant.explain, v) : "" };
+      if (variant.type === "number") {
+        q.fields = variant.fields.map((f) => ({ label: f.label || "", unit: f.unit || "", answer: evalExpr(f.answer, v) }));
+      } else if (variant.type === "choice") {
+        const correct = evalExpr(variant.answer, v);
+        const wrong = [...new Set(variant.distractors.map((d) => round2(evalExpr(d, v))))].filter((x) => Number.isFinite(x) && x > 0 && x !== correct);
+        if (wrong.length < 3) continue;
+        q.options = shuffle([correct, ...shuffle(wrong).slice(0, 3)]);
+        q.answer = correct;
+        q.unit = variant.unit || "";
+      } else if (variant.type === "order") {
+        q.steps = variant.steps.map((s) => fill(s, v)); // correct order
+      } else throw new Error("Unknown type " + variant.type);
+      return q;
+    }
+    throw new Error("Could not generate a valid question for skill " + skill.id + " (constraints too strict?)");
+  }
+
+  const parse = (s) => Number(String(s).trim().replace(",", ".").replace(/\s+/g, ""));
+  // response: number -> choice value; string[] -> number fields; string[] of steps -> order
+  function check(q, response) {
+    if (q.type === "choice") return Math.abs(Number(response) - q.answer) < 1e-9;
+    if (q.type === "number") return q.fields.every((f, i) => Math.abs(parse(response[i]) - f.answer) < 0.011);
+    if (q.type === "order") return JSON.stringify(response) === JSON.stringify(q.steps);
+    return false;
+  }
+  function correctText(q) {
+    if (q.type === "choice") return fmt(q.answer) + (q.unit ? " " + q.unit : "");
+    if (q.type === "number") return q.fields.map((f) => (f.label ? f.label + ": " : "") + fmt(f.answer) + (f.unit ? " " + f.unit : "")).join("; ");
+    return q.steps.map((s, i) => i + 1 + ") " + s).join(" ");
+  }
+
+  const api = { makeQuestion, check, correctText, fmt, shuffle };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.SanzholEngine = api;
+})(typeof window !== "undefined" ? window : globalThis);

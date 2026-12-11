@@ -1,13 +1,13 @@
-# Санжол — new platform (v0.1)
+# Санжол — platform (v0.2)
 
-Static site, no build step. Grades 5–6. Content lives in `content/`:
+Static site, no build step. Grades → topics → skills → endless practice with a mastery meter (0–100).
 
-- `content/index.json` — grades and topics (add a topic here)
-- `content/<topic>.json` — questions for one topic
+- `index.html`, `app.js`, `style.css` — the student screens
+- `engine.js` — generates questions from skill files and checks answers
+- `content/index.json` — grades, topics, skills
+- `content/skills/*.json` — one question generator per skill (format: `content/SKILL-FORMAT.md`)
+- `tools/check-skills.js` — `node practice/tools/check-skills.js` checks every skill (run before each change goes live)
 
-A question is `{ "text", "answer", "options"?, "explanation"? }`.
-With `options` the student taps a choice; without, they type the answer
-(`answer` may be a list of accepted spellings; commas and dots both work for decimals).
-Topics with `"sample": true` show an "үлгі" (sample) tag — remove it for real content.
+Run locally: `cd practice && python3 -m http.server 8000`, then open http://localhost:8000
 
-Run locally: `cd practice && python3 -m http.server 8000` then open http://localhost:8000
+Adding skills: see `.claude/agents/question-designer.md` (the agent that converts the teacher's Word files).
