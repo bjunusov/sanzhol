@@ -1,8 +1,13 @@
-# Санжол practice site
+# Санжол — new platform (v0.1)
 
-Three topics, 10 questions each, no accounts, works on phones.
+Static site, no build step. Grades 5–6. Content lives in `content/`:
 
-- `topics.js` — the topics and how each question is generated (teachers edit here)
-- `app.js`, `style.css`, `index.html` — the page
+- `content/index.json` — grades and topics (add a topic here)
+- `content/<topic>.json` — questions for one topic
 
-Try it locally: `cd practice && python3 -m http.server 8000`, then open http://localhost:8000
+A question is `{ "text", "answer", "options"?, "explanation"? }`.
+With `options` the student taps a choice; without, they type the answer
+(`answer` may be a list of accepted spellings; commas and dots both work for decimals).
+Topics with `"sample": true` show an "үлгі" (sample) tag — remove it for real content.
+
+Run locally: `cd practice && python3 -m http.server 8000` then open http://localhost:8000
