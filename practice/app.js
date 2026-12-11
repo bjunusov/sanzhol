@@ -12,7 +12,7 @@ const code = (id) => id.replace("-", ".").toUpperCase();
 const cache = {};
 async function load(path) {
   if (!cache[path]) {
-    const r = await fetch(path);
+    const r = await fetch(path + "?v=" + (window.SANZHOL_V || ""));
     if (!r.ok) throw new Error(path + " (" + r.status + ")");
     cache[path] = await r.json();
   }

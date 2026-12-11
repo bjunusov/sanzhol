@@ -29,6 +29,8 @@ jobs:
           mkdir _site
           cp -r practice/. _site/
           touch _site/.nojekyll
+          # Stamp every file URL with this commit id so browsers never reuse an old copy.
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
