@@ -1,18 +1,21 @@
-// Usage: node practice/tools/check-skills.js
+// Usage: node practice/tools/check-skills.js            (all skills listed in content/index.json)
+//        node practice/tools/check-skills.js file.json  (just the given skill file(s))
 // Generates 500 questions per skill and checks them. Run after adding or editing any skill.
 const fs = require("fs"), path = require("path");
 const E = require("../engine.js");
 const root = path.join(__dirname, "..", "content");
 const index = JSON.parse(fs.readFileSync(path.join(root, "index.json"), "utf8"));
 let bad = 0, total = 0;
-for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) {
-  const skill = JSON.parse(fs.readFileSync(path.join(root, s.file), "utf8"));
+const files = process.argv.slice(2).map((f) => path.resolve(f));
+const targets = files.length ? files : index.grades.flatMap((g) => g.topics.flatMap((t) => t.skills.map((s) => path.join(root, s.file))));
+for (const file of targets) {
+  const skill = JSON.parse(fs.readFileSync(file, "utf8"));
   const seen = new Set(); const types = {};
   try {
     for (let i = 0; i < 500; i++) {
       const q = E.makeQuestion(skill);
       total++; seen.add(q.text); types[q.type] = (types[q.type] || 0) + 1;
-      if (/[{}]|NaN|undefined|Infinity/.test(q.text + q.explain)) throw new Error("bad text: " + q.text);
+      if (/[{}]|NaN|undefined|Infinity/.test(q.text + q.explain + (q.unit || "") + E.correctText(q))) throw new Error("bad text: " + q.text);
       if (q.type === "choice") {
         if (new Set(q.options).size !== 4 || !q.options.includes(q.answer)) throw new Error("bad options: " + q.text);
         if (!E.check(q, q.answer)) throw new Error("choice answer rejected");
