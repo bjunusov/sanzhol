@@ -55,7 +55,7 @@ function topicPage(index, id) {
   const t = findTopic(index, id);
   if (!t) return homePage(index);
   app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` +
-    t.skills.map((s) => {
+    [...t.skills].sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true })).map((s) => { // lowest code first
       const p = progress[s.id] || { score: 0 };
       return `<a class="card" href="#/skill/${s.id}">
         <em>${p.mastered ? "🏅 игерілді" : p.score ? p.score + "/100" : ""}</em><b><span class="code">${code(s.id)}</span> ${esc(s.title)}</b>
@@ -87,7 +87,9 @@ function meter(s) {
 function draw(s) {
   const q = s.q;
   let body = `<p class="q">${esc(q.text)}</p>`;
-  if (q.type === "choice") {
+  if (q.type === "text") {
+    body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  } else if (q.type === "choice") {
     body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
   } else if (q.type === "number") {
     body += q.fields.map((f, i) => `<label class="field">${f.label ? `<span>${esc(f.label)}</span>` : ""}
@@ -102,6 +104,7 @@ function draw(s) {
   app.innerHTML = `${meter(s)}${body}<div class="msg" id="msg"></div>`;
 
   if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(s, Number(b.dataset.v), b)));
+  if (q.type === "text") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(s, b.dataset.t, b)));
   if (q.type === "number") {
     const inputs = [...app.querySelectorAll(".num")];
     const go = () => inputs.every((x) => x.value.trim()) && answer(s, inputs.map((x) => x.value), null);
@@ -132,6 +135,7 @@ function answer(s, response, el) {
   app.querySelectorAll("button,input").forEach((x) => (x.disabled = true));
   if (el) el.classList.add(right ? "ok" : "bad");
   if (q.type === "choice" && !right) app.querySelectorAll(".opt").forEach((b) => Number(b.dataset.v) === q.answer && b.classList.add("ok"));
+  if (q.type === "text" && !right) app.querySelectorAll(".opt").forEach((b) => b.dataset.t === q.answer && b.classList.add("ok"));
   if (right) { s.right++; s.score = Math.min(100, s.score + (s.score >= 80 ? 5 : 10)); }
   else { s.score = Math.max(0, s.score - 15); s.wrong.push(q.text.replace(/\n/g, " ") + " → " + E.correctText(q)); }
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || (progress[s.meta.id] || {}).mastered };

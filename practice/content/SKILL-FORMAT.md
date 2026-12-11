@@ -21,6 +21,7 @@ JavaScript (`a*b/(a+b)`, `Math.round(x)`), they see params and derived values.
 |---|---|---|
 | `number` | types one or more numbers | `fields:[{label?, unit?, answer:"expr"}]` |
 | `choice` | taps one of 4 options | `answer:"expr"`, `distractors:["expr",...]` (typical mistakes), `unit?` |
+| `text` | taps one text option (e.g. who is faster) | `options:["{n1}","{n2}","Екеуі де тең"]`, `answerIndex:"expr"` (index of the right option, 0-based; use `where`/`derive` so it is computed, e.g. `a<b?0:1`), `shuffle?:false` |
 | `order` | taps solution steps in the right order | `steps:["text with {vars}", ...]` (written in the CORRECT order) |
 
 All variants: `text`, optional `explain` (shown after the answer, in plain words).

@@ -52,6 +52,13 @@
         q.options = shuffle([correct, ...shuffle(wrong).slice(0, 3)]);
         q.answer = correct;
         q.unit = variant.unit ? fill(variant.unit, v) : "";
+      } else if (variant.type === "text") {
+        // text options, e.g. ["{n1}", "{n2}", "Екеуі де тең"]; answerIndex = expression giving the right option's index
+        const opts = variant.options.map((o) => fill(o, v));
+        const idx = evalExpr(variant.answerIndex, v);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= opts.length || new Set(opts).size !== opts.length) continue;
+        q.answer = opts[idx];
+        q.options = variant.shuffle === false ? opts : shuffle(opts);
       } else if (variant.type === "order") {
         q.steps = variant.steps.map((s) => fill(s, v)); // correct order
       } else throw new Error("Unknown type " + variant.type);
@@ -64,11 +71,13 @@
   // response: number -> choice value; string[] -> number fields; string[] of steps -> order
   function check(q, response) {
     if (q.type === "choice") return Math.abs(Number(response) - q.answer) < 1e-9;
+    if (q.type === "text") return response === q.answer;
     if (q.type === "number") return q.fields.every((f, i) => Math.abs(parse(response[i]) - f.answer) < 0.011);
     if (q.type === "order") return JSON.stringify(response) === JSON.stringify(q.steps);
     return false;
   }
   function correctText(q) {
+    if (q.type === "text") return q.answer;
     if (q.type === "choice") return fmt(q.answer) + (q.unit ? " " + q.unit : "");
     if (q.type === "number") return q.fields.map((f) => {
       const val = fmt(f.answer) + (f.unit ? " " + f.unit : "");
