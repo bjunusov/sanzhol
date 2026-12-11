@@ -1,10 +1,11 @@
-// Санжол platform. Content lives in content/*.json — no code changes needed to add topics.
+// Санжол platform: grades -> topics -> skills -> endless practice with a mastery meter.
+const E = window.SanzholEngine;
 const app = document.getElementById("app");
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-const best = store.get("sanzhol.best", {});
+const progress = store.get("sanzhol.progress", {}); // skillId -> { score, mastered }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const cache = {};
 async function load(path) {
@@ -22,6 +23,7 @@ async function route() {
     const index = await load("content/index.json");
     if (page === "grade") return gradePage(index, a);
     if (page === "topic") return topicPage(index, a);
+    if (page === "skill") return skillPage(index, a);
     return homePage(index);
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
@@ -37,73 +39,123 @@ function gradePage(index, grade) {
   const g = index.grades.find((x) => String(x.grade) === grade);
   if (!g) return homePage(index);
   app.innerHTML = `<a class="back" href="#/">← Сыныптар</a><h1>${g.grade}-сынып</h1><p class="sub">Тақырыпты таңда</p>` +
-    g.topics.map((t) => `<a class="card" href="#/topic/${t.id}">
-      ${best[t.id] ? `<em>★ ${best[t.id]}</em>` : ""}<b>${esc(t.title)}${t.sample ? `<span class="tag">үлгі</span>` : ""}</b>
-      ${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
+    g.topics.map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
 }
 
-async function topicPage(index, id) {
-  let meta;
-  for (const g of index.grades) { const t = g.topics.find((x) => x.id === id); if (t) meta = { ...t, grade: g.grade }; }
+function findTopic(index, id) {
+  for (const g of index.grades) { const t = g.topics.find((x) => x.id === id); if (t) return { ...t, grade: g.grade }; }
+}
+function findSkill(index, id) {
+  for (const g of index.grades) for (const t of g.topics) { const s = t.skills.find((x) => x.id === id); if (s) return { ...s, topic: t, grade: g.grade }; }
+}
+
+function topicPage(index, id) {
+  const t = findTopic(index, id);
+  if (!t) return homePage(index);
+  app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` +
+    t.skills.map((s) => {
+      const p = progress[s.id] || { score: 0 };
+      return `<a class="card" href="#/skill/${s.id}">
+        <em>${p.mastered ? "🏅 игерілді" : p.score ? p.score + "/100" : ""}</em><b>${esc(s.title)}</b>
+        <div class="mini"><i style="width:${p.mastered ? 100 : p.score || 0}%"></i></div></a>`;
+    }).join("");
+}
+
+// ---------- Practice session ----------
+async function skillPage(index, id) {
+  const meta = findSkill(index, id);
   if (!meta) return homePage(index);
-  const data = await load("content/" + meta.file);
-  const qs = [...data.questions].sort(() => Math.random() - 0.5).slice(0, data.perRound || 10);
-  run({ meta, qs, i: 0, score: 0, wrong: [] });
+  const skill = await load("content/" + meta.file);
+  const s = { meta, skill, score: (progress[id] && !progress[id].mastered && progress[id].score) || 0, asked: 0, right: 0, wrong: [], q: null };
+  next(s);
 }
 
-const norm = (s) => String(s).trim().toLowerCase().replace(",", ".").replace(/\s+/g, "");
+function next(s) {
+  s.q = E.makeQuestion(s.skill);
+  s.done = false;
+  draw(s);
+}
 
-function run(r) {
-  if (r.i >= r.qs.length) return finish(r);
-  const q = r.qs[r.i];
-  const opts = q.options ? [...q.options].sort(() => Math.random() - 0.5) : null;
-  app.innerHTML = `<a class="back" href="#/grade/${r.meta.grade}">← ${esc(r.meta.title)}</a>
-    <div class="bar"><i style="width:${(r.i / r.qs.length) * 100}%"></i></div>
-    <p class="q">${esc(q.text)}</p>
-    ${opts ? `<div class="opts">${opts.map((o) => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`
-           : `<input id="ans" type="text" inputmode="decimal" autocomplete="off"><button class="btn" id="go">Жауап беру</button>`}
-    <div class="msg" id="msg"></div>`;
-  const check = (v, el) => {
-    const accepted = [].concat(q.answer).map(norm);
-    const right = accepted.includes(norm(v));
-    app.querySelectorAll(".opt,#go,#ans").forEach((x) => (x.disabled = true));
-    el.classList.add(right ? "ok" : "bad");
-    const shown = [].concat(q.answer)[0];
-    if (right) r.score++; else {
-      r.wrong.push(`${q.text} → дұрыс жауап: ${shown}`);
-      app.querySelectorAll(".opt").forEach((b) => accepted.includes(norm(b.dataset.v)) && b.classList.add("ok"));
-    }
-    document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${esc(shown)}`) +
-      (q.explanation ? `<div class="note">${esc(q.explanation)}</div>` : "");
-    app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">Әрі қарай</button>`);
-    const n = document.getElementById("next");
-    n.onclick = () => { r.i++; run(r); };
-    n.focus();
-  };
-  if (opts) app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => check(b.dataset.v, b)));
-  else {
-    const inp = document.getElementById("ans");
-    const go = () => inp.value.trim() && check(inp.value, inp);
+function meter(s) {
+  return `<a class="back" href="#/topic/${s.meta.topic.id}">← ${esc(s.meta.topic.title)}</a>
+    <div class="skill">${esc(s.meta.title)}</div>
+    <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
+}
+
+function draw(s) {
+  const q = s.q;
+  let body = `<p class="q">${esc(q.text)}</p>`;
+  if (q.type === "choice") {
+    body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
+  } else if (q.type === "number") {
+    body += q.fields.map((f, i) => `<label class="field">${f.label ? `<span>${esc(f.label)}</span>` : ""}
+      <div class="row"><input class="num" data-i="${i}" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") +
+      `<button class="btn" id="go">Жауап беру</button>`;
+  } else if (q.type === "order") {
+    s.pool = E.shuffle(q.steps.map((t, i) => ({ t, i })));
+    s.chosen = [];
+    body += `<div id="chosen" class="chosen"></div><div id="pool" class="pool"></div>
+      <button class="btn alt" id="reset">Қайта бастау</button><button class="btn" id="go" disabled>Тексеру</button>`;
+  }
+  app.innerHTML = `${meter(s)}${body}<div class="msg" id="msg"></div>`;
+
+  if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(s, Number(b.dataset.v), b)));
+  if (q.type === "number") {
+    const inputs = [...app.querySelectorAll(".num")];
+    const go = () => inputs.every((x) => x.value.trim()) && answer(s, inputs.map((x) => x.value), null);
     document.getElementById("go").onclick = go;
-    inp.onkeydown = (e) => e.key === "Enter" && go();
-    inp.focus();
+    inputs.forEach((x) => (x.onkeydown = (e) => e.key === "Enter" && go()));
+    inputs[0].focus();
+  }
+  if (q.type === "order") {
+    const render = () => {
+      document.getElementById("chosen").innerHTML = s.chosen.map((c, n) => `<div class="step done">${n + 1}. ${esc(c.t)}</div>`).join("") ||
+        `<div class="hint">Қадамдарды дұрыс ретімен бас</div>`;
+      document.getElementById("pool").innerHTML = s.pool.map((c, n) => `<button class="step" data-n="${n}">${esc(c.t)}</button>`).join("");
+      document.getElementById("go").disabled = s.pool.length > 0;
+      app.querySelectorAll("#pool .step").forEach((b) => (b.onclick = () => { s.chosen.push(s.pool.splice(Number(b.dataset.n), 1)[0]); render(); }));
+    };
+    document.getElementById("reset").onclick = () => { s.pool = E.shuffle(q.steps.map((t, i) => ({ t, i }))); s.chosen = []; render(); };
+    document.getElementById("go").onclick = () => answer(s, s.chosen.map((c) => c.t), null);
+    render();
   }
 }
 
-function finish(r) {
-  const total = r.qs.length;
-  if ((best[r.meta.id] ? parseInt(best[r.meta.id]) : -1) < r.score) {
-    best[r.meta.id] = `${r.score}/${total}`; store.set("sanzhol.best", best);
-  }
-  const report = `Санжол | ${r.meta.grade}-сынып | ${r.meta.title} | ${r.score}/${total}\nҚателер:\n${r.wrong.join("\n") || "жоқ"}`;
-  app.innerHTML = `<div class="big">${r.score >= total * 0.8 ? "🏆" : r.score >= total * 0.5 ? "👍" : "💪"}</div>
-    <div class="score">${r.score} / ${total}</div><p class="sub" style="text-align:center">${esc(r.meta.title)}</p>
-    ${r.wrong.length ? `<p><b>Қайталау керек:</b></p>${r.wrong.map((w) => `<div class="wrong">${esc(w)}</div>`).join("")}` : `<p style="text-align:center">Қате жоқ!</p>`}
-    <button class="btn" id="again">Қайта ойнау</button>
-    <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/grade/${r.meta.grade}">Тақырыптар</a>
-    <p class="sub" style="margin-top:22px">Нәтижені мұғалімге жіберу үшін көшіріп ал:</p>
-    <textarea readonly>${esc(report)}</textarea>`;
-  document.getElementById("again").onclick = () => route();
+function answer(s, response, el) {
+  if (s.done) return;
+  s.done = true;
+  const q = s.q;
+  const right = E.check(q, response);
+  s.asked++;
+  app.querySelectorAll("button,input").forEach((x) => (x.disabled = true));
+  if (el) el.classList.add(right ? "ok" : "bad");
+  if (q.type === "choice" && !right) app.querySelectorAll(".opt").forEach((b) => Number(b.dataset.v) === q.answer && b.classList.add("ok"));
+  if (right) { s.right++; s.score = Math.min(100, s.score + (s.score >= 80 ? 5 : 10)); }
+  else { s.score = Math.max(0, s.score - 15); s.wrong.push(q.text.replace(/\n/g, " ") + " → " + E.correctText(q)); }
+  progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || (progress[s.meta.id] || {}).mastered };
+  store.set("sanzhol.progress", progress);
+  app.querySelector(".meter i").style.width = s.score + "%";
+  app.querySelector(".meter span").textContent = s.score + "/100";
+  document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${esc(E.correctText(q))}`) +
+    (q.explain ? `<div class="note">${esc(q.explain)}</div>` : "");
+  const mastered = s.score >= 100;
+  app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${mastered ? "🏅 Игердің!" : "Әрі қарай"}</button>
+    <button class="btn alt" id="stop">Аяқтау және нәтиже</button>`);
+  document.getElementById("next").onclick = () => (mastered ? summary(s, true) : next(s));
+  document.getElementById("stop").onclick = () => summary(s, false);
+  document.getElementById("next").focus();
+}
+
+function summary(s, mastered) {
+  const report = `Санжол | ${s.meta.grade}-сынып | ${s.meta.topic.title} | ${s.meta.title}\nЕсеп: ${s.asked}, дұрыс: ${s.right}, деңгей: ${s.score}/100${mastered ? " (игерілді)" : ""}\nҚателер:\n${s.wrong.join("\n") || "жоқ"}`;
+  app.innerHTML = `<div class="big">${mastered ? "🏅" : s.right >= s.asked * 0.7 ? "👍" : "💪"}</div>
+    <div class="score">${s.right} / ${s.asked}</div>
+    <p class="sub" style="text-align:center">${esc(s.meta.title)}<br>Деңгей: ${s.score}/100</p>
+    ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w) => `<div class="wrong">${esc(w)}</div>`).join("")}` : ""}
+    <button class="btn" id="more">${mastered ? "Тағы жаттығу" : "Жалғастыру"}</button>
+    <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/topic/${s.meta.topic.id}">Дағдылар</a>
+    <p class="sub" style="margin-top:22px">Нәтижені мұғалімге жіберу үшін көшіріп ал:</p><textarea readonly>${esc(report)}</textarea>`;
+  document.getElementById("more").onclick = () => { if (mastered) s.score = 0; next(s); };
 }
 
 window.addEventListener("hashchange", route);
