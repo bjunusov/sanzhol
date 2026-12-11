@@ -1,7 +1,7 @@
 name: "Agent 4 Test - wire approved exercises into the app (manual)"
 
 # Manual trigger only. No schedule. This is the one agent workflow in this
-# project that touches real application code (app.js/index.html/style.css)
+# project that touches real application code (old-prototype/app.js/index.html/style.css)
 # and pushes a branch + opens a pull request - every earlier agent workflow
 # (1, 2, 3) only ever produced a read-only artifact. It NEVER merges that
 # pull request itself; a human reviews and merges it, same as every other
@@ -50,7 +50,7 @@ jobs:
       - name: Verify the methodology, draft exercises, and app files actually exist (before any paid API call)
         run: |
           set -euo pipefail
-          for f in math-catalog/METHODOLOGY.md math-catalog/drafts/draft_exercises.jsonl app.js index.html style.css; do
+          for f in math-catalog/METHODOLOGY.md math-catalog/drafts/draft_exercises.jsonl old-prototype/app.js old-prototype/index.html old-prototype/style.css; do
             if [ ! -f "$f" ]; then
               echo "::error::$f not found on this ref. Stopping - no API call made."
               exit 1
@@ -94,7 +94,7 @@ jobs:
             exercises you may wire in this run, each already reviewed and approved by a
             human. Do not read math-catalog/drafts/draft_exercises.jsonl itself or any
             other draft file - only the filtered list you were given. Then read the
-            current app.js, index.html, and style.css to understand the existing app
+            current old-prototype/app.js, old-prototype/index.html, and old-prototype/style.css to understand the existing app
             before changing anything.
 
             Your job: extend the app so a student can play through a new lesson built
@@ -127,12 +127,12 @@ jobs:
               not optional - see the project's standing instruction on saving agent work
               durably).
             - Do not touch anything under math-catalog/, .github/, or any other
-              workflow file. Do not touch package.json or server.js unless the app
+              workflow file. Do not touch old-prototype/package.json or old-prototype/server.js unless the app
               genuinely cannot run without a change there (explain why if you do).
 
             You have two deliverables. Produce both:
 
-            1. **Edit app.js (and index.html/style.css only if genuinely needed)** to
+            1. **Edit old-prototype/app.js (and old-prototype/index.html/style.css only if genuinely needed)** to
                add the new lesson, using the exact exercise content you were given.
 
             2. **Write `agent4-output/manifest.json`** (you have Write access ONLY to
@@ -141,7 +141,7 @@ jobs:
                [
                  {
                    "draft_exercise_id": "DRAFT-EX-2026-11-17-0001",
-                   "wired_as": { /* the exact `exercise` object you put into app.js for
+                   "wired_as": { /* the exact `exercise` object you put into old-prototype/app.js for
                                     this one, field for field - this is checked
                                     automatically against what you were given */ }
                  }
@@ -152,11 +152,11 @@ jobs:
                say why in your final summary, and leave it out of the manifest).
 
             3. **Then write a short prose summary as your final answer** (not in a
-               file): what you changed in app.js/index.html/style.css, how many
+               file): what you changed in old-prototype/app.js/index.html/style.css, how many
                exercises you wired in, any you skipped and why, and whether you had to
-               touch anything outside app.js. Under 300 words.
+               touch anything outside old-prototype/app.js. Under 300 words.
           claude_args: >-
-            --allowedTools "Read(agent4-input/**),Read(math-catalog/METHODOLOGY.md),Read(app.js),Read(index.html),Read(style.css),Edit(app.js),Edit(index.html),Edit(style.css),Write(agent4-output/**),Edit(agent4-output/**)"
+            --allowedTools "Read(agent4-input/**),Read(math-catalog/METHODOLOGY.md),Read(old-prototype/app.js),Read(old-prototype/index.html),Read(old-prototype/style.css),Edit(old-prototype/app.js),Edit(old-prototype/index.html),Edit(old-prototype/style.css),Write(agent4-output/**),Edit(agent4-output/**)"
             --max-turns 20
             --model claude-sonnet-5-5
 
@@ -214,10 +214,10 @@ jobs:
             exit 1
           fi
 
-      - name: Check app.js still parses as valid JavaScript
+      - name: Check old-prototype/app.js still parses as valid JavaScript
         id: syntax
         if: steps.check-ran.outcome == 'success'
-        run: node --check app.js
+        run: node --check old-prototype/app.js
 
       - name: Verify every wired exercise's content matches exactly what was approved
         id: validate
@@ -236,9 +236,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add app.js index.html style.css
+          git add old-prototype/app.js old-prototype/index.html old-prototype/style.css
           if git diff --cached --quiet; then
-            echo "::error::Agent 4 wrote a valid manifest but made no changes to app.js/index.html/style.css - nothing to open a PR for."
+            echo "::error::Agent 4 wrote a valid manifest but made no changes to old-prototype/app.js/index.html/style.css - nothing to open a PR for."
             exit 1
           fi
           git commit \
@@ -249,7 +249,7 @@ jobs:
           git push -u origin "$BRANCH"
           gh pr create --draft \
             --title "Agent 4: wire exercises into app (run ${{ github.run_id }})" \
-            --body "Wires these approved draft exercises into the app, reusing the existing lesson engine: ${EXERCISE_IDS}. This PR was opened automatically and is **not merged automatically** - please review the diff against app.js before merging, same as every other PR in this project. Every wired exercise's content was mechanically checked to match exactly what was approved (see the job summary for this run for the full check)."
+            --body "Wires these approved draft exercises into the app, reusing the existing lesson engine: ${EXERCISE_IDS}. This PR was opened automatically and is **not merged automatically** - please review the diff against old-prototype/app.js before merging, same as every other PR in this project. Every wired exercise's content was mechanically checked to match exactly what was approved (see the job summary for this run for the full check)."
 
       - name: Remove generated inputs and outputs from the runner
         if: always()
