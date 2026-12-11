@@ -1,0 +1,45 @@
+{
+  "id": "as05-3",
+  "title": "Жаңа тәсілмен үнемделген уақытты табу",
+  "source": "as05.3 (Бірлескен жұмыс)",
+  "params": {
+    "job": { "pick": [
+      { "who": "Тігінші", "nom": "киім", "acc": "киімді", "verb": "тігеді", "oldT": "ескі тігін машинасымен", "newT": "жаңа тігін машинасымен" },
+      { "who": "Шебер", "nom": "бөлшек", "acc": "бөлшекті", "verb": "өңдейді", "oldT": "ескі станокпен", "newT": "жаңа станокпен" }
+    ] },
+    "o": { "int": [6, 30] },
+    "n": { "int": [3, 25] },
+    "k": { "int": [3, 9] }
+  },
+  "where": ["o-n>=2", "o-n<=8", "n>=4"],
+  "derive": { "d": "o-n", "dk": "(o-n)*k", "wrong": "o*k-n", "wrong2": "n*k" },
+  "variants": [
+    {
+      "type": "number",
+      "text": "{job.who} {job.acc} {job.oldT} {o} минутта {job.verb}, {job.newT} {n} минутта {job.verb}. Жаңа тәсілмен бір {job.nom} үшін қанша уақыт аз жұмсайды? {k} {job.nom} үшін ше?",
+      "fields": [
+        { "label": "1 {job.nom} үшін", "unit": "мин", "answer": "d" },
+        { "label": "{k} {job.nom} үшін", "unit": "мин", "answer": "dk" }
+      ],
+      "explain": "Бір {job.nom} үшін: {o} - {n} = {d} мин. {k} {job.nom} үшін: {d} × {k} = {dk} мин."
+    },
+    {
+      "type": "choice",
+      "text": "{job.who} {job.acc} {job.oldT} {o} минутта, {job.newT} {n} минутта {job.verb}. {k} {job.nom} үшін қанша минут үнемдейді?",
+      "answer": "dk",
+      "unit": "мин",
+      "distractors": ["d", "wrong", "wrong2", "dk+d", "dk-d"],
+      "explain": "Бір {job.nom} үшін үнем: {o} - {n} = {d} мин. {k} {job.nom} үшін: {d} × {k} = {dk} мин."
+    },
+    {
+      "type": "order",
+      "text": "{job.who} {job.acc} {job.oldT} {o} минутта, {job.newT} {n} минутта {job.verb}. {k} {job.nom} үшін үнемделген уақытты табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Бір {job.nom} үшін үнемді тап: {o} - {n} = {d}",
+        "Үнемді {job.nom} санына көбейт: {d} × {k}",
+        "Жауабы: {dk} минут"
+      ],
+      "explain": "Бір данадағы үнемді дана санына көбейтеміз."
+    }
+  ]
+}
