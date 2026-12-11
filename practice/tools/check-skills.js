@@ -1,12 +1,15 @@
-// Usage: node practice/tools/check-skills.js
+// Usage: node practice/tools/check-skills.js            (all skills listed in content/index.json)
+//        node practice/tools/check-skills.js file.json  (just the given skill file(s))
 // Generates 500 questions per skill and checks them. Run after adding or editing any skill.
 const fs = require("fs"), path = require("path");
 const E = require("../engine.js");
 const root = path.join(__dirname, "..", "content");
 const index = JSON.parse(fs.readFileSync(path.join(root, "index.json"), "utf8"));
 let bad = 0, total = 0;
-for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) {
-  const skill = JSON.parse(fs.readFileSync(path.join(root, s.file), "utf8"));
+const files = process.argv.slice(2).map((f) => path.resolve(f));
+const targets = files.length ? files : index.grades.flatMap((g) => g.topics.flatMap((t) => t.skills.map((s) => path.join(root, s.file))));
+for (const file of targets) {
+  const skill = JSON.parse(fs.readFileSync(file, "utf8"));
   const seen = new Set(); const types = {};
   try {
     for (let i = 0; i < 500; i++) {
