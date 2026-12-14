@@ -75,7 +75,7 @@ const DATA = /*__DATA__*/null;
 (function () {
   const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const $ = (id) => document.getElementById(id);
-  const KEY = "sanzhol.board." + (DATA.topic || "") + "." + DATA.questions.length;
+  const KEY = "sanzhol.board." + (DATA.topic || "") + "." + DATA.questions.length + "." + (DATA.version || "");
   const cmp = (a, b) => a.code.localeCompare(b.code, "en", { numeric: true });
   const orig = {
     skills: DATA.skills.map((s) => ({ uid: s.code, code: s.code, title: s.title, summary: s.summary || "", approved: false })),
@@ -93,8 +93,8 @@ const DATA = /*__DATA__*/null;
   const inSkill = (uid) => DATA.questions.filter((q) => W.q[q.id].skill === uid);
   let sel = DATA.skills.length ? [...W.skills].sort(cmp)[0].uid : null;
   let picked = new Set(), search = "", confirmDel = false;
-  $("ttl").textContent = "Sorting Board · " + DATA.topic + (DATA.grade ? " · Grade " + DATA.grade : "");
-  document.title = "Sorting Board · " + DATA.topic;
+  $("ttl").textContent = "Sorting Board · " + DATA.topic + (DATA.grade ? " · Grade " + DATA.grade : "") + (DATA.version ? " · " + DATA.version : "");
+  document.title = "Sorting Board · " + DATA.topic + (DATA.version ? " · " + DATA.version : "");
 
   function stats() {
     const un = inSkill(null).length, moved = DATA.questions.filter((q) => W.q[q.id].skill !== orig.q[q.id].skill).length;
