@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting Board</title>
+<meta name="claude:search" content="Sorting Board: a visual list of math exercises grouped into atomic skills. A teacher browses each skill with its questions, renames or merges skills, moves questions between skills, adds notes, approves skills and copies her decisions as text. Also called skill sorter or question sorting board.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f7fb;color:#1d2733}
+header{background:#fff;border-bottom:1px solid #dde5ee;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+header h1{font-size:18px;margin:0}
+.stats{color:#5b6b7c;font-size:14px;flex:1}
+.stats b{color:#1d2733}
+button,select,input,textarea{font:inherit}
+.btn{border:2px solid #dde5ee;background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{border-color:#2f7de1}
+.btn.pri{background:#2f7de1;border-color:#2f7de1;color:#fff}
+.btn.red{color:#d64545}
+.btn.on{background:#e3f6ea;border-color:#2a9d57;color:#1d7a43}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:16px;max-width:1300px;margin:0 auto}
+@media(max-width:820px){main{grid-template-columns:1fr}.side{max-height:260px}}
+.side{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px;overflow:auto;max-height:calc(100vh - 90px);position:sticky;top:64px;align-self:start}
+@media(max-width:820px){.side{position:static}}
+.side input{width:100%;padding:7px 10px;border:2px solid #dde5ee;border-radius:10px;margin-bottom:8px}
+.sk{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:#fff;border:2px solid transparent;border-radius:10px;padding:7px 8px;cursor:pointer}
+.sk:hover{background:#f0f5fb}
+.sk.sel{border-color:#2f7de1;background:#e8f1fd}
+.sk .c{font-weight:800;color:#2f7de1;font-size:13px;min-width:54px}
+.sk .t{flex:1;font-size:14px;line-height:1.3}
+.sk .n{color:#5b6b7c;font-size:12px;font-weight:700}
+.sk.un .c{color:#a12727}
+.tick{color:#2a9d57;font-weight:800}
+.panel{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px;margin-bottom:14px}
+.lab{display:block;font-weight:700;color:#5b6b7c;font-size:13px;margin:8px 0 3px}
+.in{width:100%;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;background:#fff}
+.in.code{width:110px;font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qc{background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.qc.fl{border-color:#f0c24b;background:#fffbf0}
+.qc.pk{border-color:#2f7de1}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:#5b6b7c;margin-bottom:4px}
+.chip{background:#eef3f9;border-radius:7px;padding:1px 7px;font-weight:700}
+.chip.w{background:#fff3cd;color:#8a6500}
+.qt{font-size:16px;line-height:1.45;white-space:pre-line}
+.opts{margin:6px 0 0 0;padding:0;list-style:none;color:#44546a;font-size:14px}
+.acts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.acts input[type=text]{flex:1;min-width:160px;padding:5px 9px;border:2px solid #dde5ee;border-radius:9px;font-size:14px}
+.bulk{position:sticky;top:58px;z-index:10;background:#e8f1fd;border:2px solid #2f7de1;border-radius:12px;padding:8px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:50}
+.box{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column}
+.box h3{margin:0 0 8px}
+.list{overflow:auto;margin-top:8px}
+.help{color:#5b6b7c;font-size:14px;margin:4px 0}
+#ex{font-family:ui-monospace,Menlo,monospace;font-size:13px;height:320px}
+.empty{color:#8896a6;padding:20px;text-align:center}
+.ok{color:#1d7a43;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">Sorting Board</h1>
+  <div class="stats" id="stats"></div>
+  <button class="btn" id="bnew">+ New skill</button>
+  <button class="btn pri" id="bexp">Copy my decisions</button>
+  <button class="btn red" id="breset">Reset</button>
+</header>
+<main>
+  <div class="side"><input id="q" placeholder="Search questions or skills…"><div id="list"></div></div>
+  <div id="main"></div>
+</main>
+<div id="modal"></div>
+<script>
+const DATA = /*__DATA__*/null;
+(function () {
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const $ = (id) => document.getElementById(id);
+  const KEY = "sanzhol.board." + (DATA.topic || "") + "." + DATA.questions.length;
+  const cmp = (a, b) => a.code.localeCompare(b.code, "en", { numeric: true });
+  const orig = {
+    skills: DATA.skills.map((s) => ({ uid: s.code, code: s.code, title: s.title, summary: s.summary || "", approved: false })),
+    q: Object.fromEntries(DATA.questions.map((q) => [q.id, { skill: q.skill, note: "", flag: false }])),
+    nextNew: 1,
+  };
+  let W;
+  try { W = JSON.parse(localStorage.getItem(KEY)); } catch (e) { W = null; }
+  if (!W || !W.skills) W = JSON.parse(JSON.stringify(orig));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (e) {} };
+  const QS = Object.fromEntries(DATA.questions.map((q) => [q.id, q]));
+  const skill = (uid) => W.skills.find((s) => s.uid === uid);
+  const origSkill = (uid) => orig.skills.find((s) => s.uid === uid);
+  const label = (uid) => (uid == null ? "Unassigned" : (skill(uid) ? skill(uid).code : (origSkill(uid) ? origSkill(uid).code + " (removed)" : uid)));
+  const inSkill = (uid) => DATA.questions.filter((q) => W.q[q.id].skill === uid);
+  let sel = DATA.skills.length ? [...W.skills].sort(cmp)[0].uid : null;
+  let picked = new Set(), search = "", confirmDel = false;
+  $("ttl").textContent = "Sorting Board · " + DATA.topic + (DATA.grade ? " · Grade " + DATA.grade : "");
+  document.title = "Sorting Board · " + DATA.topic;
+
+  function stats() {
+    const un = inSkill(null).length, moved = DATA.questions.filter((q) => W.q[q.id].skill !== orig.q[q.id].skill).length;
+    $("stats").innerHTML = `<b>${W.skills.length}</b> skills · <b>${DATA.questions.length}</b> questions · <b>${un}</b> unassigned · <b>${W.skills.filter((s) => s.approved).length}</b> approved · <b>${moved}</b> moved`;
+  }
+  function renderList() {
+    const f = search.trim().toLowerCase();
+    const hit = (s) => !f || (s.code + " " + s.title).toLowerCase().includes(f) || inSkill(s.uid).some((q) => q.text.toLowerCase().includes(f));
+    let h = "";
+    const un = inSkill(null);
+    if (un.length || sel === "__un") h += `<button class="sk un ${sel === "__un" ? "sel" : ""}" data-sel="__un"><span class="c">?</span><span class="t">Unassigned</span><span class="n">${un.length}</span></button>`;
+    [...W.skills].sort(cmp).filter(hit).forEach((s) => {
+      h += `<button class="sk ${sel === s.uid ? "sel" : ""}" data-sel="${esc(s.uid)}"><span class="c">${esc(s.code)}</span><span class="t">${esc(s.title)}</span><span class="n">${s.approved ? '<span class="tick">✔</span> ' : ""}${inSkill(s.uid).length}</span></button>`;
+    });
+    $("list").innerHTML = h || '<div class="empty">Nothing found</div>';
+  }
+  function renderMain() {
+    const f = search.trim().toLowerCase();
+    const isUn = sel === "__un", s = isUn ? null : skill(sel);
+    let h = "";
+    if (!isUn && s) {
+      const o = origSkill(s.uid), ch = o && (o.code !== s.code || o.title !== s.title || o.summary !== s.summary);
+      h += `<div class="panel"><div class="row"><input class="in code" data-f="code" value="${esc(s.code)}" aria-label="code"><input class="in" style="flex:1;min-width:200px" data-f="title" value="${esc(s.title)}" aria-label="title"></div>
+        <label class="lab">What the student must be able to do (one sentence)</label><textarea class="in" rows="2" data-f="summary">${esc(s.summary)}</textarea>
+        ${DATA.skills.find((x) => x.code === s.uid) && DATA.skills.find((x) => x.code === s.uid).notes ? `<p class="help">Sorter's note: ${esc(DATA.skills.find((x) => x.code === s.uid).notes)}</p>` : ""}
+        <div class="row" style="margin-top:10px"><button class="btn ${s.approved ? "on" : ""}" id="bappr">${s.approved ? "✔ Approved" : "Approve this skill"}</button><button class="btn" id="bmerge">Merge into another skill…</button><button class="btn red" id="bdel">${confirmDel ? "Click again to confirm" : "Delete skill"}</button>${ch ? '<span class="chip w">edited</span>' : ""}</div>
+        <p class="help">${inSkill(s.uid).length} questions. “Merge” moves all of them into another skill and removes this one. “Delete” sends them to Unassigned.</p></div>`;
+    } else if (isUn) h += `<div class="panel"><b>Unassigned questions</b><p class="help">These could not be sorted, or you moved them here. Move each to a skill, or create a new skill.</p></div>`;
+    let qs = isUn ? inSkill(null) : inSkill(sel);
+    if (f) qs = DATA.questions.filter((q) => q.text.toLowerCase().includes(f) || (QS[q.id].id || "").toLowerCase().includes(f));
+    if (picked.size) h += `<div class="bulk"><b>${picked.size} selected</b><button class="btn pri" id="bmoveall">Move selected to…</button><button class="btn" id="bclear">Clear</button></div>`;
+    if (f) h += `<p class="help">Search results across all skills: ${qs.length}</p>`;
+    h += qs.map(card).join("") || '<div class="empty">No questions here.</div>';
+    $("main").innerHTML = h;
+  }
+  function card(q) {
+    const st = W.q[q.id], fl = [...(q.flags || []), ...(st.flag ? ["flagged by you"] : [])];
+    return `<div class="qc ${fl.length ? "fl" : ""} ${picked.has(q.id) ? "pk" : ""}" data-q="${esc(q.id)}">
+      <div class="meta"><input type="checkbox" data-pick="${esc(q.id)}" ${picked.has(q.id) ? "checked" : ""} aria-label="select"><span class="chip">${esc(q.id)}</span><span>${esc(q.origin || "")}</span>${st.skill !== orig.q[q.id].skill ? `<span class="chip w">moved from ${esc(label(orig.q[q.id].skill))}</span>` : ""}${(q.flags || []).map((x) => `<span class="chip w">${esc(x)}</span>`).join("")}${st.flag ? '<span class="chip w">flagged by you</span>' : ""}${st.skill && (st.skill !== sel) ? `<span class="chip">in ${esc(label(st.skill))}</span>` : ""}</div>
+      <div class="qt">${esc(q.text)}</div>
+      ${(q.options || []).length ? `<ul class="opts">${q.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}
+      ${q.note ? `<p class="help">Sorter's note: ${esc(q.note)}</p>` : ""}
+      <div class="acts"><button class="btn" data-move="${esc(q.id)}">Move…</button><button class="btn ${st.flag ? "on" : ""}" data-flag="${esc(q.id)}">⚑ ${st.flag ? "Flagged" : "Flag"}</button><input type="text" data-note="${esc(q.id)}" placeholder="My note…" value="${esc(st.note)}"></div></div>`;
+  }
+  function render() { stats(); renderList(); renderMain(); save(); }
+
+  // ----- picker modal -----
+  function picker(title, onPick, exclude) {
+    const m = $("modal");
+    const draw = (f) => {
+      const items = [{ uid: null, code: "?", title: "Unassigned", n: inSkill(null).length }, ...[...W.skills].sort(cmp).map((s) => ({ uid: s.uid, code: s.code, title: s.title, n: inSkill(s.uid).length }))]
+        .filter((x) => x.uid !== exclude && (!f || (x.code + " " + x.title).toLowerCase().includes(f.toLowerCase())));
+      m.querySelector(".list").innerHTML = items.map((x) => `<button class="sk" data-to="${x.uid == null ? "" : esc(x.uid)}" data-null="${x.uid == null ? 1 : 0}"><span class="c">${esc(x.code)}</span><span class="t">${esc(x.title)}</span><span class="n">${x.n}</span></button>`).join("") || '<div class="empty">No match</div>';
+    };
+    m.innerHTML = `<div class="modal"><div class="box"><h3>${esc(title)}</h3><input class="in" id="pf" placeholder="Search skills…"><div class="list"></div><div class="row" style="margin-top:10px"><button class="btn" id="pnew">+ New skill</button><button class="btn" id="pcancel">Cancel</button></div></div></div>`;
+    draw("");
+    $("pf").focus();
+    $("pf").oninput = (e) => draw(e.target.value);
+    $("pcancel").onclick = () => (m.innerHTML = "");
+    m.querySelector(".modal").onclick = (e) => { if (e.target.classList.contains("modal")) m.innerHTML = ""; };
+    $("pnew").onclick = () => newSkill((uid) => { m.innerHTML = ""; onPick(uid); });
+    m.querySelector(".list").onclick = (e) => {
+      const b = e.target.closest("[data-to]"); if (!b) return;
+      m.innerHTML = ""; onPick(b.dataset.null === "1" ? null : b.dataset.to);
+    };
+  }
+  function newSkill(done) {
+    const m = $("modal");
+    m.innerHTML = `<div class="modal"><div class="box"><h3>New skill</h3><label class="lab">Code (e.g. AS30.1)</label><input class="in" id="nc"><label class="lab">Title (Kazakh)</label><input class="in" id="nt"><label class="lab">What the student must be able to do</label><input class="in" id="ns"><div id="ne" class="help" style="color:#a12727"></div><div class="row" style="margin-top:10px"><button class="btn pri" id="nok">Create</button><button class="btn" id="nx">Cancel</button></div></div></div>`;
+    $("nc").focus();
+    $("nx").onclick = () => (m.innerHTML = "");
+    $("nok").onclick = () => {
+      const code = $("nc").value.trim().toUpperCase(), title = $("nt").value.trim();
+      if (!/^[A-Z]+\d+(\.\d+)?$/.test(code)) return ($("ne").textContent = "Code looks like AS30.1");
+      if (W.skills.some((s) => s.code === code)) return ($("ne").textContent = "This code already exists");
+      if (!title) return ($("ne").textContent = "Write a title");
+      const uid = "new" + W.nextNew++;
+      W.skills.push({ uid, code, title, summary: $("ns").value.trim(), approved: false });
+      m.innerHTML = ""; sel = uid; render(); if (done) done(uid);
+    };
+  }
+  const moveQs = (ids, to) => { ids.forEach((id) => (W.q[id].skill = to)); picked = new Set(); render(); };
+
+  // ----- events -----
+  $("q").oninput = (e) => { search = e.target.value; renderList(); renderMain(); };
+  $("list").onclick = (e) => { const b = e.target.closest("[data-sel]"); if (b) { sel = b.dataset.sel; picked = new Set(); confirmDel = false; search = ""; $("q").value = ""; render(); } };
+  $("bnew").onclick = () => newSkill();
+  $("breset").onclick = () => {
+    $("modal").innerHTML = `<div class="modal"><div class="box"><h3>Reset everything?</h3><p class="help">All your changes on this board (moves, renames, notes, approvals) are thrown away.</p><div class="row"><button class="btn red" id="rok">Yes, reset</button><button class="btn" id="rno">Keep my work</button></div></div></div>`;
+    $("rno").onclick = () => ($("modal").innerHTML = "");
+    $("rok").onclick = () => { W = JSON.parse(JSON.stringify(orig)); picked = new Set(); sel = [...W.skills].sort(cmp)[0].uid; $("modal").innerHTML = ""; render(); };
+  };
+  const main = $("main");
+  main.addEventListener("input", (e) => {
+    const t = e.target, s = skill(sel);
+    if (t.dataset.f && s) { s[t.dataset.f] = t.value; stats(); renderList(); save(); }
+    else if (t.dataset.note) { W.q[t.dataset.note].note = t.value; save(); }
+  });
+  main.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    const s = skill(sel);
+    if (t.id === "bappr") { s.approved = !s.approved; render(); }
+    else if (t.id === "bmerge") picker("Merge “" + s.code + "” into…", (to) => { if (to === null) return; moveQs(inSkill(s.uid).map((q) => q.id), to); W.skills = W.skills.filter((x) => x.uid !== s.uid); sel = to; render(); }, s.uid);
+    else if (t.id === "bdel") { if (!confirmDel) { confirmDel = true; render(); return; } confirmDel = false; moveQs(inSkill(s.uid).map((q) => q.id), null); W.skills = W.skills.filter((x) => x.uid !== s.uid); sel = "__un"; render(); }
+    else if (t.id === "bmoveall") picker("Move " + picked.size + " question(s) to…", (to) => moveQs([...picked], to));
+    else if (t.id === "bclear") { picked = new Set(); renderMain(); }
+    else if (t.dataset.move) picker("Move to…", (to) => moveQs([t.dataset.move], to), W.q[t.dataset.move].skill);
+    else if (t.dataset.flag) { W.q[t.dataset.flag].flag = !W.q[t.dataset.flag].flag; render(); }
+  });
+  main.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.pick) { t.checked ? picked.add(t.dataset.pick) : picked.delete(t.dataset.pick); renderMain(); }
+  });
+
+  // ----- export -----
+  function decisions() {
+    const L = [];
+    const nm = (s) => s.code + " " + s.title;
+    L.push("SORTING DECISIONS — " + DATA.topic + (DATA.grade ? " (grade " + DATA.grade + ")" : ""));
+    const appr = W.skills.filter((s) => s.approved).sort(cmp);
+    L.push("", "Approved skills (" + appr.length + " of " + W.skills.length + "): " + (appr.map((s) => s.code).join(", ") || "none"));
+    const notAppr = W.skills.filter((s) => !s.approved).sort(cmp);
+    if (notAppr.length) L.push("Not yet approved: " + notAppr.map((s) => s.code).join(", "));
+    const ren = W.skills.filter((s) => origSkill(s.uid) && (origSkill(s.uid).code !== s.code || origSkill(s.uid).title !== s.title || origSkill(s.uid).summary !== s.summary));
+    if (ren.length) { L.push("", "Edited skills:"); ren.forEach((s) => { const o = origSkill(s.uid); L.push("- " + nm(o) + "  →  " + nm(s) + (o.summary !== s.summary ? "  | summary: " + s.summary : "")); }); }
+    const added = W.skills.filter((s) => !origSkill(s.uid));
+    if (added.length) { L.push("", "New skills:"); added.forEach((s) => L.push("- " + nm(s) + (s.summary ? "  | " + s.summary : ""))); }
+    const gone = orig.skills.filter((o) => !skill(o.uid));
+    if (gone.length) { L.push("", "Removed skills (their questions were moved or left unassigned):"); gone.forEach((o) => L.push("- " + nm(o))); }
+    const mv = DATA.questions.filter((q) => W.q[q.id].skill !== orig.q[q.id].skill);
+    if (mv.length) { L.push("", "Moved questions (" + mv.length + "):"); mv.forEach((q) => L.push("- " + q.id + ": " + label(orig.q[q.id].skill) + " → " + label(W.q[q.id].skill))); }
+    const fl = DATA.questions.filter((q) => W.q[q.id].flag);
+    if (fl.length) L.push("", "Flagged by me: " + fl.map((q) => q.id).join(", "));
+    const nt = DATA.questions.filter((q) => W.q[q.id].note.trim());
+    if (nt.length) { L.push("", "My notes:"); nt.forEach((q) => L.push("- " + q.id + ": " + W.q[q.id].note.trim())); }
+    const un = inSkill(null);
+    if (un.length) L.push("", "Still unassigned (" + un.length + "): " + un.map((q) => q.id).join(", "));
+    const cur = { skills: W.skills.map((s) => ({ code: s.code, title: s.title, summary: s.summary, approved: s.approved })), assignments: Object.fromEntries(DATA.questions.map((q) => [q.id, W.q[q.id].skill == null ? null : skill(W.q[q.id].skill).code])) };
+    L.push("", "--- full state (JSON) ---", JSON.stringify(cur));
+    return L.join("\n");
+  }
+  $("bexp").onclick = () => {
+    const txt = decisions();
+    $("modal").innerHTML = `<div class="modal"><div class="box"><h3>My decisions</h3><p class="help">Copy this and paste it into the chat with Claude.</p><textarea class="in" id="ex" readonly>${esc(txt)}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" id="ecopy">Copy</button><span id="emsg" class="ok"></span><button class="btn" id="eclose" style="margin-left:auto">Close</button></div></div></div>`;
+    $("eclose").onclick = () => ($("modal").innerHTML = "");
+    $("ecopy").onclick = async () => {
+      $("ex").select();
+      try { await navigator.clipboard.writeText(txt); $("emsg").textContent = "Copied ✔"; } catch (e) { $("emsg").textContent = "Select all and copy by hand (Ctrl/Cmd+C)"; }
+    };
+  };
+  render();
+})();
+</script>
+</body>
+</html>
