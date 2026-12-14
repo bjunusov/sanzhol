@@ -12,6 +12,16 @@ Read `practice/content/SKILL-FORMAT.md` first: it defines the format. Look at th
 One source file (or a list) per skill: about 10 multiple-choice questions in Kazakh, labelled A–D, with no answer key.
 The file name is the skill id and title, e.g. `as01.3 Тұрақты өнімділікпен орындау уақытын табу.docx`.
 
+The calling session may instead give you a path to a plain-text source file in the scratchpad (never in the
+repository), one block per exercise: `[id] question` then `options: A | B | C | D`. Fractions are written `a/b`.
+There is NO answer key: solve each exercise yourself to find which option is right.
+
+## Use the teacher's options
+The wrong options in the source are the mistakes her students really make. For every source exercise work out
+which wrong calculation produces each wrong option (forgot to convert units, added instead of multiplied, inverted
+a fraction, used the wrong total...) and turn the common ones into `distractors` *expressions*. Never copy the
+option numbers; express the mistake as a formula so it works for every random draw.
+
 ## For each skill
 1. Read ALL the source questions. Identify the single mathematical idea they share and the model behind them
    (e.g. work = rate × time). Note the typical shapes and wordings.
