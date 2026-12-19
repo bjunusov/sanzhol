@@ -1,0 +1,176 @@
+{
+ "id": "i10-3",
+ "title": "Бөлшекті және ондық коэффициентті теңсіздіктер жүйесін шешу",
+ "source": "I10.3 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "x1": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "k1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "d1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "t1": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "sg1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "x2": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "d2": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "t2": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "sg2": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "dA": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "tA": {
+   "int": [
+    -2,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    0,
+    20
+   ]
+  },
+  "tB": {
+   "int": [
+    -2,
+    3
+   ]
+  },
+  "dB": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "x1!=x2",
+  "!(sg1%2==0&&sg2%2==0&&x2>x1)",
+  "!(sg1%2==1&&sg2%2==1&&x1>x2)",
+  "p+q-tB*dB-tA*dA>=3",
+  "p+q-tB*dB-tA*dA<=12",
+  "(()=>{const S=(x=>String(Math.round(x*1000)/1000).replace('.',','));const J=(v=>v<0?'-'+S(-v):'+'+S(v));const Jz=(v=>v==0?'':J(v));const C=(c=>c==1?'':c==-1?'-':S(c));const Iv=((l,lc,u,uc)=>(l===null?'(-∞;':(lc?'[':'(')+S(l)+';')+(u===null?'+∞)':S(u)+(uc?']':')')));const Sol=((l1,x1,i1,l2,x2,i2)=>{if(l1===l2){if(l1){const f=x1<x2;return Iv(null,false,f?x1:x2,f?i1:i2)}const f=x1>x2;return Iv(f?x1:x2,f?i1:i2,null,false)}const U=l1?[x1,i1]:[x2,i2];const L=l1?[x2,i2]:[x1,i1];if(L[0]>=U[0])return 'Шешімі жоқ';return Iv(L[0],L[1],U[0],U[1])});const sym1=['<','>','≤','≥'][sg1];const sym2=['<','>','≤','≥'][sg2];const m1=t1*d1-k1*x1;const m2=x2+t2*d2;const less1=sg1%2==0;const inc1=sg1>=2;const less2=sg2%2==1;const inc2=sg2>=2;const A1=(C(k1)+'x'+Jz(m1)=='x'?'(x/'+d1+')':'(('+C(k1)+'x'+Jz(m1)+')/'+d1+')')+sym1+S(t1);const A2='(('+S(m2)+'-x)/'+d2+')'+sym2+S(t2);const cor=Sol(less1,x1,inc1,less2,x2,inc2);const ff=Sol(less1,x1,inc1,!less2,x2,inc2);const mi=Sol(less1,-x1,inc1,less2,-x2,inc2);const br=Sol(less1,x1,!inc1,less2,x2,!inc2);const arr=[...new Set([cor,ff,mi,br,'Шешімі жоқ','(-∞;+∞)'])];const o0=arr[0];const o1=arr[1];const o2=arr[2];const o3=arr[3];const s1=less1?(inc1?'≤':'<'):(inc1?'≥':'>');const s2=less2?(inc2?'≤':'<'):(inc2?'≥':'>');const LA=tA*dA-p;const UB=q-tB*dB;const cnt=UB-LA-1;const B1=(p==0?'(x/'+dA+')':'((x'+Jz(p)+')/'+dA+')')+'>'+S(tA);const B2='(('+S(q)+'-x)/'+dB+')>'+S(tB);return cor!='Шешімі жоқ'&&arr.length>=4})()"
+ ],
+ "derive": {
+  "S": "(x=>String(Math.round(x*1000)/1000).replace('.',','))",
+  "J": "(v=>v<0?'-'+S(-v):'+'+S(v))",
+  "Jz": "(v=>v==0?'':J(v))",
+  "C": "(c=>c==1?'':c==-1?'-':S(c))",
+  "Iv": "((l,lc,u,uc)=>(l===null?'(-∞;':(lc?'[':'(')+S(l)+';')+(u===null?'+∞)':S(u)+(uc?']':')')))",
+  "Sol": "((l1,x1,i1,l2,x2,i2)=>{if(l1===l2){if(l1){const f=x1<x2;return Iv(null,false,f?x1:x2,f?i1:i2)}const f=x1>x2;return Iv(f?x1:x2,f?i1:i2,null,false)}const U=l1?[x1,i1]:[x2,i2];const L=l1?[x2,i2]:[x1,i1];if(L[0]>=U[0])return 'Шешімі жоқ';return Iv(L[0],L[1],U[0],U[1])})",
+  "sym1": "['<','>','≤','≥'][sg1]",
+  "sym2": "['<','>','≤','≥'][sg2]",
+  "m1": "t1*d1-k1*x1",
+  "m2": "x2+t2*d2",
+  "less1": "sg1%2==0",
+  "inc1": "sg1>=2",
+  "less2": "sg2%2==1",
+  "inc2": "sg2>=2",
+  "A1": "(C(k1)+'x'+Jz(m1)=='x'?'(x/'+d1+')':'(('+C(k1)+'x'+Jz(m1)+')/'+d1+')')+sym1+S(t1)",
+  "A2": "'(('+S(m2)+'-x)/'+d2+')'+sym2+S(t2)",
+  "cor": "Sol(less1,x1,inc1,less2,x2,inc2)",
+  "ff": "Sol(less1,x1,inc1,!less2,x2,inc2)",
+  "mi": "Sol(less1,-x1,inc1,less2,-x2,inc2)",
+  "br": "Sol(less1,x1,!inc1,less2,x2,!inc2)",
+  "arr": "[...new Set([cor,ff,mi,br,'Шешімі жоқ','(-∞;+∞)'])]",
+  "o0": "arr[0]",
+  "o1": "arr[1]",
+  "o2": "arr[2]",
+  "o3": "arr[3]",
+  "s1": "less1?(inc1?'≤':'<'):(inc1?'≥':'>')",
+  "s2": "less2?(inc2?'≤':'<'):(inc2?'≥':'>')",
+  "LA": "tA*dA-p",
+  "UB": "q-tB*dB",
+  "cnt": "UB-LA-1",
+  "B1": "(p==0?'(x/'+dA+')':'((x'+Jz(p)+')/'+dA+')')+'>'+S(tA)",
+  "B2": "'(('+S(q)+'-x)/'+dB+')>'+S(tB)",
+  "ex1": "LA+1",
+  "ex2": "UB-1"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздіктер жүйесін шешіңіз: 1) {A1}; 2) {A2}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1-теңсіздіктен x {s1} {x1}, 2-теңсіздіктен x {s2} {x2} (теріс коэффициентке бөлгенде белгі өзгереді). Ортақ бөлігі: {cor}."
+  },
+  {
+   "type": "number",
+   "text": "Теңсіздіктер жүйесінің бүтін шешімдерінің санын табыңыз: 1) {B1}; 2) {B2}",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "1-теңсіздіктен x>{LA}, 2-теңсіздіктен x<{UB}. Бүтін сандар {ex1}-ден {ex2}-ге дейін: {cnt} сан."
+  },
+  {
+   "type": "order",
+   "text": "Теңсіздіктер жүйесін шешу қадамдарын ретімен қойыңыз: 1) {A1}; 2) {A2}",
+   "steps": [
+    "1-теңсіздікті шешеміз: x {s1} {x1}",
+    "2-теңсіздікті шешеміз: x {s2} {x2}",
+    "Екі шешімді санау түзуінде белгілеп, ортақ бөлігін аламыз",
+    "Жауабы: {cor}"
+   ],
+   "explain": "Жүйенің шешімі — екі теңсіздіктің ортақ бөлігі."
+  }
+ ]
+}

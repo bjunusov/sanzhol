@@ -1,0 +1,126 @@
+{
+ "id": "ma02-1",
+ "title": "Бір айнымалының мәнін қойып модульді өрнекті есептеу",
+ "source": "A02.1 (Айнымалының мәнін қойып модульді өрнекті есептеу)",
+ "params": {
+  "p": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    10
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "c2": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "dt": {
+   "int": [
+    21,
+    99
+   ]
+  },
+  "ct": {
+   "int": [
+    11,
+    99
+   ]
+  }
+ },
+ "where": [
+  "p*p-m*p+c>0"
+ ],
+ "derive": {
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "T": "(parts)=>{let s='';for(const p of parts){const c=p[0],v=p[1];if(c===0)continue;const a=Math.abs(c);const n=(v&&a===1)?'':String(a);s+=(c<0?'-':(s?'+':''))+n+v}return s||'0'}",
+  "Fq": "(n,d)=>{const k=g(n,d)||1;n=n/k;d=d/k;if(d<0){n=-n;d=-d}const a=Math.abs(n);const w=Math.floor(a/d);const r=a-w*d;const s=n<0?'-':'';if(r===0)return s+w;return w?s+w+'('+r+'/'+d+')':s+'('+r+'/'+d+')'}",
+  "f1": "(v)=>String(Math.round(v*10)/10).replace('.',',')",
+  "P2": "(n)=>String(n).padStart(2,'0')",
+  "RP": "(a,b,d)=>{const x=[a,b].sort((p,q)=>p-q);return Fq(x[0],d)+';'+Fq(x[1],d)}",
+  "v1": "p*p-m*p+c",
+  "v2": "p*p*p-Math.abs(Math.abs(p*p-q)-r)+c2",
+  "d": "dt/10",
+  "cc": "ct/10",
+  "v3": "p**4-p**3-p**2",
+  "o3a": "String(p**4-p**3-p**2)",
+  "o3b": "String(p**4-p**3+p**2)",
+  "o3c": "String(p**4+p**3+p**2)",
+  "o3d": "String(p**4+p**3-p**2)",
+  "v4a": "f1(-(ct/10+dt/10))",
+  "v4b": "f1(dt/10-ct/10)",
+  "v4c": "f1(ct/10-dt/10)",
+  "v4d": "f1(ct/10+dt/10)",
+  "ar": "p*p"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "x=-{p} болса, x²-{m}|x|+{c} өрнегінің мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "v1"
+    }
+   ],
+   "explain": "x²={ar}, |x|={p}. Сонда {ar}-{m}·{p}+{c}={v1}."
+  },
+  {
+   "type": "number",
+   "text": "x=-{p} болғанда |x³|-||x²-{q}|-{r}|+{c2} өрнегінің мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "v2"
+    }
+   ],
+   "explain": "Ішінен бастаймыз: x²={ar}, |{ar}-{q}|, одан {r} алып, тағы модуль аламыз. |x³|={p}³. Жауабы {v2}."
+  },
+  {
+   "type": "text",
+   "text": "x=-{p} болғанда x⁴-|x³-x²| өрнегінің мәнін табыңыз.",
+   "options": [
+    "{o3a}",
+    "{o3b}",
+    "{o3c}",
+    "{o3d}"
+   ],
+   "answerIndex": "0",
+   "explain": "(-{p})⁴={p}⁴, (-{p})³=-{p}³, (-{p})²={p}². Модуль ішінде -{p}³-{p}² теріс, модуль таңбасын ауыстырады: {p}⁴-({p}³+{p}²)={v3}."
+  },
+  {
+   "type": "text",
+   "text": "Егер x=-{d} болса, -{cc}-|-x| өрнегінің мәнін есептеңіз.",
+   "options": [
+    "{v4a}",
+    "{v4b}",
+    "{v4c}",
+    "{v4d}"
+   ],
+   "answerIndex": "0",
+   "explain": "-x={d}, |-x|={d}. Сонда -{cc}-{d}={v4a}."
+  }
+ ]
+}

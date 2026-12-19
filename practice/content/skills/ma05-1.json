@@ -1,0 +1,117 @@
+{
+ "id": "ma05-1",
+ "title": "Қарапайым |ax+b|=c теңдеуін шешу",
+ "source": "A05.1 (|ax+b|=c теңдеуін шешу)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "an": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "bn": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "cn": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "b!==0",
+  "(2*bn)%an===0"
+ ],
+ "derive": {
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "T": "(parts)=>{let s='';for(const p of parts){const c=p[0],v=p[1];if(c===0)continue;const a=Math.abs(c);const n=(v&&a===1)?'':String(a);s+=(c<0?'-':(s?'+':''))+n+v}return s||'0'}",
+  "Fq": "(n,d)=>{const k=g(n,d)||1;n=n/k;d=d/k;if(d<0){n=-n;d=-d}const a=Math.abs(n);const w=Math.floor(a/d);const r=a-w*d;const s=n<0?'-':'';if(r===0)return s+w;return w?s+w+'('+r+'/'+d+')':s+'('+r+'/'+d+')'}",
+  "f1": "(v)=>String(Math.round(v*10)/10).replace('.',',')",
+  "P2": "(n)=>String(n).padStart(2,'0')",
+  "RP": "(a,b,d)=>{const x=[a,b].sort((p,q)=>p-q);return Fq(x[0],d)+';'+Fq(x[1],d)}",
+  "inner": "T([[a,'x'],[b,'']])",
+  "eq": "'|'+inner+'|='+c",
+  "e1": "inner+'='+c",
+  "e2": "inner+'='+(-c)",
+  "R1": "Fq(c-b,a)",
+  "R2": "Fq(-c-b,a)",
+  "S": "Fq(-2*b,a)",
+  "Sw1": "Fq(2*b,a)",
+  "Sw2": "Fq(-b,a)",
+  "Sw3": "Fq(c-b,a)",
+  "roots": "RP(c-b,-c-b,a)",
+  "rw1": "RP(b-c,b+c,a)",
+  "rw2": "RP(c,-c,a)",
+  "rw3": "RP(c-b,c+b,a)",
+  "eqn": "'|'+T([[an,'x'],[-bn,'']])+'|='+cn",
+  "sn": "2*bn/an"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеудің түбірлерінің қосындысын табыңыз: {eq}",
+   "options": [
+    "{S}",
+    "{Sw1}",
+    "{Sw2}",
+    "{Sw3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль мәні {c} болса, ішкі өрнек {c} немесе -{c} болады: {e1} және {e2}. Түбірлері: {R1} және {R2}. Қосындысы {S}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {eq}",
+   "options": [
+    "{roots}",
+    "{rw1}",
+    "{rw2}",
+    "{rw3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағдай: {e1} және {e2}. Түбірлері: {roots}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеудің түбірлерінің қосындысын табыңыз: {eqn}",
+   "fields": [
+    {
+     "answer": "sn"
+    }
+   ],
+   "explain": "Екі жағдай: ішкі өрнек {cn} немесе -{cn}. Түбірлердің қосындысы 2·{bn}/{an}={sn}."
+  },
+  {
+   "type": "order",
+   "text": "{eq} теңдеуін шешу қадамдарын ретімен қойыңыз.",
+   "steps": [
+    "Модуль мәні {c}, {c}>0. Екі жағдай қараймыз: {e1} және {e2}",
+    "Бірінші теңдеуден x={R1}",
+    "Екінші теңдеуден x={R2}",
+    "Жауабы: {roots}"
+   ]
+  }
+ ]
+}

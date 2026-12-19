@@ -1,0 +1,161 @@
+{
+ "id": "i10-4",
+ "title": "Қос теңсіздік жүйесінен бүтін мәндерді табу",
+ "source": "I10.4 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "kA": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "Cc": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "hi": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "F": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "xl": {
+   "int": [
+    -6,
+    2
+   ]
+  },
+  "xw": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "px": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "qx": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "yl": {
+   "int": [
+    -6,
+    4
+   ]
+  },
+  "yw": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "py": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "qy": {
+   "int": [
+    -6,
+    6
+   ]
+  }
+ },
+ "where": [
+  "hi-1>=Math.floor(g/h)+2",
+  "(()=>{const S=(x=>String(Math.round(x*1000)/1000).replace('.',','));const J=(v=>v<0?'-'+S(-v):'+'+S(v));const Jz=(v=>v==0?'':J(v));const C=(c=>c==1?'':c==-1?'-':S(c));const A=Cc+kA;const d=kA*hi-b;const E=F+h;const lw=Math.floor(g/h);const first=lw+1;const last=hi-1;const cnt=last-lw;const sm=(first+last)*cnt/2;const I1=C(A)+'x-'+b+'<'+C(Cc)+'x'+Jz(d);const I2=C(E)+'x>'+C(F)+'x+'+g;const xh=xl+xw;const yh=yl+yw;const X=S(px*xh+qx)+'>'+C(px)+'x'+Jz(qx)+'>'+S(px*xl+qx);const Y=S(py*yl+qy)+'<'+C(py)+'y'+Jz(qy)+'<'+S(py*(yl+yw)+qy);const o0=S(xl+yl+2);const o1=S(xl+yl);const o2=S(xl+yl+1);const o3=S(xh+yh-2);return new Set([o0,o1,o2,o3]).size==4})()"
+ ],
+ "derive": {
+  "S": "(x=>String(Math.round(x*1000)/1000).replace('.',','))",
+  "J": "(v=>v<0?'-'+S(-v):'+'+S(v))",
+  "Jz": "(v=>v==0?'':J(v))",
+  "C": "(c=>c==1?'':c==-1?'-':S(c))",
+  "A": "Cc+kA",
+  "d": "kA*hi-b",
+  "E": "F+h",
+  "lw": "Math.floor(g/h)",
+  "first": "lw+1",
+  "last": "hi-1",
+  "cnt": "last-lw",
+  "sm": "(first+last)*cnt/2",
+  "I1": "C(A)+'x-'+b+'<'+C(Cc)+'x'+Jz(d)",
+  "I2": "C(E)+'x>'+C(F)+'x+'+g",
+  "xh": "xl+xw",
+  "yh": "yl+yw",
+  "X": "S(px*xh+qx)+'>'+C(px)+'x'+Jz(qx)+'>'+S(px*xl+qx)",
+  "Y": "S(py*yl+qy)+'<'+C(py)+'y'+Jz(qy)+'<'+S(py*(yl+yw)+qy)",
+  "o0": "S(xl+yl+2)",
+  "o1": "S(xl+yl)",
+  "o2": "S(xl+yl+1)",
+  "o3": "S(xh+yh-2)",
+  "ex1": "xl+1",
+  "ex2": "yl+1"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңсіздіктер жүйесінің бүтін шешімдерінің санын табыңыз: 1) {I1}; 2) {I2}",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "1-теңсіздіктен x<{hi}, 2-теңсіздіктен {h}x>{g}. Бүтін шешімдер {first}-ден {last}-ге дейін: {cnt} сан."
+  },
+  {
+   "type": "number",
+   "text": "Теңсіздіктер жүйесінің барлық бүтін шешімдерінің қосындысын табыңыз: 1) {I1}; 2) {I2}",
+   "fields": [
+    {
+     "answer": "sm"
+    }
+   ],
+   "explain": "x<{hi} және {h}x>{g}. Бүтін шешімдер {first}-ден {last}-ге дейін, қосындысы {sm}."
+  },
+  {
+   "type": "text",
+   "text": "Егер 1) {X}; 2) {Y} болса, x және y-тің ең кіші бүтін мәндерінің қосындысын табыңыз.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қос теңсіздікті шешсек: {xl}<x<{xh} және {yl}<y<{yh}. Ең кіші бүтін мәндер: {ex1} және {ex2}. Қосындысы {o0}."
+  }
+ ]
+}

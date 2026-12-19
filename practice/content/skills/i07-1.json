@@ -1,0 +1,254 @@
+{
+ "id": "i07-1",
+ "title": "Сызықтық өрнектің мәнін берілген аралықтар бойынша бағалау",
+ "source": "I07.1 (Сызықтық өрнекті бағалау)",
+ "params": {
+  "xl": {
+   "int": [
+    -4,
+    2
+   ]
+  },
+  "xw": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "yl": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "yw": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "b": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "la": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "lw": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "sa": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "sc": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "mk": {
+   "pick": [
+    2,
+    4,
+    5
+   ]
+  },
+  "kk": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "ql": {
+   "int": [
+    -5,
+    1
+   ]
+  },
+  "qw": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "a2": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "c2": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "d2": {
+   "int": [
+    -6,
+    9
+   ]
+  },
+  "b2": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "d2!=0"
+ ],
+ "derive": {
+  "S": "(v=>String(Math.round(v*100)/100).replace('.',','))",
+  "xh": "xl+xw",
+  "yh": "yl+yw",
+  "Ev": "(a==1?\"\":a)+\"x\"+(b>0?\"+\":\"-\")+(Math.abs(b)==1?\"\":Math.abs(b))+\"y\"",
+  "lo": "a*xl+(b>0?b*yl:b*yh)",
+  "hi": "a*xh+(b>0?b*yh:b*yl)",
+  "n1": "a*xl+b*yl",
+  "n2": "a*xh+b*yh",
+  "n3": "a*xl-b*yl",
+  "n4": "a*xh-b*yh",
+  "rg": "(l,h,E)=>S(l)+\"<\"+E+\"<\"+S(h)",
+  "ua": "la+lw",
+  "Ev2": "sa+\"a\"+(sc>0?\"+\"+sc:sc)",
+  "lo2": "Math.min(sa*la+sc,sa*ua+sc)",
+  "hi2": "Math.max(sa*la+sc,sa*ua+sc)",
+  "qh": "ql+qw",
+  "A3": "\"x\"+(kk>0?\"+\"+kk:kk)",
+  "lo3": "(ql+kk)/mk",
+  "hi3": "(qh+kk)/mk",
+  "E5": "a2+\"x\"+(b2>0?\"+\"+b2:b2)",
+  "g1": "a2*xl+b2",
+  "g2": "a2*xh+b2",
+  "Ev4": "c2+\"x\"+(d2>0?\"+\"+d2:d2)",
+  "lo4": "Math.min(c2*xl+d2,c2*xh+d2)",
+  "hi4": "Math.max(c2*xl+d2,c2*xh+d2)",
+  "tac": "rg(lo,hi,Ev)",
+  "taw": "[...new Set([rg(Math.min(n1,n2),Math.max(n1,n2),Ev),rg(Math.min(n3,n4),Math.max(n3,n4),Ev),rg(a*xl+b*yh,a*xh+b*yl,Ev),rg(lo-1,hi,Ev),rg(lo,hi+1,Ev),rg(lo+1,hi,Ev)])].filter(x=>x!==tac)",
+  "tbc": "rg(lo2,hi2,\"b\")",
+  "tbw": "[...new Set([rg(sa*la,sa*ua,\"b\"),rg(la+sc,ua+sc,\"b\"),rg(sa*la+sc,sa*ua+sc,\"b\"),rg(lo2-1,hi2,\"b\"),rg(lo2,hi2+1,\"b\"),rg(lo2+1,hi2,\"b\")])].filter(x=>x!==tbc)",
+  "tcc": "S(lo3)+\"≤A≤\"+S(hi3)",
+  "tcw": "[...new Set([S(ql/mk+kk)+\"≤A≤\"+S(qh/mk+kk),S(ql+kk)+\"≤A≤\"+S(qh+kk),S(lo3)+\"≤A≤\"+S(qh/mk+kk),S(ql/mk)+\"≤A≤\"+S(qh/mk),S(lo3-1)+\"≤A≤\"+S(hi3),S(lo3)+\"≤A≤\"+S(hi3+1)])].filter(x=>x!==tcc)",
+  "tdc": "rg(lo4,hi4,Ev4)",
+  "tdw": "[...new Set([rg(g1,g2,Ev4),rg(lo4-1,hi4,Ev4),rg(lo4,hi4+1,Ev4),rg(c2*xl,c2*xh,Ev4),rg(lo4+1,hi4,Ev4),rg(lo4,hi4+2,Ev4)])].filter(x=>x!==tdc)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Егер {xl}<x<{xh}, {yl}<y<{yh} болса, {Ev} өрнегін бағалаңыз.",
+   "options": [
+    "{tac}",
+    "{taw.0}",
+    "{taw.1}",
+    "{taw.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Шектерді өрнекке қойып, ең кіші және ең үлкен мәнді табамыз (коэффициент теріс болса, шектердің орны ауысады)."
+  },
+  {
+   "type": "text",
+   "text": "Егер {la}<a<{ua} болса, b={Ev2} мәні қандай аралықта жатады?",
+   "options": [
+    "{tbc}",
+    "{tbw.0}",
+    "{tbw.1}",
+    "{tbw.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен a-ны {sa}-ке көбейтеміз (сан теріс болса, теңсіздік белгілері ауысады), содан кейін {sc} қосамыз."
+  },
+  {
+   "type": "text",
+   "text": "{ql}≤x≤{qh} болса, A=(({A3})/{mk}) өрнегін бағалаңыз.",
+   "options": [
+    "{tcc}",
+    "{tcw.0}",
+    "{tcw.1}",
+    "{tcw.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен {kk} қосамыз, содан кейін {mk}-ке бөлеміз."
+  },
+  {
+   "type": "text",
+   "text": "Егер {g1}<{E5}<{g2} болса, {Ev4} өрнегі қай аралықта жатады?",
+   "options": [
+    "{tdc}",
+    "{tdw.0}",
+    "{tdw.1}",
+    "{tdw.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен x-ті бағалаймыз: {xl}<x<{xh}. Содан кейін {c2}-ге көбейтіп, {d2} қосамыз."
+  }
+ ]
+}

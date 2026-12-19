@@ -1,0 +1,145 @@
+{
+ "id": "ma03-1",
+ "title": "Қарапайым модульді өрнектерді салыстыру",
+ "source": "A03.1 (Қарапайым модульді өрнектерді салыстыру)",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "n1": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "n2": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "n3": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "n4": {
+   "int": [
+    -9,
+    9
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "new Set([[a+b,a-b,-a-b],[-a-b,a-b,a+b],[a-b,Math.abs(a-b),-b-a],[b-a,a-b,-a-b]][t]).size==3",
+  "new Set([Math.abs(n1),Math.abs(n2),Math.abs(n3),Math.abs(n4)]).size==4",
+  "new Set([n1,n2,n3,n4]).size==4"
+ ],
+ "derive": {
+  "VV": "[[a+b,a-b,-a-b],[-a-b,a-b,a+b],[a-b,Math.abs(a-b),-b-a],[b-a,a-b,-a-b]][t]",
+  "SS": "[['|-'+a+'-'+b+'|','|-'+a+'|-'+b,'-'+a+'-|-'+b+'|'],['-'+a+'-'+b,'|-'+a+'|-'+b,'|-'+a+'-'+b+'|'],['|-'+a+'|-'+b,'|'+a+'-'+b+'|','-'+b+'-|-'+a+'|'],['-|-'+a+'|+'+b,'-(-'+a+')-'+b,'-|-'+a+'-'+b+'|']][t]",
+  "vA": "VV[0]",
+  "vB": "VV[1]",
+  "vC": "VV[2]",
+  "sA": "SS[0]",
+  "sB": "SS[1]",
+  "sC": "SS[2]",
+  "asc": "['A','B','C'].sort((x,y)=>VV['ABC'.indexOf(x)]-VV['ABC'.indexOf(y)])",
+  "o1": "asc.join('<')",
+  "o2": "asc.slice().reverse().join('<')",
+  "o3": "[asc[1],asc[0],asc[2]].join('<')",
+  "o4": "[asc[0],asc[2],asc[1]].join('<')",
+  "d1": "asc.slice().reverse().join('>')",
+  "d2": "asc.join('>')",
+  "d3": "[asc[2],asc[0],asc[1]].join('>')",
+  "d4": "[asc[1],asc[2],asc[0]].join('>')",
+  "big": "asc[2]",
+  "bigi": "'ABC'.indexOf(asc[2])",
+  "smalli": "'ABC'.indexOf(asc[0])",
+  "ar": "[n1,n2,n3,n4]",
+  "m1": "ar.slice().sort((x,y)=>Math.abs(y)-Math.abs(x)).join(';')",
+  "m2": "ar.slice().sort((x,y)=>Math.abs(x)-Math.abs(y)).join(';')",
+  "m3": "ar.slice().sort((x,y)=>y-x).join(';')",
+  "m4": "ar.slice().sort((x,y)=>x-y).join(';')",
+  "ml": "ar.join(';')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектердің мәндерін өсу ретімен салыстырыңыз: A={sA}, B={sB}, C={sC}",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Мәндері: A={vA}, B={vB}, C={vC}. Өсу реті: {o1}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектердің мәндерін салыстырыңыз: A={sA}, B={sB}, C={sC}",
+   "options": [
+    "{d1}",
+    "{d2}",
+    "{d3}",
+    "{d4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Мәндері: A={vA}, B={vB}, C={vC}. Кему реті: {d1}."
+  },
+  {
+   "type": "text",
+   "text": "A={sA}, B={sB}, C={sC}. Қайсысы ең үлкен?",
+   "options": [
+    "A",
+    "B",
+    "C"
+   ],
+   "answerIndex": "bigi",
+   "explain": "Мәндері: A={vA}, B={vB}, C={vC}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "A={sA}, B={sB}, C={sC}. Қайсысы ең кіші?",
+   "options": [
+    "A",
+    "B",
+    "C"
+   ],
+   "answerIndex": "smalli",
+   "explain": "Мәндері: A={vA}, B={vB}, C={vC}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Сандарды модульдері бойынша кему ретімен орналастырыңыз: {ml}",
+   "options": [
+    "{m1}",
+    "{m2}",
+    "{m3}",
+    "{m4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульдері үлкен сан бірінші тұрады: {m1}."
+  }
+ ]
+}
