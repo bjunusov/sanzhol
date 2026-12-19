@@ -1,11 +1,11 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Signed numbers)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Joint work)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
-| Бірлескен жұмыс (joint work) | 33 | built from the teacher's own codes (AS01…AS11.1). Flat list, no difficulty yet |
+| Бірлескен жұмыс (joint work) | 63 / 64 | 9 sections, 29 families AS01–AS29 (teacher's codes), difficulty 1-5 on every skill (my proposal, teacher to confirm). `AS27.1` not built: its only source question is one damaged character |
 | Бөлшектер 1 | 93 / 93 | 4 sections, subtopics A01–A17, E01–E06, difficulty on every skill |
 | Бөлшектер 2 (есептер) | 104 / 104 | 4 sections, 24 subtopics B01–B24, difficulty on every skill |
 | Арифметика | 154 / 154 | 11 sections, families AF001–AF065 (AF047 file missing in Drive), skill ids `af051-2` etc. From 944 questions |
@@ -41,9 +41,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Agents share one scratchpad folder: give each agent its own work folder (two Arithmetic agents lost helper scripts).
 
 ## Not built yet
-- 31 joint-work skills (AS11.2 … AS29.1; AS27.1 has an empty source).
-- 9 more topic folders in Drive "sort last": bolingishtik dareje, geo, jiin koordinata, katinas, masele esep, on teris, satili tendeu juiesi, statistika, tensizdik funkcia; plus a re-sort of the joint-work topic into sections/difficulty.
-- Joint-work skills have no sections/difficulty yet (`check-coverage.js` lists them).
+- 9 more topic folders in Drive "sort last": bolingishtik dareje, geo, jiin koordinata, katinas, masele esep, satili tendeu juiesi, statistika, tensizdik funkcia.
 
 ## Ideas parked for later
 - **Printed diagnostics** (ZipGrade-style): choose skills → printable sheet with A/B/C/D answers + key → enter marked letters → analytics per skill/student, stored in the browser with CSV export first. Needs a sample ZipGrade CSV for scanning later.
@@ -51,3 +49,9 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Possible missing fraction skills: improper↔mixed conversion, decimal↔fraction↔percent, reducing basics, LCM/GCD, percent problems, reciprocal.
 - Processing another book with ChatGPT (prompt file was given to the teacher); then import with the sorting tool.
 - A real big-fraction renderer (expression over expression) and accounts/analytics/teacher and parent views.
+
+
+## Open points for Joint work
+- Sections and difficulty were proposed by me from the skill titles; the teacher should confirm.
+- Teacher to confirm: `as16-1` (eating rate subtracted from baking rate, 24 min), `as29-1` (ratio 1 : 2), `as23-3` ("3 days" read as 3 days remaining), `as19-2` equation options.
+- Quadratic-equation skills show letter fractions flat (engine limit). Native Kazakh check needed on case endings after names and nouns (many nouns were used without endings on purpose).
