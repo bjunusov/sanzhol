@@ -1,0 +1,84 @@
+{
+  "id": "av04-1",
+  "title": "Шартқа сай сандардың ортасын табу",
+  "source": "AV04.1 (Шартқа сай сандардың ортасын табу)",
+  "params": {
+    "a": {
+      "int": [
+        4,
+        30
+      ]
+    },
+    "b": {
+      "int": [
+        2,
+        15
+      ]
+    }
+  },
+  "where": [
+    "a!=b",
+    "(()=>{const r=[];for(let i=10;i<100;i++)if(i%a==0&&i%b!=0)r.push(i);if(r.length<3)return false;const s=r.reduce((x,y)=>x+y,0);const all=[];for(let i=10;i<100;i++)if(i%a==0)all.push(i);const sa=all.reduce((x,y)=>x+y,0);return (s*10)%r.length==0&&s/r.length!==sa/all.length})()"
+  ],
+  "derive": {
+    "LF": "(a,b)=>{const r=[];for(let i=10;i<100;i++)if(i%a==0&&i%b!=0)r.push(i);return r}",
+    "Lst": "LF(a,b)",
+    "cnt": "Lst.length",
+    "sm": "Lst.reduce((x,y)=>x+y,0)",
+    "avg": "sm/cnt",
+    "LS": "Lst.join(', ')",
+    "allL": "LF(a,1)",
+    "allAvg": "allL.reduce((x,y)=>x+y,0)/allL.length",
+    "bothL": "(()=>{const r=[];for(let i=10;i<100;i++)if(i%a==0&&i%b==0)r.push(i);return r})()",
+    "bothAvg": "bothL.reduce((x,y)=>x+y,0)/bothL.length",
+    "mid": "(allL[0]+allL[allL.length-1])/2"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "{a} санына еселі, бірақ {b} санына еселі емес барлық екітаңбалы сандардың арифметикалық ортасын табыңыз.",
+      "fields": [
+        {
+          "answer": "avg"
+        }
+      ],
+      "explain": "Сандар: {LS}. Қосындысы {sm}, саны {cnt}. Орташа: {sm} : {cnt}."
+    },
+    {
+      "type": "number",
+      "text": "{a} санына еселі, бірақ {b} санына еселі емес екітаңбалы сандар неше?",
+      "fields": [
+        {
+          "answer": "cnt"
+        }
+      ],
+      "explain": "Сандар: {LS}."
+    },
+    {
+      "type": "choice",
+      "text": "{a} санына еселі, бірақ {b} санына еселі емес барлық екітаңбалы сандардың арифметикалық ортасы қанша?",
+      "answer": "avg",
+      "distractors": [
+        "allAvg",
+        "sm",
+        "cnt",
+        "bothAvg",
+        "mid",
+        "avg+a",
+        "avg-a"
+      ],
+      "explain": "Сандар: {LS}. Орташа = {sm} : {cnt}."
+    },
+    {
+      "type": "order",
+      "text": "{a} санына еселі, бірақ {b} санына еселі емес екітаңбалы сандардың ортасын табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "{a} санына еселі екітаңбалы сандарды жазамыз",
+        "Олардың ішінен {b} санына еселілерін сызып тастаймыз: қалғаны {LS}",
+        "Қалған сандардың қосындысы: {sm}, саны: {cnt}",
+        "Орташа мән: {sm} : {cnt} = {avg}"
+      ],
+      "explain": "Орташа мән = қосынды : сан."
+    }
+  ]
+}

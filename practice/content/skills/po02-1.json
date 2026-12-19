@@ -1,0 +1,118 @@
+{
+  "id": "po02-1",
+  "title": "Екі дәрежені салыстыру",
+  "source": "PO02.1 (Екі дәрежені салыстыру)",
+  "params": {
+    "a": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "b": {
+      "int": [
+        2,
+        6
+      ]
+    },
+    "c": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "d": {
+      "int": [
+        2,
+        6
+      ]
+    },
+    "p": {
+      "int": [
+        2,
+        6
+      ]
+    },
+    "q": {
+      "int": [
+        2,
+        6
+      ]
+    },
+    "n": {
+      "int": [
+        2,
+        4
+      ]
+    }
+  },
+  "where": [
+    "Math.pow(a,b)<=500000",
+    "Math.pow(c,d)<=500000",
+    "a!=c||b!=d"
+  ],
+  "derive": {
+    "sup": "n=>String(n).replace(/\\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d])",
+    "sb": "sup(b)",
+    "sd": "sup(d)",
+    "sn": "sup(n)",
+    "x": "Math.pow(a,b)",
+    "y": "Math.pow(c,d)",
+    "sg": "x>y?'>':x<y?'<':'='",
+    "ia": "x>y?0:(x<y?1:2)",
+    "big": "Math.max(x,y)",
+    "sml": "Math.min(x,y)",
+    "ab": "a*b",
+    "cd": "c*d",
+    "s1": "Math.pow(p+q,n)",
+    "s2": "Math.pow(p,n)+Math.pow(q,n)",
+    "pq": "p+q"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Салыстырыңыз: {a}{sb} және {c}{sd}",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "answerIndex": "ia",
+      "shuffle": false,
+      "explain": "{a}{sb}={x}, {c}{sd}={y}. Сондықтан {x} {sg} {y}."
+    },
+    {
+      "type": "text",
+      "text": "Салыстырыңыз: ({p}+{q}){sn} және {p}{sn}+{q}{sn}",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "answerIndex": "0",
+      "shuffle": false,
+      "explain": "({p}+{q}){sn}={s1}, ал {p}{sn}+{q}{sn}={s2}. Қосындының дәрежесі дәрежелердің қосындысына тең емес."
+    },
+    {
+      "type": "choice",
+      "text": "Қай сан үлкен: {a}{sb} немесе {c}{sd}? Үлкен санды жазыңыз.",
+      "answer": "big",
+      "distractors": [
+        "sml",
+        "ab",
+        "cd",
+        "x+y"
+      ],
+      "explain": "{a}{sb}={x}, {c}{sd}={y}. Үлкені — {big}."
+    },
+    {
+      "type": "order",
+      "text": "{a}{sb} және {c}{sd} дәрежелерін салыстыру қадамдарын ретімен қойыңыз.",
+      "steps": [
+        "{a}{sb} = {x}",
+        "{c}{sd} = {y}",
+        "Сандарды салыстырамыз: {x} {sg} {y}"
+      ]
+    }
+  ]
+}
