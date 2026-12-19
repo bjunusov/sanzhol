@@ -31,6 +31,19 @@ The calling session gives you:
    Split skills whose exercises need different solution steps.
 7. Add `prereq` only when the dependency is clear from the mathematics.
 
+## Mode: further sort of an already sorted topic
+Use this when the teacher already sorted (and merged) the exercises into files, one file per atomic skill, and wants a
+finer sort. Input is a scratchpad text file with `## FILE <code> — <title>` headers and `[id] question` / `options:` lines.
+- Each file's code is the teacher's **parent skill** (e.g. `A06`). Keep it as the `family`. Sub-skills are `A06.1`, `A06.2` …
+  A file may stay a single sub-skill (`A06.1`) when its exercises really are one model; do not split for the sake of it.
+- Split inside a file by what the student must DO differently (different solution steps, different structure of the
+  expression, different traps: negative signs, mixed numbers, decimals, brackets). Order sub-skills easy → hard.
+- **Never delete, merge or rewrite an exercise.** Every input id must appear exactly once in `questions`, with its text
+  and all four options unchanged. If something looks wrong, keep it and flag it (`incomplete`, `ambiguous`, `duplicate`).
+- Add `"level": 1|2|3` (1 easy, 2 medium, 3 hard) to every question: how hard it is among its own sub-skill siblings.
+- Sub-skills with fewer than 3 exercises are allowed here (nothing may be dropped); say in `notes` that more exercises are needed.
+- Verify before reporting: the set of ids in your file equals the set of ids in the input file.
+
 ## Hard rules
 - Output only to the path you were given (a scratchpad). NEVER write source exercises anywhere under the repository.
 - Remove or replace real student names and other private data in the exercise text; mention in your report that you did.
