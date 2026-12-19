@@ -6,6 +6,13 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const progress = store.get("sanzhol.progress", {}); // skillId -> { score, mastered }
+// Fractions: "3/4", "(3/4)", "2(1/3)" and "2 1/3" are drawn with the numerator above the denominator.
+const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rich = (t) => String(esc(t))
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
+  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // "as01-3" -> "AS01.3" (the code used in the teacher's files and Excel index)
 const code = (id) => id.replace("-", ".").toUpperCase();
@@ -86,13 +93,13 @@ function meter(s) {
 
 function draw(s) {
   const q = s.q;
-  let body = `<p class="q">${esc(q.text)}</p>`;
+  let body = `<p class="q">${rich(q.text)}</p>`;
   if (q.type === "text") {
-    body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
   } else if (q.type === "choice") {
     body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
   } else if (q.type === "number") {
-    body += q.fields.map((f, i) => `<label class="field">${f.label ? `<span>${esc(f.label)}</span>` : ""}
+    body += q.fields.map((f, i) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}
       <div class="row"><input class="num" data-i="${i}" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") +
       `<button class="btn" id="go">Жауап беру</button>`;
   } else if (q.type === "order") {
@@ -114,9 +121,9 @@ function draw(s) {
   }
   if (q.type === "order") {
     const render = () => {
-      document.getElementById("chosen").innerHTML = s.chosen.map((c, n) => `<div class="step done">${n + 1}. ${esc(c.t)}</div>`).join("") ||
+      document.getElementById("chosen").innerHTML = s.chosen.map((c, n) => `<div class="step done">${n + 1}. ${rich(c.t)}</div>`).join("") ||
         `<div class="hint">Қадамдарды дұрыс ретімен бас</div>`;
-      document.getElementById("pool").innerHTML = s.pool.map((c, n) => `<button class="step" data-n="${n}">${esc(c.t)}</button>`).join("");
+      document.getElementById("pool").innerHTML = s.pool.map((c, n) => `<button class="step" data-n="${n}">${rich(c.t)}</button>`).join("");
       document.getElementById("go").disabled = s.pool.length > 0;
       app.querySelectorAll("#pool .step").forEach((b) => (b.onclick = () => { s.chosen.push(s.pool.splice(Number(b.dataset.n), 1)[0]); render(); }));
     };
@@ -142,8 +149,8 @@ function answer(s, response, el) {
   store.set("sanzhol.progress", progress);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
-  document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${esc(E.correctText(q))}`) +
-    (q.explain ? `<div class="note">${esc(q.explain)}</div>` : "");
+  document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${rich(E.correctText(q))}`) +
+    (q.explain ? `<div class="note">${rich(q.explain)}</div>` : "");
   const mastered = s.score >= 100;
   app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${mastered ? "🏅 Игердің!" : "Әрі қарай"}</button>
     <button class="btn alt" id="stop">Аяқтау және нәтиже</button>`);
@@ -158,7 +165,7 @@ function summary(s, mastered) {
   app.innerHTML = `<div class="big">${mastered ? "🏅" : s.right >= s.asked * 0.7 ? "👍" : "💪"}</div>
     <div class="score">${s.right} / ${s.asked}</div>
     <p class="sub" style="text-align:center">${esc(s.meta.title)}<br>Деңгей: ${s.score}/100</p>
-    ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w) => `<div class="wrong">${esc(w)}</div>`).join("")}` : ""}
+    ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w) => `<div class="wrong">${rich(w)}</div>`).join("")}` : ""}
     <button class="btn" id="more">${mastered ? "Тағы жаттығу" : "Жалғастыру"}</button>
     <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/topic/${s.meta.topic.id}">Дағдылар</a>
     <p class="sub" style="margin-top:22px">Нәтижені мұғалімге жіберу үшін көшіріп ал:</p><textarea readonly>${esc(report)}</textarea>`;
