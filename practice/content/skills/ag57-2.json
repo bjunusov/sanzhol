@@ -1,0 +1,177 @@
+{
+  "id": "ag57-2",
+  "title": "Қатардың орташасын да қосып бірнеше сипаттаманы табу",
+  "source": "AG57.2 (Қатардың орташасын да қосып бірнеше сипаттаманы табу)",
+  "params": {
+    "ctx": {
+      "pick": [
+        {
+          "intro": "Дүкенде бір аптада күн сайын сатылған кітап саны",
+          "unit": "дана",
+          "base": 10,
+          "mult": 10
+        },
+        {
+          "intro": "Бір аптада күн сайын жол жүрген автокөліктер саны",
+          "unit": "",
+          "base": 8,
+          "mult": 100
+        },
+        {
+          "intro": "Оқушылардың тесттен алған ұпайлары",
+          "unit": "",
+          "base": 10,
+          "mult": 1
+        },
+        {
+          "intro": "Кітапханаға күн сайын келген оқырмандар саны",
+          "unit": "адам",
+          "base": 20,
+          "mult": 2
+        }
+      ]
+    },
+    "n": {
+      "pick": [
+        5,
+        7
+      ]
+    },
+    "r1": {
+      "int": [
+        0,
+        8
+      ]
+    },
+    "r2": {
+      "int": [
+        0,
+        8
+      ]
+    },
+    "r3": {
+      "int": [
+        0,
+        8
+      ]
+    },
+    "r4": {
+      "int": [
+        0,
+        8
+      ]
+    },
+    "r5": {
+      "int": [
+        0,
+        8
+      ]
+    },
+    "r6": {
+      "int": [
+        0,
+        8
+      ]
+    },
+    "r7": {
+      "int": [
+        0,
+        8
+      ]
+    }
+  },
+  "where": [
+    "((L)=>{const c={};L.forEach(v=>c[v]=(c[v]||0)+1);const mx=Math.max(...Object.values(c));return mx>=2&&Object.values(c).filter(x=>x===mx).length===1})([r1,r2,r3,r4,r5,r6,r7].slice(0,n))",
+    "((s)=>Math.abs(s/n*10-Math.round(s/n*10))<1e-9)([r1,r2,r3,r4,r5,r6,r7].slice(0,n).map(r=>(ctx.base+r)*ctx.mult).reduce((a,v)=>a+v,0))"
+  ],
+  "derive": {
+    "L": "[r1,r2,r3,r4,r5,r6,r7].slice(0,n).map(r=>(ctx.base+r)*ctx.mult)",
+    "ls": "L.join(\"; \")",
+    "sorted": "[...L].sort((a,b)=>a-b)",
+    "ss": "[...L].sort((a,b)=>a-b).join(\"; \")",
+    "sum": "L.reduce((a,v)=>a+v,0)",
+    "mean": "L.reduce((a,v)=>a+v,0)/n",
+    "med": "[...L].sort((a,b)=>a-b)[(n-1)/2]",
+    "mode": "((L)=>{const c={};L.forEach(v=>c[v]=(c[v]||0)+1);const mx=Math.max(...Object.values(c));return Number(Object.keys(c).find(k=>c[k]===mx))})(L)",
+    "lo": "Math.min(...L)",
+    "hi": "Math.max(...L)",
+    "range": "Math.max(...L)-Math.min(...L)",
+    "mid": "L[(n-1)/2]",
+    "mm": "(Math.min(...L)+Math.max(...L))/2",
+    "cnt": "L.filter(v=>v===((L)=>{const c={};L.forEach(v=>c[v]=(c[v]||0)+1);const mx=Math.max(...Object.values(c));return Number(Object.keys(c).find(k=>c[k]===mx))})(L)).length",
+    "pos": "(n+1)/2"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "{ctx.intro}: {ls}. Қатардың орташасын, медианасын, модасын және өзгеріс ауқымын табыңыз.",
+      "fields": [
+        {
+          "label": "Орташасы",
+          "unit": "{ctx.unit}",
+          "answer": "mean"
+        },
+        {
+          "label": "Медианасы",
+          "unit": "{ctx.unit}",
+          "answer": "med"
+        },
+        {
+          "label": "Модасы",
+          "unit": "{ctx.unit}",
+          "answer": "mode"
+        },
+        {
+          "label": "Ауқымы",
+          "unit": "{ctx.unit}",
+          "answer": "range"
+        }
+      ],
+      "explain": "Орташасы: {sum} : {n} = {mean}. Өсу ретімен: {ss}; ортасындағы мән (медиана) = {med}. Мода — ең көп қайталанатын мән = {mode}. Ауқым: {hi} − {lo} = {range}."
+    },
+    {
+      "type": "choice",
+      "text": "{ctx.intro}: {ls}. Осы қатардың медианасын табыңыз.",
+      "answer": "med",
+      "distractors": [
+        "mean",
+        "mode",
+        "mid",
+        "range",
+        "mm",
+        "lo",
+        "hi"
+      ],
+      "unit": "{ctx.unit}",
+      "explain": "Алдымен өсу ретімен жазамыз: {ss}. {n} мән болғандықтан, {pos}-орындағы мән медиана: {med}."
+    },
+    {
+      "type": "number",
+      "text": "{ctx.intro}: {ls}. Қатардың модасы мен өзгеріс ауқымын табыңыз.",
+      "fields": [
+        {
+          "label": "Модасы",
+          "unit": "{ctx.unit}",
+          "answer": "mode"
+        },
+        {
+          "label": "Ауқымы",
+          "unit": "{ctx.unit}",
+          "answer": "range"
+        }
+      ],
+      "explain": "Мода — ең көп қайталанатын мән: {mode}. Ауқым — ең үлкен мен ең кіші мәннің айырмасы: {hi} − {lo} = {range}."
+    },
+    {
+      "type": "order",
+      "text": "{ctx.intro}: {ls}. Медиана мен ауқымды табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Мәндерді өсу ретімен жазамыз: {ss}",
+        "Ортасындағы мәнді аламыз: медиана = {med}",
+        "Ең үлкен мен ең кіші мәнді табамыз: {hi} және {lo}",
+        "Ауқым: {hi} − {lo} = {range}"
+      ],
+      "explain": "Медиана — реттелген қатардың ортасындағы мән, ауқым — ең үлкен мен ең кіші мәннің айырмасы."
+    }
+  ]
+}
