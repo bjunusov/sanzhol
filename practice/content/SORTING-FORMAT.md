@@ -12,12 +12,17 @@ scratchpad or in the private board page, never under `practice/`.
   "topic": "Бірлескен жұмыс",
   "grade": 6,                         // or null if unknown — never guess
   "source": "where the exercises came from (folder / file names)",
+  "sections": [                       // REQUIRED. Name the structure the student sees: section -> subtopic (family) -> skill
+    { "title": "Бөлшектермен негізгі амалдар",             // section = group of related families (Kazakh, short)
+      "groups": [ { "id": "A01", "title": "Бөлшектерді қосу" } ] }  // subtopic = one family; id = the family code
+  ],
   "skills": [
     {
       "code": "AS01.1",               // topic prefix + family number . skill number; ascending = easier → harder
       "title": "Тұрақты өнімділікпен өнім көлемін табу",   // Kazakh, starts with what the student DOES
       "summary": "One sentence: the single thing the student must be able to do.",
-      "family": "AS01",               // optional grouping of related skills
+      "family": "AS01",               // the subtopic id (must appear in sections[].groups)
+      "difficulty": 2,                // REQUIRED, 1-5 across the whole topic (see "Difficulty" below)
       "prereq": ["AS01.0"],           // optional: codes that should be mastered first
       "notes": ""
     }
@@ -35,6 +40,18 @@ scratchpad or in the private board page, never under `practice/`.
   ]
 }
 ```
+
+## Sections, subtopics and difficulty (required for every topic)
+
+- **Names are mine to give, in Kazakh, describing what is really inside** (not just the teacher's file title, which can
+  be wrong for mixed files). Typically 3-5 sections per topic; a section holds 3-7 subtopics.
+- **Difficulty 1-5 for every skill**, judged across the whole topic, not within its family:
+  1 very easy (one step, same denominators) · 2 easy · 3 medium (mixed numbers, a few operations) ·
+  4 hard (several operations, brackets, decimals mixed with fractions, long expressions) ·
+  5 very hard (big fractions, many brackets, clever cancelling, hardest equations).
+  Judge by: number of steps, mixed numbers, negatives, decimals, brackets, big fractions.
+- The teacher reviews names and difficulty on the board / Excel and may change them.
+- `node practice/tools/sorting-tool.js import ...` refuses a sorting file without sections or difficulty.
 
 ## What makes a skill atomic
 

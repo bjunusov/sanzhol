@@ -57,3 +57,10 @@ finer sort. Input is a scratchpad text file with `## FILE <code> — <title>` he
 - exercises you were unsure about (ids);
 - anything the teacher must decide.
 The calling session then builds the Sorting Board from your file and gives the teacher the link.
+
+
+## Sections, subtopics and difficulty (always, for every topic)
+- Read the "Sections, subtopics and difficulty" part of `practice/content/SORTING-FORMAT.md`.
+- Add top-level `sections` (named sections, each with named subtopic groups = the families) and a `difficulty` 1-5 on
+  every skill. Name them yourself in Kazakh from what the exercises really contain.
+- Report the section names and any difficulty you are unsure about.
