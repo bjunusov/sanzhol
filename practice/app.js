@@ -43,14 +43,14 @@ async function route() {
 
 function homePage(index) {
   app.innerHTML = `<h1>Математика</h1><p class="sub">Сыныбыңды таңда</p>` +
-    index.grades.map((g) => `<a class="card" href="#/grade/${g.grade}"><b>${g.grade}-сынып</b><span>${g.topics.length} тақырып</span></a>`).join("");
+    index.grades.map((g) => `<a class="card" href="#/grade/${g.grade}"><b>${g.grade}-сынып</b><span>${g.topics.filter((t) => t.skills.length).length} тақырып</span></a>`).join("");
 }
 
 function gradePage(index, grade) {
   const g = index.grades.find((x) => String(x.grade) === grade);
   if (!g) return homePage(index);
   app.innerHTML = `<a class="back" href="#/">← Сыныптар</a><h1>${g.grade}-сынып</h1><p class="sub">Тақырыпты таңда</p>` +
-    g.topics.map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
+    g.topics.filter((t) => t.skills.length).map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
 }
 
 function findTopic(index, id) {
