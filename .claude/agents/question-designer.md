@@ -30,7 +30,9 @@ option numbers; express the mistake as a formula so it works for every random dr
 3. Write `practice/content/skills/<id>.json` with 2–4 variants that mix interaction types
    (`number`, `choice`, `order`), keeping the teacher's wording and context (names, objects) in Kazakh.
    Use `where` so numbers are nice and answers are whole or have at most one decimal.
-4. Register it in `practice/content/index.json` under the right grade and topic.
+4. Do NOT edit index.json or sorting.json by hand. The calling session registers skills with
+   `node practice/tools/sorting-tool.js register <topic-id> <skill-id> ...` (adds the subtopic group and difficulty). If the
+   caller asks you to register, run that command.
 5. Run `node practice/tools/check-skills.js`. It must print `All skills OK`. Fix anything it reports.
 
 ## Hard rules

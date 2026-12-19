@@ -24,5 +24,7 @@ console.log(`  up to date : ${current}`);
 console.log(`  STALE      : ${stale.length}`);
 stale.forEach(({ s, added, removed }) => console.log(`     ${s.code} ${s.generator}: +${added.length} -${removed.length} questions since it was built (${added.concat(removed).slice(0, 4).join(", ")}${added.length + removed.length > 4 ? ", …" : ""})`));
 console.log(`  not built  : ${todo.length}  ${todo.filter((s) => s.questionIds.length).map((s) => s.code + "(" + s.questionIds.length + ")").join(" ")}`);
+const noDiff = S.skills.filter((s) => !s.difficulty).map((s) => s.code);
+if (noDiff.length) console.log(`  no difficulty (1-5) yet: ${noDiff.length} (${noDiff.slice(0, 6).join(", ")}${noDiff.length > 6 ? ", …" : ""}). New topics must have one for every skill.`);
 problems.forEach((p) => console.log("PROBLEM " + p));
 process.exit(problems.length ? 1 : 0);
