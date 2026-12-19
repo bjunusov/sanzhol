@@ -1,0 +1,240 @@
+{
+ "id": "sk045-2",
+ "title": "Санның қасиеті бойынша ықтималдықты табу",
+ "source": "SK045.2 (Еселік, қалдық бойынша ықтималдық)",
+ "params": {
+  "kv": {
+   "pick": [
+    {
+     "k": 2,
+     "e": "2-ге"
+    },
+    {
+     "k": 3,
+     "e": "3-ке"
+    },
+    {
+     "k": 4,
+     "e": "4-ке"
+    },
+    {
+     "k": 5,
+     "e": "5-ке"
+    },
+    {
+     "k": 6,
+     "e": "6-ға"
+    },
+    {
+     "k": 7,
+     "e": "7-ге"
+    },
+    {
+     "k": 8,
+     "e": "8-ге"
+    },
+    {
+     "k": 9,
+     "e": "9-ға"
+    },
+    {
+     "k": 10,
+     "e": "10-ға"
+    }
+   ]
+  },
+  "pr": {
+   "pick": [
+    {
+     "as": "4-ке",
+     "bs": "6-ға",
+     "a": 4,
+     "b": 6
+    },
+    {
+     "as": "6-ға",
+     "bs": "8-ге",
+     "a": 6,
+     "b": 8
+    },
+    {
+     "as": "3-ке",
+     "bs": "5-ке",
+     "a": 3,
+     "b": 5
+    },
+    {
+     "as": "4-ке",
+     "bs": "10-ға",
+     "a": 4,
+     "b": 10
+    },
+    {
+     "as": "6-ға",
+     "bs": "9-ға",
+     "a": 6,
+     "b": 9
+    },
+    {
+     "as": "10-ға",
+     "bs": "15-ке",
+     "a": 10,
+     "b": 15
+    },
+    {
+     "as": "20-ға",
+     "bs": "50-ге",
+     "a": 20,
+     "b": 50
+    },
+    {
+     "as": "5-ке",
+     "bs": "6-ға",
+     "a": 5,
+     "b": 6
+    },
+    {
+     "as": "2-ге",
+     "bs": "7-ге",
+     "a": 2,
+     "b": 7
+    }
+   ]
+  },
+  "dg": {
+   "pick": [
+    {
+     "lo": 10,
+     "hi": 99,
+     "w": "Оқушы екі таңбалы бір сан ойлады.",
+     "t": "екі таңбалы"
+    },
+    {
+     "lo": 100,
+     "hi": 999,
+     "w": "Оқушы үш таңбалы бір сан ойлады.",
+     "t": "үш таңбалы"
+    }
+   ]
+  },
+  "rr": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "nd": {
+   "pick": [
+    {
+     "N": 10,
+     "e": "10-ға"
+    },
+    {
+     "N": 20,
+     "e": "20-ға"
+    },
+    {
+     "N": 25,
+     "e": "25-ке"
+    },
+    {
+     "N": 40,
+     "e": "40-қа"
+    },
+    {
+     "N": 50,
+     "e": "50-ге"
+    },
+    {
+     "N": 100,
+     "e": "100-ге"
+    }
+   ]
+  }
+ },
+ "where": [
+  "kv.k>rr",
+  "Math.floor(dg.hi/(((a,b)=>a*b/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b))(pr.a,pr.b)))-Math.floor((dg.lo-1)/(((a,b)=>a*b/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b))(pr.a,pr.b)))>=1",
+  "Math.abs((Math.floor(nd.N/kv.k)/nd.N)*100-Math.round((Math.floor(nd.N/kv.k)/nd.N)*100))<1e-9",
+  "Math.floor(nd.N/kv.k)>=1"
+ ],
+ "derive": {
+  "k": "kv.k",
+  "cA": "Math.floor(99/k)-Math.floor(9/k)",
+  "L": "((a,b)=>a*b/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b))(pr.a,pr.b)",
+  "tot": "dg.hi-dg.lo+1",
+  "cB": "Math.floor(dg.hi/L)-Math.floor((dg.lo-1)/L)",
+  "cBp": "Math.floor(dg.hi/(pr.a*pr.b))-Math.floor((dg.lo-1)/(pr.a*pr.b))",
+  "cBa": "Math.floor(dg.hi/pr.a)-Math.floor((dg.lo-1)/pr.a)",
+  "cC": "(()=>{let c=0;for(let n=10;n<=99;n++)if(n%k==rr)c++;return c})()",
+  "cC0": "(()=>{let c=0;for(let n=1;n<=99;n++)if(n%k==rr)c++;return c})()",
+  "cD": "Math.floor(nd.N/k)",
+  "pD": "Math.floor(nd.N/k)/nd.N",
+  "fA1": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cA,90)",
+  "fA2": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(Math.floor(99/k),90)",
+  "fA3": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cA,99)",
+  "fA4": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cA,100)",
+  "fB1": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cB,tot)",
+  "fB2": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cBp,tot)",
+  "fB3": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cBa,tot)",
+  "fB4": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cB,dg.hi)",
+  "fC1": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cC,90)",
+  "fC2": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cC0,90)",
+  "fC3": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(Math.floor(90/k),90)",
+  "fC4": "((a,b)=>{const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return b/d==1?String(a/d):\"(\"+a/d+\"/\"+b/d+\")\"})(cC,100)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Оқушы екі таңбалы бір сан ойлады. Ол санның {kv.e} еселі болу ықтималдығын табыңыз.",
+   "options": [
+    "{fA1}",
+    "{fA2}",
+    "{fA3}",
+    "{fA4}"
+   ],
+   "answerIndex": "0",
+   "shuffle": true,
+   "explain": "Екі таңбалы сандар 90. {k}-ке еселілері: {cA}. P={fA1}."
+  },
+  {
+   "type": "text",
+   "text": "{dg.w} Ол санның {pr.as} де, {pr.bs} да еселі болу ықтималдығын табыңыз.",
+   "options": [
+    "{fB1}",
+    "{fB2}",
+    "{fB3}",
+    "{fB4}"
+   ],
+   "answerIndex": "0",
+   "shuffle": true,
+   "explain": "Екеуіне де еселі сан — ЕКОЕ ({pr.a};{pr.b})={L}-ке еселі. Олар {cB}, барлығы {tot}. P={fB1}."
+  },
+  {
+   "type": "text",
+   "text": "Оқушы екі таңбалы бір сан ойлады. Ол санды {kv.e} бөлгенде {rr} қалдық қалу ықтималдығын табыңыз.",
+   "options": [
+    "{fC1}",
+    "{fC2}",
+    "{fC3}",
+    "{fC4}"
+   ],
+   "answerIndex": "0",
+   "shuffle": true,
+   "explain": "Қалдығы {rr} болатын екі таңбалы сандар: {cC}. Барлығы 90. P={fC1}."
+  },
+  {
+   "type": "choice",
+   "text": "1-ден {nd.e} дейінгі натурал сандардан кездейсоқ бір сан алынды. Оның {kv.e} еселі болу ықтималдығын табыңыз.",
+   "answer": "pD",
+   "distractors": [
+    "(cD+1)/nd.N",
+    "k/nd.N",
+    "(nd.N-cD)/nd.N",
+    "cD/(nd.N+1)",
+    "cD/k"
+   ],
+   "explain": "{nd.N} сан ішінде {k}-ке еселілері {cD}. P={cD}:{nd.N}."
+  }
+ ]
+}

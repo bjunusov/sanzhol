@@ -1,10 +1,11 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Divisibility, powers, scale, expressions)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Combinatorics, probability, sequences, counting)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
+| Комбинаторика, ықтималдық, тізбектер, санау (statistics folder: combinatorics, probability, sequences, digits, mean) | 188 / 206 | 7 sections, 110 subtopics = the teacher's files `sk001`–`sk110` (written `SK001`–`SK110`; `sk09.docx` is an empty file), ids `sk045-3`, `sk046-1` etc., topic id `st-combinatorics`, difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 596 questions; grade is a placeholder 6. 18 skills not built (puzzle, incomplete, ambiguous or picture-only questions) |
 | Бөлінгіштік, дәреже, масштаб, өрнектер (divisibility, powers, scale, expressions) | 121 / 130 | 7 sections, 61 subtopics, families DI, FA, GC, GL, GS, LC, PRM, PO, PA, PE, AL, PC, SC, PR, RA, UN, GE, AV, ME, SE, SM, CE, CU, EQ, VO (teacher's codes; her `SY01` here is written `SM01` because `SY` belongs to the systems topic), ids `di01-2`, `sc05-3` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). Topic id `dg-divisibility`. From 502 questions; grade is a placeholder 6. 9 skills not built (garbled, puzzle or picture-only questions) |
 | Модуль, функция, теңсіздік, уақыт (modulus, functions, inequalities, time) | 107 / 118 | 6 sections, 61 subtopics: modulus MA01–MA16 (the teacher's A-files, written `MA` because `A01–A17` already belong to Fractions 1), functions F01–F17, inequalities I01–I13, general N01–N03, time T01–T12. Ids `ma05-4`, `f04-1`, `i03-2`, `t05-1` etc.; difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 626 questions; grade is a placeholder 6. 11 skills not built: they hold only picture questions |
 | Сатылы бөлшек және теңдеулер жүйесі (continued fractions & systems of equations) | 59 / 59 | 4 sections, 33 subtopics SY01–SY12 and FR01–FR21 (teacher's codes), ids `sy01-2`, `fr12-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 427 questions; grade is a placeholder 6 |
@@ -102,3 +103,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Powers use Unicode superscripts (2⁴) in some skills and `^( )` in others; letter fractions are shown flat. Source options are often wrong.
 - In `sc01-3` the direction of scale 2:5 is taken from the source: teacher to confirm. `se01-1` and `pa01-2`: builders' reading of the wording should be confirmed.
 - Native Kazakh review needed (number case endings, "ЕҮОБ/ЕКОЕ" phrasing, scale wording). First names were replaced by neutral words.
+
+## Open points for Combinatorics, probability, sequences, counting (topic id `st-combinatorics`)
+- Not built: SK032.1, SK051.1, SK061.1, SK083.1 (SK083 needs Kazakh number names), SK009.2, SK105.2, SK008.6, SK020.8 (one-off puzzles); SK011.1, SK046.2, SK046.6, SK062.1, SK064.1, SK022.1, SK072.1 (incomplete or no options); SK101.1 (formula lost, picture); SK049.1 and SK073.3 (ambiguous, the answer cannot be computed). Send the missing text and I can build them.
+- Many of the teacher's files hold only 1-2 questions, so the generators are mostly the builders' own variants on the same model. Overlapping skills that may be merged: SK074/SK075, SK080/SK081, SK046.3/SK014.1, SK046.5/SK047.3/SK011, SK008.3/SK082/SK097/SK098, SK023/SK024/SK058.2, SK020.4/SK036/SK103.3.
+- Ambiguous or broken source questions (not copied; generators compute answers): sign of q in geometric progressions (SK-025-Q2/Q3, SK-028-Q20/Q21, SK-069-Q12–Q22, SK-110-Q11/Q13); SK-007-Q17, Q26; SK-110-Q16–Q18; SK-069-Q25; SK-046-Q15, Q16, Q17, Q27 (two problems glued); SK-054-Q2, Q6; SK-055-Q4; SK-034-Q1 (-99 or 10?); SK-050-Q2; SK-073-Q1; SK-049-Q1; SK-079-Q9, Q11; SK-042-Q3; SK-045-Q5, Q26 (options above 1); SK-077-Q1; SK-085-Q2, Q19 (table). Built with my reading: `sk034-1`, `sk071-4`, `sk009-1`, `sk092-1`, `sk103-3`: teacher to confirm.
+- Some files have titles that do not match their content (SK022 joint work is combinatorics, SK044 table reading is counting, SK061 motion is a ranking trick). I moved them to the section that fits their content.
+- Subscripts and powers are Unicode characters; fractions with letters are shown flat. Source options are often wrong. Native Kazakh review needed (number case endings, ЕҮОБ/ЕКОЕ phrasing). First names were replaced by neutral words.
