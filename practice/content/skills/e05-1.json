@@ -1,0 +1,163 @@
+{
+  "id": "e05-1",
+  "title": "Екі жақтағы x: оң жақта +kx",
+  "source": "E05.1 (Екі жақтағы x: оң жақта +kx)",
+  "params": {
+    "an": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "ad": {
+      "pick": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12
+      ]
+    },
+    "qn": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "qd": {
+      "pick": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12
+      ]
+    },
+    "bn": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "bd": {
+      "pick": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12
+      ]
+    },
+    "sb": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "xn": {
+      "int": [
+        1,
+        12
+      ]
+    },
+    "xd": {
+      "pick": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "where": [
+    "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};const Ad=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const Sb=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const Mu=(x,y)=>N(x[0]*y[0],x[1]*y[1]);const Dv=(x,y)=>N(x[0]*y[1],x[1]*y[0]);const F=(x)=>(x[0]<0?'−':'')+(x[1]===1?String(Math.abs(x[0])):'('+Math.abs(x[0])+'/'+x[1]+')');const Cx=(x)=>(x[0]===1&&x[1]===1)?'x':F(x)+'x';const Pl=(n)=>n>=0?' + '+n:' − '+(-n);const a=N(an,ad);const q=N(qn,qd);const b=N(bn,bd);const X=N(xn,xd);const bs=Mu([sb,1],b);const sm=Sb(a,q);const K=Mu(sm,X);const r=Ad(K,bs);const m1=Dv(K,Ad(a,q));const m2=Dv(Ad(r,bs),sm);const m3=Mu([-1,1],X);const Ca=Cx(a);const Cq=Cx(q);const Cs=Cx(sm);const Fb=F(b);const Fr=F(r);const FK=F(K);const Fsm=F(sm);const FX=F(X);const sg=sb>0?' + ':' − ';const mv=sb>0?' − ':' + ';const e=Ca+sg+Fb+' = '+Cq+' + '+Fr;const lhs=Ca+' − '+Cq;const Fm1=F(m1);const Fm2=F(m2);const Fm3=F(m3);return sm[0]>0&&sm[1]<=12&&r[0]>0&&r[1]<=24&&X[0]<=24&&true&&!(X[0]===m1[0]&&X[1]===m1[1])&&!(X[0]===m2[0]&&X[1]===m2[1])&&!(X[0]===m3[0]&&X[1]===m3[1])&&!(m1[0]===m2[0]&&m1[1]===m2[1])&&!(m1[0]===m3[0]&&m1[1]===m3[1])&&!(m2[0]===m3[0]&&m2[1]===m3[1])})()"
+  ],
+  "derive": {
+    "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+    "N": "(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]}",
+    "Ad": "(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1])",
+    "Sb": "(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1])",
+    "Mu": "(x,y)=>N(x[0]*y[0],x[1]*y[1])",
+    "Dv": "(x,y)=>N(x[0]*y[1],x[1]*y[0])",
+    "F": "(x)=>(x[0]<0?'−':'')+(x[1]===1?String(Math.abs(x[0])):'('+Math.abs(x[0])+'/'+x[1]+')')",
+    "Cx": "(x)=>(x[0]===1&&x[1]===1)?'x':F(x)+'x'",
+    "Pl": "(n)=>n>=0?' + '+n:' − '+(-n)",
+    "a": "N(an,ad)",
+    "q": "N(qn,qd)",
+    "b": "N(bn,bd)",
+    "X": "N(xn,xd)",
+    "bs": "Mu([sb,1],b)",
+    "sm": "Sb(a,q)",
+    "K": "Mu(sm,X)",
+    "r": "Ad(K,bs)",
+    "m1": "Dv(K,Ad(a,q))",
+    "m2": "Dv(Ad(r,bs),sm)",
+    "m3": "Mu([-1,1],X)",
+    "Ca": "Cx(a)",
+    "Cq": "Cx(q)",
+    "Cs": "Cx(sm)",
+    "Fb": "F(b)",
+    "Fr": "F(r)",
+    "FK": "F(K)",
+    "Fsm": "F(sm)",
+    "FX": "F(X)",
+    "sg": "sb>0?' + ':' − '",
+    "mv": "sb>0?' − ':' + '",
+    "e": "Ca+sg+Fb+' = '+Cq+' + '+Fr",
+    "lhs": "Ca+' − '+Cq",
+    "Fm1": "F(m1)",
+    "Fm2": "F(m2)",
+    "Fm3": "F(m3)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Теңдеуді шешіңіз: {e}",
+      "options": [
+        "{FX}",
+        "{Fm1}",
+        "{Fm2}",
+        "{Fm3}"
+      ],
+      "answerIndex": "0",
+      "explain": "x бар мүшелерді сол жаққа, сандарды оң жаққа жинаймыз: {lhs} = {Fr}{mv}{Fb}. Сол жағы {Cs}, оң жағы {FK}. Сонда x = {FK} : {Fsm} = {FX}."
+    },
+    {
+      "type": "number",
+      "text": "Теңдеуді шешіңіз: {e}\nЖауабын жай бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+      "fields": [
+        {
+          "label": "Алымы",
+          "answer": "X[0]"
+        },
+        {
+          "label": "Бөлімі",
+          "answer": "X[1]"
+        }
+      ],
+      "explain": "x бар мүшелерді сол жаққа, сандарды оң жаққа жинаймыз: {lhs} = {Fr}{mv}{Fb}. Сол жағы {Cs}, оң жағы {FK}. Сонда x = {FK} : {Fsm} = {FX}."
+    },
+    {
+      "type": "order",
+      "text": "{e} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Мақсат: x бар мүшелерді бір жаққа, сандарды екінші жаққа жинау",
+        "x бар мүшелерді сол жаққа жинаймыз: {lhs} = {Fr}{mv}{Fb}",
+        "Екі жағын есептейміз: {Cs} = {FK}",
+        "Коэффициентке бөлеміз: x = {FK} : {Fsm} = {FX}"
+      ],
+      "explain": "x-терді бір жаққа, сандарды екінші жаққа көшіргенде таңбасы қарама-қарсыға өзгереді."
+    }
+  ]
+}

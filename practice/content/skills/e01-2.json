@@ -1,0 +1,157 @@
+{
+ "id": "e01-2",
+ "title": "Коэффициенті бар x-ті екі қадамда табу",
+ "source": "E01.2 (Коэффициенті бар x-ті екі қадамда табу)",
+ "params": {
+  "kn": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "kd": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "xn": {
+   "int": [
+    1,
+    36
+   ]
+  },
+  "xd": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "an": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "ad": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    12
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};const M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);const V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);const P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const E=(x,y)=>x[0]===y[0]&&x[1]===y[1];const Z=(x)=>[-x[0],x[1]];const LC=(a,b)=>a/G(a,b)*b;const S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};const I=(x)=>x[1]===1?String(x[0]):'('+x[0]+'/'+x[1]+')';const k=[kn,kd],x=[xn,xd],a=[an,ad];if(G(kn,kd)!==1||G(xn,xd)!==1||G(an,ad)!==1)return false;if(kd===1?false:kn>=kd)return false;if(ad>1&&an>=ad)return false;if(xn>12*xd)return false;const b=sg>0?P(M(k,x),a):Q(M(k,x),a);return b[0]>0&&b[1]<=36&&b[0]<=150})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "N": "(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]}",
+  "M": "(x,y)=>N(x[0]*y[0],x[1]*y[1])",
+  "V": "(x,y)=>N(x[0]*y[1],x[1]*y[0])",
+  "P": "(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1])",
+  "Q": "(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1])",
+  "E": "(x,y)=>x[0]===y[0]&&x[1]===y[1]",
+  "Z": "(x)=>[-x[0],x[1]]",
+  "LC": "(a,b)=>a/G(a,b)*b",
+  "S": "(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'}",
+  "I": "(x)=>x[1]===1?String(x[0]):'('+x[0]+'/'+x[1]+')'",
+  "k": "[kn,kd]",
+  "x": "[xn,xd]",
+  "a": "[an,ad]",
+  "b": "sg>0?P(M(k,x),a):Q(M(k,x),a)",
+  "t": "sg>0?Q(b,a):P(b,a)",
+  "tw": "sg>0?P(b,a):Q(b,a)",
+  "ans": "V(t,k)",
+  "w1": "V(tw,k)",
+  "w2": "M(t,k)",
+  "w3": "V(b,k)",
+  "Kt": "(kd===1?kn:S(k))+'x'",
+  "Ik": "I(k)",
+  "Sa": "S(a)",
+  "Sb": "S(b)",
+  "St": "S(t)",
+  "Stw": "S(tw)",
+  "Sans": "S(ans)",
+  "Sw1": "S(w1)",
+  "Sw2": "S(w2)",
+  "Sw3": "S(w3)",
+  "e": "Kt+(sg>0?' + ':' − ')+S(a)+' = '+S(b)",
+  "opc": "sg>0?' − ':' + '",
+  "opw": "sg>0?' + ':' − '",
+  "r1": "Kt+' = '+S(b)+opc+S(a)",
+  "r2": "Kt+' = '+S(b)+opw+S(a)",
+  "r3": "'x = '+S(b)+' : '+I(k)+opc+S(a)",
+  "r4": "'x = '+S(t)+' · '+I(k)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e}",
+   "options": [
+    "{Sans}",
+    "{Sw1}",
+    "{Sw2}",
+    "{St}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қосылғышты оң жаққа ауыстырамыз, таңбасын өзгертеміз: {Kt} = {Sb}{opc}{Sa} = {St}. Сосын коэффициентке бөлеміз: x = {St} : {Ik} = {Sans}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {e}\nЖауабын қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "ans[0]"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "ans[1]"
+    }
+   ],
+   "explain": "Қосылғышты оң жаққа ауыстырамыз, таңбасын өзгертеміз: {Kt} = {St}. Сосын коэффициентке бөлеміз: x = {St} : {Ik} = {Sans}."
+  },
+  {
+   "type": "text",
+   "text": "{e} теңдеуін шешудің бірінші қадамы қайсы?",
+   "options": [
+    "{r1}",
+    "{r2}",
+    "{r3}",
+    "{r4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қосылғыш теңдіктің екінші жағына ауысқанда таңбасы өзгереді: {r1}."
+  },
+  {
+   "type": "order",
+   "text": "{e} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Қосылғышты оң жаққа ауыстырамыз, таңбасын өзгертеміз: {Kt} = {Sb}{opc}{Sa}",
+    "Оң жағын есептейміз: {Kt} = {St}",
+    "x-ті табу үшін коэффициентке бөлеміз: x = {St} : {Ik}",
+    "Бөлуді көбейтуге ауыстырып есептейміз: x = {Sans}"
+   ],
+   "explain": "Алдымен қосылғышты ауыстырамыз, сосын коэффициентке бөлеміз."
+  }
+ ]
+}

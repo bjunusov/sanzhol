@@ -1,0 +1,125 @@
+{
+ "id": "e04-4",
+ "title": "Бөлу мен пропорция түріндегі теңдеуді шешу",
+ "source": "E04.4 (Бөлінгіш белгісіз немесе пропорция)",
+ "params": {
+  "ip": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "iq": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ia": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ib": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ic": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "id": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ie": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ig": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ih": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ix": {
+   "int": [
+    0,
+    17
+   ]
+  },
+  "sh": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "v": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst U=(a)=>a.every((x,i)=>x[0]>0&&a.every((y,j)=>i===j||!E(x,y)));\nconst OK=(f,n,d)=>f[0]>0&&f[0]<=n&&f[1]<=d;\nconst F=[[1,2],[2,3],[3,4],[5,6],[3,2],[4,3],[9,4],[7,5],[5,2],[10,3],[4,5],[7,4],[8,3],[5,3],[7,6],[11,6],[9,8],[9,5],[3,5],[8,9],[7,3],[5,4],[13,6],[11,4]];\nconst XL=[[1,2],[2,3],[3,4],[3,2],[4,3],[5,2],[5,3],[2,1],[3,1],[4,1],[5,1],[6,1],[5,4],[3,5],[2,5],[7,2],[8,3],[5,6]];\nconst T=(n)=>N(n,12);\nconst W=(A,B)=>{const wa=Math.floor(A[0]/A[1]),wb=Math.floor(B[0]/B[1]);const fa=N(A[0]-wa*A[1],A[1]),fb=N(B[0]-wb*B[1],B[1]);const q=Q(fa,fb);return P([wa-wb,1],[Math.abs(q[0]),q[1]])};\nconst p=F[ip],q=F[iq],a=F[ia],x=XL[ix];\nlet eq,t1,t2,t3,t4,m1,m2,m3,ok;\nif(sh==0){const r=V(M(x,q),p);eq=S(p)+' : '+S(q)+' = '+v+' : '+S(r);\n m1=V(M(p,q),r);m2=V(M(q,r),p);m3=V(p,M(q,r));ok=OK(r,30,12);\n t2=S(p)+' · '+S(r)+' = '+S(q)+' · '+v;t3=v+' = '+S(p)+' · '+S(r)+' : '+S(q);}\nelse if(sh==1){const r=V(M(x,p),q);eq=S(p)+' : '+S(q)+' = '+S(r)+' : '+v;\n m1=V(M(p,r),q);m2=V(M(p,q),r);m3=V(p,M(q,r));ok=OK(r,30,12);\n t2=S(p)+' · '+v+' = '+S(q)+' · '+S(r);t3=v+' = '+S(q)+' · '+S(r)+' : '+S(p);}\nif(sh<2){t1='Пропорцияның негізгі қасиеті: шеткі мүшелердің көбейтіндісі = орташа мүшелердің көбейтіндісі';t4=v+' = '+S(x);}\nelse{const b=F[ib],c=F[ic],d=F[id],e=F[ie],f=F[ig],h=F[ih];\n const Z=x[0]>0?V(x,a):x;const R=P(Q(P(Z,b),c),d);const gh=Q(R,V(e,f));const g=M(gh,h);\n eq=v+' : '+S(a)+' + '+S(b)+' − '+S(c)+' + '+S(d)+' = '+S(e)+' : '+S(f)+' + '+S(g)+' : '+S(h);\n const Zp=Q(P(P(R,b),d),c);\n m1=V(Z,a);m2=M(a,Zp);m3=Z;\n ok=OK(g,30,12)&&gh[0]>0&&Zp[0]>0&&R[0]>0;\n t1='Оң жағын есептейміз: '+S(e)+' : '+S(f)+' + '+S(g)+' : '+S(h)+' = '+S(R);\n t2='Белгілі мүшелерді оң жаққа шығарамыз (таңбалары өзгереді): '+v+' : '+S(a)+' = '+S(R)+' − '+S(b)+' + '+S(c)+' − '+S(d);\n t3=v+' : '+S(a)+' = '+S(Z);\n t4=v+' = '+S(Z)+' · '+S(a)+' = '+S(x);}\nok=ok&&U([x,m1,m2,m3]);\nreturn {ok,x,v,eq,s0:S(x),s1:S(m1),s2:S(m2),s3:S(m3),t1,t2,t3,t4};})().ok"
+ ],
+ "derive": {
+  "o": "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst U=(a)=>a.every((x,i)=>x[0]>0&&a.every((y,j)=>i===j||!E(x,y)));\nconst OK=(f,n,d)=>f[0]>0&&f[0]<=n&&f[1]<=d;\nconst F=[[1,2],[2,3],[3,4],[5,6],[3,2],[4,3],[9,4],[7,5],[5,2],[10,3],[4,5],[7,4],[8,3],[5,3],[7,6],[11,6],[9,8],[9,5],[3,5],[8,9],[7,3],[5,4],[13,6],[11,4]];\nconst XL=[[1,2],[2,3],[3,4],[3,2],[4,3],[5,2],[5,3],[2,1],[3,1],[4,1],[5,1],[6,1],[5,4],[3,5],[2,5],[7,2],[8,3],[5,6]];\nconst T=(n)=>N(n,12);\nconst W=(A,B)=>{const wa=Math.floor(A[0]/A[1]),wb=Math.floor(B[0]/B[1]);const fa=N(A[0]-wa*A[1],A[1]),fb=N(B[0]-wb*B[1],B[1]);const q=Q(fa,fb);return P([wa-wb,1],[Math.abs(q[0]),q[1]])};\nconst p=F[ip],q=F[iq],a=F[ia],x=XL[ix];\nlet eq,t1,t2,t3,t4,m1,m2,m3,ok;\nif(sh==0){const r=V(M(x,q),p);eq=S(p)+' : '+S(q)+' = '+v+' : '+S(r);\n m1=V(M(p,q),r);m2=V(M(q,r),p);m3=V(p,M(q,r));ok=OK(r,30,12);\n t2=S(p)+' · '+S(r)+' = '+S(q)+' · '+v;t3=v+' = '+S(p)+' · '+S(r)+' : '+S(q);}\nelse if(sh==1){const r=V(M(x,p),q);eq=S(p)+' : '+S(q)+' = '+S(r)+' : '+v;\n m1=V(M(p,r),q);m2=V(M(p,q),r);m3=V(p,M(q,r));ok=OK(r,30,12);\n t2=S(p)+' · '+v+' = '+S(q)+' · '+S(r);t3=v+' = '+S(q)+' · '+S(r)+' : '+S(p);}\nif(sh<2){t1='Пропорцияның негізгі қасиеті: шеткі мүшелердің көбейтіндісі = орташа мүшелердің көбейтіндісі';t4=v+' = '+S(x);}\nelse{const b=F[ib],c=F[ic],d=F[id],e=F[ie],f=F[ig],h=F[ih];\n const Z=x[0]>0?V(x,a):x;const R=P(Q(P(Z,b),c),d);const gh=Q(R,V(e,f));const g=M(gh,h);\n eq=v+' : '+S(a)+' + '+S(b)+' − '+S(c)+' + '+S(d)+' = '+S(e)+' : '+S(f)+' + '+S(g)+' : '+S(h);\n const Zp=Q(P(P(R,b),d),c);\n m1=V(Z,a);m2=M(a,Zp);m3=Z;\n ok=OK(g,30,12)&&gh[0]>0&&Zp[0]>0&&R[0]>0;\n t1='Оң жағын есептейміз: '+S(e)+' : '+S(f)+' + '+S(g)+' : '+S(h)+' = '+S(R);\n t2='Белгілі мүшелерді оң жаққа шығарамыз (таңбалары өзгереді): '+v+' : '+S(a)+' = '+S(R)+' − '+S(b)+' + '+S(c)+' − '+S(d);\n t3=v+' : '+S(a)+' = '+S(Z);\n t4=v+' = '+S(Z)+' · '+S(a)+' = '+S(x);}\nok=ok&&U([x,m1,m2,m3]);\nreturn {ok,x,v,eq,s0:S(x),s1:S(m1),s2:S(m2),s3:S(m3),t1,t2,t3,t4};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шеш: {o.eq}\nДұрыс жауапты таңда.",
+   "options": [
+    "{o.s0}",
+    "{o.s1}",
+    "{o.s2}",
+    "{o.s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Пропорцияда шеткі мүшелердің көбейтіндісі орташа мүшелердің көбейтіндісіне тең. Бөлу бар теңдеуде белгісіз бөлінгіш = бөлінді · бөлгіш."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: {o.eq}\nЖауабын қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "o.x[0]"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "o.x[1]"
+    }
+   ],
+   "explain": "{o.v} = {o.s0}. Пропорцияда шеткі мүшелердің көбейтіндісі орташа мүшелердің көбейтіндісіне тең. Бөлу бар теңдеуде белгісіз бөлінгіш = бөлінді · бөлгіш."
+  },
+  {
+   "type": "order",
+   "text": "{o.eq} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "{o.t1}",
+    "{o.t2}",
+    "{o.t3}",
+    "{o.t4}"
+   ],
+   "explain": "Пропорцияда шеткі мүшелердің көбейтіндісі орташа мүшелердің көбейтіндісіне тең. Бөлу бар теңдеуде белгісіз бөлінгіш = бөлінді · бөлгіш."
+  }
+ ]
+}
