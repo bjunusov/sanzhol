@@ -1,0 +1,81 @@
+{
+  "id": "s25-1",
+  "title": "Нөлді ондық бөлшекке бөлу",
+  "source": "S25.1 (Нөлді ондық бөлшекке бөлу)",
+  "params": {
+    "sd": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "di": {
+      "int": [
+        2,
+        199
+      ]
+    },
+    "dd": {
+      "pick": [
+        1,
+        10
+      ]
+    },
+    "k": {
+      "int": [
+        1,
+        20
+      ]
+    }
+  },
+  "where": [
+    "dd==1||di%10!=0"
+  ],
+  "derive": {
+    "S": "(x)=>{x=Math.round(x*1e6)/1e6;return (x<0?'−':'')+String(Math.abs(x)).replace('.',',')}",
+    "B": "(x)=>x<0?'('+S(x)+')':S(x)",
+    "J": "(a)=>a.map((x,i)=>i?B(x):S(x)).join(' · ')",
+    "GC": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+    "FS": "(n,d)=>{if(d<0){n=-n;d=-d}const g=GC(n,d);n/=g;d/=g;return d==1?S(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}",
+    "d": "sd*di/dd",
+    "Bd": "B(d)",
+    "ds": "S(d)",
+    "ad": "S(Math.abs(d))"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Есептеңіз: 0 : {Bd}",
+      "options": [
+        "0",
+        "1",
+        "−1",
+        "{ad}"
+      ],
+      "answerIndex": "0",
+      "explain": "Нөлді нөлге тең емес кез келген санға бөлгенде нәтиже 0 болады."
+    },
+    {
+      "type": "text",
+      "text": "Қай теңдік дұрыс?",
+      "options": [
+        "0 : {Bd} = 0",
+        "0 : {Bd} = 1",
+        "0 : {Bd} = −1",
+        "0 : {Bd} = {ds}"
+      ],
+      "answerIndex": "0",
+      "explain": "0-ді нөлге тең емес санға бөлгенде 0 шығады, таңбасы бөлгішке байланысты емес."
+    },
+    {
+      "type": "number",
+      "text": "Есептеңіз: 0 : {Bd} + {k}",
+      "fields": [
+        {
+          "answer": "k"
+        }
+      ],
+      "explain": "0 : {Bd} = 0, сондықтан 0 + {k} = {k}."
+    }
+  ]
+}

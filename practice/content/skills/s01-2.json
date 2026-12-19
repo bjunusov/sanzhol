@@ -1,0 +1,221 @@
+{
+ "id": "s01-2",
+ "title": "Жақшаны ашып, ұқсас мүшелерді біріктіру",
+ "source": "S01.2 (Жақшаны ашып, ұқсас мүшелерді біріктіру)",
+ "params": {
+  "kind": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "lx": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "k",
+    "m",
+    "n",
+    "p",
+    "x",
+    "y",
+    "t"
+   ]
+  },
+  "ly": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "k",
+    "m",
+    "n",
+    "p",
+    "x",
+    "y",
+    "t"
+   ]
+  },
+  "sg": {
+   "pick": [
+    -1,
+    -1,
+    1
+   ]
+  },
+  "a1": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "a2": {
+   "pick": [
+    -9,
+    -6,
+    -4,
+    -3,
+    -2,
+    0,
+    0,
+    2,
+    5,
+    7,
+    12,
+    18
+   ]
+  },
+  "b1": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b2": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "c1": {
+   "pick": [
+    -6,
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    0,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "c2": {
+   "pick": [
+    -12,
+    -6,
+    -3,
+    -2,
+    0,
+    0,
+    1,
+    2,
+    3,
+    6,
+    12,
+    18
+   ]
+  }
+ },
+ "where": [
+  "lx!==ly",
+  "(()=>{const N=(x)=>String(Math.round(Math.abs(x)*100)/100).replace('.',',');const Z=(x)=>(x<0?'−':'')+N(x);const B=(x)=>x<0?'(−'+N(x)+')':N(x);const T=(c,m)=>(Math.abs(c)===1&&m!==''?'':N(c))+m;const P=(ts)=>{const a=ts.filter(t=>Math.abs(t[0])>1e-9);if(!a.length)return '0';return a.map((t,i)=>(i?(t[0]<0?' − ':' + '):(t[0]<0?'−':''))+T(t[0],t[1])).join('')};const Q=(ts)=>ts.filter(t=>Math.abs(t[0])>1e-9).map(t=>(t[0]<0?' − ':' + ')+T(t[0],t[1])).join('');const rd=(x)=>Math.round(x*1000)/1000;const PP=(c,M)=>P(c.map((v,i)=>[rd(v),M[i]]));const QQ=(c,M)=>Q(c.map((v,i)=>[rd(v),M[i]]));const ad=(u,v)=>u.map((x,i)=>x+v[i]);const sc=(u,k)=>u.map(x=>x*k);const op=(m)=>(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(m));const pre=(m)=>(m<0?'−':'')+(Math.abs(m)===1?'':N(m));const BK=(m,c,M)=>op(m)+'('+PP(c,M)+')';const BF=(m,c,M)=>pre(m)+'('+PP(c,M)+')';const A=kind===0?[a1,0]:[a1,a2];const Bc=[b1,b2];const C=kind===0?[0,c2]:[c1,c2];const M=kind===0?[lx,ly]:[lx,''];const R=ad(ad(A,sc(Bc,sg)),C);const ok=R[0]!==0||R[1]!==0;return ok})()"
+ ],
+ "derive": {
+  "N": "(x)=>String(Math.round(Math.abs(x)*100)/100).replace('.',',')",
+  "Z": "(x)=>(x<0?'−':'')+N(x)",
+  "B": "(x)=>x<0?'(−'+N(x)+')':N(x)",
+  "T": "(c,m)=>(Math.abs(c)===1&&m!==''?'':N(c))+m",
+  "P": "(ts)=>{const a=ts.filter(t=>Math.abs(t[0])>1e-9);if(!a.length)return '0';return a.map((t,i)=>(i?(t[0]<0?' − ':' + '):(t[0]<0?'−':''))+T(t[0],t[1])).join('')}",
+  "Q": "(ts)=>ts.filter(t=>Math.abs(t[0])>1e-9).map(t=>(t[0]<0?' − ':' + ')+T(t[0],t[1])).join('')",
+  "rd": "(x)=>Math.round(x*1000)/1000",
+  "PP": "(c,M)=>P(c.map((v,i)=>[rd(v),M[i]]))",
+  "QQ": "(c,M)=>Q(c.map((v,i)=>[rd(v),M[i]]))",
+  "ad": "(u,v)=>u.map((x,i)=>x+v[i])",
+  "sc": "(u,k)=>u.map(x=>x*k)",
+  "op": "(m)=>(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(m))",
+  "pre": "(m)=>(m<0?'−':'')+(Math.abs(m)===1?'':N(m))",
+  "BK": "(m,c,M)=>op(m)+'('+PP(c,M)+')'",
+  "BF": "(m,c,M)=>pre(m)+'('+PP(c,M)+')'",
+  "A": "kind===0?[a1,0]:[a1,a2]",
+  "Bc": "[b1,b2]",
+  "C": "kind===0?[0,c2]:[c1,c2]",
+  "M": "kind===0?[lx,ly]:[lx,'']",
+  "R": "ad(ad(A,sc(Bc,sg)),C)",
+  "ok": "R[0]!==0||R[1]!==0",
+  "e": "PP(A,M)+(sg>0?' + ':' − ')+'('+PP(Bc,M)+')'+QQ(C,M)",
+  "Rs": "PP(R,M)",
+  "w": "-sg",
+  "w1": "PP(ad(ad(A,sc(Bc,w)),C),M)",
+  "w2": "PP(ad(ad(A,[sg*b1,w*b2]),C),M)",
+  "w3": "PP([R[0]+R[1],0],M)",
+  "cnt": "R.filter(x=>x!==0).length",
+  "sw": "sg>0?'«+» таңбасы тұр':'«−» таңбасы тұр'",
+  "ex": "P([[A[0],M[0]],[A[1],M[1]],[sg*b1,M[0]],[sg*b2,M[1]],[C[0],M[0]],[C[1],M[1]]])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жақшаны ашып, ықшамдаңыз: {e}",
+   "options": [
+    "{Rs}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен жақшаны ашамыз (алдындағы таңбаға қарап), содан кейін ұқсас мүшелерді қосамыз. Жауабы {Rs}."
+  },
+  {
+   "type": "number",
+   "text": "{e} өрнегін ықшамдаңыз. Жауапта неше мүше қалады?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "Ықшамдалған өрнек: {Rs}. Мүше саны {cnt}."
+  },
+  {
+   "type": "order",
+   "text": "{e} өрнегін ықшамдау қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Жақша алдында {sw}",
+    "Жақшаны ашамыз: {ex}",
+    "Ұқсас мүшелерді біріктіреміз: {Rs}"
+   ],
+   "explain": "Жауабы {Rs}."
+  }
+ ]
+}

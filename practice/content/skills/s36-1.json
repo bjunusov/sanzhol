@@ -1,0 +1,125 @@
+{
+  "id": "s36-1",
+  "title": "Таңбалы бүтін сандарды көбейту (көбейту кестесі шеңберінде)",
+  "source": "S36.1 (Таңбалы сандар)",
+  "params": {
+    "a": {
+      "int": [
+        2,
+        12
+      ]
+    },
+    "b": {
+      "int": [
+        2,
+        12
+      ]
+    },
+    "sa": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "sb": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "sw": {
+      "pick": [
+        0,
+        1
+      ]
+    }
+  },
+  "where": [
+    "sa<0||sb<0",
+    "sw==0||a!=b"
+  ],
+  "derive": {
+    "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+    "L": "(a,b)=>a*b/G(a,b)",
+    "N": "(x)=>(x<0?'−':'')+Math.abs(x)",
+    "BN": "(x)=>x<0?'('+N(x)+')':''+x",
+    "D": "(x)=>{x=Math.round(x*10000)/10000;return (x<0?'−':'')+String(Math.abs(x)).replace('.',',')}",
+    "T": "(x,k)=>(x<0?'−':'')+Math.abs(x).toFixed(k).replace('.',',')",
+    "Br": "(s)=>s[0]==='−'?'('+s+')':s",
+    "Fs": "(x)=>{let n=x[0],d=x[1];const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}if(n===0)return '0';const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;if(r===0)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'}",
+    "Fr": "(x)=>{const n=x[0],d=x[1];if(d===1)return N(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}",
+    "Ad": "(x,y)=>[x[0]*y[1]+y[0]*x[1],x[1]*y[1]]",
+    "Mu": "(x,y)=>[x[0]*y[0],x[1]*y[1]]",
+    "Ab": "(x)=>[Math.abs(x[0]),x[1]]",
+    "Ng": "(x)=>[-x[0],x[1]]",
+    "Mx": "(s,w,n,d)=>[s*(w*d+n),d]",
+    "Mw": "(s,w,n,d)=>[s*w*d+n,d]",
+    "Iv": "(x)=>x[0]<0?[-x[1],-x[0]]:[x[1],x[0]]",
+    "Vl": "(x)=>x[0]/x[1]",
+    "Rd": "(x)=>{const g=G(x[0],x[1]);let n=x[0]/g,d=x[1]/g;if(d<0){n=-n;d=-d}return [n,d]}",
+    "Out": "(x)=>{const g=G(x[0],x[1]);const d=Math.abs(x[1]/g);return (100%d===0)?D(x[0]/x[1]):Fs(x)}",
+    "Ex": "(x,y)=>N(x)+' · '+BN(y)",
+    "sg": "sa*sb",
+    "ans": "N(sg*a*b)",
+    "P": "a*b",
+    "am": "a*b",
+    "x1": "N(-sg*a*b)",
+    "x2": "N(sg*(a+1)*b)",
+    "x3": "N(sg*a*(b-1))",
+    "x4": "N(sg*(a*b+10))",
+    "x5": "N(sg*(a*b-10))",
+    "sgw": "sg>0?'көбейткіштердің таңбалары бірдей, көбейтінді оң':'көбейткіштердің таңбалары әртүрлі, көбейтінді теріс'",
+    "ex": "sw?Ex(sb*b,sa*a):Ex(sa*a,sb*b)",
+    "o1": "Ex(-sa*a,sb*b)",
+    "o2": "Ex(sa*(a-1),sb*b)",
+    "o3": "Ex(sa*a,sb*(b-1))",
+    "o0": "Ex(sa*a,sb*b)",
+    "o4": "Ex(sa*a,sb*(b+1))"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Есепте: {ex}",
+      "options": [
+        "{ans}",
+        "{x1}",
+        "{x2}",
+        "{x3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{sgw}. Модульдерін көбейтеміз: {a} · {b} = {P}. Жауабы: {ans}."
+    },
+    {
+      "type": "number",
+      "text": "Есепте: {ex}. Жауабын таңбасыз (модулін) жаз.",
+      "fields": [
+        {
+          "label": "Модулі",
+          "answer": "am"
+        }
+      ],
+      "explain": "Модульдерін көбейтеміз: {a} · {b} = {P}. Көбейтіндінің мәні: {ans}."
+    },
+    {
+      "type": "text",
+      "text": "Қай өрнектің мәні {ans}?",
+      "options": [
+        "{o0}",
+        "{o1}",
+        "{o2}",
+        "{o3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{o0} = {ans}."
+    },
+    {
+      "type": "order",
+      "text": "{ex} көбейтіндісін табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Таңбасын анықтаймыз: {sgw}",
+        "Модульдерін көбейтеміз: {a} · {b} = {P}",
+        "Таңбасын қоямыз: {ans}"
+      ]
+    }
+  ]
+}

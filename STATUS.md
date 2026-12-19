@@ -1,6 +1,6 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Arithmetic and Percent)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Signed numbers)._
 
 ## Live on the site
 | Topic | Skills | Notes |
@@ -10,6 +10,7 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 | Бөлшектер 2 (есептер) | 104 / 104 | 4 sections, 24 subtopics B01–B24, difficulty on every skill |
 | Арифметика | 154 / 154 | 11 sections, families AF001–AF065 (AF047 file missing in Drive), skill ids `af051-2` etc. From 944 questions |
 | Пайыз | 129 / 131 | 11 sections, families P01–P25, ids `p13-4` etc. From 953 questions. `P22.1`, `P22.2` not built: they need pictures that are not in the Word text |
+| Таңбалы сандар | 134 / 134 | 17 sections, families S01–S64 (teacher's own codes), ids `s50-2` etc. From 1011 questions (64 files; the teacher's book was not used, it looks like the same questions) |
 
 Content Studio (`practice/studio.html`) is live; the teacher has not reported trying an edit.
 
@@ -23,6 +24,13 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - The name "Ричард" is in the random-name list of skill `as01-1` (joint work): replace if it is a real student.
 
 ## Open points for Arithmetic and Percent
+
+## Open points for Signed numbers (topic id `signed-numbers`)
+- Garbled or damaged sources (not guessed): S62 questions 6-9 (`s62-6` built from the clear model, check originals), S03 question 39 (missing bracket), S63 question 5 (3 options), S61 question 1, S08 question 3, S52 questions 1-9 (look like pairs, not decimals).
+- Teacher to confirm: S02 question 1 (are the end numbers included? built as included), `s54-1` and `s57-2` are the same model (merge?), repeating-decimal results were avoided in division skills, number fields ask for the modulus when the answer can be negative.
+- About 40 skills have only 1-2 source questions (numbers varied from the same shape); about 100 questions are duplicates (kept, flagged).
+- Teacher's index counted 1013 questions, we found 1011 (S62: 31 of 33).
+- Native Kazakh check needed (e.g. 'модулін', number endings '-ға/-ге', explanation wording).
 - Both topics were imported right after sorting (the teacher chose "build now"); the boards/Excel are private, corrections can still come later.
 - Many source questions are flagged (wrong options, garbled, duplicates); the generators ignore printed options and compute their own answers.
 - Reconstructed readings of garbled sources that the teacher should confirm: Arithmetic `af009-4/5/6`, `af013-5`, `af022-1` (own design), `af023-1`, `af050-1`, `af058-3`, `af063-1`; Percent `p12-6` (loan = yearly interest / 12), `p24-1` (answer always "equal").

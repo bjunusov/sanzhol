@@ -1,0 +1,138 @@
+{
+ "id": "s16-2",
+ "title": "Ондық бөлшектермен екі амалды өрнекті есептеу",
+ "source": "S16.2 (Ондық бөлшектермен екі амалды өрнекті есептеу)",
+ "params": {
+  "f": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "sa": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sb": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sc_": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "ia": {
+   "int": [
+    5,
+    99
+   ]
+  },
+  "ib": {
+   "int": [
+    12,
+    99
+   ]
+  },
+  "ic": {
+   "int": [
+    2,
+    35
+   ]
+  },
+  "cs": {
+   "pick": [
+    1,
+    10
+   ]
+  }
+ },
+ "where": [
+  "cs===1?ic<=9:ic>=11",
+  "f!==2||cs===1",
+  "(()=>{const N=(x)=>String(Math.round(Math.abs(x)*100)/100).replace('.',',');const Z=(x)=>(x<0?'−':'')+N(x);const B=(x)=>x<0?'(−'+N(x)+')':N(x);const T=(c,m)=>(Math.abs(c)===1&&m!==''?'':N(c))+m;const P=(ts)=>{const a=ts.filter(t=>Math.abs(t[0])>1e-9);if(!a.length)return '0';return a.map((t,i)=>(i?(t[0]<0?' − ':' + '):(t[0]<0?'−':''))+T(t[0],t[1])).join('')};const Q=(ts)=>ts.filter(t=>Math.abs(t[0])>1e-9).map(t=>(t[0]<0?' − ':' + ')+T(t[0],t[1])).join('');const rd=(x)=>Math.round(x*1000)/1000;const PP=(c,M)=>P(c.map((v,i)=>[rd(v),M[i]]));const QQ=(c,M)=>Q(c.map((v,i)=>[rd(v),M[i]]));const ad=(u,v)=>u.map((x,i)=>x+v[i]);const sc=(u,k)=>u.map(x=>x*k);const op=(m)=>(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(m));const pre=(m)=>(m<0?'−':'')+(Math.abs(m)===1?'':N(m));const BK=(m,c,M)=>op(m)+'('+PP(c,M)+')';const BF=(m,c,M)=>pre(m)+'('+PP(c,M)+')';const a=sa*ia/10;const b=sb*ib/10;const c=sc_*ic/cs;const pp=f===2?rd(a*b):rd(b*c);const r=f===0?rd(a+sg*pp):(f===1?rd(pp+sg*a):rd(pp*c));const ok=Math.abs(r)>0.001&&Math.abs(r)<500;return ok})()"
+ ],
+ "derive": {
+  "N": "(x)=>String(Math.round(Math.abs(x)*100)/100).replace('.',',')",
+  "Z": "(x)=>(x<0?'−':'')+N(x)",
+  "B": "(x)=>x<0?'(−'+N(x)+')':N(x)",
+  "T": "(c,m)=>(Math.abs(c)===1&&m!==''?'':N(c))+m",
+  "P": "(ts)=>{const a=ts.filter(t=>Math.abs(t[0])>1e-9);if(!a.length)return '0';return a.map((t,i)=>(i?(t[0]<0?' − ':' + '):(t[0]<0?'−':''))+T(t[0],t[1])).join('')}",
+  "Q": "(ts)=>ts.filter(t=>Math.abs(t[0])>1e-9).map(t=>(t[0]<0?' − ':' + ')+T(t[0],t[1])).join('')",
+  "rd": "(x)=>Math.round(x*1000)/1000",
+  "PP": "(c,M)=>P(c.map((v,i)=>[rd(v),M[i]]))",
+  "QQ": "(c,M)=>Q(c.map((v,i)=>[rd(v),M[i]]))",
+  "ad": "(u,v)=>u.map((x,i)=>x+v[i])",
+  "sc": "(u,k)=>u.map(x=>x*k)",
+  "op": "(m)=>(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(m))",
+  "pre": "(m)=>(m<0?'−':'')+(Math.abs(m)===1?'':N(m))",
+  "BK": "(m,c,M)=>op(m)+'('+PP(c,M)+')'",
+  "BF": "(m,c,M)=>pre(m)+'('+PP(c,M)+')'",
+  "a": "sa*ia/10",
+  "b": "sb*ib/10",
+  "c": "sc_*ic/cs",
+  "pp": "f===2?rd(a*b):rd(b*c)",
+  "r": "f===0?rd(a+sg*pp):(f===1?rd(pp+sg*a):rd(pp*c))",
+  "ok": "Math.abs(r)>0.001&&Math.abs(r)<500",
+  "opr": "sg>0?'+':'−'",
+  "e": "f===0?Z(a)+' '+opr+' '+B(b)+' · '+B(c):(f===1?Z(b)+' · '+B(c)+' '+opr+' '+B(a):Z(a)+' · '+B(b)+' · '+B(c))",
+  "m1": "f===0?rd((a+sg*b)*c):(f===1?rd(-pp+sg*a):rd(r*10))",
+  "m2": "f===0?rd(a-sg*pp):(f===1?rd(pp-sg*a):rd(r/10))",
+  "m3": "rd(-r)",
+  "Sr": "Z(r)",
+  "S1": "Z(m1)",
+  "S2": "Z(m2)",
+  "S3": "Z(m3)",
+  "ar": "Math.abs(r)",
+  "neg": "[a,b,c].filter(x=>x<0).length",
+  "t0": "f===2?'Таңбаны анықтаймыз: теріс көбейткіштер саны '+(neg%2===0?'жұп, сондықтан нәтиже оң':'тақ, сондықтан нәтиже теріс'):'Алдымен көбейтуді, содан кейін қосуды не азайтуды орындаймыз'",
+  "t1": "f===2?'Алғашқы екі санды көбейтеміз: '+Z(a)+' · '+B(b)+' = '+Z(pp):'Көбейтеміз: '+Z(b)+' · '+B(c)+' = '+Z(pp)",
+  "t2": "f===2?'Нәтижені үшінші санға көбейтеміз: '+Z(pp)+' · '+B(c)+' = '+Sr:'Қосамыз не азайтамыз: '+(f===0?Z(a)+' '+opr+' '+B(pp):Z(pp)+' '+opr+' '+B(a))+' = '+Sr"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {e}",
+   "options": [
+    "{Sr}",
+    "{S1}",
+    "{S2}",
+    "{S3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көбейту қосу мен азайтудан бұрын орындалады. Жауабы {Sr}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: {e}\nЖауабының модулін (таңбасыз) жаз.",
+   "fields": [
+    {
+     "answer": "ar"
+    }
+   ],
+   "explain": "Нәтиже {Sr}, модулі {ar}."
+  },
+  {
+   "type": "order",
+   "text": "{e} өрнегін есептеу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "{t0}",
+    "{t1}",
+    "{t2}"
+   ],
+   "explain": "Жауабы {Sr}."
+  }
+ ]
+}
