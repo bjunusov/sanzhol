@@ -1,0 +1,59 @@
+{
+  "id": "sk017-1",
+  "title": "ЕКОЕ мәні бойынша белгісіз санды табу",
+  "source": "SK017.1 (ЕКОЕ мәні бойынша белгісіз санды табу)",
+  "params": {
+    "a": {
+      "int": [
+        2,
+        60
+      ]
+    },
+    "b": {
+      "int": [
+        2,
+        30
+      ]
+    }
+  },
+  "where": [
+    "a!=b",
+    "a*b/((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(a,b)<=120",
+    "a*b/((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(a,b)>a",
+    "((M)=>{let c=0;for(let x=1;x<M;x++){if(x*b/((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(x,b)==M)c++}return c==1})(a*b/((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(a,b))"
+  ],
+  "derive": {
+    "G": "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})",
+    "m": "a*b/G(a,b)",
+    "q": "m/b",
+    "md": "m-b",
+    "s": "a+b",
+    "g": "G(a,b)"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "ЕКОЕ(a;{b})={m}, мұндағы a<{m}. a санын табыңыз.",
+      "fields": [
+        {
+          "label": "a =",
+          "answer": "a"
+        }
+      ],
+      "explain": "a саны {m}-нің бөлгіші, ал {b} пен a-ның ең кіші ортақ еселігі {m} болуы керек. Тексеру: ЕКОЕ({a};{b})={m}."
+    },
+    {
+      "type": "choice",
+      "text": "ЕКОЕ(a;{b})={m}, мұндағы a<{m}. a=?",
+      "answer": "a",
+      "distractors": [
+        "q",
+        "md",
+        "b",
+        "m/2",
+        "s"
+      ],
+      "explain": "a саны {m}-ді бөлуі керек және ЕКОЕ({a};{b})={m} болуы тиіс."
+    }
+  ]
+}

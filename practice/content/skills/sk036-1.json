@@ -1,0 +1,74 @@
+{
+ "id": "sk036-1",
+ "title": "Біреуіне еселі, екіншісіне еселі емес екі таңбалы сандарды санау",
+ "source": "SK036.1 (Екі таңбалы сандарды санау)",
+ "params": {
+  "a": {
+   "int": [
+    10,
+    30
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    4,
+    20
+   ]
+  }
+ },
+ "where": [
+  "a*k<=99",
+  "a%c!=0&&a!=c"
+ ],
+ "derive": {
+  "bk": "a*k",
+  "fa": "Math.floor(99/a)-Math.floor(9/a)",
+  "fb": "Math.floor(99/(a*k))-Math.floor(9/(a*k))",
+  "cnt1": "(Math.floor(99/a)-Math.floor(9/a))-(Math.floor(99/(a*k))-Math.floor(9/(a*k)))",
+  "l": "a*c/((x,y)=>{while(y){const t=y;y=x%y;x=t}return x})(a,c)",
+  "fc": "Math.floor(99/c)-Math.floor(9/c)",
+  "fl": "Math.floor(99/(a*c/((x,y)=>{while(y){const t=y;y=x%y;x=t}return x})(a,c)))-Math.floor(9/(a*c/((x,y)=>{while(y){const t=y;y=x%y;x=t}return x})(a,c)))",
+  "cnt2": "(Math.floor(99/a)-Math.floor(9/a))-(Math.floor(99/(a*c/((x,y)=>{while(y){const t=y;y=x%y;x=t}return x})(a,c)))-Math.floor(9/(a*c/((x,y)=>{while(y){const t=y;y=x%y;x=t}return x})(a,c))))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{a} санына бөлінетін, бірақ {bk} санына бөлінбейтін неше екі таңбалы сан бар?",
+   "fields": [
+    {
+     "answer": "cnt1"
+    }
+   ],
+   "explain": "{a} санына бөлінетін екі таңбалы сандар: {fa}. Олардың ішінде {bk} санына бөлінетіндері: {fb}."
+  },
+  {
+   "type": "choice",
+   "text": "{a} санына бөлінетін, бірақ {c} санына бөлінбейтін неше екі таңбалы сан бар?",
+   "answer": "cnt2",
+   "distractors": [
+    "fa",
+    "fa-fc",
+    "fa-fl+1",
+    "fa+fc",
+    "fa-fl-1",
+    "cnt2+2"
+   ],
+   "explain": "{a} және {c} санына бірге бөлінетін сандар ЕКОЕ={l} санына бөлінеді. Оларды алып тастаймыз."
+  },
+  {
+   "type": "order",
+   "text": "{a} санына бөлінетін, бірақ {bk} санына бөлінбейтін екі таңбалы сандарды санау қадамдарын ретімен қойыңыз.",
+   "steps": [
+    "{a} санына бөлінетін екі таңбалы сандар санын табамыз: {fa}",
+    "Олардың ішінде {bk} санына бөлінетіндерін табамыз: {fb}",
+    "Айырмасын аламыз: {fa}-{fb}={cnt1}"
+   ]
+  }
+ ]
+}
