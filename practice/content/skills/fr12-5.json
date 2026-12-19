@@ -1,0 +1,147 @@
+{
+  "id": "fr12-5",
+  "title": "x алымда да, бөлімде де болатын бөлшекті теңдеуді шешу",
+  "source": "FR12.5 (Сатылы бөлшек)",
+  "params": {
+    "x": {
+      "int": [
+        1,
+        8
+      ]
+    },
+    "p": {
+      "int": [
+        1,
+        4
+      ]
+    },
+    "q": {
+      "int": [
+        -6,
+        6
+      ]
+    },
+    "a": {
+      "int": [
+        1,
+        6
+      ]
+    },
+    "b": {
+      "int": [
+        1,
+        6
+      ]
+    },
+    "t2": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "m": {
+      "int": [
+        2,
+        4
+      ]
+    },
+    "k": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "xb": {
+      "int": [
+        2,
+        9
+      ]
+    }
+  },
+  "where": [
+    "q!=0",
+    "p*x+q>=1",
+    "b*(p*x+q)-x>0",
+    "(a*(p*x+q))%(b*(p*x+q)-x)==0",
+    "a*(p*x+q)/(b*(p*x+q)-x)<=9",
+    "m*xb-k>0",
+    "m*xb+k<=60"
+  ],
+  "derive": {
+    "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+    "P": "(n,d)=>{const g=G(n,d);if(d<0){n=-n;d=-d}return [n/g,d/g]}",
+    "S": "x=>{const n=x[0],d=x[1];const sg=n<0?'-':'';const m=Math.abs(n);if(d===1)return ''+n;const w=Math.floor(m/d),r=m%d;return r===0?''+n:(w?sg+w+'('+r+'/'+d+')':sg+'('+m+'/'+d+')')}",
+    "F": "x=>{const n=x[0],d=x[1];if(d===1)return ''+n;return (n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'}",
+    "dx": "(p==1?'x':p+'x')+(q>0?'+'+q:''+q)",
+    "vd": "p*x+q",
+    "bv": "b*vd-x",
+    "r": "a*vd/bv",
+    "c": "r+t2",
+    "Wf": "F(P(bv,vd))",
+    "Vf": "F(P(x,vd))",
+    "X": "(A,B,R,Pp,Q,mode)=>{const w=mode===1?R/A:A/R;const v=mode===2?B+w:B-w;return mode===3?v*Q/(1+v*Pp):v*Q/(1-v*Pp)}",
+    "rn": "m*xb+k",
+    "rd": "m*xb-k",
+    "rs": "F(P(rn,rd))",
+    "rv": "rn/rd"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "Теңдеуді шешіңіз: ({a}/({b}-(x/({dx}))))={r}",
+      "fields": [
+        {
+          "label": "x =",
+          "answer": "x"
+        }
+      ],
+      "explain": "{a} : {r} = {b}-(x/({dx})), яғни (x/({dx})) = {Vf}. Айқас көбейтіп, x = {x} табамыз."
+    },
+    {
+      "type": "choice",
+      "text": "Теңдеуді шешіңіз: {c}-({a}/({b}-(x/({dx}))))={t2}",
+      "answer": "x",
+      "distractors": [
+        "X(a,b,r,p,q,1)",
+        "X(a,b,r,p,q,2)",
+        "X(a,b,r,p,q,3)",
+        "X(a,b,c+t2,p,q,0)"
+      ],
+      "explain": "{c}-{t2} = {r}, сондықтан ({a}/({b}-(x/({dx})))) = {r}. Сонда {b}-(x/({dx})) = {Wf}, (x/({dx})) = {Vf}. Жауабы: x = {x}."
+    },
+    {
+      "type": "number",
+      "text": "Теңдеуді шешіңіз: (({m}+({k}/x))/({m}-({k}/x)))={rs}",
+      "fields": [
+        {
+          "label": "x =",
+          "answer": "xb"
+        }
+      ],
+      "explain": "Айқас көбейтеміз: {m}x+{k} = {rs}·({m}x-{k}). Ұқсас мүшелерді жинап, x = {xb} аламыз."
+    },
+    {
+      "type": "choice",
+      "text": "Теңдеуді шешіңіз: (({m}+({k}/x))/({m}-({k}/x)))={rs}",
+      "answer": "xb",
+      "distractors": [
+        "k*(rv+1)/(rv-1)",
+        "k*(rv-1)/(m*(rv+1))",
+        "2*k/(m*(rv-1))",
+        "k*(rv+1)*m/(rv-1)"
+      ],
+      "explain": "Айқас көбейтеміз: {m}x+{k} = {rs}·({m}x-{k}). Жауабы: x = {xb}."
+    },
+    {
+      "type": "order",
+      "text": "({a}/({b}-(x/({dx}))))={r} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Сыртқы бөлшектен: {b}-(x/({dx})) = {a} : {r} = {Wf}",
+        "Бөлшекті жеке қалдырамыз: (x/({dx})) = {b}-{Wf} = {Vf}",
+        "Айқас көбейтеміз: x = {Vf}·({dx})",
+        "Теңдеуді шешеміз: x = {x}"
+      ],
+      "explain": "Сатылы бөлшектің сыртынан ішіне қарай шешеміз."
+    }
+  ]
+}

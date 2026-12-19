@@ -1,0 +1,85 @@
+{
+ "id": "fr04-1",
+ "title": "Сатылы бөлшектерді азайту",
+ "source": "FR04.1 (Сатылы бөлшектерді азайту)",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    3,
+    10
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "b!==c"
+ ],
+ "derive": {
+  "g": "(function(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t}return x})",
+  "den": "(function(v){for(var d=1;d<=360;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return d}return 0})",
+  "fs": "(function(v){var d=den(v);if(!d){return String(Math.round(v*100)/100).replace('.',',')}var n=Math.round(v*d);var k=g(n,d);if(k){n/=k;d/=k}return d==1?String(n):(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'})",
+  "v1": "a/b/c",
+  "v2": "a*c/b",
+  "ans": "v1-v2",
+  "s1": "fs(v1)",
+  "s2": "fs(v2)",
+  "sa": "fs(ans)",
+  "o0": "fs(ans)",
+  "o1": "fs(-ans)",
+  "o2": "fs(1/ans)",
+  "o3": "fs(-(v1+v2))",
+  "pa": "fs(v2-v1)",
+  "p0": "fs(v2-v1)",
+  "p1": "fs(v1-v2)",
+  "p2": "fs(1/(v2-v1))",
+  "p3": "fs(v1+v2)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз:\n((({a}/{b}))/{c})-({a}/(({b}/{c})))",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші мүше ({a}/{b}):{c} = {s1}. Екінші мүше {a}:({b}/{c}) = {s2}. Айырмасы {s1}-{s2} = {sa}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңіз:\n({a}/(({b}/{c})))-((({a}/{b}))/{c})",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{s2}-{s1} = {pa}."
+  },
+  {
+   "type": "order",
+   "text": "Өрнекті есептеу ретін қойыңыз:\n((({a}/{b}))/{c})-({a}/(({b}/{c})))",
+   "steps": [
+    "Бірінші мүше: ({a}/{b}):{c} = {s1}",
+    "Екінші мүше: {a}:({b}/{c}) = {s2}",
+    "Айырмасы: {s1}-{s2} = {sa}"
+   ],
+   "explain": "Алдымен екі мүшені бөлек есептейміз, сонан соң азайтамыз."
+  }
+ ]
+}

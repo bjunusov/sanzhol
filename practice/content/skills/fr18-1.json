@@ -1,0 +1,83 @@
+{
+ "id": "fr18-1",
+ "title": "Бөлшек коэффициентті теңсіздіктің ең үлкен бүтін шешімін табу",
+ "source": "FR18.1 (Теңсіздіктің ең үлкен бүтін шешімі)",
+ "params": {
+  "A": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "B": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "A>B",
+  "Math.floor((A*v+B*u)/(A-B))>v",
+  "Math.floor((A*v+B*u)/(A-B))<=30"
+ ],
+ "derive": {
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "FR": "(v)=>{for(let d=1;d<=5000;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-8)return [n,d]}return [NaN,1]}",
+  "Fs": "(v)=>{const r=FR(v);const n=r[0],d=r[1];if(d===1)return String(n);return (n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'}",
+  "xs": "(A*v+B*u)/(A-B)",
+  "ans": "Math.floor(xs)",
+  "AB": "A-B",
+  "C": "A*v+B*u",
+  "fx": "Fs(xs)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңсіздіктің ең үлкен бүтін шешімін табыңыз: ({A}/(x+{u}))≤({B}/(x-{v}))",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "({AB}x-{C})/((x+{u})(x-{v}))≤0. Нөлдері: x={fx}, x=-{u}, x={v}. Шешімі: x<-{u} немесе {v}<x≤{fx}. Ең үлкен бүтін: {ans}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңсіздіктің ең үлкен бүтін шешімін табыңыз: ({A}/(x+{u}))≤({B}/(x-{v}))",
+   "answer": "ans",
+   "distractors": [
+    "Math.ceil(xs)",
+    "Math.floor(xs)-1",
+    "v+1",
+    "Math.round(xs)+1",
+    "A-B",
+    "u+v"
+   ],
+   "explain": "x≤{fx}, және x>{v} болуы керек. Ең үлкен бүтін шешім: {ans}."
+  },
+  {
+   "type": "order",
+   "text": "Теңсіздікті шешу қадамдарын ретімен қойыңыз: ({A}/(x+{u}))≤({B}/(x-{v}))",
+   "steps": [
+    "Бір жаққа шығарамыз: ({A}/(x+{u}))-({B}/(x-{v}))≤0",
+    "Ортақ бөлімге келтіреміз: (({AB}x-{C})/((x+{u})(x-{v})))≤0",
+    "Алым мен бөлімнің нөлдерін табамыз: x={fx}, x=-{u}, x={v}",
+    "Интервалдар әдісімен: x<-{u} немесе {v}<x≤{fx}",
+    "Ең үлкен бүтін шешім: {ans}"
+   ]
+  }
+ ]
+}

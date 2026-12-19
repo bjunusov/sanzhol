@@ -1,10 +1,11 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Word problems)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Systems and continued fractions)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
+| Сатылы бөлшек және теңдеулер жүйесі (continued fractions & systems of equations) | 59 / 59 | 4 sections, 33 subtopics SY01–SY12 and FR01–FR21 (teacher's codes), ids `sy01-2`, `fr12-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 427 questions; grade is a placeholder 6 |
 | Мәтіндік есептер (word problems) | 259 / 280 | 8 sections, 73 subtopics AD001–AD074 (teacher's codes; AD064 has no file), ids `ad009-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 1125 questions; grade is a placeholder 6. 21 skills not built: they hold only picture, puzzle or incomplete questions |
 | Қатынас және пропорция (ratio & proportion) | 132 / 132 | 6 sections, 43 subtopics, families KN01–KN09 and KA01–KA34 (teacher's codes), ids `ka06-3` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 862 questions; grade is a placeholder 6 |
 | Бірлескен жұмыс (joint work) | 63 / 64 | 9 sections, 29 families AS01–AS29 (teacher's codes), difficulty 1-5 on every skill (my proposal, teacher to confirm). `AS27.1` not built: its only source question is one damaged character |
@@ -75,3 +76,11 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Many skills have only 1-3 source questions; numbers and extra variants there are the builders' own. Many generators avoid case endings after numbers on purpose; native Kazakh review needed (dative/ablative after numerals and letters, "%-ын").
 - Fractions with letters in equation options are shown flat (engine limit).
 - The teacher's books ("Мәселе есеп мұғалім 1/2") and the xlsx index files were not used.
+
+## Open points for Systems and continued fractions (topic id `sy-systems`)
+- Sections and difficulty are the sorter's proposal; teacher to confirm. Single-question families (FR14-FR21, SY07-SY09, SY11, SY12) became one skill each; the teacher may want to merge FR06/FR07, SY08 into SY05, or FR14/FR15/FR17/FR20.
+- Source questions with no correct option or damaged (not copied; generators compute answers): SY-01-Q16, Q67, Q101, Q17 (stray text), Q26, Q110; SY-05-Q4, Q5 (answer "infinitely many" missing); SY-11-Q2; SY-04-Q12 (two identical equations); SY-10-Q11; FR-02-Q1, FR-08-Q1, FR-13-Q3, FR-16-Q1, FR-05-Q5, FR-10-Q41, FR-10-Q21 and Q23 (empty text, probably pictures; unassigned), FR-11-Q5, FR-12-Q27, Q85. Ambiguous: "4/3x", "3/2x", "70/2x" read as 4/(3x), 3/(2x), 70/(2x) (FR08, FR12-Q4, Q26, Q60). Duplicates are kept in the sorting; the teacher decides which twin to retire.
+- Generators build systems backwards from an integer solution, so source questions with fractional solutions are not copied exactly. Number fields take positive numbers; pairs, negatives and fractions are `text` options.
+- Systems are shown on two lines (no brace). Nested fractions and fractions with letters are shown flat in parentheses (engine limit).
+- Native Kazakh review needed for the step wording in `order` variants and phrases like "санына көбейтеміз".
+- One of the first four full `check-skills.js` runs reported a failure that I could not reproduce in 113 later runs (which skill failed was not shown); watch for rare failures.

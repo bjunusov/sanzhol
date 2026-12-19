@@ -1,0 +1,170 @@
+{
+ "id": "fr10-2",
+ "title": "Төрт деңгейге дейінгі сатылы бөлшекті есептеу",
+ "source": "FR10.2 (Төрт деңгейге дейінгі сатылы бөлшекті есептеу)",
+ "params": {
+  "a0": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a1": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a2": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a3": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a4": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "n0": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n1": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n2": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n3": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "g0": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "g1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "g2": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "g3": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "(function(){var g=(function(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t}return x});var lcm=(function(x,y){return x/g(x,y)*y});var den=(function(v){for(var d=1;d<=360;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return d}return 0});var fs=(function(v){var d=den(v);if(!d){return String(Math.round(v*100)/100).replace('.',',')}var n=Math.round(v*d);var k=g(n,d);if(k){n/=k;d/=k}return d==1?String(n):(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'});var lin=(function(a,b,u,v){var s='';if(a){s+=(a==1?'':a==-1?'-':a)+u}if(b){s+=(b>0&&s?'+':'')+(b==1?'':b==-1?'-':b)+v}return s||'0'});var jn=(function(arr){var s='';arr.forEach(function(t){if(t){s+=(s&&t.charAt(0)!='-'?'+':'')+t}});return s});var pair=(function(x,y){return '('+x+';'+y+')'});var pw=(function(s){return String(s).charAt(0)=='-'?'('+s+')':s});var ds=(function(v){return String(Math.round(v*1000)/1000).replace('.',',')});var ms=(function(v){var d=den(v);var n=Math.round(v*d);var w=Math.floor(n/d);var r=n-w*d;if(!r)return String(w);var k=g(r,d);var f='('+(r/k)+'/'+(d/k)+')';return w?w+f:f});var ft=(function(n,d,v){var a=Math.abs(n);var c=d==1?(a==1?'':String(a)):'('+a+'/'+d+')';return (n<0?'-':'')+c+v});var lin3=(function(a,b,k){var s=lin(a,b,'x','y');if(k){s+=(k>0&&s!='0'?'+':'')+k}return s});return ((function(){var fin=function(a,n,g){var t=a[a.length-1];for(var i=a.length-2;i>=1;i--){if(!isFinite(t)||Math.abs(t)<1e-9)return false;t=a[i]+g[i]*n[i]/t}return isFinite(t)&&Math.abs(t)>1e-9};var chk=function(a,n,g){var t=a[a.length-1];for(var i=a.length-2;i>=0;i--){if(!isFinite(t)||Math.abs(t)<1e-9)return false;t=a[i]+g[i]*n[i]/t}var d=den(t);return d>0&&d<=60&&Math.abs(t)<50};return chk([0,a1,a2,a3],[n0,n1,n2],[1,g1,g2])&&chk([a0,a1,a2,a3,a4],[n0,n1,n2,n3],[g0,g1,g2,g3])&&fin([0,a1,a2,a3],[n0,n1,n2],[1,g1,-g2])&&fin([0,a1,a2,a3],[n0,n1,n2],[1,-g1,g2])&&fin([0,a1,a2],[n0,n1],[1,g1])&&fin([a0,a1,a2,a3,a4],[n0,n1,n2,n3],[g0,g1,g2,-g3])&&fin([a0,a1,a2,a3,a4],[n0,n1,n2,n3],[-g0,g1,g2,g3])&&fin([a0,a1,a2,a3],[n0,n1,n2],[g0,g1,g2])})())})()"
+ ],
+ "derive": {
+  "g": "(function(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t}return x})",
+  "den": "(function(v){for(var d=1;d<=360;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return d}return 0})",
+  "fs": "(function(v){var d=den(v);if(!d){return String(Math.round(v*100)/100).replace('.',',')}var n=Math.round(v*d);var k=g(n,d);if(k){n/=k;d/=k}return d==1?String(n):(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'})",
+  "pw": "(function(s){return String(s).charAt(0)=='-'?'('+s+')':s})",
+  "ev": "(function(a,n,g){var t=a[a.length-1];for(var i=a.length-2;i>=0;i--){t=a[i]+g[i]*n[i]/t}return t})",
+  "ex": "(function(a,n,g,lead){var E=String(a[a.length-1]);for(var i=a.length-2;i>=1;i--){var inner=(i+1==a.length-1)?E:'('+E+')';E=a[i]+(g[i]>0?'+':'-')+'('+n[i]+'/'+inner+')'}var in1=(a.length==2)?E:'('+E+')';var P='('+n[0]+'/'+in1+')';return lead?a[0]+(g[0]>0?'+':'-')+P:P})",
+  "aA": "[0,a1,a2,a3]",
+  "nA": "[n0,n1,n2]",
+  "gA": "[1,g1,g2]",
+  "aB": "[a0,a1,a2,a3,a4]",
+  "nB": "[n0,n1,n2,n3]",
+  "gB": "[g0,g1,g2,g3]",
+  "eA": "ex(aA,nA,gA,false)",
+  "eB": "ex(aB,nB,gB,true)",
+  "vA": "ev(aA,nA,gA)",
+  "vB": "ev(aB,nB,gB)",
+  "A0": "fs(vA)",
+  "A1": "fs(ev(aA,nA,[1,g1,-g2]))",
+  "A2": "fs(ev(aA,nA,[1,-g1,g2]))",
+  "A3": "fs(ev([0,a1,a2],[n0,n1],[1,g1]))",
+  "A4": "fs(vA==0?vA+1:1/vA)",
+  "B0": "fs(vB)",
+  "B1": "fs(ev(aB,nB,[g0,g1,g2,-g3]))",
+  "B2": "fs(ev(aB,nB,[-g0,g1,g2,g3]))",
+  "B3": "fs(ev([a0,a1,a2,a3],[n0,n1,n2],[g0,g1,g2]))",
+  "B4": "fs(vB==0?vB+1:1/vB)",
+  "S1": "g1>0?'+':'-'",
+  "S2": "g2>0?'+':'-'",
+  "S3": "g3>0?'+':'-'",
+  "S0": "g0>0?'+':'-'",
+  "t3": "a3+g3*n3/a4",
+  "t2": "a2+g2*n2/t3",
+  "t1": "a1+g1*n1/t2",
+  "t0": "a0+g0*n0/t1",
+  "f3": "fs(t3)",
+  "f2": "fs(t2)",
+  "f1": "fs(t1)",
+  "f0": "fs(t0)",
+  "pf3": "pw(f3)",
+  "pf2": "pw(f2)",
+  "pf1": "pw(f1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз:\n{eA}",
+   "options": [
+    "{A0}",
+    "{A1}",
+    "{A2}",
+    "{A3}",
+    "{A4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Өрнекті ең ішкі бөлшектен бастап есептейміз. Жауабы: {A0}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңіз:\n{eB}",
+   "options": [
+    "{B0}",
+    "{B1}",
+    "{B2}",
+    "{B3}",
+    "{B4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Өрнекті ең ішкі бөлшектен бастап есептейміз. Жауабы: {B0}."
+  },
+  {
+   "type": "order",
+   "text": "Есептеу ретін қойыңыз (ішкіден сыртқа қарай):\n{eB}",
+   "steps": [
+    "{a3}{S3}({n3}/{a4}) = {f3}",
+    "{a2}{S2}({n2}/{pf3}) = {f2}",
+    "{a1}{S1}({n1}/{pf2}) = {f1}",
+    "{a0}{S0}({n0}/{pf1}) = {f0}"
+   ],
+   "explain": "Ең ішкі бөлшектен бастап сыртқа қарай есептейміз."
+  }
+ ]
+}

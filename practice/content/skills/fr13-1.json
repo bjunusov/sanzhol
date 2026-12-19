@@ -1,0 +1,145 @@
+{
+ "id": "fr13-1",
+ "title": "Бір қабатты сатылы бөлшекті ықшамдау",
+ "source": "FR13.1 (Сатылы бөлшекті ықшамдау)",
+ "params": {
+  "n": {
+   "int": [
+    3,
+    20
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "(function(){const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const N=n+a,D=n-b,q=g(N,D);return D>0&&N/q<=40&&D/q<=40&&D/q>1})()",
+  "(function(){const g=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};const N=(m+1+p*m)*(m-1),D=(m+1)*(m-1+q*m),r=g(N,D);return N/r<=40&&D/r<=40&&D/r>1&&p!==m+1&&q!==m-1})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "fs": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}return d===1?''+n:(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'}",
+  "N1": "n+a",
+  "D1": "n-b",
+  "g1": "G(N1,D1)",
+  "rn": "N1/g1",
+  "rd": "D1/g1",
+  "N2": "(m+1+p*m)*(m-1)",
+  "D2": "(m+1)*(m-1+q*m)",
+  "g2": "G(N2,D2)",
+  "sn": "N2/g2",
+  "sd": "D2/g2",
+  "pm": "m+1",
+  "qm": "m-1",
+  "nu": "m+1+p*m",
+  "de": "m-1+q*m",
+  "Nt": "(m+1+pm*m)*(m-1)",
+  "Dt": "(m+1)*(m-1+qm*m)",
+  "gt": "G(Nt,Dt)",
+  "tn": "Nt/gt",
+  "td": "Dt/gt",
+  "a1": "fs(rn,rd)",
+  "a2": "fs(rd,rn)",
+  "a3": "fs(n+a,n+b)",
+  "a4": "fs(n-a,n-b)",
+  "b1": "fs(sn,sd)",
+  "b2": "fs(sd,sn)",
+  "b3": "fs((m+1+q*m)*(m-1),(m+1)*(m-1+p*m))",
+  "b4": "fs(m+1+p*m,m+1)",
+  "A1": "fs((m+1+p*m)*(m-1),(m+1)*(m-1+q*m))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Ықшамдаңыз:\n(1+({a}/{n})) : (1-({b}/{n}))\nЖауапты қысқартылған бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "1+({a}/{n})=({N1}/{n}), 1-({b}/{n})=({D1}/{n}). Бөлсек: ({N1}/{D1})=({rn}/{rd})."
+  },
+  {
+   "type": "text",
+   "text": "Ықшамдаңыз:\n(1+({a}/{n})) : (1-({b}/{n}))",
+   "options": [
+    "{a1}",
+    "{a2}",
+    "{a3}",
+    "{a4}"
+   ],
+   "answerIndex": "0",
+   "explain": "1+({a}/{n})=({N1}/{n}), 1-({b}/{n})=({D1}/{n}). Бөлсек: ({N1}/{D1}), қысқартқанда ({rn}/{rd})."
+  },
+  {
+   "type": "number",
+   "text": "Ықшамдаңыз:\n(1+({p}/(1+(1/{m})))) : (1+({q}/(1-(1/{m}))))\nЖауапты қысқартылған бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "sn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "sd"
+    }
+   ],
+   "explain": "1+(1/{m})=({pm}/{m}), 1-(1/{m})=({qm}/{m}). Алымы: 1+{p}·{m}/{pm}=({nu}/{pm}). Бөлімі: 1+{q}·{m}/{qm}=({de}/{qm}). Қатынасы: ({sn}/{sd})."
+  },
+  {
+   "type": "text",
+   "text": "Ықшамдаңыз:\n(1+({p}/(1+(1/{m})))) : (1+({q}/(1-(1/{m}))))",
+   "options": [
+    "{b1}",
+    "{b2}",
+    "{b3}",
+    "{b4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен ішкі бөлшектерді есептейміз: 1+(1/{m})=({pm}/{m}), 1-(1/{m})=({qm}/{m}). Қорытынды: ({sn}/{sd})."
+  },
+  {
+   "type": "number",
+   "text": "Ықшамдаңыз:\n(1+({pm}/(1+(1/{m})))) : (1+({qm}/(1-(1/{m}))))",
+   "fields": [
+    {
+     "answer": "tn/td"
+    }
+   ],
+   "explain": "1+(1/{m})=({pm}/{m}), сондықтан {pm}:({pm}/{m})={m}, алымы 1+{m}={pm}. 1-(1/{m})=({qm}/{m}), {qm}:({qm}/{m})={m}, бөлімі 1+{m}={pm}. Қатынасы {tn}/{td}."
+  }
+ ]
+}
