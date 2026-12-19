@@ -1,6 +1,6 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Arithmetic and Percent)._
 
 ## Live on the site
 | Topic | Skills | Notes |
@@ -8,6 +8,8 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 | Бірлескен жұмыс (joint work) | 33 | built from the teacher's own codes (AS01…AS11.1). Flat list, no difficulty yet |
 | Бөлшектер 1 | 93 / 93 | 4 sections, subtopics A01–A17, E01–E06, difficulty on every skill |
 | Бөлшектер 2 (есептер) | 104 / 104 | 4 sections, 24 subtopics B01–B24, difficulty on every skill |
+| Арифметика | 154 / 154 | 11 sections, families AF001–AF065 (AF047 file missing in Drive), skill ids `af051-2` etc. From 944 questions |
+| Пайыз | 129 / 131 | 11 sections, families P01–P25, ids `p13-4` etc. From 953 questions. `P22.1`, `P22.2` not built: they need pictures that are not in the Word text |
 
 Content Studio (`practice/studio.html`) is live; the teacher has not reported trying an edit.
 
@@ -20,9 +22,19 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Native check of Kazakh wording flagged by the generator agents (case endings after names and fractions, "бұрыс/жай бөлшек", "модуль", ordinals in A14.1, equation phrases).
 - The name "Ричард" is in the random-name list of skill `as01-1` (joint work): replace if it is a real student.
 
+## Open points for Arithmetic and Percent
+- Both topics were imported right after sorting (the teacher chose "build now"); the boards/Excel are private, corrections can still come later.
+- Many source questions are flagged (wrong options, garbled, duplicates); the generators ignore printed options and compute their own answers.
+- Reconstructed readings of garbled sources that the teacher should confirm: Arithmetic `af009-4/5/6`, `af013-5`, `af022-1` (own design), `af023-1`, `af050-1`, `af058-3`, `af063-1`; Percent `p12-6` (loan = yearly interest / 12), `p24-1` (answer always "equal").
+- Percent: one sorter replaced first names in 15 questions (ids in the board notes); `P22` needs the diagrams from the Word file.
+- Native Kazakh check needed, especially endings after numbers, letters and "%" (e.g. "-ға/-ы/-ын", "50-дің").
+- Letter fractions such as (2x+3)/4 are shown flat (engine only stacks digit fractions).
+- Several skills have few distinct draws (e.g. `p08-*`, `p20-7`, `p21-1`, `p09-1`, `af052-1`, `p24-1`).
+- Agents share one scratchpad folder: give each agent its own work folder (two Arithmetic agents lost helper scripts).
+
 ## Not built yet
 - 31 joint-work skills (AS11.2 … AS29.1; AS27.1 has an empty source).
-- 11 more topic folders in Drive "sort last": arifmetika, bolingishtik dareje, geo, jiin koordinata, katinas, masele esep, on teris, paiz, satili tendeu juiesi, statistika, tensizdik funkcia; plus a re-sort of the joint-work topic into sections/difficulty.
+- 9 more topic folders in Drive "sort last": bolingishtik dareje, geo, jiin koordinata, katinas, masele esep, on teris, satili tendeu juiesi, statistika, tensizdik funkcia; plus a re-sort of the joint-work topic into sections/difficulty.
 - Joint-work skills have no sections/difficulty yet (`check-coverage.js` lists them).
 
 ## Ideas parked for later
