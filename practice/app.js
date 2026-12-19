@@ -73,11 +73,13 @@ function topicPage(index, id) {
   const groups = t.groups || [];
   const loose = t.skills.filter((s) => !groups.some((g) => g.id === s.group));
   if (loose.length) body += [...loose].sort(byCode).map(card).join("");
+  let section = null;
   for (const g of groups) {
     const list = t.skills.filter((s) => s.group === g.id).sort(byCode);
     if (!list.length) continue;
     const done = list.filter((s) => (progress[s.id] || {}).mastered).length;
-    body += `<h2 class="sub-h"><span class="code">${g.id.toUpperCase()}</span> ${esc(g.title)}<small>${done}/${list.length}</small></h2>` + list.map(card).join("");
+    if (g.section && g.section !== section) { section = g.section; body += `<h2 class="sec-h">${esc(section)}</h2>`; }
+    body += `<h3 class="sub-h"><span class="code">${g.id.toUpperCase()}</span> ${esc(g.title)}<small>${done}/${list.length}</small></h3>` + list.map(card).join("");
   }
   app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` + body;
 }
