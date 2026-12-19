@@ -1,0 +1,174 @@
+{
+  "id": "p23-1",
+  "title": "Пайызды бөлшекке не қатынасқа айналдыру",
+  "source": "P23.1 (Пайызды бөлшекке не қатынасқа айналдыру)",
+  "params": {
+    "p": {
+      "pick": [
+        10,
+        12,
+        15,
+        16,
+        20,
+        24,
+        25,
+        28,
+        30,
+        35,
+        36,
+        40,
+        45,
+        48,
+        50,
+        60,
+        64,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90
+      ]
+    },
+    "dc": {
+      "pick": [
+        0.03,
+        0.12,
+        0.45,
+        0.6,
+        1.25,
+        0.07,
+        0.375,
+        0.8,
+        0.05,
+        0.725
+      ]
+    },
+    "w": {
+      "int": [
+        1,
+        12
+      ]
+    },
+    "fn": {
+      "int": [
+        1,
+        6
+      ]
+    },
+    "fd": {
+      "pick": [
+        2,
+        3,
+        4,
+        5,
+        7,
+        8
+      ]
+    },
+    "x": {
+      "int": [
+        3,
+        30
+      ]
+    },
+    "y": {
+      "pick": [
+        2,
+        2.5,
+        4,
+        5,
+        8,
+        10,
+        12.5,
+        20
+      ]
+    }
+  },
+  "where": [
+    "fn<fd",
+    "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(fn,fd)===1",
+    "Math.abs((10*x/y)*10-Math.round((10*x/y)*10))<1e-9"
+  ],
+  "derive": {
+    "g": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100)",
+    "n1": "p/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100)",
+    "d1": "100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100)",
+    "num": "w*fd+fn",
+    "gm": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*100)",
+    "n3": "(w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*100)",
+    "d3": "fd*100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*100)",
+    "g4": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd)",
+    "n4": "(w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd)",
+    "d4": "fd/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd)",
+    "g5": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(fd*100,w*fd+fn)",
+    "n5": "(w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(fd*100,w*fd+fn)",
+    "d5": "fd*100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(fd*100,w*fd+fn)",
+    "g6": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*10)",
+    "n6": "(w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*10)",
+    "d6": "fd*10/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*10)",
+    "c1": "(((a,b)=>b===1?String(a):'('+a+'/'+b+')'))(p/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100),100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100))",
+    "c2": "(((a,b)=>b===1?String(a):'('+a+'/'+b+')'))(100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100),p/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100))",
+    "c3": "(((a,b)=>b===1?String(a):'('+a+'/'+b+')'))(p/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(p,100),100)",
+    "c3f": "(((a,b)=>b===1?String(a):'('+a+'/'+b+')'))((w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*100),fd*100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*100))",
+    "c3a": "(((a,b)=>b===1?String(a):'('+a+'/'+b+')'))((w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd),fd/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd))",
+    "c3b": "(((a,b)=>b===1?String(a):'('+a+'/'+b+')'))(fd*100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(fd*100,w*fd+fn),(w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(fd*100,w*fd+fn))",
+    "c3c": "(((a,b)=>b===1?String(a):'('+a+'/'+b+')'))((w*fd+fn)/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*10),fd*10/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(w*fd+fn,fd*10))",
+    "dpc": "Math.round(dc*100000)/1000",
+    "ratio": "10*x/y",
+    "r1": "100*x/y",
+    "r2": "x/y",
+    "r3": "1000*x/y",
+    "yd": "y*10"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Санның {p}%-ы оның қандай бөлігі болады?",
+      "options": [
+        "{c1}",
+        "{c2}",
+        "{c3}",
+        "(1/{p})"
+      ],
+      "answerIndex": "0",
+      "explain": "{p}% = {p}/100 = {c1} (бөлшекті қысқарту)."
+    },
+    {
+      "type": "number",
+      "text": "{dc} ондық бөлшегін пайызбен жаз.",
+      "fields": [
+        {
+          "answer": "dpc",
+          "label": "{dc} =",
+          "unit": "%"
+        }
+      ],
+      "explain": "{dc} · 100 = {dpc}%."
+    },
+    {
+      "type": "text",
+      "text": "Санның {w}({fn}/{fd})%-ы оның қандай бөлігі болады?",
+      "options": [
+        "{c3f}",
+        "{c3a}",
+        "{c3b}",
+        "{c3c}"
+      ],
+      "answerIndex": "0",
+      "explain": "{w}({fn}/{fd})% = ({num}/{fd})% = ({num}/{fd}) : 100 = {c3f}."
+    },
+    {
+      "type": "choice",
+      "text": "{x} дм-дің {y} м-ге қатынасын пайызбен жаз.",
+      "answer": "ratio",
+      "distractors": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "unit": "%",
+      "explain": "{y} м = {yd} дм. {x} : {yd} · 100 = {ratio}%."
+    }
+  ]
+}
