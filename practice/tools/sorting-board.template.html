@@ -63,6 +63,8 @@ main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:16p
 .chip.hi{background:#d64545;color:#fff}.chip.mid{background:#e0a21a;color:#1d2733}.chip.ok{background:#2a9d57;color:#fff}
 .grp{display:flex;gap:10px;align-items:baseline;background:#1f5fb8;color:#fff;border-radius:10px;padding:7px 12px;margin:14px 0 8px;font-weight:800;font-size:15px}
 .grp:first-child{margin-top:0}
+.ed textarea,.ed input{width:100%;padding:7px 10px;border:2px solid #2f7de1;border-radius:9px;font-size:15px;margin-top:5px;font-family:inherit}
+.ed label{display:block;font-weight:700;font-size:13px;color:#33435a;margin-top:8px}
 .modal{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:50}
 .box{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column}
 .box h3{margin:0 0 8px}
@@ -108,7 +110,9 @@ const DATA = /*__DATA__*/null;
   const label = (uid) => (uid == null ? "Unassigned" : (skill(uid) ? skill(uid).code : (origSkill(uid) ? origSkill(uid).code + " (removed)" : uid)));
   const inSkill = (uid) => DATA.questions.filter((q) => W.q[q.id].skill === uid);
   let sel = DATA.skills.length ? [...W.skills].sort(cmp)[0].uid : null;
-  let picked = new Set(), search = "", confirmDel = false, ft = null;
+  let picked = new Set(), search = "", confirmDel = false, ft = null, editing = null;
+  const qText = (q) => (W.q[q.id].text != null ? W.q[q.id].text : q.text);
+  const qOpts = (q) => (W.q[q.id].options != null ? W.q[q.id].options : q.options || []);
   const FL = {
     ambiguous: ["hi", "Unclear text", "The source text is unclear (a lost bracket, fraction bar, power or sign). Check the original Word file and write the correct text in “My note”, or move it to Unassigned if it should be dropped."],
     incomplete: ["hi", "Broken or missing data", "Options are missing or repeated. Write the correct options in “My note”, or move it to Unassigned."],
@@ -132,7 +136,7 @@ const DATA = /*__DATA__*/null;
   }
   function renderList() {
     const f = search.trim().toLowerCase();
-    const hit = (s) => !f || (s.code + " " + s.title).toLowerCase().includes(f) || inSkill(s.uid).some((q) => q.text.toLowerCase().includes(f));
+    const hit = (s) => !f || (s.code + " " + s.title).toLowerCase().includes(f) || inSkill(s.uid).some((q) => qText(q).toLowerCase().includes(f));
     let h = "";
     const P = allPending(), cnt = (t) => P.filter((q) => flagsOf(q).includes(t)).length;
     const done = DATA.questions.filter((q) => W.q[q.id].done).length;
@@ -171,7 +175,7 @@ const DATA = /*__DATA__*/null;
     } else if (isUn) h += `<div class="panel"><b>Unassigned questions</b><p class="help">These could not be sorted, or you moved them here. Move each to a skill, or create a new skill.</p></div>`;
     let qs = isUn ? inSkill(null) : inSkill(sel);
     qs = [...qs].sort((a, b) => (pending(b) ? 1 : 0) - (pending(a) ? 1 : 0));
-    if (f) qs = DATA.questions.filter((q) => q.text.toLowerCase().includes(f) || (QS[q.id].id || "").toLowerCase().includes(f));
+    if (f) qs = DATA.questions.filter((q) => qText(q).toLowerCase().includes(f) || (QS[q.id].id || "").toLowerCase().includes(f));
     if (picked.size) h += `<div class="bulk"><b>${picked.size} selected</b><button class="btn pri" id="bmoveall">Move selected to…</button><button class="btn" id="bclear">Clear</button></div>`;
     if (f) h += `<p class="help">Search results across all skills: ${qs.length}</p>`;
     h += qs.map(card).join("") || '<div class="empty">No questions here.</div>';
@@ -182,11 +186,11 @@ const DATA = /*__DATA__*/null;
     const pf = flagsOf(q), pend = pending(q), isDone = st.done && pf.length;
     const why = pend ? pf.map((f) => (f === "mine" ? `<div><b>Flagged by you.</b> Add a note about what to fix.</div>` : `<div><b>${esc(FL[f][1])}.</b> ${esc(FL[f][2])}</div>`)).join("") : "";
     return `<div class="qc ${pend ? "f-" + sev(q) : isDone ? "done" : ""} ${picked.has(q.id) ? "pk" : ""}" data-q="${esc(q.id)}">
-      <div class="meta"><input type="checkbox" data-pick="${esc(q.id)}" ${picked.has(q.id) ? "checked" : ""} aria-label="select"><span class="chip">${esc(q.id)}</span><span>${esc(q.origin || "")}</span>${st.skill !== orig.q[q.id].skill ? `<span class="chip w">moved from ${esc(label(orig.q[q.id].skill))}</span>` : ""}${(q.flags || []).map((x) => `<span class="chip ${FL[x] && pend ? FL[x][0] : ""}">${esc(FL[x] ? FL[x][1] : x)}</span>`).join("")}${st.flag ? '<span class="chip mid">flagged by you</span>' : ""}${isDone ? '<span class="chip ok">✔ decided</span>' : ""}${st.skill && (st.skill !== sel) ? `<span class="chip">in ${esc(label(st.skill))}</span>` : ""}</div>
-      <div class="qt">${esc(q.text)}</div>
-      ${(q.options || []).length ? `<ul class="opts">${q.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}
+      <div class="meta"><input type="checkbox" data-pick="${esc(q.id)}" ${picked.has(q.id) ? "checked" : ""} aria-label="select"><span class="chip">${esc(q.id)}</span><span>${esc(q.origin || "")}</span>${st.skill !== orig.q[q.id].skill ? `<span class="chip w">moved from ${esc(label(orig.q[q.id].skill))}</span>` : ""}${(q.flags || []).map((x) => `<span class="chip ${FL[x] && pend ? FL[x][0] : ""}">${esc(FL[x] ? FL[x][1] : x)}</span>`).join("")}${st.flag ? '<span class="chip mid">flagged by you</span>' : ""}${isDone ? '<span class="chip ok">✔ decided</span>' : ""}${W.q[q.id].text != null || W.q[q.id].options != null ? '<span class="chip ok">✎ corrected by you</span>' : ""}${st.skill && (st.skill !== sel) ? `<span class="chip">in ${esc(label(st.skill))}</span>` : ""}</div>
+      ${editing === q.id ? `<div class="ed"><label>Question text (fix brackets, fraction bars, powers, signs)</label><textarea rows="3" id="et">${esc(qText(q))}</textarea><label>Options (A, B, C, D)</label>${[0, 1, 2, 3, 4].map((i) => (i < 4 || qOpts(q)[4] != null ? `<input type="text" class="eo" value="${esc(qOpts(q)[i] || "")}" placeholder="Option ${"ABCDE"[i]}${i === 4 ? " (leave empty to remove)" : ""}">` : "")).join("")}<div class="acts"><button class="btn pri" data-esave="${esc(q.id)}">Save changes</button><button class="btn" data-ecancel="1">Cancel</button></div></div>` : `<div class="qt">${esc(qText(q))}</div>
+      ${qOpts(q).length ? `<ul class="opts">${qOpts(q).map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}`}
       ${q.note ? `<p class="help"><b>Sorter's note:</b> ${esc(q.note)}</p>` : ""}${why ? `<div class="why ${sev(q)}">${why}</div>` : ""}
-      <div class="acts">${pf.length ? `<button class="btn ${st.done ? "on" : "pri"}" data-done="${esc(q.id)}">${st.done ? "✔ Decided (undo)" : "✔ Decided"}</button>` : ""}<button class="btn" data-move="${esc(q.id)}">Move…</button><button class="btn ${st.flag ? "on" : ""}" data-flag="${esc(q.id)}">⚑ ${st.flag ? "Flagged" : "Flag"}</button><input type="text" data-note="${esc(q.id)}" placeholder="My note…" value="${esc(st.note)}"></div></div>`;
+      <div class="acts">${pf.length ? `<button class="btn ${st.done ? "on" : "pri"}" data-done="${esc(q.id)}">${st.done ? "✔ Decided (undo)" : "✔ Decided"}</button>` : ""}<button class="btn" data-edit="${esc(q.id)}">✎ Edit text</button><button class="btn" data-move="${esc(q.id)}">Move…</button><button class="btn ${st.flag ? "on" : ""}" data-flag="${esc(q.id)}">⚑ ${st.flag ? "Flagged" : "Flag"}</button><input type="text" data-note="${esc(q.id)}" placeholder="My note…" value="${esc(st.note)}"></div></div>`;
   }
   function render() { stats(); renderList(); renderMain(); save(); }
 
@@ -255,6 +259,16 @@ const DATA = /*__DATA__*/null;
     else if (t.id === "bmoveall") picker("Move " + picked.size + " question(s) to…", (to) => moveQs([...picked], to));
     else if (t.id === "bclear") { picked = new Set(); renderMain(); }
     else if (t.dataset.move) picker("Move to…", (to) => moveQs([t.dataset.move], to), W.q[t.dataset.move].skill);
+    else if (t.dataset.edit) { editing = t.dataset.edit; renderMain(); const ta = document.getElementById("et"); if (ta) ta.focus(); }
+    else if (t.dataset.ecancel) { editing = null; renderMain(); }
+    else if (t.dataset.esave) {
+      const id = t.dataset.esave, nt = document.getElementById("et").value.trim(), no = [...document.querySelectorAll(".eo")].map((i) => i.value.trim());
+      while (no.length > 4 && !no[no.length - 1]) no.pop();
+      W.q[id].text = nt; W.q[id].options = no;
+      if (nt === QS[id].text && JSON.stringify(no) === JSON.stringify(QS[id].options || [])) { delete W.q[id].text; delete W.q[id].options; }
+      else if (flagsOf(QS[id]).length) W.q[id].done = true;
+      editing = null; render();
+    }
     else if (t.dataset.done) { W.q[t.dataset.done].done = !W.q[t.dataset.done].done; render(); }
     else if (t.dataset.flag) { W.q[t.dataset.flag].flag = !W.q[t.dataset.flag].flag; render(); }
   });
@@ -284,13 +298,15 @@ const DATA = /*__DATA__*/null;
     if (dn.length) L.push("", "Marked decided (" + dn.length + "): " + dn.map((q) => q.id).join(", "));
     const left = allPending();
     if (left.length) L.push("", "Still to decide (" + left.length + "): " + left.map((q) => q.id).join(", "));
+    const ed = DATA.questions.filter((q) => W.q[q.id].text != null || W.q[q.id].options != null);
+    if (ed.length) { L.push("", "CORRECTED QUESTIONS (" + ed.length + ") — use this text instead of the original:"); ed.forEach((q) => { L.push("[" + q.id + "] " + qText(q)); qOpts(q).forEach((o, i) => L.push("   " + "ABCDE"[i] + ") " + o)); }); }
     const fl = DATA.questions.filter((q) => W.q[q.id].flag);
     if (fl.length) L.push("", "Flagged by me: " + fl.map((q) => q.id).join(", "));
     const nt = DATA.questions.filter((q) => W.q[q.id].note.trim());
     if (nt.length) { L.push("", "My notes:"); nt.forEach((q) => L.push("- " + q.id + ": " + W.q[q.id].note.trim())); }
     const un = inSkill(null);
     if (un.length) L.push("", "Still unassigned (" + un.length + "): " + un.map((q) => q.id).join(", "));
-    const cur = { skills: W.skills.map((s) => ({ code: s.code, title: s.title, summary: s.summary, approved: s.approved })), assignments: Object.fromEntries(DATA.questions.map((q) => [q.id, W.q[q.id].skill == null ? null : skill(W.q[q.id].skill).code])) };
+    const cur = { skills: W.skills.map((s) => ({ code: s.code, title: s.title, summary: s.summary, approved: s.approved })), edits: Object.fromEntries(DATA.questions.filter((q) => W.q[q.id].text != null || W.q[q.id].options != null).map((q) => [q.id, { text: qText(q), options: qOpts(q) }])), assignments: Object.fromEntries(DATA.questions.map((q) => [q.id, W.q[q.id].skill == null ? null : skill(W.q[q.id].skill).code])) };
     L.push("", "--- full state (JSON) ---", JSON.stringify(cur));
     return L.join("\n");
   }
