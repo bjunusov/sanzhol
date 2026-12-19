@@ -1,0 +1,107 @@
+{
+  "id": "a03-2",
+  "title": "Бүтін және аралас сандарды көбейту",
+  "source": "A03.2 (Бүтін және аралас сандарды көбейту)",
+  "params": {
+    "k": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "q": {
+      "pick": [
+        5,
+        7,
+        9,
+        11,
+        13,
+        14,
+        17,
+        19
+      ]
+    },
+    "p": {
+      "int": [
+        1,
+        16
+      ]
+    },
+    "m": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "r": {
+      "int": [
+        1,
+        16
+      ]
+    },
+    "s": {
+      "int": [
+        5,
+        12
+      ]
+    }
+  },
+  "where": [
+    "p<q",
+    "(function G(x,y){return y?G(y,x%y):x})(p,q)==1",
+    "r<s*2",
+    "(function G(x,y){return y?G(y,x%y):x})(r,s)==1",
+    "(m*q+p)%s==0||(m*q+p)%r==0||r%q==0"
+  ],
+  "derive": {
+    "fr": "(function(n,d){const g=(function G(x,y){return y?G(y,x%y):x})(n,d);n/=g;d/=g;return d==1?''+n:n+'/'+d})",
+    "mx": "(function(n,d){const g=(function G(x,y){return y?G(y,x%y):x})(n,d);n/=g;d/=g;if(d==1)return ''+n;const w=Math.floor(n/d);const r=n-w*d;return w?w+'('+r+'/'+d+')':n+'/'+d})",
+    "w": "k*q",
+    "wans": "k*p",
+    "N": "m*q+p",
+    "mn": "(m*q+p)*r",
+    "md": "q*s",
+    "ans": "mx((m*q+p)*r,q*s)",
+    "an": "(m*q+p)*r/(function G(x,y){return y?G(y,x%y):x})((m*q+p)*r,q*s)",
+    "ad": "q*s/(function G(x,y){return y?G(y,x%y):x})((m*q+p)*r,q*s)",
+    "wr": "mx((m+p)*r,q*s)",
+    "wr2": "mx(m*p*r,q*s)",
+    "wr3": "mx(m*r+p*r,s)",
+    "wr4": "mx((m*q+p)*r,q+s)",
+    "wwr": "w*p"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "Есептеңіз: {w} · ({p}/{q})",
+      "fields": [
+        {
+          "answer": "wans"
+        }
+      ],
+      "explain": "{w} санын {q}-ге бөлеміз: {w}:{q} = {k}. Сосын {p}-ге көбейтеміз: {k}·{p} = {wans}."
+    },
+    {
+      "type": "text",
+      "text": "Есептеңіз: {m}({p}/{q}) · ({r}/{s})",
+      "options": [
+        "{ans}",
+        "{wr}",
+        "{wr2}",
+        "{wr4}"
+      ],
+      "answerIndex": "0",
+      "explain": "Аралас санды қате бөлшекке айналдырамыз: {m}({p}/{q}) = ({m}·{q}+{p})/{q} = {N}/{q}. Сосын көбейтеміз: ({N}·{r})/({q}·{s}) = {ans}."
+    },
+    {
+      "type": "order",
+      "text": "{m}({p}/{q}) · ({r}/{s}) көбейтіндісін есептеу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Аралас санды бөлшекке айналдырамыз: {m}({p}/{q}) = {N}/{q}",
+        "Көбейтеміз: ({N}/{q}) · ({r}/{s}) = {mn}/{md}",
+        "Қысқартамыз және жауабын жазамыз: {ans}"
+      ],
+      "explain": "Аралас санды көбейтер алдында қате бөлшекке айналдыру керек."
+    }
+  ]
+}
