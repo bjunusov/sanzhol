@@ -1,0 +1,109 @@
+{
+  "id": "af052-1",
+  "title": "Факториалдар қатынасын есептеу",
+  "source": "AF052.1 (Факториалдар қатынасы)",
+  "params": {
+    "mm": {
+      "pick": [
+        2,
+        4,
+        5,
+        10,
+        20,
+        25,
+        50
+      ]
+    },
+    "n": {
+      "int": [
+        4,
+        14
+      ]
+    },
+    "n3": {
+      "int": [
+        3,
+        30
+      ]
+    }
+  },
+  "where": [],
+  "derive": {
+    "g": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+    "N": "x=>{const r=Math.round(x*1000)/1000;return String(r).replace('.',',').replace('-','−')}",
+    "F": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+    "Mx": "(n,d)=>{const k=g(n,d)||1;n/=k;d/=k;if(d==1)return String(n);const w=Math.floor(n/d);const r=n-w*d;return w>0?w+'('+r+'/'+d+')':'('+n+'/'+d+')'}",
+    "FM": "(n,d)=>{if(d<0){n=-n;d=-d}const s=n<0?'−':'';return s+Mx(Math.abs(n),d)}",
+    "V": "(n,d)=>{if(d<0){n=-n;d=-d}return (n*10)%d==0?N(n/d):F(n,d)}",
+    "T": "(c,v)=>v===''?N(c):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+    "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+    "DF": "(n,d)=>d==1?String(n):Mx(n,d)",
+    "RS": "(a,b)=>(a.length>1||b.length>1)?'('+a+')/('+b+')':a+'/'+b",
+    "W": "s=>s.length>1?'('+s+')':s",
+    "nm": "mm-1",
+    "pc": "100/mm",
+    "n1": "n+1",
+    "n2": "n+2",
+    "pp": "(n+1)*(n+2)",
+    "w1": "(n+1)+(n+2)",
+    "w2": "n*(n+1)",
+    "w3": "n*(n+2)",
+    "w4": "(n+2)*2",
+    "w5": "(n+2)*(n+3)",
+    "n3p": "n3+1",
+    "t0": "'(1/'+(n3+1)+')'",
+    "t1": "'(1/'+n3+')'",
+    "t2": "''+(n3+1)",
+    "t3": "''+n3"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "{nm}!/{mm}! мәнін пайызбен есепте.",
+      "fields": [
+        {
+          "label": "",
+          "unit": "%",
+          "answer": "pc"
+        }
+      ],
+      "explain": "{mm}! = {mm}·{nm}!, сондықтан {nm}!/{mm}! = 1/{mm}. 1 : {mm} = {pc}%."
+    },
+    {
+      "type": "choice",
+      "text": "{n2}!/{n}! мәнін табыңыз.",
+      "answer": "pp",
+      "distractors": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "explain": "{n2}! = {n2}·{n1}·{n}!, сондықтан {n2}!/{n}! = {n2}·{n1} = {pp}."
+    },
+    {
+      "type": "text",
+      "text": "{n3}!/{n3p}! мәнін табыңыз.",
+      "options": [
+        "{t0}",
+        "{t1}",
+        "{t2}",
+        "{t3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{n3p}! = {n3p}·{n3}!, сондықтан {n3}!/{n3p}! = 1/{n3p}."
+    },
+    {
+      "type": "order",
+      "text": "{nm}!/{mm}! мәнін пайызбен есептеу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "{mm}! = {mm}·{nm}! деп жаз",
+        "{nm}! көбейткішін қысқарт: {nm}!/({mm}·{nm}!) = 1/{mm}",
+        "Пайызға айналдыр: 1/{mm} = {pc}%",
+        "Жауабы: {pc}%"
+      ],
+      "explain": "Көрші факториалдардың қатынасын алдыңғы факториалды қысқарту арқылы табамыз."
+    }
+  ]
+}

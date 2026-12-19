@@ -1,0 +1,115 @@
+{
+ "id": "af003-1",
+ "title": "Айнымалысы өзара жойылатын мүшелерді ықшамдау",
+ "source": "AF003.1 (Өзара жойылатын мүшелер)",
+ "params": {
+  "v": {
+   "pick": [
+    "n",
+    "m",
+    "x",
+    "a",
+    "k"
+   ]
+  },
+  "ai": {
+   "int": [
+    12,
+    90
+   ]
+  },
+  "bi": {
+   "int": [
+    150,
+    400
+   ]
+  },
+  "ci": {
+   "int": [
+    5,
+    95
+   ],
+   "step": 10
+  },
+  "sh": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "bi>ai+30"
+ ],
+ "derive": {
+  "gcd": "(function g(a,b){return b?g(b,a%b):a})",
+  "fm": "(x)=>String(Math.round(x*1000)/1000).replace('.',',').replace('-','−')",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const body=(e[2]?e[2]:(a===1&&w!==''?'':fm(a)))+w;s+=(c<0?'−':(s?'+':''))+body;}return s||'0';}",
+  "rs": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=gcd(Math.abs(n),d)||1;n/=g;d/=g;if([1,2,4,5,10,20,25].includes(d))return fm(n/d);const s=n<0?'−':'';n=Math.abs(n);const w=Math.floor(n/d),r=n%d;return s+(w?w+'('+r+'/'+d+')':'('+r+'/'+d+')');}",
+  "ms": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=gcd(Math.abs(n),d)||1;n/=g;d/=g;if(d===1)return fm(n);const s=n<0?'−':'';n=Math.abs(n);const w=Math.floor(n/d),r=n%d;return s+(w?w+'('+r+'/'+d+')':'('+r+'/'+d+')');}",
+  "A": "ai/10",
+  "B": "bi/10",
+  "C": "ci/100",
+  "ans": "Math.round(bi*10-ai*10+ci)/100",
+  "e0": "sm([[-A,''],[1,v],[B,''],[-1,v],[C,'']])",
+  "e1": "sm([[B,''],[1,v],[-A,''],[-1,v],[C,'']])",
+  "e2": "sm([[C,''],[1,v],[-A,''],[B,''],[-1,v]])",
+  "eq": "sh===0?e0:(sh===1?e1:e2)",
+  "sum": "fm(B)+' − '+fm(A)+' + '+fm(C)",
+  "ta": "fm(A)",
+  "tb": "fm(B)",
+  "tc": "fm(C)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Өрнекті ықшамдаңыз:\n{eq}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "ans"
+    }
+   ],
+   "explain": "{v} және −{v} өзара жойылады. Қалған сандар: {sum} = {ans}."
+  },
+  {
+   "type": "choice",
+   "text": "Өрнекті ықшамдаңыз:\n{eq}",
+   "answer": "ans",
+   "distractors": [
+    "B+A+C",
+    "B-A-C",
+    "B-A+C+1",
+    "B-A+C-1",
+    "B-A+C+0.1",
+    "B-A+C-0.9",
+    "B+A-C"
+   ],
+   "explain": "{v} және −{v} өзара жойылады. Қалған сандар: {sum} = {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектегі өзара жойылатын мүшелерді таңдаңыз:\n{eq}",
+   "options": [
+    "{v} және −{v}",
+    "{ta} және {tb}",
+    "{ta} және {tc}",
+    "{tb} және {tc}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қарама-қарсы мүшелер ({v} және −{v}) қосындысы 0-ге тең, сондықтан олар жойылады."
+  },
+  {
+   "type": "order",
+   "text": "Өрнекті ықшамдау қадамдарын дұрыс ретімен қой:\n{eq}",
+   "steps": [
+    "Қарама-қарсы {v} және −{v} мүшелерін табамыз",
+    "Олар жойылады (қосындысы 0)",
+    "Қалған сандарды жазамыз: {sum}",
+    "Есептейміз: {ans}"
+   ],
+   "explain": "Жауабы: {ans}."
+  }
+ ]
+}

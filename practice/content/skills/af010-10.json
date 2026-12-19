@@ -1,0 +1,170 @@
+{
+  "id": "af010-10",
+  "title": "Қосындылар тізбегінен жаңа қосындыны табу",
+  "source": "AF010.10 (Қосындыларды қосу/азайту)",
+  "params": {
+    "P": {
+      "int": [
+        8,
+        30
+      ]
+    },
+    "Q": {
+      "int": [
+        1,
+        7
+      ]
+    },
+    "P2": {
+      "int": [
+        8,
+        20
+      ]
+    },
+    "Q2": {
+      "int": [
+        5,
+        25
+      ]
+    },
+    "R2": {
+      "int": [
+        8,
+        25
+      ]
+    },
+    "T": {
+      "int": [
+        2,
+        20
+      ]
+    },
+    "m": {
+      "pick": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9
+      ]
+    },
+    "abg": {
+      "pick": [
+        {
+          "al": 3,
+          "be": 2,
+          "ga": 4
+        },
+        {
+          "al": 2,
+          "be": 3,
+          "ga": 1
+        },
+        {
+          "al": 1,
+          "be": 2,
+          "ga": 3
+        },
+        {
+          "al": 4,
+          "be": 1,
+          "ga": 2
+        },
+        {
+          "al": 3,
+          "be": 1,
+          "ga": 2
+        },
+        {
+          "al": 1,
+          "be": 1,
+          "ga": 1
+        },
+        {
+          "al": 2,
+          "be": 5,
+          "ga": 3
+        }
+      ]
+    },
+    "X": {
+      "int": [
+        2,
+        15
+      ]
+    },
+    "Y": {
+      "int": [
+        2,
+        9
+      ]
+    }
+  },
+  "where": [
+    "Q<P",
+    "P2-Q2+R2>0",
+    "P2!=Q2",
+    "Q2!=R2"
+  ],
+  "derive": {
+    "H": "(()=>{const ab=Math.abs;const r2=x=>Math.round(ab(x)*100)/100;const dec=x=>String(r2(x)).replace(\".\",\",\");const s=x=>(x<0&&r2(x)>0?\"−\":\"\")+dec(x);const g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n=n/q;d=d/q;const sg=n<0?\"−\":\"\";n=ab(n);if(d==1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:\"\")+\"(\"+r+\"/\"+d+\")\"};const L=t=>{let o=\"\";for(const [c,y] of t){if(!c)continue;const a=ab(c);o+=(c<0?\"−\":(o?\"+\":\"\"))+((y&&a==1)?\"\":dec(a))+(y||\"\")}return o||\"0\"};const LT=t=>{const o=L(t);return o[0]==\"−\"?o:\"+\"+o};const cf=c=>c==1?\"\":c==-1?\"−\":s(c);const t=c=>(c<0?\"− \":\"+ \")+dec(c);return {s,dec,fr,L,LT,cf,t,g}})()",
+    "ans1": "P-Q",
+    "ans2": "P2-Q2+R2",
+    "ans3": "2*m*T",
+    "P3": "X*Y",
+    "ans4": "X+Y",
+    "G": "H.L([[abg.al,'a'],[abg.be,'b'],[abg.ga,'c']])",
+    "EX": "'('+H.L([[m*abg.al,'a'],[m*abg.be,'b']])+')+('+H.L([[m*abg.al,'a'],[m*abg.ga,'c']])+')+('+H.L([[m*abg.be,'b'],[m*abg.ga,'c']])+')'",
+    "G1": "H.L([[abg.al,'a'],[abg.be,'b'],[abg.ga,'c']])",
+    "tm": "2*m"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "a + b = {P} және b − c = {Q} болса, a + c неге тең?",
+      "answer": "ans1",
+      "distractors": [
+        "P+Q",
+        "P",
+        "Q",
+        "P+2*Q"
+      ],
+      "explain": "Бірінші теңдіктен екіншісін азайтамыз: (a + b) − (b − c) = a + c. {P} − {Q} = {ans1}."
+    },
+    {
+      "type": "choice",
+      "text": "A + B = {P2}, B + C = {Q2} және C + D = {R2} болса, A + D неге тең?",
+      "answer": "ans2",
+      "distractors": [
+        "P2+Q2+R2",
+        "P2+R2",
+        "Q2",
+        "P2+Q2-R2",
+        "Q2+R2-P2"
+      ],
+      "explain": "(A + B) − (B + C) + (C + D) = A + D. {P2} − {Q2} + {R2} = {ans2}."
+    },
+    {
+      "type": "number",
+      "text": "{G} = {T} екені белгілі. {EX} өрнегінің мәнін табыңыз.",
+      "fields": [
+        {
+          "answer": "ans3"
+        }
+      ],
+      "explain": "Әр айнымалы екі жақшада кездеседі, сондықтан жиынтығы {m}·2·({G}) = {tm}·{T} = {ans3}."
+    },
+    {
+      "type": "number",
+      "text": "ac + ad + bc + bd = {P3} және c + d = {Y} болса, a + b + c + d неге тең?",
+      "fields": [
+        {
+          "answer": "ans4"
+        }
+      ],
+      "explain": "ac + ad + bc + bd = (a + b)(c + d). Ендеше a + b = {P3} : {Y} = {X}. a + b + c + d = {X} + {Y} = {ans4}."
+    }
+  ]
+}

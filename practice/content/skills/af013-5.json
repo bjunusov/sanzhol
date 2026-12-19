@@ -1,0 +1,96 @@
+{
+ "id": "af013-5",
+ "title": "Күрделі көп деңгейлі бөлшек теңдеуді шешу",
+ "source": "AF013.5 (бөлімінде белгісізі бар теңдеу)",
+ "params": {
+  "D": {
+   "pick": [
+    6,
+    8,
+    12,
+    24
+   ]
+  },
+  "cn": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "tn": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "X": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "mn": {
+   "int": [
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "tn<D",
+  "cn+tn<D"
+ ],
+ "derive": {
+  "F": "(n,d)=>{const gc=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const g=gc(n,d)||1;n=n/g;d=d/g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';const m=Math.abs(n);if(d===1)return s+m;const w=Math.floor(m/d);const r=m-w*d;return w?s+w+'('+r+'/'+d+')':s+'('+m+'/'+d+')'}",
+  "mn2": "D+mn*Math.floor(D/2)",
+  "c1": "F(cn,D)",
+  "c2": "F(cn+tn,D)",
+  "M2": "F(mn2,D)",
+  "M1": "F(mn2+X*tn,D)",
+  "U": "F(X*tn,D)",
+  "T": "F(tn,D)",
+  "eq": "M1+' : x + '+c1+' = '+M2+' : x + '+c2",
+  "Mv1": "(mn2+X*tn)/D",
+  "Mv2": "mn2/D",
+  "dc": "tn/D",
+  "c1v": "cn/D",
+  "c2v": "(cn+tn)/D"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {eq}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "X"
+    }
+   ],
+   "explain": "Белгісізі бар мүшелерді бір жаққа жинаймыз: {M1} : x − {M2} : x = {c2} − {c1}. Азайтамыз: {U} : x = {T}. Сонда x = {U} : {T} = {X}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңіз: {eq}\nx = ?",
+   "answer": "X",
+   "distractors": [
+    "(Mv1+Mv2)/dc",
+    "(Mv1-Mv2)/(c1v+c2v)",
+    "(Mv1-Mv2)*dc",
+    "dc/(Mv1-Mv2)",
+    "X+1"
+   ],
+   "explain": "({M1} − {M2}) : x = {c2} − {c1}, яғни {U} : x = {T}. Сонда x = {X}."
+  },
+  {
+   "type": "order",
+   "text": "{eq} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Белгісізі бар мүшелерді бір жаққа жинаймыз: {M1} : x − {M2} : x = {c2} − {c1}",
+    "Азайтамыз: {U} : x = {T}",
+    "Белгісізді табамыз: x = {U} : {T}",
+    "Жауабы: x = {X}"
+   ],
+   "explain": "x бөлімде тұр, сондықтан алдымен x-ті қамтитын мүшелерді бірге жинаймыз."
+  }
+ ]
+}

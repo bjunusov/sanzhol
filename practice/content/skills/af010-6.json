@@ -1,0 +1,115 @@
+{
+  "id": "af010-6",
+  "title": "(x+y)/y=k шартынан басқа қатынас өрнегін табу",
+  "source": "AF010.6 ((x+αy):y=k берілсе, (cx+βy):y табу)",
+  "params": {
+    "al": {
+      "pick": [
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "k": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "c": {
+      "pick": [
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    "be": {
+      "pick": [
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "where": [
+    "(k-al)!=0",
+    "(c*(k-al)+be)>0"
+  ],
+  "derive": {
+    "H": "(()=>{const ab=Math.abs;const r2=x=>Math.round(ab(x)*100)/100;const dec=x=>String(r2(x)).replace(\".\",\",\");const s=x=>(x<0&&r2(x)>0?\"−\":\"\")+dec(x);const g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n=n/q;d=d/q;const sg=n<0?\"−\":\"\";n=ab(n);if(d==1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:\"\")+\"(\"+r+\"/\"+d+\")\"};const L=t=>{let o=\"\";for(const [c,y] of t){if(!c)continue;const a=ab(c);o+=(c<0?\"−\":(o?\"+\":\"\"))+((y&&a==1)?\"\":dec(a))+(y||\"\")}return o||\"0\"};const LT=t=>{const o=L(t);return o[0]==\"−\"?o:\"+\"+o};const cf=c=>c==1?\"\":c==-1?\"−\":s(c);const t=c=>(c<0?\"− \":\"+ \")+dec(c);return {s,dec,fr,L,LT,cf,t,g}})()",
+    "G": "'('+H.L([[1,'x'],[al,'y']])+') : y = '+k",
+    "Q": "'('+H.L([[c,'x'],[be,'y']])+') : y'",
+    "r": "k-al",
+    "V": "(c*(k-al)+be)",
+    "rS": "H.s(k-al)",
+    "o2": "H.s(k+al)",
+    "o3": "H.s(k)",
+    "o4": "H.s(al-k)",
+    "tal": "H.t(al)",
+    "ntal": "H.t(-al)",
+    "tbe": "H.t(be)",
+    "cc": "c==1?'':c+'·'",
+    "cr": "(c==1?'':c+'·')+'('+H.s(k-al)+') '+H.t(be)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "{G} екені белгілі болса, x : y қатынасы нешеге тең?",
+      "options": [
+        "{rS}",
+        "{o2}",
+        "{o3}",
+        "{o4}"
+      ],
+      "answerIndex": "0",
+      "explain": "Алымның әр мүшесін y-ке бөлеміз: x : y {tal} = {k}. Ендеше x : y = {k} {ntal} = {rS}."
+    },
+    {
+      "type": "choice",
+      "text": "{G} екені белгілі болса, {Q} өрнегінің мәнін табыңыз.",
+      "answer": "V",
+      "distractors": [
+        "c*(k+al)+be",
+        "c*k+be",
+        "(k-al)+be",
+        "c*(k-al)-be",
+        "c*(k-al)"
+      ],
+      "explain": "Алдымен x : y = {k} {ntal} = {rS}. Сонан соң {Q} = {cc}(x : y) {tbe} = {cr} = {V}."
+    },
+    {
+      "type": "number",
+      "text": "{G} болса, {Q} өрнегінің мәнін есептеңіз.",
+      "fields": [
+        {
+          "answer": "V"
+        }
+      ],
+      "explain": "x : y = {rS}. {cr} = {V}."
+    },
+    {
+      "type": "order",
+      "text": "{G} болса, {Q} өрнегінің мәнін табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Бірінші өрнекті бөлеміз: x : y {tal} = {k}",
+        "x : y = {k} {ntal} = {rS}",
+        "Екінші өрнекті бөлеміз: {cc}(x : y) {tbe}",
+        "Қоямыз: {cr} = {V}"
+      ],
+      "explain": "Алдымен x : y қатынасын табамыз, содан кейін екінші өрнекке қоямыз."
+    }
+  ]
+}

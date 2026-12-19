@@ -1,0 +1,154 @@
+{
+  "id": "af002-1",
+  "title": "Бірмүшелі алгебралық бөлшекті қысқарту",
+  "source": "AF002.1 (Бірмүшелі алгебралық бөлшекті қысқарту)",
+  "params": {
+    "kk": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "p": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "q": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "sA": {
+      "pick": [
+        "a",
+        "b",
+        "c",
+        "k",
+        "n",
+        "t",
+        "x",
+        "y",
+        "z",
+        "m"
+      ]
+    },
+    "sB": {
+      "pick": [
+        "",
+        "a",
+        "b",
+        "c",
+        "k",
+        "n",
+        "t",
+        "x",
+        "y",
+        "z",
+        "m"
+      ]
+    },
+    "u": {
+      "pick": [
+        "a",
+        "b",
+        "c",
+        "k",
+        "n",
+        "t",
+        "x",
+        "y",
+        "z",
+        "m"
+      ]
+    },
+    "w": {
+      "pick": [
+        "a",
+        "b",
+        "c",
+        "k",
+        "n",
+        "t",
+        "x",
+        "y",
+        "z",
+        "m"
+      ]
+    }
+  },
+  "where": [
+    "(function g(a,b){return b?g(b,a%b):Math.abs(a)})(p,q)==1 && p!=q",
+    "new Set([sA,sB,u,w].filter(x=>x)).size==[sA,sB,u,w].filter(x=>x).length"
+  ],
+  "derive": {
+    "g": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+    "N": "x=>{const r=Math.round(x*1000)/1000;return String(r).replace('.',',').replace('-','−')}",
+    "F": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+    "Mx": "(n,d)=>{const k=g(n,d)||1;n/=k;d/=k;if(d==1)return String(n);const w=Math.floor(n/d);const r=n-w*d;return w>0?w+'('+r+'/'+d+')':'('+n+'/'+d+')'}",
+    "FM": "(n,d)=>{if(d<0){n=-n;d=-d}const s=n<0?'−':'';return s+Mx(Math.abs(n),d)}",
+    "V": "(n,d)=>{if(d<0){n=-n;d=-d}return (n*10)%d==0?N(n/d):F(n,d)}",
+    "T": "(c,v)=>v===''?N(c):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+    "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+    "DF": "(n,d)=>d==1?String(n):Mx(n,d)",
+    "RS": "(a,b)=>(a.length>1||b.length>1)?'('+a+')/('+b+')':a+'/'+b",
+    "Mo": "(c,l)=>c==1&&l?l:''+c+l",
+    "FS": "(a,b)=>{const w=s=>s.length>1&&/[a-z]/.test(s)?'('+s+')':s;return (/^\\d+$/.test(a)&&/^\\d+$/.test(b))?'('+a+'/'+b+')':w(a)+'/'+w(b)}",
+    "num": "''+(kk*p)+sA+u+sB",
+    "den": "''+(kk*q)+w+sB+sA",
+    "src": "FS(num,den)",
+    "ans": "FS(Mo(p,u),Mo(q,w))",
+    "d1": "FS(Mo(kk*p,u),Mo(kk*q,w))",
+    "d2": "FS(Mo(p,w),Mo(q,u))",
+    "d3": "FS(''+p,''+q)",
+    "common": "sA+sB",
+    "kp": "kk*p",
+    "kq": "kk*q"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Қысқартыңыз: {src}",
+      "options": [
+        "{ans}",
+        "{d1}",
+        "{d2}",
+        "{d3}"
+      ],
+      "answerIndex": "0",
+      "explain": "Сан коэффициенттерін {kk}-ға қысқартамыз, ортақ {common} әріптерін қысқартамыз. Қалғаны: {ans}."
+    },
+    {
+      "type": "number",
+      "text": "{src} бөлшегін қысқартқанда, қысқарған бөлшектің алымындағы және бөліміндегі сан көбейткіштері қандай болады?",
+      "fields": [
+        {
+          "label": "Алымындағы сан",
+          "answer": "p"
+        },
+        {
+          "label": "Бөліміндегі сан",
+          "answer": "q"
+        }
+      ],
+      "explain": "{kp} және {kq} сандарын {kk}-ға бөлеміз: {p} және {q}."
+    },
+    {
+      "type": "choice",
+      "text": "Бөлшекті қысқарту үшін {kp} және {kq} сандарының ең үлкен ортақ бөлгішін тап.",
+      "answer": "kk",
+      "distractors": [
+        "p",
+        "q",
+        "kk*p",
+        "kk*q",
+        "kk+1",
+        "kk-1",
+        "p+q"
+      ],
+      "explain": "{kp} және {kq} сандарының ең үлкен ортақ бөлгіші: {kk}."
+    }
+  ]
+}

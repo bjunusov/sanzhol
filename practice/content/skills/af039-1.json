@@ -1,0 +1,129 @@
+{
+ "id": "af039-1",
+ "title": "Пайыздық мәтіндік есепті шығару",
+ "source": "AF039.1 (Пайыздық мәтіндік есеп)",
+ "params": {
+  "p": {
+   "pick": [
+    800,
+    1000,
+    1200,
+    1500,
+    1600,
+    1800,
+    2000,
+    2400,
+    2500,
+    2800,
+    3000,
+    3200,
+    3600,
+    4000
+   ]
+  },
+  "x": {
+   "pick": [
+    20,
+    25,
+    40,
+    50,
+    60,
+    80,
+    100
+   ]
+  },
+  "y": {
+   "pick": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40
+   ]
+  },
+  "N": {
+   "pick": [
+    5,
+    8,
+    10,
+    20,
+    25,
+    40,
+    50
+   ]
+  },
+  "k": {
+   "pick": [
+    10,
+    20,
+    25,
+    40,
+    50,
+    60,
+    75
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const D=(x)=>String(Math.round(x*100)/100).replace('.',',');const M=(x)=>x<0?'−'+D(-x):D(x);const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const NR=(x)=>{const g=G(x[0],x[1])||1;let n=x[0]/g,d=x[1]/g;if(d<0){n=-n;d=-d}return [n,d]};const FA=(x,y)=>NR([x[0]*y[1]+y[0]*x[1],x[1]*y[1]]);const FS=(x,y)=>NR([x[0]*y[1]-y[0]*x[1],x[1]*y[1]]);const FM=(x,y)=>NR([x[0]*y[0],x[1]*y[1]]);const FD=(x,y)=>NR([x[0]*y[1],x[1]*y[0]]);const IM=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';return r[1]===1?s+Math.abs(r[0]):s+'('+Math.abs(r[0])+'/'+r[1]+')'};const MX=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';const n=Math.abs(r[0]),d=r[1];if(d===1)return s+n;const w=Math.floor(n/d),p=n-w*d;return s+(w?w:'')+'('+p+'/'+d+')'};const J=(l)=>{const r=l.filter(t=>Math.abs(t[0])>1e-9).map((t,i)=>{const a=Math.abs(t[0]);return (t[0]<0?'−':(i?'+':''))+((a===1&&t[1]!=='')?'':D(a))+t[1]}).join('');return r===''?'0':r};const R2=(x)=>Math.round(x*100)/100;const V=(x)=>x[0]/x[1];const LCM=(a,b)=>a*b/G(a,b);const ax=100+x,ay=100+y;const nw=p*ay/ax;const pct=ay*100/ax;const lv=N*(100-k)/100;;return (y<x&&Number.isInteger(nw)&&Number.isInteger(pct)&&Math.abs(lv*10-Math.round(lv*10))<1e-9)})()"
+ ],
+ "derive": {
+  "Z_": "(()=>{const D=(x)=>String(Math.round(x*100)/100).replace('.',',');const M=(x)=>x<0?'−'+D(-x):D(x);const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const NR=(x)=>{const g=G(x[0],x[1])||1;let n=x[0]/g,d=x[1]/g;if(d<0){n=-n;d=-d}return [n,d]};const FA=(x,y)=>NR([x[0]*y[1]+y[0]*x[1],x[1]*y[1]]);const FS=(x,y)=>NR([x[0]*y[1]-y[0]*x[1],x[1]*y[1]]);const FM=(x,y)=>NR([x[0]*y[0],x[1]*y[1]]);const FD=(x,y)=>NR([x[0]*y[1],x[1]*y[0]]);const IM=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';return r[1]===1?s+Math.abs(r[0]):s+'('+Math.abs(r[0])+'/'+r[1]+')'};const MX=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';const n=Math.abs(r[0]),d=r[1];if(d===1)return s+n;const w=Math.floor(n/d),p=n-w*d;return s+(w?w:'')+'('+p+'/'+d+')'};const J=(l)=>{const r=l.filter(t=>Math.abs(t[0])>1e-9).map((t,i)=>{const a=Math.abs(t[0]);return (t[0]<0?'−':(i?'+':''))+((a===1&&t[1]!=='')?'':D(a))+t[1]}).join('');return r===''?'0':r};const R2=(x)=>Math.round(x*100)/100;const V=(x)=>x[0]/x[1];const LCM=(a,b)=>a*b/G(a,b);const ax=100+x,ay=100+y;const nw=p*ay/ax;const pct=ay*100/ax;const lv=N*(100-k)/100;;return {ax,ay,nw,pct,lv}})()",
+  "ax": "Z_.ax",
+  "ay": "Z_.ay",
+  "nw": "Z_.nw",
+  "pct": "Z_.pct",
+  "lv": "Z_.lv"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Стадионға кіру билетінің құны {p} теңге болған. Билет бағасын түсіргенде көрермен саны {x}%-ға артты, ал түскен пайда {y}%-ға өсті. Билеттің жаңа құны неше теңге?",
+   "fields": [
+    {
+     "unit": "теңге",
+     "answer": "nw"
+    }
+   ],
+   "explain": "Пайда = баға · көрермен саны. Көрермен саны {ax}% болды, пайда {ay}% болды. Жаңа баға: {p} · {ay} : {ax} = {nw} теңге."
+  },
+  {
+   "type": "choice",
+   "text": "Кинотеатр билетінің құны {p} теңге болған. Бағаны түсіргенде көрермен саны {x}%-ға артты, түскен пайда {y}%-ға өсті. Билеттің жаңа құны неше теңге?",
+   "answer": "nw",
+   "distractors": [
+    "p*ay/100",
+    "p*ax/ay",
+    "p*(100-x+y)/100",
+    "p*y/x",
+    "p*ay/(100-x)"
+   ],
+   "explain": "Жаңа баға: {p} · {ay} : {ax} = {nw} теңге. Көрермен санының өсуін ескеру керек.",
+   "unit": "теңге"
+  },
+  {
+   "type": "number",
+   "text": "Стадионға кіру билетінің құны {p} теңге болған. Бағаны түсіргенде көрермен саны {x}%-ға артты, түскен пайда {y}%-ға өсті. Жаңа баға ескі бағаның неше пайызын құрайды?",
+   "fields": [
+    {
+     "unit": "%",
+     "answer": "pct"
+    }
+   ],
+   "explain": "Жаңа баға ескісінің {ay} : {ax} бөлігі, яғни {ay}·100 : {ax} = {pct}%."
+  },
+  {
+   "type": "number",
+   "text": "{lv} саны {N} санынан неше пайызға кем?",
+   "fields": [
+    {
+     "unit": "%",
+     "answer": "k"
+    }
+   ],
+   "explain": "Айырмасы: {N} − {lv}. Оны {N}-ға бөліп, 100-ге көбейтеміз: ({N} − {lv}) : {N} · 100 = {k}%."
+  }
+ ]
+}

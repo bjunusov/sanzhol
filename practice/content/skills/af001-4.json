@@ -1,0 +1,152 @@
+{
+  "id": "af001-4",
+  "title": "Бөлшек, ондық және күрделі өрнекке мән қою",
+  "source": "AF001.4 (Күрделі өрнекке мән қою)",
+  "params": {
+    "xv": {
+      "int": [
+        -6,
+        -1
+      ]
+    },
+    "yv": {
+      "int": [
+        -6,
+        -1
+      ]
+    },
+    "z": {
+      "int": [
+        3,
+        9
+      ]
+    },
+    "n": {
+      "pick": [
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "a": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "px": {
+      "int": [
+        2,
+        12
+      ]
+    },
+    "k": {
+      "pick": [
+        2,
+        4,
+        5
+      ]
+    },
+    "x3": {
+      "pick": [
+        -0.8,
+        -0.5,
+        -0.4,
+        -0.25,
+        -2,
+        -4,
+        -5,
+        -1,
+        -0.2,
+        -0.1,
+        -0.1
+      ]
+    }
+  },
+  "where": [
+    "yv!==xv",
+    "a<n",
+    "Math.abs(px/x3*100-Math.round(px/x3*100))<1e-9",
+    "Math.abs(px/(k*x3)*100-Math.round(px/(k*x3)*100))<1e-9",
+    "Math.abs(px/k*100-Math.round(px/k*100))<1e-9"
+  ],
+  "derive": {
+    "F": "(v)=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',');}",
+    "G": "(a,b)=>{while(b){[a,b]=[b,a%b];}return a;}",
+    "FM": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(Math.abs(n),d);n=n/g;d=d/g;const s=n<0?'−':'';n=Math.abs(n);if(n===0)return '0';if(d===1)return s+n;const w=Math.floor(n/d);const r=n-w*d;return w===0?s+'('+n+'/'+d+')':s+w+'('+r+'/'+d+')';}",
+    "num": "z-xv-yv",
+    "den": "yv-xv",
+    "xs": "F(xv)",
+    "ys": "F(yv)",
+    "ans1": "FM(z-xv-yv,yv-xv)",
+    "g1": "FM(yv-xv,z-xv-yv)",
+    "g2": "FM(z-xv+yv,yv-xv)",
+    "g3": "FM((z-xv)*(yv-xv)-yv,yv-xv)",
+    "Pnz": "(()=>{let r=1;for(let i=1;i<=n;i++){if(i!==a)r*=a-i;}return r;})()",
+    "ans2": "'0'",
+    "h1": "F(Pnz)",
+    "h2": "F(-Pnz)",
+    "h3": "F(a*n)",
+    "v3": "px/x3-px/(k*x3)",
+    "ans3": "F(px/x3-px/(k*x3))",
+    "i1": "F(px/x3+px/(k*x3))",
+    "i2": "F(-(px/x3-px/(k*x3)))",
+    "i3": "F(px/x3-px/k)",
+    "x3s": "F(x3)",
+    "p1": "F(px/x3)",
+    "p2": "F(px/(k*x3))",
+    "nsum": "FM(z-xv-yv,1)",
+    "ds": "F(yv-xv)",
+    "ns": "F(z-xv-yv)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Өрнектің мәнін есептеңіз, мұндағы x = {xs}, y = {ys}, z = {z}:\n(z − x − y) : (y − x)",
+      "options": [
+        "{ans1}",
+        "{g1}",
+        "{g2}",
+        "{g3}"
+      ],
+      "answerIndex": "0",
+      "explain": "Алымы: {z} − ({xs}) − ({ys}) = {ns}. Бөлімі: ({ys}) − ({xs}) = {ds}. Жауабы: {ans1}."
+    },
+    {
+      "type": "text",
+      "text": "(a − 1)·(a − 2)·…·(a − {n}) өрнегінің мәнін табыңыз, мұндағы a = {a}.",
+      "options": [
+        "{ans2}",
+        "{h1}",
+        "{h2}",
+        "{h3}"
+      ],
+      "answerIndex": "0",
+      "explain": "Көбейткіштердің ішінде (a − {a}) = 0 бар. Көбейткіштердің бірі нөл болса, көбейтінді нөлге тең."
+    },
+    {
+      "type": "text",
+      "text": "x = {x3s} болғандағы {px}/x − {px}/({k}x) өрнегінің мәнін табыңыз.",
+      "options": [
+        "{ans3}",
+        "{i1}",
+        "{i2}",
+        "{i3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{px} : ({x3s}) = {p1}. {px} : ({k}·({x3s})) = {p2}. Азайтамыз: {p1} − ({p2}) = {ans3}."
+    },
+    {
+      "type": "order",
+      "text": "(z − x − y) : (y − x) өрнегінің мәнін есептеу қадамдарын дұрыс ретімен қой (x = {xs}, y = {ys}, z = {z}).",
+      "steps": [
+        "Алымын есептейміз: {z} − ({xs}) − ({ys}) = {ns}",
+        "Бөлімін есептейміз: ({ys}) − ({xs}) = {ds}",
+        "Бөлшек құраймыз: ({ns}) : ({ds})",
+        "Қысқартып, жауабын жазамыз: {ans1}"
+      ],
+      "explain": "Теріс санды азайтқанда оны қосамыз."
+    }
+  ]
+}

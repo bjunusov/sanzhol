@@ -1,0 +1,176 @@
+{
+ "id": "af056-10",
+ "title": "Белгісіз бөлімде болатын теңдеуді шешу",
+ "source": "AF056.10 (x бөлімде)",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "y",
+    "m",
+    "n",
+    "t"
+   ]
+  },
+  "sh": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "A1": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "A2": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b1": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "b2": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    9,
+    11
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const g=(a,b)=>b?g(b,a%b):a;if(g(m,n)!==1||m===n)return false;const a1=sh===0?0:(sh===1?1:A1),a2=sh===1?1:A2;const B1=sh===0?Math.abs(b1):b1;const D=n*a1-m*a2;if(D===0)return false;const N=m*b2-n*B1;if(N===0)return false;if(a2*N+b2*D===0)return false;const q=g(Math.abs(N),Math.abs(D));const dd=Math.abs(D)/q;return [1,2,4,5].includes(dd)&&Math.abs(N/D)<=20;})()"
+ ],
+ "derive": {
+  "gcd": "(function g(a,b){return b?g(b,a%b):a})",
+  "fm": "(x)=>String(Math.round(x*1000)/1000).replace('.',',').replace('-','−')",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const body=(e[2]?e[2]:(a===1&&w!==''?'':fm(a)))+w;s+=(c<0?'−':(s?'+':''))+body;}return s||'0';}",
+  "rs": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=gcd(Math.abs(n),d)||1;n/=g;d/=g;if([1,2,4,5,10,20,25].includes(d))return fm(n/d);const s=n<0?'−':'';n=Math.abs(n);const w=Math.floor(n/d),r=n%d;return s+(w?w+'('+r+'/'+d+')':'('+r+'/'+d+')');}",
+  "ms": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=gcd(Math.abs(n),d)||1;n/=g;d/=g;if(d===1)return fm(n);const s=n<0?'−':'';n=Math.abs(n);const w=Math.floor(n/d),r=n%d;return s+(w?w+'('+r+'/'+d+')':'('+r+'/'+d+')');}",
+  "a1": "sh===0?0:(sh===1?1:A1)",
+  "a2": "sh===1?1:A2",
+  "B1": "sh===0?Math.abs(b1):b1",
+  "numS": "a1===0?fm(B1):'('+sm([[a1,v],[B1,'']])+')'",
+  "denS": "'('+sm([[a2,v],[b2,'']])+')'",
+  "eq": "numS+'/'+denS+'=('+m+'/'+n+')'",
+  "D": "n*a1-m*a2",
+  "N": "m*b2-n*B1",
+  "lin": "sm([[D,v]])+'='+sm([[N,'']])",
+  "rn": "N",
+  "rd": "D",
+  "w1n": "n*b2-m*B1",
+  "w1d": "m*a1-n*a2",
+  "w2n": "-N",
+  "w2d": "D",
+  "w3n": "b2-n*B1",
+  "w3d": "D",
+  "o0": "v+' = '+rs(rn,rd)",
+  "o1": "v+' = '+rs(w1n,w1d)",
+  "o2": "v+' = '+rs(w2n,w2d)",
+  "o3": "v+' = '+rs(w3n,w3d)",
+  "ans": "Math.abs(rn/rd)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Айқаса көбейтеміз: {n} · {numS} = {m} · {denS}. Ықшамдасақ: {lin}. Сондықтан {o0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіп, түбірдің модулін (таңбасыз) жазыңыз:\n{eq}",
+   "fields": [
+    {
+     "label": "|{v}| =",
+     "answer": "ans"
+    }
+   ],
+   "explain": "Түбір: {o0}."
+  },
+  {
+   "type": "order",
+   "text": "Теңдеуді шешу қадамдарын дұрыс ретімен қой:\n{eq}",
+   "steps": [
+    "Айқаса көбейтеміз: {n} · {numS} = {m} · {denS}",
+    "Жақшаларды ашамыз",
+    "Белгісізі бар мүшелерді бір жаққа, сандарды екінші жаққа жинаймыз: {lin}",
+    "Екі жағын {v} алдындағы санға бөліп, түбірді табамыз: {o0}"
+   ],
+   "explain": "Түбір: {o0}."
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "id": "af013-4",
+ "title": "Алымында өрнегі бар әртүрлі бөлімді бөлшектердің теңдеуін шешу",
+ "source": "AF013.4 (алымында өрнегі бар бөлшектер)",
+ "params": {
+  "m": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    12
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    12
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "d": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "X": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "b!==0",
+  "d!==0",
+  "a*(m*n/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(m,n))/m+s*c*(m*n/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(m,n))/n>0",
+  "a*(m*n/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(m,n))/m+s*c*(m*n/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(m,n))/n<=30"
+ ],
+ "derive": {
+  "F": "(n,d)=>{const gc=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const g=gc(n,d)||1;n=n/g;d=d/g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';const m=Math.abs(n);if(d===1)return s+m;const w=Math.floor(m/d);const r=m-w*d;return w?s+w+'('+r+'/'+d+')':s+'('+m+'/'+d+')'}",
+  "LS": "(ts)=>{let s='';for(const [c,v] of ts){if(c===0)continue;const a=Math.abs(c);const b=(a===1&&v!=='')?'':String(a);s+=(s===''?(c<0?'−':''):(c<0?' − ':' + '))+b+v}return s===''?'0':s}",
+  "SN": "n=>(n<0?'−':'')+Math.abs(n)",
+  "L": "(m*n/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(m,n))",
+  "Lm": "L/m",
+  "Ln": "L/n",
+  "K": "a*Lm+s*c*Ln",
+  "C0": "b*Lm+s*d*Ln",
+  "RL": "K*X+C0",
+  "rhs": "F(RL,L)",
+  "RLs": "SN(RL)",
+  "p1": "LS([[a,'x'],[b,'']])",
+  "p2": "LS([[c,'x'],[d,'']])",
+  "op": "s>0?'+':'−'",
+  "eq": "'('+p1+')/'+m+' '+op+' ('+p2+')/'+n+' = '+rhs",
+  "ex": "LS([[K,'x'],[C0,'']])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {eq}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "X"
+    }
+   ],
+   "explain": "Ортақ бөлім {L}. Екі жағын {L} санына көбейтеміз: {Lm}·({p1}) {op} {Ln}·({p2}) = {RLs}. Жақшаны ашып ықшамдаймыз: {ex} = {RLs}. Сонда x = {X}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңіз: {eq}\nx = ?",
+   "answer": "X",
+   "distractors": [
+    "(RL+C0)/K",
+    "(RL-(b*Lm+d*Ln))/K",
+    "(RL-(b+s*d))/(a+s*c)",
+    "(RL-C0)/(a+s*c)",
+    "X+1"
+   ],
+   "explain": "Екі жағын {L} санына көбейтеміз, ықшамдаймыз: {ex} = {RLs}. Сонда x = {X}."
+  },
+  {
+   "type": "order",
+   "text": "{eq} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Ортақ бөлімді табамыз: {L}",
+    "Екі жағын {L} санына көбейтеміз: {Lm}·({p1}) {op} {Ln}·({p2}) = {RLs}",
+    "Жақшаны ашып, ұқсас мүшелерді біріктіреміз: {ex} = {RLs}",
+    "Жауабы: x = {X}"
+   ],
+   "explain": "Бөлшектерден құтылу үшін екі жағын ортақ бөлімге көбейтеміз. Минустың алдындағы жақшаны ашқанда таңбалар ауысады."
+  }
+ ]
+}

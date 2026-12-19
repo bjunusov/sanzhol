@@ -1,0 +1,312 @@
+{
+  "id": "af027-6",
+  "title": "Берілген мәндерді қойып өрнекті есептеу (бөлшек, теріс, дәреже)",
+  "source": "AF027.6 (Мәндерді қойып өрнекті есептеу)",
+  "params": {
+    "P": {
+      "int": [
+        3,
+        12
+      ]
+    },
+    "Q": {
+      "int": [
+        20,
+        160
+      ],
+      "step": 10
+    },
+    "t": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "s1": {
+      "pick": [
+        -1,
+        1
+      ]
+    },
+    "s2": {
+      "pick": [
+        -1,
+        1
+      ]
+    },
+    "A": {
+      "int": [
+        -9,
+        -1
+      ]
+    },
+    "B": {
+      "int": [
+        -9,
+        -1
+      ]
+    },
+    "form": {
+      "pick": [
+        {
+          "x": 1,
+          "y": 1,
+          "z": -1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": -1,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": -1
+        }
+      ]
+    },
+    "u1": {
+      "int": [
+        2,
+        8
+      ]
+    },
+    "v1": {
+      "int": [
+        -5,
+        -1
+      ]
+    },
+    "u2": {
+      "int": [
+        2,
+        8
+      ]
+    },
+    "v2": {
+      "int": [
+        2,
+        8
+      ]
+    },
+    "cc": {
+      "int": [
+        3,
+        15
+      ]
+    },
+    "a10": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "b10": {
+      "int": [
+        -9,
+        -1
+      ]
+    },
+    "fp": {
+      "pick": [
+        {
+          "p": 5,
+          "q": 3
+        },
+        {
+          "p": 3,
+          "q": 2
+        },
+        {
+          "p": 2,
+          "q": 3
+        },
+        {
+          "p": 3,
+          "q": 4
+        },
+        {
+          "p": 4,
+          "q": 3
+        },
+        {
+          "p": 5,
+          "q": 2
+        },
+        {
+          "p": 2,
+          "q": 5
+        },
+        {
+          "p": 5,
+          "q": 6
+        }
+      ]
+    },
+    "fr2": {
+      "pick": [
+        {
+          "p": 3,
+          "q": 4
+        },
+        {
+          "p": 2,
+          "q": 3
+        },
+        {
+          "p": 5,
+          "q": 4
+        },
+        {
+          "p": 4,
+          "q": 5
+        },
+        {
+          "p": 3,
+          "q": 2
+        },
+        {
+          "p": 5,
+          "q": 3
+        },
+        {
+          "p": 7,
+          "q": 2
+        },
+        {
+          "p": 1,
+          "q": 3
+        }
+      ]
+    },
+    "uu": {
+      "int": [
+        1,
+        4
+      ]
+    },
+    "vv": {
+      "int": [
+        1,
+        4
+      ]
+    },
+    "tt": {
+      "int": [
+        1,
+        3
+      ]
+    }
+  },
+  "where": [
+    "form.x*A*A+form.y*A*B+form.z*B*B>0",
+    "(v1+v2)!=0 && ((u1+u2)*a10+(v1+v2)*b10)/10-cc>0",
+    "uu+vv-tt>0"
+  ],
+  "derive": {
+    "g": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+    "N": "x=>{const r=Math.round(x*1000)/1000;return String(r).replace('.',',').replace('-','−')}",
+    "F": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+    "Mx": "(n,d)=>{const k=g(n,d)||1;n/=k;d/=k;if(d==1)return String(n);const w=Math.floor(n/d);const r=n-w*d;return w>0?w+'('+r+'/'+d+')':'('+n+'/'+d+')'}",
+    "FM": "(n,d)=>{if(d<0){n=-n;d=-d}const s=n<0?'−':'';return s+Mx(Math.abs(n),d)}",
+    "V": "(n,d)=>{if(d<0){n=-n;d=-d}return (n*10)%d==0?N(n/d):F(n,d)}",
+    "T": "(c,v)=>v===''?N(c):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+    "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+    "DF": "(n,d)=>d==1?String(n):Mx(n,d)",
+    "RS": "(a,b)=>(a.length>1||b.length>1)?'('+a+')/('+b+')':a+'/'+b",
+    "W": "s=>s.length>1?'('+s+')':s",
+    "ex": "'x²'+(s1<0?'−':'+')+P+'x'+(s2<0?'−':'+')+Q",
+    "cv": "t*t-s1*P*t+s2*Q",
+    "w1": "-t*t-s1*P*t+s2*Q",
+    "w2": "t*t+s1*P*t+s2*Q",
+    "w3": "-t*t+s1*P*t+s2*Q",
+    "cvs": "N(cv)",
+    "w1s": "N(w1)",
+    "w2s": "N(w2)",
+    "w3s": "N(w3)",
+    "tsq": "t*t",
+    "ab": "PL([[form.x,'a²'],[form.y,'ab'],[form.z,'b²']])",
+    "av": "A*A*form.x+form.y*A*B+form.z*B*B",
+    "Ns": "N(A)",
+    "Bs": "N(B)",
+    "a2": "A*A",
+    "abv": "A*B",
+    "b2": "B*B",
+    "lin": "PL([[u1,'a'],[v1,'b'],[u2,'a'],[v2,'b'],[-cc,'']])",
+    "da": "u1+u2",
+    "db": "v1+v2",
+    "as": "N(a10/10)",
+    "bs": "N(b10/10)",
+    "lv": "((u1+u2)*a10+(v1+v2)*b10-10*cc)/10",
+    "comb": "PL([[u1+u2,'a'],[v1+v2,'b'],[-cc,'']])",
+    "la": "(u1+u2)*a10/10",
+    "lb": "(v1+v2)*b10/10",
+    "fa": "Mx(fp.q*uu,fp.p)",
+    "fb": "Mx(fr2.q*vv,fr2.p)",
+    "fe": "'('+fp.p+'/'+fp.q+')a'+'+('+fr2.p+'/'+fr2.q+')b−'+tt",
+    "fv": "uu+vv-tt",
+    "fas": "fa",
+    "ua": "uu",
+    "vb": "vv",
+    "ca": "'('+fp.p+'/'+fp.q+')·'+Mx(fp.q*uu,fp.p)",
+    "cb": "'('+fr2.p+'/'+fr2.q+')·'+Mx(fr2.q*vv,fr2.p)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "x = −{t} болғанда {ex} өрнегінің мәнін тап.",
+      "options": [
+        "{cvs}",
+        "{w1s}",
+        "{w2s}",
+        "{w3s}"
+      ],
+      "answerIndex": "0",
+      "explain": "(−{t})² = {tsq}, оң сан. Теріс санды қойғанда таңбаға мұқият бол: x = −{t} қойып есептесек, жауабы {cvs}."
+    },
+    {
+      "type": "number",
+      "text": "Өрнектің мәнін табыңыз: {ab}, мұндағы a = {Ns}, b = {Bs}.",
+      "fields": [
+        {
+          "label": "Мәні",
+          "answer": "av"
+        }
+      ],
+      "explain": "a² = {a2}, ab = {abv}, b² = {b2}. Мәндерді қойып есептейміз: {av}."
+    },
+    {
+      "type": "choice",
+      "text": "Өрнектің мәнін табыңыз: {lin}, мұндағы a = {as}; b = {bs}.",
+      "answer": "lv",
+      "distractors": [
+        "da*a10/10+db*(-b10)/10-cc",
+        "da*a10/10+db*b10/10+cc",
+        "da*a10/10+db*b10/10",
+        "Math.abs(da*a10/10)+Math.abs(db*b10/10)-cc"
+      ],
+      "explain": "Ұқсас мүшелерді біріктіреміз: {comb}. Сонда a = {as}, b = {bs} қойсақ, мәні {lv}."
+    },
+    {
+      "type": "number",
+      "text": "Өрнектің мәнін табыңыз: {fe}, мұндағы a = {fa}, b = {fb}.",
+      "fields": [
+        {
+          "label": "Мәні",
+          "answer": "fv"
+        }
+      ],
+      "explain": "{ca} = {ua}, {cb} = {vb}. Сонда {ua} + {vb} − {tt} = {fv}."
+    }
+  ]
+}

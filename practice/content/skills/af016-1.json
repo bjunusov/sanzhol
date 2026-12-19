@@ -1,0 +1,142 @@
+{
+  "id": "af016-1",
+  "title": "Бір қатынас арқылы екінші бөлшектің мәнін табу",
+  "source": "AF016.1 (Қатынас арқылы өрнектің мәнін табу)",
+  "params": {
+    "q": {
+      "int": [
+        3,
+        8
+      ]
+    },
+    "p": {
+      "int": [
+        4,
+        15
+      ]
+    },
+    "k": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "l": {
+      "int": [
+        2,
+        6
+      ]
+    },
+    "c": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "a2": {
+      "int": [
+        2,
+        7
+      ]
+    },
+    "b2": {
+      "int": [
+        1,
+        7
+      ]
+    },
+    "d2": {
+      "int": [
+        1,
+        9
+      ]
+    }
+  },
+  "where": [
+    "p>q",
+    "p<2*q",
+    "(function g(a,b){return b?g(b,a%b):a})(p,q)===1",
+    "d2!==c"
+  ],
+  "derive": {
+    "G": "(a,b)=>{while(b){[a,b]=[b,a%b];}return a;}",
+    "F": "(v)=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',');}",
+    "P": "(arr)=>{let s='';for(const [c,l] of arr){const r=Math.round(c*100)/100;if(r===0)continue;const a=Math.abs(r);const num=String(a).replace('.',',');const body=l===''?num:(a===1?l:num+l);if(s==='')s=(r<0?'−':'')+body;else s+=(r<0?' − ':' + ')+body;}return s===''?'0':s;}",
+    "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(Math.abs(n),d);n=n/g;d=d/g;const s=n<0?'−':'';n=Math.abs(n);if(n===0)return '0';return d===1?s+n:s+'('+n+'/'+d+')';}",
+    "rs": "FR(p,q)",
+    "ts": "FR(p-q,q)",
+    "ex": "P([[k,'m'],[-l,'n']])",
+    "ans1": "FR(k*(p-q)-l*q,q)",
+    "e1": "FR(k*p-l*q,q)",
+    "e2": "FR(k*(p+q)-l*q,q)",
+    "e3": "FR(k*(p-q)+l*q,q)",
+    "g1": "G(p-q,q)",
+    "tn": "(p-q)/G(p-q,q)",
+    "td": "q/G(p-q,q)",
+    "ex3": "P([[a2,'m'],[-b2,'n']])",
+    "ex3b": "P([[1,'m'],[d2,'n']])",
+    "nm": "-a2*c-b2",
+    "dn": "d2-c",
+    "ans3": "FR(-a2*c-b2,d2-c)",
+    "j1": "FR(a2*c-b2,c+d2)",
+    "j2": "FR(-a2*c+b2,d2-c)",
+    "j3": "FR(-a2*c-b2,c+d2)",
+    "cs": "F(-c)",
+    "nms": "F(-a2*c-b2)",
+    "dns": "F(d2-c)",
+    "kt": "F(k*(p-q)/q)",
+    "lk": "F(k)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "(m + n) : n = {rs} болса, ({ex}) : n өрнегінің мәнін табыңыз.",
+      "options": [
+        "{ans1}",
+        "{e1}",
+        "{e2}",
+        "{e3}"
+      ],
+      "answerIndex": "0",
+      "explain": "(m + n) : n = m : n + 1, сондықтан m : n = {rs} − 1 = {ts}. Онда ({ex}) : n = {k}·(m : n) − {l} = {ans1}."
+    },
+    {
+      "type": "number",
+      "text": "(m + n) : n = {rs} болса, m : n қатынасы неге тең? Қысқартылған бөлшек түрінде жаз.",
+      "fields": [
+        {
+          "label": "Алымы",
+          "answer": "tn"
+        },
+        {
+          "label": "Бөлімі",
+          "answer": "td"
+        }
+      ],
+      "explain": "(m + n) : n = m : n + 1. Сондықтан m : n = {rs} − 1 = {ts}."
+    },
+    {
+      "type": "text",
+      "text": "m : n = −{c} болса, ({ex3}) : ({ex3b}) өрнегінің мәнін табыңыз.",
+      "options": [
+        "{ans3}",
+        "{j1}",
+        "{j2}",
+        "{j3}"
+      ],
+      "answerIndex": "0",
+      "explain": "m = −{c}n деп алайық. Алымы: {a2}·(−{c}n) − {b2}n = {nms}n. Бөлімі: −{c}n + {d2}n = {dns}n. Қатынасы: {ans3}."
+    },
+    {
+      "type": "order",
+      "text": "(m + n) : n = {rs} болса, ({ex}) : n өрнегінің мәнін табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "(m + n) : n = m : n + 1 екенін жазамыз",
+        "m : n = {rs} − 1 = {ts}",
+        "({ex}) : n = {k}·(m : n) − {l} деп жазамыз",
+        "Мәнін қоямыз: {k}·{ts} − {l} = {ans1}"
+      ],
+      "explain": "Алдымен m : n қатынасын табамыз, сосын екінші өрнекке қоямыз."
+    }
+  ]
+}

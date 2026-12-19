@@ -1,0 +1,169 @@
+{
+  "id": "af010-9",
+  "title": "Қатынас берілсе, екінші дәрежелі (біртекті) өрнектің мәнін табу",
+  "source": "AF010.9 (x:y=k, біртекті өрнек)",
+  "params": {
+    "k": {
+      "int": [
+        2,
+        6
+      ]
+    },
+    "A": {
+      "int": [
+        1,
+        4
+      ]
+    },
+    "B": {
+      "pick": [
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "C": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "D": {
+      "int": [
+        1,
+        2
+      ]
+    },
+    "E": {
+      "pick": [
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "F": {
+      "int": [
+        1,
+        12
+      ]
+    },
+    "c": {
+      "pick": [
+        2,
+        4,
+        6
+      ]
+    },
+    "d": {
+      "pick": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "where": [
+    "(D*k*k+E*k+F)!=0",
+    "(A*k*k+B*k+C)%(D*k*k+E*k+F)==0",
+    "(A*k*k+B*k+C)/(D*k*k+E*k+F)>0"
+  ],
+  "derive": {
+    "H": "(()=>{const ab=Math.abs;const r2=x=>Math.round(ab(x)*100)/100;const dec=x=>String(r2(x)).replace(\".\",\",\");const s=x=>(x<0&&r2(x)>0?\"−\":\"\")+dec(x);const g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n=n/q;d=d/q;const sg=n<0?\"−\":\"\";n=ab(n);if(d==1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:\"\")+\"(\"+r+\"/\"+d+\")\"};const L=t=>{let o=\"\";for(const [c,y] of t){if(!c)continue;const a=ab(c);o+=(c<0?\"−\":(o?\"+\":\"\"))+((y&&a==1)?\"\":dec(a))+(y||\"\")}return o||\"0\"};const LT=t=>{const o=L(t);return o[0]==\"−\"?o:\"+\"+o};const cf=c=>c==1?\"\":c==-1?\"−\":s(c);const t=c=>(c<0?\"− \":\"+ \")+dec(c);return {s,dec,fr,L,LT,cf,t,g}})()",
+    "num": "(A*k*k+B*k+C)",
+    "den": "(D*k*k+E*k+F)",
+    "val": "(A*k*k+B*k+C)/(D*k*k+E*k+F)",
+    "E1": "'('+H.L([[A,'x²'],[B,'xy'],[C,'y²']])+') : ('+H.L([[D,'x²'],[E,'xy'],[F,'y²']])+')'",
+    "numS": "H.s(A*k*k+B*k+C)",
+    "denS": "H.s(D*k*k+E*k+F)",
+    "tB": "H.t(B)",
+    "tC": "H.t(C)",
+    "tE": "H.t(E)",
+    "tF": "H.t(F)",
+    "kk": "k*k",
+    "E2": "c+'xy : (x² '+(d==1?'+ y²':'+ '+d+'y²')+')'",
+    "o1": "H.fr(c*k,k*k+d)",
+    "o2": "H.fr(c*k,k+d)",
+    "o3": "H.fr(k*k+d,c*k)",
+    "o4": "H.fr(c,k*k+d)"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "x : y = {k} болса, {E1} өрнегінің мәнін табыңыз.",
+      "answer": "val",
+      "distractors": [
+        "(A*k+B*k+C)/(D*k+E*k+F)",
+        "(A*k*k-B*k+C)/(D*k*k-E*k+F)",
+        "(A*k*k+B*k)/(D*k*k+E*k)",
+        "(A+B+C)/(D+E+F)",
+        "val+1",
+        "val-1"
+      ],
+      "explain": "Алым мен бөлімді y²-қа бөлеміз, x : y = {k} қоямыз. Алымы: {numS}, бөлімі: {denS}. Жауабы: {val}."
+    },
+    {
+      "type": "text",
+      "text": "x : y = {k} болса, {E2} өрнегінің мәні нешеге тең?",
+      "options": [
+        "{o1}",
+        "{o2}",
+        "{o3}",
+        "{o4}"
+      ],
+      "answerIndex": "0",
+      "explain": "Алым мен бөлімді y²-қа бөлеміз: {c}·(x : y) : ((x : y)² + {d}) = {c}·{k} : ({kk} + {d}) = {o1}."
+    },
+    {
+      "type": "number",
+      "text": "x : y = {k} болса, x² : y² және xy : y² қатынастарын табыңыз.",
+      "fields": [
+        {
+          "answer": "kk",
+          "label": "x² : y² ="
+        },
+        {
+          "answer": "k",
+          "label": "xy : y² ="
+        }
+      ],
+      "explain": "x² : y² = (x : y)² = {kk}. xy : y² = x : y = {k}."
+    },
+    {
+      "type": "order",
+      "text": "x : y = {k} болса, {E1} өрнегінің мәнін табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Алым мен бөлімді y²-қа бөлеміз, x : y = {k} деп аламыз",
+        "Алымы: {A}·{k}² {tB}·{k} {tC} = {numS}",
+        "Бөлімі: {D}·{k}² {tE}·{k} {tF} = {denS}",
+        "Бөлеміз: {numS} : {denS} = {val}"
+      ],
+      "explain": "Біртекті өрнекте x²-ты x : y арқылы, xy-ды да x : y арқылы жазуға болады."
+    }
+  ]
+}
