@@ -1,0 +1,257 @@
+{
+ "id": "fr11-2",
+ "title": "Ондық және жай бөлшектері аралас ұзын өрнекті есептеу",
+ "source": "FR11.2 (Ондық және жай бөлшектері аралас ұзын өрнекті есептеу)",
+ "params": {
+  "fr": {
+   "pick": [
+    {
+     "n1": 5,
+     "d1": 6,
+     "n2": 1,
+     "d2": 4
+    },
+    {
+     "n1": 1,
+     "d1": 2,
+     "n2": 1,
+     "d2": 3
+    },
+    {
+     "n1": 1,
+     "d1": 2,
+     "n2": 1,
+     "d2": 4
+    },
+    {
+     "n1": 2,
+     "d1": 3,
+     "n2": 1,
+     "d2": 4
+    },
+    {
+     "n1": 3,
+     "d1": 4,
+     "n2": 1,
+     "d2": 6
+    },
+    {
+     "n1": 1,
+     "d1": 3,
+     "n2": 1,
+     "d2": 6
+    },
+    {
+     "n1": 2,
+     "d1": 5,
+     "n2": 1,
+     "d2": 2
+    },
+    {
+     "n1": 3,
+     "d1": 5,
+     "n2": 1,
+     "d2": 4
+    },
+    {
+     "n1": 1,
+     "d1": 4,
+     "n2": 1,
+     "d2": 6
+    },
+    {
+     "n1": 3,
+     "d1": 4,
+     "n2": 1,
+     "d2": 2
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "dd": {
+   "pick": [
+    0.45,
+    0.25,
+    0.4,
+    0.6,
+    0.35,
+    0.8,
+    0.75,
+    1.5
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "f4": {
+   "pick": [
+    {
+     "n3": 2,
+     "d3": 15
+    },
+    {
+     "n3": 1,
+     "d3": 6
+    },
+    {
+     "n3": 1,
+     "d3": 5
+    },
+    {
+     "n3": 1,
+     "d3": 4
+    },
+    {
+     "n3": 1,
+     "d3": 12
+    },
+    {
+     "n3": 3,
+     "d3": 20
+    },
+    {
+     "n3": 1,
+     "d3": 10
+    },
+    {
+     "n3": 1,
+     "d3": 3
+    }
+   ]
+  },
+  "xa": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "Dint": {
+   "int": [
+    10,
+    40
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    0.2,
+    0.25,
+    0.3,
+    0.4,
+    0.5,
+    0.6
+   ]
+  },
+  "d2": {
+   "pick": [
+    0.005,
+    0.01,
+    0.05,
+    0.025
+   ]
+  }
+ },
+ "where": [
+  "(function(){var g=(function(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t}return x});var lcm=(function(x,y){return x/g(x,y)*y});var den=(function(v){for(var d=1;d<=360;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return d}return 0});var fs=(function(v){var d=den(v);if(!d){return String(Math.round(v*100)/100).replace('.',',')}var n=Math.round(v*d);var k=g(n,d);if(k){n/=k;d/=k}return d==1?String(n):(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'});var lin=(function(a,b,u,v){var s='';if(a){s+=(a==1?'':a==-1?'-':a)+u}if(b){s+=(b>0&&s?'+':'')+(b==1?'':b==-1?'-':b)+v}return s||'0'});var jn=(function(arr){var s='';arr.forEach(function(t){if(t){s+=(s&&t.charAt(0)!='-'?'+':'')+t}});return s});var pair=(function(x,y){return '('+x+';'+y+')'});var pw=(function(s){return String(s).charAt(0)=='-'?'('+s+')':s});var ds=(function(v){return String(Math.round(v*1000)/1000).replace('.',',')});var ms=(function(v){var d=den(v);var n=Math.round(v*d);var w=Math.floor(n/d);var r=n-w*d;if(!r)return String(w);var k=g(r,d);var f='('+(r/k)+'/'+(d/k)+')';return w?w+f:f});var ft=(function(n,d,v){var a=Math.abs(n);var c=d==1?(a==1?'':String(a)):'('+a+'/'+d+')';return (n<0?'-':'')+c+v});var lin3=(function(a,b,k){var s=lin(a,b,'x','y');if(k){s+=(k>0&&s!='0'?'+':'')+k}return s});return ((function(){var S=fr.n1/fr.d1+fr.n2/fr.d2;var M=k*S;var T2=dd*m;var f3=T2+f4.n3/f4.d3;var x=xa/5;var Y=Dint+w+1;var d1=r*Y/10-x+d2;var ov=[k/m,k*m,m/k,k/(dd*m),k+m];for(var i=0;i<5;i++)for(var j=i+1;j<5;j++)if(Math.abs(ov[i]-ov[j])<1e-9)return false;return den(M)>0&&den(M)<=12&&den(f3)>0&&den(f3)<=60&&fr.d1!=fr.d2&&d1>d2&&d1<3&&Math.abs(d1*1000-Math.round(d1*1000))<1e-6&&M<12})())})()"
+ ],
+ "derive": {
+  "g": "(function(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t}return x})",
+  "den": "(function(v){for(var d=1;d<=360;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return d}return 0})",
+  "fs": "(function(v){var d=den(v);if(!d){return String(Math.round(v*100)/100).replace('.',',')}var n=Math.round(v*d);var k=g(n,d);if(k){n/=k;d/=k}return d==1?String(n):(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'})",
+  "ds": "(function(v){return String(Math.round(v*1000)/1000).replace('.',',')})",
+  "ms": "(function(v){var d=den(v);var n=Math.round(v*d);var w=Math.floor(n/d);var r=n-w*d;if(!r)return String(w);var k=g(r,d);var f='('+(r/k)+'/'+(d/k)+')';return w?w+f:f})",
+  "S": "fr.n1/fr.d1+fr.n2/fr.d2",
+  "M": "k*S",
+  "T2": "dd*m",
+  "f3": "T2+f4.n3/f4.d3",
+  "fd": "f3-f4.n3/f4.d3",
+  "A": "M/S",
+  "B": "fd/dd",
+  "ans": "A/B",
+  "sS": "fs(S)",
+  "sM": "ms(M)",
+  "sf3": "fs(f3)",
+  "sT2": "fs(fd)",
+  "sA": "fs(A)",
+  "sB": "fs(B)",
+  "sans": "fs(ans)",
+  "x": "xa/5",
+  "Y": "Dint+0.5+1/6+w+1/3",
+  "d1": "r*(Dint+w+1)/10-x+d2",
+  "sd1": "ds(d1)",
+  "sd2": "ds(d2)",
+  "Dstr": "String(Dint)+',5'",
+  "N": "x+d1-d2",
+  "den2": "Y*0.1",
+  "res": "N/den2",
+  "o0": "fs(ans)",
+  "o1": "fs(A*B)",
+  "o2": "fs(B/A)",
+  "o3": "fs(A/fd)",
+  "o4": "fs(A+B)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз:\n(({sM}:(({fr.n1}/{fr.d1})+({fr.n2}/{fr.d2})))/(({sf3}-({f4.n3}/{f4.d3})):{dd}))",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алым: {sM}:{sS} = {sA}. Бөлім: {sT2}:{dd} = {sB}. Жауабы: {sA}:{sB} = {sans}."
+  },
+  {
+   "type": "order",
+   "text": "Есептеу ретін қойыңыз:\n(({sM}:(({fr.n1}/{fr.d1})+({fr.n2}/{fr.d2})))/(({sf3}-({f4.n3}/{f4.d3})):{dd}))",
+   "steps": [
+    "Қосынды: ({fr.n1}/{fr.d1})+({fr.n2}/{fr.d2}) = {sS}",
+    "Алымы: {sM}:{sS} = {sA}",
+    "Айырма: {sf3}-({f4.n3}/{f4.d3}) = {sT2}",
+    "Бөлімі: {sT2}:{dd} = {sB}",
+    "Жауабы: {sA}:{sB} = {sans}"
+   ],
+   "explain": "Алдымен жақшаларды, сонан соң алым мен бөлімді бөлек есептейміз."
+  },
+  {
+   "type": "choice",
+   "text": "Есептеңіз:\n((({xa}/5)+{sd1}-{sd2})/(({Dstr}+(1/6)+{w}(1/3))⋅0,1))",
+   "answer": "res",
+   "distractors": [
+    "res*10",
+    "res/10",
+    "N",
+    "den2",
+    "(x+d1+d2)/den2",
+    "N/Y"
+   ],
+   "explain": "Алым: {xa}/5 = {x}; {x}+{sd1}-{sd2} = {N}. Бөлім: ({Dstr}+(1/6)+{w}(1/3))⋅0,1 = {den2}. Жауабы: {res}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз:\n({Dstr}+(1/6)+{w}(1/3))⋅0,1",
+   "fields": [
+    {
+     "answer": "den2"
+    }
+   ],
+   "explain": "(1/6)+(1/3) = (1/2), {Dstr}+(1/2)+{w}+(1/2) = {Y}. {Y}⋅0,1 = {den2}."
+  }
+ ]
+}

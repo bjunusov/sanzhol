@@ -1,0 +1,177 @@
+{
+ "id": "fr07-1",
+ "title": "Еселік емес құрылымды сатылы бөлшекті теңдеуді шешу",
+ "source": "FR07.1 (Сатылы бөлшекті теңдеу)",
+ "params": {
+  "xS": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "mS": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "ES": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "CS": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "DS": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "GS": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "AS": {
+   "int": [
+    1,
+    10
+   ]
+  },
+  "xP": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "mP": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "EP": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "CP": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "DP": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "GP": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "AP": {
+   "int": [
+    1,
+    10
+   ]
+  }
+ },
+ "where": [
+  "(function(){const k=ES+mS*xS;const nn=GS*(CS*k-DS);return k!==0&&nn%k===0&&nn/k>=1&&nn/k<=40&&CS*k-DS!==0&&Math.abs(k)<=12})()",
+  "(function(){const k=EP+mP*xP;const nn=GP*(CP*k-DP);return k!==0&&nn%k===0&&nn/k>=1&&nn/k<=40&&CP*k-DP!==0&&Math.abs(k)<=12})()"
+ ],
+ "derive": {
+  "S": "v=>String(Math.round(v*100)/100).replace('.',',')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "fs": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}return d===1?''+n:(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'}",
+  "kS": "ES+mS*xS",
+  "BS": "GS*(CS*kS-DS)/kS",
+  "FS": "AS+GS",
+  "mxS": "mS===1?'x':mS+'x'",
+  "tS": "fs(CS*kS-DS,kS)",
+  "uS": "fs(DS,kS)",
+  "eqS": "AS+'+('+BS+'/('+CS+'-('+DS+'/('+ES+'+'+mxS+'))))='+FS",
+  "kP": "EP+mP*xP",
+  "BP": "GP*(CP*kP-DP)/kP",
+  "FP": "AP+GP",
+  "mxP": "mP===1?'x':mP+'x'",
+  "tP": "fs(CP*kP-DP,kP)",
+  "uP": "fs(DP,kP)",
+  "eqP": "AP+'+('+BP+'/('+CP+'-('+DP+'/('+EP+'+'+mxP+'))))='+FP",
+  "o0": "S(xS)",
+  "o1": "S(-xS)",
+  "o2": "S((kS+ES)/mS)",
+  "o3": "fs(DS*kS-ES*mS*(CS*kS-DS),mS*(CS*kS-DS))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз:\n{eqP}\nx-тің мәнін жаз.",
+   "fields": [
+    {
+     "label": "x",
+     "answer": "xP"
+    }
+   ],
+   "explain": "{FP}-{AP}={GP}, сондықтан ({BP}/(...))={GP}. Бөлім: {BP}:{GP}={tP}. Сонда ({DP}/({EP}+{mxP}))={CP}-{tP}={uP}. {EP}+{mxP}={kP}, x={xP}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңіз:\n{eqP}\nx-тің мәнін таңда.",
+   "answer": "xP",
+   "distractors": [
+    "Math.round((kP+EP)/mP*100)/100",
+    "Math.round(kP/mP*100)/100",
+    "kP-EP",
+    "xP+mP",
+    "Math.round((DP*kP/(CP*kP-DP)-EP)/mP*100)/100"
+   ],
+   "explain": "{FP}-{AP}={GP}. Бөлім: {BP}:{GP}={tP}. ({DP}/({EP}+{mxP}))={uP}, {EP}+{mxP}={kP}, x={xP}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{eqS}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{FS}-{AS}={GS}. Бөлім: {BS}:{GS}={tS}. ({DS}/({ES}+{mxS}))={uS}. {ES}+{mxS}={kS}, x={xS}."
+  },
+  {
+   "type": "order",
+   "text": "Теңдеуді шешу қадамдарын ретімен қой:\n{eqP}",
+   "steps": [
+    "{AP} санын оң жаққа ауыстырамыз: ({BP}/({CP}-({DP}/({EP}+{mxP}))))={GP}.",
+    "Бөлімді табамыз: {CP}-({DP}/({EP}+{mxP}))={BP}:{GP}={tP}.",
+    "Азайғышты табамыз: ({DP}/({EP}+{mxP}))={CP}-{tP}={uP}.",
+    "Жаңа бөлімді табамыз: {EP}+{mxP}={DP}:{uP}={kP}.",
+    "x-ті табамыз: x={xP}."
+   ]
+  }
+ ]
+}

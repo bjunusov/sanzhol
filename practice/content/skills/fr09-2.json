@@ -1,0 +1,135 @@
+{
+ "id": "fr09-2",
+ "title": "Ұзын сатылы өрнекті бірнеше амалмен есептеу",
+ "source": "FR09.2 (Ұзын сатылы өрнекті бірнеше амалмен есептеу)",
+ "params": {
+  "p": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "r": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "j": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "gg": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "f": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "e": {
+   "int": [
+    4,
+    8
+   ]
+  },
+  "kn": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "kd": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "(function(){var g=(function(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t}return x});var lcm=(function(x,y){return x/g(x,y)*y});var den=(function(v){for(var d=1;d<=360;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return d}return 0});var fs=(function(v){var d=den(v);if(!d){return String(Math.round(v*100)/100).replace('.',',')}var n=Math.round(v*d);var k=g(n,d);if(k){n/=k;d/=k}return d==1?String(n):(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'});var lin=(function(a,b,u,v){var s='';if(a){s+=(a==1?'':a==-1?'-':a)+u}if(b){s+=(b>0&&s?'+':'')+(b==1?'':b==-1?'-':b)+v}return s||'0'});var jn=(function(arr){var s='';arr.forEach(function(t){if(t){s+=(s&&t.charAt(0)!='-'?'+':'')+t}});return s});var pair=(function(x,y){return '('+x+';'+y+')'});var pw=(function(s){return String(s).charAt(0)=='-'?'('+s+')':s});var ds=(function(v){return String(Math.round(v*1000)/1000).replace('.',',')});var ms=(function(v){var d=den(v);var n=Math.round(v*d);var w=Math.floor(n/d);var r=n-w*d;if(!r)return String(w);var k=g(r,d);var f='('+(r/k)+'/'+(d/k)+')';return w?w+f:f});var ft=(function(n,d,v){var a=Math.abs(n);var c=d==1?(a==1?'':String(a)):'('+a+'/'+d+')';return (n<0?'-':'')+c+v});var lin3=(function(a,b,k){var s=lin(a,b,'x','y');if(k){s+=(k>0&&s!='0'?'+':'')+k}return s});return (r>q&&gg-h*j>0&&(function(){var V1=q*r/(p*(r-q));var Nn=V1-1/s;var Dd=e-f/(gg-h*j);var K=kn/kd;var Q=Nn/Dd;return Dd!=0&&Nn!=0&&den(Q)>0&&den(Q)<=40&&den(Q-K)>0&&den(Q-K)<=60&&Math.abs(Q-K)<30&&den(Nn)<=60&&den(Nn*Dd-K)>0})())})()"
+ ],
+ "derive": {
+  "g": "(function(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t}return x})",
+  "den": "(function(v){for(var d=1;d<=360;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return d}return 0})",
+  "fs": "(function(v){var d=den(v);if(!d){return String(Math.round(v*100)/100).replace('.',',')}var n=Math.round(v*d);var k=g(n,d);if(k){n/=k;d/=k}return d==1?String(n):(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'})",
+  "p1": "p+1",
+  "j1": "j+1",
+  "V1": "q*r/(p*(r-q))",
+  "dq": "1/q-1/r",
+  "Nn": "V1-1/s",
+  "t1": "h*j",
+  "t2": "gg-t1",
+  "t3": "f/t2",
+  "Dd": "e-t3",
+  "K": "kn/kd",
+  "Q": "Nn/Dd",
+  "ans": "Q-K",
+  "fV1": "fs(V1)",
+  "fdq": "fs(dq)",
+  "fNn": "fs(Nn)",
+  "ft2": "fs(t2)",
+  "ft3": "fs(t3)",
+  "fDd": "fs(Dd)",
+  "fQ": "fs(Q)",
+  "fK": "fs(K)",
+  "fa": "fs(ans)",
+  "o0": "fs(ans)",
+  "o1": "fs(Q)",
+  "o2": "fs(Q+K)",
+  "o3": "fs(V1/Dd-K)",
+  "o4": "fs(Nn*Dd-K)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз:\n(((((({p1}/{p})-1)/((1/{q})-(1/{r})))-(1/{s}))/({e}-({f}/({gg}-({h}/(({j1}/{j})-1))))))-{fK}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы: {fV1}-(1/{s}) = {fNn}. Бөлімі: {fDd}. Бөлудің нәтижесі {fQ}, содан {fK} азайтамыз: {fa}."
+  },
+  {
+   "type": "order",
+   "text": "Есептеу ретін қойыңыз:\n(((((({p1}/{p})-1)/((1/{q})-(1/{r})))-(1/{s}))/({e}-({f}/({gg}-({h}/(({j1}/{j})-1))))))-{fK}",
+   "steps": [
+    "Ең ішкі жақшалар: ({p1}/{p})-1 = (1/{p}), ({j1}/{j})-1 = (1/{j})",
+    "Алымдағы бөлшек: (1/{p}):{fdq} = {fV1}, одан (1/{s}) азайтамыз: {fNn}",
+    "Бөлімі: {gg}-{h}:(1/{j}) = {ft2}, {f}:{ft2} = {ft3}, {e}-{ft3} = {fDd}",
+    "Алымды бөлімге бөлеміз: {fNn}:{fDd} = {fQ}",
+    "Соңында {fK} азайтамыз: {fQ}-{fK} = {fa}"
+   ],
+   "explain": "Өрнекті ішкі жақшадан сыртқа қарай есептейміз."
+  }
+ ]
+}
