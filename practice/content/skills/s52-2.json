@@ -1,0 +1,129 @@
+{
+  "id": "s52-2",
+  "title": "Ондық бөлшектерді қосу немесе азайту (әртүрлі разряд)",
+  "source": "S52.2 (Таңбалы сандар)",
+  "params": {
+    "a": {
+      "int": [
+        11,
+        999
+      ]
+    },
+    "b": {
+      "int": [
+        11,
+        999
+      ]
+    },
+    "k1": {
+      "pick": [
+        1,
+        2,
+        3
+      ]
+    },
+    "k2": {
+      "pick": [
+        1,
+        2,
+        3
+      ]
+    },
+    "sa": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "op": {
+      "pick": [
+        1,
+        -1
+      ]
+    }
+  },
+  "where": [
+    "k1!=k2",
+    "a%10!=0",
+    "b%10!=0",
+    "a<Math.pow(10,k1+1)",
+    "b<Math.pow(10,k2+1)",
+    "a>=Math.pow(10,k1-1)",
+    "b>=Math.pow(10,k2-1)",
+    "sa*a*Math.pow(10,3-k1)+op*b*Math.pow(10,3-k2)!=0"
+  ],
+  "derive": {
+    "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+    "L": "(a,b)=>a*b/G(a,b)",
+    "N": "(x)=>(x<0?'−':'')+Math.abs(x)",
+    "BN": "(x)=>x<0?'('+N(x)+')':''+x",
+    "D": "(x)=>{x=Math.round(x*10000)/10000;return (x<0?'−':'')+String(Math.abs(x)).replace('.',',')}",
+    "T": "(x,k)=>(x<0?'−':'')+Math.abs(x).toFixed(k).replace('.',',')",
+    "Br": "(s)=>s[0]==='−'?'('+s+')':s",
+    "Fs": "(x)=>{let n=x[0],d=x[1];const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}if(n===0)return '0';const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;if(r===0)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'}",
+    "Fr": "(x)=>{const n=x[0],d=x[1];if(d===1)return N(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}",
+    "Ad": "(x,y)=>[x[0]*y[1]+y[0]*x[1],x[1]*y[1]]",
+    "Mu": "(x,y)=>[x[0]*y[0],x[1]*y[1]]",
+    "Ab": "(x)=>[Math.abs(x[0]),x[1]]",
+    "Ng": "(x)=>[-x[0],x[1]]",
+    "Mx": "(s,w,n,d)=>[s*(w*d+n),d]",
+    "Mw": "(s,w,n,d)=>[s*w*d+n,d]",
+    "Iv": "(x)=>x[0]<0?[-x[1],-x[0]]:[x[1],x[0]]",
+    "Vl": "(x)=>x[0]/x[1]",
+    "Rd": "(x)=>{const g=G(x[0],x[1]);let n=x[0]/g,d=x[1]/g;if(d<0){n=-n;d=-d}return [n,d]}",
+    "Out": "(x)=>{const g=G(x[0],x[1]);const d=Math.abs(x[1]/g);return (100%d===0)?D(x[0]/x[1]):Fs(x)}",
+    "Ex": "(x,y)=>N(x)+' · '+BN(y)",
+    "S": "1000",
+    "kk": "Math.max(k1,k2)",
+    "U": "sa*a*Math.pow(10,3-k1)",
+    "V": "op*b*Math.pow(10,3-k2)",
+    "R": "U+V",
+    "ex": "D(U/1000)+' '+(op>0?'+':'−')+' '+D(Math.abs(V)/1000)",
+    "mx": "Math.max(Math.abs(U),Math.abs(V))",
+    "mn": "Math.min(Math.abs(U),Math.abs(V))",
+    "same": "U*V>0",
+    "cmp": "same?'Таңбалары бірдей: модульдерін қосамыз: '+T(Math.abs(U)/S,kk)+' + '+T(Math.abs(V)/S,kk)+' = '+T((Math.abs(U)+Math.abs(V))/S,kk):'Таңбалары әртүрлі: үлкен модульден кішісін азайтамыз: '+T(mx/S,kk)+' − '+T(mn/S,kk)+' = '+T((mx-mn)/S,kk)",
+    "open": "D(U/S)+' + '+Br(D(V/S))",
+    "eqz": "T(U/S,kk)+' және '+Br(T(V/S,kk))",
+    "ans": "D(R/S)",
+    "am": "Math.abs(R)/S",
+    "x1": "D(-R/1000)",
+    "x2": "D((sa*a+op*b)/Math.pow(10,Math.max(k1,k2)))",
+    "x3": "D((U-V)/1000)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Есепте: {ex}",
+      "options": [
+        "{ans}",
+        "{x1}",
+        "{x2}",
+        "{x3}"
+      ],
+      "answerIndex": "0",
+      "explain": "Ондық белгілер санын теңестіреміз: {eqz}. {cmp}. Жауабы: {ans}."
+    },
+    {
+      "type": "number",
+      "text": "Есепте: {ex}. Жауабын таңбасыз (модулін) жаз.",
+      "fields": [
+        {
+          "label": "Модулі",
+          "answer": "am"
+        }
+      ],
+      "explain": "{eqz}. {cmp}. Модулі: {am}."
+    },
+    {
+      "type": "order",
+      "text": "{ex} өрнегін есептеу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Өрнекті қосу түрінде жазамыз: {open}",
+        "Ондық белгілер санын теңестіреміз: {eqz}",
+        "{cmp}",
+        "Үлкен модульдің таңбасын қоямыз: {ans}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+ "id": "s64-5",
+ "title": "Жақшаны ашып, сыртқы айнымалы мүшелермен біріктіру",
+ "source": "S64.5 (Жақшаны ашып, сыртқы айнымалы мүшелермен біріктіру)",
+ "params": {
+  "Lt": {
+   "pick": [
+    [
+     "x",
+     "y"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    [
+     "m",
+     "n"
+    ],
+    [
+     "p",
+     "q"
+    ],
+    [
+     "u",
+     "v"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  "sh": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "K": {
+   "pick": [
+    -2,
+    -3,
+    -4,
+    -5,
+    -6,
+    2,
+    3,
+    4,
+    -2,
+    -3
+   ]
+  },
+  "a1": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "a2": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "a3": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b1": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b2": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "c": {
+   "pick": [
+    -15,
+    -14,
+    -13,
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(K*a1)<=40&&Math.abs(K*a2)<=40&&Math.abs(K*a3)<=40"
+ ],
+ "derive": {
+  "N": "n=>String(Math.round(n*1e6)/1e6).replace('.',',').replace('-','−')",
+  "Vs": "(e,L)=>e.map((k,i)=>k<=0?'':L[i]+(k===1?'':'⁰¹²³⁴⁵⁶⁷⁸⁹'[k])).join('')",
+  "Tm": "(c,e,L)=>{const v=Vs(e,L),a=Math.abs(c);return (c<0?'−':'')+((Math.abs(a-1)<1e-9&&v!=='')?'':N(a))+v}",
+  "Bk": "s=>s[0]==='−'?'('+s+')':s",
+  "Fr": "(A,L)=>A.filter(t=>Math.abs(t[0])>1e-9).map(([c,e],i)=>i===0?Tm(c,e,L):(c<0?' − ':' + ')+Tm(Math.abs(c),e,L)).join('')||'0'",
+  "Norm": "A=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});return Object.values(m).filter(t=>Math.abs(t[0])>1e-9).sort((p,q)=>{const dp=p[1].reduce((a,b)=>a+b,0),dq=q[1].reduce((a,b)=>a+b,0);if(dp!==dq)return dq-dp;for(let i=0;i<p[1].length;i++){if(p[1][i]!==q[1][i])return q[1][i]-p[1][i]}return 0})}",
+  "Fm": "(A,L)=>Fr(Norm(A),L)",
+  "Mul": "(A,B)=>A.flatMap(([c,e])=>B.map(([d,f])=>[c*d,e.map((k,i)=>k+f[i])]))",
+  "Sc": "(A,k)=>A.map(([c,e])=>[c*k,e])",
+  "Ng": "t=>[-t[0],t[1]]",
+  "L": "Lt",
+  "Vv": "[1,0]",
+  "Wv": "[0,1]",
+  "Cv": "[0,0]",
+  "SS": "[{pre:[[b1,Vv]],inn:[[a1,Cv],[a2,Vv]],post:[[c,Cv]]},{pre:[],inn:[[a1,Vv],[a2,Cv]],post:[[b1,Vv],[c,Cv]]},{pre:[[b1,Vv]],inn:[[a1,Vv],[a2,Cv]],post:[[c,Cv]]},{pre:[],inn:[[a1,Vv],[a2,Wv],[a3,Cv]],post:[[b1,Vv],[b2,Wv],[c,Cv]]},{pre:[],inn:[[a1,Vv],[a2,Cv]],post:[[b1,Vv]]}]",
+  "S": "SS[sh]",
+  "pre": "S.pre",
+  "inn": "S.inn",
+  "post": "S.post",
+  "n": "inn.length",
+  "Kd": "(K<0?'−':'')+N(Math.abs(K))",
+  "grp": "(pre.length?(K<0?' − ':' + ')+N(Math.abs(K)):Kd)+'('+Fr(inn,L)+')'",
+  "e": "(pre.length?Fr(pre,L):'')+grp+post.filter(t=>Math.abs(t[0])>0).map(([c,x])=>(c<0?' − ':' + ')+Tm(Math.abs(c),x,L)).join('')",
+  "G": "Sc(inn,K)",
+  "ans": "Fm(pre.concat(G,post),L)",
+  "dK": "Fm(pre.concat(Sc(inn,-K),post),L)",
+  "dL": "Fm(pre.concat(inn.map(([c,x],i)=>i===n-1?[c,x]:[K*c,x]),post),L)",
+  "dF": "Fm(pre.concat(G.map((t,i)=>i===n-1?Ng(t):t),post),L)",
+  "ln": "inn[n-1]",
+  "lastT": "Tm(ln[0],ln[1],L)",
+  "lastc": "Math.abs(K*ln[0])",
+  "q2": "Bk(Kd)+'·'+Bk(lastT)",
+  "tp": "Tm(K*ln[0],ln[1],L)",
+  "tpF": "Tm(-K*ln[0],ln[1],L)",
+  "tpU": "Tm(ln[0],ln[1],L)",
+  "tpS": "Tm(K+ln[0],ln[1],L)",
+  "ok2": "K+ln[0]!==0",
+  "lines": "inn.map(([c,x])=>Bk(Kd)+'·'+Bk(Tm(c,x,L))+' = '+Tm(K*c,x,L)).join('; ')",
+  "opened": "Fr(pre.concat(G,post),L)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамда: {e}",
+   "options": [
+    "{ans}",
+    "{dK}",
+    "{dL}",
+    "{dF}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаны ашамыз: {lines}. Сосын ұқсас мүшелерді біріктіреміз. Жауабы: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Көбейтіндіні тап: {q2}",
+   "options": [
+    "{tp}",
+    "{tpF}",
+    "{tpU}",
+    "{tpS}"
+   ],
+   "answerIndex": "ok2?0:NaN",
+   "explain": "Таңбалары әртүрлі сандардың көбейтіндісі теріс, бірдей болса оң: {tp}."
+  },
+  {
+   "type": "number",
+   "text": "{e} өрнегіндегі жақшаны ашқанда {lastT} мүшесі қандай мүшеге айналады? Оның коэффициентін таңбасыз жаз.",
+   "fields": [
+    {
+     "label": "Коэффициент",
+     "answer": "lastc"
+    }
+   ],
+   "explain": "{Kd} · ({lastT}) = {tp}, коэффициентінің модулі {lastc}."
+  },
+  {
+   "type": "order",
+   "text": "{e} өрнегін ықшамдау қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Жақшаны ашамыз: {Kd} санын жақшадағы әр мүшеге көбейтеміз",
+    "Әр мүшені есептейміз: {lines}",
+    "Жақша сыртындағы мүшелерді қосып жазамыз: {opened}",
+    "Ұқсас мүшелерді біріктіреміз: {ans}"
+   ],
+   "explain": "Алдымен жақша ашылады, содан кейін ұқсас мүшелер біріктіріледі."
+  }
+ ]
+}

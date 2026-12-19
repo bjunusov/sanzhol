@@ -1,0 +1,100 @@
+{
+  "id": "s12-1",
+  "title": "Ондық бөлшектері бар таңбалы теңдеуді шешу",
+  "source": "S12.1 (Ондық бөлшектері бар таңбалы теңдеу)",
+  "params": {
+    "pi": {
+      "int": [
+        1000,
+        25000
+      ]
+    },
+    "qi": {
+      "int": [
+        100,
+        9999
+      ]
+    }
+  },
+  "where": [
+    "pi!=qi",
+    "pi%10!=0",
+    "qi%10!=0"
+  ],
+  "derive": {
+    "N": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*100)/100).replace('.',',')",
+    "PN": "(n)=>n<0?'('+N(n)+')':N(n)",
+    "E": "(cs,vs)=>{let s='';cs.forEach((c,i)=>{if(Math.round(c*100)===0)return;const a=Math.abs(c);const n=String(Math.round(a*100)/100).replace('.',',');const b=vs[i]===''?n:((a===1?'':n)+vs[i]);s+=s===''?((c<0?'−':'')+b):((c<0?' − ':' + ')+b)});return s===''?'0':s}",
+    "G": "function G(a,b){return b?G(b,a%b):a}",
+    "P": "pi/100",
+    "Q": "qi/100",
+    "s": "Math.round(pi+qi)/100",
+    "eq1": "'('+N(-P)+') − (−t) = '+N(Q)",
+    "eq3": "'t + ('+N(-P)+') = '+N(-Q)",
+    "eq4": "'('+N(-P)+') − t = '+N(Q)",
+    "_x0": "N(P-Q)",
+    "_x1": "N(Q-P)",
+    "_x2": "N(-(P+Q))",
+    "_x3": "N(P+Q)",
+    "_x4": "N(-P)",
+    "_x5": "N(P-Q)",
+    "_x6": "N(-P-Q)",
+    "_x7": "N(P+Q)",
+    "_x8": "N(Q-P)",
+    "_x9": "N(P-Q)",
+    "_x10": "N(-P)",
+    "_x11": "N(-P)",
+    "_x12": "N(-P-Q)"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "Белгісіз санды табыңыз: {eq1}",
+      "fields": [
+        {
+          "label": "t =",
+          "unit": "",
+          "answer": "s"
+        }
+      ],
+      "explain": "(−t) алдындағы минус таңбасы қосады: t = {P} + {Q} = {s}."
+    },
+    {
+      "type": "choice",
+      "text": "Белгісіз санды табыңыз: {eq1}",
+      "answer": "s",
+      "distractors": [
+        "Math.abs(P-Q)",
+        "P",
+        "(P+Q)/10",
+        "(P+Q)*10"
+      ],
+      "unit": "",
+      "explain": "(−t) алдындағы минус таңбасы қосады: t = {P} + {Q} = {s}."
+    },
+    {
+      "type": "text",
+      "text": "Белгісіз санды табыңыз: {eq3}",
+      "options": [
+        "{_x0}",
+        "{_x1}",
+        "{_x2}",
+        "{_x3}"
+      ],
+      "answerIndex": "0",
+      "explain": "t = −{Q} − ({_x4}) = {_x5}."
+    },
+    {
+      "type": "text",
+      "text": "Белгісіз санды табыңыз: {eq4}",
+      "options": [
+        "{_x6}",
+        "{_x7}",
+        "{_x8}",
+        "{_x9}"
+      ],
+      "answerIndex": "0",
+      "explain": "{_x10} − t = {Q} болса, t = {_x11} − {Q} = {_x12}."
+    }
+  ]
+}
