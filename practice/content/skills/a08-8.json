@@ -1,0 +1,171 @@
+{
+ "id": "a08-8",
+ "title": "Ортақ көбейткішті жақша сыртына шығарып қысқарту",
+ "source": "A08.8 (Ортақ көбейткішті қысқарту)",
+ "params": {
+  "wb2": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "wc2": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "pb2": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "qb2": {
+   "pick": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  "d1": {
+   "pick": [
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    13
+   ]
+  },
+  "r1": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "w1": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "d2": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    11
+   ]
+  },
+  "r2": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "w2": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "d3": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "r3": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "w3": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "(function anonymous(p,h ) { const {R,ad,sb,ml,dv,mx,P,MI,O,Q,Dc,mix,G}=h; const cp=(d,r)=>{const L=[];for(let k=1;k<d;k++)if(G(k,d)===1)L.push(k);return L[r%L.length];};const F=(i,mw)=>{const d=p['d'+i],L=[];for(let k=1;k<d;k++)if(G(k,d)===1)L.push(k);const n=L[p['r'+i]%L.length],w=mw===undefined?p['w'+i]:mw;return {v:mx(w,n,d),s:MI(w,n,d),n:n,d:d,w:w};}; const o={ok:false}; const a=F(1),b=F(2),c=F(3); const bc=ad(b.v,c.v),res=dv(b.v,bc); if(res[1]>60||res[0]>60)return o; const ab=ml(a.v,b.v); const pb=cp(p.qb2,p.pb2),B2=F(2,p.wb2),C2=[1,1]; const bb={v:mx(p.wb2,pb,p.qb2),s:MI(p.wb2,pb,p.qb2)},cc={v:mx(p.wc2,p.qb2-pb,p.qb2),s:MI(p.wc2,p.qb2-pb,p.qb2)}; const ans2=p.wb2+p.wc2+1; const av=a.v[0]/a.v[1]; return {ok:true, e1:'('+a.s+' · '+b.s+') : ('+a.s+' · '+b.s+' + '+a.s+' · '+c.s+')', a1:O(res),b1:O(dv(bc,b.v)),c1:O(dv(c.v,bc)),d1:O(dv(b.v,c.v)),e1w:O(dv(ab,ad(ab,c.v))), n1:res[0],n2:res[1],sa:a.s,sb:b.s,sc:c.s,sbc:O(bc), e2:'('+a.s+' · '+bb.s+' + '+a.s+' · '+cc.s+') : '+a.s, ans2:ans2,w1:ans2-1,w2:ans2*av,w3:ans2+1,w4:(p.wb2*p.wc2+1), s2b:bb.s,s2c:cc.s }; })({wb2,wc2,pb2,qb2,d1,r1,w1,d2,r2,w2,d3,r3,w3},(function helpers() { const G = (a, b) => { while (b) { [a, b] = [b, a % b]; } return a; }; const R = (a) => { let n = a[0], d = a[1]; if (d < 0) { n = -n; d = -d; } const g = G(Math.abs(n), d) || 1; return [n / g, d / g]; }; const ad = (a, b) => R([a[0] * b[1] + b[0] * a[1], a[1] * b[1]]); const sb = (a, b) => R([a[0] * b[1] - b[0] * a[1], a[1] * b[1]]); const ml = (a, b) => R([a[0] * b[0], a[1] * b[1]]); const dv = (a, b) => R([a[0] * b[1], a[1] * b[0]]); const mx = (w, p, q) => [w * q + p, q]; const P = (p, q) => \"(\" + p + \"/\" + q + \")\"; const MI = (w, p, q) => (w > 0 ? w + \"(\" + p + \"/\" + q + \")\" : \"(\" + p + \"/\" + q + \")\"); const O = (a) => { const r = R(a), n = Math.abs(r[0]), d = r[1], s = r[0] < 0 ? \"−\" : \"\"; if (n === 0) return \"0\"; if (d === 1) return s + n; const w = Math.floor(n / d), m = n % d; return w > 0 ? s + w + \"(\" + m + \"/\" + d + \")\" : s + \"(\" + n + \"/\" + d + \")\"; }; const Q = (a) => { const r = R(a), s = r[0] < 0 ? \"−\" : \"\"; return r[1] === 1 ? s + Math.abs(r[0]) : s + \"(\" + Math.abs(r[0]) + \"/\" + r[1] + \")\"; }; const Dc = (x) => String(Math.round(x * 100) / 100).replace(\".\", \",\"); const mix = (a) => { const r = R(a); return r[0] / r[1]; }; return { G, R, ad, sb, ml, dv, mx, P, MI, O, Q, Dc, mix }; })()).ok"
+ ],
+ "derive": {
+  "C": "(function anonymous(p,h ) { const {R,ad,sb,ml,dv,mx,P,MI,O,Q,Dc,mix,G}=h; const cp=(d,r)=>{const L=[];for(let k=1;k<d;k++)if(G(k,d)===1)L.push(k);return L[r%L.length];};const F=(i,mw)=>{const d=p['d'+i],L=[];for(let k=1;k<d;k++)if(G(k,d)===1)L.push(k);const n=L[p['r'+i]%L.length],w=mw===undefined?p['w'+i]:mw;return {v:mx(w,n,d),s:MI(w,n,d),n:n,d:d,w:w};}; const o={ok:false}; const a=F(1),b=F(2),c=F(3); const bc=ad(b.v,c.v),res=dv(b.v,bc); if(res[1]>60||res[0]>60)return o; const ab=ml(a.v,b.v); const pb=cp(p.qb2,p.pb2),B2=F(2,p.wb2),C2=[1,1]; const bb={v:mx(p.wb2,pb,p.qb2),s:MI(p.wb2,pb,p.qb2)},cc={v:mx(p.wc2,p.qb2-pb,p.qb2),s:MI(p.wc2,p.qb2-pb,p.qb2)}; const ans2=p.wb2+p.wc2+1; const av=a.v[0]/a.v[1]; return {ok:true, e1:'('+a.s+' · '+b.s+') : ('+a.s+' · '+b.s+' + '+a.s+' · '+c.s+')', a1:O(res),b1:O(dv(bc,b.v)),c1:O(dv(c.v,bc)),d1:O(dv(b.v,c.v)),e1w:O(dv(ab,ad(ab,c.v))), n1:res[0],n2:res[1],sa:a.s,sb:b.s,sc:c.s,sbc:O(bc), e2:'('+a.s+' · '+bb.s+' + '+a.s+' · '+cc.s+') : '+a.s, ans2:ans2,w1:ans2-1,w2:ans2*av,w3:ans2+1,w4:(p.wb2*p.wc2+1), s2b:bb.s,s2c:cc.s }; })({wb2,wc2,pb2,qb2,d1,r1,w1,d2,r2,w2,d3,r3,w3},(function helpers() { const G = (a, b) => { while (b) { [a, b] = [b, a % b]; } return a; }; const R = (a) => { let n = a[0], d = a[1]; if (d < 0) { n = -n; d = -d; } const g = G(Math.abs(n), d) || 1; return [n / g, d / g]; }; const ad = (a, b) => R([a[0] * b[1] + b[0] * a[1], a[1] * b[1]]); const sb = (a, b) => R([a[0] * b[1] - b[0] * a[1], a[1] * b[1]]); const ml = (a, b) => R([a[0] * b[0], a[1] * b[1]]); const dv = (a, b) => R([a[0] * b[1], a[1] * b[0]]); const mx = (w, p, q) => [w * q + p, q]; const P = (p, q) => \"(\" + p + \"/\" + q + \")\"; const MI = (w, p, q) => (w > 0 ? w + \"(\" + p + \"/\" + q + \")\" : \"(\" + p + \"/\" + q + \")\"); const O = (a) => { const r = R(a), n = Math.abs(r[0]), d = r[1], s = r[0] < 0 ? \"−\" : \"\"; if (n === 0) return \"0\"; if (d === 1) return s + n; const w = Math.floor(n / d), m = n % d; return w > 0 ? s + w + \"(\" + m + \"/\" + d + \")\" : s + \"(\" + n + \"/\" + d + \")\"; }; const Q = (a) => { const r = R(a), s = r[0] < 0 ? \"−\" : \"\"; return r[1] === 1 ? s + Math.abs(r[0]) : s + \"(\" + Math.abs(r[0]) + \"/\" + r[1] + \")\"; }; const Dc = (x) => String(Math.round(x * 100) / 100).replace(\".\", \",\"); const mix = (a) => { const r = R(a); return r[0] / r[1]; }; return { G, R, ad, sb, ml, dv, mx, P, MI, O, Q, Dc, mix }; })())"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Ортақ көбейткішті қысқартып есепте:\n{C.e1}",
+   "options": [
+    "{C.a1}",
+    "{C.b1}",
+    "{C.c1}",
+    "{C.d1}",
+    "{C.e1w}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімде ортақ көбейткішті жақша сыртына шығарамыз: {C.sa} · ({C.sb} + {C.sc}). Алым мен бөлімдегі {C.sa} көбейткішін қысқартамыз. Қалғаны: {C.sb} : ({C.sb} + {C.sc}). Жақша ішінде {C.sb} + {C.sc} = {C.sbc}. Жауабы: {C.a1}."
+  },
+  {
+   "type": "number",
+   "text": "Ортақ көбейткішті қысқартып есепте. Жауабын қысқармайтын бөлшек түрінде жаз.\n{C.e1}",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "C.n1"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "C.n2"
+    }
+   ],
+   "explain": "Бөлімді {C.sa} · ({C.sb} + {C.sc}) түрінде жазамыз да, {C.sa} көбейткішін қысқартамыз. Қалғаны: {C.sb} : {C.sbc} = {C.a1}."
+  },
+  {
+   "type": "choice",
+   "text": "Ортақ көбейткішті жақша сыртына шығарып есепте:\n{C.e2}",
+   "answer": "C.ans2",
+   "distractors": [
+    "C.w1",
+    "C.w2",
+    "C.w3",
+    "C.w4"
+   ],
+   "explain": "Алымда {C.sa} ортақ көбейткіш: {C.sa} · ({C.s2b} + {C.s2c}). Бөлімдегі {C.sa} көбейткішімен қысқартамыз. Қалғаны: {C.s2b} + {C.s2c} = {C.ans2}."
+  },
+  {
+   "type": "order",
+   "text": "Мына өрнекті есептеу қадамдарын дұрыс ретімен қой:\n{C.e1}",
+   "steps": [
+    "Бөлімдегі ортақ көбейткішті жақша сыртына шығарамыз: {C.sa} · ({C.sb} + {C.sc})",
+    "Алым мен бөлімдегі {C.sa} көбейткішін қысқартамыз: {C.sb} : ({C.sb} + {C.sc})",
+    "Жақша ішін есептейміз: {C.sb} + {C.sc} = {C.sbc}",
+    "Бөлеміз: {C.sb} : {C.sbc} = {C.a1}"
+   ],
+   "explain": "Қайталанатын көбейткішті жақша сыртына шығарсақ, ұзын көбейтуді есептемей-ақ қысқартуға болады."
+  }
+ ]
+}
