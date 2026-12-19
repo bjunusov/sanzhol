@@ -1,0 +1,117 @@
+{
+ "id": "e04-3",
+ "title": "Үш мүшелі ұқсас мүшелер және күрделі оң жағы бар теңдеу",
+ "source": "E04.3 (Үш ұқсас мүше, күрделі оң жақ)",
+ "params": {
+  "n1": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "n2": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "n3": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "ix": {
+   "int": [
+    0,
+    17
+   ]
+  },
+  "ip": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "iq": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "ir": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "is": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "sh": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "v": {
+   "pick": [
+    "x",
+    "y",
+    "a",
+    "b",
+    "m",
+    "n"
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst U=(a)=>a.every((x,i)=>x[0]>0&&a.every((y,j)=>i===j||!E(x,y)));\nconst OK=(f,n,d)=>f[0]>0&&f[0]<=n&&f[1]<=d;\nconst F=[[1,2],[2,3],[3,4],[5,6],[3,2],[4,3],[9,4],[7,5],[5,2],[10,3],[4,5],[7,4],[8,3],[5,3],[7,6],[11,6],[9,8],[9,5],[3,5],[8,9],[7,3],[5,4],[13,6],[11,4]];\nconst XL=[[1,2],[2,3],[3,4],[3,2],[4,3],[5,2],[5,3],[2,1],[3,1],[4,1],[5,1],[6,1],[5,4],[3,5],[2,5],[7,2],[8,3],[5,6]];\nconst T=(n)=>N(n,12);\nconst W=(A,B)=>{const wa=Math.floor(A[0]/A[1]),wb=Math.floor(B[0]/B[1]);const fa=N(A[0]-wa*A[1],A[1]),fb=N(B[0]-wb*B[1],B[1]);const q=Q(fa,fb);return P([wa-wb,1],[Math.abs(q[0]),q[1]])};\nconst k1=T(n1),k2=T(n2),k3=T(n3),K=Q(P(k1,k2),k3),x=XL[ix],c=M(K,x);\nconst p=F[ip],q=F[iq],r0=F[ir],s=F[is];\nlet rhs,cw,rr;\nif(sh==0){const t=Q(Q(c,V(p,q)),V(r0,s));rhs=S(p)+' : '+S(q)+' + '+S(r0)+' : '+S(s)+' + '+S(t);cw=V(P(V(p,q),r0),s);cw=P(cw,t);rr=t;}\nelse if(sh==1){const rt=Q(M(p,q),c);rhs=S(p)+' · '+S(q)+' − '+S(rt);cw=M(p,Q(q,rt));rr=rt;}\nelse{const pp=P(c,M(q,r0));rhs=S(pp)+' − '+S(q)+' · '+S(r0);cw=M(Q(pp,q),r0);rr=pp;}\nconst m1=V(c,P(P(k1,k2),k3)),m2=V(K,c),m3=V(cw,K);\nconst ok=K[0]>0&&!E(k1,[1,1])&&!E(k2,[1,1])&&!E(k3,[1,1])&&rr[0]>0&&OK(rr,400,48)&&OK(c,300,48)&&cw[0]>0&&U([x,m1,m2,m3]);\nconst eq=S(k1)+v+' + '+S(k2)+v+' − '+S(k3)+v+' = '+rhs;\nreturn {ok,x,v,eq,s0:S(x),s1:S(m1),s2:S(m2),s3:S(m3),\nt1:'Ұқсас мүшелерді біріктіреміз: ('+S(k1)+' + '+S(k2)+' − '+S(k3)+')'+v+' = '+S(K)+v,\nt2:'Оң жағын есептейміз (алдымен көбейту мен бөлу, сосын қосу мен азайту): '+rhs+' = '+S(c),\nt3:'Теңдеу: '+S(K)+v+' = '+S(c),\nt4:'Көбейткішті табамыз: '+v+' = '+S(c)+' : '+S(K)+' = '+S(x)};})().ok"
+ ],
+ "derive": {
+  "o": "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst U=(a)=>a.every((x,i)=>x[0]>0&&a.every((y,j)=>i===j||!E(x,y)));\nconst OK=(f,n,d)=>f[0]>0&&f[0]<=n&&f[1]<=d;\nconst F=[[1,2],[2,3],[3,4],[5,6],[3,2],[4,3],[9,4],[7,5],[5,2],[10,3],[4,5],[7,4],[8,3],[5,3],[7,6],[11,6],[9,8],[9,5],[3,5],[8,9],[7,3],[5,4],[13,6],[11,4]];\nconst XL=[[1,2],[2,3],[3,4],[3,2],[4,3],[5,2],[5,3],[2,1],[3,1],[4,1],[5,1],[6,1],[5,4],[3,5],[2,5],[7,2],[8,3],[5,6]];\nconst T=(n)=>N(n,12);\nconst W=(A,B)=>{const wa=Math.floor(A[0]/A[1]),wb=Math.floor(B[0]/B[1]);const fa=N(A[0]-wa*A[1],A[1]),fb=N(B[0]-wb*B[1],B[1]);const q=Q(fa,fb);return P([wa-wb,1],[Math.abs(q[0]),q[1]])};\nconst k1=T(n1),k2=T(n2),k3=T(n3),K=Q(P(k1,k2),k3),x=XL[ix],c=M(K,x);\nconst p=F[ip],q=F[iq],r0=F[ir],s=F[is];\nlet rhs,cw,rr;\nif(sh==0){const t=Q(Q(c,V(p,q)),V(r0,s));rhs=S(p)+' : '+S(q)+' + '+S(r0)+' : '+S(s)+' + '+S(t);cw=V(P(V(p,q),r0),s);cw=P(cw,t);rr=t;}\nelse if(sh==1){const rt=Q(M(p,q),c);rhs=S(p)+' · '+S(q)+' − '+S(rt);cw=M(p,Q(q,rt));rr=rt;}\nelse{const pp=P(c,M(q,r0));rhs=S(pp)+' − '+S(q)+' · '+S(r0);cw=M(Q(pp,q),r0);rr=pp;}\nconst m1=V(c,P(P(k1,k2),k3)),m2=V(K,c),m3=V(cw,K);\nconst ok=K[0]>0&&!E(k1,[1,1])&&!E(k2,[1,1])&&!E(k3,[1,1])&&rr[0]>0&&OK(rr,400,48)&&OK(c,300,48)&&cw[0]>0&&U([x,m1,m2,m3]);\nconst eq=S(k1)+v+' + '+S(k2)+v+' − '+S(k3)+v+' = '+rhs;\nreturn {ok,x,v,eq,s0:S(x),s1:S(m1),s2:S(m2),s3:S(m3),\nt1:'Ұқсас мүшелерді біріктіреміз: ('+S(k1)+' + '+S(k2)+' − '+S(k3)+')'+v+' = '+S(K)+v,\nt2:'Оң жағын есептейміз (алдымен көбейту мен бөлу, сосын қосу мен азайту): '+rhs+' = '+S(c),\nt3:'Теңдеу: '+S(K)+v+' = '+S(c),\nt4:'Көбейткішті табамыз: '+v+' = '+S(c)+' : '+S(K)+' = '+S(x)};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шеш: {o.eq}\nДұрыс жауапты таңда.",
+   "options": [
+    "{o.s0}",
+    "{o.s1}",
+    "{o.s2}",
+    "{o.s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ұқсас мүшелерді біріктіреміз, оң жағын амалдар реті бойынша есептейміз (алдымен көбейту мен бөлу), сосын белгісізді табамыз."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: {o.eq}\nЖауабын қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "o.x[0]"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "o.x[1]"
+    }
+   ],
+   "explain": "{o.v} = {o.s0}. Ұқсас мүшелерді біріктіреміз, оң жағын амалдар реті бойынша есептейміз (алдымен көбейту мен бөлу), сосын белгісізді табамыз."
+  },
+  {
+   "type": "order",
+   "text": "{o.eq} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "{o.t1}",
+    "{o.t2}",
+    "{o.t3}",
+    "{o.t4}"
+   ],
+   "explain": "Ұқсас мүшелерді біріктіреміз, оң жағын амалдар реті бойынша есептейміз (алдымен көбейту мен бөлу), сосын белгісізді табамыз."
+  }
+ ]
+}

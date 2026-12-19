@@ -1,0 +1,146 @@
+{
+ "id": "e01-1",
+ "title": "Бөлшекті қосылғышты табу: x+a=b",
+ "source": "E01.1 (Бөлшекті қосылғышты табу: x+a=b)",
+ "params": {
+  "an": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "ad": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12
+   ]
+  },
+  "bn": {
+   "int": [
+    1,
+    60
+   ]
+  },
+  "bd": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12
+   ]
+  },
+  "f": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};const M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);const V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);const P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const E=(x,y)=>x[0]===y[0]&&x[1]===y[1];const Z=(x)=>[-x[0],x[1]];const LC=(a,b)=>a/G(a,b)*b;const S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};const I=(x)=>x[1]===1?String(x[0]):'('+x[0]+'/'+x[1]+')';const a=[an,ad],b=[bn,bd];if(an>=ad||G(an,ad)!==1||G(bn,bd)!==1||bn>5*bd)return false;const x=f<2?Q(b,a):P(b,a);return x[0]>0&&x[1]<=24&&x[0]<=60})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "N": "(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]}",
+  "M": "(x,y)=>N(x[0]*y[0],x[1]*y[1])",
+  "V": "(x,y)=>N(x[0]*y[1],x[1]*y[0])",
+  "P": "(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1])",
+  "Q": "(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1])",
+  "E": "(x,y)=>x[0]===y[0]&&x[1]===y[1]",
+  "Z": "(x)=>[-x[0],x[1]]",
+  "LC": "(a,b)=>a/G(a,b)*b",
+  "S": "(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'}",
+  "I": "(x)=>x[1]===1?String(x[0]):'('+x[0]+'/'+x[1]+')'",
+  "a": "[an,ad]",
+  "b": "[bn,bd]",
+  "x": "f<2?Q(b,a):P(b,a)",
+  "wa": "f<2?P(b,a):Q(b,a)",
+  "nx": "Z(x)",
+  "bw": "Math.floor(b[0]/b[1])",
+  "w3": "P([bw,1],f<2?N(b[0]-bw*b[1]-an,bd):N(b[0]-bw*b[1]+an,bd))",
+  "Lc": "LC(ad,bd)",
+  "ba": "I([b[0]*Lc/b[1],Lc])",
+  "aa": "I([a[0]*Lc/a[1],Lc])",
+  "Sa": "S(a)",
+  "Sb": "S(b)",
+  "Sx": "S(x)",
+  "Swa": "S(wa)",
+  "Snx": "S(nx)",
+  "Sw3": "S(w3)",
+  "Ib": "I(b)",
+  "Ia": "I(a)",
+  "e": "f==0?S(a)+' + x = '+S(b):f==1?'x + '+S(a)+' = '+S(b):'x − '+S(a)+' = '+S(b)",
+  "opr": "f<2?' − ':' + '",
+  "opw": "f<2?' + ':' − '",
+  "rule": "f<2?'Белгісіз қосылғыш = қосынды − белгілі қосылғыш':'Белгісіз кемітілгіш = айырма + азайғыш'",
+  "r1": "'x = '+S(b)+opr+S(a)",
+  "r2": "'x = '+S(b)+opw+S(a)",
+  "r3": "'x = '+S(a)+' − '+S(b)",
+  "r4": "'x = '+S(b)+' : '+S(a)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e}",
+   "options": [
+    "{Sx}",
+    "{Swa}",
+    "{Snx}",
+    "{Sw3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{rule}: x = {Sb}{opr}{Sa} = {Sx}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {e}\nЖауабын қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "x[0]"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "x[1]"
+    }
+   ],
+   "explain": "{rule}: x = {Sb}{opr}{Sa} = {Sx}."
+  },
+  {
+   "type": "text",
+   "text": "{e} теңдеуін шешу үшін қай жазуды қолдану керек?",
+   "options": [
+    "{r1}",
+    "{r2}",
+    "{r3}",
+    "{r4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{rule}, сондықтан x = {Sb}{opr}{Sa}."
+  },
+  {
+   "type": "order",
+   "text": "{e} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "{rule}: x = {Sb}{opr}{Sa}",
+    "Аралас сандарды жай бөлшекке айналдырамыз: {Ib} және {Ia}",
+    "Ортақ бөлімге келтіреміз: {ba}{opr}{aa}",
+    "Есептейміз: x = {Sx}"
+   ],
+   "explain": "Алдымен белгісіз амалды табамыз, сосын бөлшектерді ортақ бөлімге келтіріп есептейміз."
+  }
+ ]
+}
