@@ -1,0 +1,87 @@
+{
+  "id": "af031-1",
+  "title": "(an+z)/z-bn өрнегіне теріс мәндерді қою",
+  "source": "AF031.1 ((an+z):z−bn өрнегіне теріс мәндерді қою)",
+  "params": {
+    "a": {
+      "int": [
+        5,
+        10
+      ]
+    },
+    "b": {
+      "int": [
+        2,
+        6
+      ]
+    },
+    "n": {
+      "int": [
+        -10,
+        -3
+      ]
+    },
+    "z": {
+      "int": [
+        -9,
+        -2
+      ]
+    }
+  },
+  "where": [
+    "(a*n)%z==0"
+  ],
+  "derive": {
+    "H": "(()=>{const ab=Math.abs;const r2=x=>Math.round(ab(x)*100)/100;const dec=x=>String(r2(x)).replace(\".\",\",\");const s=x=>(x<0&&r2(x)>0?\"−\":\"\")+dec(x);const g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n=n/q;d=d/q;const sg=n<0?\"−\":\"\";n=ab(n);if(d==1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:\"\")+\"(\"+r+\"/\"+d+\")\"};const L=t=>{let o=\"\";for(const [c,y] of t){if(!c)continue;const a=ab(c);o+=(c<0?\"−\":(o?\"+\":\"\"))+((y&&a==1)?\"\":dec(a))+(y||\"\")}return o||\"0\"};const LT=t=>{const o=L(t);return o[0]==\"−\"?o:\"+\"+o};const cf=c=>c==1?\"\":c==-1?\"−\":s(c);const t=c=>(c<0?\"− \":\"+ \")+dec(c);return {s,dec,fr,L,LT,cf,t,g}})()",
+    "V": "(a*n/z+1-b*n)",
+    "first": "(a*n+z)/z",
+    "anz": "H.s(a*n+z)",
+    "bn": "H.s(b*n)",
+    "mbn": "H.s(-b*n)",
+    "nS": "H.s(n)",
+    "zS": "H.s(z)",
+    "bnn": "H.s(b*n)"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "({a}n + z) : z − {b}n өрнегін есептеңіз, егер n = {nS}, z = {zS}.",
+      "answer": "V",
+      "distractors": [
+        "V+1",
+        "V-1",
+        "V-2",
+        "a*n/z-b*n",
+        "(a*n+z)/z+b*n",
+        "a*n+1-b*n"
+      ],
+      "explain": "({a}·({nS}) + ({zS})) : ({zS}) = {anz} : ({zS}) = {first}. {b}n = {bn}, минус таңбасы бар: −({bn}) = {mbn}. Жауабы: {first} + {mbn} = {V}."
+    },
+    {
+      "type": "number",
+      "text": "({a}n + z) : z − {b}n өрнегінде n = {nS}, z = {zS}. Алдымен ({a}n + z) : z бөлігін, сосын бүкіл өрнекті есептеңіз.",
+      "fields": [
+        {
+          "answer": "first",
+          "label": "({a}n + z) : z ="
+        },
+        {
+          "answer": "V",
+          "label": "Бүкіл өрнек ="
+        }
+      ],
+      "explain": "({a}·({nS}) + ({zS})) : ({zS}) = {anz} : ({zS}) = {first}. −{b}·({nS}) = {mbn}. {first} + {mbn} = {V}."
+    },
+    {
+      "type": "order",
+      "text": "({a}n + z) : z − {b}n өрнегін n = {nS}, z = {zS} болғанда есептеу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Алымын есептейміз: {a}·({nS}) + ({zS}) = {anz}",
+        "Бөлеміз: {anz} : ({zS}) = {first}",
+        "Минусты есептейміз: −{b}·({nS}) = {mbn}",
+        "Қосамыз: {first} + {mbn} = {V}"
+      ],
+      "explain": "Теріс сандарды көбейткенде және бөлгенде нәтиже оң болады."
+    }
+  ]
+}

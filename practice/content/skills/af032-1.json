@@ -1,0 +1,109 @@
+{
+  "id": "af032-1",
+  "title": "Екі белгісізді теңдеудің натурал шешімін табу",
+  "source": "AF032.1 (Екі белгісізді теңдеудің натурал шешімі)",
+  "params": {
+    "a": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "b": {
+      "int": [
+        3,
+        13
+      ]
+    },
+    "x0": {
+      "int": [
+        1,
+        12
+      ]
+    },
+    "y0": {
+      "int": [
+        1,
+        9
+      ]
+    }
+  },
+  "where": [
+    "a!=b && x0!=y0 && Array.from({length:120},(_,i)=>i+1).filter(x=>{const r=a*x0+b*y0-a*x;return r>0&&r%b==0}).length==1"
+  ],
+  "derive": {
+    "g": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+    "N": "x=>{const r=Math.round(x*1000)/1000;return String(r).replace('.',',').replace('-','−')}",
+    "F": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+    "Mx": "(n,d)=>{const k=g(n,d)||1;n/=k;d/=k;if(d==1)return String(n);const w=Math.floor(n/d);const r=n-w*d;return w>0?w+'('+r+'/'+d+')':'('+n+'/'+d+')'}",
+    "FM": "(n,d)=>{if(d<0){n=-n;d=-d}const s=n<0?'−':'';return s+Mx(Math.abs(n),d)}",
+    "V": "(n,d)=>{if(d<0){n=-n;d=-d}return (n*10)%d==0?N(n/d):F(n,d)}",
+    "T": "(c,v)=>v===''?N(c):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+    "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+    "DF": "(n,d)=>d==1?String(n):Mx(n,d)",
+    "RS": "(a,b)=>(a.length>1||b.length>1)?'('+a+')/('+b+')':a+'/'+b",
+    "W": "s=>s.length>1?'('+s+')':s",
+    "c": "a*x0+b*y0",
+    "eq": "a+'x+'+b+'y = '+(a*x0+b*y0)",
+    "pr": "x0*y0",
+    "sm": "x0+y0",
+    "ax": "a*x0",
+    "by": "b*y0",
+    "rest": "(a*x0+b*y0)-b"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "x, y — натурал сандар және {eq}. x·y = ?",
+      "fields": [
+        {
+          "label": "x·y =",
+          "answer": "pr"
+        }
+      ],
+      "explain": "Тек x = {x0}, y = {y0} қана натурал шешім береді: {a}·{x0} + {b}·{y0} = {c}. Көбейтіндісі: {pr}."
+    },
+    {
+      "type": "choice",
+      "text": "x, y — натурал сандар және {eq}. x·y неге тең?",
+      "answer": "pr",
+      "distractors": [
+        "sm",
+        "ax",
+        "by",
+        "pr+x0",
+        "pr+y0",
+        "pr-x0",
+        "pr-y0",
+        "sm+pr"
+      ],
+      "explain": "Тек x = {x0}, y = {y0} қана натурал шешім береді: {a}·{x0} + {b}·{y0} = {c}. Көбейтіндісі: {pr}."
+    },
+    {
+      "type": "number",
+      "text": "x, y — натурал сандар және {eq}. x пен y сандарын тап.",
+      "fields": [
+        {
+          "label": "x =",
+          "answer": "x0"
+        },
+        {
+          "label": "y =",
+          "answer": "y0"
+        }
+      ],
+      "explain": "y = 1, 2, 3, ... мәндерін тексереміз: {c} − {b}y саны {a}-ға бөлінуі керек. Тек y = {y0} болғанда x = {x0}."
+    },
+    {
+      "type": "order",
+      "text": "x, y — натурал сандар және {eq}. x·y табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "{a}x = {c} − {b}y теңдігін жаз",
+        "y = 1, 2, 3, ... мәндерін қойып, {c} − {b}y саны {a}-ға бөлінетінін тексер",
+        "Дұрыс жұп: x = {x0}, y = {y0}",
+        "Жауабы: x·y = {pr}"
+      ],
+      "explain": "Натурал шешімді үлкен коэффициентті белгісіз бойынша таңдап табамыз."
+    }
+  ]
+}

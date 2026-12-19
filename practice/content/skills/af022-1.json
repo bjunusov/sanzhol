@@ -1,0 +1,112 @@
+{
+  "id": "af022-1",
+  "title": "Жақша мен амал таңбаларын қойып теңдік жасау",
+  "source": "AF022.1 (Амал таңбаларын қою)",
+  "params": {
+    "a": {
+      "int": [
+        2,
+        12
+      ]
+    },
+    "b": {
+      "int": [
+        2,
+        12
+      ]
+    },
+    "c": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "d": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "o1": {
+      "int": [
+        0,
+        3
+      ]
+    },
+    "o2": {
+      "int": [
+        0,
+        3
+      ]
+    },
+    "o3": {
+      "int": [
+        0,
+        3
+      ]
+    }
+  },
+  "where": [
+    "(()=>{const ap=(x,o,y)=>o==0?x+y:o==1?x-y:o==2?x*y:x/y;const r=(p,q,s)=>ap(ap(ap(a,p,b),q,c),s,d);const r1=ap(a,o1,b),r2=ap(r1,o2,c),R=r(o1,o2,o3); if(!Number.isInteger(r1)||!Number.isInteger(r2)||!Number.isInteger(R)||r1<=0||r2<=0||R<=0||R>150)return false; const w1=r((o1+1)%4,o2,o3),w2=r(o1,(o2+2)%4,o3),w3=r(o1,o2,(o3+3)%4); return Math.abs(w1-R)>1e-9&&Math.abs(w2-R)>1e-9&&Math.abs(w3-R)>1e-9})()"
+  ],
+  "derive": {
+    "g": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+    "N": "x=>{const r=Math.round(x*1000)/1000;return String(r).replace('.',',').replace('-','−')}",
+    "F": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+    "Mx": "(n,d)=>{const k=g(n,d)||1;n/=k;d/=k;if(d==1)return String(n);const w=Math.floor(n/d);const r=n-w*d;return w>0?w+'('+r+'/'+d+')':'('+n+'/'+d+')'}",
+    "FM": "(n,d)=>{if(d<0){n=-n;d=-d}const s=n<0?'−':'';return s+Mx(Math.abs(n),d)}",
+    "V": "(n,d)=>{if(d<0){n=-n;d=-d}return (n*10)%d==0?N(n/d):F(n,d)}",
+    "T": "(c,v)=>v===''?N(c):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+    "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+    "DF": "(n,d)=>d==1?String(n):Mx(n,d)",
+    "RS": "(a,b)=>(a.length>1||b.length>1)?'('+a+')/('+b+')':a+'/'+b",
+    "ap": "(x,o,y)=>o==0?x+y:o==1?x-y:o==2?x*y:x/y",
+    "sg": "o=>['+','−','·',':'][o]",
+    "s1": "sg(o1)",
+    "s2": "sg(o2)",
+    "s3": "sg(o3)",
+    "r1": "ap(a,o1,b)",
+    "r2": "ap(r1,o2,c)",
+    "R": "ap(r2,o3,d)",
+    "ans": "sg(o1)+', '+sg(o2)+', '+sg(o3)",
+    "w1": "sg((o1+1)%4)+', '+sg(o2)+', '+sg(o3)",
+    "w2": "sg(o1)+', '+sg((o2+2)%4)+', '+sg(o3)",
+    "w3": "sg(o1)+', '+sg(o2)+', '+sg((o3+3)%4)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Теңдік дұрыс болу үшін бос орындарға амал таңбаларын (+, −, ·, :) қой:\n(({a} ◻ {b}) ◻ {c}) ◻ {d} = {R}",
+      "options": [
+        "{ans}",
+        "{w1}",
+        "{w2}",
+        "{w3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{a} {s1} {b} = {r1}; {r1} {s2} {c} = {r2}; {r2} {s3} {d} = {R}."
+    },
+    {
+      "type": "number",
+      "text": "Есепте: (({a} {s1} {b}) {s2} {c}) {s3} {d}",
+      "fields": [
+        {
+          "label": "=",
+          "answer": "R"
+        }
+      ],
+      "explain": "Алдымен ішкі жақша: {a} {s1} {b} = {r1}; сосын {r1} {s2} {c} = {r2}; соңында {r2} {s3} {d} = {R}."
+    },
+    {
+      "type": "order",
+      "text": "(({a} {s1} {b}) {s2} {c}) {s3} {d} өрнегін есептеу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "Ішкі жақшаны есепте: {a} {s1} {b} = {r1}",
+        "Келесі амал: {r1} {s2} {c} = {r2}",
+        "Соңғы амал: {r2} {s3} {d} = {R}",
+        "Жауабы: {R}"
+      ],
+      "explain": "Амалдар жақша ішінен басталып, солдан оңға қарай орындалады."
+    }
+  ]
+}

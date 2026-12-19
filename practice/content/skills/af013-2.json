@@ -1,0 +1,163 @@
+{
+ "id": "af013-2",
+ "title": "Бөлшек коэффициентті ұқсас мүшелерді біріктіру",
+ "source": "AF013.2 (бөлшек коэффициентті ұқсас мүшелер)",
+ "params": {
+  "L": {
+   "pick": [
+    "x",
+    "y",
+    "a",
+    "t",
+    "z"
+   ]
+  },
+  "q": {
+   "pick": [
+    6,
+    8,
+    10,
+    12,
+    15,
+    20
+   ]
+  },
+  "n1": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "n2": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "n3": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "X": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "q2": {
+   "pick": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  "m1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m2": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "X2": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "rr": {
+   "int": [
+    1,
+    99
+   ]
+  }
+ },
+ "where": [
+  "n1<n2",
+  "n2<n3",
+  "n3<q",
+  "m1>m2",
+  "m1<q2"
+ ],
+ "derive": {
+  "F": "(n,d)=>{const gc=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const g=gc(n,d)||1;n=n/g;d=d/g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';const m=Math.abs(n);if(d===1)return s+m;const w=Math.floor(m/d);const r=m-w*d;return w?s+w+'('+r+'/'+d+')':s+'('+m+'/'+d+')'}",
+  "FT": "(n,d,v,first)=>{const gc=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const g=gc(n,d)||1;n=n/g;d=d/g;if(d<0){n=-n;d=-d}const neg=n<0;const m=Math.abs(n);const body=d===1?((m===1&&v!=='')?'':String(m)):'('+m+'/'+d+')';const sg=first?(neg?'−':''):(neg?' − ':' + ');return sg+body+v}",
+  "N": "n1+n2+n3",
+  "KS": "F(N,q)",
+  "rhs3": "F(N*X,q)",
+  "eq3": "FT(n1,q,L,true)+FT(n2,q,L,false)+FT(n3,q,L,false)+' = '+rhs3",
+  "lhs3": "FT(n1,q,L,true)+FT(n2,q,L,false)+FT(n3,q,L,false)",
+  "k2": "m1-m2",
+  "tot": "2*X2*k2",
+  "r1": "1+Math.floor(rr/100*(tot-1))",
+  "r2": "tot-r1",
+  "p2": "2*q2",
+  "eq2": "FT(m1,q2,L,true)+FT(-m2,q2,L,false)+' = ('+r1+'/'+p2+') + ('+r2+'/'+p2+')'",
+  "Rv": "(r1+r2)/p2",
+  "Kadd": "(m1+m2)/q2",
+  "K2": "F(k2,q2)",
+  "o1": "F(N,3*q)",
+  "o2": "F(n1*n2*n3,q)",
+  "o3": "String(N)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {eq3}",
+   "fields": [
+    {
+     "label": "{L} =",
+     "answer": "X"
+    }
+   ],
+   "explain": "Коэффициенттерді қосамыз: {KS}. Сонда {KS} · {L} = {rhs3}, бөлсек {L} = {X}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңіз: {eq2}\n{L} = ?",
+   "answer": "X2",
+   "distractors": [
+    "Rv/Kadd",
+    "Rv",
+    "X2*q2",
+    "X2*k2",
+    "k2/q2/Rv",
+    "X2+q2"
+   ],
+   "explain": "Коэффициенттерді азайтамыз: ({m1}/{q2}) − ({m2}/{q2}) = {K2}. Оң жағы: ({r1}/{p2}) + ({r2}/{p2}) = ({tot}/{p2}). Бөлеміз: {L} = {X2}."
+  },
+  {
+   "type": "text",
+   "text": "{lhs3} қосындысындағы ұқсас мүшелерді біріктірсек, {L}-тің коэффициенті қандай болады?",
+   "options": [
+    "{KS}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімдері бірдей бөлшектердің алымдарын қосамыз, бөлімі өзгермейді: ({N}/{q}) = {KS}."
+  },
+  {
+   "type": "order",
+   "text": "{eq3} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "{L}-ті жақшаға шығарамыз: ({n1}/{q} + {n2}/{q} + {n3}/{q}) · {L} = {rhs3}",
+    "Коэффициенттерді қосамыз: ({N}/{q}) · {L} = {rhs3}",
+    "Екі жағын коэффициентке бөлеміз: {L} = {rhs3} : {KS}",
+    "Жауабы: {L} = {X}"
+   ],
+   "explain": "Алдымен ұқсас мүшелерді біріктіреміз, содан кейін коэффициентке бөлеміз."
+  }
+ ]
+}

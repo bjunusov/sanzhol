@@ -1,0 +1,132 @@
+{
+ "id": "af058-1",
+ "title": "Ондық коэффициентті бір белгісізді теңдеуді шешу",
+ "source": "AF058.1 (Ондық коэффициентті теңдеу)",
+ "params": {
+  "x": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "at": {
+   "int": [
+    11,
+    60
+   ]
+  },
+  "ct": {
+   "int": [
+    11,
+    60
+   ]
+  },
+  "bt": {
+   "int": [
+    1,
+    90
+   ]
+  },
+  "kd": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "am": {
+   "int": [
+    2,
+    99
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const D=(x)=>String(Math.round(x*100)/100).replace('.',',');const M=(x)=>x<0?'−'+D(-x):D(x);const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const NR=(x)=>{const g=G(x[0],x[1])||1;let n=x[0]/g,d=x[1]/g;if(d<0){n=-n;d=-d}return [n,d]};const FA=(x,y)=>NR([x[0]*y[1]+y[0]*x[1],x[1]*y[1]]);const FS=(x,y)=>NR([x[0]*y[1]-y[0]*x[1],x[1]*y[1]]);const FM=(x,y)=>NR([x[0]*y[0],x[1]*y[1]]);const FD=(x,y)=>NR([x[0]*y[1],x[1]*y[0]]);const IM=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';return r[1]===1?s+Math.abs(r[0]):s+'('+Math.abs(r[0])+'/'+r[1]+')'};const MX=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';const n=Math.abs(r[0]),d=r[1];if(d===1)return s+n;const w=Math.floor(n/d),p=n-w*d;return s+(w?w:'')+'('+p+'/'+d+')'};const J=(l)=>{const r=l.filter(t=>Math.abs(t[0])>1e-9).map((t,i)=>{const a=Math.abs(t[0]);return (t[0]<0?'−':(i?'+':''))+((a===1&&t[1]!=='')?'':D(a))+t[1]}).join('');return r===''?'0':r};const R2=(x)=>Math.round(x*100)/100;const V=(x)=>x[0]/x[1];const LCM=(a,b)=>a*b/G(a,b);const a=at/10,c=ct/10,b=bt/10;const dt=(at-ct)*x+bt;const d=dt/10;const eq=D(a)+'x+'+D(b)+'='+D(c)+'x+'+D(d);const xs=sg*x;const dts=(at-ct)*xs+bt;const eq2=J([[a,'x'],[b,'']])+'='+J([[c,'x'],[dts/10,'']]);const t0=M(xs),w1=M(R2((dts+bt)/(at-ct))),w2=M(-xs),w3=M(R2((dts-bt)/(at+ct)));const dm=D((at-ct)/10),db=D((dt-bt)/10);const aS='0,'+String(am).padStart(kd,'0');const x0=m*Math.pow(10,e);const bb=am*m*Math.pow(10,e-kd);const eq3='x·'+aS+'='+bb;;return (at>ct&&dt>0&&dts!==0&&(at-ct)*xs+bt!==0&&am<Math.pow(10,kd)&&am%10!==0&&e>=kd)})()"
+ ],
+ "derive": {
+  "Z_": "(()=>{const D=(x)=>String(Math.round(x*100)/100).replace('.',',');const M=(x)=>x<0?'−'+D(-x):D(x);const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const NR=(x)=>{const g=G(x[0],x[1])||1;let n=x[0]/g,d=x[1]/g;if(d<0){n=-n;d=-d}return [n,d]};const FA=(x,y)=>NR([x[0]*y[1]+y[0]*x[1],x[1]*y[1]]);const FS=(x,y)=>NR([x[0]*y[1]-y[0]*x[1],x[1]*y[1]]);const FM=(x,y)=>NR([x[0]*y[0],x[1]*y[1]]);const FD=(x,y)=>NR([x[0]*y[1],x[1]*y[0]]);const IM=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';return r[1]===1?s+Math.abs(r[0]):s+'('+Math.abs(r[0])+'/'+r[1]+')'};const MX=(x)=>{const r=NR(x);const s=r[0]<0?'−':'';const n=Math.abs(r[0]),d=r[1];if(d===1)return s+n;const w=Math.floor(n/d),p=n-w*d;return s+(w?w:'')+'('+p+'/'+d+')'};const J=(l)=>{const r=l.filter(t=>Math.abs(t[0])>1e-9).map((t,i)=>{const a=Math.abs(t[0]);return (t[0]<0?'−':(i?'+':''))+((a===1&&t[1]!=='')?'':D(a))+t[1]}).join('');return r===''?'0':r};const R2=(x)=>Math.round(x*100)/100;const V=(x)=>x[0]/x[1];const LCM=(a,b)=>a*b/G(a,b);const a=at/10,c=ct/10,b=bt/10;const dt=(at-ct)*x+bt;const d=dt/10;const eq=D(a)+'x+'+D(b)+'='+D(c)+'x+'+D(d);const xs=sg*x;const dts=(at-ct)*xs+bt;const eq2=J([[a,'x'],[b,'']])+'='+J([[c,'x'],[dts/10,'']]);const t0=M(xs),w1=M(R2((dts+bt)/(at-ct))),w2=M(-xs),w3=M(R2((dts-bt)/(at+ct)));const dm=D((at-ct)/10),db=D((dt-bt)/10);const aS='0,'+String(am).padStart(kd,'0');const x0=m*Math.pow(10,e);const bb=am*m*Math.pow(10,e-kd);const eq3='x·'+aS+'='+bb;;return {a,b,c,d,eq,eq2,t0,w1,w2,w3,dm,db,eq3,x0,bb,aS}})()",
+  "a": "Z_.a",
+  "b": "Z_.b",
+  "c": "Z_.c",
+  "d": "Z_.d",
+  "eq": "Z_.eq",
+  "eq2": "Z_.eq2",
+  "t0": "Z_.t0",
+  "w1": "Z_.w1",
+  "w2": "Z_.w2",
+  "w3": "Z_.w3",
+  "dm": "Z_.dm",
+  "db": "Z_.db",
+  "eq3": "Z_.eq3",
+  "x0": "Z_.x0",
+  "bb": "Z_.bb",
+  "aS": "Z_.aS"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {eq}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x"
+    }
+   ],
+   "explain": "Белгісізді сол жаққа, сандарды оң жаққа жинаймыз (ауыстырғанда таңба өзгереді): {a}x − {c}x = {d} − {b}. Сонда {dm}x = {db}, x = {x}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {eq2}",
+   "options": [
+    "{t0}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Мүшені теңдіктің екінші жағына ауыстырғанда таңбасы қарама-қарсыға өзгереді. Жауабы: x = {t0}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңіз: {eq3}",
+   "answer": "x0",
+   "distractors": [
+    "x0*10",
+    "x0/10",
+    "x0*100",
+    "x0/100"
+   ],
+   "explain": "x = {bb} : {aS} = {x0}. Ондық бөлшекке бөлгенде үтір оңға жылжиды."
+  },
+  {
+   "type": "order",
+   "text": "{eq} теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Белгісізі бар мүшелерді сол жаққа, сандарды оң жаққа жинаймыз: {a}x − {c}x = {d} − {b}",
+    "Ұқсас мүшелерді біріктіреміз: {dm}x = {db}",
+    "Екі жағын {dm}-ға бөлеміз: x = {db} : {dm}",
+    "Жауабы: x = {x}"
+   ],
+   "explain": "Ауыстырылған мүшенің таңбасы өзгереді."
+  }
+ ]
+}

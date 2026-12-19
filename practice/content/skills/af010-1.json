@@ -1,0 +1,192 @@
+{
+  "id": "af010-1",
+  "title": "Айнымалының берілген мәнін қойып өрнекті есептеу",
+  "source": "AF010.1 (Айнымалының мәнін қойып есептеу)",
+  "params": {
+    "ra": {
+      "int": [
+        5,
+        120
+      ]
+    },
+    "rb": {
+      "int": [
+        5,
+        120
+      ]
+    },
+    "x": {
+      "int": [
+        2,
+        5
+      ]
+    },
+    "c3": {
+      "int": [
+        1,
+        2
+      ]
+    },
+    "c2": {
+      "int": [
+        1,
+        3
+      ]
+    },
+    "c1": {
+      "int": [
+        1,
+        3
+      ]
+    },
+    "c0": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "p": {
+      "int": [
+        1,
+        7
+      ]
+    },
+    "q": {
+      "int": [
+        1,
+        7
+      ]
+    },
+    "r": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "s": {
+      "int": [
+        1,
+        5
+      ]
+    },
+    "k": {
+      "int": [
+        1,
+        6
+      ]
+    },
+    "c0f": {
+      "pick": [
+        1,
+        2,
+        2.5,
+        5,
+        0.5
+      ]
+    },
+    "pf": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "qf": {
+      "int": [
+        1,
+        9
+      ]
+    }
+  },
+  "where": [
+    "ra!=rb",
+    "p!=q",
+    "2*qf!=pf",
+    "Math.abs((2*qf-pf)/(2*c0f)*10-Math.round((2*qf-pf)/(2*c0f)*10))<1e-9"
+  ],
+  "derive": {
+    "H": "(()=>{const ab=Math.abs;const r2=x=>Math.round(ab(x)*100)/100;const dec=x=>String(r2(x)).replace(\".\",\",\");const s=x=>(x<0&&r2(x)>0?\"−\":\"\")+dec(x);const g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n=n/q;d=d/q;const sg=n<0?\"−\":\"\";n=ab(n);if(d==1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:\"\")+\"(\"+r+\"/\"+d+\")\"};const L=t=>{let o=\"\";for(const [c,y] of t){if(!c)continue;const a=ab(c);o+=(c<0?\"−\":(o?\"+\":\"\"))+((y&&a==1)?\"\":dec(a))+(y||\"\")}return o||\"0\"};const LT=t=>{const o=L(t);return o[0]==\"−\"?o:\"+\"+o};const cf=c=>c==1?\"\":c==-1?\"−\":s(c);const t=c=>(c<0?\"− \":\"+ \")+dec(c);return {s,dec,fr,L,LT,cf,t,g}})()",
+    "pa": "-ra/10",
+    "pb": "-rb/10",
+    "paS": "H.s(pa)",
+    "pbS": "H.s(pb)",
+    "o1": "H.s(pa+pb)",
+    "o2": "H.s(-(pa+pb))",
+    "o3": "H.s(pa-pb)",
+    "o4": "H.s(pb-pa)",
+    "cube": "c3*x**3+c2*x**2+c1*x+c0",
+    "x3": "x**3",
+    "x2": "x**2",
+    "cc3": "H.cf(c3)",
+    "cc2": "H.cf(c2)",
+    "cc1": "H.cf(c1)",
+    "V": "(-p-q-r+s)*(-k)+p*q+r*s",
+    "W1": "(-k-p)*(-k-q)+(-k+r)*(-k-s)",
+    "W2": "(k-p)*(k-q)-(k+r)*(k-s)",
+    "W3": "(-k-p)*(-k-q)",
+    "W4": "(-p-q-r+s)*(-k)+p*q-r*s",
+    "oV": "H.s(V)",
+    "oW1": "H.s(W1)",
+    "oW2": "H.s(W2)",
+    "oW3": "H.s(W3)",
+    "oW4": "H.s(W4)",
+    "mk": "H.s(-k)",
+    "FV": "(2*qf-pf)/(2*c0f)",
+    "c0S": "H.dec(c0f)",
+    "oF": "H.s(FV)",
+    "oF2": "H.s(-FV)",
+    "oF3": "H.s((qf-pf)/c0f)",
+    "oF4": "H.s(-(pf+2*qf)/(2*c0f))",
+    "cS": "H.s(-c0f)"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "a = {paS} және b = {pbS} болса, a + b өрнегінің мәнін табыңыз.",
+      "options": [
+        "{o1}",
+        "{o2}",
+        "{o3}",
+        "{o4}"
+      ],
+      "answerIndex": "0",
+      "explain": "Теріс сандарды қосамыз: {paS} + ({pbS}) = {o1}."
+    },
+    {
+      "type": "choice",
+      "text": "x = {x} болса, {cc3}x³ + {cc2}x² + {cc1}x + {c0} өрнегінің сандық мәнін табыңыз.",
+      "answer": "cube",
+      "distractors": [
+        "c3*x**3+c2*x**2+c1*x",
+        "3*c3*x+2*c2*x+c1*x+c0",
+        "(c3*x)**3+(c2*x)**2+c1*x+c0",
+        "c3*x**3+c2*x**2+c1*x**2+c0",
+        "cube+c0"
+      ],
+      "explain": "Дәрежені есептейміз: x³ = {x3}, x² = {x2}. Сонан соң бәрін қосамыз: {cube}."
+    },
+    {
+      "type": "text",
+      "text": "a = {mk} болса, (a − {p})(a − {q}) − (a + {r})(a − {s}) өрнегінің мәнін табыңыз.",
+      "options": [
+        "{oV}",
+        "{oW1}",
+        "{oW2}",
+        "{oW3}"
+      ],
+      "answerIndex": "0",
+      "explain": "a-ның орнына {mk} қойып, әр көбейтіндіні бөлек есептейміз, сосын азайтамыз. Екінші көбейтіндінің алдындағы минусты ұмытпаңыз. Жауабы: {oV}."
+    },
+    {
+      "type": "text",
+      "text": "c = {cS} болса, {pf} : (2c) − {qf} : c өрнегінің мәнін табыңыз.",
+      "options": [
+        "{oF}",
+        "{oF2}",
+        "{oF3}",
+        "{oF4}"
+      ],
+      "answerIndex": "0",
+      "explain": "{pf} : (2·({cS})) − {qf} : ({cS}) = {oF}."
+    }
+  ]
+}

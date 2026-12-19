@@ -1,0 +1,137 @@
+{
+  "id": "af036-1",
+  "title": "Өлшем бірліктерін түрлендіріп, амалдар орындау",
+  "source": "AF036.1 (Ұзындық, аудан, көлем бірліктерін түрлендіру)",
+  "params": {
+    "A": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "B": {
+      "int": [
+        10,
+        95
+      ]
+    },
+    "op": {
+      "pick": [
+        0,
+        1
+      ]
+    },
+    "sh": {
+      "pick": [
+        {
+          "u1": "см²",
+          "u2": "дм²",
+          "t": "мм²",
+          "f1": 100,
+          "f2": 10000,
+          "k": 3,
+          "g1": 10,
+          "g2": 100
+        },
+        {
+          "u1": "см²",
+          "u2": "м²",
+          "t": "см²",
+          "f1": 1,
+          "f2": 10000,
+          "k": 4,
+          "g1": 1,
+          "g2": 100
+        }
+      ]
+    },
+    "p10": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "q": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "c": {
+      "int": [
+        2,
+        99
+      ]
+    }
+  },
+  "derive": {
+    "H": "(()=>{const ab=Math.abs;const r2=x=>Math.round(ab(x)*100)/100;const dec=x=>String(r2(x)).replace(\".\",\",\");const s=x=>(x<0&&r2(x)>0?\"−\":\"\")+dec(x);const g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n=n/q;d=d/q;const sg=n<0?\"−\":\"\";n=ab(n);if(d==1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:\"\")+\"(\"+r+\"/\"+d+\")\"};const L=t=>{let o=\"\";for(const [c,y] of t){if(!c)continue;const a=ab(c);o+=(c<0?\"−\":(o?\"+\":\"\"))+((y&&a==1)?\"\":dec(a))+(y||\"\")}return o||\"0\"};const LT=t=>{const o=L(t);return o[0]==\"−\"?o:\"+\"+o};const cf=c=>c==1?\"\":c==-1?\"−\":s(c);const t=c=>(c<0?\"− \":\"+ \")+dec(c);return {s,dec,fr,L,LT,cf,t,g}})()",
+    "sg": "op==0?-1:1",
+    "opS": "op==0?'−':'+'",
+    "res": "100*A+(op==0?-1:1)*B",
+    "total": "Math.round(((p10/10)*sh.f1+(q/Math.pow(10,sh.k))*sh.f2)*100)/100",
+    "v1s": "H.dec(p10/10)",
+    "v2s": "'0,'+String(q).padStart(sh.k,'0')",
+    "v1t": "Math.round(p10/10*sh.f1*100)/100",
+    "v2t": "Math.round(q/Math.pow(10,sh.k)*sh.f2*100)/100",
+    "m1": "Math.round(((p10/10)*sh.g1+(q/Math.pow(10,sh.k))*sh.g2)*100)/100",
+    "m2": "Math.round(((p10/10)*sh.f1+q/Math.pow(10,sh.k))*100)/100",
+    "m3": "Math.round(((p10/10)+(q/Math.pow(10,sh.k))*sh.f2)*100)/100",
+    "vol": "'0,'+String(c).padStart(7,'0')",
+    "volAns": "c/10",
+    "aw": "100*A",
+    "bw": "B"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "{A} м {opS} {B} см = ? см",
+      "answer": "res",
+      "distractors": [
+        "10*A+(op==0?-1:1)*B",
+        "1000*A+(op==0?-1:1)*B",
+        "A+(op==0?-1:1)*B",
+        "100*A-(op==0?-1:1)*B",
+        "res*10"
+      ],
+      "unit": "см",
+      "explain": "1 м = 100 см, сондықтан {A} м = {aw} см. Сонан соң {aw} {opS} {B} = {res} см."
+    },
+    {
+      "type": "choice",
+      "text": "{v1s} {sh.u1} + {v2s} {sh.u2} = ? {sh.t}",
+      "answer": "total",
+      "distractors": [
+        "m1",
+        "m2",
+        "m3",
+        "total*10",
+        "total/10"
+      ],
+      "unit": "{sh.t}",
+      "explain": "Екі шаманы да {sh.t}-ге келтіреміз: {v1s} {sh.u1} = {v1t} {sh.t}, {v2s} {sh.u2} = {v2t} {sh.t}. Қосамыз: {v1t} + {v2t} = {total}. Аудан бірліктерінде 1 дм² = 100 см², 1 м² = 10 000 см²."
+    },
+    {
+      "type": "number",
+      "text": "{vol} м³ = ? см³",
+      "fields": [
+        {
+          "answer": "volAns",
+          "unit": "см³"
+        }
+      ],
+      "explain": "1 м³ = 1 000 000 см³. {vol}·1 000 000 = {volAns} см³."
+    },
+    {
+      "type": "order",
+      "text": "{v1s} {sh.u1} + {v2s} {sh.u2} қосындысын есептеу қадамдарын дұрыс ретімен қой (жауабы {sh.t}).",
+      "steps": [
+        "Шамаларды ортақ бірлікке ({sh.t}) келтіреміз",
+        "{v1s} {sh.u1} = {v1t} {sh.t}",
+        "{v2s} {sh.u2} = {v2t} {sh.t}",
+        "Қосамыз: {v1t} + {v2t} = {total} {sh.t}"
+      ],
+      "explain": "Әр түрлі бірліктегі шамаларды қосу үшін алдымен бір бірлікке келтіреміз."
+    }
+  ]
+}

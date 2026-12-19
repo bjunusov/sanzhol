@@ -1,0 +1,117 @@
+{
+ "id": "af013-1",
+ "title": "x/n±a/b=c/d түріндегі теңдеуді шешу",
+ "source": "AF013.1 (x/n±a/b=c/d теңдеуі)",
+ "params": {
+  "n": {
+   "pick": [
+    8,
+    12,
+    20,
+    24,
+    30,
+    36,
+    40,
+    60
+   ]
+  },
+  "o": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12
+   ]
+  }
+ },
+ "where": [
+  "a<b",
+  "c<d",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b)===1",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(c,d)===1",
+  "c*b-o*a*d>0",
+  "(n*(c*b-o*a*d))%(b*d)===0",
+  "n*(c*b-o*a*d)/(b*d)<=60"
+ ],
+ "derive": {
+  "F": "(n,d)=>{const gc=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};const g=gc(n,d)||1;n=n/g;d=d/g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';const m=Math.abs(n);if(d===1)return s+m;const w=Math.floor(m/d);const r=m-w*d;return w?s+w+'('+r+'/'+d+')':s+'('+m+'/'+d+')'}",
+  "num": "c*b-o*a*d",
+  "den": "b*d",
+  "X": "n*num/den",
+  "op": "o>0?'+':'−'",
+  "mv": "o>0?'−':'+'",
+  "cb": "c*b",
+  "ad": "a*d"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: (x/{n}) {op} ({a}/{b}) = ({c}/{d})",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "X"
+    }
+   ],
+   "explain": "Белгісізі бар мүшені жалғыз қалдырамыз: x/{n} = ({c}/{d}) {mv} ({a}/{b}) = ({num}/{den}). Екі жағын {n} санына көбейтеміз: x = {X}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңіз: (x/{n}) {op} ({a}/{b}) = ({c}/{d})\nx = ?",
+   "answer": "X",
+   "distractors": [
+    "n*(c*b+o*a*d)/den",
+    "num/den",
+    "n*(c-o*a)",
+    "X+n",
+    "n*c/d",
+    "X-n"
+   ],
+   "explain": "x/{n} = ({c}/{d}) {mv} ({a}/{b}) = ({num}/{den}); x = {n} · ({num}/{den}) = {X}."
+  },
+  {
+   "type": "order",
+   "text": "(x/{n}) {op} ({a}/{b}) = ({c}/{d}) теңдеуін шешу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Бөлшегі бар мүшені жалғыз қалдырамыз: x/{n} = ({c}/{d}) {mv} ({a}/{b})",
+    "Ортақ бөлімге келтіреміз: x/{n} = ({cb}/{den}) {mv} ({ad}/{den})",
+    "Есептейміз: x/{n} = ({num}/{den})",
+    "Екі жағын {n} санына көбейтеміз: x = {X}"
+   ],
+   "explain": "Алдымен x/{n}-ді жалғыз қалдырамыз, содан кейін ортақ бөлімге келтіреміз."
+  }
+ ]
+}
