@@ -1,0 +1,62 @@
+{
+  "id": "fa03-1",
+  "title": "Санның жай бөлгіштерінің санын табу",
+  "source": "FA03.1 (Санның жай бөлгіштерінің санын табу)",
+  "params": {
+    "N": {
+      "int": [
+        30,
+        999
+      ]
+    }
+  },
+  "where": [
+    "(()=>{const F=(n)=>{const r=[];for(let p=2;p*p<=n;p++){if(n%p==0){let e=0;while(n%p==0){n/=p;e++}r.push([p,e])}}if(n>1)r.push([n,1]);return r};const f=F(N);const om=f.reduce((s,x)=>s+x[1],0);return f.length>=1&&f.length<=4&&om>=2&&om!=f.length||f.length>=2})()"
+  ],
+  "derive": {
+    "F": "(n)=>{const r=[];for(let p=2;p*p<=n;p++){if(n%p==0){let e=0;while(n%p==0){n/=p;e++}r.push([p,e])}}if(n>1)r.push([n,1]);return r}",
+    "SP": "(s)=>String(s).replace(/[0-9mn+\\-]/g,c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','m':'ᵐ','n':'ⁿ','+':'⁺','-':'⁻'}[c]))",
+    "fac": "F(N)",
+    "w": "fac.length",
+    "Om": "fac.reduce((s,x)=>s+x[1],0)",
+    "dn": "fac.reduce((s,x)=>s*(x[1]+1),1)",
+    "fs": "fac.map(x=>x[1]>1?x[0]+SP(x[1]):String(x[0])).join('·')",
+    "pl": "fac.map(x=>x[0]).join(', ')"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "{N} санының неше жай бөлгіші бар?",
+      "fields": [
+        {
+          "answer": "F(N).length"
+        }
+      ],
+      "explain": "{N} = {fs}. Жай бөлгіштері: {pl}. Саны: {w}."
+    },
+    {
+      "type": "choice",
+      "text": "{N} санының жай бөлгіштерінің саны қанша?",
+      "answer": "F(N).length",
+      "distractors": [
+        "Om",
+        "dn",
+        "w+1",
+        "w-1",
+        "w+2",
+        "Om+1"
+      ],
+      "explain": "{N} = {fs}. Әртүрлі жай көбейткіштер: {pl}, олар {w} дана."
+    },
+    {
+      "type": "order",
+      "text": "{N} санының жай бөлгіштерінің санын табу қадамдарын дұрыс ретімен қой.",
+      "steps": [
+        "{N} санын жай көбейткіштерге жіктейміз: {N} = {fs}",
+        "Әртүрлі жай көбейткіштерді жазамыз: {pl}",
+        "Оларды санаймыз: {w}"
+      ],
+      "explain": "Қайталанатын көбейткіш бір рет саналады."
+    }
+  ]
+}

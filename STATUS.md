@@ -1,10 +1,11 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Modulus, functions, inequalities, time)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Divisibility, powers, scale, expressions)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
+| Бөлінгіштік, дәреже, масштаб, өрнектер (divisibility, powers, scale, expressions) | 121 / 130 | 7 sections, 61 subtopics, families DI, FA, GC, GL, GS, LC, PRM, PO, PA, PE, AL, PC, SC, PR, RA, UN, GE, AV, ME, SE, SM, CE, CU, EQ, VO (teacher's codes; her `SY01` here is written `SM01` because `SY` belongs to the systems topic), ids `di01-2`, `sc05-3` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). Topic id `dg-divisibility`. From 502 questions; grade is a placeholder 6. 9 skills not built (garbled, puzzle or picture-only questions) |
 | Модуль, функция, теңсіздік, уақыт (modulus, functions, inequalities, time) | 107 / 118 | 6 sections, 61 subtopics: modulus MA01–MA16 (the teacher's A-files, written `MA` because `A01–A17` already belong to Fractions 1), functions F01–F17, inequalities I01–I13, general N01–N03, time T01–T12. Ids `ma05-4`, `f04-1`, `i03-2`, `t05-1` etc.; difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 626 questions; grade is a placeholder 6. 11 skills not built: they hold only picture questions |
 | Сатылы бөлшек және теңдеулер жүйесі (continued fractions & systems of equations) | 59 / 59 | 4 sections, 33 subtopics SY01–SY12 and FR01–FR21 (teacher's codes), ids `sy01-2`, `fr12-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 427 questions; grade is a placeholder 6 |
 | Мәтіндік есептер (word problems) | 259 / 280 | 8 sections, 73 subtopics AD001–AD074 (teacher's codes; AD064 has no file), ids `ad009-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 1125 questions; grade is a placeholder 6. 21 skills not built: they hold only picture, puzzle or incomplete questions |
@@ -93,3 +94,11 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Damaged or ambiguous source questions (not copied; generators compute answers): e.g. A-01-Q24, Q25, Q34, Q59; A-03-Q24, Q25; A-05-Q40, Q47, Q65, Q69, Q112, Q121, Q127; A-06-Q15; A-07-Q3; A-09-Q21; A-13-Q1; A-16-Q1; F-09-Q1–Q7 (is the answer x, y or the point?); F-04 ("perpendicular to the ordinate axis" read as horizontal); F-08-Q1, Q4; I-01-Q10, Q16; I-03-Q12, Q20, Q21; I-04-Q3, Q13, Q15; T-04-Q2, T-07-Q1. 10 time questions had names replaced by neutral words.
 - Source options are often wrong; fractions with letters and moduli inside fractions are shown flat (engine limit); intervals, pairs and negatives are `text` options.
 - Native Kazakh review needed (time-zone wording, clock wording, order-step sentences).
+
+## Open points for Divisibility, powers, scale, expressions (topic id `dg-divisibility`)
+- Not built: DI02.3, DI05.3 (puzzles), FA01.3, GC01.4, LC01.4 ("compare columns A and B" questions are garbled), CU01.2 (picture), VO01.1 (correct answer has no option), SC07.3 (needs a ruler and picture), PR01.2 (cut off). Send the missing text or pictures and I can build them. `AV-04-Q3` is incomplete and stays unassigned.
+- Damaged or ambiguous source questions (not copied; generators compute answers): DI-01-Q1, Q19 (an LCM problem in the wrong file); DI-02-Q5; DI-08-Q1, Q3, Q5; DI-09-Q3; FA-03-Q8, Q9 (lost exponents); GS-02-Q1; PO-01-Q12, Q14; PO-04-Q1, Q2; PA-01-Q1 (no correct option, always even); AL-07-Q1; AV-02-Q2, Q3; SE-01-Q2; SC-02-Q26; SC-03-Q33; SC-04-Q29 ("4 times larger" length or area?); SC-06-Q11, Q13; SC-07-Q3, Q4 (wing vs bird); SC-08-Q4, Q6; UN-01-Q1; DI-02-Q2 and DI-05-Q2 are puzzles. Duplicates are kept in the sorting.
+- The sorter moved many questions between the SC01–SC03 files by solution model: teacher to confirm. SC05.2 and SC10.1 are the same model and may be merged. Many families have only 1-3 source questions, so generators use the builders' own variants.
+- Powers use Unicode superscripts (2⁴) in some skills and `^( )` in others; letter fractions are shown flat. Source options are often wrong.
+- In `sc01-3` the direction of scale 2:5 is taken from the source: teacher to confirm. `se01-1` and `pa01-2`: builders' reading of the wording should be confirmed.
+- Native Kazakh review needed (number case endings, "ЕҮОБ/ЕКОЕ" phrasing, scale wording). First names were replaced by neutral words.
