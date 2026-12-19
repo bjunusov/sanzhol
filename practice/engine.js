@@ -37,7 +37,7 @@
   }
 
   function makeQuestion(skill) {
-    for (let guard = 0; guard < 2000; guard++) {
+    for (let guard = 0; guard < 10000; guard++) {
       const v = drawParams(skill);
       if ((skill.where || []).some((c) => !evalExpr(c, v))) continue;
       for (const [k, e] of Object.entries(skill.derive || {})) v[k] = evalExpr(e, v);
