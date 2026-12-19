@@ -1,10 +1,11 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Joint work)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Ratio and proportion)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
+| Қатынас және пропорция (ratio & proportion) | 132 / 132 | 6 sections, 43 subtopics, families KN01–KN09 and KA01–KA34 (teacher's codes), ids `ka06-3` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 862 questions; grade is a placeholder 6 |
 | Бірлескен жұмыс (joint work) | 63 / 64 | 9 sections, 29 families AS01–AS29 (teacher's codes), difficulty 1-5 on every skill (my proposal, teacher to confirm). `AS27.1` not built: its only source question is one damaged character |
 | Бөлшектер 1 | 93 / 93 | 4 sections, subtopics A01–A17, E01–E06, difficulty on every skill |
 | Бөлшектер 2 (есептер) | 104 / 104 | 4 sections, 24 subtopics B01–B24, difficulty on every skill |
@@ -55,3 +56,12 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Sections and difficulty were proposed by me from the skill titles; the teacher should confirm.
 - Teacher to confirm: `as16-1` (eating rate subtracted from baking rate, 24 min), `as29-1` (ratio 1 : 2), `as23-3` ("3 days" read as 3 days remaining), `as19-2` equation options.
 - Quadratic-equation skills show letter fractions flat (engine limit). Native Kazakh check needed on case endings after names and nouns (many nouns were used without endings on purpose).
+
+## Open points for Ratio and proportion
+- Source questions with no correct option: KN01-Q11, KN05-Q9, KN07-Q11, KA05-Q24, KA06-Q22, KA06-Q34, KA13-Q30, KA10-Q28, KA08-Q8, KA19-Q81 (not copied; generators compute answers).
+- KN09 (13 questions) has no instruction line; the generator uses a generic "what is the relation between the quantities?" prompt. Check Q3, Q6, Q7, Q8.
+- Cut-off or garbled: KA09-Q25, Q32, Q35-37, KA14-Q3, KA19-Q96, KA20-Q24, KA10-Q40, KA12-Q20/22. Misfiled: KA16-Q5 (train and tunnel, unassigned); KA02-Q8/Q16/Q17 belong with KA05/KA06; ka07-2 is inverse proportion rather than part/whole.
+- 24 questions had first names replaced by neutral words.
+- Many skills have only 1-3 source questions (e.g. ka29-1, ka33-1, ka31-1, ka32-1, ka32-2, kn03-1, ka24-2); numbers and extra variants there are my own.
+- The teacher's books ("Қатынас, Пропорция мұғалім 1/2") and xlsx index files were not used.
+- Native Kazakh check needed on case endings (percent endings, "-ға/-ке" after numbers, object phrases).
