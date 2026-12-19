@@ -61,13 +61,25 @@ function findSkill(index, id) {
 function topicPage(index, id) {
   const t = findTopic(index, id);
   if (!t) return homePage(index);
-  app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` +
-    [...t.skills].sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true })).map((s) => { // lowest code first
-      const p = progress[s.id] || { score: 0 };
-      return `<a class="card" href="#/skill/${s.id}">
+  const card = (s) => {
+    const p = progress[s.id] || { score: 0 };
+    return `<a class="card" href="#/skill/${s.id}">
         <em>${p.mastered ? "🏅 игерілді" : p.score ? p.score + "/100" : ""}</em><b><span class="code">${code(s.id)}</span> ${esc(s.title)}</b>
         <div class="mini"><i style="width:${p.mastered ? 100 : p.score || 0}%"></i></div></a>`;
-    }).join("");
+  };
+  const byCode = (x, y) => x.id.localeCompare(y.id, "en", { numeric: true }); // lowest code first
+  let body = "";
+  // Subtopics: a topic may list "groups"; each skill says which group it belongs to.
+  const groups = t.groups || [];
+  const loose = t.skills.filter((s) => !groups.some((g) => g.id === s.group));
+  if (loose.length) body += [...loose].sort(byCode).map(card).join("");
+  for (const g of groups) {
+    const list = t.skills.filter((s) => s.group === g.id).sort(byCode);
+    if (!list.length) continue;
+    const done = list.filter((s) => (progress[s.id] || {}).mastered).length;
+    body += `<h2 class="sub-h"><span class="code">${g.id.toUpperCase()}</span> ${esc(g.title)}<small>${done}/${list.length}</small></h2>` + list.map(card).join("");
+  }
+  app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` + body;
 }
 
 // ---------- Practice session ----------
