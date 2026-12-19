@@ -1,0 +1,111 @@
+{
+ "id": "ma02-3",
+ "title": "Бөлшек түріндегі модульді өрнекке мән қою",
+ "source": "A02.3 (Бөлшек түріндегі модульді өрнекке мән қою)",
+ "params": {
+  "pa": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "pb": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "p1": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "p2": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "r": {
+   "pick": [
+    3,
+    4,
+    6,
+    12
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "pa!=0&&pb!=0",
+  "(()=>{const o=(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};const P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);const V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);const Ab=(x)=>[Math.abs(x[0]),x[1]];const S=(x)=>x[1]==1?String(x[0]):(x[0]<0?'-':'')+'('+Math.abs(x[0])+'/'+x[1]+')';const E=(x,y)=>x[0]==y[0]&&x[1]==y[1];const a=N(pa,4),b=N(pb,4);const t1=Q(M([p1,1],a),M([p2,1],b));const dn1s=Q(b,M([1,2],a));const dn1=Ab(dn1s);const n2s=P(a,M([r,1],b));const n2=Ab(n2s);const dn2=P(a,[s,1]);const zero=dn1[0]==0||dn2[0]==0||n2[0]==0;const term1=V(t1,dn1),term2=V(n2,dn2),res=Q(term1,term2);const dA=V(t1,dn1s),dB=V(n2s,dn2),dC=P(term1,term2);const ok=!zero&&res[0]!=0&&res[1]<=24&&Math.abs(res[0])<=60&&!E(res,dA)&&!E(res,dB)&&!E(res,dC)&&!E(dA,dB)&&!E(dA,dC)&&!E(dB,dC)&&dn1[1]<=12;return {ok,sa:S(a),sb:S(b),st1:S(t1),sd1:S(dn1),sn2:S(n2),sd2:S(dn2),st2:S(term2),st1x:S(term1),sres:S(res),sA:S(dA),sB:S(dB),sC:S(dC),d1n:dn1[0],d1d:dn1[1]}})();return o.ok})()"
+ ],
+ "derive": {
+  "o": "(()=>{const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};const P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);const V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);const Ab=(x)=>[Math.abs(x[0]),x[1]];const S=(x)=>x[1]==1?String(x[0]):(x[0]<0?'-':'')+'('+Math.abs(x[0])+'/'+x[1]+')';const E=(x,y)=>x[0]==y[0]&&x[1]==y[1];const a=N(pa,4),b=N(pb,4);const t1=Q(M([p1,1],a),M([p2,1],b));const dn1s=Q(b,M([1,2],a));const dn1=Ab(dn1s);const n2s=P(a,M([r,1],b));const n2=Ab(n2s);const dn2=P(a,[s,1]);const zero=dn1[0]==0||dn2[0]==0||n2[0]==0;const term1=V(t1,dn1),term2=V(n2,dn2),res=Q(term1,term2);const dA=V(t1,dn1s),dB=V(n2s,dn2),dC=P(term1,term2);const ok=!zero&&res[0]!=0&&res[1]<=24&&Math.abs(res[0])<=60&&!E(res,dA)&&!E(res,dB)&&!E(res,dC)&&!E(dA,dB)&&!E(dA,dC)&&!E(dB,dC)&&dn1[1]<=12;return {ok,sa:S(a),sb:S(b),st1:S(t1),sd1:S(dn1),sn2:S(n2),sd2:S(dn2),st2:S(term2),st1x:S(term1),sres:S(res),sA:S(dA),sB:S(dB),sC:S(dC),d1n:dn1[0],d1d:dn1[1]}})()",
+  "cf2": "p2==1?'':p2",
+  "ex": "'('+p1+'a-'+cf2+'b)/|b-0,5a| - |a+'+r+'b|/(a+'+s+')'",
+  "sa": "o.sa",
+  "sb": "o.sb",
+  "st1": "o.st1",
+  "sd1": "o.sd1",
+  "sn2": "o.sn2",
+  "sd2": "o.sd2",
+  "st2": "o.st2",
+  "st1x": "o.st1x",
+  "sres": "o.sres",
+  "sA": "o.sA",
+  "sB": "o.sB",
+  "sC": "o.sC",
+  "d1n": "o.d1n",
+  "d1d": "o.d1d"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {ex}, мұндағы a={sa}; b={sb}.",
+   "options": [
+    "{sres}",
+    "{sA}",
+    "{sB}",
+    "{sC}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль белгісін бөлшектің ішінде есептеп, сосын бөлшектерді азайтамыз. Жауабы {sres}."
+  },
+  {
+   "type": "number",
+   "text": "{ex} өрнегінде a={sa}, b={sb} болғанда |b-0,5a| модулінің мәнін қысқартылған бөлшек етіп жаз (алымы мен бөлімі).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "o.d1n"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "o.d1d"
+    }
+   ],
+   "explain": "|b-0,5a| = {sd1}."
+  },
+  {
+   "type": "order",
+   "text": "{ex} өрнегін a={sa}, b={sb} болғанда есептеу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Бірінші бөлшектің алымын есептейміз: {p1}a-{cf2}b = {st1}",
+    "Бірінші бөлшектің бөліміндегі модульді ашамыз: |b-0,5a| = {sd1}; бөлшек {st1x}",
+    "Екінші бөлшектің алымы |a+{r}b| = {sn2}, бөлімі a+{s} = {sd2}; бөлшек {st2}",
+    "Бірінші бөлшектен екіншісін азайтамыз: {st1x} - {st2} = {sres}"
+   ],
+   "explain": "Модуль ішіндегі санды есептеп, содан кейін таңбасын тастаймыз."
+  }
+ ]
+}

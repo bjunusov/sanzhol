@@ -1,0 +1,198 @@
+{
+ "id": "i01-3",
+ "title": "Жақшасы бар және екі жағында x бар сызықтық теңсіздікті шешу",
+ "source": "I01.3 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "k": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "m": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "c": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "x0": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "sgi": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "aa": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "bb": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "cc": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "k!=c",
+  "aa!=cc",
+  "Math.abs(x0)>=1",
+  "(()=>{const S=(x=>String(Math.round(x*1000)/1000).replace('.',','));const J=(v=>v<0?'-'+S(-v):'+'+S(v));const Jz=(v=>v==0?'':J(v));const C=(c=>c==1?'':c==-1?'-':S(c));const Iv=((l,lc,u,uc)=>(l===null?'(-∞;':(lc?'[':'(')+S(l)+';')+(u===null?'+∞)':S(u)+(uc?']':')')));const sym=['<','>','≤','≥'][sgi];const d=(k-c)*x0+k*m+n;const kc=k-c;const e1=C(k)+'(x'+Jz(m)+')'+Jz(n)+sym+C(c)+'x'+Jz(d);const less=(kc>0)==(sgi%2==0);const strict=sgi<2;const sol=less?(strict?'<':'≤'):(strict?'>':'≥');const o0=less?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false);const o1=!less?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false);const o2=less?Iv(null,false,-x0,!strict):Iv(-x0,!strict,null,false);const o3=less?Iv(null,false,x0,strict):Iv(x0,strict,null,false);const d2=bb+(aa-cc)*x0;const kc2=aa-cc;const e2=C(aa)+'x'+Jz(bb)+sym+C(cc)+'x'+Jz(d2);const less2=(kc2>0)==(sgi%2==0);const q0=less2?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false);const q1=!less2?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false);const q2=less2?Iv(null,false,-x0,!strict):Iv(-x0,!strict,null,false);const q3=less2?Iv(null,false,x0,strict):Iv(x0,strict,null,false);const sol2=less2?(strict?'<':'≤'):(strict?'>':'≥');const ex=C(k)+'x'+Jz(k*m+n)+sym+C(c)+'x'+Jz(d);const rc=d-k*m-n;const hint=kc>0?'Оң санға бөлгенде белгі өзгермейді':'Теріс санға бөлгенде белгі кері бұрылады';return new Set([o0,o1,o2,o3]).size==4&&new Set([q0,q1,q2,q3]).size==4&&rc!=0&&(d2-bb)!=0})()"
+ ],
+ "derive": {
+  "S": "(x=>String(Math.round(x*1000)/1000).replace('.',','))",
+  "J": "(v=>v<0?'-'+S(-v):'+'+S(v))",
+  "Jz": "(v=>v==0?'':J(v))",
+  "C": "(c=>c==1?'':c==-1?'-':S(c))",
+  "Iv": "((l,lc,u,uc)=>(l===null?'(-∞;':(lc?'[':'(')+S(l)+';')+(u===null?'+∞)':S(u)+(uc?']':')')))",
+  "sym": "['<','>','≤','≥'][sgi]",
+  "d": "(k-c)*x0+k*m+n",
+  "kc": "k-c",
+  "e1": "C(k)+'(x'+Jz(m)+')'+Jz(n)+sym+C(c)+'x'+Jz(d)",
+  "less": "(kc>0)==(sgi%2==0)",
+  "strict": "sgi<2",
+  "sol": "less?(strict?'<':'≤'):(strict?'>':'≥')",
+  "o0": "less?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false)",
+  "o1": "!less?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false)",
+  "o2": "less?Iv(null,false,-x0,!strict):Iv(-x0,!strict,null,false)",
+  "o3": "less?Iv(null,false,x0,strict):Iv(x0,strict,null,false)",
+  "d2": "bb+(aa-cc)*x0",
+  "kc2": "aa-cc",
+  "e2": "C(aa)+'x'+Jz(bb)+sym+C(cc)+'x'+Jz(d2)",
+  "less2": "(kc2>0)==(sgi%2==0)",
+  "q0": "less2?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false)",
+  "q1": "!less2?Iv(null,false,x0,!strict):Iv(x0,!strict,null,false)",
+  "q2": "less2?Iv(null,false,-x0,!strict):Iv(-x0,!strict,null,false)",
+  "q3": "less2?Iv(null,false,x0,strict):Iv(x0,strict,null,false)",
+  "sol2": "less2?(strict?'<':'≤'):(strict?'>':'≥')",
+  "ex": "C(k)+'x'+Jz(k*m+n)+sym+C(c)+'x'+Jz(d)",
+  "rc": "d-k*m-n",
+  "hint": "kc>0?'Оң санға бөлгенде белгі өзгермейді':'Теріс санға бөлгенде белгі кері бұрылады'",
+  "ex1": "C(aa)",
+  "ex2": "Jz(bb)",
+  "ex3": "C(cc)",
+  "ex4": "Jz(d2)",
+  "ex5": "d2-bb",
+  "ex6": "C(kc)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңіз: {e1}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаны ашып, x-терді бір жаққа жинаймыз: {kc}x {sym} {rc}. {hint}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңіз: {ex1}x{ex2}{sym}{ex3}x{ex4}",
+   "options": [
+    "{q0}",
+    "{q1}",
+    "{q2}",
+    "{q3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x-терді бір жаққа жинаймыз: {kc2}x {sym} {ex5}. Коэффициентке бөлеміз; теріс санға бөлсек, белгі өзгереді."
+  },
+  {
+   "type": "order",
+   "text": "{e1} теңсіздігін шешу қадамдарын ретімен қойыңыз",
+   "steps": [
+    "Жақшаны ашамыз: {ex}",
+    "x-ті бір жаққа, сандарды екінші жаққа жинаймыз: {ex6}x {sym} {rc}",
+    "x-тің коэффициентіне бөлеміз ({hint}): x {sol} {x0}",
+    "Жауабы: {o0}"
+   ],
+   "explain": "Жақшаны аш, жинақта, бөл. Теріс санға бөлгенде белгіні өзгерт."
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "id": "f06-1",
+ "title": "Сызықтық функция мәні бойынша х-ті табу",
+ "source": "F06.1 (Сызықтық функцияның мәні бойынша x табу)",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x0": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "c": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "ph": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "c!==0",
+  "k*x0+c>0"
+ ],
+ "derive": {
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "T": "(parts)=>{let s='';for(const p of parts){const c=p[0],v=p[1];if(c===0)continue;const a=Math.abs(c);const n=(v&&a===1)?'':String(a);s+=(c<0?'-':(s?'+':''))+n+v}return s||'0'}",
+  "Fq": "(n,d)=>{const k=g(n,d)||1;n=n/k;d=d/k;if(d<0){n=-n;d=-d}const a=Math.abs(n);const w=Math.floor(a/d);const r=a-w*d;const s=n<0?'-':'';if(r===0)return s+w;return w?s+w+'('+r+'/'+d+')':s+'('+r+'/'+d+')'}",
+  "f1": "(v)=>String(Math.round(v*10)/10).replace('.',',')",
+  "P2": "(n)=>String(n).padStart(2,'0')",
+  "RP": "(a,b,d)=>{const x=[a,b].sort((p,q)=>p-q);return Fq(x[0],d)+';'+Fq(x[1],d)}",
+  "IQ": "(a2,b1,D,E,rel)=>{const fl={'<':'>','≤':'≥','>':'<','≥':'≤'};const vis=D>0?rel:fl[rel];return T([[a2+D,'x'],[b1,'']])+' '+vis+' '+T([[a2,'x'],[b1+E,'']])}",
+  "Dn": "(D,rel)=>D<0?' (теріс санға бөлгенде теңсіздік таңбасы өзгереді)':''",
+  "v": "k*x0+c",
+  "yf": "'y='+T([[k,'x'],[c,'']])",
+  "qt": "ph?'Аргументтің қандай мәнінде '+yf+' функциясының мәні y='+v+' болады?':yf+' функциясында y='+v+' болса, x неге тең?'",
+  "e1": "T([[k,'x'],[c,'']])+'='+v",
+  "kx": "k+'x='+(v-c)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{qt}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x0"
+    }
+   ],
+   "explain": "y={v} қойсақ: {e1}. Бос мүшені көшіреміз: {kx}. x={x0}."
+  },
+  {
+   "type": "choice",
+   "text": "{qt}",
+   "answer": "x0",
+   "distractors": [
+    "(v+c)/k",
+    "(v-c)*k",
+    "v/k-c",
+    "v-c",
+    "x0+1"
+   ],
+   "explain": "{e1}; {kx}; x={x0}."
+  },
+  {
+   "type": "order",
+   "text": "{yf} функциясында y={v} болғанда x-ті табу қадамдарын ретімен қойыңыз.",
+   "steps": [
+    "y орнына {v} қоямыз: {e1}",
+    "Бос мүшені теңдеудің екінші жағына көшіреміз: {kx}",
+    "x-тің коэффициентіне ({k}) бөлеміз",
+    "x={x0}"
+   ]
+  }
+ ]
+}

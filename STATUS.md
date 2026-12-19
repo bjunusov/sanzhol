@@ -1,10 +1,11 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Systems and continued fractions)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Modulus, functions, inequalities, time)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
+| Модуль, функция, теңсіздік, уақыт (modulus, functions, inequalities, time) | 107 / 118 | 6 sections, 61 subtopics: modulus MA01–MA16 (the teacher's A-files, written `MA` because `A01–A17` already belong to Fractions 1), functions F01–F17, inequalities I01–I13, general N01–N03, time T01–T12. Ids `ma05-4`, `f04-1`, `i03-2`, `t05-1` etc.; difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 626 questions; grade is a placeholder 6. 11 skills not built: they hold only picture questions |
 | Сатылы бөлшек және теңдеулер жүйесі (continued fractions & systems of equations) | 59 / 59 | 4 sections, 33 subtopics SY01–SY12 and FR01–FR21 (teacher's codes), ids `sy01-2`, `fr12-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 427 questions; grade is a placeholder 6 |
 | Мәтіндік есептер (word problems) | 259 / 280 | 8 sections, 73 subtopics AD001–AD074 (teacher's codes; AD064 has no file), ids `ad009-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 1125 questions; grade is a placeholder 6. 21 skills not built: they hold only picture, puzzle or incomplete questions |
 | Қатынас және пропорция (ratio & proportion) | 132 / 132 | 6 sections, 43 subtopics, families KN01–KN09 and KA01–KA34 (teacher's codes), ids `ka06-3` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 862 questions; grade is a placeholder 6 |
@@ -84,3 +85,11 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Systems are shown on two lines (no brace). Nested fractions and fractions with letters are shown flat in parentheses (engine limit).
 - Native Kazakh review needed for the step wording in `order` variants and phrases like "санына көбейтеміз".
 - One of the first four full `check-skills.js` runs reported a failure that I could not reproduce in 113 later runs (which skill failed was not shown); watch for rare failures.
+
+## Open points for Modulus, functions, inequalities, time (topic id `tf-modulus`)
+- Not built (only picture questions): MA12.2, F01.1 (options are pictures), F14.1, F15.1, F16.1, F17.1 (graphs), I11.1 (number lines), T08.2 (puzzle), T09.2, T10.2, T11.1 (clock or table pictures). Send the pictures or retype them as text and I can build them. `I089.docx` is an empty file; `A-05-Q45` is not an equation and stays unassigned.
+- Code clash fixed: the teacher's modulus files use codes A01–A16, the same as Fractions 1. This topic uses `MA01–MA16` (skill ids `ma05-4` etc.); the original Fractions skills are unchanged. Teacher may prefer other letters.
+- Sections and difficulty are the sorter's proposal. Many families have only 1–3 source questions (22+ skills), so the generators mostly use the builders' own variants. Several overlapping skills may be merged (I03.3 with I02.2, A09 sub-skills, A06 sub-skills).
+- Damaged or ambiguous source questions (not copied; generators compute answers): e.g. A-01-Q24, Q25, Q34, Q59; A-03-Q24, Q25; A-05-Q40, Q47, Q65, Q69, Q112, Q121, Q127; A-06-Q15; A-07-Q3; A-09-Q21; A-13-Q1; A-16-Q1; F-09-Q1–Q7 (is the answer x, y or the point?); F-04 ("perpendicular to the ordinate axis" read as horizontal); F-08-Q1, Q4; I-01-Q10, Q16; I-03-Q12, Q20, Q21; I-04-Q3, Q13, Q15; T-04-Q2, T-07-Q1. 10 time questions had names replaced by neutral words.
+- Source options are often wrong; fractions with letters and moduli inside fractions are shown flat (engine limit); intervals, pairs and negatives are `text` options.
+- Native Kazakh review needed (time-zone wording, clock wording, order-step sentences).

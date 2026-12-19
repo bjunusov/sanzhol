@@ -1,0 +1,176 @@
+{
+ "id": "f07-2",
+ "title": "Функция мәндерімен аралас амалдар орындау",
+ "source": "F07.2 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "p": {
+   "int": [
+    -5,
+    -1
+   ]
+  },
+  "q": {
+   "int": [
+    -3,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "kq": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "mq": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "pp": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "qq": {
+   "int": [
+    -3,
+    5
+   ]
+  },
+  "rr": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "fa": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "fb": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "gh": {
+   "int": [
+    5,
+    20
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    -4,
+    4
+   ]
+  }
+ },
+ "where": [
+  "pp+n>0",
+  "kq*q-mq!=0",
+  "kq*qq-rr!=0",
+  "fa*s+fb+gh-t*t>0",
+  "(()=>{const S=(x=>String(Math.round(x*1000)/1000).replace('.',','));const J=(v=>v<0?'-'+S(-v):'+'+S(v));const Jz=(v=>v==0?'':J(v));const Np=(x=>x<0?'('+S(x)+')':S(x));const fp=p*p+c;const gq=kq*q-mq;const v=fp+gq;const a0=S(v);const a1=S(-p*p+c+gq);const a2=S(fp-gq);const a3=S(fp+kq*q+mq);const d=pp+n;const m=u*d;const g2=kq*qq-rr;const b0=S(u-g2);const b1=S(u+g2);const b2=S(g2-u);const b3=S(u-(kq*qq+rr));const fg=fa*s+fb;const gt=gh-t*t;const w=fg+gt;return new Set([a0,a1,a2,a3]).size==4&&new Set([b0,b1,b2,b3]).size==4})()"
+ ],
+ "derive": {
+  "S": "(x=>String(Math.round(x*1000)/1000).replace('.',','))",
+  "J": "(v=>v<0?'-'+S(-v):'+'+S(v))",
+  "Jz": "(v=>v==0?'':J(v))",
+  "Np": "(x=>x<0?'('+S(x)+')':S(x))",
+  "fp": "p*p+c",
+  "gq": "kq*q-mq",
+  "v": "fp+gq",
+  "a0": "S(v)",
+  "a1": "S(-p*p+c+gq)",
+  "a2": "S(fp-gq)",
+  "a3": "S(fp+kq*q+mq)",
+  "d": "pp+n",
+  "m": "u*d",
+  "g2": "kq*qq-rr",
+  "b0": "S(u-g2)",
+  "b1": "S(u+g2)",
+  "b2": "S(g2-u)",
+  "b3": "S(u-(kq*qq+rr))",
+  "fg": "fa*s+fb",
+  "gt": "gh-t*t",
+  "w": "fg+gt",
+  "ex1": "Np(p)",
+  "ex2": "Np(q)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x)=x^(2)+{c} және g(x)={kq}x-{mq} функциялары берілген. f({p})+g({q}) мәнін табыңыз.",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f({p})={ex1}^(2)+{c}={fp}, g({q})={gq}. Қосындысы {a0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x)=({m}/(x+{n})) және g(x)={kq}x-{rr} функциялары берілген. f({pp})-g({qq}) мәнін табыңыз.",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f({pp})={m}/{d}={u}, g({qq})={g2}. Айырымы {u}-({g2})={b0}."
+  },
+  {
+   "type": "number",
+   "text": "f(x)={fa}x+{fb} және g(x)={gh}-x^(2) функциялары берілген. f({s})+g({t}) мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "w"
+    }
+   ],
+   "explain": "f({s})={fg}, g({t})={gt}. Қосындысы {w}."
+  },
+  {
+   "type": "order",
+   "text": "f(x)=x^(2)+{c}, g(x)={kq}x-{mq} болса, f({p})+g({q}) мәнін табу қадамдарын ретімен қойыңыз",
+   "steps": [
+    "f({p}) табамыз: {ex1}^(2)+{c}={fp}",
+    "g({q}) табамыз: {kq}·{ex2}-{mq}={gq}",
+    "Мәндерді қосамыз: {fp}+({gq})",
+    "Жауабы: {a0}"
+   ],
+   "explain": "Алдымен әр функцияның мәнін жеке табамыз, сосын амал орындаймыз."
+  }
+ ]
+}

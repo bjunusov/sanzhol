@@ -1,0 +1,105 @@
+{
+ "id": "ma02-2",
+ "title": "Бірнеше айнымалының мәнін қойып модульді өрнекті есептеу",
+ "source": "A02.2 (Бірнеше айнымалының мәнін қойып модульді өрнекті есептеу)",
+ "params": {
+  "ia": {
+   "int": [
+    -14,
+    14
+   ]
+  },
+  "ib": {
+   "int": [
+    -14,
+    14
+   ]
+  },
+  "ic": {
+   "int": [
+    -14,
+    14
+   ]
+  },
+  "k": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "ia!=0&&ib!=0&&ic!=0",
+  "ia!=ib&&ib!=ic&&ia!=ic",
+  "(()=>{const a=ia/2,b=ib/2,c=ic/2,A=Math.abs;const v=[A(a)-A(b)+A(c),A(a-b)-A(c),A(a-A(b-c)),A(A(b-2*a)-c)-A(a)][k];const r=[a-b+c,a-b-c,a-(b-c),(b-2*a)-c-a][k];const l=[A(a)+A(b)+A(c),A(a-b)+A(c),A(a)-A(b-c),A(b-2*a)-c-A(a)][k];return v!=0&&new Set([v,r,-v,l]).size==4})()"
+ ],
+ "derive": {
+  "D": "(x)=>String(Math.round(x*100)/100).replace('.',',')",
+  "a": "ia/2",
+  "b": "ib/2",
+  "c": "ic/2",
+  "val": "k==0?Math.abs(a)-Math.abs(b)+Math.abs(c):k==1?Math.abs(a-b)-Math.abs(c):k==2?Math.abs(a-Math.abs(b-c)):Math.abs(Math.abs(b-2*a)-c)-Math.abs(a)",
+  "raw": "k==0?a-b+c:k==1?a-b-c:k==2?a-(b-c):(b-2*a)-c-a",
+  "alt": "k==0?Math.abs(a)+Math.abs(b)+Math.abs(c):k==1?Math.abs(a-b)+Math.abs(c):k==2?Math.abs(a)-Math.abs(b-c):Math.abs(b-2*a)-c-Math.abs(a)",
+  "ex": "['|a|-|b|+|c|','|a-b|-|c|','|a-|b-c||','||b-2a|-c|-|a|'][k]",
+  "sa": "D(a)",
+  "sb": "D(b)",
+  "sc": "D(c)",
+  "sv": "D(val)",
+  "sr": "D(raw)",
+  "sn": "D(-val)",
+  "sl": "D(alt)",
+  "sab": "D(Math.abs(a-b))",
+  "sabc": "D(Math.abs(a-b)+Math.abs(c))",
+  "sac": "D(Math.abs(c))",
+  "t1": "b-2*a",
+  "t2": "Math.abs(t1)",
+  "t3": "t2-c",
+  "t4": "Math.abs(t3)",
+  "res": "t4-Math.abs(a)",
+  "st1": "D(t1)",
+  "st2": "D(t2)",
+  "st3": "D(t3)",
+  "st4": "D(t4)",
+  "sres": "D(res)",
+  "saa": "D(Math.abs(a))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {ex}, мұндағы a={sa}; b={sb}; c={sc}.",
+   "options": [
+    "{sv}",
+    "{sr}",
+    "{sn}",
+    "{sl}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульдерді жеке-жеке ашып, мәндерді қоямыз. Модуль әрқашан теріс емес сан береді. Дұрыс жауап {sv}."
+  },
+  {
+   "type": "number",
+   "text": "|a-b|+|c| өрнегінің мәнін табыңыз, мұндағы a={sa}; b={sb}; c={sc}.",
+   "fields": [
+    {
+     "answer": "Math.abs(a-b)+Math.abs(c)"
+    }
+   ],
+   "explain": "|a-b| = |{sa} - ({sb})| = {sab}, |c| = {sac}. Қосындысы {sabc}."
+  },
+  {
+   "type": "order",
+   "text": "||b-2a|-c|-|a| өрнегін a={sa}; b={sb}; c={sc} болғанда есептеу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "Ішкі өрнек: b - 2a = {sb} - 2·({sa}) = {st1}",
+    "Ішкі модуль: |{st1}| = {st2}",
+    "Азайтамыз: {st2} - ({sc}) = {st3}",
+    "Сыртқы модуль: |{st3}| = {st4}",
+    "Соңында |a| = {saa} шегереміз: {st4} - {saa} = {sres}"
+   ],
+   "explain": "Модульдерді ішінен сыртқа қарай ашамыз."
+  }
+ ]
+}

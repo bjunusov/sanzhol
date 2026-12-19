@@ -1,0 +1,152 @@
+{
+ "id": "i10-2",
+ "title": "Жақшалы теңсіздіктер жүйесін шешу",
+ "source": "I10.2 (Жақшалы теңсіздіктер жүйесін шешу)",
+ "params": {
+  "A1": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "B1": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "C1": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "D1": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "E1": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "o1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "A2": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "B2": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "C2": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "D2": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "E2": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "o2": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "A1!=0",
+  "B1!=0",
+  "A2!=0",
+  "B2!=0",
+  "A1*B1!=D1",
+  "A2*B2!=D2",
+  "E1!=A1*C1",
+  "E2!=A2*C2",
+  "(()=>{const P=[[A1,B1,C1,D1,E1,o1],[A2,B2,C2,D2,E2,o2]].map(([A,B,C,D,E,o])=>{const k=A*B-D,s=E-A*C;return{k,s,up:(o<2)==(k>0),inc:o==1||o==3,v:s/k}});let lo=null,hi=null;const e=1e-12;for(const q of P){if(q.up){if(!hi||q.v<hi.v-e||(Math.abs(q.v-hi.v)<e&&!q.inc))hi=q}else{if(!lo||q.v>lo.v+e||(Math.abs(q.v-lo.v)<e&&!q.inc))lo=q}}const emp=lo&&hi&&(lo.v>hi.v+e||(Math.abs(lo.v-hi.v)<e&&!(lo.inc&&hi.inc)));const pt=lo&&hi&&Math.abs(lo.v-hi.v)<e&&lo.inc&&hi.inc;return !emp&&!pt})()"
+ ],
+ "derive": {
+  "fr": "(n,d)=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d==1?''+n:(n<0?'-':'')+'('+Math.abs(n)+'/'+d+')'}",
+  "lin": "(b,c)=>(b==1?'x':b==-1?'-x':b+'x')+(c>0?'+'+c:c<0?'-'+(-c):'')",
+  "ops": "['<','≤','>','≥']",
+  "i1": "(A1==1?'':A1==-1?'-':A1)+'('+lin(B1,C1)+')'+ops[o1]+(D1==0?''+E1:lin(D1,E1))",
+  "i2": "(A2==1?'':A2==-1?'-':A2)+'('+lin(B2,C2)+')'+ops[o2]+(D2==0?''+E2:lin(D2,E2))",
+  "k1": "A1*B1-D1",
+  "s1": "E1-A1*C1",
+  "rv": "fr(s1,k1)",
+  "up1": "(o1<2)==(k1>0)",
+  "inc1": "o1==1||o1==3",
+  "sym": "up1?(inc1?'≤':'<'):(inc1?'≥':'>')",
+  "symT": "up1?(inc1?'<':'≤'):(inc1?'>':'≥')",
+  "symO": "up1?(inc1?'≥':'>'):(inc1?'≤':'<')",
+  "q0": "'x'+sym+rv",
+  "q1": "'x'+symT+rv",
+  "q2": "'x'+symO+rv",
+  "q3": "'x'+sym+fr(-s1,k1)",
+  "ans": "(()=>{const P=[[A1,B1,C1,D1,E1,o1],[A2,B2,C2,D2,E2,o2]].map(([A,B,C,D,E,o])=>{const k=A*B-D,s=E-A*C;return{k,s,up:(o<2)==(k>0),inc:o==1||o==3,v:s/k}});let lo=null,hi=null;const e=1e-12;for(const q of P){if(q.up){if(!hi||q.v<hi.v-e||(Math.abs(q.v-hi.v)<e&&!q.inc))hi=q}else{if(!lo||q.v>lo.v+e||(Math.abs(q.v-lo.v)<e&&!q.inc))lo=q}}const emp=lo&&hi&&(lo.v>hi.v+e||(Math.abs(lo.v-hi.v)<e&&!(lo.inc&&hi.inc)));const pt=lo&&hi&&Math.abs(lo.v-hi.v)<e&&lo.inc&&hi.inc;const f=(q)=>fr(q.s,q.k);const S=(l,h,t)=>(l?((t?!l.inc:l.inc)?'[':'(')+f(l):'(-∞')+';'+(h?f(h)+((t?!h.inc:h.inc)?']':')'):'+∞)');return S(lo,hi,false)})()",
+  "tg": "(()=>{const P=[[A1,B1,C1,D1,E1,o1],[A2,B2,C2,D2,E2,o2]].map(([A,B,C,D,E,o])=>{const k=A*B-D,s=E-A*C;return{k,s,up:(o<2)==(k>0),inc:o==1||o==3,v:s/k}});let lo=null,hi=null;const e=1e-12;for(const q of P){if(q.up){if(!hi||q.v<hi.v-e||(Math.abs(q.v-hi.v)<e&&!q.inc))hi=q}else{if(!lo||q.v>lo.v+e||(Math.abs(q.v-lo.v)<e&&!q.inc))lo=q}}const emp=lo&&hi&&(lo.v>hi.v+e||(Math.abs(lo.v-hi.v)<e&&!(lo.inc&&hi.inc)));const pt=lo&&hi&&Math.abs(lo.v-hi.v)<e&&lo.inc&&hi.inc;const f=(q)=>fr(q.s,q.k);const S=(l,h,t)=>(l?((t?!l.inc:l.inc)?'[':'(')+f(l):'(-∞')+';'+(h?f(h)+((t?!h.inc:h.inc)?']':')'):'+∞)');return S(lo,hi,true)})()",
+  "ig1": "(()=>{const P=[[A1,B1,C1,D1,E1,o1],[A2,B2,C2,D2,E2,o2]].map(([A,B,C,D,E,o])=>{const k=A*B-D,s=E-A*C;return{k,s,up:(o<2)==(k>0),inc:o==1||o==3,v:s/k}});let lo=null,hi=null;const e=1e-12;for(const q of P){if(q.up){if(!hi||q.v<hi.v-e||(Math.abs(q.v-hi.v)<e&&!q.inc))hi=q}else{if(!lo||q.v>lo.v+e||(Math.abs(q.v-lo.v)<e&&!q.inc))lo=q}}const emp=lo&&hi&&(lo.v>hi.v+e||(Math.abs(lo.v-hi.v)<e&&!(lo.inc&&hi.inc)));const pt=lo&&hi&&Math.abs(lo.v-hi.v)<e&&lo.inc&&hi.inc;const f=(q)=>fr(q.s,q.k);const S=(l,h,t)=>(l?((t?!l.inc:l.inc)?'[':'(')+f(l):'(-∞')+';'+(h?f(h)+((t?!h.inc:h.inc)?']':')'):'+∞)');return P[0].up?S(null,P[0],false):S(P[0],null,false)})()",
+  "ig2": "(()=>{const P=[[A1,B1,C1,D1,E1,o1],[A2,B2,C2,D2,E2,o2]].map(([A,B,C,D,E,o])=>{const k=A*B-D,s=E-A*C;return{k,s,up:(o<2)==(k>0),inc:o==1||o==3,v:s/k}});let lo=null,hi=null;const e=1e-12;for(const q of P){if(q.up){if(!hi||q.v<hi.v-e||(Math.abs(q.v-hi.v)<e&&!q.inc))hi=q}else{if(!lo||q.v>lo.v+e||(Math.abs(q.v-lo.v)<e&&!q.inc))lo=q}}const emp=lo&&hi&&(lo.v>hi.v+e||(Math.abs(lo.v-hi.v)<e&&!(lo.inc&&hi.inc)));const pt=lo&&hi&&Math.abs(lo.v-hi.v)<e&&lo.inc&&hi.inc;const f=(q)=>fr(q.s,q.k);const S=(l,h,t)=>(l?((t?!l.inc:l.inc)?'[':'(')+f(l):'(-∞')+';'+(h?f(h)+((t?!h.inc:h.inc)?']':')'):'+∞)');return P[1].up?S(null,P[1],false):S(P[1],null,false)})()",
+  "ig3": "(()=>{const P=[[A1,B1,C1,D1,E1,o1],[A2,B2,C2,D2,E2,o2]].map(([A,B,C,D,E,o])=>{const k=A*B-D,s=E-A*C;return{k,s,up:(o<2)==(k>0),inc:o==1||o==3,v:s/k}});let lo=null,hi=null;const e=1e-12;for(const q of P){if(q.up){if(!hi||q.v<hi.v-e||(Math.abs(q.v-hi.v)<e&&!q.inc))hi=q}else{if(!lo||q.v>lo.v+e||(Math.abs(q.v-lo.v)<e&&!q.inc))lo=q}}const emp=lo&&hi&&(lo.v>hi.v+e||(Math.abs(lo.v-hi.v)<e&&!(lo.inc&&hi.inc)));const pt=lo&&hi&&Math.abs(lo.v-hi.v)<e&&lo.inc&&hi.inc;const f=(q)=>fr(q.s,q.k);const S=(l,h,t)=>(l?((t?!l.inc:l.inc)?'[':'(')+f(l):'(-∞')+';'+(h?f(h)+((t?!h.inc:h.inc)?']':')'):'+∞)');return S(hi,lo,false)})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздіктер жүйесін шешіңіз:\n{i1}\n{i2}",
+   "options": [
+    "{ans}",
+    "{tg}",
+    "{ig1}",
+    "{ig2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр теңсіздікті жеке шешеміз (теріс санға бөлгенде белгі өзгереді), сосын ортақ бөлігін аламыз: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңіз: {i1}",
+   "options": [
+    "{q0}",
+    "{q1}",
+    "{q2}",
+    "{q3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаны ашып, x-ті бір жаққа жинаймыз. Теріс санға бөлгенде теңсіздік белгісі өзгереді. Жауабы {q0}."
+  },
+  {
+   "type": "order",
+   "text": "Теңсіздіктер жүйесін шешіңіз:\n{i1}\n{i2}",
+   "steps": [
+    "Жақшаларды ашамыз",
+    "x-ті бар мүшелерді бір жаққа, сандарды екінші жаққа жинаймыз",
+    "Әр теңсіздікті шешеміз (теріс санға бөлгенде белгі өзгереді)",
+    "Шешімдерді салыстырып, ортақ бөлігін аламыз",
+    "Жауабы: {ans}"
+   ],
+   "explain": "Жүйенің шешімі - екі теңсіздікке де ортақ мәндер."
+  }
+ ]
+}
