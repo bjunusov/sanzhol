@@ -1,0 +1,104 @@
+{
+ "id": "ad018-1",
+ "title": "Бөлшегі бойынша бүтін санды табу",
+ "source": "AD018.1",
+ "params": {
+  "p": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    13
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    20
+   ]
+  },
+  "N": {
+   "int": [
+    100,
+    400
+   ],
+   "step": 10
+  },
+  "f": {
+   "pick": [
+    0.2,
+    0.3,
+    0.4,
+    0.6,
+    0.7,
+    0.8
+   ]
+  }
+ },
+ "where": [
+  "p<q"
+ ],
+ "derive": {
+  "part": "p*t",
+  "whole": "q*t",
+  "part2": "Math.round(p*t)/10",
+  "whole2": "q*t/10",
+  "left": "Math.round(N*(1-f))",
+  "read": "Math.round(N*f)",
+  "one": "part/p"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Бірінші күні оқушы {part} бет оқыды, бұл бүкіл кітаптың ({p}/{q}) бөлігі. Кітап неше беттен тұрады?",
+   "fields": [
+    {
+     "unit": "бет",
+     "answer": "whole"
+    }
+   ],
+   "explain": "({p}/{q}) бөлігі = {part} бет. 1 бөлік: {part}:{p}={t}. Бүкіл кітап: {t}·{q}={whole} бет."
+  },
+  {
+   "type": "choice",
+   "text": "Көлік {part} км жол жүріп өтті, бұл барлық жолдың ({p}/{q}) бөлігі. Барлық жол неше километр?",
+   "answer": "whole",
+   "distractors": [
+    "part*q",
+    "part+q",
+    "Math.round(part*p/q)",
+    "whole-part",
+    "t+q",
+    "part*p"
+   ],
+   "unit": "км",
+   "explain": "{part}:{p}={t} (бір бөлік), {t}·{q}={whole} км."
+  },
+  {
+   "type": "number",
+   "text": "Тосаптың ({p}/{q}) бөлігін қант құрайды. Қанттың массасы {part2} кг болса, тосаптың массасы қанша кг?",
+   "fields": [
+    {
+     "unit": "кг",
+     "answer": "whole2"
+    }
+   ],
+   "explain": "{part2}:{p}·{q}={whole2} кг."
+  },
+  {
+   "type": "number",
+   "text": "Кітапта {N} бет бар, оның {f} бөлігі оқылды. Оқып бітіру үшін қанша бет қалды?",
+   "fields": [
+    {
+     "unit": "бет",
+     "answer": "left"
+    }
+   ],
+   "explain": "Оқылған: {N}·{f}={read} бет. Қалғаны: {N}-{read}={left} бет."
+  }
+ ]
+}

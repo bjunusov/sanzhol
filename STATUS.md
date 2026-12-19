@@ -1,10 +1,11 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Ratio and proportion)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Word problems)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
+| Мәтіндік есептер (word problems) | 259 / 280 | 8 sections, 73 subtopics AD001–AD074 (teacher's codes; AD064 has no file), ids `ad009-4` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 1125 questions; grade is a placeholder 6. 21 skills not built: they hold only picture, puzzle or incomplete questions |
 | Қатынас және пропорция (ratio & proportion) | 132 / 132 | 6 sections, 43 subtopics, families KN01–KN09 and KA01–KA34 (teacher's codes), ids `ka06-3` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 862 questions; grade is a placeholder 6 |
 | Бірлескен жұмыс (joint work) | 63 / 64 | 9 sections, 29 families AS01–AS29 (teacher's codes), difficulty 1-5 on every skill (my proposal, teacher to confirm). `AS27.1` not built: its only source question is one damaged character |
 | Бөлшектер 1 | 93 / 93 | 4 sections, subtopics A01–A17, E01–E06, difficulty on every skill |
@@ -65,3 +66,12 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Many skills have only 1-3 source questions (e.g. ka29-1, ka33-1, ka31-1, ka32-1, ka32-2, kn03-1, ka24-2); numbers and extra variants there are my own.
 - The teacher's books ("Қатынас, Пропорция мұғалім 1/2") and xlsx index files were not used.
 - Native Kazakh check needed on case endings (percent endings, "-ға/-ке" after numbers, object phrases).
+
+## Open points for Word problems
+- The 73 files are very mixed (equations, ages, fractions, work/price/motion, percent, number theory, counting, logic). Sections and difficulty are the sorter's proposal; the teacher should confirm. Several families overlap (surplus/shortage, points, two-type totals, ratio after change appear in AD001-AD005); the teacher may want to merge them.
+- Not built (picture, puzzle or incomplete only): AD003.34, AD003.35, AD011.3, AD017.1, AD024.1, AD025.1, AD026.2, AD031.4, AD031.5, AD034.8, AD045.1, AD046.3, AD050.8, AD051.3, AD052.5, AD056.6, AD060.3, AD062.3, AD069.1, AD071.1, AD073.2. Pictures are needed for AD017 (Q13-19), AD024, AD025, AD026, AD051-Q5, AD058-Q1, AD035-Q23.
+- Damaged or no correct option in the source (not copied; generators compute answers): e.g. AD003-Q74, Q110, AD004-Q21, Q25, AD009-Q74, Q88, AD014-Q15, AD022-Q1, AD027-Q17, AD034-Q3, AD035-Q22, Q26, AD043-Q1, AD045-Q1, AD047-Q8, AD053-Q5, AD057-Q5, Q6. Ambiguous readings to confirm: AD003-Q26, AD015-Q1 (divisor vs dividend), AD037-Q1 (ship leak), AD005-Q5.
+- About 220 questions had first names replaced by neutral words; fairy-tale and fictional names were kept (Маугли, Тарзан, Атос, Партос, Арамис, Дрогон …). Teacher to say whether to replace those too.
+- Many skills have only 1-3 source questions; numbers and extra variants there are the builders' own. Many generators avoid case endings after numbers on purpose; native Kazakh review needed (dative/ablative after numerals and letters, "%-ын").
+- Fractions with letters in equation options are shown flat (engine limit).
+- The teacher's books ("Мәселе есеп мұғалім 1/2") and the xlsx index files were not used.
