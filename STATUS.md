@@ -135,8 +135,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Skills that may be merged: BK02.1/BK02.4, BK09.2/BK09.3, BK06.1/BK06.2, BK21.1/BK21.2.
 - Order-step variants in `bk17-*` fix independent steps in left-to-right order. Native Kazakh review needed (instruction "Бағансыз есепте:", "азайтқыш/азайғыш", "пропуск" in `bk08-4`).
 
-## EduCon 1 (math): comparison with the database (file `practice/content/educon-map.json`)
-- 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only, no text). Compared by title with the 1883 built skills: 70 REUSE (60 of them are covered by two or more of our skills together, so the ids are only in the map file; 10 map to one skill and their 22 question ids were added to that skill in `sorting.json`), 61 PARTIAL (map file only, nothing changed in our skills), 36 NEW (added to `sorting.json` as unbuilt skills `ECM008` etc., no difficulty yet, no generator).
-- 29 proposed skills need a picture (nets, scales, graphs, pie charts); 29 more maybe. Seven duplicate pairs among the proposals are marked `duplicateOf` in the map file, nothing merged.
-- Matching was by title only; the teacher should confirm the REUSE and PARTIAL rows (esp. ecm005, ecm006, ecm044 are broader than one skill; `svt051` average speed is NEW because our database has no such skill).
-- Next if wanted: sort the 36 NEW skills into sections with difficulty, build those that need no picture, extend the PARTIAL skills.
+## EduCon 1 (math): proposed mapping, NOT applied (file `practice/content/proposals/educon-1-map.json`)
+- 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only, no text). Compared by title with our built skills: 62 match, 70 review, 35 new. Nothing is in `sorting.json` or `index.json` until the teacher approves.
+- Page review of pages 127-288 against the scans: about 400 flags (wrong skill 133, several skills 72, too broad 53, picture needed 129, duplicates 14). Per-skill flags are inside the proposal file. Broadest: ecm012 (fractions) and ecm044 (equations) hide several methods and should be split.
+- `svt051` (average speed) may match the outside SVT catalog in Drive; SVT is not imported yet.
+- Next: teacher approves, then split broad skills, sort NEW skills into sections with difficulty, build those that need no picture.
