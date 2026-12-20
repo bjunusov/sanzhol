@@ -1,12 +1,13 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-19 (after Geometry)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-20 (after Columnless calculation)._
 
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
 | Жиын, координата, концентрация, орта, шама (sets, coordinates, concentration, mean, units) | 106 / 122 | 6 sections, 59 subtopics = the teacher's files `ag01`–`ag60` (written `AG01`–`AG60`), ids `ag19-2`, `ag37-3` etc., topic id `ag-sets`, difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 440 questions; grade is a placeholder 6. 16 skills not built: they hold only picture, incomplete or puzzle questions |
 | Геометрия: бұрыштар, аудан, периметр, көлем, шеңбер (geometry: angles, area, perimeter, volume, circles) | 164 / 218 | 6 sections, 150 subtopics = the teacher's files `d001`–`d151` (written `GM001`–`GM151`), ids `gm045-1`, `gm100-2` etc., topic id `gm-geometry`, difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 750 questions; grade is a placeholder 6. 54 skills not built: they hold only picture, incomplete or puzzle questions |
+| Бағансыз есептеу және қосымша тақырыптар (columnless calculation and extra chapters from the books "3 kitap": mental add/subtract/multiply/divide, remainder division, common factor, common denominator, mean, Gauss, comma placement) | 70 / 70 | 5 sections, 21 subtopics `BK01`–`BK21`, ids `bk01-1` etc., topic id `bk-mental`, difficulty 1-5 on every skill (sorter's proposal). From 983 drill lines without answer options; grade is a placeholder 6 |
 | Комбинаторика, ықтималдық, тізбектер, санау (statistics folder: combinatorics, probability, sequences, digits, mean) | 188 / 206 | 7 sections, 110 subtopics = the teacher's files `sk001`–`sk110` (written `SK001`–`SK110`; `sk09.docx` is an empty file), ids `sk045-3`, `sk046-1` etc., topic id `st-combinatorics`, difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 596 questions; grade is a placeholder 6. 18 skills not built (puzzle, incomplete, ambiguous or picture-only questions) |
 | Бөлінгіштік, дәреже, масштаб, өрнектер (divisibility, powers, scale, expressions) | 121 / 130 | 7 sections, 61 subtopics, families DI, FA, GC, GL, GS, LC, PRM, PO, PA, PE, AL, PC, SC, PR, RA, UN, GE, AV, ME, SE, SM, CE, CU, EQ, VO (teacher's codes; her `SY01` here is written `SM01` because `SY` belongs to the systems topic), ids `di01-2`, `sc05-3` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). Topic id `dg-divisibility`. From 502 questions; grade is a placeholder 6. 9 skills not built (garbled, puzzle or picture-only questions) |
 | Модуль, функция, теңсіздік, уақыт (modulus, functions, inequalities, time) | 107 / 118 | 6 sections, 61 subtopics: modulus MA01–MA16 (the teacher's A-files, written `MA` because `A01–A17` already belong to Fractions 1), functions F01–F17, inequalities I01–I13, general N01–N03, time T01–T12. Ids `ma05-4`, `f04-1`, `i03-2`, `t05-1` etc.; difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 626 questions; grade is a placeholder 6. 11 skills not built: they hold only picture questions |
@@ -126,3 +127,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Readings of mine for the teacher to confirm: ray order in `gm004-2`; `gm020-3` is a made-up model from unusable questions; `gm115-1` assumes the circumference is proportional to the radius; `gm110-2` generalises a puzzle; `gm037-4` assumes the missing question of GM-037-Q23.
 - `gm030-1` is number theory, not geometry (move it?). Overlapping skills that may be merged: GM032.2 / GM033.1, GM048.1 / GM058.1. GM019.1 may belong with the side-change skills (GM037). Pie-chart families GM134/GM135 sit in the circle section.
 - Thin skills: many have only 1-2 source questions; they are marked in the sorting notes. Native Kazakh review needed (ЕКОЕ/ЕҮОБ wording, number case endings after units and letters, "жыртылмаған", "қиіз үйдің табаны"). First names were replaced by neutral words.
+
+## Open points for Columnless calculation (topic id `bk-mental`)
+- The books are bare drill lines. 71 lines lost a sign or a bracket when the Word files were read (BK-02-Q14..Q50 operator, BK-03-Q13..Q19 opening bracket, many BK-17 lines, BK-14-Q39, BK-15-Q1); they were used only as models, never guessed. Teacher to supply the missing signs/brackets if she wants them as exact exercises.
+- BK20 (Gauss) repeats the same lists 3-4 times (79 lines flagged duplicate, kept); generators are parameterised.
+- Readings of mine: `bk03-2` is (a+b)–c; the lost operator in BK02 is "–"; BK-19-Q11 read as three numbers.
+- Skills that may be merged: BK02.1/BK02.4, BK09.2/BK09.3, BK06.1/BK06.2, BK21.1/BK21.2.
+- Order-step variants in `bk17-*` fix independent steps in left-to-right order. Native Kazakh review needed (instruction "Бағансыз есепте:", "азайтқыш/азайғыш", "пропуск" in `bk08-4`).

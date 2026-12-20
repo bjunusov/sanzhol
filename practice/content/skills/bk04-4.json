@@ -1,0 +1,91 @@
+{
+ "id": "bk04-4",
+ "title": "97, 98, 198, 299, 399, 499-ға бағансыз көбейту",
+ "source": "BK04.4 (97, 98, 198, 299, 399, 499-ға көбейту)",
+ "params": {
+  "n": {
+   "int": [
+    12,
+    49
+   ]
+  },
+  "b": {
+   "pick": [
+    100,
+    100,
+    200,
+    300,
+    400,
+    500
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "f": "b-d",
+  "full": "n*b-n*d",
+  "big": "n*b",
+  "small": "n*d"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Бағансыз есепте:\n{n} × {f}",
+   "fields": [
+    {
+     "answer": "full"
+    }
+   ],
+   "explain": "{f} = {b} − {d}. {n} × {b} = {big}, {n} × {d} = {small}. {big} − {small} = {full}."
+  },
+  {
+   "type": "number",
+   "text": "Бағансыз есепте:\n{f} × {n}\nАлдымен {n} × {b}, сосын {n} × {d} тап, соңында айыр.",
+   "fields": [
+    {
+     "answer": "big",
+     "label": "{n} × {b}"
+    },
+    {
+     "answer": "small",
+     "label": "{n} × {d}"
+    },
+    {
+     "answer": "full",
+     "label": "Жауабы"
+    }
+   ],
+   "explain": "{n} × {f} = {n} × ({b} − {d}) = {big} − {small} = {full}."
+  },
+  {
+   "type": "choice",
+   "text": "Бағансыз есепте:\n{n} × {f}",
+   "answer": "full",
+   "distractors": [
+    "big+small",
+    "big-d",
+    "big-n",
+    "small+big+d",
+    "full+n"
+   ],
+   "explain": "{n} × {f} = {n} × {b} − {n} × {d} = {big} − {small} = {full}."
+  },
+  {
+   "type": "order",
+   "text": "{n} × {f} көбейтіндісін бағансыз есептеу қадамдарын дұрыс ретімен қой.",
+   "steps": [
+    "{f} = {b} − {d} деп жаз",
+    "{n} × {b} = {big}",
+    "{n} × {d} = {small}",
+    "{big} − {small} = {full}"
+   ],
+   "explain": "Көбейткішті дөңгелек санға жуықтап, айырманы кейін шегереміз."
+  }
+ ]
+}
