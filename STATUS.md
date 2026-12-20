@@ -1,6 +1,6 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-20 (after Columnless calculation)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-20 (after EduCon comparison)._
 
 ## Live on the site
 | Topic | Skills | Notes |
@@ -134,3 +134,9 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Readings of mine: `bk03-2` is (a+b)–c; the lost operator in BK02 is "–"; BK-19-Q11 read as three numbers.
 - Skills that may be merged: BK02.1/BK02.4, BK09.2/BK09.3, BK06.1/BK06.2, BK21.1/BK21.2.
 - Order-step variants in `bk17-*` fix independent steps in left-to-right order. Native Kazakh review needed (instruction "Бағансыз есепте:", "азайтқыш/азайғыш", "пропуск" in `bk08-4`).
+
+## EduCon 1 (math): comparison with the database (file `practice/content/educon-map.json`)
+- 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only, no text). Compared by title with the 1883 built skills: 70 REUSE (60 of them are covered by two or more of our skills together, so the ids are only in the map file; 10 map to one skill and their 22 question ids were added to that skill in `sorting.json`), 61 PARTIAL (map file only, nothing changed in our skills), 36 NEW (added to `sorting.json` as unbuilt skills `ECM008` etc., no difficulty yet, no generator).
+- 29 proposed skills need a picture (nets, scales, graphs, pie charts); 29 more maybe. Seven duplicate pairs among the proposals are marked `duplicateOf` in the map file, nothing merged.
+- Matching was by title only; the teacher should confirm the REUSE and PARTIAL rows (esp. ecm005, ecm006, ecm044 are broader than one skill; `svt051` average speed is NEW because our database has no such skill).
+- Next if wanted: sort the 36 NEW skills into sections with difficulty, build those that need no picture, extend the PARTIAL skills.
