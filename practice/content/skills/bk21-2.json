@@ -1,0 +1,88 @@
+{
+ "id": "bk21-2",
+ "title": "Азайту теңдігінде үтірді дұрыс қою",
+ "source": "BK21.2 (Азайту теңдігінде үтірді дұрыс қою)",
+ "params": {
+  "A": {
+   "int": [
+    12,
+    999
+   ]
+  },
+  "B": {
+   "int": [
+    2,
+    999
+   ]
+  },
+  "p1": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "p2": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "u": {
+   "int": [
+    0,
+    99
+   ]
+  }
+ },
+ "where": [
+  "A%10!=0",
+  "B%10!=0",
+  "(((A,B,p1,p2)=>{const sc=(x,p)=>x*10**(2-p);let R=sc(A,p1)-sc(B,p2);if(R<=0)return {cnt:0,wrong:[]};let Pr=2;while(R%10==0&&Pr>0){R/=10;Pr--}const L=[String(A).length,String(B).length,String(R).length];let cnt=0;const wrong=[];for(let x=0;x<=2;x++)for(let y=0;y<=2;y++)for(let z=0;z<=2;z++){if(x>L[0]||y>L[1]||z>L[2])continue;if(sc(A,x)-sc(B,y)==R*10**(2-z))cnt++;else wrong.push([x,y,z]);}if(p1>L[0]||p2>L[1]||Pr>L[2])cnt=0;return {R,Pr,cnt,wrong}}))(A,B,p1,p2).cnt==1",
+  "(((A,B,p1,p2)=>{const sc=(x,p)=>x*10**(2-p);let R=sc(A,p1)-sc(B,p2);if(R<=0)return {cnt:0,wrong:[]};let Pr=2;while(R%10==0&&Pr>0){R/=10;Pr--}const L=[String(A).length,String(B).length,String(R).length];let cnt=0;const wrong=[];for(let x=0;x<=2;x++)for(let y=0;y<=2;y++)for(let z=0;z<=2;z++){if(x>L[0]||y>L[1]||z>L[2])continue;if(sc(A,x)-sc(B,y)==R*10**(2-z))cnt++;else wrong.push([x,y,z]);}if(p1>L[0]||p2>L[1]||Pr>L[2])cnt=0;return {R,Pr,cnt,wrong}}))(A,B,p1,p2).wrong.length>=3"
+ ],
+ "derive": {
+  "inf": "(((A,B,p1,p2)=>{const sc=(x,p)=>x*10**(2-p);let R=sc(A,p1)-sc(B,p2);if(R<=0)return {cnt:0,wrong:[]};let Pr=2;while(R%10==0&&Pr>0){R/=10;Pr--}const L=[String(A).length,String(B).length,String(R).length];let cnt=0;const wrong=[];for(let x=0;x<=2;x++)for(let y=0;y<=2;y++)for(let z=0;z<=2;z++){if(x>L[0]||y>L[1]||z>L[2])continue;if(sc(A,x)-sc(B,y)==R*10**(2-z))cnt++;else wrong.push([x,y,z]);}if(p1>L[0]||p2>L[1]||Pr>L[2])cnt=0;return {R,Pr,cnt,wrong}}))(A,B,p1,p2)",
+  "put": "((s,p)=>{s=String(s);while(s.length<=p)s=\"0\"+s;return p>0?s.slice(0,s.length-p)+\",\"+s.slice(s.length-p):s})",
+  "eq": "`${A}-${B}=${inf.R}`",
+  "o0": "put(A,p1)+\" – \"+put(B,p2)+\" = \"+put(inf.R,inf.Pr)",
+  "o1": "((w)=>put(A,w[0])+\" – \"+put(B,w[1])+\" = \"+put(inf.R,w[2]))(inf.wrong[(u+0*Math.floor(inf.wrong.length/3))%inf.wrong.length])",
+  "o2": "((w)=>put(A,w[0])+\" – \"+put(B,w[1])+\" = \"+put(inf.R,w[2]))(inf.wrong[(u+1*Math.floor(inf.wrong.length/3))%inf.wrong.length])",
+  "o3": "((w)=>put(A,w[0])+\" – \"+put(B,w[1])+\" = \"+put(inf.R,w[2]))(inf.wrong[(u+2*Math.floor(inf.wrong.length/3))%inf.wrong.length])",
+  "a": "A/10**p1",
+  "b": "B/10**p2"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Үтірді дұрыс қойып, теңдікті ақиқат ет: {eq}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Айырма азайғыштан кіші болуы керек. Үтірлерді қойып, нәтижені тексереміз: {o0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдікке үтір қойып ақиқат ет: {eq}. Азайғыш қандай сан болады?",
+   "fields": [
+    {
+     "answer": "a"
+    }
+   ],
+   "explain": "Дұрыс теңдік: {o0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдікке үтір қойып ақиқат ет: {eq}. Азайтқыш қандай сан болады?",
+   "fields": [
+    {
+     "answer": "b"
+    }
+   ],
+   "explain": "Дұрыс теңдік: {o0}."
+  }
+ ]
+}
