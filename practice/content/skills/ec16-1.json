@@ -1,0 +1,146 @@
+{
+  "id": "ec16-1",
+  "title": "Бөлшектің бөлігін табу",
+  "source": "EC16.1 (EDUCON, бөлшектің бөлігі)",
+  "params": {
+    "d1": {
+      "pick": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        16
+      ]
+    },
+    "m": {
+      "pick": [
+        2,
+        3,
+        4
+      ]
+    },
+    "e": {
+      "pick": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ]
+    },
+    "obj": {
+      "pick": [
+        {
+          "a": "ақ бояу",
+          "b": "көк бояу",
+          "c": "банка"
+        },
+        {
+          "a": "қызыл бояу",
+          "b": "сары бояу",
+          "c": "банка"
+        },
+        {
+          "a": "алма шырыны",
+          "b": "шие шырыны",
+          "c": "құмыра"
+        },
+        {
+          "a": "сүт",
+          "b": "қаймақ",
+          "c": "құмыра"
+        }
+      ]
+    }
+  },
+  "where": [
+    "(d1 % (m*e) == 0) || ((m*e) % d1 == 0)",
+    "m*e != d1",
+    "m*e <= 16",
+    "((Math.max(d1, m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e))) > 1",
+    "(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e))) < ((Math.max(d1, m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e)))",
+    "2/(d1+m*e) != (((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e)))/((Math.max(d1, m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e)))",
+    "(d1+m)/(d1*m) != (((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e)))/((Math.max(d1, m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e)))",
+    "(d1+e)/(d1*e) != (((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e)))/((Math.max(d1, m*e))/((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(((Math.max(d1, m*e))/d1 + (Math.max(d1, m*e))/(m*e)), Math.max(d1, m*e)))",
+    "(d1+m)/(d1*m) != (d1+e)/(d1*e)",
+    "(d1+m)/(d1*m) != 2/(d1+m*e)",
+    "(d1+e)/(d1*e) != 2/(d1+m*e)"
+  ],
+  "derive": {
+    "q": "m*e",
+    "D": "Math.max(d1, q)",
+    "n1": "D/d1",
+    "n2": "D/q",
+    "rn": "n1+n2",
+    "g": "((x, y) => { while (y) { const t = y; y = x % y; x = t; } return x; })(rn, D)",
+    "fn": "rn/g",
+    "fd": "D/g",
+    "ans": "'(' + fn + '/' + fd + ')'",
+    "w1": "'(2/' + (d1+q) + ')'",
+    "w2": "'(' + (d1+m) + '/' + (d1*m) + ')'",
+    "w3": "'(' + (d1+e) + '/' + (d1*e) + ')'",
+    "part": "'(1/' + q + ')'"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Араластыру үшін бір {obj.c} {obj.a}ның (1/{d1}) бөлігін және {obj.c}ның (1/{m}) бөлігіндей {obj.b}ның (1/{e}) бөлігін алды. Қоспа бір {obj.c}ның қандай бөлігін құрайды?",
+      "options": [
+        "{ans}",
+        "{w1}",
+        "{w2}",
+        "{w3}"
+      ],
+      "answerIndex": "0",
+      "explain": "Алдымен бөлшектің бөлігін табамыз: (1/{m}) · (1/{e}) = (1/{q}). Сосын қосамыз: (1/{d1}) + (1/{q}) = ({n1}/{D}) + ({n2}/{D}) = {ans}."
+    },
+    {
+      "type": "number",
+      "text": "Бір {obj.c} {obj.a}ның (1/{d1}) бөлігі мен {obj.c}ның (1/{m}) бөлігіндегі {obj.b}ның (1/{e}) бөлігі араласты. Қоспа бір {obj.c}ның неше {D}-дан бір бөлігі болады (бөлім {D}, қысқартпаңыз)?",
+      "fields": [
+        {
+          "label": "Алымы",
+          "answer": "rn"
+        }
+      ],
+      "explain": "(1/{m}) · (1/{e}) = (1/{q}) = ({n2}/{D}); (1/{d1}) = ({n1}/{D}). Қосқанда: {n1} + {n2} = {rn}, яғни ({rn}/{D})."
+    },
+    {
+      "type": "number",
+      "text": "Қапта (1/{m}) бөлігіне дейін ұн бар. Одан (1/{e}) бөлігін пайдаланды. Пайдаланған ұн бүтін қаптың (1/?) бөлігі. Бөлімін жазыңыз.",
+      "fields": [
+        {
+          "label": "Бөлімі",
+          "answer": "q"
+        }
+      ],
+      "explain": "Бөлшектің бөлігін табу үшін көбейтеміз: (1/{m}) · (1/{e}) = (1/{q})."
+    },
+    {
+      "type": "text",
+      "text": "Тақтайдың (1/{m}) бөлігін бояды. Бояған бөліктің (1/{e}) бөлігі қызыл болды. Қызыл түс бүкіл тақтайдың қандай бөлігін алады?",
+      "options": [
+        "{part}",
+        "({m+e}/{m*e})",
+        "(1/{m+e})",
+        "(2/{m+e})"
+      ],
+      "answerIndex": "0",
+      "explain": "Бөлшектің бөлігін табу үшін көбейтеміз: (1/{m}) · (1/{e}) = (1/{q})."
+    },
+    {
+      "type": "order",
+      "text": "Бір {obj.c} {obj.a}ның (1/{d1}) бөлігі мен {obj.c}ның (1/{m}) бөлігіндегі {obj.b}ның (1/{e}) бөлігін араластырды. Бір {obj.c}ның қандай бөлігі шықты? Қадамдарды ретімен таңдаңыз.",
+      "steps": [
+        "Бөлшектің бөлігін табамыз: (1/{m}) · (1/{e}) = (1/{q})",
+        "Ортақ бөлімге келтіреміз: (1/{d1}) = ({n1}/{D}), (1/{q}) = ({n2}/{D})",
+        "Қосамыз: ({n1}/{D}) + ({n2}/{D})",
+        "Жауабы: {ans}"
+      ]
+    }
+  ]
+}
