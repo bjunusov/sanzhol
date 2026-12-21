@@ -156,3 +156,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Gaps: 16 empty sections; no sections for probability, concentration/mixtures, ordinary motion. Crowded: percent word problems (113), part of a number (98), ratio division (67).
 
 - Extra view now has real sections: road and river motion (by subtopic), work, mixtures, units and time, probability, number puzzles/logic, olympiad tasks (`curriculum.json` -> `extra`). No skill is left unplaced. 29 placements are still low confidence.
+
+## Gap skills for empty textbook sections (topic cr-gaps, prefix CR)
+- 31 new skills (CR01-CR12) fill empty textbook sections: coordinate ray, fractions on the ray, reading decimals, subsets, decimal division, multiplying by 10/0,1, periodic decimals, addition/multiplication properties, numeric equalities, direct proportion, substitution method.
+- Still without skills (need pictures): measuring/constructing angles, spatial figures, vectors, graphs of processes. The three "repeat" sections are collections, not skills.
+- Kazakh wording needs a native check (case endings after numbers, set braces are fullwidth, "ішкі жиын", "үлестірімділік қасиеті").
