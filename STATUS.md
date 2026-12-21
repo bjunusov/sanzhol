@@ -139,4 +139,5 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only). Page review of pages 127-288 gave about 400 flags; all per-question corrections are in the proposal file.
 - Applied on the teacher's word: 11 clean question ids added to 7 existing skills (only one-to-one matches, unflagged), and topic `ec-educon` (grade 6 placeholder) with 10 new unbuilt skills `EC01.1`-`EC10.1` (75 ids, Kazakh names/sections/difficulty set by Claude, native check needed). No generators yet; 20 + 22 of those ids need a picture or single review.
 - Not applied: everything else in the mapping (62 review skills, splits of ecm012/ecm044, moves, duplicates) stays a proposal.
-- Next: build generators for EC01-EC05, EC08 (no picture needed), then split the broad skills.
+- Built: EC01, EC02, EC03, EC04, EC05, EC08 (each one generator with several variants; check-skills 3/3 ok, check-coverage STALE 0, screen sweep ok). Still unbuilt: EC06, EC07, EC09 (picture), EC10 (single questions). Kazakh wording needs a native check. The EC02 builder found that 4 of its 5 source questions look wrongly sorted (ECM-10-38, 15-10, 11-34, 18-04).
+- Next: split the broad skills (ecm012, ecm044), then the picture families.
