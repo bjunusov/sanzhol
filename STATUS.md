@@ -135,8 +135,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Skills that may be merged: BK02.1/BK02.4, BK09.2/BK09.3, BK06.1/BK06.2, BK21.1/BK21.2.
 - Order-step variants in `bk17-*` fix independent steps in left-to-right order. Native Kazakh review needed (instruction "Бағансыз есепте:", "азайтқыш/азайғыш", "пропуск" in `bk08-4`).
 
-## EduCon 1 (math): proposed mapping, NOT applied (file `practice/content/proposals/educon-1-map.json`)
-- 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only, no text). Compared by title with our built skills: 62 match, 70 review, 35 new. Nothing is in `sorting.json` or `index.json` until the teacher approves.
-- Page review of pages 127-288 against the scans: about 400 flags (wrong skill 133, several skills 72, too broad 53, picture needed 129, duplicates 14). Per-skill flags are inside the proposal file. Broadest: ecm012 (fractions) and ecm044 (equations) hide several methods and should be split.
-- `svt051` (average speed) may match the outside SVT catalog in Drive; SVT is not imported yet.
-- Next: teacher approves, then split broad skills, sort NEW skills into sections with difficulty, build those that need no picture.
+## EduCon 1 (math): partly applied (proposal file `practice/content/proposals/educon-1-map.json`)
+- 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only). Page review of pages 127-288 gave about 400 flags; all per-question corrections are in the proposal file.
+- Applied on the teacher's word: 11 clean question ids added to 7 existing skills (only one-to-one matches, unflagged), and topic `ec-educon` (grade 6 placeholder) with 10 new unbuilt skills `EC01.1`-`EC10.1` (75 ids, Kazakh names/sections/difficulty set by Claude, native check needed). No generators yet; 20 + 22 of those ids need a picture or single review.
+- Not applied: everything else in the mapping (62 review skills, splits of ecm012/ecm044, moves, duplicates) stays a proposal.
+- Next: build generators for EC01-EC05, EC08 (no picture needed), then split the broad skills.
