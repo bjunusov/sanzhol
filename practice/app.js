@@ -253,5 +253,42 @@ function summary(s, mastered) {
   document.getElementById("more").onclick = () => { if (mastered) s.score = 0; next(s); };
 }
 
-window.addEventListener("hashchange", route);
+// ---------- Search across the whole site ----------
+const norm = (t) => String(t).toLowerCase().replace(/[.\-_]/g, "");
+let searchData = null;
+async function loadSearch() {
+  if (searchData) return searchData;
+  const index = await load("content/index.json"), { cur, map } = await loadCur();
+  const secTitle = {}, secPath = {};
+  for (const g of cur.grades) for (const c of g.chapters) for (const [id, t] of c.sections) { secTitle[id] = t; secPath[id] = `${g.grade}-сынып › ${c.title} › ${t}`; }
+  for (const c of cur.extra.chapters) for (const [id, t] of c.sections) { secTitle[id] = t; secPath[id] = `Қосымша › ${c.title} › ${t}`; }
+  const items = allSkills(index).map((s) => {
+    const sec = map[s.id] ? map[s.id][0] : null, path = (sec && secPath[sec]) || s.topic;
+    return { s, path, hay: norm(`${s.id} ${s.title} ${path} ${s.topic}`) };
+  });
+  const chapters = [];
+  for (const g of cur.grades) for (const c of g.chapters) chapters.push({ href: `#/chapter/${c.id}`, title: `${g.grade}-сынып · ${c.title}`, hay: norm(`${g.grade} ${c.title} ${c.sections.map((x) => x[1]).join(" ")}`) });
+  for (const c of cur.extra.chapters) chapters.push({ href: `#/extra`, title: `Қосымша · ${c.title}`, hay: norm(`қосымша ${c.title} ${c.sections.map((x) => x[1]).join(" ")}`) });
+  return (searchData = { items, chapters });
+}
+async function doSearch(q) {
+  const words = q.trim().split(/\s+/).map(norm).filter(Boolean);
+  if (!words.length) return route();
+  const { items, chapters } = await loadSearch();
+  const ok = (h) => words.every((w) => h.includes(w));
+  const ch = chapters.filter((c) => ok(c.hay)).slice(0, 8);
+  const strong = (i) => { const h = norm(`${i.s.id} ${i.s.title} ${i.path}`); return words.every((w) => h.includes(w)) ? 0 : 1; }; // title/section match first, topic-name match after
+  const found = items.filter((i) => ok(i.hay)).sort((a, b) => strong(a) - strong(b));
+  const list = found.slice(0, 60);
+  app.innerHTML = `<h1>Іздеу</h1><p class="sub">${found.length} дағды табылды${found.length > 60 ? " (алғашқы 60)" : ""}</p>` +
+    (ch.length ? `<h3 class="sub-h">Тараулар</h3>` + ch.map((c) => `<a class="card" href="${c.href}"><b>${esc(c.title)}</b></a>`).join("") : "") +
+    (list.length ? `<h3 class="sub-h">Дағдылар</h3>` + list.map(({ s, path }) => `<a class="card" href="#/skill/${s.id}"><b><span class="code">${code(s.id)}</span> ${esc(s.title)}</b><span class="path">${esc(path)}</span>${dots(s.difficulty)}</a>`).join("") : `<p class="sub">Ештеңе табылмады.</p>`);
+}
+const qbox = document.getElementById("q");
+let qTimer;
+if (qbox) {
+  qbox.addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => doSearch(qbox.value).catch(() => {}), 200); });
+  qbox.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearTimeout(qTimer); doSearch(qbox.value).catch(() => {}); } });
+}
+window.addEventListener("hashchange", () => { if (qbox) qbox.value = ""; route(); });
 route();
