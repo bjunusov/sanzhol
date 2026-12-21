@@ -86,6 +86,12 @@ async function buildTree() {
     b.closest("details").querySelectorAll("input[type=checkbox]").forEach((c) => { c.checked = b.dataset.all === "1"; });
     updateCount();
   });
+  const pre = store.get("sanzhol.diag.preselect", []);
+  if (pre.length) {
+    document.querySelectorAll("#tree input[type=checkbox]").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } });
+    store.set("sanzhol.diag.preselect", []);
+    $("msg").textContent = "Әлсіз дағдылар белгіленді: қажет болса өзгертіңіз де «Тест жасау» батырмасын басыңыз.";
+  }
   updateCount();
 }
 const picked = () => [...document.querySelectorAll("#tree input[type=checkbox]:checked")];
