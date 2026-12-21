@@ -97,10 +97,12 @@ async function buildTree() {
 const picked = () => [...document.querySelectorAll("#tree input[type=checkbox]:checked")];
 function updateCount() {
   const per = Math.max(1, Math.min(5, Number($("per").value) || 1));
-  const n = picked().length * per;
+  const tot = Number($("total").value) || 0;
+  const n = tot || picked().length * per;
   $("count").textContent = `Таңдалған дағды: ${picked().length} · сұрақ: ${n}` + (n > MAX_Q ? ` — ZipGrade парағына ең көбі ${MAX_Q} сұрақ сияды` : "");
 }
 $("per").addEventListener("input", updateCount);
+$("total").addEventListener("input", updateCount);
 
 // ---- make, save, show
 function tests() { return store.get("sanzhol.diag.tests", []); }
@@ -108,10 +110,17 @@ async function makeTest() {
   const per = Math.max(1, Math.min(5, Number($("per").value) || 1));
   const sel = picked();
   if (!sel.length) { $("msg").textContent = "Алдымен дағдыларды таңдаңыз."; return; }
-  if (sel.length * per > MAX_Q) { $("msg").textContent = `Тым көп сұрақ (${sel.length * per}). Ең көбі ${MAX_Q}.`; return; }
+  const total = Math.floor(Number($("total").value) || 0);
+  const want = total || sel.length * per;
+  if (want > MAX_Q) { $("msg").textContent = `Тым көп сұрақ (${want}). Ең көбі ${MAX_Q}.`; return; }
+  // quota per skill: equal share, the remainder goes to randomly chosen skills
+  const quota = sel.map(() => (total ? Math.floor(total / sel.length) : per));
+  if (total) { const idx = sel.map((_, i) => i).sort(() => Math.random() - 0.5); const rem = total % sel.length; for (let k = 0; k < rem; k++) quota[idx[k]]++; }
   $("msg").textContent = "Жасалып жатыр…";
   const items = [], skipped = [];
-  for (const c of sel) {
+  for (const [ci, c] of sel.entries()) {
+    const per = quota[ci];
+    if (!per) continue;
     const skill = await loadJSON("content/" + c.dataset.file);
     const seen = new Set();
     let got = 0;
@@ -122,6 +131,10 @@ async function makeTest() {
       items.push({ n: items.length + 1, skillId: c.dataset.sid, text: m.text, opts: m.opts, key: LET[m.key] });
     }
     if (got < per) skipped.push(code(c.dataset.sid));
+  }
+  if ($("mix").checked) { // Fisher-Yates shuffle, then renumber
+    for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+    items.forEach((it, i) => { it.n = i + 1; });
   }
   if (!items.length) { $("msg").textContent = "Бұл дағдылардан тест жасалмады (тек реттеу сұрақтары болуы мүмкін)."; return; }
   const t = { id: "T" + Date.now().toString(36), name: $("tname").value.trim() || "Тест", date: new Date().toISOString().slice(0, 10), items };
