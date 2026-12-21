@@ -147,3 +147,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Splits applied (Claude's own proposal, teacher may change): ecm012 -> EC11-EC16, ecm044 -> EC17-EC20, all 10 built (check-skills 4/4 ok, STALE 0, screen sweep ok). Original ids stay on the old skills; nothing removed. Native Kazakh check needed. Nested fractions show flat.
 - EduCon v2 (second GPT version, file `practice/content/proposals/educon-2-levels-prereq.json`): 378 finer skills, a level 1-3 for every question, a prerequisite (text) for every skill. Applied: the difficulty of our 20 EC skills now follows the mean v2 level (1->1, 2->3, 3->5): 11 skills changed by one or two steps. Not applied: prerequisites (the site has no prerequisite feature yet) and the 378-skill split (189 have one question only). The book answer key from v2 is NOT stored in the repo.
 - Next: the picture families (EC09), EC06, EC07, EC10 single questions, the SVT catalog, a prerequisite feature if wanted.
+
+
+## Textbook curriculum view (grades 5 and 6)
+- `practice/content/curriculum.json` = merged table of contents of the Atamura and Mektep grade 5/6 textbooks (chapters and sections only).
+- `practice/content/curriculum-map.json` = which section each skill sits in (ids only; "x" = outside both books). 1813 skills in sections, 262 extra (mostly motion). 275 placements are low confidence and need the teacher's check.
+- Main page now has 5-сынып, 6-сынып, Қосымша тақырыптар; the old topic list stays under "Барлық тақырыптар".
+- Gaps: 16 empty sections; no sections for probability, concentration/mixtures, ordinary motion. Crowded: percent word problems (113), part of a number (98), ratio division (67).
