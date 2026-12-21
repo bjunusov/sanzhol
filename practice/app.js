@@ -48,11 +48,12 @@ function homePage(index) {
     `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
 }
 
+const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.skills.length;
 function gradePage(index, grade) {
   const g = index.grades.find((x) => String(x.grade) === grade);
   if (!g) return homePage(index);
   app.innerHTML = `<a class="back" href="#/">← Сыныптар</a><h1>${g.grade}-сынып</h1><p class="sub">Тақырыпты таңда</p>` +
-    g.topics.filter((t) => t.skills.length).map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
+    g.topics.filter((t) => t.skills.length).sort((a, b) => avgD(a) - avgD(b)).map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
 }
 
 function findTopic(index, id) {
@@ -71,10 +72,16 @@ function topicPage(index, id) {
         <em>${p.mastered ? "🏅 игерілді" : p.score ? p.score + "/100" : ""}</em><b><span class="code">${code(s.id)}</span> ${esc(s.title)}</b>
         ${dots(s.difficulty)}<div class="mini"><i style="width:${p.mastered ? 100 : p.score || 0}%"></i></div></a>`;
   };
-  const byCode = (x, y) => x.id.localeCompare(y.id, "en", { numeric: true }); // lowest code first
+  // Easiest first; same difficulty -> lowest code first
+  const byCode = (x, y) => (x.difficulty || 0) - (y.difficulty || 0) || x.id.localeCompare(y.id, "en", { numeric: true });
   let body = "";
   // Subtopics: a topic may list "groups"; each skill says which group it belongs to.
-  const groups = t.groups || [];
+  // Sections keep their order; inside a section, subtopics go from easiest to hardest (average difficulty).
+  const avg = (g) => { const l = t.skills.filter((s) => s.group === g.id); return l.length ? l.reduce((a, s) => a + (s.difficulty || 0), 0) / l.length : 99; };
+  const rawGroups = t.groups || [];
+  const secOrder = [];
+  rawGroups.forEach((g) => { if (!secOrder.includes(g.section)) secOrder.push(g.section); });
+  const groups = rawGroups.map((g, i) => ({ g, i })).sort((x, y) => secOrder.indexOf(x.g.section) - secOrder.indexOf(y.g.section) || avg(x.g) - avg(y.g) || x.i - y.i).map((x) => x.g);
   const loose = t.skills.filter((s) => !groups.some((g) => g.id === s.group));
   if (loose.length) body += [...loose].sort(byCode).map(card).join("");
   let section = null;
