@@ -98,12 +98,18 @@ async function chapterPage(index, id) {
   app.innerHTML = `<a class="back" href="#/cgrade/${grade}">← ${grade}-сынып</a><h1>${esc(ch.title)}</h1><p class="sub">Дағдыны таңда</p>` + (body || `<p class="sub">Әзірге дағды жоқ.</p>`);
 }
 async function extraPage(index) {
-  const { map } = await loadCur();
-  const skills = allSkills(index).filter((s) => map[s.id] && map[s.id][0] === "x");
-  const by = {};
-  skills.forEach((s) => { (by[s.topic] = by[s.topic] || []).push(s); });
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>Қосымша тақырыптар</h1><p class="sub">Оқулықтан тыс дағдылар</p>` +
-    Object.entries(by).map(([t, l]) => `<h3 class="sub-h">${esc(t)}<small>${l.length}</small></h3>` + l.sort(byDiff).map(skillCardOf).join("")).join("");
+  const { cur, map } = await loadCur();
+  const skills = allSkills(index);
+  let body = "";
+  for (const ch of cur.extra.chapters) {
+    let part = "";
+    for (const [sid, title] of ch.sections) {
+      const list = skills.filter((s) => map[s.id] && map[s.id][0] === sid).sort(byDiff);
+      if (list.length) part += `<h3 class="sub-h">${esc(title)}<small>${list.length}</small></h3>` + list.map(skillCardOf).join("");
+    }
+    if (part) body += `<h2 class="sec-h">${esc(ch.title)}</h2>` + part;
+  }
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>Қосымша тақырыптар</h1><p class="sub">Оқулықтан тыс дағдылар</p>` + body;
 }
 
 function findTopic(index, id) {
