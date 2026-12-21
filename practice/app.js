@@ -43,7 +43,9 @@ async function route() {
 
 function homePage(index) {
   app.innerHTML = `<h1>Математика</h1><p class="sub">Сыныбыңды таңда</p>` +
-    index.grades.map((g) => `<a class="card" href="#/grade/${g.grade}"><b>${g.grade}-сынып</b><span>${g.topics.filter((t) => t.skills.length).length} тақырып</span></a>`).join("");
+    index.grades.map((g) => `<a class="card" href="#/grade/${g.grade}"><b>${g.grade}-сынып</b><span>${g.topics.filter((t) => t.skills.length).length} тақырып</span></a>`).join("") +
+    `<h2>Мұғалімге</h2><a class="card" href="diag.html"><b>Диагностикалық тест жасау</b><span>Дағдыларды таңдап, басып шығаруға болатын тест пен кілт жасаңыз</span></a>` +
+    `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
 }
 
 function gradePage(index, grade) {
