@@ -154,3 +154,5 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - `practice/content/curriculum-map.json` = which section each skill sits in (ids only; "x" = outside both books). 1813 skills in sections, 262 extra (mostly motion). 275 placements are low confidence and need the teacher's check.
 - Main page now has 5-сынып, 6-сынып, Қосымша тақырыптар; the old topic list stays under "Барлық тақырыптар".
 - Gaps: 16 empty sections; no sections for probability, concentration/mixtures, ordinary motion. Crowded: percent word problems (113), part of a number (98), ratio division (67).
+
+- Extra view now has real sections: road and river motion (by subtopic), work, mixtures, units and time, probability, number puzzles/logic, olympiad tasks (`curriculum.json` -> `extra`). No skill is left unplaced. 29 placements are still low confidence.
