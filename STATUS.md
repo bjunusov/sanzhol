@@ -135,6 +135,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Skills that may be merged: BK02.1/BK02.4, BK09.2/BK09.3, BK06.1/BK06.2, BK21.1/BK21.2.
 - Order-step variants in `bk17-*` fix independent steps in left-to-right order. Native Kazakh review needed (instruction "Бағансыз есепте:", "азайтқыш/азайғыш", "пропуск" in `bk08-4`).
 
+## Motion problems (topic `mt-motion`, prefix MV, grade 6 placeholder)
+- 176 skills in 16 subtopics and 2 sections (road motion; river motion), built from the SVT books (Drive "sortirovka svt": 717 questions sorted by an outside tool into 205 skills; 20 skills already covered by our database and 9 duplicates were left out). Each skill has 3-4 variants. Difficulty was set from skill titles only (many at 4): teacher pass needed. Kazakh wording and the summaries need a native check.
+- Checks: check-skills 4/4 ok, check-coverage STALE 0. Several printed answer keys in the source are wrong (builders solved them themselves); about 60 questions had missing numbers or options and were rebuilt from the model. Comparison of the SVT skills with the database: `practice/content/proposals/svt-map.json` (proposal, names only).
+
 ## EduCon 1 (math): partly applied (proposal file `practice/content/proposals/educon-1-map.json`)
 - 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only). Page review of pages 127-288 gave about 400 flags; all per-question corrections are in the proposal file.
 - Applied on the teacher's word: 11 clean question ids added to 7 existing skills (only one-to-one matches, unflagged), and topic `ec-educon` (grade 6 placeholder) with 10 new unbuilt skills `EC01.1`-`EC10.1` (75 ids, Kazakh names/sections/difficulty set by Claude, native check needed). No generators yet; 20 + 22 of those ids need a picture or single review.
