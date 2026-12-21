@@ -75,7 +75,7 @@ async function buildTree() {
     out.push(`<h2>${g.grade}-сынып (уақытша)</h2>`);
     for (const t of g.topics) {
       const rows = t.skills.map((s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-file="${esc(s.file)}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`).join("");
-      out.push(`<details><summary>${esc(t.title)} <small>(${t.skills.length})</small></summary><div class="row"><button type="button" class="mini" data-all="1">Бәрін белгілеу</button><button type="button" class="mini" data-all="0">Белгіні алу</button></div>${rows}</details>`);
+      out.push(`<details><summary>${esc(t.title)} <small>(${t.skills.length})</small></summary><div class="row"><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${rows}</details>`);
     }
   }
   $("tree").innerHTML = out.join("");
@@ -132,7 +132,7 @@ async function makeTest() {
 function show(t) {
   const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> ${rich(it.text)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
   const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td></tr>`).join("")}</table>`;
-  $("sheet").innerHTML = `<div class="noprint row"><button class="mini solid" id="ptest">Тестті басып шығару</button><button class="mini" id="pkey">Кілтті басып шығару</button><button class="mini" id="csv">Кілт (CSV)</button><button class="mini" id="json">Тестті сақтау (JSON)</button></div>
+  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" id="ptest">Тестті басып шығару</button><button class="dbtn" id="pkey">Кілтті басып шығару</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button></div>
   <div id="testView"><div class="head"><span>Санжол · ${esc(t.name)} · ${t.date} · №${t.id}</span><span>Аты-жөні: ____________________</span></div><div class="qs">${q}</div></div>
   <div id="keyView"><h1>Кілт: ${esc(t.name)} · ${t.date} · №${t.id}</h1>${key}</div>`;
   $("ptest").onclick = () => { document.body.dataset.mode = "test"; window.print(); };
@@ -150,7 +150,7 @@ function download(name, text, type) {
 }
 function renderList() {
   const L = tests();
-  $("list").innerHTML = L.length ? L.map((t) => `<div class="card"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="mini" data-open="${t.id}">Ашу</button><button class="mini" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
+  $("list").innerHTML = L.length ? L.map((t) => `<div class="card"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
 }
 $("list").addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
