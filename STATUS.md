@@ -1,6 +1,6 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-20 (after Columnless calculation)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-20 (after EduCon comparison)._
 
 ## Live on the site
 | Topic | Skills | Notes |
@@ -134,3 +134,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Readings of mine: `bk03-2` is (a+b)–c; the lost operator in BK02 is "–"; BK-19-Q11 read as three numbers.
 - Skills that may be merged: BK02.1/BK02.4, BK09.2/BK09.3, BK06.1/BK06.2, BK21.1/BK21.2.
 - Order-step variants in `bk17-*` fix independent steps in left-to-right order. Native Kazakh review needed (instruction "Бағансыз есепте:", "азайтқыш/азайғыш", "пропуск" in `bk08-4`).
+
+## EduCon 1 (math): partly applied (proposal file `practice/content/proposals/educon-1-map.json`)
+- 167 skills proposed by an outside tool for 800 exam questions (ids `ECM-<test>-<n>`, ids only). Page review of pages 127-288 gave about 400 flags; all per-question corrections are in the proposal file.
+- Applied on the teacher's word: 11 clean question ids added to 7 existing skills (only one-to-one matches, unflagged), and topic `ec-educon` (grade 6 placeholder) with 10 new unbuilt skills `EC01.1`-`EC10.1` (75 ids, Kazakh names/sections/difficulty set by Claude, native check needed). No generators yet; 20 + 22 of those ids need a picture or single review.
+- Not applied: everything else in the mapping (62 review skills, splits of ecm012/ecm044, moves, duplicates) stays a proposal.
+- Built: EC01, EC02, EC03, EC04, EC05, EC08 (each one generator with several variants; check-skills 3/3 ok, check-coverage STALE 0, screen sweep ok). Still unbuilt: EC06, EC07, EC09 (picture), EC10 (single questions). Kazakh wording needs a native check. The EC02 builder found that 4 of its 5 source questions look wrongly sorted (ECM-10-38, 15-10, 11-34, 18-04).
+- Next: split the broad skills (ecm012, ecm044), then the picture families.
