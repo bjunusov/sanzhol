@@ -132,11 +132,14 @@ async function makeTest() {
 function show(t) {
   const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> ${rich(it.text)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
   const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td></tr>`).join("")}</table>`;
-  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" id="ptest">Тестті басып шығару</button><button class="dbtn" id="pkey">Кілтті басып шығару</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button></div>
+  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" id="ptest">Тестті PDF-ке сақтау</button><button class="dbtn" id="pkey">Кілтті PDF-ке сақтау</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button></div>
+  <p class="sub noprint">PDF: ашылған терезеде «Принтер» орнына «PDF ретінде сақтау» (Save as PDF) таңдаңыз.</p>
   <div id="testView"><div class="head"><span>Санжол · ${esc(t.name)} · ${t.date} · №${t.id}</span><span>Аты-жөні: ____________________</span></div><div class="qs">${q}</div></div>
   <div id="keyView"><h1>Кілт: ${esc(t.name)} · ${t.date} · №${t.id}</h1>${key}</div>`;
-  $("ptest").onclick = () => { document.body.dataset.mode = "test"; window.print(); };
-  $("pkey").onclick = () => { document.body.dataset.mode = "key"; window.print(); document.body.dataset.mode = "test"; };
+  // The document title becomes the suggested PDF file name.
+  const toPdf = (mode, name) => { const old = document.title; document.title = name; document.body.dataset.mode = mode; window.print(); document.body.dataset.mode = "test"; document.title = old; };
+  $("ptest").onclick = () => toPdf("test", `${t.name} - тест`);
+  $("pkey").onclick = () => toPdf("key", `${t.name} - кілт`);
   $("csv").onclick = () => download(`${t.id}-key.csv`, "n,key,skill\n" + t.items.map((it) => `${it.n},${it.key},${it.skillId}`).join("\n"), "text/csv");
   $("json").onclick = () => download(`${t.id}.json`, JSON.stringify(t, null, 1), "application/json");
   document.body.dataset.mode = "test";
