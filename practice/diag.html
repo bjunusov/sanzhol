@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — диагностика</title>
+<link rel="stylesheet" href="style.css?v=__V__">
+<style>
+  #app{max-width:900px}
+  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:700}
+  .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}
+  .sk small{color:#5b6b7c}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
+  .mini{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .mini.solid{background:#2f7de1;color:#fff}
+  .tests .card{cursor:default}
+  #sheet h1{font-size:22px}
+  .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d2733;padding-bottom:6px;margin-bottom:12px;font-size:15px}
+  .qs{columns:2;column-gap:28px}
+  .qi{break-inside:avoid;margin:0 0 14px;font-size:15px;line-height:1.45}
+  .qi b{margin-right:4px}
+  .qi .o{display:block;margin-left:22px}
+  table.key{border-collapse:collapse;font-size:15px}
+  table.key td,table.key th{border:1px solid #9aa7b5;padding:3px 10px;text-align:left}
+  body[data-mode="test"] #keyView, body[data-mode="key"] #testView{display:none}
+  @media print{
+    .top,#controls,#listbox,.noprint{display:none!important}
+    body{background:#fff}
+    #app{max-width:none;padding:0}
+  }
+</style>
+</head>
+<body data-mode="test">
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">диагностика</span></header>
+<main id="app">
+  <section id="controls">
+    <h1>Диагностикалық тест жасау</h1>
+    <p class="sub">Дағдыларды таңдаңыз → тест басып шығарылады → оқушылар ZipGrade парағына жауап береді.</p>
+    <div class="row"><label>Тест атауы <input type="text" id="tname" placeholder="Мысалы: 1-тест, бөлшектер" size="28"></label>
+      <label>Әр дағдыдан сұрақ саны <input type="number" id="per" min="1" max="5" value="1" style="width:70px"></label></div>
+    <div id="tree"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="mini solid" id="make">Тест жасау</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub"></p>
+  </section>
+  <section id="sheet"></section>
+  <section id="listbox" class="tests"><h2>Сақталған тесттер</h2><div id="list"></div></section>
+</main>
+<script src="engine.js?v=__V__"></script>
+<script src="diag.js?v=__V__"></script>
+</body>
+</html>

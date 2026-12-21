@@ -53,7 +53,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - 9 more topic folders in Drive "sort last": bolingishtik dareje, geo, jiin koordinata, katinas, masele esep, satili tendeu juiesi, statistika, tensizdik funkcia.
 
 ## Ideas parked for later
-- **Printed diagnostics** (ZipGrade-style): choose skills → printable sheet with A/B/C/D answers + key → enter marked letters → analytics per skill/student, stored in the browser with CSV export first. Needs a sample ZipGrade CSV for scanning later.
+- **Diagnostics** (page `practice/diag.html`, UI in Kazakh): part 1 done: choose skills -> printable A-E test (one ZipGrade sheet = up to 100 questions) + printable answer key + key CSV + test JSON, tests saved in the teacher's browser (localStorage; no student names in the repo). Order questions are skipped; typed-number questions get four computed wrong options. Part 2 (next, needs a sample ZipGrade CSV): upload the ZipGrade CSV for a test -> per-student and per-skill results over many tests, weak points, next test built from weak skills.
 - More question types: find-the-mistake, drag into order, true/false, number line, pictures/shaded shapes.
 - Possible missing fraction skills: improper↔mixed conversion, decimal↔fraction↔percent, reducing basics, LCM/GCD, percent problems, reciprocal.
 - Processing another book with ChatGPT (prompt file was given to the teacher); then import with the sorting tool.
