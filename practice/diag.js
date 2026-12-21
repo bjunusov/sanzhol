@@ -140,12 +140,14 @@ async function makeTest() {
   const t = { id: "T" + Date.now().toString(36), name: $("tname").value.trim() || "Тест", date: new Date().toISOString().slice(0, 10), items };
   store.set("sanzhol.diag.tests", [t, ...tests()]);
   $("msg").textContent = `Дайын: ${items.length} сұрақ.` + (skipped.length ? ` Толық болмаған дағдылар: ${skipped.join(", ")}.` : "");
-  show(t); renderList();
+  renderList();
+  $("msg").textContent += " Тізімнен тестті басып, алдын ала қарап шығыңыз.";
+  $("list").scrollIntoView();
 }
 function show(t) {
   const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> ${rich(it.text)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
   const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td></tr>`).join("")}</table>`;
-  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" id="ptest">Тестті PDF-ке сақтау</button><button class="dbtn" id="pkey">Кілтті PDF-ке сақтау</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button></div>
+  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn" id="close">✕ Жабу</button><button class="dbtn solid" id="ptest">Тестті PDF-ке сақтау</button><button class="dbtn" id="pkey">Кілтті PDF-ке сақтау</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button></div>
   <p class="sub noprint">PDF: ашылған терезеде «Принтер» орнына «PDF ретінде сақтау» (Save as PDF) таңдаңыз.</p>
   <div id="testView"><div class="head"><span>Санжол · ${esc(t.name)} · ${t.date} · №${t.id}</span><span>Аты-жөні: ____________________</span></div><div class="qs">${q}</div></div>
   <div id="keyView"><h1>Кілт: ${esc(t.name)} · ${t.date} · №${t.id}</h1>${key}</div>`;
@@ -156,7 +158,8 @@ function show(t) {
   $("csv").onclick = () => download(`${t.id}-key.csv`, "n,key,skill\n" + t.items.map((it) => `${it.n},${it.key},${it.skillId}`).join("\n"), "text/csv");
   $("json").onclick = () => download(`${t.id}.json`, JSON.stringify(t, null, 1), "application/json");
   document.body.dataset.mode = "test";
-  $("sheet").scrollIntoView();
+  $("sheet").classList.add("open"); $("sheet").scrollTop = 0;
+  $("close").onclick = () => $("sheet").classList.remove("open");
 }
 function download(name, text, type) {
   const a = document.createElement("a");
@@ -166,10 +169,12 @@ function download(name, text, type) {
 }
 function renderList() {
   const L = tests();
-  $("list").innerHTML = L.length ? L.map((t) => `<div class="card"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
+  $("list").innerHTML = L.length ? L.map((t) => `<div class="card" style="cursor:pointer"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
 }
 $("list").addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
+  const c = e.target.closest(".card");
+  if (c && !d && !o) { const b = c.querySelector("[data-open]"); if (b) return show(tests().find((t) => t.id === b.dataset.open)); }
   if (o) show(tests().find((t) => t.id === o.dataset.open));
   if (d && confirm("Бұл тестті жою керек пе?")) { store.set("sanzhol.diag.tests", tests().filter((t) => t.id !== d.dataset.del)); renderList(); }
 });
