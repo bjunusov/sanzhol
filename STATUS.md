@@ -161,3 +161,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - 31 new skills (CR01-CR12) fill empty textbook sections: coordinate ray, fractions on the ray, reading decimals, subsets, decimal division, multiplying by 10/0,1, periodic decimals, addition/multiplication properties, numeric equalities, direct proportion, substitution method.
 - Still without skills (need pictures): measuring/constructing angles, spatial figures, vectors, graphs of processes. The three "repeat" sections are collections, not skills.
 - Kazakh wording needs a native check (case endings after numbers, set braces are fullwidth, "ішкі жиын", "үлестірімділік қасиеті").
+
+## Grade 5 Kazakh textbooks sorted (proposal, not applied)
+- `practice/content/proposals/books-g5-kk-map.json`: 2372 numbered exercises of Atamura 2017 (parts 1-2) and Mektep 2017 (parts 1-2), each as ref, skill id (or "none" + short gap note), confidence, flag. Ids only, no exercise text.
+- 1536 matched an existing skill (396 different skills); 836 are "none" (gaps); 902 flagged (pic/ocr/multi); 293 low confidence.
+- Russian editions skipped (same content). Grade 6 Kazakh Mektep book is not on Drive yet.
