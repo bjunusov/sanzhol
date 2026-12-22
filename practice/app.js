@@ -92,9 +92,15 @@ async function chapterPage(index, id) {
     const list = skills.filter((s) => map[s.id] && map[s.id][0] === sid).sort(byDiff);
     if (!list.length) continue;
     const done = list.filter((s) => (progress[s.id] || {}).mastered).length;
-    body += `<h3 class="sub-h">${esc(title)}<small>${done}/${list.length}</small></h3>` + list.map(skillCardOf).join("");
+    const open = JSON.parse(sessionStorage.getItem("openSecs") || "[]").includes(sid) || ch.sections.length === 1;
+    body += `<details class="sec" data-sid="${sid}"${open ? " open" : ""}><summary class="sub-h">${esc(title)}<small>${done}/${list.length}</small></summary>` + list.map(skillCardOf).join("") + `</details>`;
   }
   app.innerHTML = `<a class="back" href="#/cgrade/${grade}">← ${grade}-сынып</a><h1>${esc(ch.title)}</h1><p class="sub">Дағдыны таңда</p>` + (body || `<p class="sub">Әзірге дағды жоқ.</p>`);
+  app.querySelectorAll("details.sec").forEach((d) => d.addEventListener("toggle", () => {
+    const set = new Set(JSON.parse(sessionStorage.getItem("openSecs") || "[]"));
+    d.open ? set.add(d.dataset.sid) : set.delete(d.dataset.sid);
+    sessionStorage.setItem("openSecs", JSON.stringify([...set]));
+  }));
 }
 async function extraPage(index) {
   const { cur, map } = await loadCur();
