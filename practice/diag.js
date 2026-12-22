@@ -67,23 +67,38 @@ function makeItem(skill) {
   return null;
 }
 
-// ---- the tree of skills
+// ---- the tree of skills (same grades > topics > subtopics as the site)
+let CUR = null, BYSEC = {};
 async function buildTree() {
   index = await loadJSON("content/index.json");
+  CUR = await loadJSON("content/curriculum.json");
+  const map = (await loadJSON("content/curriculum-map.json")).map;
+  const meta = {};
+  for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) meta[s.id] = s;
+  BYSEC = {};
+  for (const id in map) (BYSEC[map[id][0]] = BYSEC[map[id][0]] || []).push(meta[id]);
+  for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
+  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-file="${esc(s.file)}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
   const out = [];
-  for (const g of index.grades) {
-    out.push(`<h2>${g.grade}-сынып (уақытша)</h2>`);
-    for (const t of g.topics) {
-      const rows = t.skills.map((s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-file="${esc(s.file)}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`).join("");
-      out.push(`<details><summary>${esc(t.title)} <small>(${t.skills.length})</small></summary><div class="row"><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${rows}</details>`);
+  for (const g of CUR.grades) {
+    const chs = g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length));
+    out.push(`<h2>${g.grade}-сынып</h2><div class="row"><button type="button" class="dbtn solid" data-bulk="g:${g.grade}">▶ ${g.grade}-сыныптың барлық бөлімдеріне тест жасау (әр бөлімге бір тест)</button></div>`);
+    for (const c of chs) {
+      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
+      const secs = c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
+        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn solid" data-one="s:${x[0]}">▶ Тест жасау</button><button type="button" class="dbtn" data-all="1" data-scope="sec">Белгілеу</button><button type="button" class="dbtn" data-all="0" data-scope="sec">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("");
+      out.push(`<details data-chapter="${c.id}"><summary>${esc(c.title)} <small>(${n})</small></summary><div class="row"><button type="button" class="dbtn solid" data-one="c:${c.id}">▶ Бүкіл тараудан тест жасау</button><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${secs}</details>`);
     }
   }
   $("tree").innerHTML = out.join("");
   $("tree").addEventListener("change", updateCount);
   $("tree").addEventListener("click", (e) => {
+    const one = e.target.closest("button[data-one]"), bulk = e.target.closest("button[data-bulk]");
+    if (one) return oneClick(one.dataset.one).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
+    if (bulk) return bulkMake(bulk.dataset.bulk).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
     const b = e.target.closest("button[data-all]");
     if (!b) return;
-    b.closest("details").querySelectorAll("input[type=checkbox]").forEach((c) => { c.checked = b.dataset.all === "1"; });
+    (b.dataset.scope === "sec" ? b.closest(".secbox") : b.closest("details")).querySelectorAll("input[type=checkbox]").forEach((c) => { c.checked = b.dataset.all === "1"; });
     updateCount();
   });
   const pre = store.get("sanzhol.diag.preselect", []);
@@ -142,6 +157,55 @@ async function makeTest() {
   $("msg").textContent = `Дайын: ${items.length} сұрақ.` + (skipped.length ? ` Толық болмаған дағдылар: ${skipped.join(", ")}.` : "");
   renderList();
   $("msg").textContent += " Тізімнен тестті басып, алдын ала қарап шығыңыз.";
+  $("list").scrollIntoView();
+}
+// ---- one click: one question per skill, in the order of the list (easiest first), not shuffled
+async function buildOne(list, name) {
+  const items = [], skipped = [];
+  for (const sk of list) {
+    const skill = await loadJSON("content/" + sk.file);
+    const m = makeItem(skill);
+    if (!m) { skipped.push(code(sk.id)); continue; }
+    items.push({ n: items.length + 1, skillId: sk.id, text: m.text, opts: m.opts, key: LET[m.key] });
+  }
+  const made = [], parts = Math.ceil(items.length / MAX_Q);
+  for (let p = 0; p < parts; p++) {
+    const part = items.slice(p * MAX_Q, (p + 1) * MAX_Q).map((it, i) => ({ ...it, n: i + 1 }));
+    made.push({ id: "T" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name + (parts > 1 ? ` (${p + 1}/${parts})` : ""), date: new Date().toISOString().slice(0, 10), items: part });
+  }
+  return { made, skipped };
+}
+function scopeOf(spec) { // "s:<section id>" or "c:<chapter id>" -> { name, list }
+  const [kind, id] = spec.split(":");
+  for (const g of CUR.grades) for (const c of g.chapters) {
+    if (kind === "c" && c.id === id) return { name: `${g.grade}-сынып · ${c.title}`, list: c.sections.flatMap((x) => BYSEC[x[0]] || []) };
+    if (kind === "s") { const x = c.sections.find((q) => q[0] === id); if (x) return { name: `${g.grade}-сынып · ${c.title} · ${x[1]}`, list: BYSEC[id] || [] }; }
+  }
+  return { name: "Тест", list: [] };
+}
+async function oneClick(spec) {
+  const { name, list } = scopeOf(spec);
+  if (!list.length) { $("msg").textContent = "Мұнда дағды жоқ."; return; }
+  $("msg").textContent = "Жасалып жатыр…";
+  const { made, skipped } = await buildOne(list, name);
+  store.set("sanzhol.diag.tests", [...made, ...tests()]);
+  renderList();
+  $("msg").textContent = `Дайын: «${name}» — ${made.reduce((a, t) => a + t.items.length, 0)} сұрақ (әр дағдыдан біреу, реті сақталды).` + (skipped.length ? ` Жасалмаған дағдылар: ${skipped.join(", ")}.` : "") + " Төмендегі «Сақталған тесттер» тізімінен ашыңыз.";
+  $("list").scrollIntoView();
+}
+async function bulkMake(spec) {
+  const grade = Number(spec.split(":")[1]), g = CUR.grades.find((x) => x.grade === grade);
+  const secs = g.chapters.flatMap((c) => c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) => "s:" + x[0]));
+  if (!confirm(`${grade}-сынып: ${secs.length} тест жасалады. Жалғастырамыз ба?`)) return;
+  let all = [], n = 0;
+  for (const sp of secs) {
+    $("msg").textContent = `Жасалып жатыр… ${++n}/${secs.length}`;
+    const { name, list } = scopeOf(sp);
+    all = all.concat((await buildOne(list, name)).made);
+  }
+  store.set("sanzhol.diag.tests", [...all, ...tests()]);
+  renderList();
+  $("msg").textContent = `Дайын: ${all.length} тест (${all.reduce((a, t) => a + t.items.length, 0)} сұрақ). «Сақталған тесттер» тізімінде.`;
   $("list").scrollIntoView();
 }
 function show(t) {
