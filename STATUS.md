@@ -161,3 +161,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - 31 new skills (CR01-CR12) fill empty textbook sections: coordinate ray, fractions on the ray, reading decimals, subsets, decimal division, multiplying by 10/0,1, periodic decimals, addition/multiplication properties, numeric equalities, direct proportion, substitution method.
 - Still without skills (need pictures): measuring/constructing angles, spatial figures, vectors, graphs of processes. The three "repeat" sections are collections, not skills.
 - Kazakh wording needs a native check (case endings after numbers, set braces are fullwidth, "ішкі жиын", "үлестірімділік қасиеті").
+
+## Gap skills from the textbook sorting (topic bg-gaps, prefix BG)
+- 36 new skills BG01-BG36 for the biggest computable gaps found in the grade 5-6 Kazakh book sorting (interval intersection, mixed numbers, percent of a number, rounding, river/chase motion, simple equations, decimal/fraction conversion, perimeter/area/volume, etc.). They sit in their textbook sections (curriculum-map) and in topic "bg-gaps" in the old list.
+- Checked: check-skills 8 runs OK, coverage STALE 0, on-screen sweep clean.
+- Kazakh wording needs a native check. Still missing (need pictures or drawing): constructions, measuring, reading charts, plotting points.
