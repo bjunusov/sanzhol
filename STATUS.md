@@ -166,3 +166,6 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - `practice/content/proposals/books-g5-kk-map.json`: 2372 numbered exercises of Atamura 2017 (parts 1-2) and Mektep 2017 (parts 1-2), each as ref, skill id (or "none" + short gap note), confidence, flag. Ids only, no exercise text.
 - 1536 matched an existing skill (396 different skills); 836 are "none" (gaps); 902 flagged (pic/ocr/multi); 293 low confidence.
 - Russian editions skipped (same content). Grade 6 Kazakh Mektep book is not on Drive yet.
+
+## Grade 6 Kazakh Mektep textbook sorted (proposal, not applied)
+- `practice/content/proposals/books-g6-mektep-map.json`: numbered exercises of the Mektep 2018 grade 6 book (parts 1-2) mapped to skill ids (or "none" + short gap note), with confidence and flags. Ids only, no exercise text.
