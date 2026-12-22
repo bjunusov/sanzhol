@@ -1,0 +1,52 @@
+{
+  "id": "bg03-1",
+  "title": "Санның пайызын және пайызы бойынша санды табу",
+  "source": "BG gap skill",
+  "params": {
+    "base": {"int": [20, 400], "step": 20},
+    "p": {"pick": [5, 10, 15, 20, 25, 30, 40, 60, 75]},
+    "obj": {"pick": [
+      {"n": "алма", "u": "кг"},
+      {"n": "картоп", "u": "кг"},
+      {"n": "қант", "u": "кг"},
+      {"n": "бидай", "u": "тонна"}
+    ]}
+  },
+  "where": ["base*p%100==0"],
+  "derive": {
+    "part": "base*p/100",
+    "w1": "base-part",
+    "w2": "base*p/10",
+    "w3": "base+part",
+    "v1": "part*p/100",
+    "v2": "part*100/(100-p)",
+    "v3": "part*p"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "{base} санының {p}%-ын тап.",
+      "answer": "part",
+      "distractors": ["w1", "w2", "w3"],
+      "explain": "{p}% = {p}/100. {base} · {p} : 100 = {part}."
+    },
+    {
+      "type": "number",
+      "text": "Қоймада {base} {obj.u} {obj.n} болды. Оның {p}%-ы сатылды. Қанша {obj.u} {obj.n} сатылды?",
+      "fields": [{"label": "Сатылғаны", "unit": "{obj.u}", "answer": "part"}],
+      "explain": "Санның пайызын табу үшін санды {p}/100-ге көбейтеміз: {base} · {p} : 100 = {part}."
+    },
+    {
+      "type": "number",
+      "text": "Сатылған {part} {obj.u} {obj.n} — барлығының {p}%-ы. Қоймада барлығы қанша {obj.u} {obj.n} болды?",
+      "fields": [{"label": "Барлығы", "unit": "{obj.u}", "answer": "base"}],
+      "explain": "{p}% = {part}, онда 1% = {part} : {p}, ал 100% = {part} : {p} · 100 = {base}."
+    },
+    {
+      "type": "number",
+      "text": "{base} санының қанша пайызы {part} болады?",
+      "fields": [{"label": "Пайызы", "unit": "%", "answer": "p"}],
+      "explain": "{part} : {base} · 100 = {p}%."
+    }
+  ]
+}
