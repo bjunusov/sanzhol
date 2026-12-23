@@ -196,9 +196,20 @@ function addXP(n) {
   const L0 = lvlOf(stats.xp); stats.xp += n; store.set("sanzhol.stats", stats);
   const L1 = lvlOf(stats.xp); if (L1 > L0) toast(`🎉 <b>${L1}-деңгей!</b> ${esc(rankOf(L1))}`);
 }
+const AVATARS = ["🥚", "🐣", "🐥", "🦊", "🐺", "🦁", "🐯", "🦄", "🐲", "🦅"];
+const goalN = () => store.get("sanzhol.goal", 10);
+const dailyN = () => (store.get("sanzhol.daily", {})[dayKey()] || 0);
+function bumpDaily() { // one right answer today; reaching the goal gives +20 XP once a day
+  const dl = store.get("sanzhol.daily", {}), k = dayKey(); dl[k] = (dl[k] || 0) + 1;
+  for (const x of Object.keys(dl).sort().slice(0, -60)) delete dl[x];
+  store.set("sanzhol.daily", dl);
+  if (dl[k] === goalN()) { toast(`🎯 <b>Бүгінгі мақсат орындалды!</b> +20 XP`); addXP(20); }
+}
 function xpBar() {
   const L = lvlOf(stats.xp), lo = 50 * (L - 1) * (L - 1), hi = 50 * L * L, pc = Math.round((100 * (stats.xp - lo)) / (hi - lo));
-  return `<div class="xpbox"><div class="xpl"><b>⭐ ${L}-деңгей · ${esc(rankOf(L))}</b><span>${stats.xp} XP</span></div><div class="mini"><i style="width:${pc}%"></i></div><small>Келесі деңгейге ${hi - stats.xp} XP қалды</small></div>`;
+  const g = goalN(), d = Math.min(dailyN(), g), C = 2 * Math.PI * 26, off = C * (1 - d / g);
+  return `<div class="xpbox"><div class="avt">${AVATARS[Math.min(L, 10) - 1]}</div><div style="flex:1;min-width:0"><div class="xpl"><b>${L}-деңгей · ${esc(rankOf(L))}</b><span>${stats.xp} XP</span></div><div class="mini"><i style="width:${pc}%"></i></div><small>Келесі деңгейге ${hi - stats.xp} XP қалды</small></div>
+    <div class="ring" title="Бүгінгі мақсат"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#f0e2b0" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${d >= g ? "#27ae60" : "#f39c12"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg><b>${d}/${g}</b></div></div>`;
 }
 const BADGES = [
   { id: "first", icon: "🌱", name: "Бірінші қадам", how: "Бірінші дұрыс жауап бер", ok: () => stats.right >= 1 },
@@ -226,13 +237,13 @@ function recordPractice(right) {
   stats.asked++;
   if (right) { stats.right++; stats.run++; stats.best = Math.max(stats.best, stats.run); } else stats.run = 0;
   store.set("sanzhol.stats", stats);
-  if (right) addXP(stats.run >= 5 ? 15 : 10);
+  if (right) { addXP(stats.run >= 5 ? 15 : 10); bumpDaily(); }
   const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400));
   checkBadges();
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${xpBar()}
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${xpBar()}<label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
     <h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
@@ -240,6 +251,7 @@ function mePage(index) {
     <label class="sub">Тобың (мысалы 6А)<input id="pg" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 8px" value="${esc(store.get("sanzhol.profile", {}).g || "")}"></label>
     <button class="btn" id="mkrep">Есеп жасау</button><div id="repout"></div>
         <div class="badges">${BADGES.map((b) => `<div class="badge${got[b.id] ? " on" : ""}"><i>${got[b.id] ? b.icon : "🔒"}</i><b>${esc(b.name)}</b><span>${got[b.id] ? "Ашылды: " + got[b.id] : esc(b.how)}</span></div>`).join("")}</div>`;
+  document.getElementById("goalsel").onchange = (e) => { store.set("sanzhol.goal", +e.target.value); mePage(index); };
   const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   document.getElementById("mkrep").onclick = async () => {
     const n = document.getElementById("pn").value.trim(), g = document.getElementById("pg").value.trim(), out = document.getElementById("repout");
@@ -379,7 +391,7 @@ async function drillRun(index, chapId) {
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
     else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
-  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) { stats.right++; addXP(5); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
+  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
   next();
   drillTimer = setInterval(() => {
     if (!location.hash.startsWith("#/drill/")) return clearInterval(drillTimer);
