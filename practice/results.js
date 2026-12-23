@@ -198,7 +198,8 @@ function openStudent(key) {
   const strong = Object.keys(sk).filter((x) => sk[x].c / sk[x].n >= 0.75).length;
   const chaps = Object.keys(per).sort((a, b) => per[a].c / per[a].n - per[b].c / per[b].n);
   const nums = (l) => [...l].sort((x, y) => parseInt(x.split("№")[1]) - parseInt(y.split("№")[1])).join(", ");
-  let h = `<div class="noprint row"><button class="dbtn" id="sback">← Артқа</button><button class="dbtn solid" id="sprint">Басып шығару / PDF</button><button class="dbtn" id="sretest">Әлсіз дағдылардан тест жасау</button></div>
+  let h = `<div class="noprint row"><button class="dbtn" id="sback">← Артқа</button><button class="dbtn solid" id="sprint">Басып шығару / PDF</button><button class="dbtn" id="sretest">Әлсіз дағдылардан тест жасау</button><button class="dbtn solid" id="spar">👪 Ата-анаға сілтеме</button></div>
+  <div class="noprint"><label class="sub">Ата-анаға пікір (міндетті емес)<textarea id="pnote" style="width:100%;height:56px;font:inherit;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:6px" placeholder="Мысалы: Жақсы өсіп келеді, үйде күніне 10 минут жаттықсын."></textarea></label></div>
   <h1>${esc(name)}</h1><p class="sub">Топ: ${esc(groups.join(", "))} · ${new Date().toISOString().slice(0, 10)}</p>
   <div class="stats"><div class="stat"><b>${tl.length}</b><span>тест тапсырды</span></div><div class="stat ${overall < 50 ? "bad" : overall >= 75 ? "ok" : ""}"><b>${overall}%</b><span>жалпы дұрыс жауап</span></div>
   <div class="stat"><b>${rank}/${ranked.length}</b><span>топтағы орны</span></div><div class="stat ${weak.length ? "bad" : "ok"}"><b>${weak.length}</b><span>әлсіз дағды · ${strong} мықты</span></div></div>`;
@@ -211,8 +212,60 @@ function openStudent(key) {
   $("student").innerHTML = h; $("student").hidden = false; document.body.classList.add("stuview"); scrollTo(0, 0);
   $("sback").onclick = () => { $("student").hidden = true; document.body.classList.remove("stuview"); };
   $("sprint").onclick = () => { const old = document.title; document.title = `${name} - нәтиже`; window.print(); document.title = old; };
+  $("spar").onclick = () => parentOne(key);
   $("sretest").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
+
+// ---- parent view: a link that holds one student's report (opens parent.html, nothing is stored on a server)
+const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function packObj(o) {
+  const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(o))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
+  return b64u(new Uint8Array(await r.arrayBuffer()));
+}
+function parentData(key, comment) {
+  const all = results(), T = Object.fromEntries(tests().map((t) => [t.id, t])), R = all.filter((r) => r.key === key);
+  const groups = [...new Set(R.map((r) => r.group || ""))], pct = (c, n) => (n ? Math.round((100 * c) / n) : 0);
+  const sk = {}, per = {}, G = {};
+  const walk = (r, fn) => { const t = T[r.testId]; if (t) for (const it of t.items) { const a = r.answers[it.n]; if (a) fn(it, a); } };
+  for (const r of R) walk(r, (it, a) => {
+    const K = (sk[it.skillId] ||= { c: 0, n: 0 }); K.n++; if (a.ok) K.c++;
+    const ch = chapOf[it.skillId] || "?", P = (per[ch] ||= { c: 0, n: 0 }); P.n++; if (a.ok) P.c++;
+  });
+  for (const r of all) if (groups.includes(r.group || "")) walk(r, (it, a) => { const ch = chapOf[it.skillId] || "?", g = (G[ch] ||= { c: 0, n: 0 }); g.n++; if (a.ok) g.c++; });
+  const tot = Object.values(sk).reduce((x, v) => ({ c: x.c + v.c, n: x.n + v.n }), { c: 0, n: 0 });
+  const weak = Object.keys(sk).filter((x) => sk[x].c / sk[x].n < 0.6).sort((a, b) => sk[a].c / sk[a].n - sk[b].c / sk[b].n).slice(0, 8);
+  return { v: 1, n: R[0].name, g: groups.filter(Boolean).join(", "), d: new Date().toISOString().slice(0, 10), o: pct(tot.c, tot.n),
+    s: Object.keys(sk).filter((x) => sk[x].c / sk[x].n >= 0.75).length,
+    t: Object.keys(per).sort((a, b) => per[a].c / per[a].n - per[b].c / per[b].n).map((c) => [(chapName[c] || "Басқа"), pct(per[c].c, per[c].n), G[c] ? pct(G[c].c, G[c].n) : null]),
+    w: weak.map((x) => [x, (code(x) + " " + (titles[x] || "")).trim(), pct(sk[x].c, sk[x].n)]), c: comment || "",
+    u: new URL("./", location.href).href };
+}
+async function parentLink(key, comment) { return new URL("parent.html", location.href).href.split("#")[0] + "#r=" + (await packObj(parentData(key, comment))); }
+function modal(html) {
+  let box = $("pmodal");
+  if (!box) { box = document.createElement("div"); box.id = "pmodal"; box.style.cssText = "position:fixed;inset:0;background:rgba(20,40,80,.45);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto"; document.body.appendChild(box); }
+  box.innerHTML = `<div style="background:#fff;border-radius:14px;padding:16px;max-width:640px;width:100%;margin:auto">${html}<div class="row"><button class="dbtn" id="pmx">Жабу</button></div></div>`;
+  $("pmx").onclick = () => box.remove();
+}
+async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } }
+async function parentOne(key) {
+  const name = results().find((r) => r.key === key).name, note = ($("pnote") || {}).value || "";
+  const url = await parentLink(key, note);
+  modal(`<h2 style="margin-top:0">Ата-анаға сілтеме: ${esc(name)}</h2><p class="sub">Сілтемені ата-анаға жіберіңіз. Ол ашып, нәтижені көреді және басып шығара алады.</p>
+    <textarea readonly id="plk" style="width:100%;height:80px;font:12px monospace;box-sizing:border-box">${esc(url)}</textarea>
+    <div class="row"><button class="dbtn solid" id="pcp">Сілтемені көшіру</button><a class="dbtn" target="_blank" href="${esc(url)}">Ашып көру</a><a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Санжол · " + name + " нәтижесі: " + url)}">WhatsApp</a></div><p class="sub" id="pcm"></p>`);
+  $("pcp").onclick = async () => { await copyText(url); $("pcm").textContent = "Көшірілді ✔"; };
+}
+async function parentAll() {
+  const keys = [...document.querySelectorAll("details.stud [data-open]")].map((b) => b.dataset.open);
+  if (!keys.length) return;
+  const rows = [];
+  for (const k of keys) { const url = await parentLink(k, ""), name = results().find((r) => r.key === k).name; rows.push([name, url]); }
+  modal(`<h2 style="margin-top:0">Ата-аналарға сілтемелер (${rows.length})</h2><p class="sub">Қазіргі сүзгідегі оқушылар. Әр оқушыға жеке сілтеме: көшіріңіз немесе WhatsApp-пен жіберіңіз. Пікір жазғыңыз келсе — оқушының бетінен жасаңыз.</p>
+    ${rows.map(([n, u], i) => `<div class="srow"><div class="stitle">${esc(n)}</div><button class="dbtn" data-cpi="${i}">Көшіру</button><a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Санжол · " + n + " нәтижесі: " + u)}">WhatsApp</a><a class="dbtn" target="_blank" href="${esc(u)}">Ашу</a></div>`).join("")}`);
+  $("pmodal").onclick = async (e) => { const b = e.target.closest("[data-cpi]"); if (b) { await copyText(rows[b.dataset.cpi][1]); b.textContent = "✔"; } };
+}
+
 function render() {
   const R = results(), T = Object.fromEntries(tests().map((t) => [t.id, t]));
   setOpts("gf", [...new Set(R.map((r) => r.group))].sort().map((g) => [g, g || "(топсыз)"]), "Барлық топ");
@@ -299,6 +352,7 @@ function render() {
     h += `</table></div><p class="sub">Тақырыбын көру үшін бағанның үстіне меңзерді апарыңыз.</p></details>`;
   }
   $("out").innerHTML = h;
+  $("parall").onclick = parentAll;
   $("mk").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
 $("out").addEventListener("click", (e) => { const o = e.target.closest("[data-open]"); if (o) openStudent(o.dataset.open); });
