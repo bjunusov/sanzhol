@@ -391,6 +391,60 @@ $("impc").addEventListener("click", async () => {
   render(); bkInfo();
 });
 
+
+// ---- practice reports from students (SP1 codes): who practises on the site and how much
+const pracList = () => store.get("sanzhol.practice", []); // [{key,name,group,date,st,a30,r,q,m,rv,s:[[id,score,mastered,last]]}]
+async function unpackSP(code) {
+  const r = new Response(new Blob([unb64u(code.slice(4))]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
+  return JSON.parse(new TextDecoder().decode(await r.arrayBuffer()));
+}
+$("pimp").addEventListener("click", async () => {
+  const toks = $("pcodes").value.match(/SP1\.[A-Za-z0-9_-]+/g) || [];
+  if (!toks.length) { $("pmsg").textContent = "Код табылмады (SP1. деп басталуы керек)."; return; }
+  let L = pracList(), ok = 0, bad = 0;
+  for (const tok of toks) {
+    try {
+      const c = await unpackSP(tok); if (!c.n || !Array.isArray(c.s)) { bad++; continue; }
+      const key = String(c.n).trim().toLowerCase();
+      L = L.filter((x) => !(x.key === key && x.date === c.d));
+      L.push({ key, name: String(c.n).trim(), group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, s: c.s }); ok++;
+    } catch { bad++; }
+  }
+  store.set("sanzhol.practice", L);
+  $("pmsg").textContent = `Жүктелді: ${ok} есеп.` + (bad ? ` Оқылмаған код: ${bad}.` : ""); if (ok) $("pcodes").value = "";
+  renderPractice(); bkInfo();
+});
+function renderPractice() {
+  const all = pracList(), latest = {};
+  for (const x of all) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
+  const old = $("pgf").value;
+  $("pgf").innerHTML = `<option value="*">Барлық топ</option>` + [...new Set(Object.values(latest).map((x) => x.group))].sort().map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
+  if ([...$("pgf").options].some((o) => o.value === old)) $("pgf").value = old;
+  const g = $("pgf").value, so = $("pso").value, today = new Date().toISOString().slice(0, 10);
+  const days = (d) => Math.floor((new Date(today) - new Date(d)) / 864e5);
+  let rows = Object.values(latest).filter((x) => g === "*" || x.group === g).map((x) => {
+    const sk = x.s.map(([id, sc, m, last]) => ({ id, sc, m, last })), weak = sk.filter((y) => !y.m && y.sc < 60);
+    const lastAct = sk.map((y) => y.last).filter(Boolean).sort().pop() || "", idle = lastAct ? days(lastAct) : 999;
+    return { ...x, sk, weak, lastAct, idle, hist: all.filter((y) => y.key === x.key).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+  });
+  const cmp = { quiet: (a, b) => b.idle - a.idle, active: (a, b) => b.a30 - a.a30, name: (a, b) => a.name.localeCompare(b.name, "kk"), weak: (a, b) => b.weak.length - a.weak.length }[so];
+  rows.sort(cmp);
+  if (!rows.length) { $("pout").innerHTML = '<p class="sub">Әзірге жаттығу есебі жоқ.</p>'; return; }
+  const idleTxt = (r) => (r.idle >= 999 ? "жаттықпаған" : r.idle === 0 ? "бүгін" : r.idle + " күн бұрын");
+  $("pout").innerHTML = `<p class="sub">Оқушы: ${rows.length} · 7 күннен артық жаттықпаған: ${rows.filter((r) => r.idle > 7).length}</p><div class="scroll"><table class="g"><tr><th>№</th><th>Оқушы</th><th>Топ</th><th>Соңғы жаттығу</th><th>30 күнде (күн)</th><th>Қатар (күн)</th><th>Дұрыс жауап</th><th>Игерілген</th><th>Әлсіз дағды</th><th>Есеп күні</th></tr>` +
+    rows.map((r, i) => `<tr class="${r.idle > 7 ? "c0" : r.idle > 3 ? "c1" : "c2"}"><td>${i + 1}</td><td class="n" data-pr="${esc(r.key)}">${esc(r.name)}</td><td>${esc(r.group || "")}</td><td>${idleTxt(r)}</td><td>${r.a30}</td><td>${r.st}</td><td>${r.r}</td><td>${r.m}</td><td>${r.weak.length}</td><td>${esc(r.date)}</td></tr>`).join("") +
+    `</table></div><p class="sub">Қызыл: 7 күннен артық жаттықпаған. Сары: 4–7 күн. Жасыл: жақында жаттыққан. Оқушының атын басыңыз — әлсіз дағдылары мен өзгерісі көрінеді.</p><div id="pdet"></div>`;
+  $("pout").onclick = (e) => {
+    const td = e.target.closest("[data-pr]"); if (!td) return;
+    const r = rows.find((x) => x.key === td.dataset.pr);
+    const weak = r.weak.sort((a, b) => a.sc - b.sc).slice(0, 12);
+    $("pdet").innerHTML = `<h3>${esc(r.name)}</h3>
+      ${r.hist.length > 1 ? `<p class="sub">Өзгеріс: ${r.hist.map((h) => `${esc(h.date)}: ${h.m} игерілген, ${h.r} дұрыс жауап`).join(" → ")}</p>` : ""}
+      <p><b>Әлсіз дағдылар (60-тан төмен, игерілмеген):</b></p>${weak.length ? weak.map((y) => `<div class="srow"><div class="stitle"><a href="./#/skill/${y.id}" target="_blank">${code(y.id)}</a> ${esc(titles[y.id] || "")}</div><b class="pv">${y.sc}/100</b></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ.</p>'}`;
+  };
+}
+$("pgf").addEventListener("change", renderPractice); $("pso").addEventListener("change", renderPractice);
+
 // ---- backup: one file with every test and every student result
 const today = () => new Date().toISOString().slice(0, 10);
 function bkInfo() {
@@ -400,7 +454,7 @@ function bkInfo() {
     const days = last ? Math.floor((Date.now() - new Date(last)) / 864e5) : null;
     late = last ? (days >= 7 ? ` <b style="color:#c0392b">Соңғы көшірме ${days} күн бұрын — жаңасын сақтаңыз!</b>` : ` Соңғы көшірме: ${last}.`) : ` <b style="color:#c0392b">Көшірме әлі жасалмаған — сақтап қойыңыз!</b>`;
   }
-  $("bkinfo").innerHTML = `Қазір: ${n} оқушы, ${tests().length} тест, ${R.length} нәтиже.` + late;
+  $("bkinfo").innerHTML = `Қазір: ${n} оқушы, ${tests().length} тест, ${R.length} нәтиже, ${pracList().length} жаттығу есебі.` + late;
 }
 function download(name, text, type) {
   const a = document.createElement("a");
@@ -409,7 +463,7 @@ function download(name, text, type) {
 }
 $("exp").addEventListener("click", () => {
   if (!results().length && !tests().length) { $("bkmsg").textContent = "Сақтайтын дерек жоқ."; return; }
-  download(`sanzhol-copy-${today()}.json`, JSON.stringify({ app: "sanzhol", saved: today(), tests: tests(), results: results() }), "application/json");
+  download(`sanzhol-copy-${today()}.json`, JSON.stringify({ app: "sanzhol", saved: today(), tests: tests(), results: results(), practice: pracList() }), "application/json");
   store.set("sanzhol.diag.lastBackup", today());
   $("bkmsg").textContent = "Файл сақталды (жүктеулер папкасын қараңыз).";
   bkInfo();
@@ -430,8 +484,10 @@ $("imp2").addEventListener("change", async () => {
     store.set("sanzhol.diag.tests", [...tests(), ...newT]);
     const key = (r) => r.testId + "|" + r.key, have = new Set(results().map(key)), newR = (d.results || []).filter((r) => !have.has(key(r)));
     store.set("sanzhol.diag.results", [...results(), ...newR]);
+    const pk = (x) => x.key + "|" + x.date, hp = new Set(pracList().map(pk)), newP = (d.practice || []).filter((x) => !hp.has(pk(x)));
+    store.set("sanzhol.practice", [...pracList(), ...newP]);
     $("bkmsg").textContent = `Қалпына келтірілді: ${newT.length} жаңа тест, ${newR.length} жаңа нәтиже (барлары қайталанбайды).`;
-    refreshTests(); render(); bkInfo();
+    refreshTests(); render(); renderPractice(); bkInfo();
   } catch { $("bkmsg").textContent = "Файл оқылмады. Санжолдан сақталған көшірме файлын таңдаңыз."; }
   $("imp2").value = "";
 });
@@ -444,5 +500,5 @@ $("imp2").addEventListener("change", async () => {
     for (const g of cur.grades) for (const c of g.chapters) { chapName[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) sec2c[x[0]] = c.id; }
     for (const id in map) chapOf[id] = sec2c[map[id][0]];
   } catch {}
-  refreshTests(); render(); bkInfo();
+  refreshTests(); render(); renderPractice(); bkInfo();
 })();
