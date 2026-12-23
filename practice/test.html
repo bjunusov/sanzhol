@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — онлайн тест</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .q{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px;line-height:1.45;font-weight:400}
+  .q.miss{border-color:#e5534b}
+  .q b.n{color:#2f7de1;margin-right:6px}
+  .ops{display:grid;gap:8px;margin-top:10px}
+  .ops label{display:flex;gap:10px;align-items:center;border:2px solid #dde5ee;border-radius:10px;padding:9px 12px;cursor:pointer;background:#fff}
+  .ops label.on{border-color:#2f7de1;background:#eaf2fd}
+  .ops input{width:20px;height:20px;flex:none}
+  .bar{position:sticky;top:0;background:#f5f8fc;padding:8px 0;z-index:5}
+  .prog{height:10px;background:#e1e8f0;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:#2f7de1;width:0}
+  input.nm,input.gp{font:inherit;font-size:17px;padding:10px 12px;border:2px solid #dde5ee;border-radius:10px;width:100%;box-sizing:border-box;margin:4px 0 10px}
+  textarea#code{width:100%;height:110px;font:13px monospace;border:2px solid #dde5ee;border-radius:10px;padding:8px;box-sizing:border-box}
+  .row2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .btn2{font:inherit;font-weight:700;font-size:16px;padding:11px 16px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none}
+  .btn2.solid{background:#2f7de1;color:#fff}
+</style>
+</head>
+<body>
+<header class="top"><span class="logo">Санжол</span></header>
+<main id="app"></main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rich = (t) => esc(t)
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
+  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
+// compact packing: JSON -> deflate -> base64url
+const b64 = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function pipe(u8, S) { const r = new Response(new Blob([u8]).stream().pipeThrough(S)); return new Uint8Array(await r.arrayBuffer()); }
+const pack = async (o) => b64(await pipe(new TextEncoder().encode(JSON.stringify(o)), new CompressionStream("deflate-raw")));
+const unpack = async (s) => JSON.parse(new TextDecoder().decode(await pipe(unb64(s), new DecompressionStream("deflate-raw"))));
+const LET = "ABCDE";
+let T = null, ans = {}, skey = "";
+
+(async () => {
+  const app = $("app");
+  try { T = await unpack(location.hash.replace(/^#t=/, "")); if (!T.q || !T.i) throw 0; }
+  catch { app.innerHTML = "<h1>Сілтеме дұрыс емес</h1><p class='sub'>Мұғалімнен тесттің толық сілтемесін қайта сұраңыз.</p>"; return; }
+  skey = "sanzhol.online." + T.i;
+  const saved = JSON.parse(localStorage.getItem(skey) || "{}"); ans = saved.a || {};
+  document.title = "Санжол — " + T.n;
+  const done = saved.code;
+  app.innerHTML = `<h1>${esc(T.n)}</h1><p class="sub">${T.q.length} сұрақ. Әр сұраққа бір жауап таңда.</p>
+    <label>Аты-жөніңіз<input class="nm" id="nm" autocomplete="name" placeholder="Мысалы: Айгерім Сейтқызы" value="${esc(saved.name || "")}"></label>
+    <label>Тобың (мысалы 6А)<input class="gp" id="gp" value="${esc(saved.group || "")}"></label>
+    <div class="bar"><div class="prog"><i id="pg"></i></div><div class="sub" id="pt"></div></div>
+    <div id="qs">${T.q.map((q, i) => `<div class="q" id="q${i + 1}"><b class="n">${i + 1}.</b>${rich(q[0])}<div class="ops">${q[1].map((o, j) => `<label data-n="${i + 1}" data-l="${LET[j]}"><input type="radio" name="r${i + 1}" ${ans[i + 1] === LET[j] ? "checked" : ""}>${LET[j]}) ${rich(o)}</label>`).join("")}</div></div>`).join("")}</div>
+    <div class="row2"><button class="btn2 solid" id="send">Жауаптарды жіберу</button></div><p class="sub" id="err" style="color:#c0392b"></p>`;
+  const upd = () => {
+    const n = Object.keys(ans).length;
+    $("pg").style.width = (100 * n / T.q.length) + "%"; $("pt").textContent = `Жауап берілді: ${n} / ${T.q.length}`;
+    document.querySelectorAll(".ops label").forEach((l) => l.classList.toggle("on", ans[l.dataset.n] === l.dataset.l));
+  };
+  const save = () => localStorage.setItem(skey, JSON.stringify({ a: ans, name: $("nm").value, group: $("gp").value, code: saved.code }));
+  upd();
+  $("qs").addEventListener("change", (e) => { const l = e.target.closest("label"); if (!l) return; ans[l.dataset.n] = l.dataset.l; $("q" + l.dataset.n).classList.remove("miss"); save(); upd(); });
+  $("nm").oninput = $("gp").oninput = save;
+  $("send").onclick = async () => {
+    const name = $("nm").value.trim();
+    if (!name) { $("err").textContent = "Алдымен аты-жөніңізді жазыңыз."; $("nm").focus(); return; }
+    const miss = T.q.map((q, i) => i + 1).filter((n) => !ans[n]);
+    if (miss.length && !confirm(`${miss.length} сұраққа жауап берілмеген (№${miss.slice(0, 8).join(", ")}${miss.length > 8 ? "…" : ""}). Бәрібір жіберу керек пе?`)) { miss.forEach((n) => $("q" + n).classList.add("miss")); $("q" + miss[0]).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const a = T.q.map((q, i) => ans[i + 1] || "-").join("");
+    const code = "SZ1." + await pack({ i: T.i, n: name, g: $("gp").value.trim(), d: new Date().toISOString().slice(0, 10), a });
+    localStorage.setItem(skey, JSON.stringify({ a: ans, name, group: $("gp").value, code }));
+    finish(code, name);
+  };
+  if (done) finish(done, saved.name);
+  function finish(code, name) {
+    const msg = `Санжол · ${T.n} · ${name}\n${code}`;
+    app.innerHTML = `<div class="big">✅</div><h1>Рахмет, ${esc(name)}!</h1><p class="sub">Жауаптарың дайын. Төмендегі кодты мұғалімге жібер (WhatsApp, Telegram немесе басқа жолмен).</p>
+      <textarea id="code" readonly>${esc(code)}</textarea>
+      <div class="row2"><button class="btn2 solid" id="cp">Кодты көшіру</button>
+      <a class="btn2" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a>
+      <a class="btn2" target="_blank" href="https://t.me/share/url?url=${encodeURIComponent(code)}&text=${encodeURIComponent(`Санжол · ${T.n} · ${name}`)}">Telegram</a></div>
+      <p class="sub" id="cm"></p><p class="sub">Нәтижені мұғалім көреді. Бұл бетті жауып қойсаң да болады — код сақталады.</p>`;
+    $("cp").onclick = async () => { $("code").select(); try { await navigator.clipboard.writeText(code); } catch { document.execCommand("copy"); } $("cm").textContent = "Көшірілді ✔"; };
+  }
+})();
+</script>
+</body>
+</html>
