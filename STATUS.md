@@ -162,6 +162,13 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Still without skills (need pictures): measuring/constructing angles, spatial figures, vectors, graphs of processes. The three "repeat" sections are collections, not skills.
 - Kazakh wording needs a native check (case endings after numbers, set braces are fullwidth, "ішкі жиын", "үлестірімділік қасиеті").
 
+## Grade 5 Kazakh textbooks sorted (proposal, not applied)
+- `practice/content/proposals/books-g5-kk-map.json`: 2372 numbered exercises of Atamura 2017 (parts 1-2) and Mektep 2017 (parts 1-2), each as ref, skill id (or "none" + short gap note), confidence, flag. Ids only, no exercise text.
+- 1536 matched an existing skill (396 different skills); 836 are "none" (gaps); 902 flagged (pic/ocr/multi); 293 low confidence.
+- Russian editions skipped (same content). Grade 6 Kazakh Mektep book is not on Drive yet.
+
+## Grade 6 Kazakh Mektep textbook sorted (proposal, not applied)
+- `practice/content/proposals/books-g6-mektep-map.json`: numbered exercises of the Mektep 2018 grade 6 book (parts 1-2) mapped to skill ids (or "none" + short gap note), with confidence and flags. Ids only, no exercise text.
 ## School book sorting: grade 6, Atamura (Kazakh) — proposal only
 - `practice/content/proposals/books-g6-atamura-map.json`: 1648 numbered exercises from both parts mapped to our skill ids (ref = part-pdfpage-exercise; no exercise text in the repo). 1235 matched a skill (478 different skills used), 413 matched nothing ("gap" note in the file), 584 flagged (picture / OCR / several skills), 220 low confidence.
 - Biggest gaps: river-current and raft motion, "check that a pair of numbers solves an equation or system", angles with perpendicular/intersecting lines, modulus equations, adding/multiplying numeric equalities and inequalities termwise, drawing vectors, plotting points, periodic decimals with mixed periods.
