@@ -109,6 +109,7 @@ $("imp").addEventListener("click", () => {
     }
   }
   store.set("sanzhol.diag.results", all);
+  setTimeout(bkInfo, 0);
   $("imsg").textContent = `Жүктелді: ${n} оқушы нәтижесі.` + (n === 0 ? " Ештеңе табылмады: бағандар мен аттарды тексеріңіз." : "");
   render();
 });
@@ -308,21 +309,49 @@ $("out").addEventListener("click", (e) => {
   render();
 });
 FIL.forEach((x) => $(x).addEventListener(x === "sq" ? "input" : "change", render));
-$("exp").addEventListener("click", () => {
+// ---- backup: one file with every test and every student result
+const today = () => new Date().toISOString().slice(0, 10);
+function bkInfo() {
+  const R = results(), n = new Set(R.map((r) => r.key)).size, last = store.get("sanzhol.diag.lastBackup", null);
+  let late = "";
+  if (R.length) {
+    const days = last ? Math.floor((Date.now() - new Date(last)) / 864e5) : null;
+    late = last ? (days >= 7 ? ` <b style="color:#c0392b">Соңғы көшірме ${days} күн бұрын — жаңасын сақтаңыз!</b>` : ` Соңғы көшірме: ${last}.`) : ` <b style="color:#c0392b">Көшірме әлі жасалмаған — сақтап қойыңыз!</b>`;
+  }
+  $("bkinfo").innerHTML = `Қазір: ${n} оқушы, ${tests().length} тест, ${R.length} нәтиже.` + late;
+}
+function download(name, text, type) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ tests: tests(), results: results() })], { type: "application/json" }));
-  a.download = "sanzhol-diagnostics-backup.json"; a.click();
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+}
+$("exp").addEventListener("click", () => {
+  if (!results().length && !tests().length) { $("bkmsg").textContent = "Сақтайтын дерек жоқ."; return; }
+  download(`sanzhol-copy-${today()}.json`, JSON.stringify({ app: "sanzhol", saved: today(), tests: tests(), results: results() }), "application/json");
+  store.set("sanzhol.diag.lastBackup", today());
+  $("bkmsg").textContent = "Файл сақталды (жүктеулер папкасын қараңыз).";
+  bkInfo();
+});
+$("csvall").addEventListener("click", () => {
+  const T = Object.fromEntries(tests().map((t) => [t.id, t])), q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Оқушы", "Топ", "Тест", "Күні", "Сұрақ №", "Дағды коды", "Дағды", "Дұрыс (1/0)"].map(q).join(",")];
+  for (const r of results()) { const t = T[r.testId]; if (!t) continue;
+    for (const it of t.items) { const a = r.answers[it.n]; if (!a) continue; lines.push([r.name, r.group, t.name, r.date, it.n, code(it.skillId), titles[it.skillId] || "", a.ok ? 1 : 0].map(q).join(",")); } }
+  download(`sanzhol-results-${today()}.csv`, "\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  $("bkmsg").textContent = `Кесте сақталды: ${lines.length - 1} жол (Excel-де ашыңыз).`;
 });
 $("imp2").addEventListener("change", async () => {
   try {
     const d = JSON.parse(await $("imp2").files[0].text());
-    const ids = new Set(tests().map((t) => t.id));
-    store.set("sanzhol.diag.tests", [...tests(), ...(d.tests || []).filter((t) => !ids.has(t.id))]);
-    const key = (r) => r.testId + "|" + r.key;
-    const have = new Set(results().map(key));
-    store.set("sanzhol.diag.results", [...results(), ...(d.results || []).filter((r) => !have.has(key(r)))]);
-    refreshTests(); render();
-  } catch { alert("Файл оқылмады."); }
+    if (!Array.isArray(d.tests) || !Array.isArray(d.results)) throw new Error("bad");
+    const ids = new Set(tests().map((t) => t.id)), newT = (d.tests || []).filter((t) => !ids.has(t.id));
+    store.set("sanzhol.diag.tests", [...tests(), ...newT]);
+    const key = (r) => r.testId + "|" + r.key, have = new Set(results().map(key)), newR = (d.results || []).filter((r) => !have.has(key(r)));
+    store.set("sanzhol.diag.results", [...results(), ...newR]);
+    $("bkmsg").textContent = `Қалпына келтірілді: ${newT.length} жаңа тест, ${newR.length} жаңа нәтиже (барлары қайталанбайды).`;
+    refreshTests(); render(); bkInfo();
+  } catch { $("bkmsg").textContent = "Файл оқылмады. Санжолдан сақталған көшірме файлын таңдаңыз."; }
+  $("imp2").value = "";
 });
 (async () => {
   try {
@@ -333,5 +362,5 @@ $("imp2").addEventListener("change", async () => {
     for (const g of cur.grades) for (const c of g.chapters) { chapName[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) sec2c[x[0]] = c.id; }
     for (const id in map) chapOf[id] = sec2c[map[id][0]];
   } catch {}
-  refreshTests(); render();
+  refreshTests(); render(); bkInfo();
 })();
