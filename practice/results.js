@@ -20,6 +20,7 @@ function who(name, group, fallbackKey) {
   const hits = [...new Set(pool.flatMap((l) => l.filter((n) => loose(n, name))))];
   return hits.length === 1 ? { name: hits[0], key: hits[0].toLowerCase() } : { name, key: fallbackKey || String(name).trim().toLowerCase() };
 }
+const given = (n) => String(n).trim().split(/\s+/)[0];
 const missingIn = (group, presentNames) => (roster()[group] || []).filter((n) => !presentNames.some((p) => loose(n, p)));
 
 // ---- CSV
@@ -550,6 +551,26 @@ function renderPractice() {
       return { r, dr: last.r - (base ? base.r : 0), dm: last.m - (base ? base.m : 0), first: !base }; }).filter((x) => x.dr > 0 || x.dm > 0).sort((a, b) => b.dr - a.dr || b.dm - a.dm);
     $("lb").innerHTML = eff.length ? `<h3>🏆 Апталық белсенділік рейтингі <small class="sub">(${g === "*" ? "барлық топ" : esc(g)})</small></h3><ol class="lbl">${eff.slice(0, 10).map((x, i) => `<li><b>${["🥇", "🥈", "🥉"][i] || ""} ${esc(x.r.name)}</b> <small>${esc(x.r.group || "")}</small> — +${x.dr} дұрыс жауап${x.dm > 0 ? `, +${x.dm} игерілген дағды` : ""}${x.first ? ' <small class="sub">(бірінші есеп: барлығы)</small>' : ""}</li>`).join("")}</ol><p class="sub">Рейтинг жауап санына (еңбекке) қарай, дұрыстығына емес. Апта сайын жаңа есептер жүктеңіз — айырма автоматты есептеледі.</p><button class="dbtn" onclick="window.print()">Басып шығару</button>` : "";
   }
+  $("wkbtn").onclick = () => { // short weekly message per student, Kazakh, ready for WhatsApp
+    const msgs = rows.map((r) => {
+      const h = r.hist, last = h[h.length - 1], base = [...h].reverse().find((x) => days(x.date) - days(last.date) >= 7) || (h.length > 1 ? h[0] : null);
+      const dr = last.r - (base ? base.r : 0), dm = last.m - (base ? base.m : 0), first = given(r.name);
+      const cnt = {}; for (const y of r.weak) { const c = chapOf[y.id]; if (c) cnt[c] = (cnt[c] || 0) + 1; }
+      const wc = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], L = Math.floor(Math.sqrt((r.xp || 0) / 50)) + 1;
+      let t = `Сәлеметсіз бе! ${first} туралы апталық қысқаша есеп (Санжол).\n`;
+      if (r.idle > 7) t += `Соңғы рет ${r.idle >= 999 ? "әлі жаттықпады" : r.idle + " күн бұрын жаттықты"}. Аптасына кемінде 3 рет 10 минуттан жаттықсақ, нәтиже жақсарады — қолдау көрсетсеңіз өте риза боламыз.`;
+      else {
+        t += `• Соңғы 30 күнде ${r.a30} күн жаттықты, қатарынан ${r.st} күн.\n`;
+        if (dr > 0 || dm > 0) t += `• ${base ? "Осы аптада" : "Барлығы"}: +${dr} дұрыс жауап${dm > 0 ? `, +${dm} дағды игерілді` : ""}.\n`;
+        if (r.xp) t += `• Деңгейі: ${L}-деңгей.\n`;
+        t += wc ? `• Көбірек көңіл бөлетін тақырып: «${chapName[wc]}».\n` : "• Әлсіз тақырып байқалмады, жарайсың!\n";
+        t += `Жақсы жұмыс — мақтап қойыңыз! 🌟`;
+      }
+      return { name: r.name, t };
+    });
+    $("wkout").innerHTML = `<h3>📨 Ата-анаға апталық хабарламалар (${msgs.length})</h3>` + msgs.map((m) => `<div class="stat" style="margin:6px 0;text-align:left"><b>${esc(m.name)}</b><pre style="white-space:pre-wrap;font:14px sans-serif;margin:4px 0">${esc(m.t)}</pre><a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(m.t)}">WhatsApp</a> <button class="dbtn" data-cp="${esc(m.t)}">Көшіру</button></div>`).join("");
+    $("wkout").onclick = async (e) => { const b = e.target.closest("[data-cp]"); if (b) { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = "Көшірілді ✓"; } catch (er) { prompt("Көшіріңіз:", b.dataset.cp); } } };
+  };
   const idleTxt = (r) => (r.idle >= 999 ? "жаттықпаған" : r.idle === 0 ? "бүгін" : r.idle + " күн бұрын");
   const gsP = g === "*" ? Object.keys(roster()) : [g], noRep = gsP.map((gg) => { const m = missingIn(gg, Object.values(latest).filter((x) => x.group === gg).map((x) => x.name)); return m.length ? `<b>${esc(gg)}</b> (${m.length}): ${m.map(esc).join(", ")}` : ""; }).filter(Boolean);
   $("pout").innerHTML = `<p class="sub">Оқушы: ${rows.length} · 7 күннен артық жаттықпаған: ${rows.filter((r) => r.idle > 7).length}</p><div class="scroll"><table class="g"><tr><th>№</th><th>Оқушы</th><th>Топ</th><th>Соңғы жаттығу</th><th>30 күнде (күн)</th><th>Қатар (күн)</th><th>Дұрыс жауап</th><th>Игерілген</th><th>Әлсіз дағды</th><th>Есеп күні</th></tr>` +
