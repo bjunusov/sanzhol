@@ -235,12 +235,32 @@ function download(name, text, type) {
 }
 function renderList() {
   const L = tests();
-  $("list").innerHTML = L.length ? L.map((t) => `<div class="card" style="cursor:pointer"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
+  $("list").innerHTML = L.length ? L.map((t) => `<div class="card" style="cursor:pointer"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn solid" data-link="${t.id}">🔗 Онлайн сілтеме</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
+}
+// ---- online test link: the test (without answers) is packed into the link itself; no server needed
+const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function packTest(t) {
+  const o = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => [it.text, it.opts]) };
+  const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(o))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
+  return b64u(new Uint8Array(await r.arrayBuffer()));
+}
+async function showLink(t) {
+  const url = new URL("test.html", location.href).href.split("#")[0] + "#t=" + (await packTest(t));
+  let box = document.getElementById("linkbox");
+  if (!box) { box = document.createElement("div"); box.id = "linkbox"; box.style.cssText = "position:fixed;inset:0;background:rgba(20,40,80,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px"; document.body.appendChild(box); }
+  box.innerHTML = `<div style="background:#fff;border-radius:14px;padding:16px;max-width:560px;width:100%"><h2 style="margin-top:0">Онлайн сілтеме: ${esc(t.name)}</h2>
+    <p class="sub">Осы сілтемені оқушыларға жіберіңіз (WhatsApp, Telegram). Олар тестті телефонда тапсырады және сізге код жібереді. Кодтарды «Нәтижелер» бетіне қоясыз. Жауап кілті сілтемеде жоқ — сізде ғана.</p>
+    <textarea id="lk" readonly style="width:100%;height:90px;font:12px monospace;box-sizing:border-box">${esc(url)}</textarea>
+    <div class="row"><button class="dbtn solid" id="lkc">Сілтемені көшіру</button><a class="dbtn" id="lko" target="_blank" href="${esc(url)}">Өзім ашып көру</a><button class="dbtn" id="lkx">Жабу</button></div>
+    <p class="sub" id="lkm">Сілтеме ұзындығы: ${url.length} таңба.${url.length > 4000 ? " Ұзын сілтеме: кейбір мессенджерлерде қиып тастауы мүмкін — тестті қысқартыңыз." : ""}</p></div>`;
+  $("lkc").onclick = async () => { $("lk").select(); try { await navigator.clipboard.writeText(url); } catch { document.execCommand("copy"); } $("lkm").textContent = "Көшірілді ✔"; };
+  $("lkx").onclick = () => box.remove();
 }
 $("list").addEventListener("click", (e) => {
+  const lk = e.target.closest("[data-link]"); if (lk) { e.stopPropagation(); return showLink(tests().find((t) => t.id === lk.dataset.link)); }
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
   const c = e.target.closest(".card");
-  if (c && !d && !o) { const b = c.querySelector("[data-open]"); if (b) return show(tests().find((t) => t.id === b.dataset.open)); }
+  if (c && !d && !o && !e.target.closest("button")) { const b = c.querySelector("[data-open]"); if (b) return show(tests().find((t) => t.id === b.dataset.open)); }
   if (o) show(tests().find((t) => t.id === o.dataset.open));
   if (d && confirm("Бұл тестті жою керек пе?")) { store.set("sanzhol.diag.tests", tests().filter((t) => t.id !== d.dataset.del)); renderList(); }
 });

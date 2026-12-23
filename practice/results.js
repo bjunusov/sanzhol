@@ -309,6 +309,34 @@ $("out").addEventListener("click", (e) => {
   render();
 });
 FIL.forEach((x) => $(x).addEventListener(x === "sq" ? "input" : "change", render));
+
+// ---- online test codes: SZ1.<base64url(deflate(JSON))> -> graded here with the saved test key
+const unb64u = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function unpackCode(code) {
+  const r = new Response(new Blob([unb64u(code.slice(4))]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
+  return JSON.parse(new TextDecoder().decode(await r.arrayBuffer()));
+}
+$("impc").addEventListener("click", async () => {
+  const toks = $("codes").value.match(/SZ1\.[A-Za-z0-9_-]+/g) || [];
+  if (!toks.length) { $("cmsg").textContent = "Код табылмады (SZ1. деп басталуы керек)."; return; }
+  const L = tests(); let all = results(), ok = 0, bad = 0; const unknown = new Set();
+  for (const tok of toks) {
+    try {
+      const c = await unpackCode(tok), t = L.find((x) => x.id === c.i);
+      if (!t) { unknown.add(c.i); continue; }
+      if (!c.n || typeof c.a !== "string" || c.a.length !== t.items.length) { bad++; continue; }
+      const answers = {}; t.items.forEach((it, i) => { const l = c.a[i] === "-" ? "" : c.a[i]; answers[it.n] = { l, ok: l === it.key }; });
+      const key = String(c.n).trim().toLowerCase();
+      all = all.filter((x) => !(x.testId === t.id && x.key === key));
+      all.push({ testId: t.id, group: (c.g || $("grp").value || "").trim(), date: t.date, key, name: String(c.n).trim(), answers }); ok++;
+    } catch { bad++; }
+  }
+  store.set("sanzhol.diag.results", all);
+  $("cmsg").textContent = `Жүктелді: ${ok} оқушы.` + (bad ? ` Оқылмаған код: ${bad}.` : "") + (unknown.size ? ` Бұл браузерде тест табылмады (${[...unknown].join(", ")}): тестті жасаған браузерде ашыңыз.` : "");
+  if (ok) $("codes").value = "";
+  render(); bkInfo();
+});
+
 // ---- backup: one file with every test and every student result
 const today = () => new Date().toISOString().slice(0, 10);
 function bkInfo() {
