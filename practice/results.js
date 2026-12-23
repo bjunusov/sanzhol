@@ -486,7 +486,7 @@ $("pimp").addEventListener("click", async () => {
       const c = await unpackSP(tok); if (!c.n || !Array.isArray(c.s)) { bad++; continue; }
       const w = who(String(c.n).trim(), (c.g || "").trim()), key = w.key;
       L = L.filter((x) => !(x.key === key && x.date === c.d));
-      L.push({ key, pl: c.pl || {}, name: w.name, group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, s: c.s }); ok++;
+      L.push({ key, pl: c.pl || {}, name: w.name, group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, xp: c.xp || 0, s: c.s }); ok++;
     } catch { bad++; }
   }
   store.set("sanzhol.practice", L);
@@ -508,7 +508,12 @@ function renderPractice() {
   });
   const cmp = { quiet: (a, b) => b.idle - a.idle, active: (a, b) => b.a30 - a.a30, name: (a, b) => a.name.localeCompare(b.name, "kk"), weak: (a, b) => b.weak.length - a.weak.length }[so];
   rows.sort(cmp);
-  if (!rows.length) { $("pout").innerHTML = '<p class="sub">Әзірге жаттығу есебі жоқ.</p>'; return; }
+  if (!rows.length) { $("pout").innerHTML = '<p class="sub">Әзірге жаттығу есебі жоқ.</p>'; $("lb").innerHTML = ""; return; }
+  { // weekly effort ranking: growth of right answers between the newest report and the newest one at least 7 days older
+    const eff = rows.map((r) => { const h = r.hist, last = h[h.length - 1], base = [...h].reverse().find((x) => days(x.date) - days(last.date) >= 7) || (h.length > 1 ? h[0] : null);
+      return { r, dr: last.r - (base ? base.r : 0), dm: last.m - (base ? base.m : 0), first: !base }; }).filter((x) => x.dr > 0 || x.dm > 0).sort((a, b) => b.dr - a.dr || b.dm - a.dm);
+    $("lb").innerHTML = eff.length ? `<h3>🏆 Апталық белсенділік рейтингі <small class="sub">(${g === "*" ? "барлық топ" : esc(g)})</small></h3><ol class="lbl">${eff.slice(0, 10).map((x, i) => `<li><b>${["🥇", "🥈", "🥉"][i] || ""} ${esc(x.r.name)}</b> <small>${esc(x.r.group || "")}</small> — +${x.dr} дұрыс жауап${x.dm > 0 ? `, +${x.dm} игерілген дағды` : ""}${x.first ? ' <small class="sub">(бірінші есеп: барлығы)</small>' : ""}</li>`).join("")}</ol><p class="sub">Рейтинг жауап санына (еңбекке) қарай, дұрыстығына емес. Апта сайын жаңа есептер жүктеңіз — айырма автоматты есептеледі.</p><button class="dbtn" onclick="window.print()">Басып шығару</button>` : "";
+  }
   const idleTxt = (r) => (r.idle >= 999 ? "жаттықпаған" : r.idle === 0 ? "бүгін" : r.idle + " күн бұрын");
   const gsP = g === "*" ? Object.keys(roster()) : [g], noRep = gsP.map((gg) => { const m = missingIn(gg, Object.values(latest).filter((x) => x.group === gg).map((x) => x.name)); return m.length ? `<b>${esc(gg)}</b> (${m.length}): ${m.map(esc).join(", ")}` : ""; }).filter(Boolean);
   $("pout").innerHTML = `<p class="sub">Оқушы: ${rows.length} · 7 күннен артық жаттықпаған: ${rows.filter((r) => r.idle > 7).length}</p><div class="scroll"><table class="g"><tr><th>№</th><th>Оқушы</th><th>Топ</th><th>Соңғы жаттығу</th><th>30 күнде (күн)</th><th>Қатар (күн)</th><th>Дұрыс жауап</th><th>Игерілген</th><th>Әлсіз дағды</th><th>Есеп күні</th></tr>` +
