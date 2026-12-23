@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — жауап парақтарын сканерлеу</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  .box{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .row input,.row select{font-size:16px;padding:7px 9px;width:auto}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn.solid{background:#2f7de1;color:#fff}
+  .card2{display:flex;gap:14px;flex-wrap:wrap;border:2px solid #dde5ee;border-radius:12px;padding:10px;margin:10px 0;background:#fff}
+  .card2.bad{border-color:#e67e22}.card2 canvas{max-width:260px;height:auto;border-radius:8px;border:1px solid #ccd}
+  .ansg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px 6px;flex:1;min-width:260px;align-content:start}
+  .ansg label{font-size:13px;display:flex;gap:3px;align-items:center}.ansg select{font-size:14px;padding:1px}.ansg .fl select{background:#fff3cd}
+  #sheets{display:none}
+  body.printing .top,body.printing #app{display:none}
+  body.printing #sheets{display:block}
+  #sheets svg{display:block;page-break-after:always;width:210mm;height:297mm}
+  @media print{@page{size:A4;margin:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">сканерлеу</span> <a href="diag.html" style="margin-left:14px">Тест жасау</a> <a href="results.html" style="margin-left:14px">Нәтижелер</a></header>
+<main id="app">
+  <h1>Жауап парақтары: басып шығару және сканерлеу</h1>
+  <p class="sub">ZipGrade қажет емес. Тестке арналған жауап парағын осы жерде басып шығарыңыз, оқушылар толтырады, ал сіз телефонмен суретке түсіресіз — сайт өзі оқиды.</p>
+  <div class="box">
+    <h2 style="margin-top:0">1. Тест пен топты таңдаңыз</h2>
+    <div class="row"><label>Тест <select id="tsel"></select></label> <label>Топ <input id="grp" list="grl" size="10" placeholder="6А"></label><datalist id="grl"></datalist></div>
+    <p class="sub" id="tinfo"></p>
+  </div>
+  <div class="box">
+    <h2 style="margin-top:0">2. Жауап парағын басып шығару</h2>
+    <div class="row"><label>Бос парақ саны <input type="number" id="cp" min="1" max="60" value="30" style="width:80px"></label><button class="dbtn solid" id="pblank">Бос парақтар</button><button class="dbtn" id="proster">Топ тізімі бойынша (аты басылған)</button></div>
+    <p class="sub">Бос парақта оқушы атын өзі жазады. «Топ тізімі бойынша» — әр оқушының аты мен нөмірі басылып шығады, сонда сайт кім екенін өзі біледі. (Тізім: нәтижелер бетіндегі «Топ тізімдері».) Принтерде «Масштаб — 100%» таңдаңыз.</p>
+  </div>
+  <div class="box">
+    <h2 style="margin-top:0">3. Толтырылған парақтарды түсіру</h2>
+    <p class="sub">Парақты тегіс үстелге қойыңыз, төрт бұрыштағы қара шаршылар кадрға толық түссін. Телефоннан «Таңдау» түймесін басыңыз — камера ашылады (немесе галереядан бірнеше сурет таңдаңыз).</p>
+    <div class="row"><input type="file" id="files" accept="image/*" multiple></div>
+    <p id="smsg" class="sub"></p>
+    <div id="out"></div>
+    <div class="row" id="savebar" style="display:none"><button class="dbtn solid" id="save">Нәтижелерді сақтау</button><span class="sub" id="svmsg"></span></div>
+  </div>
+</main>
+<div id="sheets"></div>
+<script src="omr.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const OMR = window.SanzholOMR;
+const tests = () => get("sanzhol.diag.tests", []), roster = () => get("sanzhol.roster", {});
+const toks = (s) => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+const loose = (a, b) => { const A = toks(a), B = toks(b); if (!A.length || !B.length) return false; const [s, l] = A.length <= B.length ? [A, B] : [B, A]; return s.every((t) => l.includes(t)); };
+function init() {
+  const T = tests();
+  $("tsel").innerHTML = T.length ? T.slice().reverse().map((t) => `<option value="${esc(t.id)}">${esc(t.name)} · ${t.date} · ${t.items.length} сұрақ</option>`).join("") : `<option value="">(тест жоқ — алдымен «Тест жасау» бетінде жасаңыз)</option>`;
+  $("grl").innerHTML = Object.keys(roster()).map((g) => `<option value="${esc(g)}">`).join("");
+  info();
+}
+const curT = () => tests().find((t) => t.id === $("tsel").value);
+function info() { const t = curT(); $("tinfo").textContent = !t ? "" : t.items.length > OMR.MAXQ ? `Бұл тестте ${t.items.length} сұрақ — бір парақ ${OMR.MAXQ} сұраққа дейін сияды.` : `Бір парақта ${t.items.length} сұрақ. Дұрыс жауаптар тестте сақталған — тексеру автоматты.`; }
+$("tsel").onchange = info;
+function printSheets(list) {
+  const t = curT(); if (!t) return alert("Алдымен тест таңдаңыз.");
+  if (t.items.length > OMR.MAXQ) return alert(`Тестте ${t.items.length} сұрақ, парақ ${OMR.MAXQ}-ге дейін қолдайды.`);
+  $("sheets").innerHTML = list.map((o) => OMR.sheetSVG({ title: `${t.name} · ${t.date}`, n: t.items.length, ...o })).join("");
+  document.body.classList.add("printing"); setTimeout(() => { window.print(); document.body.classList.remove("printing"); }, 200);
+}
+$("pblank").onclick = () => printSheets(Array.from({ length: Math.max(1, Math.min(60, +$("cp").value || 1)) }, () => ({ group: $("grp").value.trim() })));
+$("proster").onclick = () => { const g = $("grp").value.trim(), L = roster()[g]; if (!L) return alert("Топ атын жазыңыз (тізімі сақталған болуы керек: нәтижелер бетінде «Топ тізімдері»)."); printSheets(L.slice(0, 99).map((n, i) => ({ group: g, name: n, idNum: i + 1 }))); };
+
+let SCANS = [];
+$("files").onchange = async (e) => {
+  const t = curT(); if (!t) { $("smsg").textContent = "Алдымен тест таңдаңыз."; return; }
+  const g = $("grp").value.trim(), R = roster()[g] || [], files = [...e.target.files];
+  $("smsg").textContent = "Оқылып жатыр…"; $("out").innerHTML = ""; SCANS = [];
+  for (const f of files) {
+    let r; try { r = await OMR.readSheet(f, t.items.length); } catch (er) { r = { ok: false, error: "Суретті ашу мүмкін болмады: " + er.message }; }
+    const i = SCANS.length; SCANS.push({ f, r });
+    const card = document.createElement("div"); card.className = "card2" + (r.ok ? "" : " bad");
+    if (!r.ok) { card.innerHTML = `<div><b>${esc(f.name)}</b><p style="color:#c0392b">${esc(r.error)}</p></div>`; $("out").appendChild(card); continue; }
+    const byId = r.idNum && R[r.idNum - 1] ? R[r.idNum - 1] : "", blanks = r.answers.filter((a) => !a).length, multi = r.answers.filter((a) => a === "*").length;
+    if (blanks + multi > 0) card.classList.add("bad");
+    card.innerHTML = `<div></div><div style="flex:1;min-width:260px"><label>Аты-жөні <input class="nm" list="rl${i}" value="${esc(byId)}" size="26" placeholder="аты-жөнін жазыңыз"></label><datalist id="rl${i}">${R.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+      <p class="sub" style="margin:4px 0">${r.idNum ? `Парақтағы нөмір: ${r.idNum}${byId ? "" : " (тізімде жоқ)"}. ` : ""}Бос: ${blanks}, түсініксіз: ${multi}${blanks + multi ? " — сары түспен белгіленген, тексеріңіз." : ""}</p>
+      <div class="ansg">${r.answers.map((a, k) => `<label class="${a === "" || a === "*" ? "fl" : ""}">${k + 1}<select data-k="${k}"><option value="">–</option>${OMR.LET.split("").map((l) => `<option ${a === l ? "selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div></div>`;
+    card.firstChild.appendChild(OMR.overlay(r)); card.dataset.i = i; $("out").appendChild(card);
+  }
+  $("smsg").textContent = `Оқылды: ${SCANS.filter((s) => s.r.ok).length} / ${files.length}. Аттарын тексеріп, қажет болса жауаптарды түзетіңіз.`;
+  $("savebar").style.display = SCANS.some((s) => s.r.ok) ? "" : "none";
+};
+$("save").onclick = () => {
+  const t = curT(), g = $("grp").value.trim(), R = roster()[g] || [], pool = g ? [R] : Object.values(roster());
+  let all = get("sanzhol.diag.results", []), n = 0, miss = 0;
+  document.querySelectorAll("#out .card2").forEach((c) => {
+    if (!c.dataset.i) return; const nm = c.querySelector(".nm").value.trim(); if (!nm) { miss++; return; }
+    const hits = [...new Set(pool.flatMap((l) => l.filter((x) => loose(x, nm))))], name = hits.length === 1 ? hits[0] : nm, key = name.toLowerCase();
+    const letters = [...c.querySelectorAll("select")].map((s) => s.value), answers = {};
+    t.items.forEach((it, k) => (answers[it.n] = { l: letters[k], ok: letters[k] === it.key }));
+    all = all.filter((x) => !(x.testId === t.id && x.key === key)); all.push({ testId: t.id, group: g, date: t.date, key, name, answers }); n++; c.style.opacity = ".5";
+  });
+  localStorage.setItem("sanzhol.diag.results", JSON.stringify(all));
+  $("svmsg").textContent = `Сақталды: ${n} оқушы.${miss ? ` Аты жазылмаған ${miss} парақ өткізілді.` : ""} Нәтижелер бетінде көріңіз.`;
+};
+init();
+</script>
+</body>
+</html>

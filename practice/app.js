@@ -56,6 +56,7 @@ function homePage(index) {
     `<h2>Тақырып бойынша</h2>` +
     index.grades.map((g) => `<a class="card" href="#/grade/${g.grade}"><b>Барлық тақырыптар</b><span>${g.topics.filter((t) => t.skills.length).length} тақырып</span></a>`).join("") +
     `<h2>Мұғалімге</h2><a class="card" href="diag.html"><b>Диагностикалық тест жасау</b><span>Дағдыларды таңдап, басып шығаруға болатын тест пен кілт жасаңыз</span></a>` +
+    `<a class="card" href="scan.html"><b>Жауап парағы және сканерлеу</b><span>Бланкіні басып шығарып, телефонмен суретке түсіріңіз — ZipGrade керек емес</span></a>` +
     `<a class="card" href="worksheet.html"><b>Жұмыс парағы (қағазға)</b><span>Дағдыларды таңдап, жаңа сандармен басып шығаруға жұмыс парағы мен кілтін жасаңыз</span></a>` +
     `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
   nextCard(index).catch(() => {});
