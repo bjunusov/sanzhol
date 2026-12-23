@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — жұмыс парағы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:700}
+  .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
+  .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn.solid{background:#2f7de1;color:#fff}
+  #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 24px;z-index:50}
+  #sheet.open{display:block}
+  .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d2733;padding-bottom:6px;margin-bottom:12px;font-size:15px;gap:12px}
+  .qs{column-gap:28px}.qs.c2{columns:2}
+  .qi{break-inside:avoid;margin:0 0 16px;font-size:16px;line-height:1.5}
+  .qi b.n{margin-right:4px}.qi .sc{color:#7a8794;font-size:11px;margin-right:4px}.nocode .sc{display:none}
+  .qi .o{display:inline-block;margin:2px 14px 0 22px}
+  .qi .ans{display:block;margin:6px 0 0 22px}.qi .ans i{display:inline-block;border-bottom:1px solid #333;min-width:110px;margin:0 4px}
+  table.key{border-collapse:collapse;font-size:15px}table.key td,table.key th{border:1px solid #9aa7b5;padding:3px 10px;text-align:left}
+  body[data-mode="test"] #keyView, body[data-mode="key"] #testView{display:none}
+  @media print{.top,#controls,.noprint{display:none!important}body{background:#fff}#app{max-width:none;padding:0}#sheet.open{position:static;overflow:visible;padding:0}}
+</style>
+</head>
+<body data-mode="test">
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">жұмыс парағы</span> <a href="diag.html" style="margin-left:14px">Тест жасау</a></header>
+<main id="app">
+  <section id="controls">
+    <h1>Жұмыс парағын жасау</h1>
+    <p class="sub">Дағдыларды таңдаңыз → қағазға басып шығарылатын жұмыс парағы мен жауап кілті дайын болады. Әр басып шығарғанда сандар жаңа болады.</p>
+    <div class="row"><label>Атауы <input type="text" id="wtitle" placeholder="Мысалы: Үй жұмысы, бөлшектер" size="28"></label>
+      <label>Әр дағдыдан есеп саны <input type="number" id="per" min="1" max="10" value="3" style="width:70px"></label></div>
+    <div class="row"><label><input type="checkbox" id="wname" checked> Аты-жөні жолы</label>
+      <label><input type="checkbox" id="wcode" checked> Дағды коды әр есептің жанында</label>
+      <label><input type="checkbox" id="wcols" checked> Екі баған</label>
+      <label><input type="checkbox" id="wmix"> Есептерді араластыру</label></div>
+    <div id="tree"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="dbtn solid" id="make">Жұмыс парағын жасау</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub" style="color:#c0392b"></p>
+  </section>
+  <section id="sheet"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const code = (id) => id.replace("-", ".").toUpperCase();
+const V = Math.floor(Date.now() / 3600000); // scripts and data are re-fetched at most once an hour
+const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rich = (t) => esc(t)
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
+  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
+const LET = "ABCDE";
+const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+let CUR, BYSEC = {}, TT = {}, E;
+(async () => {
+  await addScript("engine.js"); E = window.SanzholEngine; addScript("preview.js");
+  const index = await loadJSON("content/index.json"); CUR = await loadJSON("content/curriculum.json");
+  const map = (await loadJSON("content/curriculum-map.json")).map;
+  for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+  for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
+  for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
+  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+  const out = [];
+  for (const g of CUR.grades) {
+    out.push(`<h2>${g.grade}-сынып</h2>`);
+    for (const c of g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length))) {
+      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
+      out.push(`<details><summary>${esc(c.title)} <small>(${n})</small></summary>${c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
+        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("")}</details>`);
+    }
+  }
+  $("tree").innerHTML = out.join("");
+  $("tree").addEventListener("change", upd);
+  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
+  $("per").addEventListener("input", upd); upd();
+})();
+const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
+function upd() { const n = picked().length, per = +$("per").value || 1; $("count").textContent = n ? `Таңдалды: ${n} дағды · ${n * per} есеп` : ""; }
+$("make").onclick = () => {
+  const ids = picked(), per = Math.max(1, Math.min(10, +$("per").value || 1));
+  if (!ids.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
+  if (ids.length * per > 150) { $("msg").textContent = "Тым көп есеп (150-ден аспауы керек). Дағды немесе есеп санын азайтыңыз."; return; }
+  $("msg").textContent = "";
+  Promise.all(ids.map((id) => loadJSON("content/" + TT[id].file))).then((skills) => {
+    let items = [];
+    skills.forEach((sk, i) => { for (let k = 0; k < per; k++) items.push({ id: ids[i], q: E.makeQuestion(sk) }); });
+    if ($("wmix").checked) items = E.shuffle(items);
+    items.forEach((it, i) => (it.n = i + 1));
+    show(items);
+  }).catch((e) => { $("msg").textContent = "Қате: " + e.message; });
+};
+function qHtml(it) {
+  const q = it.q; let h = `<div class="qi"><b class="n">${it.n}.</b><small class="sc">[${code(it.id)}]</small> ${rich(q.text)}`;
+  if (q.type === "choice") h += `<div>${q.options.map((o, i) => `<span class="o">${LET[i]}) ${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
+  else if (q.type === "text") h += `<div>${q.options.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`;
+  else if (q.type === "number") h += q.fields.map((f) => `<span class="ans">${f.label ? rich(f.label) + " " : "Жауабы: "}<i></i> ${esc(f.unit || "")}</span>`).join("");
+  else if (q.type === "order") h += `<span class="ans">Қадамдарды ретімен жазыңыз: <i></i></span>`;
+  return h + "</div>";
+}
+function keyText(q) {
+  if (q.type === "choice") return LET[q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9)] + ") " + E.correctText(q);
+  if (q.type === "text") return LET[q.options.indexOf(q.answer)] + ") " + q.answer;
+  return E.correctText(q);
+}
+function show(items) {
+  const title = $("wtitle").value.trim() || "Жұмыс парағы", date = new Date().toISOString().slice(0, 10);
+  $("sheet").className = "open" + ($("wcode").checked ? "" : " nocode");
+  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn" id="close">✕ Жабу</button><button class="dbtn solid" id="pws">Жұмыс парағын басып шығару</button><button class="dbtn" id="pkey">Кілтті басып шығару</button><button class="dbtn" id="again">Жаңа сандармен қайта жасау</button></div>
+    <p class="sub noprint">Принтер орнына «PDF ретінде сақтау» таңдаса, PDF файл шығады.</p>
+    <div id="testView"><div class="head"><span>Санжол · ${esc(title)} · ${date}</span>${$("wname").checked ? "<span>Аты-жөні: ____________________ Күні: ________</span>" : ""}</div><div class="qs ${$("wcols").checked ? "c2" : ""}">${items.map(qHtml).join("")}</div></div>
+    <div id="keyView"><h1>Кілт: ${esc(title)} · ${date}</h1><table class="key"><tr><th>№</th><th>Код</th><th>Жауап</th></tr>${items.map((it) => `<tr><td>${it.n}</td><td>${code(it.id)}</td><td>${rich(keyText(it.q))}</td></tr>`).join("")}</table></div>`;
+  const pr = (mode, name) => { const old = document.title; document.title = name; document.body.dataset.mode = mode; window.print(); document.body.dataset.mode = "test"; document.title = old; };
+  $("close").onclick = () => $("sheet").classList.remove("open");
+  $("pws").onclick = () => pr("test", title);
+  $("pkey").onclick = () => pr("key", title + " - кілт");
+  $("again").onclick = () => $("make").click();
+}
+</script>
+</body>
+</html>
