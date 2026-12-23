@@ -163,6 +163,55 @@ function chartsHtml(recs, st, names, tot, pct, stu) {
   h += `<h3>Күндер бойынша өзгеріс</h3>${svg}</svg></div>`;
   return h;
 }
+
+// ---- student page: everything about one student, printable
+function openStudent(key) {
+  const R = results().filter((r) => r.key === key), T = Object.fromEntries(tests().map((t) => [t.id, t]));
+  if (!R.length) return;
+  const name = R[0].name, groups = [...new Set(R.map((r) => r.group || "(топсыз)"))];
+  const pct = (c, n) => (n ? Math.round((100 * c) / n) : 0), tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
+  const bar = (p) => `<span class="pbar ${tone(p)}"><i style="width:${p}%"></i></span><b class="pv">${p}%</b>`;
+  const multi = R.length > 1, ref = (t, n) => (multi ? `${t.name}: ` : "") + "№" + n;
+  const sk = {}, per = {}, tl = []; // sk[skill] = {c,n,bad[]}, per[chapter] = {c,n}
+  for (const r of R.slice().sort((a, b) => (a.date < b.date ? -1 : 1))) {
+    const t = T[r.testId]; if (!t) continue;
+    let c = 0, n = 0;
+    for (const it of t.items) {
+      const a = r.answers[it.n]; if (!a) continue;
+      n++; if (a.ok) c++;
+      const K = (sk[it.skillId] ||= { c: 0, n: 0, bad: [] }); K.n++; if (a.ok) K.c++; else K.bad.push(ref(t, it.n));
+      const ch = chapOf[it.skillId] || "?", P = (per[ch] ||= { c: 0, n: 0 }); P.n++; if (a.ok) P.c++;
+    }
+    tl.push({ date: r.date, name: t.name, p: pct(c, n), c, n });
+  }
+  // group average per chapter (same groups, all students) for comparison
+  const G = {};
+  for (const r of results()) { if (!groups.includes(r.group || "(топсыз)")) continue; const t = T[r.testId]; if (!t) continue;
+    for (const it of t.items) { const a = r.answers[it.n]; if (!a) continue; const ch = chapOf[it.skillId] || "?", g = (G[ch] ||= { c: 0, n: 0 }); g.n++; if (a.ok) g.c++; } }
+  // rank in group
+  const byStu = {}; for (const r of results()) { if (!groups.includes(r.group || "(топсыз)")) continue; const t = T[r.testId]; if (!t) continue;
+    for (const it of t.items) { const a = r.answers[it.n]; if (!a) continue; const m = (byStu[r.key] ||= { c: 0, n: 0 }); m.n++; if (a.ok) m.c++; } }
+  const ranked = Object.keys(byStu).sort((a, b) => byStu[b].c / byStu[b].n - byStu[a].c / byStu[a].n), rank = ranked.indexOf(key) + 1;
+  const all = Object.values(sk).reduce((x, v) => ({ c: x.c + v.c, n: x.n + v.n }), { c: 0, n: 0 }), overall = pct(all.c, all.n);
+  const weak = Object.keys(sk).filter((x) => sk[x].c / sk[x].n < 0.6).sort((a, b) => sk[a].c / sk[a].n - sk[b].c / sk[b].n);
+  const strong = Object.keys(sk).filter((x) => sk[x].c / sk[x].n >= 0.75).length;
+  const chaps = Object.keys(per).sort((a, b) => per[a].c / per[a].n - per[b].c / per[b].n);
+  const nums = (l) => [...l].sort((x, y) => parseInt(x.split("№")[1]) - parseInt(y.split("№")[1])).join(", ");
+  let h = `<div class="noprint row"><button class="dbtn" id="sback">← Артқа</button><button class="dbtn solid" id="sprint">Басып шығару / PDF</button><button class="dbtn" id="sretest">Әлсіз дағдылардан тест жасау</button></div>
+  <h1>${esc(name)}</h1><p class="sub">Топ: ${esc(groups.join(", "))} · ${new Date().toISOString().slice(0, 10)}</p>
+  <div class="stats"><div class="stat"><b>${tl.length}</b><span>тест тапсырды</span></div><div class="stat ${overall < 50 ? "bad" : overall >= 75 ? "ok" : ""}"><b>${overall}%</b><span>жалпы дұрыс жауап</span></div>
+  <div class="stat"><b>${rank}/${ranked.length}</b><span>топтағы орны</span></div><div class="stat ${weak.length ? "bad" : "ok"}"><b>${weak.length}</b><span>әлсіз дағды · ${strong} мықты</span></div></div>`;
+  h += `<h2>Тесттер бойынша</h2>` + tl.map((x) => `<div class="srow"><div class="stitle">${esc(x.date)} · ${esc(x.name)}</div>${bar(x.p)}<span class="cnt">${x.c}/${x.n}</span></div>`).join("");
+  h += `<h2>Тақырыптар бойынша (оқушы <span class="dot" style="background:#2f7de1;margin:0 2px"></span> және топ орташасы <span class="dot" style="background:#e8a317;margin:0 2px"></span>)</h2>` + chaps.map((c) => {
+    const a = pct(per[c].c, per[c].n), g = G[c] ? pct(G[c].c, G[c].n) : null;
+    return `<div class="trow"><div class="tl" title="${esc(chapName[c] || "")}">${esc(chapName[c] || "Басқа")}</div><div class="tb"><div class="hb"><i style="width:${a}%;background:#2f7de1"></i><b>${a}%</b></div>${g === null ? "" : `<div class="hb"><i style="width:${g}%;background:#e8a317"></i><b>${g}%</b></div>`}</div></div>`;
+  }).join("");
+  h += `<h2>Қайталау керек дағдылар</h2>` + (weak.length ? weak.map((x, i) => `<div class="srow"><span class="no">${i + 1}.</span><div class="stitle"><a href="./#/skill/${x}" target="_blank">${code(x)}</a> ${esc(titles[x] || "")}<div class="qn">Қате жауап берген сұрақ: ${esc(nums(sk[x].bad))}</div></div>${bar(pct(sk[x].c, sk[x].n))}<span class="cnt">${sk[x].c}/${sk[x].n}</span></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ 👍</p>');
+  $("student").innerHTML = h; $("student").hidden = false; document.body.classList.add("stuview"); scrollTo(0, 0);
+  $("sback").onclick = () => { $("student").hidden = true; document.body.classList.remove("stuview"); };
+  $("sprint").onclick = () => { const old = document.title; document.title = `${name} - нәтиже`; window.print(); document.title = old; };
+  $("sretest").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
+}
 function render() {
   const R = results(), T = Object.fromEntries(tests().map((t) => [t.id, t]));
   setOpts("gf", [...new Set(R.map((r) => r.group))].sort().map((g) => [g, g || "(топсыз)"]), "Барлық топ");
@@ -229,7 +278,7 @@ function render() {
     si++;
     const p = Math.round(100 * tot(st[k])), mine = Object.keys(st[k]).filter((x) => st[k][x].c / st[k][x].n < 0.6).sort((a, b) => st[k][a].c / st[k][a].n - st[k][b].c / st[k][b].n);
     h += `<details class="stud"><summary><span class="no">${si}.</span><span class="nm">${esc(names[k])}${(() => { const w = Object.values(st[k]).flatMap((v) => v.bad); return `<div class="qn">${w.length ? "Қате жауап берген сұрақтар: " + esc(nums(w)) : "Қате жоқ"}</div>`; })()}</span>${bar(p)}<small>${mine.length ? mine.length + " әлсіз дағды" : "әлсіз дағды жоқ"}</small></summary>
-      ${mine.length ? mine.map((x, i) => skillRow(x, st[k][x], true, i + 1)).join("") : '<p class="okmsg">Барлық дағдыны жақсы орындады 👍</p>'}</details>`;
+      ${mine.length ? mine.map((x, i) => skillRow(x, st[k][x], true, i + 1)).join("") : '<p class="okmsg">Барлық дағдыны жақсы орындады 👍</p>'}<button type="button" class="dbtn" data-open="${esc(k)}" style="margin:8px 0">Оқушының толық беті →</button></details>`;
   }
   h += `</div><details class="full"><summary>3. Толық кесте (оқушы × ${multi ? "дағды" : "сұрақ"})</summary><div class="scroll"><table class="g">`;
   let ri = 0;
@@ -238,19 +287,20 @@ function render() {
     const t = T[rows[0].testId], byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
     h += `<tr><th>№</th><th>Оқушы</th><th>Жалпы</th>${t.items.map((it) => `<th title="${esc(code(it.skillId) + " " + (titles[it.skillId] || ""))}">${it.n}</th>`).join("")}</tr>`;
     for (const k of stu) {
-      h += `<tr><td>${++ri}</td><td class="n">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${t.items.map((it) => { const a = byKey[k] && byKey[k].answers[it.n]; return a ? (a.ok ? '<td class="c2">✓</td>' : '<td class="c0">✗</td>') : '<td class="cx">–</td>'; }).join("")}</tr>`;
+      h += `<tr><td>${++ri}</td><td class="n" data-open="${esc(k)}">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${t.items.map((it) => { const a = byKey[k] && byKey[k].answers[it.n]; return a ? (a.ok ? '<td class="c2">✓</td>' : '<td class="c0">✗</td>') : '<td class="cx">–</td>'; }).join("")}</tr>`;
     }
     h += `</table></div><p class="sub">Бағанның нөмірі — тестегі сұрақ нөмірі. Дағдысын көру үшін нөмірге меңзерді апарыңыз.</p></details>`;
   } else {
     h += `<tr><th>№</th><th>Оқушы</th><th>Жалпы</th>${skills.map((s) => `<th title="${esc(titles[s] || "")}">${code(s)}</th>`).join("")}</tr>`;
     for (const k of stu) {
-      h += `<tr><td>${++ri}</td><td class="n">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${skills.map((s) => { const v = st[k][s]; return v ? `<td class="${cls(v.c, v.n)}">${v.c}/${v.n}</td>` : '<td class="cx">–</td>'; }).join("")}</tr>`;
+      h += `<tr><td>${++ri}</td><td class="n" data-open="${esc(k)}">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${skills.map((s) => { const v = st[k][s]; return v ? `<td class="${cls(v.c, v.n)}">${v.c}/${v.n}</td>` : '<td class="cx">–</td>'; }).join("")}</tr>`;
     }
     h += `</table></div><p class="sub">Тақырыбын көру үшін бағанның үстіне меңзерді апарыңыз.</p></details>`;
   }
   $("out").innerHTML = h;
   $("mk").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
+$("out").addEventListener("click", (e) => { const o = e.target.closest("[data-open]"); if (o) openStudent(o.dataset.open); });
 $("out").addEventListener("click", (e) => {
   const c = e.target.closest("[data-cmp]"); if (!c) return;
   const k = c.dataset.cmp;
