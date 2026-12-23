@@ -42,6 +42,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
     return homePage(index);
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
@@ -270,8 +271,8 @@ async function nextCard(index) {
   for (const [id, p] of Object.entries(progress)) if ((p.last || 0) > lastT) { lastT = p.last; lastId = id; }
   const ch = lastId ? P.find((c) => c.skills.some((x) => x.id === lastId)) : null;
   const nx = ch && nextIn(ch);
-  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>`; return; }
-  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>`;
+  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a><a class="card" href="#/drill"><b>⚡ Жылдам есептеу</b><span>60 секунд, рекордыңды жақсарт</span></a>`; return; }
+  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a><a class="card" href="#/drill"><b>⚡ Жылдам есептеу</b><span>60 секунд, рекордыңды жақсарт</span></a>`;
 }
 async function pathPage(index) {
   const P = await pathData(index);
@@ -331,6 +332,51 @@ function placeDone(R) {
   app.innerHTML = `<h1>🎯 Нәтиже</h1><p class="sub">Әр тараудағы деңгейің. Жаттығуды осы деңгейден бастау ұсынылады.</p>` +
     rows.map((x) => { const nx = nextIn(x.P); return `<div class="pathrow"><div class="pt"><b>${esc(x.P.chap.title)}</b><div class="mini"><i style="width:${x.level * 20}%"></i></div><small>Деңгей ${x.level}/5 · ${LEVELS[x.level]} · ${x.ok}/3 дұрыс</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">Бастау →</a>` : ""}</div>`; }).join("") +
     `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/path">🧭 Менің жолым</a>`;
+}
+
+
+// ---- Speed drill: 60 seconds of easy questions from one chapter, personal best per chapter
+let drillTimer = null;
+async function drillPage(index) {
+  clearInterval(drillTimer);
+  const P = await pathData(index), best = store.get("sanzhol.drill", {});
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>⚡ Жылдам есептеу</h1><p class="sub">60 секунд ішінде қанша есепті дұрыс шығарасың? Жеңіл есептер, жауапты жазып Enter бас. Рекордыңды жақсарт!</p>` +
+    [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => `<a class="plrow" href="#/drill/${c.chap.id}" style="text-decoration:none;color:inherit"><span>${esc(c.chap.title)}</span>${best[c.chap.id] ? `<small>рекорд: ${best[c.chap.id]}</small>` : ""}</a>`).join("")).join("");
+}
+async function drillRun(index, chapId) {
+  clearInterval(drillTimer);
+  const P = await pathData(index), ch = P.find((c) => c.chap.id === chapId);
+  if (!ch) return drillPage(index);
+  let pool = ch.skills.filter((x) => (x.difficulty || 3) <= 2); if (pool.length < 3) pool = ch.skills.filter((x) => (x.difficulty || 3) <= 3); if (pool.length < 3) pool = ch.skills;
+  pool = pool.slice().sort(() => Math.random() - 0.5).slice(0, 12);
+  app.innerHTML = `<p class="sub">Жүктелуде…</p>`;
+  const skills = await Promise.all(pool.map((m) => load("content/" + m.file)));
+  let left = 60, right = 0, wrong = 0, q = null, busy = false;
+  const next = () => {
+    let sk = skills[Math.floor(Math.random() * skills.length)]; q = E.makeQuestion(sk);
+    for (let i = 0; i < 8 && q.type === "order"; i++) q = E.makeQuestion(sk);
+    let b = `<div class="row" style="justify-content:space-between"><b id="dt" style="font-size:28px">${left}</b><span>✔ <b id="dr">${right}</b> &nbsp; ✘ ${wrong}</span></div><div class="mini"><i id="dbar" style="width:${(left / 60) * 100}%"></i></div><p class="q">${rich(q.text)}</p>`;
+    if (q.type === "text") b += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
+    else if (q.type === "choice") b += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
+    else b += q.fields.map((f) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Жауап</button>`;
+    app.innerHTML = b; busy = false;
+    const fin = (ok) => { if (busy) return; busy = true; ok ? right++ : wrong++; recordPractiseSafe(ok); next(); };
+    if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)))));
+    else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
+    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
+  };
+  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) stats.right++; store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
+  next();
+  drillTimer = setInterval(() => {
+    if (!location.hash.startsWith("#/drill/")) return clearInterval(drillTimer);
+    left--; const t = document.getElementById("dt"); if (t) { t.textContent = left; document.getElementById("dbar").style.width = (left / 60) * 100 + "%"; }
+    if (left <= 0) {
+      clearInterval(drillTimer);
+      const bs = store.get("sanzhol.drill", {}), old = bs[chapId] || 0, rec = right > old; if (rec) { bs[chapId] = right; store.set("sanzhol.drill", bs); }
+      app.innerHTML = `<h1>⏱ Уақыт бітті!</h1><div class="mestats"><div><b>${right}</b><span>дұрыс</span></div><div><b>${wrong}</b><span>қате</span></div><div><b>${Math.max(old, right)}</b><span>рекорд</span></div></div>${rec && right > 0 ? '<p class="okmsg">🏆 Жаңа рекорд!</p>' : ""}<button class="btn" id="again">Қайта ойнау</button><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="#/drill">Басқа тарау</a>`;
+      document.getElementById("again").onclick = () => drillRun(index, chapId);
+    }
+  }, 1000);
 }
 
 // ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.
