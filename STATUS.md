@@ -44,6 +44,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Weekly leaderboard (teacher):** results page, practice section: top 10 by growth in right answers between reports at least 7 days apart (effort, not accuracy); printable. Students do not see it (no server).
 - **Mistake notebook:** button "📓 Қателер дәптері" on the student page of the results: per weak skill the wrong test questions with the student's and the right answer, a worked similar example and 2 practice problems; answers at the end; printable.
 - **Parent weekly messages:** results page, practice section: button makes a short Kazakh message per shown student (days practised, week growth, level, weakest chapter; polite nudge if idle over 7 days) with WhatsApp and Copy buttons. First name is taken as the first word of the name (check the order of names in your lists).
+- **Daily quests and chest:** 3 quests a day (picked from 6 by date: right answers, 5 in a row, daily review, drill, master a skill); finishing all opens a chest: +30 XP and a sticker (20 stickers, album on "Менің жетістіктерім").
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
