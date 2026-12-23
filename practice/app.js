@@ -38,6 +38,7 @@ async function route() {
     if (page === "grade") return gradePage(index, a);
     if (page === "topic") return topicPage(index, a);
     if (page === "skill") return skillPage(index, a);
+    if (page === "review") return reviewPage(index);
     return homePage(index);
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
@@ -45,7 +46,8 @@ async function route() {
 }
 
 function homePage(index) {
-  app.innerHTML = `<h1>Математика</h1><p class="sub">Сыныбыңды таңда</p>` +
+  const due = dueList(index).length, streak = reviewStreak();
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын" + (streak > 1 ? ` · 🔥 ${streak} күн қатарынан` : "") : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -157,9 +159,7 @@ function topicPage(index, id) {
 }
 
 // ---------- Practice session ----------
-async function skillPage(index, id) {
-  const meta = findSkill(index, id);
-  if (!meta) return homePage(index);
+async function stateFor(meta, id) {
   const skill = await load("content/" + meta.file);
   // "back" goes to the textbook chapter the skill sits in (same structure the student browsed), not the old topic list
   let back = { href: `#/topic/${meta.topic.id}`, title: meta.topic.title, grade: meta.grade };
@@ -167,8 +167,59 @@ async function skillPage(index, id) {
     const { cur, map } = await loadCur(), sec = map[id] && map[id][0];
     for (const g of cur.grades) for (const c of g.chapters) if (sec && c.sections.some((x) => x[0] === sec)) back = { href: `#/chapter/${c.id}`, title: c.title, grade: g.grade };
   } catch {}
-  const s = { meta, back, skill, score: (progress[id] && !progress[id].mastered && progress[id].score) || 0, asked: 0, right: 0, wrong: [], q: null };
+  return { meta, back, skill, score: (progress[id] && !progress[id].mastered && progress[id].score) || 0, asked: 0, right: 0, wrong: [], q: null };
+}
+async function skillPage(index, id) {
+  const meta = findSkill(index, id);
+  if (!meta) return homePage(index);
+  next(await stateFor(meta, id));
+}
+
+
+// ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.
+const GAPS = [0.17, 1, 3, 7, 14, 30]; // days; box 0 (just missed) returns after about 4 hours
+const boxOf = (p) => (p.box !== undefined ? p.box : p.mastered ? 3 : p.score >= 60 ? 1 : 0);
+function dueList(index) {
+  const now = Date.now(), out = [];
+  for (const g of index.grades) for (const t of g.topics) for (const sk of t.skills) {
+    const p = progress[sk.id]; if (!p || !(p.score || p.mastered || p.last)) continue;
+    const b = boxOf(p), due = (p.last || 0) + GAPS[b] * 864e5;
+    if (due <= now) out.push({ id: sk.id, b, over: now - due });
+  }
+  return out.sort((x, y) => x.b - y.b || y.over - x.over);
+}
+const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+function reviewStreak() {
+  const days = new Set(store.get("sanzhol.reviewDays", [])); let n = 0, d = new Date();
+  if (!days.has(dayKey(d))) d = new Date(Date.now() - 864e5); // today not done yet: the streak is still alive until tomorrow
+  while (days.has(dayKey(d))) { n++; d = new Date(d.getTime() - 864e5); }
+  return n;
+}
+async function reviewPage(index) {
+  const list = dueList(index);
+  if (!list.length) {
+    app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🔁 Бүгінгі қайталау</h1><p class="sub">Қайталайтын дағды әзірге жоқ. Бірнеше дағдыны жаттықтыр — келесі күндері олар осында қайта шығады.</p>`;
+    return;
+  }
+  const R = { index, queue: list.slice(0, 10).map((x) => x.id), i: -1, res: [], retried: new Set() };
+  reviewNext(R);
+}
+async function reviewNext(R) {
+  R.i++;
+  const id = R.queue[R.i], meta = findSkill(R.index, id);
+  if (!meta) return R.i >= R.queue.length - 1 ? reviewSummary(R) : reviewNext(R);
+  const s = await stateFor(meta, id);
+  s.review = R;
   next(s);
+}
+function reviewSummary(R) {
+  const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
+  if (R.res.length) { const d = new Set(store.get("sanzhol.reviewDays", [])); d.add(dayKey()); store.set("sanzhol.reviewDays", [...d].slice(-120)); }
+  const streak = reviewStreak();
+  app.innerHTML = `<div class="big">${R.res.length && right >= R.res.length * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${R.res.length}</div>
+    <p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан қайталадың!` : "Бүгінгі қайталау аяқталды!"}</p>
+    ${missed.length ? `<p><b>Қиын болған дағдылар (ертең қайта шығады):</b></p>${missed.map((id) => { const m = findSkill(R.index, id); return `<a class="card" href="#/skill/${id}"><b><span class="code">${code(id)}</span> ${esc(m ? m.title : id)}</b></a>`; }).join("")}` : '<p class="okmsg" style="text-align:center">Бәрін дұрыс орындадың!</p>'}
+    <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
 }
 
 function next(s) {
@@ -178,6 +229,9 @@ function next(s) {
 }
 
 function meter(s) {
+  if (s.review) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🔁 Қайталау: ${s.review.i + 1} / ${s.review.queue.length}</p>
+    <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
+    <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
   return `<a class="back" href="${s.back.href}">← ${esc(s.back.title)}</a>
     <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
@@ -237,12 +291,25 @@ function answer(s, response, el) {
   if (q.type === "text" && !right) app.querySelectorAll(".opt").forEach((b) => b.dataset.t === q.answer && b.classList.add("ok"));
   if (right) { s.right++; s.score = Math.min(100, s.score + (s.score >= 80 ? 5 : 10)); }
   else { s.score = Math.max(0, s.score - 15); s.wrong.push(q.text.replace(/\n/g, " ") + " → " + E.correctText(q)); }
-  progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || (progress[s.meta.id] || {}).mastered };
+  const pp = progress[s.meta.id] || {}, b0 = boxOf(pp), now = Date.now();
+  // spaced repetition: a right answer moves the skill up one box (at most once per 12 hours), a wrong one sends it back to box 0
+  progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${rich(E.correctText(q))}`) +
     (q.explain ? `<div class="note">${rich(q.explain)}</div>` : "");
+  if (s.review) {
+    const R = s.review, id = s.meta.id;
+    R.res.push({ id, right });
+    if (!right && !R.retried.has(id)) { R.retried.add(id); R.queue.push(id); } // a missed skill comes back once, later in the same session
+    const lastQ = R.i >= R.queue.length - 1;
+    app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${lastQ ? "Нәтижені көру" : "Келесі"}</button><button class="btn alt" id="stop">Аяқтау</button>`);
+    document.getElementById("next").onclick = () => (lastQ ? reviewSummary(R) : reviewNext(R));
+    document.getElementById("stop").onclick = () => reviewSummary(R);
+    setTimeout(() => { const n = document.getElementById("next"); if (n) n.focus(); }, 250);
+    return;
+  }
   const mastered = s.score >= 100;
   app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${mastered ? "🏅 Игердің!" : "Әрі қарай"}</button>
     <button class="btn alt" id="stop">Аяқтау және нәтиже</button>`);
