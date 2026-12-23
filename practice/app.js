@@ -51,7 +51,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a><div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${xpBar()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -187,6 +187,19 @@ async function skillPage(index, id) {
 // ---- Streaks and badges (kept in this browser, like the rest of the progress)
 const stats = Object.assign({ right: 0, asked: 0, run: 0, best: 0, reviews: 0 }, store.get("sanzhol.stats", {}));
 const mastered = () => Object.values(progress).filter((p) => p.mastered).length;
+// ---- XP and levels: +10 per right answer (+5 on a 5-in-a-row streak), +5 per right drill answer, +50 for a newly mastered skill
+if (stats.xp === undefined) stats.xp = stats.right * 10 + mastered() * 50;
+const RANKS = ["Жаңадан бастаушы", "Үйренуші", "Зерттеуші", "Есепші", "Шебер", "Данышпан", "Сарапшы", "Математик", "Профессор", "Аңыз"];
+const lvlOf = (xp) => Math.floor(Math.sqrt(xp / 50)) + 1;
+const rankOf = (L) => RANKS[Math.min(L, RANKS.length) - 1];
+function addXP(n) {
+  const L0 = lvlOf(stats.xp); stats.xp += n; store.set("sanzhol.stats", stats);
+  const L1 = lvlOf(stats.xp); if (L1 > L0) toast(`🎉 <b>${L1}-деңгей!</b> ${esc(rankOf(L1))}`);
+}
+function xpBar() {
+  const L = lvlOf(stats.xp), lo = 50 * (L - 1) * (L - 1), hi = 50 * L * L, pc = Math.round((100 * (stats.xp - lo)) / (hi - lo));
+  return `<div class="xpbox"><div class="xpl"><b>⭐ ${L}-деңгей · ${esc(rankOf(L))}</b><span>${stats.xp} XP</span></div><div class="mini"><i style="width:${pc}%"></i></div><small>Келесі деңгейге ${hi - stats.xp} XP қалды</small></div>`;
+}
 const BADGES = [
   { id: "first", icon: "🌱", name: "Бірінші қадам", how: "Бірінші дұрыс жауап бер", ok: () => stats.right >= 1 },
   { id: "r100", icon: "💯", name: "100 дұрыс жауап", how: "Барлығы 100 дұрыс жауап бер", ok: () => stats.right >= 100 },
@@ -213,12 +226,13 @@ function recordPractice(right) {
   stats.asked++;
   if (right) { stats.right++; stats.run++; stats.best = Math.max(stats.best, stats.run); } else stats.run = 0;
   store.set("sanzhol.stats", stats);
+  if (right) addXP(stats.run >= 5 ? 15 : 10);
   const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400));
   checkBadges();
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${xpBar()}
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
     <h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
@@ -232,7 +246,7 @@ function mePage(index) {
     if (!n) { out.innerHTML = '<p class="sub" style="color:#c0392b">Алдымен аты-жөнінді жаз.</p>'; return; }
     store.set("sanzhol.profile", { n, g });
     const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
-    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
+    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
       s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
     const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(rep))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
     const code = "SP1." + b64u(new Uint8Array(await r.arrayBuffer())), msg = `Санжол · жаттығу есебі · ${n}\n${code}`;
@@ -365,7 +379,7 @@ async function drillRun(index, chapId) {
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
     else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
-  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) stats.right++; store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
+  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) { stats.right++; addXP(5); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
   next();
   drillTimer = setInterval(() => {
     if (!location.hash.startsWith("#/drill/")) return clearInterval(drillTimer);
@@ -497,6 +511,7 @@ function answer(s, response, el) {
   else { s.score = Math.max(0, s.score - 15); s.wrong.push(q.text.replace(/\n/g, " ") + " → " + E.correctText(q)); }
   const pp = progress[s.meta.id] || {}, b0 = boxOf(pp), now = Date.now();
   // spaced repetition: a right answer moves the skill up one box (at most once per 12 hours), a wrong one sends it back to box 0
+  if (s.score >= 100 && !pp.mastered) addXP(50);
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
   recordPractice(right);
