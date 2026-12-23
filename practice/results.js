@@ -115,12 +115,53 @@ $("imp").addEventListener("click", () => {
 
 // ---- analysis
 const cls = (c, n) => (n === 0 ? "cx" : c / n >= 0.75 ? "c2" : c / n >= 0.5 ? "c1" : "c0");
+const cmpSel = new Set(); // students picked for comparison
 let chapOf = {}, chapName = {}; // skill id -> chapter id; chapter id -> "5-сынып · Title"
 const FIL = ["gf", "tf", "cf", "d1", "d2", "sq", "ss", "ks"];
 function setOpts(id, opts, all) {
   const el = $(id), old = el.value;
   el.innerHTML = `<option value="*">${all}</option>` + opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
   if ([...el.options].some((o) => o.value === old)) el.value = old;
+}
+
+// ---- charts (plain SVG/HTML, no libraries)
+const PAL = ["#2f7de1", "#e8a317", "#2fa35b", "#c0392b", "#8e44ad", "#16a2b8"];
+function chartsHtml(recs, st, names, tot, pct, stu) {
+  const groups = [...new Set(recs.map((r) => r.group))].sort();
+  for (const k of [...cmpSel]) if (!st[k]) cmpSel.delete(k);
+  let mode, series; // series: {id, label, color, of(rec)}
+  if (cmpSel.size) { mode = "stu"; series = [...cmpSel].map((k, i) => ({ id: k, label: names[k], color: PAL[i % 6], of: (r) => r.key === k })); }
+  else if (groups.length > 1) { mode = "grp"; series = groups.map((g, i) => ({ id: g, label: g, color: PAL[i % 6], of: (r) => r.group === g })); }
+  else { mode = "all"; series = [{ id: "*", label: groups[0] || "Барлығы", color: PAL[0], of: () => true }]; }
+  const rate = (list) => { const n = list.length; return n ? Math.round((100 * list.filter((x) => x.ok).length) / n) : null; };
+  // 1. who is where
+  const lv = { r: 0, y: 0, g: 0 };
+  for (const k of stu) { const p = tot(st[k]); lv[p >= 0.75 ? "g" : p >= 0.5 ? "y" : "r"]++; }
+  const N = stu.length || 1;
+  let h = `<h2>Диаграммалар</h2><div class="chartbox"><h3>Оқушылардың деңгейі</h3><div class="dist">${["r", "y", "g"].map((c) => lv[c] ? `<span class="${c}" style="flex:${lv[c]}" title="${lv[c]} оқушы">${lv[c]} · ${Math.round((100 * lv[c]) / N)}%</span>` : "").join("")}</div><p class="legend"><span class="dot r"></span> 50%-дан төмен <span class="dot y"></span> 50–74% <span class="dot g"></span> 75%-дан жоғары</p></div>`;
+  // compare picker
+  h += `<div class="chartbox"><h3>Салыстыру</h3><p class="sub">${mode === "stu" ? "Таңдалған оқушылар салыстырылып тұр." : mode === "grp" ? "Қазір топтар салыстырылып тұр." : "Бір топ көрсетілген."} Оқушыны басып, оларды бір-бірімен салыстыруға болады (6-ға дейін).</p>
+    <div class="chips">${stu.slice().sort((a, b) => String(names[a]).localeCompare(String(names[b]), "kk")).map((k) => `<button type="button" class="chip${cmpSel.has(k) ? " on" : ""}" data-cmp="${esc(k)}">${esc(names[k])}</button>`).join("")}${cmpSel.size ? '<button type="button" class="chip clr" data-cmp="">✕ Таңдауды тазалау</button>' : ""}</div>
+    <div class="lgd">${series.map((x) => `<span><i style="background:${x.color}"></i>${esc(x.label)}</span>`).join("")}</div>`;
+  // 2. by topic
+  const chaps = [...new Set(recs.map((r) => r.chap))];
+  chaps.sort((a, b) => rate(recs.filter((r) => r.chap === a)) - rate(recs.filter((r) => r.chap === b)));
+  h += `<h3>Тақырыптар бойынша нәтиже</h3>` + chaps.map((c) => {
+    const inC = recs.filter((r) => r.chap === c);
+    return `<div class="trow"><div class="tl" title="${esc(chapName[c] || "")}">${esc(chapName[c] || "Басқа")}</div><div class="tb">${series.map((x) => { const v = rate(inC.filter(x.of)); return v === null ? "" : `<div class="hb" title="${esc(x.label)}: ${v}%"><i style="width:${v}%;background:${x.color}"></i><b>${v}%</b></div>`; }).join("")}</div></div>`;
+  }).join("");
+  // 3. over time
+  const dates = [...new Set(recs.map((r) => r.date))].sort();
+  const W = 640, H = 220, L = 34, B = 26, T = 10, xs = (i) => L + (dates.length < 2 ? (W - L - 12) / 2 : (i * (W - L - 24)) / (dates.length - 1)) + 6, ys = (v) => T + ((100 - v) * (H - T - B)) / 100;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" class="line" role="img" aria-label="Күндер бойынша орташа нәтиже">` + [0, 50, 100].map((g) => `<line x1="${L}" x2="${W - 8}" y1="${ys(g)}" y2="${ys(g)}" stroke="#dde5ee"/><text x="${L - 6}" y="${ys(g) + 4}" text-anchor="end" font-size="11" fill="#789">${g}%</text>`).join("");
+  dates.forEach((d, i) => { svg += `<text x="${xs(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#789">${esc(d.slice(5))}</text>`; });
+  for (const x of series) {
+    const pts = dates.map((d, i) => [xs(i), rate(recs.filter((r) => r.date === d && x.of(r))), d]).filter((q) => q[1] !== null);
+    if (pts.length > 1) svg += `<polyline fill="none" stroke="${x.color}" stroke-width="2.5" points="${pts.map((q) => q[0] + "," + ys(q[1])).join(" ")}"/>`;
+    svg += pts.map((q) => `<circle cx="${q[0]}" cy="${ys(q[1])}" r="4.5" fill="${x.color}"><title>${esc(x.label)} · ${q[2]}: ${q[1]}%</title></circle>`).join("");
+  }
+  h += `<h3>Күндер бойынша өзгеріс</h3>${svg}</svg></div>`;
+  return h;
 }
 function render() {
   const R = results(), T = Object.fromEntries(tests().map((t) => [t.id, t]));
@@ -141,7 +182,7 @@ function render() {
   const ref = (t, n) => (multi ? `${t.name}: ` : "") + "№" + n; // question number as printed on the test
   const nums = (list) => [...list].sort((x, y) => parseInt(x.split("№")[1]) - parseInt(y.split("№")[1])).join(", ");
   // stats[studentKey][skill] = {c,n}
-  const st = {}, sk = {}, names = {};
+  const st = {}, sk = {}, names = {}, recs = [];
   for (const r of rows) {
     const t = T[r.testId]; if (!t) continue;
     names[r.key] = r.name;
@@ -151,6 +192,7 @@ function render() {
       ((st[r.key] ||= {})[it.skillId] ||= { c: 0, n: 0, bad: [] }).n++;
       if (a.ok) st[r.key][it.skillId].c++; else st[r.key][it.skillId].bad.push(ref(t, it.n));
       const K = (sk[it.skillId] ||= { c: 0, n: 0, qs: new Set() });
+      recs.push({ key: r.key, group: r.group || "(топсыз)", date: r.date, chap: chapOf[it.skillId] || "?", ok: !!a.ok });
       K.n++; K.qs.add(ref(t, it.n));
       if (a.ok) K.c++;
     }
@@ -178,6 +220,7 @@ function render() {
     <div class="stat ${weak.length ? "bad" : "ok"}"><b>${weak.length}</b><span>әлсіз дағды (60%-дан төмен)</span></div>
     <div class="stat ${needHelp ? "bad" : "ok"}"><b>${needHelp}</b><span>көмек керек оқушы (50%-дан төмен)</span></div></div>`;
   h += `<p class="legend"><span class="dot r"></span> 0–49% қиын <span class="dot y"></span> 50–74% орташа <span class="dot g"></span> 75–100% жақсы</p>`;
+  h += chartsHtml(recs, st, names, tot, pct, stu);
   h += `<h2>1. Қай дағдыны қайталау керек?</h2><p class="sub">Реті жоғарыдағы «Дағдыларды сұрыптау» бойынша. Дағды атын басып, жаттығуды ашуға болады.</p>`;
   h += weak.length ? weak.map((s, i) => skillRow(s, sk[s], false, i + 1)).join("") : '<p class="okmsg">Әлсіз дағды жоқ — топ жақсы орындады 👍</p>';
   h += `<h2>2. Оқушылар</h2><p class="sub">Реті жоғарыдағы «Оқушыларды сұрыптау» бойынша. Оқушыны басыңыз — оның әлсіз дағдылары ашылады.</p><div class="studs">`;
@@ -208,6 +251,12 @@ function render() {
   $("out").innerHTML = h;
   $("mk").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
+$("out").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-cmp]"); if (!c) return;
+  const k = c.dataset.cmp;
+  if (!k) cmpSel.clear(); else if (cmpSel.has(k)) cmpSel.delete(k); else if (cmpSel.size < 6) cmpSel.add(k);
+  render();
+});
 FIL.forEach((x) => $(x).addEventListener(x === "sq" ? "input" : "change", render));
 $("exp").addEventListener("click", () => {
   const a = document.createElement("a");
