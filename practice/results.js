@@ -117,7 +117,7 @@ $("imp").addEventListener("click", () => {
 // ---- analysis
 const cls = (c, n) => (n === 0 ? "cx" : c / n >= 0.75 ? "c2" : c / n >= 0.5 ? "c1" : "c0");
 const cmpSel = new Set(); // students picked for comparison
-let chapOf = {}, chapName = {}; // skill id -> chapter id; chapter id -> "5-сынып · Title"
+let chapOf = {}, chapName = {}, diffOf = {}, LAST = null; // skill id -> chapter id; chapter id -> "5-сынып · Title"
 const FIL = ["gf", "tf", "cf", "d1", "d2", "sq", "ss", "ks"];
 function setOpts(id, opts, all) {
   const el = $(id), old = el.value;
@@ -266,6 +266,66 @@ async function parentAll() {
   $("pmodal").onclick = async (e) => { const b = e.target.closest("[data-cpi]"); if (b) { await copyText(rows[b.dataset.cpi][1]); b.textContent = "✔"; } };
 }
 
+
+// ---- lesson plan: the weakest skills of the shown group become a ready 45-minute lesson
+const richT = (t) => { const fr = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`; return esc(t)
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span class="mx">${w}</span>${fr(n, d)}`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => fr(n, d))
+  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span class="mx">${w}</span>${fr(n, d)}`).replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => fr(n, d)); };
+const LETS = "ABCDE";
+async function lessonPlan() {
+  if (!LAST || !LAST.weak.length) { alert("Бұл топта әлсіз дағды жоқ (барлығы 60%-дан жоғары) — сабақ жоспары керек емес."); return; }
+  const E = window.SanzholEngine, V = window.SANZHOL_V || "";
+  const getSk = async (id) => (await fetch(`content/skills/${id}.json?v=${V}`)).json();
+  const weak = LAST.weak.slice(0, 3), W0 = weak[0];
+  // warm-up skill: the easiest skill of the same chapter that is not weak
+  const sameChap = Object.keys(diffOf).filter((x) => chapOf[x] === chapOf[W0] && !LAST.weak.includes(x)).sort((a, b) => diffOf[a] - diffOf[b] || (a < b ? -1 : 1));
+  const warm = sameChap[0] || W0;
+  const gen = async (id, n, needExplain) => { const sk = await getSk(id), out = []; for (let i = 0; i < n * 6 && out.length < n; i++) { const q = E.makeQuestion(sk); if (q.type === "order") continue; if (needExplain && !q.explain) continue; out.push({ id, q }); } return out; };
+  const qHtml = (it, no, showKey) => { const q = it.q; let h = `<div class="qi"><b>${no}.</b> ${richT(q.text)}`;
+    if (q.type === "choice") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
+    else if (q.type === "text") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div>`;
+    else if (q.type === "number") h += q.fields.map((f) => `<div class="ans">${f.label ? richT(f.label) + " " : "Жауабы: "}<i></i> ${esc(f.unit || "")}</div>`).join("");
+    const ans = q.type === "choice" ? LETS[q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9)] + ") " + E.correctText(q) : q.type === "text" ? LETS[q.options.indexOf(q.answer)] + ") " + q.answer : E.correctText(q);
+    if (showKey) h += `<div class="t-only keyline"><b>Жауабы:</b> ${richT(ans)}${q.explain ? `<div class="sub" style="margin:2px 0 0">${richT(q.explain)}</div>` : ""}</div>`;
+    return h + "</div>"; };
+  // what the group actually answered in the diagnostic test
+  const stat = (id) => {
+    const parts = [];
+    for (const t of Object.values(LAST.T)) {
+      const it = t.items.find((x) => x.skillId === id); if (!it) continue;
+      const cnt = {}; let n = 0;
+      for (const r of LAST.rows) if (r.testId === t.id) { const a = r.answers[it.n]; if (!a) continue; n++; const l = a.l || "—"; cnt[l] = (cnt[l] || 0) + 1; }
+      if (!n) continue;
+      const ix = LETS.indexOf(it.key);
+      parts.push(`<div class="qi"><b>Тесттегі есеп (${esc(t.name)}, №${it.n}):</b> ${richT(it.text)}<div>${it.opts.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div>
+        <div class="keyline"><b>Дұрыс жауап: ${esc(it.key)}</b> (${ix >= 0 ? richT(it.opts[ix]) : ""}). Оқушылардың жауабы: ${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([l, c]) => `${esc(l)} — ${c}${l === it.key ? " ✔" : ""}`).join(", ")} (барлығы ${n})</div></div>`);
+    }
+    return parts.join("");
+  };
+  const sec = (n, min, title, body, cls = "") => `<section class="lp ${cls}"><h2><span class="lpn">${n}</span> ${title} <small>${min} мин</small></h2>${body}</section>`;
+  const warmQs = await gen(warm, 3, false);
+  const guided = await gen(W0, 2, true);
+  const solo = []; for (const id of weak) solo.push({ id, items: await gen(id, weak.length === 1 ? 6 : weak.length === 2 ? 4 : 3, false) });
+  const exit = []; for (const id of weak) exit.push(...await gen(id, 1, false));
+  let no = 0;
+  const body = [
+    sec(1, 5, "Жылыту", `<p class="sub t-only">Жеңіл есептермен бастаймыз (${code(warm)} ${esc(titles[warm] || "")}). Тақтаға жазып, ауызша немесе дәптерге.</p>` + warmQs.map((it) => qHtml(it, ++no, true)).join(""), "t-only"),
+    sec(2, 7, "Қателерді талдау", `<p class="sub">Диагностика бойынша ең әлсіз дағдылар. Тесттегі есепті тақтаға жазып, неге дәл осы жауап таңдалғанын талқылаңыз.</p>` +
+      weak.map((id) => `<div class="wk"><b>${code(id)}</b> ${esc(titles[id] || "")} — <b>${Math.round(100 * LAST.sk[id].c / LAST.sk[id].n)}%</b> дұрыс (${LAST.sk[id].c}/${LAST.sk[id].n})${stat(id)}</div>`).join(""), "t-only"),
+    sec(3, 15, "Түсіндіру және бірге орындау", `<p class="sub t-only">Дағды: <b>${code(W0)} ${esc(titles[W0] || "")}</b>. Алдымен мұғалім шешімін түсіндіреді, содан кейін оқушылар бірге шығарады.</p>` + guided.map((it) => qHtml(it, "Үлгі " + (++no), true)).join(""), "t-only"),
+    sec(4, 13, "Өздік жұмыс", solo.map((g) => `<h3>${code(g.id)} ${esc(titles[g.id] || "")}</h3>` + g.items.map((it) => qHtml(it, ++no, true)).join("")).join("")),
+    sec(5, 5, "Қорытынды тапсырма (шығу билеті)", `<p class="sub t-only">Әр оқушы жеке орындайды, дәптерді жинап тексеріңіз.</p>` + exit.map((it) => qHtml(it, ++no, true)).join(""))
+  ].join("");
+  $("lesson").innerHTML = `<div class="noprint row"><button class="dbtn" id="lback">← Артқа</button><button class="dbtn solid" id="lt">Мұғалімге басып шығару (жоспар + кілт)</button><button class="dbtn" id="ls">Оқушыларға (тек есептер)</button><button class="dbtn" id="lre">Жаңа сандармен қайта жасау</button></div>
+    <h1>Сабақ жоспары · 45 минут</h1><p class="sub">${esc(LAST.group)} · ${new Date().toISOString().slice(0, 10)} · негізі: ${LAST.stuN} оқушының диагностикасы · әлсіз дағдылар: ${weak.map((x) => code(x)).join(", ")}</p>${body}`;
+  $("lesson").hidden = false; document.body.classList.add("lessonview"); scrollTo(0, 0);
+  $("lback").onclick = () => { $("lesson").hidden = true; document.body.classList.remove("lessonview"); };
+  const pr = (mode, name) => { const old = document.title; document.title = name; document.body.dataset.pmode = mode; window.print(); document.body.dataset.pmode = ""; document.title = old; };
+  $("lt").onclick = () => pr("teacher", "Сабақ жоспары");
+  $("ls").onclick = () => pr("student", "Жұмыс парағы");
+  $("lre").onclick = () => lessonPlan();
+}
+
 function render() {
   const R = results(), T = Object.fromEntries(tests().map((t) => [t.id, t]));
   setOpts("gf", [...new Set(R.map((r) => r.group))].sort().map((g) => [g, g || "(топсыз)"]), "Барлық топ");
@@ -310,6 +370,7 @@ function render() {
   function tot(m) { let c = 0, n = 0; for (const v of Object.values(m)) { c += v.c; n += v.n; } return n ? c / n : 0; }
   const weak = skills.filter((s) => sk[s].c / sk[s].n < 0.6);
   const skillsShown = skills;
+  LAST = { weak: skills.filter((x) => sk[x].c / sk[x].n < 0.6).sort((x, y) => sk[x].c / sk[x].n - sk[y].c / sk[y].n), sk, rows, T, stuN: stu.length, group: f === "*" ? "Барлық топ" : (f || "(топсыз)") };
   const pct = (c, n) => (n ? Math.round((100 * c) / n) : 0);
   const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
   const bar = (p) => `<span class="pbar ${tone(p)}"><i style="width:${p}%"></i></span><b class="pv">${p}%</b>`;
@@ -353,6 +414,7 @@ function render() {
   }
   $("out").innerHTML = h;
   $("parall").onclick = parentAll;
+  $("lessonbtn").onclick = lessonPlan;
   $("mk").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
 $("out").addEventListener("click", (e) => { const o = e.target.closest("[data-open]"); if (o) openStudent(o.dataset.open); });
@@ -494,7 +556,7 @@ $("imp2").addEventListener("change", async () => {
 (async () => {
   try {
     const idx = await (await fetch("content/index.json?v=" + (window.SANZHOL_V || ""))).json();
-    for (const g of idx.grades) for (const t of g.topics) for (const s of t.skills) titles[s.id] = s.title;
+    for (const g of idx.grades) for (const t of g.topics) for (const s of t.skills) { titles[s.id] = s.title; diffOf[s.id] = s.difficulty || 3; }
     const cur = await (await fetch("content/curriculum.json?v=" + (window.SANZHOL_V || ""))).json();
     const map = (await (await fetch("content/curriculum-map.json?v=" + (window.SANZHOL_V || ""))).json()).map, sec2c = {};
     for (const g of cur.grades) for (const c of g.chapters) { chapName[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) sec2c[x[0]] = c.id; }

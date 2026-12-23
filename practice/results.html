@@ -53,6 +53,12 @@
   .hb b{position:absolute;right:6px;top:0;font-size:11px;line-height:16px;color:#345}
   svg.line{width:100%;max-width:700px;height:auto}
   body.stuview main#app>*:not(#student){display:none}
+  body.lessonview main#app>*:not(#lesson){display:none}
+  .lp{border-top:2px solid #dde5ee;margin-top:14px;padding-top:6px}.lp h2 small{color:#789;font-weight:400;font-size:14px;margin-left:6px}
+  .lpn{display:inline-block;background:#2f7de1;color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:15px;margin-right:6px}
+  .qi{margin:8px 0 12px;font-size:16px;line-height:1.5}.qi .o{display:inline-block;margin:2px 14px 0 20px}.qi .ans{margin:4px 0 0 20px}.qi .ans i{display:inline-block;border-bottom:1px solid #333;min-width:110px}
+  .keyline{background:#f4f8fd;border-radius:8px;padding:4px 10px;margin-top:6px;font-size:14px}.wk{margin:10px 0}
+  @media print{body[data-pmode="student"] .t-only{display:none!important}}
   td.n[data-open]{cursor:pointer}
   @media print{.noprint,header.top{display:none!important}body{background:#fff}.box{border:0}.stat{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pbar i,.hb i,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   .tag2{display:inline-block;background:#eef3f9;border-radius:8px;padding:2px 8px;font-size:13px;margin:2px}
@@ -90,7 +96,7 @@
       <label>Дағдыларды сұрыптау <select id="ks"><option value="weak">Әлсізі бірінші</option><option value="strong">Күштісі бірінші</option><option value="many">Көп сұралғаны</option><option value="code">Коды бойынша</option></select></label>
     </div>
     <p class="sub" id="fnote"></p>
-    <div class="row"><button class="dbtn solid" id="parall">👪 Ата-аналарға сілтемелер</button><button class="dbtn" id="mk">Әлсіз дағдылардан жаңа тест жасау</button>
+    <div class="row"><button class="dbtn solid" id="parall">👪 Ата-аналарға сілтемелер</button><button class="dbtn solid" id="lessonbtn">📋 Сабақ жоспары</button><button class="dbtn" id="mk">Әлсіз дағдылардан жаңа тест жасау</button>
 </div>
     <div id="out"><p class="sub">Әзірге нәтиже жоқ.</p></div>
   </section>
@@ -110,8 +116,10 @@
     <p class="sub" id="bkmsg"></p>
     <p class="sub">Деректер тек осы браузерде сақталады. Браузер тазаланса немесе басқа компьютерге ауысқанда жоғалады — сондықтан файлды үнемі сақтап жүріңіз. Файлды басқа адамға жібермеңіз: онда оқушылардың аттары бар.</p>
   </section>
+  <section id="lesson" class="box" hidden></section>
   <section id="student" class="box" hidden></section>
 </main>
+<script src="engine.js?v=__V__"></script>
 <script src="results.js?v=__V__"></script>
 </body>
 </html>
