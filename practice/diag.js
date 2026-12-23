@@ -68,14 +68,14 @@ function makeItem(skill) {
 }
 
 // ---- the tree of skills (same grades > topics > subtopics as the site)
-let CUR = null, BYSEC = {};
+let CUR = null, BYSEC = {}, TT = {};
 async function buildTree() {
   index = await loadJSON("content/index.json");
   CUR = await loadJSON("content/curriculum.json");
   const map = (await loadJSON("content/curriculum-map.json")).map;
   const meta = {};
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) meta[s.id] = s;
-  BYSEC = {};
+  TT = meta; BYSEC = {};
   for (const id in map) (BYSEC[map[id][0]] = BYSEC[map[id][0]] || []).push(meta[id]);
   for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
   const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-file="${esc(s.file)}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
@@ -209,12 +209,14 @@ async function bulkMake(spec) {
   $("list").scrollIntoView();
 }
 function show(t) {
-  const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> ${rich(it.text)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
-  const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td></tr>`).join("")}</table>`;
-  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn" id="close">✕ Жабу</button><button class="dbtn solid" id="ptest">Тестті PDF-ке сақтау</button><button class="dbtn" id="pkey">Кілтті PDF-ке сақтау</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button></div>
+  const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> <small class="sc">[${code(it.skillId)}]</small> ${rich(it.text)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
+  const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Код</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td><td style="text-align:left">${esc((TT[it.skillId] || {}).title || "")}</td></tr>`).join("")}</table>`;
+  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn" id="close">✕ Жабу</button><button class="dbtn solid" id="ptest">Тестті PDF-ке сақтау</button><button class="dbtn" id="pkey">Кілтті PDF-ке сақтау</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button><label class="sub"><input type="checkbox" id="showcode" checked> Сұрақ жанында дағды кодын көрсету</label></div>
   <p class="sub noprint">PDF: ашылған терезеде «Принтер» орнына «PDF ретінде сақтау» (Save as PDF) таңдаңыз.</p>
   <div id="testView"><div class="head"><span>Санжол · ${esc(t.name)} · ${t.date} · №${t.id}</span><span>Аты-жөні: ____________________</span></div><div class="qs">${q}</div></div>
   <div id="keyView"><h1>Кілт: ${esc(t.name)} · ${t.date} · №${t.id}</h1>${key}</div>`;
+  $("showcode").onchange = () => { $("sheet").classList.toggle("nocode", !$("showcode").checked); };
+  $("sheet").classList.remove("nocode");
   // The document title becomes the suggested PDF file name.
   const toPdf = (mode, name) => { const old = document.title; document.title = name; document.body.dataset.mode = mode; window.print(); document.body.dataset.mode = "test"; document.title = old; };
   $("ptest").onclick = () => toPdf("test", `${t.name} - тест`);

@@ -123,6 +123,9 @@ function render() {
   if (sel && sel !== "*") $("gf").value = sel;
   const f = $("gf").value, rows = R.filter((r) => f === "*" || r.group === f);
   if (!rows.length) { $("out").innerHTML = '<p class="sub">Әзірге нәтиже жоқ. 1) <a href="diag.html">Тест жасаңыз</a> және қағазға басыңыз, 2) ZipGrade-пен тексеріңіз, 3) CSV файлды жоғарыдан жүктеңіз.</p>'; return; }
+  const multi = new Set(rows.map((r) => r.testId)).size > 1;
+  const ref = (t, n) => (multi ? `${t.name}: ` : "") + "№" + n; // question number as printed on the test
+  const nums = (list) => [...list].sort((x, y) => parseInt(x.split("№")[1]) - parseInt(y.split("№")[1])).join(", ");
   // stats[studentKey][skill] = {c,n}
   const st = {}, sk = {}, names = {};
   for (const r of rows) {
@@ -130,10 +133,11 @@ function render() {
     names[r.key] = r.name;
     for (const it of t.items) {
       const a = r.answers[it.n]; if (!a) continue;
-      ((st[r.key] ||= {})[it.skillId] ||= { c: 0, n: 0 }).n++;
-      if (a.ok) st[r.key][it.skillId].c++;
-      (sk[it.skillId] ||= { c: 0, n: 0 }).n++;
-      if (a.ok) sk[it.skillId].c++;
+      ((st[r.key] ||= {})[it.skillId] ||= { c: 0, n: 0, bad: [] }).n++;
+      if (a.ok) st[r.key][it.skillId].c++; else st[r.key][it.skillId].bad.push(ref(t, it.n));
+      const K = (sk[it.skillId] ||= { c: 0, n: 0, qs: new Set() });
+      K.n++; K.qs.add(ref(t, it.n));
+      if (a.ok) K.c++;
     }
   }
   const skills = Object.keys(sk).sort((a, b) => sk[a].c / sk[a].n - sk[b].c / sk[b].n);
@@ -146,7 +150,7 @@ function render() {
   let allC = 0, allN = 0; for (const v of Object.values(sk)) { allC += v.c; allN += v.n; }
   const avg = pct(allC, allN);
   const needHelp = stu.filter((k) => tot(st[k]) < 0.5).length;
-  const skillRow = (s, v) => `<div class="srow"><div class="stitle"><a href="./#/skill/${s}" target="_blank" title="Дағдыны ашу">${code(s)}</a> ${esc(titles[s] || "")}</div>${bar(pct(v.c, v.n))}<span class="cnt">${v.c}/${v.n}</span></div>`;
+  const skillRow = (s, v, who) => `<div class="srow"><div class="stitle"><a href="./#/skill/${s}" target="_blank" title="Дағдыны ашу">${code(s)}</a> ${esc(titles[s] || "")}<div class="qn">${who ? "Қате жауап берген сұрақ" : "Тесттегі сұрақ"}: ${esc(nums(who ? v.bad : sk[s].qs))}</div></div>${bar(pct(v.c, v.n))}<span class="cnt">${v.c}/${v.n}</span></div>`;
   let h = `<div class="stats">
     <div class="stat"><b>${stu.length}</b><span>оқушы</span></div>
     <div class="stat"><b>${avg}%</b><span>жалпы дұрыс жауап</span></div>
@@ -159,7 +163,7 @@ function render() {
   for (const k of [...stu].reverse()) {
     const p = Math.round(100 * tot(st[k])), mine = Object.keys(st[k]).filter((x) => st[k][x].c / st[k][x].n < 0.6).sort((a, b) => st[k][a].c / st[k][a].n - st[k][b].c / st[k][b].n);
     h += `<details class="stud"><summary><span class="nm">${esc(names[k])}</span>${bar(p)}<small>${mine.length ? mine.length + " әлсіз дағды" : "әлсіз дағды жоқ"}</small></summary>
-      ${mine.length ? mine.map((x) => skillRow(x, st[k][x])).join("") : '<p class="okmsg">Барлық дағдыны жақсы орындады 👍</p>'}</details>`;
+      ${mine.length ? mine.map((x) => skillRow(x, st[k][x], true)).join("") : '<p class="okmsg">Барлық дағдыны жақсы орындады 👍</p>'}</details>`;
   }
   h += `</div><details class="full"><summary>3. Толық кесте (оқушы × дағды)</summary><div class="scroll"><table class="g"><tr><th>Оқушы</th><th>Жалпы</th>${skills.map((s) => `<th title="${esc(titles[s] || "")}">${code(s)}</th>`).join("")}</tr>`;
   for (const k of stu.slice().reverse()) {
