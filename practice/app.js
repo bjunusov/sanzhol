@@ -39,6 +39,7 @@ async function route() {
     if (page === "topic") return topicPage(index, a);
     if (page === "skill") return skillPage(index, a);
     if (page === "review") return reviewPage(index);
+    if (page === "me") return mePage(index);
     return homePage(index);
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
@@ -47,7 +48,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын" + (streak > 1 ? ` · 🔥 ${streak} күн қатарынан` : "") : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -176,6 +177,47 @@ async function skillPage(index, id) {
 }
 
 
+
+// ---- Streaks and badges (kept in this browser, like the rest of the progress)
+const stats = Object.assign({ right: 0, asked: 0, run: 0, best: 0, reviews: 0 }, store.get("sanzhol.stats", {}));
+const mastered = () => Object.values(progress).filter((p) => p.mastered).length;
+const BADGES = [
+  { id: "first", icon: "🌱", name: "Бірінші қадам", how: "Бірінші дұрыс жауап бер", ok: () => stats.right >= 1 },
+  { id: "r100", icon: "💯", name: "100 дұрыс жауап", how: "Барлығы 100 дұрыс жауап бер", ok: () => stats.right >= 100 },
+  { id: "r500", icon: "🚀", name: "500 дұрыс жауап", how: "Барлығы 500 дұрыс жауап бер", ok: () => stats.right >= 500 },
+  { id: "run10", icon: "🎯", name: "Мінсіз 10", how: "Қатарынан 10 дұрыс жауап бер", ok: () => stats.best >= 10 },
+  { id: "m1", icon: "🏅", name: "Алғашқы игерген дағды", how: "1 дағдыны 100/100-ге жеткіз", ok: () => mastered() >= 1 },
+  { id: "m5", icon: "🥈", name: "5 дағды игерілді", how: "5 дағдыны игер", ok: () => mastered() >= 5 },
+  { id: "m25", icon: "🥇", name: "25 дағды игерілді", how: "25 дағдыны игер", ok: () => mastered() >= 25 },
+  { id: "d3", icon: "🔥", name: "3 күн қатарынан", how: "3 күн қатарынан жаттық", ok: () => reviewStreak() >= 3 },
+  { id: "d7", icon: "⚡", name: "Апта сериясы", how: "7 күн қатарынан жаттық", ok: () => reviewStreak() >= 7 },
+  { id: "d30", icon: "👑", name: "Ай сериясы", how: "30 күн қатарынан жаттық", ok: () => reviewStreak() >= 30 },
+  { id: "rev5", icon: "🔁", name: "Қайталау шебері", how: "«Бүгінгі қайталауды» 5 рет аяқта", ok: () => stats.reviews >= 5 },
+];
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg; document.body.appendChild(t);
+  setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
+}
+function checkBadges() {
+  const got = store.get("sanzhol.badges", {});
+  for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
+  store.set("sanzhol.badges", got);
+}
+function recordPractice(right) {
+  stats.asked++;
+  if (right) { stats.right++; stats.run++; stats.best = Math.max(stats.best, stats.run); } else stats.run = 0;
+  store.set("sanzhol.stats", stats);
+  const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400));
+  checkBadges();
+}
+function mePage(index) {
+  const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>
+    <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
+    <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
+    <div class="badges">${BADGES.map((b) => `<div class="badge${got[b.id] ? " on" : ""}"><i>${got[b.id] ? b.icon : "🔒"}</i><b>${esc(b.name)}</b><span>${got[b.id] ? "Ашылды: " + got[b.id] : esc(b.how)}</span></div>`).join("")}</div>`;
+}
+
 // ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.
 const GAPS = [0.17, 1, 3, 7, 14, 30]; // days; box 0 (just missed) returns after about 4 hours
 const boxOf = (p) => (p.box !== undefined ? p.box : p.mastered ? 3 : p.score >= 60 ? 1 : 0);
@@ -189,8 +231,9 @@ function dueList(index) {
   return out.sort((x, y) => x.b - y.b || y.over - x.over);
 }
 const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
-function reviewStreak() {
-  const days = new Set(store.get("sanzhol.reviewDays", [])); let n = 0, d = new Date();
+const allDays = () => new Set([...store.get("sanzhol.days", []), ...store.get("sanzhol.reviewDays", [])]);
+function reviewStreak() { // days in a row with any practice
+  const days = allDays(); let n = 0, d = new Date();
   if (!days.has(dayKey(d))) d = new Date(Date.now() - 864e5); // today not done yet: the streak is still alive until tomorrow
   while (days.has(dayKey(d))) { n++; d = new Date(d.getTime() - 864e5); }
   return n;
@@ -214,10 +257,10 @@ async function reviewNext(R) {
 }
 function reviewSummary(R) {
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
-  if (R.res.length) { const d = new Set(store.get("sanzhol.reviewDays", [])); d.add(dayKey()); store.set("sanzhol.reviewDays", [...d].slice(-120)); }
+  if (R.res.length) { stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
   const streak = reviewStreak();
   app.innerHTML = `<div class="big">${R.res.length && right >= R.res.length * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${R.res.length}</div>
-    <p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан қайталадың!` : "Бүгінгі қайталау аяқталды!"}</p>
+    <p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан жаттықтың!` : "Бүгінгі қайталау аяқталды!"}</p>
     ${missed.length ? `<p><b>Қиын болған дағдылар (ертең қайта шығады):</b></p>${missed.map((id) => { const m = findSkill(R.index, id); return `<a class="card" href="#/skill/${id}"><b><span class="code">${code(id)}</span> ${esc(m ? m.title : id)}</b></a>`; }).join("")}` : '<p class="okmsg" style="text-align:center">Бәрін дұрыс орындадың!</p>'}
     <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
 }
@@ -295,6 +338,7 @@ function answer(s, response, el) {
   // spaced repetition: a right answer moves the skill up one box (at most once per 12 hours), a wrong one sends it back to box 0
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
+  recordPractice(right);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${rich(E.correctText(q))}`) +
