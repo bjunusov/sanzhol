@@ -164,15 +164,26 @@ function render() {
   for (const k of [...stu].reverse()) {
     si++;
     const p = Math.round(100 * tot(st[k])), mine = Object.keys(st[k]).filter((x) => st[k][x].c / st[k][x].n < 0.6).sort((a, b) => st[k][a].c / st[k][a].n - st[k][b].c / st[k][b].n);
-    h += `<details class="stud"><summary><span class="no">${si}.</span><span class="nm">${esc(names[k])}</span>${bar(p)}<small>${mine.length ? mine.length + " әлсіз дағды" : "әлсіз дағды жоқ"}</small></summary>
+    h += `<details class="stud"><summary><span class="no">${si}.</span><span class="nm">${esc(names[k])}${(() => { const w = Object.values(st[k]).flatMap((v) => v.bad); return `<div class="qn">${w.length ? "Қате жауап берген сұрақтар: " + esc(nums(w)) : "Қате жоқ"}</div>`; })()}</span>${bar(p)}<small>${mine.length ? mine.length + " әлсіз дағды" : "әлсіз дағды жоқ"}</small></summary>
       ${mine.length ? mine.map((x, i) => skillRow(x, st[k][x], true, i + 1)).join("") : '<p class="okmsg">Барлық дағдыны жақсы орындады 👍</p>'}</details>`;
   }
-  h += `</div><details class="full"><summary>3. Толық кесте (оқушы × дағды)</summary><div class="scroll"><table class="g"><tr><th>№</th><th>Оқушы</th><th>Жалпы</th>${skills.map((s) => `<th title="${esc(titles[s] || "")}">${code(s)}</th>`).join("")}</tr>`;
+  h += `</div><details class="full"><summary>3. Толық кесте (оқушы × ${multi ? "дағды" : "сұрақ"})</summary><div class="scroll"><table class="g">`;
   let ri = 0;
-  for (const k of stu.slice().reverse()) {
-    h += `<tr><td>${++ri}</td><td class="n">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${skills.map((s) => { const v = st[k][s]; return v ? `<td class="${cls(v.c, v.n)}">${v.c}/${v.n}</td>` : '<td class="cx">–</td>'; }).join("")}</tr>`;
+  if (!multi) {
+    // one test: columns are the question numbers as printed; ✗ = wrong, ✓ = right
+    const t = T[rows[0].testId], byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+    h += `<tr><th>№</th><th>Оқушы</th><th>Жалпы</th>${t.items.map((it) => `<th title="${esc(code(it.skillId) + " " + (titles[it.skillId] || ""))}">${it.n}</th>`).join("")}</tr>`;
+    for (const k of stu.slice().reverse()) {
+      h += `<tr><td>${++ri}</td><td class="n">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${t.items.map((it) => { const a = byKey[k] && byKey[k].answers[it.n]; return a ? (a.ok ? '<td class="c2">✓</td>' : '<td class="c0">✗</td>') : '<td class="cx">–</td>'; }).join("")}</tr>`;
+    }
+    h += `</table></div><p class="sub">Бағанның нөмірі — тестегі сұрақ нөмірі. Дағдысын көру үшін нөмірге меңзерді апарыңыз.</p></details>`;
+  } else {
+    h += `<tr><th>№</th><th>Оқушы</th><th>Жалпы</th>${skills.map((s) => `<th title="${esc(titles[s] || "")}">${code(s)}</th>`).join("")}</tr>`;
+    for (const k of stu.slice().reverse()) {
+      h += `<tr><td>${++ri}</td><td class="n">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${skills.map((s) => { const v = st[k][s]; return v ? `<td class="${cls(v.c, v.n)}">${v.c}/${v.n}</td>` : '<td class="cx">–</td>'; }).join("")}</tr>`;
+    }
+    h += `</table></div><p class="sub">Тақырыбын көру үшін бағанның үстіне меңзерді апарыңыз.</p></details>`;
   }
-  h += `</table></div><p class="sub">Тақырыбын көру үшін бағанның үстіне меңзерді апарыңыз.</p></details>`;
   $("out").innerHTML = h;
   $("mk").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
