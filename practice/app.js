@@ -298,7 +298,8 @@ function answer(s, response, el) {
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${rich(E.correctText(q))}`) +
-    (q.explain ? `<div class="note">${rich(q.explain)}</div>` : "");
+    (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
+      : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
   if (s.review) {
     const R = s.review, id = s.meta.id;
     R.res.push({ id, right });
