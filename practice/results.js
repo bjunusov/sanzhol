@@ -122,7 +122,7 @@ function render() {
   $("gf").innerHTML = `<option value="*">Барлығы</option>` + groups.map((g) => `<option value="${esc(g)}"${g === sel ? " selected" : ""}>${esc(g || "(топсыз)")}</option>`).join("");
   if (sel && sel !== "*") $("gf").value = sel;
   const f = $("gf").value, rows = R.filter((r) => f === "*" || r.group === f);
-  if (!rows.length) { $("out").innerHTML = '<p class="sub">Әзірге нәтиже жоқ.</p>'; return; }
+  if (!rows.length) { $("out").innerHTML = '<p class="sub">Әзірге нәтиже жоқ. 1) <a href="diag.html">Тест жасаңыз</a> және қағазға басыңыз, 2) ZipGrade-пен тексеріңіз, 3) CSV файлды жоғарыдан жүктеңіз.</p>'; return; }
   // stats[studentKey][skill] = {c,n}
   const st = {}, sk = {}, names = {};
   for (const r of rows) {
@@ -140,19 +140,33 @@ function render() {
   const stu = Object.keys(st).sort((a, b) => tot(st[b]) - tot(st[a]));
   function tot(m) { let c = 0, n = 0; for (const v of Object.values(m)) { c += v.c; n += v.n; } return n ? c / n : 0; }
   const weak = skills.filter((s) => sk[s].c / sk[s].n < 0.6);
-  let h = `<p class="sub">Оқушы: ${stu.length} · дағды: ${skills.length} · тест нәтижесі: ${rows.length}</p>`;
-  h += `<h2>Топтың әлсіз дағдылары</h2><div class="w">${weak.length ? weak.map((s) => `<span class="tag2"><a href="./#/skill/${s}" target="_blank">${code(s)}</a> ${esc(titles[s] || "")} — ${Math.round((100 * sk[s].c) / sk[s].n)}%</span>`).join("") : "<span class='sub'>Әлсіз дағды жоқ (барлығы 60%-дан жоғары).</span>"}</div>`;
-  h += `<h2>Оқушы × дағды</h2><div class="scroll"><table class="g"><tr><th>Оқушы</th><th>Жалпы</th>${skills.map((s) => `<th title="${esc(titles[s] || "")}">${code(s)}</th>`).join("")}</tr>`;
-  for (const k of stu) {
-    h += `<tr><td class="n" data-stu="${esc(k)}">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${skills.map((s) => { const v = st[k][s]; return v ? `<td class="${cls(v.c, v.n)}">${v.c}/${v.n}</td>` : '<td class="cx">·</td>'; }).join("")}</tr>`;
+  const pct = (c, n) => (n ? Math.round((100 * c) / n) : 0);
+  const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
+  const bar = (p) => `<span class="pbar ${tone(p)}"><i style="width:${p}%"></i></span><b class="pv">${p}%</b>`;
+  let allC = 0, allN = 0; for (const v of Object.values(sk)) { allC += v.c; allN += v.n; }
+  const avg = pct(allC, allN);
+  const needHelp = stu.filter((k) => tot(st[k]) < 0.5).length;
+  const skillRow = (s, v) => `<div class="srow"><div class="stitle"><a href="./#/skill/${s}" target="_blank" title="Дағдыны ашу">${code(s)}</a> ${esc(titles[s] || "")}</div>${bar(pct(v.c, v.n))}<span class="cnt">${v.c}/${v.n}</span></div>`;
+  let h = `<div class="stats">
+    <div class="stat"><b>${stu.length}</b><span>оқушы</span></div>
+    <div class="stat"><b>${avg}%</b><span>жалпы дұрыс жауап</span></div>
+    <div class="stat ${weak.length ? "bad" : "ok"}"><b>${weak.length}</b><span>әлсіз дағды (60%-дан төмен)</span></div>
+    <div class="stat ${needHelp ? "bad" : "ok"}"><b>${needHelp}</b><span>көмек керек оқушы (50%-дан төмен)</span></div></div>`;
+  h += `<p class="legend"><span class="dot r"></span> 0–49% қиын <span class="dot y"></span> 50–74% орташа <span class="dot g"></span> 75–100% жақсы</p>`;
+  h += `<h2>1. Қай дағдыны қайталау керек?</h2><p class="sub">Ең әлсізі жоғарыда. Дағды атын басып, жаттығуды ашуға болады.</p>`;
+  h += weak.length ? weak.map((s) => skillRow(s, sk[s])).join("") : '<p class="okmsg">Әлсіз дағды жоқ — топ жақсы орындады 👍</p>';
+  h += `<h2>2. Оқушылар</h2><p class="sub">Көмек керегі жоғарыда. Оқушыны басыңыз — оның әлсіз дағдылары ашылады.</p><div class="studs">`;
+  for (const k of [...stu].reverse()) {
+    const p = Math.round(100 * tot(st[k])), mine = Object.keys(st[k]).filter((x) => st[k][x].c / st[k][x].n < 0.6).sort((a, b) => st[k][a].c / st[k][a].n - st[k][b].c / st[k][b].n);
+    h += `<details class="stud"><summary><span class="nm">${esc(names[k])}</span>${bar(p)}<small>${mine.length ? mine.length + " әлсіз дағды" : "әлсіз дағды жоқ"}</small></summary>
+      ${mine.length ? mine.map((x) => skillRow(x, st[k][x])).join("") : '<p class="okmsg">Барлық дағдыны жақсы орындады 👍</p>'}</details>`;
   }
-  h += `</table></div><div id="sdet"></div>`;
+  h += `</div><details class="full"><summary>3. Толық кесте (оқушы × дағды)</summary><div class="scroll"><table class="g"><tr><th>Оқушы</th><th>Жалпы</th>${skills.map((s) => `<th title="${esc(titles[s] || "")}">${code(s)}</th>`).join("")}</tr>`;
+  for (const k of stu.slice().reverse()) {
+    h += `<tr><td class="n">${esc(names[k])}</td><td>${Math.round(100 * tot(st[k]))}%</td>${skills.map((s) => { const v = st[k][s]; return v ? `<td class="${cls(v.c, v.n)}">${v.c}/${v.n}</td>` : '<td class="cx">–</td>'; }).join("")}</tr>`;
+  }
+  h += `</table></div><p class="sub">Тақырыбын көру үшін бағанның үстіне меңзерді апарыңыз.</p></details>`;
   $("out").innerHTML = h;
-  $("out").onclick = (e) => {
-    const td = e.target.closest("[data-stu]"); if (!td) return;
-    const k = td.dataset.stu, mine = Object.keys(st[k]).sort((a, b) => st[k][a].c / st[k][a].n - st[k][b].c / st[k][b].n);
-    $("sdet").innerHTML = `<h2>${esc(names[k])}: әлсіз дағдылар</h2><div class="w">${mine.filter((s) => st[k][s].c / st[k][s].n < 0.6).map((s) => `<span class="tag2"><a href="./#/skill/${s}" target="_blank">${code(s)}</a> ${esc(titles[s] || "")} — ${st[k][s].c}/${st[k][s].n}</span>`).join("") || "<span class='sub'>Әлсіз дағды жоқ.</span>"}</div>`;
-  };
   $("mk").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
 $("gf").addEventListener("change", render);
