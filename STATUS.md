@@ -37,6 +37,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Lesson plan:** results page button "Сабақ жоспары": 45-minute lesson from the group's 3 weakest skills (warm-up, error analysis with the group's chosen wrong answers, worked examples, practice, exit task); teacher copy with key, student copy.
 - **Placement test:** `#/placement`, 3 adaptive questions per chosen chapter, level 1-5 saved in the browser, used by the learning path and sent in practice reports.
 - **Own scanner (replaces ZipGrade):** `scan.html` + `omr.js`: prints an A4 answer sheet (4 corner squares, bubbles A–E, up to 75 questions, blank or per roster with printed name and number); the teacher photographs filled sheets, the browser finds the squares, corrects the perspective and reads the bubbles; teacher checks names and unclear answers, then saves into the results. Tested on synthetic distorted, shadowed photos (0 errors); not yet tried with real pencil marks.
+- **Speed drill:** `#/drill`, 60 seconds of easy questions from one chapter, record per chapter saved in the browser; counts as practice days.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
