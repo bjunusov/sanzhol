@@ -58,7 +58,7 @@ const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.sk
 function gradePage(index, grade) {
   const g = index.grades.find((x) => String(x.grade) === grade);
   if (!g) return homePage(index);
-  app.innerHTML = `<a class="back" href="#/">← Сыныптар</a><h1>${g.grade}-сынып</h1><p class="sub">Тақырыпты таңда</p>` +
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>Барлық тақырыптар</h1><p class="sub">5 және 6-сынып, оқулықтан тыс есептер де осында</p>` +
     g.topics.filter((t) => t.skills.length).sort((a, b) => avgD(a) - avgD(b)).map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
 }
 
@@ -153,7 +153,7 @@ function topicPage(index, id) {
     if (g.section && g.section !== section) { section = g.section; body += `<h2 class="sec-h">${esc(section)}</h2>`; }
     body += `<h3 class="sub-h"><span class="code">${g.id.toUpperCase()}</span> ${esc(g.title)}<small>${done}/${list.length}</small></h3>` + list.map(card).join("");
   }
-  app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` + body;
+  app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← Барлық тақырыптар</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` + body;
 }
 
 // ---------- Practice session ----------
@@ -161,7 +161,13 @@ async function skillPage(index, id) {
   const meta = findSkill(index, id);
   if (!meta) return homePage(index);
   const skill = await load("content/" + meta.file);
-  const s = { meta, skill, score: (progress[id] && !progress[id].mastered && progress[id].score) || 0, asked: 0, right: 0, wrong: [], q: null };
+  // "back" goes to the textbook chapter the skill sits in (same structure the student browsed), not the old topic list
+  let back = { href: `#/topic/${meta.topic.id}`, title: meta.topic.title, grade: meta.grade };
+  try {
+    const { cur, map } = await loadCur(), sec = map[id] && map[id][0];
+    for (const g of cur.grades) for (const c of g.chapters) if (sec && c.sections.some((x) => x[0] === sec)) back = { href: `#/chapter/${c.id}`, title: c.title, grade: g.grade };
+  } catch {}
+  const s = { meta, back, skill, score: (progress[id] && !progress[id].mastered && progress[id].score) || 0, asked: 0, right: 0, wrong: [], q: null };
   next(s);
 }
 
@@ -172,7 +178,7 @@ function next(s) {
 }
 
 function meter(s) {
-  return `<a class="back" href="#/topic/${s.meta.topic.id}">← ${esc(s.meta.topic.title)}</a>
+  return `<a class="back" href="${s.back.href}">← ${esc(s.back.title)}</a>
     <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
 }
@@ -247,13 +253,13 @@ function answer(s, response, el) {
 }
 
 function summary(s, mastered) {
-  const report = `Санжол | ${s.meta.grade}-сынып | ${s.meta.topic.title} | ${s.meta.title}\nЕсеп: ${s.asked}, дұрыс: ${s.right}, деңгей: ${s.score}/100${mastered ? " (игерілді)" : ""}\nҚателер:\n${s.wrong.join("\n") || "жоқ"}`;
+  const report = `Санжол | ${s.back.grade}-сынып | ${s.back.title} | ${s.meta.title}\nЕсеп: ${s.asked}, дұрыс: ${s.right}, деңгей: ${s.score}/100${mastered ? " (игерілді)" : ""}\nҚателер:\n${s.wrong.join("\n") || "жоқ"}`;
   app.innerHTML = `<div class="big">${mastered ? "🏅" : s.right >= s.asked * 0.7 ? "👍" : "💪"}</div>
     <div class="score">${s.right} / ${s.asked}</div>
     <p class="sub" style="text-align:center">${esc(s.meta.title)}<br>Деңгей: ${s.score}/100</p>
     ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w) => `<div class="wrong">${rich(w)}</div>`).join("")}` : ""}
     <button class="btn" id="more">${mastered ? "Тағы жаттығу" : "Жалғастыру"}</button>
-    <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/topic/${s.meta.topic.id}">Дағдылар</a>
+    <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="${s.back.href}">Дағдылар</a>
     <p class="sub" style="margin-top:22px">Нәтижені мұғалімге жіберу үшін көшіріп ал:</p><textarea readonly>${esc(report)}</textarea>`;
   document.getElementById("more").onclick = () => { if (mastered) s.score = 0; next(s); };
 }
