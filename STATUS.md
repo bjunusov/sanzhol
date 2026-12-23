@@ -40,6 +40,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Speed drill:** `#/drill`, 60 seconds of easy questions from one chapter, record per chapter saved in the browser; counts as practice days.
 - **XP and levels:** +10 per right answer (+15 on a 5-in-a-row streak), +5 in the drill, +50 for a newly mastered skill; level = floor(sqrt(XP/50))+1 with 10 Kazakh rank titles; bar on home and "Менің жетістіктерім"; XP is in practice reports (`xp`, not yet shown on results page).
 - **Daily goal and avatar:** ring on the XP box (default 10 right answers a day, student can choose 5-50 on "Менің жетістіктерім"; reaching it gives +20 XP once a day); the avatar emoji changes with the level (10 stages).
+- **Certificates:** `certificate.html` (home card for teachers): A4 landscape, names from a group roster or typed, award text, date, teacher; students can open it prefilled from "Менің жетістіктерім".
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
