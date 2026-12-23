@@ -42,6 +42,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "challenge") return challengePage(index, a);
     if (page === "boss") return bossRun(index, a);
     if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
     return homePage(index);
@@ -485,6 +486,19 @@ async function bossRun(index, chapId) {
     document.getElementById("again").onclick = () => bossRun(index, chapId);
   };
   ask();
+}
+
+
+// ---- Class challenge: the teacher sends a link with the goal and the class progress so far
+function challengePage(index, code) {
+  let c; try { c = JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  const all = store.get("sanzhol.challenges", {}); if (!all[c.id]) { all[c.id] = { base: stats.right }; store.set("sanzhol.challenges", all); }
+  const mine = Math.max(0, stats.right - all[c.id].base), pc = Math.min(100, Math.round((100 * c.p) / c.g)), today = dayKey(), left = Math.ceil((new Date(c.e) - new Date(today)) / 864e5);
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏁 ${esc(c.t)}</h1><p class="sub">${esc(c.n || "Сынып")} · ${esc(c.s)} – ${esc(c.e)}</p>
+    <div class="xpbox" style="display:block"><div class="xpl"><b>Сыныптың жалпы нәтижесі</b><span>${c.p} / ${c.g}</span></div><div class="mini" style="height:18px"><i style="width:${pc}%"></i></div><small>${pc >= 100 ? "🎉 Мақсатқа жетті!" : left > 0 ? `Мерзімге ${left} күн қалды` : left === 0 ? "Бүгін соңғы күн!" : "Мерзімі аяқталды"} · мұғалім жіберген соңғы жаңарту: ${esc(c.u)}</small></div>
+    <div class="mestats"><div><b>${mine}</b><span>менің қосқан үлесім (осы ашқаннан бері)</span></div></div>
+    <p class="sub">Әрқайсымыз дұрыс жауап берсек, сынып мақсатқа жетеді. Көбірек жаттық — және мұғалімге «Менің жетістіктерім» бетінен есеп жібер, сонда үлесің санға қосылады.</p>
+    <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/review">🔁 Жаттығуды бастау</a>`;
 }
 
 // ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.

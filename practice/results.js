@@ -571,6 +571,17 @@ function renderPractice() {
     $("wkout").innerHTML = `<h3>📨 Ата-анаға апталық хабарламалар (${msgs.length})</h3>` + msgs.map((m) => `<div class="stat" style="margin:6px 0;text-align:left"><b>${esc(m.name)}</b><pre style="white-space:pre-wrap;font:14px sans-serif;margin:4px 0">${esc(m.t)}</pre><a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(m.t)}">WhatsApp</a> <button class="dbtn" data-cp="${esc(m.t)}">Көшіру</button></div>`).join("");
     $("wkout").onclick = async (e) => { const b = e.target.closest("[data-cp]"); if (b) { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = "Көшірілді ✓"; } catch (er) { prompt("Көшіріңіз:", b.dataset.cp); } } };
   };
+  { // class challenge link
+    const d0 = new Date().toISOString().slice(0, 10), d7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    if (!$("chs").value) { $("chs").value = d0; $("che").value = d7; }
+    $("chmk").onclick = async () => {
+      const st = $("chs").value, sum = rows.reduce((a, r) => { const h = r.hist, last = h[h.length - 1], base = [...h].reverse().find((x) => x.date <= st) || h[0]; return a + Math.max(0, last.r - (base === last && h.length > 1 ? h[0].r : base.r)); }, 0);
+      const c = { id: "c" + Date.now().toString(36), t: $("cht").value.trim() || "Сыныптық челлендж", g: Math.max(1, +$("chg").value || 500), p: sum, s: st, e: $("che").value, n: g === "*" ? "" : g, u: new Date().toISOString().slice(0, 10) };
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), link = new URL("./#/challenge/" + b64, location.href).href;
+      $("chout").innerHTML = `<p class="sub">Қазіргі жалпы нәтиже: <b>${sum} / ${c.g}</b> (${rows.length} оқушының есебі бойынша, ${esc(st)}-ден бері). Сілтемені жібер; нәтижені жаңарту үшін есептерді жүктеп, сілтемені қайта жаса.</p><textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea><a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(c.t + "\n" + link)}">WhatsApp</a> <button class="dbtn" id="chcp">Көшіру</button>`;
+      $("chcp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("chcp").textContent = "Көшірілді ✓"; } catch (e) {} };
+    };
+  }
   const idleTxt = (r) => (r.idle >= 999 ? "жаттықпаған" : r.idle === 0 ? "бүгін" : r.idle + " күн бұрын");
   const gsP = g === "*" ? Object.keys(roster()) : [g], noRep = gsP.map((gg) => { const m = missingIn(gg, Object.values(latest).filter((x) => x.group === gg).map((x) => x.name)); return m.length ? `<b>${esc(gg)}</b> (${m.length}): ${m.map(esc).join(", ")}` : ""; }).filter(Boolean);
   $("pout").innerHTML = `<p class="sub">Оқушы: ${rows.length} · 7 күннен артық жаттықпаған: ${rows.filter((r) => r.idle > 7).length}</p><div class="scroll"><table class="g"><tr><th>№</th><th>Оқушы</th><th>Топ</th><th>Соңғы жаттығу</th><th>30 күнде (күн)</th><th>Қатар (күн)</th><th>Дұрыс жауап</th><th>Игерілген</th><th>Әлсіз дағды</th><th>Есеп күні</th></tr>` +
