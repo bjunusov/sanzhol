@@ -42,6 +42,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "boss") return bossRun(index, a);
     if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
     return homePage(index);
   } catch (e) {
@@ -348,7 +349,7 @@ async function pathPage(index) {
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
     [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => {
       const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, nx = nextIn(c), pc = Math.round((100 * done) / tot);
-      return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді${(store.get("sanzhol.placement", {})[c.chap.id] || {}).level ? ` · деңгей ${store.get("sanzhol.placement", {})[c.chap.id].level}/5` : ""}</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a></div>`;
+      return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді${(store.get("sanzhol.placement", {})[c.chap.id] || {}).level ? ` · деңгей ${store.get("sanzhol.placement", {})[c.chap.id].level}/5` : ""}</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a><a class="pmore" href="#/boss/${c.chap.id}">⚔️ Босс ${(store.get("sanzhol.bosses", {})[c.chap.id] || 0) >= 7 ? "🏆" : ""}${store.get("sanzhol.bosses", {})[c.chap.id] ? "(үздік " + store.get("sanzhol.bosses", {})[c.chap.id] + "/10)" : ""}</a></div>`;
     }).join("")).join("");
 }
 
@@ -446,6 +447,44 @@ async function drillRun(index, chapId) {
       document.getElementById("again").onclick = () => drillRun(index, chapId);
     }
   }, 1000);
+}
+
+
+// ---- Boss battle: 10 mixed questions from a chapter; 7 right defeats the boss (trophy, +100 XP the first time)
+async function bossRun(index, chapId) {
+  const P = await pathData(index), ch = P.find((c) => c.chap.id === chapId); if (!ch) return pathPage(index);
+  const bosses = store.get("sanzhol.bosses", {});
+  const pickSk = () => { const w = ch.skills.map((x) => (x.difficulty || 3)), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ch.skills.length; i++) { r -= w[i]; if (r <= 0) return ch.skills[i]; } return ch.skills[0]; };
+  const metas = []; while (metas.length < 10) { const m = pickSk(); if (metas.filter((x) => x === m).length < 2 || ch.skills.length < 6) metas.push(m); }
+  app.innerHTML = `<p class="sub">Босс шақырылуда…</p>`;
+  const skills = await Promise.all(metas.map((m) => load("content/" + m.file)));
+  let i = 0, hits = 0;
+  const hp = () => `<div class="bossbar"><span>👹 Босс</span><div class="mini bosshp"><i style="width:${(100 * (10 - hits)) / 10}%"></i></div><b>${10 - hits}/10</b></div>`;
+  const ask = () => {
+    if (i >= 10) return end();
+    let q = E.makeQuestion(skills[i]); for (let k = 0; k < 8 && q.type === "order"; k++) q = E.makeQuestion(skills[i]);
+    let b = `<a class="back" href="#/path">← Тоқтату</a>${hp()}<p class="sub">Сұрақ ${i + 1} / 10 · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>`;
+    if (q.type === "text") b += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
+    else if (q.type === "choice") b += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
+    else b += q.fields.map((f) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Соққы беру ⚔️</button>`;
+    app.innerHTML = b;
+    const fin = (ok) => {
+      if (ok) hits++;
+      app.innerHTML = `${hp()}<h2>${ok ? "💥 Дәл тидің!" : "🛡 Босс қорғанды"}</h2><p class="q">${rich(q.text)}</p><div class="keyline" style="background:${ok ? "#e8f7ee" : "#fdecea"};padding:8px 12px;border-radius:10px"><b>Дұрыс жауап:</b> ${rich(E.correctText(q))}${q.explain ? `<div class="sub" style="margin:4px 0 0">${rich(q.explain)}</div>` : ""}</div><button class="btn" id="nx">${i === 9 ? "Нәтиже" : "Келесі сұрақ →"}</button>`;
+      document.getElementById("nx").onclick = () => { i++; ask(); };
+    };
+    if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)))));
+    else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
+    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
+  };
+  const end = () => {
+    const win = hits >= 7, first = win && !bosses[chapId] || false;
+    if (hits > (bosses[chapId] || 0)) { bosses[chapId] = hits; store.set("sanzhol.bosses", bosses); }
+    if (first) { addXP(100); toast("🏆 <b>Босс жеңілді!</b> +100 XP"); }
+    app.innerHTML = `<h1>${win ? "🏆 Босс жеңілді!" : "👹 Босс әзірге тірі"}</h1>${hp()}<p class="sub">${hits} / 10 дұрыс. Жеңу үшін кемінде 7 керек.${win ? "" : " Тақырыпты жаттығып, қайта шақыр!"}${first ? " +100 XP!" : ""}</p><button class="btn" id="again">Қайта шайқасу</button><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="#/path">🧭 Менің жолым</a>`;
+    document.getElementById("again").onclick = () => bossRun(index, chapId);
+  };
+  ask();
 }
 
 // ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.
