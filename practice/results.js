@@ -469,7 +469,7 @@ $("pimp").addEventListener("click", async () => {
       const c = await unpackSP(tok); if (!c.n || !Array.isArray(c.s)) { bad++; continue; }
       const key = String(c.n).trim().toLowerCase();
       L = L.filter((x) => !(x.key === key && x.date === c.d));
-      L.push({ key, name: String(c.n).trim(), group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, s: c.s }); ok++;
+      L.push({ key, pl: c.pl || {}, name: String(c.n).trim(), group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, s: c.s }); ok++;
     } catch { bad++; }
   }
   store.set("sanzhol.practice", L);
@@ -502,6 +502,7 @@ function renderPractice() {
     const weak = r.weak.sort((a, b) => a.sc - b.sc).slice(0, 12);
     $("pdet").innerHTML = `<h3>${esc(r.name)}</h3>
       ${r.hist.length > 1 ? `<p class="sub">Өзгеріс: ${r.hist.map((h) => `${esc(h.date)}: ${h.m} игерілген, ${h.r} дұрыс жауап`).join(" → ")}</p>` : ""}
+      ${r.pl && Object.keys(r.pl).length ? `<p><b>Деңгейін анықтау тесті:</b> ${Object.entries(r.pl).map(([c, l]) => `${esc(chapName[c] || c)} — ${l}/5`).join("; ")}</p>` : ""}
       <p><b>Әлсіз дағдылар (60-тан төмен, игерілмеген):</b></p>${weak.length ? weak.map((y) => `<div class="srow"><div class="stitle"><a href="./#/skill/${y.id}" target="_blank">${code(y.id)}</a> ${esc(titles[y.id] || "")}</div><b class="pv">${y.sc}/100</b></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ.</p>'}`;
   };
 }
