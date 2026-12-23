@@ -38,6 +38,9 @@
   .nm{flex:1;font-weight:700}details.stud small{color:#789;min-width:110px;text-align:right}
   details.full{margin-top:18px}details.full>summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}
   @media (max-width:600px){.pbar{width:70px}details.stud small{display:none}}
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0;background:#f4f8fd;border-radius:12px;padding:10px 12px}
+  .filters label{display:flex;flex-direction:column;font-size:13px;color:#567;gap:3px}
+  .filters select,.filters input{font:inherit;font-size:15px;padding:6px 8px;border:2px solid #dde5ee;border-radius:8px;width:100%;box-sizing:border-box}
   .tag2{display:inline-block;background:#eef3f9;border-radius:8px;padding:2px 8px;font-size:13px;margin:2px}
 </style>
 </head>
@@ -56,8 +59,18 @@
   </section>
 
   <section class="box"><h2 style="margin-top:0">2. Талдау</h2>
-    <div class="row"><label>Топ <select id="gf"></select></label>
-      <button class="dbtn" id="mk">Әлсіз дағдылардан жаңа тест жасау</button>
+    <div class="filters">
+      <label>Топ <select id="gf"></select></label>
+      <label>Тест <select id="tf"></select></label>
+      <label>Тақырып <select id="cf"></select></label>
+      <label>Күннен <input type="date" id="d1"></label>
+      <label>Күнге дейін <input type="date" id="d2"></label>
+      <label>Дағды іздеу <input type="text" id="sq" placeholder="код немесе атауы" size="16"></label>
+      <label>Оқушыларды сұрыптау <select id="ss"><option value="weak">Әлсізі бірінші</option><option value="strong">Күштісі бірінші</option><option value="name">Аты бойынша (А–Я)</option><option value="bad">Қатесі көбі бірінші</option></select></label>
+      <label>Дағдыларды сұрыптау <select id="ks"><option value="weak">Әлсізі бірінші</option><option value="strong">Күштісі бірінші</option><option value="many">Көп сұралғаны</option><option value="code">Коды бойынша</option></select></label>
+    </div>
+    <p class="sub" id="fnote"></p>
+    <div class="row"><button class="dbtn" id="mk">Әлсіз дағдылардан жаңа тест жасау</button>
       <button class="dbtn" id="exp">Деректерді сақтау (JSON)</button>
       <label class="dbtn">Деректерді қайта жүктеу <input type="file" id="imp2" accept=".json" hidden></label></div>
     <div id="out"><p class="sub">Әзірге нәтиже жоқ.</p></div>
