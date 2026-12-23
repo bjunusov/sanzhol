@@ -1,6 +1,6 @@
 # Санжол — project status
 
-_Update this file whenever something is finished or decided. Last updated: 2026-12-20 (after EduCon comparison)._
+_Update this file whenever something is finished or decided. Last updated: 2026-12-23 (after the platform features below)._
 
 ## Live on the site
 | Topic | Skills | Notes |
@@ -22,6 +22,16 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 | Таңбалы сандар | 134 / 134 | 17 sections, families S01–S64 (teacher's own codes), ids `s50-2` etc. From 1011 questions (64 files; the teacher's book was not used, it looks like the same questions) |
 
 Content Studio (`practice/studio.html`) is live; the teacher has not reported trying an edit.
+
+## Platform features built (all live; teacher has not tested them yet)
+- **Textbook structure:** home has 5-сынып and 6-сынып (chapters → collapsible subtopics → skills). The old topic list is under "Барлық тақырыптар" (grades there are a placeholder). Skill pages go back to their textbook chapter. Site-wide search in the header. Extra chapters are inside grade 6.
+- **Counts:** 2142 skills built (879 grade 5, 1227 grade 6, 36 gap skills BG01–BG36).
+- **Hover preview:** pointing at a skill (chapter pages, test generator) shows a sample question.
+- **Question types:** "put the steps in order" questions are switched off in the engine (variants stay in the files; undo in `practice/engine.js`, `makeQuestion`).
+- **Practice:** daily review (spaced boxes 4h/1/3/7/14/30 days, 10 questions, missed skills return once), highlighted "how to solve" box after a wrong answer (7897 of 8210 variants have an explanation; about 313 have none), day streak, 11 badges and "Менің жетістіктерім" (`#/me`). All student progress lives in the student's browser.
+- **Diagnostics (teacher):** `diag.html` makes tests per subtopic/chapter/grade in one click (one question per skill) or by checkbox; printed test shows the skill code per question (toggle); answer key has skill names; **online link** (`test.html`): the test is packed into the link without answers, the student sends back a code `SZ1.…`, the teacher pastes codes into the results page and they are graded with the saved key (works only in the browser that made the test).
+- **Results (teacher):** `results.html` takes ZipGrade CSV or online codes; filters (group, test, topic, dates, skill search); sorting; summary cards; charts (level split, by topic, over time); compare groups or chosen students; numbered rows with wrong question numbers; student page with print; **parent link** (`parent.html`, report packed in the link, with teacher note) and bulk parent links; backup box (save all students/tests to a file, restore, CSV for Excel, reminder).
+- No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
 ## Waiting for the teacher
 - Test Fractions 1 and 2 with a few students/teachers and report what reads wrong (Kazakh wording, difficulty, too easy/hard).
