@@ -19,6 +19,9 @@ unless asked). Student-facing text is **Kazakh**.
 6. Nothing is deleted from the teacher's data: no exercise is ever removed or rewritten silently. Damaged or
    unclear exercises are flagged, not guessed.
 
+7. **Every suggestion or question to the teacher must be a clickable choice** (AskUserQuestion or the WrapUp buttons, at most 4 options),
+   never a plain-text "do you want A or B?". Recommend one option first. Talk to the teacher in English; Kazakh only for student-facing text.
+
 ## How the platform is built
 - Static site in `practice/` (vanilla JS, no build). GitHub Pages deploys from `main`; live site https://bjunusov.github.io/sanzhol/
 - `practice/content/skills/<id>.json` = one **question generator** per atomic skill (format: `practice/content/SKILL-FORMAT.md`).
