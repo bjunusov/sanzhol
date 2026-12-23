@@ -210,7 +210,7 @@ function openStudent(key) {
   const strong = Object.keys(sk).filter((x) => sk[x].c / sk[x].n >= 0.75).length;
   const chaps = Object.keys(per).sort((a, b) => per[a].c / per[a].n - per[b].c / per[b].n);
   const nums = (l) => [...l].sort((x, y) => parseInt(x.split("№")[1]) - parseInt(y.split("№")[1])).join(", ");
-  let h = `<div class="noprint row"><button class="dbtn" id="sback">← Артқа</button><button class="dbtn solid" id="sprint">Басып шығару / PDF</button><button class="dbtn" id="sretest">Әлсіз дағдылардан тест жасау</button><button class="dbtn solid" id="spar">👪 Ата-анаға сілтеме</button></div>
+  let h = `<div class="noprint row"><button class="dbtn" id="sback">← Артқа</button><button class="dbtn solid" id="sprint">Басып шығару / PDF</button><button class="dbtn" id="snb">📓 Қателер дәптері</button><button class="dbtn" id="sretest">Әлсіз дағдылардан тест жасау</button><button class="dbtn solid" id="spar">👪 Ата-анаға сілтеме</button></div>
   <div class="noprint"><label class="sub">Ата-анаға пікір (міндетті емес)<textarea id="pnote" style="width:100%;height:56px;font:inherit;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:6px" placeholder="Мысалы: Жақсы өсіп келеді, үйде күніне 10 минут жаттықсын."></textarea></label></div>
   <h1>${esc(name)}</h1><p class="sub">Топ: ${esc(groups.join(", "))} · ${new Date().toISOString().slice(0, 10)}</p>
   <div class="stats"><div class="stat"><b>${tl.length}</b><span>тест тапсырды</span></div><div class="stat ${overall < 50 ? "bad" : overall >= 75 ? "ok" : ""}"><b>${overall}%</b><span>жалпы дұрыс жауап</span></div>
@@ -225,6 +225,7 @@ function openStudent(key) {
   $("sback").onclick = () => { $("student").hidden = true; document.body.classList.remove("stuview"); };
   $("sprint").onclick = () => { const old = document.title; document.title = `${name} - нәтиже`; window.print(); document.title = old; };
   $("spar").onclick = () => parentOne(key);
+  $("snb").onclick = () => notebook(key);
   $("sretest").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
 }
 
@@ -336,6 +337,41 @@ async function lessonPlan() {
   $("lt").onclick = () => pr("teacher", "Сабақ жоспары");
   $("ls").onclick = () => pr("student", "Жұмыс парағы");
   $("lre").onclick = () => lessonPlan();
+}
+
+
+// ---- mistake notebook: the student's wrong test questions + a worked example and 2 practice problems per skill
+async function notebook(key) {
+  const E = window.SanzholEngine, V = window.SANZHOL_V || "";
+  const R = results().filter((r) => r.key === key), T = Object.fromEntries(tests().map((t) => [t.id, t]));
+  const name = R[0].name, bad = {}; // skill -> [{t, it, a}]
+  for (const r of R.slice().sort((a, b) => (a.date < b.date ? -1 : 1))) { const t = T[r.testId]; if (!t) continue;
+    for (const it of t.items) { const a = r.answers[it.n]; if (a && !a.ok) (bad[it.skillId] ||= []).push({ t, it, a }); } }
+  const ids = Object.keys(bad).slice(0, 15);
+  if (!ids.length) { alert("Бұл оқушының қатесі жоқ — дәптер керек емес."); return; }
+  const ans = (q) => q.type === "choice" ? LETS[q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9)] + ") " + E.correctText(q) : q.type === "text" ? LETS[q.options.indexOf(q.answer)] + ") " + q.answer : E.correctText(q);
+  const qh = (q, no) => { let h = `<div class="qi"><b>${no}</b> ${richT(q.text)}`;
+    if (q.type === "choice") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
+    else if (q.type === "text") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div>`;
+    else if (q.type === "number") h += q.fields.map((f) => `<div class="ans">${f.label ? richT(f.label) + " " : "Жауабы: "}<i></i> ${esc(f.unit || "")}</div>`).join("");
+    return h + "</div>"; };
+  const keys = []; let body = "", no = 0;
+  for (const id of ids) {
+    const sk = await (await fetch(`content/skills/${id}.json?v=${V}`)).json(); let ex = null, pr = [];
+    for (let i = 0; i < 30 && !ex; i++) { const q = E.makeQuestion(sk); if (q.type !== "order" && q.explain) ex = q; }
+    for (let i = 0; i < 30 && pr.length < 2; i++) { const q = E.makeQuestion(sk); if (q.type !== "order" && (!ex || q.text !== ex.text)) pr.push(q); }
+    body += `<section class="lp"><h2>${code(id)} ${esc(titles[id] || "")}</h2>` + bad[id].map((x) => {
+      const ix = LETS.indexOf(x.it.key), chosen = x.a.l ? esc(x.a.l) : "жауап жоқ";
+      return `<div class="qi"><b>Тесттегі есеп (${esc(x.t.name)}, №${x.it.n}):</b> ${richT(x.it.text)}<div>${x.it.opts.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div><div class="keyline">Сенің жауабың: <b>${chosen}</b> · Дұрыс жауап: <b>${esc(x.it.key)}</b>${ix >= 0 ? ` (${richT(x.it.opts[ix])})` : ""}</div></div>`; }).join("") +
+      (ex ? `<h3>Қалай шешеміз (ұқсас есеп)</h3><div class="qi">${richT(ex.text)}<div class="keyline"><b>Жауабы:</b> ${richT(ans(ex))}<div class="sub" style="margin:2px 0 0">${richT(ex.explain)}</div></div></div>` : "") +
+      `<h3>Өзің шығар</h3>` + pr.map((q) => { no++; keys.push(`${no}. ${ans(q)}`); return qh(q, no + "."); }).join("") + `</section>`;
+  }
+  $("lesson").innerHTML = `<div class="noprint row"><button class="dbtn" id="lback">← Артқа</button><button class="dbtn solid" id="lprint">Басып шығару / PDF</button></div>
+    <h1>📓 Қателер дәптері · ${esc(name)}</h1><p class="sub">${new Date().toISOString().slice(0, 10)} · ${ids.length} дағды. Әр қате бойынша: тесттегі есеп, ұқсас есептің шешімі және өзіңе екі есеп.</p>${body}
+    <section class="lp"><h2>Жауаптар (өздік есептерге)</h2><p>${keys.map((k) => richT(k)).join(" &nbsp;·&nbsp; ")}</p></section>`;
+  $("lesson").hidden = false; document.body.classList.add("lessonview"); scrollTo(0, 0);
+  $("lback").onclick = () => { $("lesson").hidden = true; document.body.classList.remove("lessonview"); };
+  $("lprint").onclick = () => window.print();
 }
 
 function render() {
