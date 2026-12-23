@@ -41,7 +41,10 @@
       const v = drawParams(skill);
       if ((skill.where || []).some((c) => !evalExpr(c, v))) continue;
       for (const [k, e] of Object.entries(skill.derive || {})) v[k] = evalExpr(e, v);
-      const variant = pick(skill.variants);
+      // "Put the steps in order" questions are switched off (the teacher does not want them); the variants stay in the files.
+      // A skill that has only order variants still uses them.
+      const noOrder = skill.variants.filter((x) => x.type !== "order");
+      const variant = pick(noOrder.length ? noOrder : skill.variants);
       const q = { type: variant.type, text: fill(variant.text, v), explain: variant.explain ? fill(variant.explain, v) : "" };
       if (variant.type === "number") {
         q.fields = variant.fields.map((f) => ({ label: f.label ? fill(f.label, v) : "", unit: f.unit ? fill(f.unit, v) : "", answer: evalExpr(f.answer, v) }));
