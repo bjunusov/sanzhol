@@ -162,6 +162,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Still without skills (need pictures): measuring/constructing angles, spatial figures, vectors, graphs of processes. The three "repeat" sections are collections, not skills.
 - Kazakh wording needs a native check (case endings after numbers, set braces are fullwidth, "ішкі жиын", "үлестірімділік қасиеті").
 
+## School book sorting: grade 6, Atamura (Kazakh) — proposal only
+- `practice/content/proposals/books-g6-atamura-map.json`: 1648 numbered exercises from both parts mapped to our skill ids (ref = part-pdfpage-exercise; no exercise text in the repo). 1235 matched a skill (478 different skills used), 413 matched nothing ("gap" note in the file), 584 flagged (picture / OCR / several skills), 220 low confidence.
+- Biggest gaps: river-current and raft motion, "check that a pair of numbers solves an equation or system", angles with perpendicular/intersecting lines, modulus equations, adding/multiplying numeric equalities and inequalities termwise, drawing vectors, plotting points, periodic decimals with mixed periods.
+- Only the Atamura grade 6 Kazakh books (under 10 MB) could be downloaded from Drive. Grade 5 and Mektep grade 6 files are over the connector's 10 MB limit; Russian editions skipped (same content).
 ## Gap skills from the textbook sorting (topic bg-gaps, prefix BG)
 - 36 new skills BG01-BG36 for the biggest computable gaps found in the grade 5-6 Kazakh book sorting (interval intersection, mixed numbers, percent of a number, rounding, river/chase motion, simple equations, decimal/fraction conversion, perimeter/area/volume, etc.). They sit in their textbook sections (curriculum-map) and in topic "bg-gaps" in the old list.
 - Checked: check-skills 8 runs OK, coverage STALE 0, on-screen sweep clean.
