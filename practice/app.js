@@ -41,6 +41,7 @@ async function route() {
     if (page === "review") return reviewPage(index);
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
+    if (page === "placement") return placementPage(index);
     return homePage(index);
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
@@ -229,7 +230,7 @@ function mePage(index) {
     if (!n) { out.innerHTML = '<p class="sub" style="color:#c0392b">Алдымен аты-жөнінді жаз.</p>'; return; }
     store.set("sanzhol.profile", { n, g });
     const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
-    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews,
+    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
       s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
     const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(rep))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
     const code = "SP1." + b64u(new Uint8Array(await r.arrayBuffer())), msg = `Санжол · жаттығу есебі · ${n}\n${code}`;
@@ -256,9 +257,10 @@ async function pathData(index) {
   return out;
 }
 const isDone = (id) => !!(progress[id] || {}).mastered;
-function nextIn(ch) { // started but not finished first, then the first one not yet mastered
+function nextIn(ch) { // started but not finished first, then the first one not yet mastered (from the placement level, if any)
   const started = ch.skills.filter((x) => !isDone(x.id) && (progress[x.id] || {}).score > 0).sort((a, b) => (progress[b.id].last || 0) - (progress[a.id].last || 0));
-  return started[0] || ch.skills.find((x) => !isDone(x.id)) || null;
+  const lv = (store.get("sanzhol.placement", {})[ch.chap.id] || {}).level || 1;
+  return started[0] || ch.skills.find((x) => !isDone(x.id) && (x.difficulty || 3) >= lv - 1) || ch.skills.find((x) => !isDone(x.id)) || null;
 }
 async function nextCard(index) {
   const box = document.getElementById("nextcard"); if (!box) return;
@@ -267,16 +269,67 @@ async function nextCard(index) {
   for (const [id, p] of Object.entries(progress)) if ((p.last || 0) > lastT) { lastT = p.last; lastId = id; }
   const ch = lastId ? P.find((c) => c.skills.some((x) => x.id === lastId)) : null;
   const nx = ch && nextIn(ch);
-  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a>`; return; }
-  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a>`;
+  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>`; return; }
+  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>`;
 }
 async function pathPage(index) {
   const P = await pathData(index);
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
     [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => {
       const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, nx = nextIn(c), pc = Math.round((100 * done) / tot);
-      return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a></div>`;
+      return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді${(store.get("sanzhol.placement", {})[c.chap.id] || {}).level ? ` · деңгей ${store.get("sanzhol.placement", {})[c.chap.id].level}/5` : ""}</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a></div>`;
     }).join("")).join("");
+}
+
+
+// ---- Placement test: 3 adaptive questions per chosen chapter (right -> harder, wrong -> easier) give a level 1-5 per chapter
+const placement = () => store.get("sanzhol.placement", {});
+const LEVELS = ["", "Негізін қайталау керек", "Бастапқы деңгей", "Орташа деңгей", "Жақсы деңгей", "Жоғары деңгей"];
+async function placementPage(index) {
+  const P = await pathData(index), pl = placement();
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 Деңгейімді анықтау</h1><p class="sub">Әр таңдалған тараудан 3 сұрақ. Дұрыс жауап берсең, келесі сұрақ қиындайды, қате болса — жеңілдейді. Соңында әр тараудағы деңгейің мен жаттығуды қайдан бастау керек екені көрсетіледі.</p>` +
+    [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => `<label class="plrow"><input type="checkbox" value="${c.chap.id}"> <span>${esc(c.chap.title)}</span>${pl[c.chap.id] ? `<small>деңгей: ${pl[c.chap.id].level}/5</small>` : ""}</label>`).join("")).join("") +
+    `<button class="btn" id="plgo">Бастау</button><p class="sub" id="plmsg" style="color:#c0392b"></p>`;
+  document.getElementById("plgo").onclick = () => {
+    const ids = [...app.querySelectorAll("input:checked")].map((x) => x.value);
+    if (!ids.length) { document.getElementById("plmsg").textContent = "Кемінде бір тарауды белгіле (5–6 тарау жеткілікті)."; return; }
+    placeRun({ P, ids: ids.slice(0, 12), ci: 0, qi: 0, d: 3, res: {} });
+  };
+}
+async function placeRun(R) {
+  const ch = R.P.find((c) => c.chap.id === R.ids[R.ci]);
+  if (!ch) return placeDone(R);
+  const have = [...new Set(ch.skills.map((x) => x.difficulty || 3))].sort(), d = have.reduce((a, b) => (Math.abs(b - R.d) < Math.abs(a - R.d) ? b : a), have[0]);
+  const pool = ch.skills.filter((x) => (x.difficulty || 3) === d), meta = pool[Math.floor(Math.random() * pool.length)];
+  const skill = await load("content/" + meta.file);
+  let q = E.makeQuestion(skill); for (let i = 0; i < 8 && q.type === "order"; i++) q = E.makeQuestion(skill);
+  R.cur = { ch, meta, q, d };
+  let body = `<a class="back" href="#/placement">← Тоқтату</a><p class="sub">Тарау ${R.ci + 1} / ${R.ids.length} · сұрақ ${R.qi + 1} / 3 · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>`;
+  if (q.type === "text") body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
+  else if (q.type === "choice") body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
+  else body += q.fields.map((f, i) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" data-i="${i}" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Жауап беру</button><button class="btn alt" id="skip">Білмеймін</button>`;
+  app.innerHTML = body;
+  const fin = (right) => { R.res[ch.chap.id] ||= []; R.res[ch.chap.id].push(right); R.d = Math.max(1, Math.min(5, d + (right ? 1 : -1))); R.qi++; if (R.qi >= 3) { R.ci++; R.qi = 0; R.d = 3; } placeRun(R); };
+  if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, Number(b.dataset.v)))));
+  else if (q.type === "text") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, b.dataset.t))));
+  else {
+    const inputs = [...app.querySelectorAll(".num")], go = () => inputs.every((x) => x.value.trim()) && fin(E.check(q, inputs.map((x) => x.value)));
+    document.getElementById("go").onclick = go; document.getElementById("skip").onclick = () => fin(false);
+    inputs.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); inputs[0].focus();
+  }
+}
+function placeDone(R) {
+  const pl = placement(), today = dayKey(), rows = [];
+  for (const id of R.ids) {
+    const r = R.res[id] || [], P = R.P.find((c) => c.chap.id === id);
+    // level = difficulty the student would be asked next: start 3, +1 for a right answer, -1 for a wrong one
+    const level = r.reduce((d, ok) => Math.max(1, Math.min(5, d + (ok ? 1 : -1))), 3);
+    pl[id] = { level, date: today }; rows.push({ P, level, ok: r.filter(Boolean).length });
+  }
+  store.set("sanzhol.placement", pl);
+  app.innerHTML = `<h1>🎯 Нәтиже</h1><p class="sub">Әр тараудағы деңгейің. Жаттығуды осы деңгейден бастау ұсынылады.</p>` +
+    rows.map((x) => { const nx = nextIn(x.P); return `<div class="pathrow"><div class="pt"><b>${esc(x.P.chap.title)}</b><div class="mini"><i style="width:${x.level * 20}%"></i></div><small>Деңгей ${x.level}/5 · ${LEVELS[x.level]} · ${x.ok}/3 дұрыс</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">Бастау →</a>` : ""}</div>`; }).join("") +
+    `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/path">🧭 Менің жолым</a>`;
 }
 
 // ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.
