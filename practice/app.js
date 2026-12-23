@@ -58,7 +58,7 @@ const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.sk
 function gradePage(index, grade) {
   const g = index.grades.find((x) => String(x.grade) === grade);
   if (!g) return homePage(index);
-  app.innerHTML = `<a class="back" href="#/">← Сыныптар</a><h1>${g.grade}-сынып</h1><p class="sub">Тақырыпты таңда</p>` +
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>Барлық тақырыптар</h1><p class="sub">5 және 6-сынып, оқулықтан тыс есептер де осында</p>` +
     g.topics.filter((t) => t.skills.length).sort((a, b) => avgD(a) - avgD(b)).map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
 }
 
@@ -153,7 +153,7 @@ function topicPage(index, id) {
     if (g.section && g.section !== section) { section = g.section; body += `<h2 class="sec-h">${esc(section)}</h2>`; }
     body += `<h3 class="sub-h"><span class="code">${g.id.toUpperCase()}</span> ${esc(g.title)}<small>${done}/${list.length}</small></h3>` + list.map(card).join("");
   }
-  app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← ${t.grade}-сынып</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` + body;
+  app.innerHTML = `<a class="back" href="#/grade/${t.grade}">← Барлық тақырыптар</a><h1>${esc(t.title)}</h1><p class="sub">Дағдыны таңда</p>` + body;
 }
 
 // ---------- Practice session ----------
