@@ -10,6 +10,17 @@ const code = (id) => id.replace("-", ".").toUpperCase();
 const tests = () => store.get("sanzhol.diag.tests", []);
 const results = () => store.get("sanzhol.diag.results", []); // {testId, group, date, key, name, answers:{n:{l,ok}}}
 let titles = {};
+// ---- class lists: {group: [names]}; names from ZipGrade, online tests and practice reports are matched to them
+const roster = () => store.get("sanzhol.roster", {});
+const toks = (s) => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+function loose(a, b) { const A = toks(a), B = toks(b); if (!A.length || !B.length) return false; const [sm, lg] = A.length <= B.length ? [A, B] : [B, A]; return sm.every((t) => lg.includes(t)); }
+// returns {name, key}: the roster spelling when exactly one roster name fits, so the same child is never counted twice
+function who(name, group, fallbackKey) {
+  const R = roster(), pool = group && R[group] ? [R[group]] : Object.values(R);
+  const hits = [...new Set(pool.flatMap((l) => l.filter((n) => loose(n, name))))];
+  return hits.length === 1 ? { name: hits[0], key: hits[0].toLowerCase() } : { name, key: fallbackKey || String(name).trim().toLowerCase() };
+}
+const missingIn = (group, presentNames) => (roster()[group] || []).filter((n) => !presentNames.some((p) => loose(n, p)));
 
 // ---- CSV
 function parseCSV(text) {
@@ -103,8 +114,9 @@ $("imp").addEventListener("click", () => {
     const d = detect(f.rows[0]);
     const fm = d.found.find((x) => x.id === pending.fam) || fam;
     for (const s of readRows(f.rows, fm, d, test)) {
-      all = all.filter((x) => !(x.testId === test.id && x.key === s.key));
-      all.push({ testId: test.id, group: $("grp").value.trim(), date: test.date, key: s.key, name: s.name, answers: s.answers });
+      const w = who(s.name, $("grp").value.trim(), s.key);
+      all = all.filter((x) => !(x.testId === test.id && x.key === w.key));
+      all.push({ testId: test.id, group: $("grp").value.trim(), date: test.date, key: w.key, name: w.name, answers: s.answers });
       n++;
     }
   }
@@ -328,7 +340,7 @@ async function lessonPlan() {
 
 function render() {
   const R = results(), T = Object.fromEntries(tests().map((t) => [t.id, t]));
-  setOpts("gf", [...new Set(R.map((r) => r.group))].sort().map((g) => [g, g || "(топсыз)"]), "Барлық топ");
+  setOpts("gf", [...new Set([...R.map((r) => r.group), ...Object.keys(roster())])].sort().map((g) => [g, g || "(топсыз)"]), "Барлық топ");
   const usedTests = [...new Set(R.map((r) => r.testId))].filter((id) => T[id]);
   setOpts("tf", usedTests.map((id) => [id, `${T[id].name} · ${T[id].date}`]), "Барлық тест");
   const usedChaps = [...new Set(R.flatMap((r) => (T[r.testId] ? T[r.testId].items.map((it) => chapOf[it.skillId]).filter(Boolean) : [])))];
@@ -383,6 +395,11 @@ function render() {
     <div class="stat"><b>${avg}%</b><span>жалпы дұрыс жауап</span></div>
     <div class="stat ${weak.length ? "bad" : "ok"}"><b>${weak.length}</b><span>әлсіз дағды (60%-дан төмен)</span></div>
     <div class="stat ${needHelp ? "bad" : "ok"}"><b>${needHelp}</b><span>көмек керек оқушы (50%-дан төмен)</span></div></div>`;
+  {
+    const gs = f === "*" ? Object.keys(roster()) : [f], present = rows.map((r) => r.name);
+    const blocks = gs.map((g) => { const m = missingIn(g, rows.filter((r) => f !== "*" || r.group === g).map((r) => r.name)); return m.length ? `<b>${esc(g)}</b> (${m.length} / ${roster()[g].length}): ${m.map(esc).join(", ")}` : ""; }).filter(Boolean);
+    if (blocks.length) h += `<div class="stat bad" style="margin:8px 0"><b style="font-size:17px">Тест тапсырмағандар (сүзгі бойынша)</b><span style="display:block;margin-top:4px">${blocks.join("<br>")}</span></div>`;
+  }
   h += `<p class="legend"><span class="dot r"></span> 0–49% қиын <span class="dot y"></span> 50–74% орташа <span class="dot g"></span> 75–100% жақсы</p>`;
   h += chartsHtml(recs, st, names, tot, pct, stu);
   h += `<h2>1. Қай дағдыны қайталау керек?</h2><p class="sub">Реті жоғарыдағы «Дағдыларды сұрыптау» бойынша. Дағды атын басып, жаттығуды ашуға болады.</p>`;
@@ -442,9 +459,9 @@ $("impc").addEventListener("click", async () => {
       if (!t) { unknown.add(c.i); continue; }
       if (!c.n || typeof c.a !== "string" || c.a.length !== t.items.length) { bad++; continue; }
       const answers = {}; t.items.forEach((it, i) => { const l = c.a[i] === "-" ? "" : c.a[i]; answers[it.n] = { l, ok: l === it.key }; });
-      const key = String(c.n).trim().toLowerCase();
-      all = all.filter((x) => !(x.testId === t.id && x.key === key));
-      all.push({ testId: t.id, group: (c.g || $("grp").value || "").trim(), date: t.date, key, name: String(c.n).trim(), answers }); ok++;
+      const grp = (c.g || $("grp").value || "").trim(), w = who(String(c.n).trim(), grp);
+      all = all.filter((x) => !(x.testId === t.id && x.key === w.key));
+      all.push({ testId: t.id, group: grp, date: t.date, key: w.key, name: w.name, answers }); ok++;
     } catch { bad++; }
   }
   store.set("sanzhol.diag.results", all);
@@ -467,9 +484,9 @@ $("pimp").addEventListener("click", async () => {
   for (const tok of toks) {
     try {
       const c = await unpackSP(tok); if (!c.n || !Array.isArray(c.s)) { bad++; continue; }
-      const key = String(c.n).trim().toLowerCase();
+      const w = who(String(c.n).trim(), (c.g || "").trim()), key = w.key;
       L = L.filter((x) => !(x.key === key && x.date === c.d));
-      L.push({ key, pl: c.pl || {}, name: String(c.n).trim(), group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, s: c.s }); ok++;
+      L.push({ key, pl: c.pl || {}, name: w.name, group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, s: c.s }); ok++;
     } catch { bad++; }
   }
   store.set("sanzhol.practice", L);
@@ -493,9 +510,10 @@ function renderPractice() {
   rows.sort(cmp);
   if (!rows.length) { $("pout").innerHTML = '<p class="sub">Әзірге жаттығу есебі жоқ.</p>'; return; }
   const idleTxt = (r) => (r.idle >= 999 ? "жаттықпаған" : r.idle === 0 ? "бүгін" : r.idle + " күн бұрын");
+  const gsP = g === "*" ? Object.keys(roster()) : [g], noRep = gsP.map((gg) => { const m = missingIn(gg, Object.values(latest).filter((x) => x.group === gg).map((x) => x.name)); return m.length ? `<b>${esc(gg)}</b> (${m.length}): ${m.map(esc).join(", ")}` : ""; }).filter(Boolean);
   $("pout").innerHTML = `<p class="sub">Оқушы: ${rows.length} · 7 күннен артық жаттықпаған: ${rows.filter((r) => r.idle > 7).length}</p><div class="scroll"><table class="g"><tr><th>№</th><th>Оқушы</th><th>Топ</th><th>Соңғы жаттығу</th><th>30 күнде (күн)</th><th>Қатар (күн)</th><th>Дұрыс жауап</th><th>Игерілген</th><th>Әлсіз дағды</th><th>Есеп күні</th></tr>` +
     rows.map((r, i) => `<tr class="${r.idle > 7 ? "c0" : r.idle > 3 ? "c1" : "c2"}"><td>${i + 1}</td><td class="n" data-pr="${esc(r.key)}">${esc(r.name)}</td><td>${esc(r.group || "")}</td><td>${idleTxt(r)}</td><td>${r.a30}</td><td>${r.st}</td><td>${r.r}</td><td>${r.m}</td><td>${r.weak.length}</td><td>${esc(r.date)}</td></tr>`).join("") +
-    `</table></div><p class="sub">Қызыл: 7 күннен артық жаттықпаған. Сары: 4–7 күн. Жасыл: жақында жаттыққан. Оқушының атын басыңыз — әлсіз дағдылары мен өзгерісі көрінеді.</p><div id="pdet"></div>`;
+    `</table></div><p class="sub">Қызыл: 7 күннен артық жаттықпаған. Сары: 4–7 күн. Жасыл: жақында жаттыққан. Оқушының атын басыңыз — әлсіз дағдылары мен өзгерісі көрінеді.</p><div id="pdet"></div>${noRep.length ? `<p class="sub"><b>Есеп жібермегендер:</b><br>${noRep.join("<br>")}</p>` : ""}`;
   $("pout").onclick = (e) => {
     const td = e.target.closest("[data-pr]"); if (!td) return;
     const r = rows.find((x) => x.key === td.dataset.pr);
@@ -507,6 +525,28 @@ function renderPractice() {
   };
 }
 $("pgf").addEventListener("change", renderPractice); $("pso").addEventListener("change", renderPractice);
+
+
+// ---- roster editor
+function rosterUI() {
+  const R = roster(), cur = $("rg").value;
+  $("rg").innerHTML = Object.keys(R).sort().map((g) => `<option value="${esc(g)}">${esc(g)} (${R[g].length})</option>`).join("") + `<option value="+">＋ Жаңа топ</option>`;
+  $("rg").value = Object.keys(R).includes(cur) ? cur : (Object.keys(R)[0] || "+");
+  const isNew = $("rg").value === "+";
+  $("rgn").style.display = isNew ? "" : "none"; $("rn").value = isNew ? "" : R[$("rg").value].join("\n");
+  $("rdel").style.display = isNew ? "none" : "";
+}
+$("rg").addEventListener("change", rosterUI);
+$("rsave").addEventListener("click", () => {
+  const R = roster(), g = $("rg").value === "+" ? $("rgn").value.trim() : $("rg").value;
+  const names = [...new Set($("rn").value.split(/\r?\n/).map((x) => x.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean))];
+  if (!g) { $("rmsg").textContent = "Топ атын жазыңыз (мысалы 6А)."; return; }
+  if (!names.length) { $("rmsg").textContent = "Оқушылар тізімін жазыңыз (әр аты жаңа жолдан)."; return; }
+  R[g] = names; store.set("sanzhol.roster", R); $("rg").value = g; $("rgn").value = "";
+  $("rmsg").textContent = `Сақталды: ${g} — ${names.length} оқушы. Бұрын жүктелген нәтижелердегі аттар тізімге сәйкестендірілмейді; келесі жүктеулерден бастап автоматты түрде сәйкестендіріледі.`;
+  rosterUI(); render(); renderPractice(); bkInfo();
+});
+$("rdel").addEventListener("click", () => { const R = roster(), g = $("rg").value; if (g === "+" || !confirm(`«${g}» тобының тізімін жою керек пе? (нәтижелер өшпейді)`)) return; delete R[g]; store.set("sanzhol.roster", R); rosterUI(); render(); renderPractice(); });
 
 // ---- backup: one file with every test and every student result
 const today = () => new Date().toISOString().slice(0, 10);
@@ -526,7 +566,7 @@ function download(name, text, type) {
 }
 $("exp").addEventListener("click", () => {
   if (!results().length && !tests().length) { $("bkmsg").textContent = "Сақтайтын дерек жоқ."; return; }
-  download(`sanzhol-copy-${today()}.json`, JSON.stringify({ app: "sanzhol", saved: today(), tests: tests(), results: results(), practice: pracList() }), "application/json");
+  download(`sanzhol-copy-${today()}.json`, JSON.stringify({ app: "sanzhol", saved: today(), tests: tests(), results: results(), practice: pracList(), roster: roster() }), "application/json");
   store.set("sanzhol.diag.lastBackup", today());
   $("bkmsg").textContent = "Файл сақталды (жүктеулер папкасын қараңыз).";
   bkInfo();
@@ -549,6 +589,7 @@ $("imp2").addEventListener("change", async () => {
     store.set("sanzhol.diag.results", [...results(), ...newR]);
     const pk = (x) => x.key + "|" + x.date, hp = new Set(pracList().map(pk)), newP = (d.practice || []).filter((x) => !hp.has(pk(x)));
     store.set("sanzhol.practice", [...pracList(), ...newP]);
+    const R0 = roster(); for (const [g, l] of Object.entries(d.roster || {})) R0[g] = [...new Set([...(R0[g] || []), ...l])]; store.set("sanzhol.roster", R0);
     $("bkmsg").textContent = `Қалпына келтірілді: ${newT.length} жаңа тест, ${newR.length} жаңа нәтиже (барлары қайталанбайды).`;
     refreshTests(); render(); renderPractice(); bkInfo();
   } catch { $("bkmsg").textContent = "Файл оқылмады. Санжолдан сақталған көшірме файлын таңдаңыз."; }
@@ -563,5 +604,5 @@ $("imp2").addEventListener("change", async () => {
     for (const g of cur.grades) for (const c of g.chapters) { chapName[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) sec2c[x[0]] = c.id; }
     for (const id in map) chapOf[id] = sec2c[map[id][0]];
   } catch {}
-  refreshTests(); render(); renderPractice(); bkInfo();
+  refreshTests(); rosterUI(); render(); renderPractice(); bkInfo();
 })();
