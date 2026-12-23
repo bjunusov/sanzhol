@@ -51,7 +51,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${xpBar()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${xpBar()}${questBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -61,7 +61,7 @@ function homePage(index) {
     `<a class="card" href="scan.html"><b>Жауап парағы және сканерлеу</b><span>Бланкіні басып шығарып, телефонмен суретке түсіріңіз — ZipGrade керек емес</span></a>` +
     `<a class="card" href="worksheet.html"><b>Жұмыс парағы (қағазға)</b><span>Дағдыларды таңдап, жаңа сандармен басып шығаруға жұмыс парағы мен кілтін жасаңыз</span></a>` +
     `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
-  nextCard(index).catch(() => {});
+  bindChest(); nextCard(index).catch(() => {});
 }
 
 const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.skills.length;
@@ -197,6 +197,46 @@ function addXP(n) {
   const L0 = lvlOf(stats.xp); stats.xp += n; store.set("sanzhol.stats", stats);
   const L1 = lvlOf(stats.xp); if (L1 > L0) toast(`🎉 <b>${L1}-деңгей!</b> ${esc(rankOf(L1))}`);
 }
+// ---- Daily quests: 3 small tasks a day; finishing all opens a chest (+30 XP and a sticker)
+const QPOOL = [
+  { id: "right8", icon: "✅", t: "8 дұрыс жауап бер", ok: (q) => q.right >= 8, prog: (q) => `${Math.min(q.right, 8)}/8` },
+  { id: "right15", icon: "💪", t: "15 дұрыс жауап бер", ok: (q) => q.right >= 15, prog: (q) => `${Math.min(q.right, 15)}/15` },
+  { id: "run5", icon: "🎯", t: "Қатарынан 5 дұрыс жауап бер", ok: (q) => q.run >= 5, prog: (q) => `${Math.min(q.run, 5)}/5` },
+  { id: "rev", icon: "🔁", t: "«Бүгінгі қайталауды» орында", ok: (q) => q.rev >= 1, prog: (q) => (q.rev ? "✓" : "") },
+  { id: "drill", icon: "⚡", t: "Жылдам есептеуді ойна", ok: (q) => q.drill >= 1, prog: (q) => (q.drill ? "✓" : "") },
+  { id: "mast", icon: "🏅", t: "1 дағдыны игер (100/100)", ok: (q) => q.mast >= 1, prog: (q) => (q.mast ? "✓" : "") },
+];
+const STICKERS = ["🦄", "🐉", "🚀", "🌈", "🎨", "🧩", "🔭", "🧪", "🏔️", "🌋", "🪐", "🎸", "🦋", "🍀", "🧿", "🛸", "🏰", "🐬", "🦉", "🎲"];
+function quests() {
+  const k = dayKey(); let q = store.get("sanzhol.quests", null);
+  if (!q || q.day !== k) {
+    let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const idx = []; while (idx.length < 3) { h = (h * 1103515245 + 12345) >>> 0; const i = h % QPOOL.length; if (!idx.includes(i)) idx.push(i); }
+    q = { day: k, ids: idx.map((i) => QPOOL[i].id), right: 0, run: 0, rev: 0, drill: 0, mast: 0, chest: false };
+    store.set("sanzhol.quests", q);
+  }
+  return q;
+}
+function qTick(field, n = 1) { // field: right | rev | drill | mast ; run is set separately
+  const q = quests(), before = q.ids.every((id) => QPOOL.find((x) => x.id === id).ok(q));
+  q[field] += n; store.set("sanzhol.quests", q);
+  if (!before && q.ids.every((id) => QPOOL.find((x) => x.id === id).ok(q))) toast("🎁 <b>Бүгінгі тапсырмалар орындалды!</b> Қазынаны ашыңыз (басты бет)");
+}
+function qRun(run) { const q = quests(); if (run > q.run) { q.run = run; store.set("sanzhol.quests", q); } }
+function questBox() {
+  const q = quests(), items = q.ids.map((id) => QPOOL.find((x) => x.id === id)), all = items.every((x) => x.ok(q));
+  return `<div class="questbox"><b>📜 Бүгінгі тапсырмалар</b>${items.map((x) => `<div class="qrow${x.ok(q) ? " done" : ""}"><span>${x.ok(q) ? "✔️" : x.icon}</span><span style="flex:1">${esc(x.t)}</span><small>${x.prog(q)}</small></div>`).join("")}
+    ${all ? (q.chest ? '<div class="sub">🎁 Бүгінгі қазына ашылды. Ертең жаңа тапсырмалар!</div>' : '<button class="btn" id="chestbtn">🎁 Қазынаны ашу</button>') : '<div class="sub">3 тапсырманы орындасаң — қазына ашылады 🎁</div>'}</div>`;
+}
+function bindChest() {
+  const b = document.getElementById("chestbtn"); if (!b) return;
+  b.onclick = () => {
+    const q = quests(); if (q.chest) return; q.chest = true; store.set("sanzhol.quests", q);
+    const have = store.get("sanzhol.stickers", []), left = STICKERS.filter((x) => !have.includes(x)), st = (left.length ? left : STICKERS)[Math.floor(Math.random() * (left.length || STICKERS.length))];
+    if (!have.includes(st)) { have.push(st); store.set("sanzhol.stickers", have); }
+    addXP(30); b.outerHTML = `<div class="sub" style="font-size:18px">🎁 Қазынадан: <b>+30 XP</b> және стикер <span style="font-size:36px">${st}</span></div>`;
+  };
+}
 const AVATARS = ["🥚", "🐣", "🐥", "🦊", "🐺", "🦁", "🐯", "🦄", "🐲", "🦅"];
 const goalN = () => store.get("sanzhol.goal", 10);
 const dailyN = () => (store.get("sanzhol.daily", {})[dayKey()] || 0);
@@ -238,13 +278,13 @@ function recordPractice(right) {
   stats.asked++;
   if (right) { stats.right++; stats.run++; stats.best = Math.max(stats.best, stats.run); } else stats.run = 0;
   store.set("sanzhol.stats", stats);
-  if (right) { addXP(stats.run >= 5 ? 15 : 10); bumpDaily(); }
+  if (right) { addXP(stats.run >= 5 ? 15 : 10); bumpDaily(); qRun(stats.run); qTick("right"); }
   const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400));
   checkBadges();
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${xpBar()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${xpBar()}${questBox()}<h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
     <h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
@@ -253,6 +293,7 @@ function mePage(index) {
     <button class="btn" id="mkrep">Есеп жасау</button><div id="repout"></div>
         <div class="badges">${BADGES.map((b) => `<div class="badge${got[b.id] ? " on" : ""}"><i>${got[b.id] ? b.icon : "🔒"}</i><b>${esc(b.name)}</b><span>${got[b.id] ? "Ашылды: " + got[b.id] : esc(b.how)}</span></div>`).join("")}</div>`;
   document.getElementById("mycert").onclick = (e) => { e.preventDefault(); const pr = store.get("sanzhol.profile", {}), L = lvlOf(stats.xp); location.href = "certificate.html#" + new URLSearchParams({ n: pr.n || "", a: `${L}-деңгейге жеткені үшін · ${rankOf(L)}`, s: `${stats.xp} XP · ${mastered()} дағды игерілді` }); };
+  bindChest();
   document.getElementById("goalsel").onchange = (e) => { store.set("sanzhol.goal", +e.target.value); mePage(index); };
   const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   document.getElementById("mkrep").onclick = async () => {
@@ -393,13 +434,13 @@ async function drillRun(index, chapId) {
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
     else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
-  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
+  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); qTick("right"); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
   next();
   drillTimer = setInterval(() => {
     if (!location.hash.startsWith("#/drill/")) return clearInterval(drillTimer);
     left--; const t = document.getElementById("dt"); if (t) { t.textContent = left; document.getElementById("dbar").style.width = (left / 60) * 100 + "%"; }
     if (left <= 0) {
-      clearInterval(drillTimer);
+      clearInterval(drillTimer); qTick("drill");
       const bs = store.get("sanzhol.drill", {}), old = bs[chapId] || 0, rec = right > old; if (rec) { bs[chapId] = right; store.set("sanzhol.drill", bs); }
       app.innerHTML = `<h1>⏱ Уақыт бітті!</h1><div class="mestats"><div><b>${right}</b><span>дұрыс</span></div><div><b>${wrong}</b><span>қате</span></div><div><b>${Math.max(old, right)}</b><span>рекорд</span></div></div>${rec && right > 0 ? '<p class="okmsg">🏆 Жаңа рекорд!</p>' : ""}<button class="btn" id="again">Қайта ойнау</button><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="#/drill">Басқа тарау</a>`;
       document.getElementById("again").onclick = () => drillRun(index, chapId);
@@ -446,7 +487,7 @@ async function reviewNext(R) {
 }
 function reviewSummary(R) {
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
-  if (R.res.length) { stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
+  if (R.res.length) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
   const streak = reviewStreak();
   app.innerHTML = `<div class="big">${R.res.length && right >= R.res.length * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${R.res.length}</div>
     <p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан жаттықтың!` : "Бүгінгі қайталау аяқталды!"}</p>
@@ -525,7 +566,7 @@ function answer(s, response, el) {
   else { s.score = Math.max(0, s.score - 15); s.wrong.push(q.text.replace(/\n/g, " ") + " → " + E.correctText(q)); }
   const pp = progress[s.meta.id] || {}, b0 = boxOf(pp), now = Date.now();
   // spaced repetition: a right answer moves the skill up one box (at most once per 12 hours), a wrong one sends it back to box 0
-  if (s.score >= 100 && !pp.mastered) addXP(50);
+  if (s.score >= 100 && !pp.mastered) { addXP(50); qTick("mast"); }
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
   recordPractice(right);
