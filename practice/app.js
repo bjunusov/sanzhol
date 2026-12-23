@@ -40,6 +40,7 @@ async function route() {
     if (page === "skill") return skillPage(index, a);
     if (page === "review") return reviewPage(index);
     if (page === "me") return mePage(index);
+    if (page === "path") return pathPage(index);
     return homePage(index);
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
@@ -48,7 +49,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a><div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -56,6 +57,7 @@ function homePage(index) {
     `<h2>Мұғалімге</h2><a class="card" href="diag.html"><b>Диагностикалық тест жасау</b><span>Дағдыларды таңдап, басып шығаруға болатын тест пен кілт жасаңыз</span></a>` +
     `<a class="card" href="worksheet.html"><b>Жұмыс парағы (қағазға)</b><span>Дағдыларды таңдап, жаңа сандармен басып шығаруға жұмыс парағы мен кілтін жасаңыз</span></a>` +
     `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
+  nextCard(index).catch(() => {});
 }
 
 const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.skills.length;
@@ -237,6 +239,44 @@ function mePage(index) {
       <a class="btn alt" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://t.me/share/url?url=${encodeURIComponent(code)}&text=${encodeURIComponent("Санжол · жаттығу есебі · " + n)}">Telegram</a>`;
     document.getElementById("repcp").onclick = async () => { const t = document.getElementById("repcode"); t.select(); try { await navigator.clipboard.writeText(code); } catch { document.execCommand("copy"); } document.getElementById("repcp").textContent = "Көшірілді ✔"; };
   };
+}
+
+
+// ---- Learning path: textbook order + difficulty decide the next skill in each chapter
+async function pathData(index) {
+  const { cur, map } = await loadCur(), meta = {};
+  for (const g of index.grades) for (const t of g.topics) for (const sk of t.skills) meta[sk.id] = sk;
+  const by = {};
+  for (const id in map) (by[map[id][0]] ||= []).push(meta[id]);
+  const out = [];
+  for (const g of cur.grades) for (const c of g.chapters) {
+    const secs = c.sections.map(([sid, title]) => ({ sid, title, skills: (by[sid] || []).filter(Boolean).sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1)) })).filter((x) => x.skills.length);
+    if (secs.length) out.push({ grade: g.grade, chap: c, secs, skills: secs.flatMap((x) => x.skills) });
+  }
+  return out;
+}
+const isDone = (id) => !!(progress[id] || {}).mastered;
+function nextIn(ch) { // started but not finished first, then the first one not yet mastered
+  const started = ch.skills.filter((x) => !isDone(x.id) && (progress[x.id] || {}).score > 0).sort((a, b) => (progress[b.id].last || 0) - (progress[a.id].last || 0));
+  return started[0] || ch.skills.find((x) => !isDone(x.id)) || null;
+}
+async function nextCard(index) {
+  const box = document.getElementById("nextcard"); if (!box) return;
+  const P = await pathData(index);
+  let lastId = null, lastT = 0;
+  for (const [id, p] of Object.entries(progress)) if ((p.last || 0) > lastT) { lastT = p.last; lastId = id; }
+  const ch = lastId ? P.find((c) => c.skills.some((x) => x.id === lastId)) : null;
+  const nx = ch && nextIn(ch);
+  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a>`; return; }
+  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a>`;
+}
+async function pathPage(index) {
+  const P = await pathData(index);
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
+    [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => {
+      const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, nx = nextIn(c), pc = Math.round((100 * done) / tot);
+      return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a></div>`;
+    }).join("")).join("");
 }
 
 // ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.
