@@ -34,7 +34,7 @@ async function route() {
     const index = await load("content/index.json");
     if (page === "cgrade") return cGradePage(index, a);
     if (page === "chapter") return chapterPage(index, a);
-    if (page === "extra") return extraPage(index);
+    if (page === "extra") return cGradePage(index, "6");
     if (page === "grade") return gradePage(index, a);
     if (page === "topic") return topicPage(index, a);
     if (page === "skill") return skillPage(index, a);
@@ -48,7 +48,6 @@ function homePage(index) {
   app.innerHTML = `<h1>Математика</h1><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
-    `<a class="card" href="#/extra"><b>Қосымша тақырыптар</b><span>Оқулықтан тыс: қозғалыс, олимпиада, ауызша есептеу</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
     index.grades.map((g) => `<a class="card" href="#/grade/${g.grade}"><b>Барлық тақырыптар</b><span>${g.topics.filter((t) => t.skills.length).length} тақырып</span></a>`).join("") +
     `<h2>Мұғалімге</h2><a class="card" href="diag.html"><b>Диагностикалық тест жасау</b><span>Дағдыларды таңдап, басып шығаруға болатын тест пен кілт жасаңыз</span></a>` +
@@ -93,9 +92,15 @@ async function chapterPage(index, id) {
     const list = skills.filter((s) => map[s.id] && map[s.id][0] === sid).sort(byDiff);
     if (!list.length) continue;
     const done = list.filter((s) => (progress[s.id] || {}).mastered).length;
-    body += `<h3 class="sub-h">${esc(title)}<small>${done}/${list.length}</small></h3>` + list.map(skillCardOf).join("");
+    const open = JSON.parse(sessionStorage.getItem("openSecs") || "[]").includes(sid) || ch.sections.length === 1;
+    body += `<details class="sec" data-sid="${sid}"${open ? " open" : ""}><summary class="sub-h">${esc(title)}<small>${done}/${list.length}</small></summary>` + list.map(skillCardOf).join("") + `</details>`;
   }
   app.innerHTML = `<a class="back" href="#/cgrade/${grade}">← ${grade}-сынып</a><h1>${esc(ch.title)}</h1><p class="sub">Дағдыны таңда</p>` + (body || `<p class="sub">Әзірге дағды жоқ.</p>`);
+  app.querySelectorAll("details.sec").forEach((d) => d.addEventListener("toggle", () => {
+    const set = new Set(JSON.parse(sessionStorage.getItem("openSecs") || "[]"));
+    d.open ? set.add(d.dataset.sid) : set.delete(d.dataset.sid);
+    sessionStorage.setItem("openSecs", JSON.stringify([...set]));
+  }));
 }
 async function extraPage(index) {
   const { cur, map } = await loadCur();
