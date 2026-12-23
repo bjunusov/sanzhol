@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — оқушының нәтижесі</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .hero{background:#fff;border:2px solid #dde5ee;border-radius:16px;padding:14px 16px;margin:10px 0}
+  .big2{font-size:44px;font-weight:800;line-height:1}.lvl{font-size:18px;font-weight:700;margin-left:10px}
+  .lvl.g{color:#1e8449}.lvl.y{color:#b9770e}.lvl.r{color:#c0392b}
+  .pbar{display:inline-block;width:100%;height:12px;background:#e6ecf3;border-radius:7px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%}
+  .g i{background:#2fa35b}.y i{background:#e8a317}.r i{background:#e5534b}
+  .trow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #edf1f6;font-size:15px}
+  .tl{flex:1.3}.tb{flex:1}.hb{position:relative;background:#eef2f7;border-radius:5px;height:15px;margin:2px 0}.hb i{display:block;height:100%;border-radius:5px}
+  .hb b{position:absolute;right:6px;top:0;font-size:11px;line-height:15px}
+  .lg{font-size:13px;color:#567}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+  .wk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #edf1f6}.wk a{flex:1;color:#1d2b3a;text-decoration:none}.wk .go{color:#2f7de1;font-weight:700;white-space:nowrap}
+  .note2{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:12px 0;white-space:pre-wrap}
+  .btn2{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+  @media print{.noprint,header.top{display:none!important}body{background:#fff}.pbar i,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top"><span class="logo">Санжол</span></header>
+<main id="app"></main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function unpack(s) {
+  const r = new Response(new Blob([unb64(s)]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
+  return JSON.parse(new TextDecoder().decode(await r.arrayBuffer()));
+}
+const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
+(async () => {
+  const app = $("app");
+  let D;
+  try { D = await unpack(location.hash.replace(/^#r=/, "")); if (!D.n) throw 0; }
+  catch { app.innerHTML = "<h1>Сілтеме дұрыс емес</h1><p class='sub'>Мұғалімнен сілтемені қайта сұраңыз.</p>"; return; }
+  document.title = "Санжол — " + D.n;
+  const word = { g: "Жақсы нәтиже", y: "Орташа нәтиже", r: "Қосымша жаттығу керек" }[tone(D.o)];
+  app.innerHTML = `<h1>${esc(D.n)}</h1><p class="sub">${esc(D.g || "")}${D.g ? " · " : ""}${esc(D.d)} · Математика, диагностикалық тест</p>
+    <div class="hero ${tone(D.o)}"><span class="big2">${D.o}%</span><span class="lvl ${tone(D.o)}">${word}</span><span class="pbar ${tone(D.o)}"><i style="width:${D.o}%"></i></span>
+    <p class="sub" style="margin:8px 0 0">Жалпы дұрыс жауап. ${D.s ? `Жақсы меңгерген дағды: ${D.s}.` : ""}</p></div>
+    ${D.c ? `<div class="note2"><b>Мұғалімнің пікірі:</b>\n${esc(D.c)}</div>` : ""}
+    <h2>Тақырыптар бойынша</h2><p class="lg"><i style="background:#2f7de1"></i>оқушы${D.t.some((x) => x[2] !== null) ? '<i style="background:#e8a317"></i>топтың орташасы' : ""}</p>
+    ${D.t.map((x) => `<div class="trow"><div class="tl">${esc(x[0])}</div><div class="tb"><div class="hb"><i style="width:${x[1]}%;background:#2f7de1"></i><b>${x[1]}%</b></div>${x[2] === null ? "" : `<div class="hb"><i style="width:${x[2]}%;background:#e8a317"></i><b>${x[2]}%</b></div>`}</div></div>`).join("")}
+    <h2>Үйде не қайталау керек</h2>
+    ${D.w.length ? `<p class="sub">Төмендегі дағдыларды басып, жаттығуға болады — әр жаттығу жаңа сандармен шығады.</p>` + D.w.map((x) => `<div class="wk"><a href="${esc(D.u)}#/skill/${esc(x[0])}" target="_blank">${esc(x[1])}<div class="sub" style="margin:0">Дұрыс жауап: ${x[2]}%</div></a><a class="go noprint" href="${esc(D.u)}#/skill/${esc(x[0])}" target="_blank">Жаттығу →</a></div>`).join("") : '<p class="okmsg" style="color:#1e8449;font-weight:600">Әлсіз дағды жоқ. Жарайсың! 👍</p>'}
+    <p class="sub" style="margin-top:18px">Күнделікті 10 минут жаттығу — ең жақсы нәтиже береді. Санжол сайтында «🔁 Бүгінгі қайталау» бөлімі бұрын қате жіберілген дағдыларды өзі еске салады.</p>
+    <div class="noprint" style="margin:14px 0"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button></div>`;
+})();
+</script>
+</body>
+</html>
