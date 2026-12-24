@@ -36,6 +36,19 @@ async function unpack(s) {
 const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
 (async () => {
   const app = $("app");
+  if (location.hash.startsWith("#p=")) {
+    let P; try { P = await unpack(location.hash.slice(3)); if (!P.n) throw 0; } catch { app.innerHTML = "<h1>Сілтеме дұрыс емес</h1><p class='sub'>Мұғалімнен сілтемені қайта сұраңыз.</p>"; return; }
+    document.title = "Санжол — " + P.n; const pc = Math.min(100, Math.round((100 * P.mn) / P.t)), tn = pc >= 100 ? "g" : pc >= 50 ? "y" : "r";
+    app.innerHTML = `<h1>${esc(P.n)}</h1><p class="sub">${esc(P.g)}${P.g ? " · " : ""}${esc(P.d)} · Математика, жаттығу есебі</p>
+      <div class="hero ${tn}"><span class="big2">${P.mn}</span><span class="lvl ${tn}">минут / ${P.t} (осы аптада)</span><span class="pbar ${tn}"><i style="width:${pc}%"></i></span></div>
+      <div class="note2" style="background:#eefaf1;border-color:#9bd3ac"><b>💬 Кеңес:</b> ${esc(P.adv)}</div>
+      <div class="hero"><b>Қысқаша</b><p style="margin:6px 0">• Соңғы 30 күнде <b>${P.a30}</b> күн жаттықты, қатарынан <b>${P.st}</b> күн.<br>• Игерген дағдылар: <b>${P.m}</b>${P.dm > 0 ? ` (<b>+${P.dm}</b> ${P.wk ? "осы аптада" : "барлығы"})` : ""}.<br>${P.dr > 0 ? `• ${P.wk ? "Осы аптада" : "Барлығы"} <b>${P.dr}</b> дұрыс жауап қосты.` : ""}</p></div>
+      ${P.hw.length ? `<h2>Үй тапсырмасы</h2>${P.hw.map((h) => `<div class="trow"><div class="tl">${esc(h[0])}<br><small class="sub">мерзімі ${esc(h[3])}</small></div><div class="tb"><div class="hb"><i style="width:${Math.round((100 * h[1]) / h[2])}%;background:${h[1] >= h[2] ? "#2fa35b" : "#e8a317"}"></i><b>${h[1]}/${h[2]}</b></div></div></div>`).join("")}` : ""}
+      ${P.w.length ? `<h2>Көбірек көңіл бөлетін тақырыптар</h2><p>${P.w.map(esc).join("; ")}</p>` : ""}
+      <p class="sub" style="margin-top:18px">Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді. Жаттығу: <a href="./">Санжол сайты</a>.</p>
+      <div class="noprint" style="margin:14px 0"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button></div>`;
+    return;
+  }
   let D;
   try { D = await unpack(location.hash.replace(/^#r=/, "")); if (!D.n) throw 0; }
   catch { app.innerHTML = "<h1>Сілтеме дұрыс емес</h1><p class='sub'>Мұғалімнен сілтемені қайта сұраңыз.</p>"; return; }

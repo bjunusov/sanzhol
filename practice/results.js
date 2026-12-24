@@ -577,6 +577,22 @@ function renderPractice() {
     }
     sel.onchange = renderPractice;
   }
+  const parentPayload = (r) => { // one-screen parent page data from the newest practice report
+    const h = r.hist, last = h[h.length - 1], base = [...h].reverse().find((x) => days(x.date) - days(last.date) >= 7) || (h.length > 1 ? h[0] : null);
+    const A = store.get("sanzhol.assign", []), mine = A.filter((d) => (!d.g || d.g === r.group) && (r.hw || {})[d.id]).slice(-3);
+    const tgt = ([...A].reverse().find((d) => (!d.g || d.g === r.group) && d.mt) || {}).mt || 45, mn = r.mn || 0;
+    const cnt = {}; for (const y of r.weak) { const c = chapOf[y.id]; if (c) cnt[c] = (cnt[c] || 0) + 1; }
+    const wc = Object.keys(cnt).sort((u, v) => cnt[v] - cnt[u]).slice(0, 3).map((c) => chapName[c]);
+    const dr = last.r - (base ? base.r : 0), dm = last.m - (base ? base.m : 0);
+    const adv = r.idle > 7 ? "Соңғы күндері жаттықпаған. Күніне 10 минут уақыт бөліп, жаттығуды еске салыңыз." : mn >= tgt ? "Апталық мақсат орындалды! Баланы мақтап қойыңыз." : mn < tgt / 2 ? "Бұл аптада жаттығу аз болды. Күніне 10–15 минут жеткілікті: қысқа әрі тұрақты жаттығу тиімдірек." : `Жақсы жолда. Мақсатқа жету үшін тағы ${tgt - mn} минут жаттықса жеткілікті.`;
+    return { n: r.name, g: r.group || "", d: last.date, mn, t: tgt, a30: r.a30, st: r.st, m: last.m, dm, dr, wk: !!base, hw: mine.map((d) => { const x = r.hw[d.id], done = d.sk.filter((k) => x[k] && x[k][1]).length; return [d.t, done, d.sk.length, d.d]; }), w: wc, adv };
+  };
+  $("plbtn").onclick = async () => {
+    const out = [];
+    for (const r of rows) { const code = await packObj(parentPayload(r)), link = new URL("parent.html", location.href).href.split("#")[0] + "#p=" + code, t = `Сәлеметсіз бе! ${given(r.name)} туралы Санжол есебі:\n${link}`; out.push({ r, link, t }); }
+    $("wkout").innerHTML = `<h3>👪 Ата-ана беттері (${out.length})</h3><p class="sub">Әр ата-анаға жеке сілтеме: ашқанда баланың жаттығуы, апталық минуты, үй тапсырмасы және бір сөйлем кеңес көрінеді.</p>` + out.map((o) => `<div class="stat" style="margin:6px 0;text-align:left"><b>${esc(o.r.name)}</b> <a class="dbtn" target="_blank" href="${esc(o.link)}">Ашу</a> <a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(o.t)}">WhatsApp</a> <button class="dbtn" data-cp="${esc(o.link)}">Көшіру</button></div>`).join("");
+    $("wkout").onclick = async (e) => { const b = e.target.closest("[data-cp]"); if (b) { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = "Көшірілді ✓"; } catch (er) { prompt("Көшіріңіз:", b.dataset.cp); } } };
+  };
   $("wkbtn").onclick = () => { // short weekly message per student, Kazakh, ready for WhatsApp
     const msgs = rows.map((r) => {
       const h = r.hist, last = h[h.length - 1], base = [...h].reverse().find((x) => days(x.date) - days(last.date) >= 7) || (h.length > 1 ? h[0] : null);
