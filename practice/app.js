@@ -465,9 +465,9 @@ async function drillRun(index, chapId) {
     else b += q.fields.map((f) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Жауап</button>`;
     app.innerHTML = b; busy = false;
     const fin = (ok) => { if (busy) return; busy = true; ok ? right++ : wrong++; recordPractiseSafe(ok); next(); };
-    if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)))));
-    else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
-    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
+    if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)), Number(x.dataset.v))));
+    else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t), x.dataset.t)));
+    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value)), ins.map((x) => x.value)); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
   const recordPractiseSafe = (ok) => { addSecs(); stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); qTick("right"); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
   next();
@@ -502,9 +502,9 @@ async function bossRun(index, chapId) {
     else if (q.type === "choice") b += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
     else b += q.fields.map((f) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Соққы беру ⚔️</button>`;
     app.innerHTML = b;
-    const fin = (ok) => {
+    const fin = (ok, resp) => {
       if (ok) hits++;
-      app.innerHTML = `${hp()}<h2>${ok ? "💥 Дәл тидің!" : "🛡 Босс қорғанды"}</h2><p class="q">${rich(q.text)}</p><div class="keyline" style="background:${ok ? "#e8f7ee" : "#fdecea"};padding:8px 12px;border-radius:10px"><b>Дұрыс жауап:</b> ${rich(E.correctText(q))}${q.explain ? `<div class="sub" style="margin:4px 0 0">${rich(q.explain)}</div>` : ""}</div><button class="btn" id="nx">${i === 9 ? "Нәтиже" : "Келесі сұрақ →"}</button>`;
+      app.innerHTML = `${hp()}<h2>${ok ? "💥 Дәл тидің!" : "🛡 Босс қорғанды"}</h2><p class="q">${rich(q.text)}</p><div class="keyline" style="background:${ok ? "#e8f7ee" : "#fdecea"};padding:8px 12px;border-radius:10px">${!ok && E.diagnose(q, resp) ? `<div style="margin-bottom:6px">💡 <b>Ықтимал қате:</b> ${rich(E.diagnose(q, resp))}</div>` : ""}<b>Дұрыс жауап:</b> ${rich(E.correctText(q))}${q.explain ? `<div class="sub" style="margin:4px 0 0">${rich(q.explain)}</div>` : ""}</div><button class="btn" id="nx">${i === 9 ? "Нәтиже" : "Келесі сұрақ →"}</button>`;
       document.getElementById("nx").onclick = () => { i++; ask(); };
     };
     if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)))));
@@ -659,6 +659,7 @@ function answer(s, response, el) {
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${rich(E.correctText(q))}`) +
+    (!right && E.diagnose(q, response) ? `<div class="how wrongx" style="background:#fff3cd;border-color:#f0d27a"><b>💡 Ықтимал қате:</b> ${rich(E.diagnose(q, response))}</div>` : "") +
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
   if (s.review) {

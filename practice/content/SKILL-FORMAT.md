@@ -26,6 +26,13 @@ JavaScript (`a*b/(a+b)`, `Math.round(x)`), they see params and derived values.
 
 All variants: `text`, optional `explain` (shown after the answer, in plain words).
 
+## Mistake hints (optional, shown after a wrong answer as "💡 Ықтимал қате")
+
+- `choice` variants: `hints: ["msg or empty", ...]`, same length and order as `distractors`; `hints[i]` explains the likely error behind `distractors[i]` and names the right step.
+- `number` variants: `mistakes: [{"field":0, "answer":"expr", "msg":"text"}]`: if the typed number in that field equals the expression, the message is shown.
+- Messages are one short Kazakh sentence and may use `{vars}`. Leave a hint empty when the cause is unclear. Never reveal the correct answer.
+- Content Studio edits `distractors` as text lines; if you add, remove or reorder distractors there, re-check `hints` (they match by position).
+
 ## Rules
 
 - Make numbers "nice": use `where` so answers are whole or one-decimal numbers.
