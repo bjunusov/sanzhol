@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — сынып баптаулары</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:820px}.box{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 18px;margin:12px 0}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input,.row select{font-size:16px;padding:7px 9px;width:auto}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
+  label.sw{display:block;margin:4px 0}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">сынып баптаулары</span> <a href="results.html" style="margin-left:14px">Нәтижелер</a></header>
+<main id="app">
+  <h1>Сыныптың ойын баптаулары</h1>
+  <p class="sub">Қай ойын элементтері қосулы болады, апталық мақсат және сіздің өз сыйлықтарыңыз. Бір сілтеме жасап, оқушыларға жібересіз; олар бір рет ашады.</p>
+  <div class="box"><b>1. Топ және мақсат</b>
+    <div class="row"><label>Топ <input id="g" size="8" placeholder="6А" list="grl"></label><datalist id="grl"></datalist><label>Апталық жаттығу мақсаты (мин) <input id="mt" type="number" value="45" min="10" max="300" style="width:80px"></label></div></div>
+  <div class="box"><b>2. Қай элементтер қосулы</b>
+    <label class="sw"><input type="checkbox" id="xp" checked> ⭐ Деңгейлер мен XP, аватар</label>
+    <label class="sw"><input type="checkbox" id="minutes" checked> ⏱ Апталық минут көрсеткіші</label>
+    <label class="sw"><input type="checkbox" id="quests" checked> 📜 Күнделікті тапсырмалар және қазына</label>
+    <label class="sw"><input type="checkbox" id="goal" checked> 🎯 Күндік мақсат шеңбері</label>
+    <label class="sw"><input type="checkbox" id="drill" checked> ⚡ Жылдам есептеу (60 секунд)</label>
+    <label class="sw"><input type="checkbox" id="boss" checked> 👹 Тарау бастығы (босс)</label>
+    <p class="sub">Қонақтар үшін барлығы қосулы. Ұсыныс: бәсекесі аз, ынтымақтастыққа бағытталған элементтерді қалдырыңыз.</p></div>
+  <div class="box"><b>3. Сыныптың сыйлықтары (өз сыйлығыңыз)</b>
+    <p class="sub">Шарт орындалғанда оқушы хабарлама көреді және сыйлықты сізден алады (сіз беретін нәрсе: мақтау қағазы, 5 минут демалыс, тәттілер…).</p>
+    <div id="rws"></div><button class="dbtn" id="addr">+ Сыйлық қосу</button></div>
+  <div class="row"><button class="dbtn solid" id="mk">Сілтеме жасау</button></div><div id="out"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
+const ICONS = ["🎁", "🍫", "🏅", "⭐", "🎮", "🎉", "📚", "🕑"];
+function addRow(v) {
+  if (document.querySelectorAll(".rw").length >= 5) return;
+  const d = document.createElement("div"); d.className = "row rw";
+  d.innerHTML = `<select class="ri">${ICONS.map((i) => `<option>${i}</option>`).join("")}</select><input class="rx" size="26" placeholder="Сыйлық: мысалы, 5 минут демалыс" value="${esc(v ? v.x : "")}"><select class="rt"><option value="min">апталық минут мақсаты орындалса</option><option value="xp">XP жиналса</option><option value="lvl">деңгейге жетсе</option><option value="mast">дағды игерсе</option><option value="days">күн қатарынан жаттықса</option></select><input class="rv" type="number" value="${v ? v.v : 100}" style="width:80px" min="1"><button class="dbtn" type="button">✕</button>`;
+  d.querySelector("button").onclick = () => d.remove(); $("rws").appendChild(d);
+}
+$("addr").onclick = () => addRow(); addRow({ x: "", v: 100 });
+$("mk").onclick = () => {
+  const rw = [...document.querySelectorAll(".rw")].map((d) => ({ i: d.querySelector(".ri").value, x: d.querySelector(".rx").value.trim(), t: d.querySelector(".rt").value, v: Math.max(1, +d.querySelector(".rv").value || 1) })).filter((r) => r.x);
+  const c = { id: "k" + Date.now().toString(36), g: $("g").value.trim(), mt: Math.max(10, +$("mt").value || 45), rw };
+  for (const k of ["xp", "minutes", "quests", "goal", "drill", "boss"]) c[k] = $(k).checked;
+  let all = []; try { all = JSON.parse(localStorage.getItem("sanzhol.classcfgs")) || []; } catch (e) {}
+  all.push(c); localStorage.setItem("sanzhol.classcfgs", JSON.stringify(all));
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), link = new URL("./#/cfg/" + b64, location.href).href;
+  $("out").innerHTML = `<div class="box"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз (бір рет ашады). Сыйлықтарды кімнің алғаны нәтижелер бетінде көрінеді.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Санжол: сынып баптаулары\n" + link)}">WhatsApp</a></div>`;
+};
+</script>
+</body>
+</html>

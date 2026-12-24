@@ -42,6 +42,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "cfg") return cfgPage(a);
     if (page === "hw") return hwPage(index, a);
     if (page === "challenge") return challengePage(index, a);
     if (page === "boss") return bossRun(index, a);
@@ -54,7 +55,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${xpBar()}${minBox()}${questBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -62,6 +63,7 @@ function homePage(index) {
     `<h2>Мұғалімге</h2><a class="card" href="diag.html"><b>Диагностикалық тест жасау</b><span>Дағдыларды таңдап, басып шығаруға болатын тест пен кілт жасаңыз</span></a>` +
     `<a class="card" href="certificate.html"><b>Сертификат басып шығару</b><span>Оқушыны немесе топты марапаттау үшін</span></a>` +
     `<a class="card" href="scan.html"><b>Жауап парағы және сканерлеу</b><span>Бланкіні басып шығарып, телефонмен суретке түсіріңіз — ZipGrade керек емес</span></a>` +
+    `<a class="card" href="class-settings.html"><b>Сынып баптаулары және сыйлықтар</b><span>Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз</span></a>` +
     `<a class="card" href="homework.html"><b>Үй тапсырмасы (сілтеме)</b><span>Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді</span></a>` +
     `<a class="card" href="worksheet.html"><b>Жұмыс парағы (қағазға)</b><span>Дағдыларды таңдап, жаңа сандармен басып шығаруға жұмыс парағы мен кілтін жасаңыз</span></a>` +
     `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
@@ -201,6 +203,27 @@ function addXP(n) {
   const L0 = lvlOf(stats.xp); stats.xp += n; store.set("sanzhol.stats", stats);
   const L1 = lvlOf(stats.xp); if (L1 > L0) toast(`🎉 <b>${L1}-деңгей!</b> ${esc(rankOf(L1))}`);
 }
+// ---- Class settings from the teacher (a link opened once): which mechanics are on, weekly minutes, custom rewards
+const cfg = () => Object.assign({ xp: true, quests: true, goal: true, drill: true, boss: true, minutes: true }, store.get("sanzhol.cfg", {}));
+const REWTYPES = { min: "апталық минутты орындау", xp: "XP жинау", lvl: "деңгейге жету", mast: "дағды игеру", days: "күн қатарынан жаттығу" };
+function rewardOk(r) { const v = r.v; return r.t === "min" ? weekMins() >= minTarget() : r.t === "xp" ? stats.xp >= v : r.t === "lvl" ? lvlOf(stats.xp) >= v : r.t === "mast" ? mastered() >= v : reviewStreak() >= v; }
+function rewardProg(r) { const v = r.v; return r.t === "min" ? `${Math.min(weekMins(), minTarget())}/${minTarget()} мин` : r.t === "xp" ? `${Math.min(stats.xp, v)}/${v} XP` : r.t === "lvl" ? `${Math.min(lvlOf(stats.xp), v)}/${v}-деңгей` : r.t === "mast" ? `${Math.min(mastered(), v)}/${v} дағды` : `${Math.min(reviewStreak(), v)}/${v} күн`; }
+function checkRewards() {
+  const list = cfg().rw || [], got = store.get("sanzhol.rewards", {});
+  list.forEach((r, i) => { const id = (cfg().id || "c") + i; if (!got[id] && rewardOk(r)) { got[id] = dayKey(); toast(`${esc(r.i || "🎁")} <b>Сыйлық ашылды!</b> ${esc(r.x)} — мұғалімнен алыңыз`); } });
+  store.set("sanzhol.rewards", got);
+}
+function rewardsBox() {
+  const list = cfg().rw || []; if (!list.length) return "";
+  const got = store.get("sanzhol.rewards", {});
+  return `<div class="questbox" style="background:#fdf4ff;border-color:#e3c3f0"><b>🎁 Сыныптың сыйлықтары</b>${list.map((r, i) => `<div class="qrow${got[(cfg().id || "c") + i] ? " done" : ""}"><span>${got[(cfg().id || "c") + i] ? "✔️" : esc(r.i || "🎁")}</span><span style="flex:1">${esc(r.x)}<br><small>${esc(REWTYPES[r.t])}${r.t === "min" ? "" : ": " + r.v}</small></span><small>${got[(cfg().id || "c") + i] ? "алынды" : rewardProg(r)}</small></div>`).join("")}</div>`;
+}
+const drillCard = () => (cfg().drill === false ? "" : `${drillCard()}`);
+function cfgPage(codeStr) {
+  let d; try { d = JSON.parse(decodeURIComponent(escape(atob(codeStr.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  store.set("sanzhol.cfg", d); if (d.mt) store.set("sanzhol.minTarget", d.mt);
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>✅ Сынып баптаулары қабылданды</h1><p class="sub">${esc(d.g || "")} тобының мұғалімі баптауларды жіберді. Енді басты бетте осы сыныптың мақсаттары мен сыйлықтары көрінеді.</p>${rewardsBox()}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бетке</a>`;
+}
 // ---- Active minutes (idle gaps over 60 s are not counted) and homework assignments
 function addSecs() {
   const now = Date.now(), last = +(sessionStorage.getItem("sz.t") || 0); sessionStorage.setItem("sz.t", now);
@@ -285,7 +308,7 @@ function xpBar() {
   const L = lvlOf(stats.xp), lo = 50 * (L - 1) * (L - 1), hi = 50 * L * L, pc = Math.round((100 * (stats.xp - lo)) / (hi - lo));
   const g = goalN(), d = Math.min(dailyN(), g), C = 2 * Math.PI * 26, off = C * (1 - d / g);
   return `<div class="xpbox"><div class="avt">${AVATARS[Math.min(L, 10) - 1]}</div><div style="flex:1;min-width:0"><div class="xpl"><b>${L}-деңгей · ${esc(rankOf(L))}</b><span>${stats.xp} XP</span></div><div class="mini"><i style="width:${pc}%"></i></div><small>Келесі деңгейге ${hi - stats.xp} XP қалды</small></div>
-    <div class="ring" title="Бүгінгі мақсат"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#f0e2b0" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${d >= g ? "#27ae60" : "#f39c12"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg><b>${d}/${g}</b></div></div>`;
+    ${cfg().goal === false ? "" : `<div class="ring" title="Бүгінгі мақсат"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#f0e2b0" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${d >= g ? "#27ae60" : "#f39c12"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg><b>${d}/${g}</b></div>`}</div>`;
 }
 const BADGES = [
   { id: "first", icon: "🌱", name: "Бірінші қадам", how: "Бірінші дұрыс жауап бер", ok: () => stats.right >= 1 },
@@ -305,6 +328,7 @@ function toast(msg) {
   setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
 }
 function checkBadges() {
+  checkRewards();
   const got = store.get("sanzhol.badges", {});
   for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
   store.set("sanzhol.badges", got);
@@ -319,7 +343,7 @@ function recordPractice(right) {
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${xpBar()}${questBox()}<h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
     <h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
@@ -336,7 +360,7 @@ function mePage(index) {
     if (!n) { out.innerHTML = '<p class="sub" style="color:#c0392b">Алдымен аты-жөнінді жаз.</p>'; return; }
     store.set("sanzhol.profile", { n, g });
     const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
-    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
+    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), rw: Object.keys(store.get("sanzhol.rewards", {})), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
       s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
     const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(rep))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
     const code = "SP1." + b64u(new Uint8Array(await r.arrayBuffer())), msg = `Санжол · жаттығу есебі · ${n}\n${code}`;
@@ -375,15 +399,15 @@ async function nextCard(index) {
   for (const [id, p] of Object.entries(progress)) if ((p.last || 0) > lastT) { lastT = p.last; lastId = id; }
   const ch = lastId ? P.find((c) => c.skills.some((x) => x.id === lastId)) : null;
   const nx = ch && nextIn(ch);
-  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a><a class="card" href="#/drill"><b>⚡ Жылдам есептеу</b><span>60 секунд, рекордыңды жақсарт</span></a>`; return; }
-  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a><a class="card" href="#/drill"><b>⚡ Жылдам есептеу</b><span>60 секунд, рекордыңды жақсарт</span></a>`;
+  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>${drillCard()}`; return; }
+  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>${drillCard()}`;
 }
 async function pathPage(index) {
   const P = await pathData(index);
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
     [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => {
       const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, nx = nextIn(c), pc = Math.round((100 * done) / tot);
-      return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді${(store.get("sanzhol.placement", {})[c.chap.id] || {}).level ? ` · деңгей ${store.get("sanzhol.placement", {})[c.chap.id].level}/5` : ""}</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a><a class="pmore" href="#/boss/${c.chap.id}">⚔️ Босс ${(store.get("sanzhol.bosses", {})[c.chap.id] || 0) >= 7 ? "🏆" : ""}${store.get("sanzhol.bosses", {})[c.chap.id] ? "(үздік " + store.get("sanzhol.bosses", {})[c.chap.id] + "/10)" : ""}</a></div>`;
+      return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді${(store.get("sanzhol.placement", {})[c.chap.id] || {}).level ? ` · деңгей ${store.get("sanzhol.placement", {})[c.chap.id].level}/5` : ""}</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a>${cfg().boss === false ? "" : `<a class="pmore" href="#/boss/${c.chap.id}">⚔️ Босс ${(store.get("sanzhol.bosses", {})[c.chap.id] || 0) >= 7 ? "🏆" : ""}${store.get("sanzhol.bosses", {})[c.chap.id] ? "(үздік " + store.get("sanzhol.bosses", {})[c.chap.id] + "/10)" : ""}</a>`}</div>`;
     }).join("")).join("");
 }
 
@@ -548,10 +572,15 @@ function dueList(index) {
 }
 const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
 const allDays = () => new Set([...store.get("sanzhol.days", []), ...store.get("sanzhol.reviewDays", [])]);
-function reviewStreak() { // days in a row with any practice
-  const days = allDays(); let n = 0, d = new Date();
+function reviewStreak() { // days in a row with any practice; one rest day in any 7 does not break it
+  const days = allDays(); let n = 0, d = new Date(), i = 0, lastRest = -99;
   if (!days.has(dayKey(d))) d = new Date(Date.now() - 864e5); // today not done yet: the streak is still alive until tomorrow
-  while (days.has(dayKey(d))) { n++; d = new Date(d.getTime() - 864e5); }
+  for (;;) {
+    if (days.has(dayKey(d))) n++;
+    else if (i - lastRest >= 7 && days.has(dayKey(new Date(d.getTime() - 864e5)))) lastRest = i; // free rest day
+    else break;
+    d = new Date(d.getTime() - 864e5); i++;
+  }
   return n;
 }
 async function reviewPage(index) {
