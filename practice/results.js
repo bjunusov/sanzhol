@@ -533,7 +533,7 @@ $("pimp").addEventListener("click", async () => {
       const c = await unpackSP(tok); if (!c.n || !Array.isArray(c.s)) { bad++; continue; }
       const w = who(String(c.n).trim(), (c.g || "").trim()), key = w.key;
       L = L.filter((x) => !(x.key === key && x.date === c.d));
-      L.push({ key, pl: c.pl || {}, name: w.name, group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, xp: c.xp || 0, mn: c.mn || 0, hw: c.hw || {}, s: c.s }); ok++;
+      L.push({ key, pl: c.pl || {}, name: w.name, group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, xp: c.xp || 0, mn: c.mn || 0, rw: c.rw || [], hw: c.hw || {}, s: c.s }); ok++;
     } catch { bad++; }
   }
   store.set("sanzhol.practice", L);
@@ -619,6 +619,7 @@ function renderPractice() {
     const weak = r.weak.sort((a, b) => a.sc - b.sc).slice(0, 12);
     $("pdet").innerHTML = `<h3>${esc(r.name)}</h3>
       ${r.hist.length > 1 ? `<p class="sub">Өзгеріс: ${r.hist.map((h) => `${esc(h.date)}: ${h.m} игерілген, ${h.r} дұрыс жауап`).join(" → ")}</p>` : ""}
+      ${r.rw && r.rw.length ? `<p><b>🎁 Ашқан сыйлықтары (беруді ұмытпаңыз):</b> ${r.rw.map((id) => { const cf = store.get("sanzhol.classcfgs", []).find((c) => id.startsWith(c.id)); const rw = cf && cf.rw[+id.slice(cf.id.length)]; return rw ? esc((rw.i || "") + " " + rw.x) : ""; }).filter(Boolean).join("; ") || "—"}</p>` : ""}
       ${r.pl && Object.keys(r.pl).length ? `<p><b>Деңгейін анықтау тесті:</b> ${Object.entries(r.pl).map(([c, l]) => `${esc(chapName[c] || c)} — ${l}/5`).join("; ")}</p>` : ""}
       <p><b>Әлсіз дағдылар (60-тан төмен, игерілмеген):</b></p>${weak.length ? weak.map((y) => `<div class="srow"><div class="stitle"><a href="./#/skill/${y.id}" target="_blank">${code(y.id)}</a> ${esc(titles[y.id] || "")}</div><b class="pv">${y.sc}/100</b></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ.</p>'}`;
   };
