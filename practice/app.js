@@ -42,6 +42,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "mix") return mixPage(index);
     if (page === "cfg") return cfgPage(a);
     if (page === "hw") return hwPage(index, a);
     if (page === "challenge") return challengePage(index, a);
@@ -55,7 +56,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/mix"><b>🔀 Аралас жаттығу</b><span>Әртүрлі тақырыптардан араластырып: естен шығармау үшін</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -558,6 +559,19 @@ function challengePage(index, code) {
     <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/review">🔁 Жаттығуды бастау</a>`;
 }
 
+// ---- Mixed practice: skills from different chapters interleaved (recent ones and older ones together)
+async function mixPage(index) {
+  const P = await pathData(index);
+  const lists = P.map((c) => c.skills.filter((x) => progress[x.id] && progress[x.id].last).sort((a, b) => progress[b.id].last - progress[a.id].last)).filter((l) => l.length);
+  const total = lists.reduce((n, l) => n + l.length, 0);
+  if (total < 3) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🔀 Аралас жаттығу</h1><p class="sub">Алдымен кемінде 3 дағдыны жаттық, сонда әртүрлі тақырыптардан араластырып береміз.</p>`; return; }
+  const queue = [], used = new Set();
+  for (let guard = 0; queue.length < Math.min(10, total) && guard < 200; guard++) {
+    const l = lists[guard % lists.length], it = l[Math.floor(Math.random() * Math.random() * l.length)]; // recent skills are likelier
+    if (!used.has(it.id)) { used.add(it.id); queue.push(it.id); }
+  }
+  reviewNext({ index, queue: queue.sort(() => Math.random() - 0.5), i: -1, res: [], retried: new Set() });
+}
 // ---- Daily review (spaced repetition): skills come back after about 4 hours, 1, 3, 7, 14, 30 days depending on the box they are in.
 const GAPS = [0.17, 1, 3, 7, 14, 30]; // days; box 0 (just missed) returns after about 4 hours
 const boxOf = (p) => (p.box !== undefined ? p.box : p.mastered ? 3 : p.score >= 60 ? 1 : 0);
