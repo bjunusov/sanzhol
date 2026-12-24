@@ -48,9 +48,14 @@
       const q = { type: variant.type, text: fill(variant.text, v), explain: variant.explain ? fill(variant.explain, v) : "" };
       if (variant.type === "number") {
         q.fields = variant.fields.map((f) => ({ label: f.label ? fill(f.label, v) : "", unit: f.unit ? fill(f.unit, v) : "", answer: evalExpr(f.answer, v) }));
+        // optional mistakes: [{field?:0, answer:"expr", msg:"text"}] = typical wrong numbers and what causes them
+        q.mistakes = (variant.mistakes || []).map((m) => ({ field: m.field || 0, answer: evalExpr(m.answer, v), msg: fill(m.msg, v) }));
       } else if (variant.type === "choice") {
         const correct = evalExpr(variant.answer, v);
         const wrong = [...new Set(variant.distractors.map((d) => round2(evalExpr(d, v))))].filter((x) => Number.isFinite(x) && x > 0 && x !== correct);
+        // optional hints[i] = Kazakh message for distractors[i] (what the student most likely did wrong)
+        q.msgs = {};
+        (variant.hints || []).forEach((h, i) => { if (h && variant.distractors[i]) { const val = round2(evalExpr(variant.distractors[i], v)); if (val !== correct && !(val in q.msgs)) q.msgs[val] = fill(h, v); } });
         if (wrong.length < 3) continue;
         q.options = shuffle([correct, ...shuffle(wrong).slice(0, 3)]);
         q.answer = correct;
@@ -79,6 +84,12 @@
     if (q.type === "order") return JSON.stringify(response) === JSON.stringify(q.steps);
     return false;
   }
+  // a short message about the most likely mistake behind a wrong response, or ""
+  function diagnose(q, response) {
+    if (q.type === "choice") return (q.msgs && q.msgs[round2(Number(response))]) || "";
+    if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => Math.abs(parse(response[x.field]) - x.answer) < 0.011); return m ? m.msg : ""; }
+    return "";
+  }
   function correctText(q) {
     if (q.type === "text") return q.answer;
     if (q.type === "choice") return fmt(q.answer) + (q.unit ? " " + q.unit : "");
@@ -91,7 +102,7 @@
     return q.steps.map((s, i) => i + 1 + ") " + s).join(" ");
   }
 
-  const api = { makeQuestion, check, correctText, fmt, shuffle };
+  const api = { makeQuestion, check, correctText, diagnose, fmt, shuffle };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SanzholEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
