@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — үй тапсырмасы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:700}
+  .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
+  .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn.solid{background:#2f7de1;color:#fff}
+  #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 24px;z-index:50}
+  #sheet.open{display:block}
+  .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d2733;padding-bottom:6px;margin-bottom:12px;font-size:15px;gap:12px}
+  .qs{column-gap:28px}.qs.c2{columns:2}
+  .qi{break-inside:avoid;margin:0 0 16px;font-size:16px;line-height:1.5}
+  .qi b.n{margin-right:4px}.qi .sc{color:#7a8794;font-size:11px;margin-right:4px}.nocode .sc{display:none}
+  .qi .o{display:inline-block;margin:2px 14px 0 22px}
+  .qi .ans{display:block;margin:6px 0 0 22px}.qi .ans i{display:inline-block;border-bottom:1px solid #333;min-width:110px;margin:0 4px}
+  table.key{border-collapse:collapse;font-size:15px}table.key td,table.key th{border:1px solid #9aa7b5;padding:3px 10px;text-align:left}
+  body[data-mode="test"] #keyView, body[data-mode="key"] #testView{display:none}
+  @media print{.top,#controls,.noprint{display:none!important}body{background:#fff}#app{max-width:none;padding:0}#sheet.open{position:static;overflow:visible;padding:0}}
+</style>
+</head>
+<body data-mode="test">
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">үй тапсырмасы</span> <a href="diag.html" style="margin-left:14px">Тест жасау</a></header>
+<main id="app">
+  <section id="controls">
+    <h1>Үй тапсырмасын жасау</h1>
+    <p class="sub">Дағдыларды таңдаңыз, мерзімін қойыңыз — бір сілтеме шығады. Оқушы сілтемені ашып, тек сол дағдыларды орындайды; сайт өзі тексереді. Орындалғанын нәтижелер бетінде көресіз.</p>
+    <div class="row"><label>Атауы <input type="text" id="ht" placeholder="Мысалы: Бөлшектер, 1-апта" size="28"></label><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist></div>
+    <div class="row"><label>Мерзімі <input type="date" id="hd"></label>
+      <label>Орындау шарты <select id="hm"><option value="n">Әр дағдыдан N дұрыс жауап</option><option value="m">Дағдыны игеру (100/100)</option></select></label>
+      <label id="hnl">N = <input type="number" id="hn" min="1" max="30" value="5" style="width:70px"></label>
+      <label>Апталық мақсат (мин) <input type="number" id="hmt" min="10" max="300" value="45" style="width:80px"></label></div>
+    <div id="tree"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="dbtn solid" id="make">Сілтеме жасау</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <div id="out"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const code = (id) => id.replace("-", ".").toUpperCase();
+const V = Math.floor(Date.now() / 3600000);
+const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+let CUR, BYSEC = {}, TT = {};
+(async () => {
+  addScript("preview.js");
+  const index = await loadJSON("content/index.json"); CUR = await loadJSON("content/curriculum.json");
+  const map = (await loadJSON("content/curriculum-map.json")).map;
+  for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+  for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
+  for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
+  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+  const out = [];
+  for (const g of CUR.grades) {
+    out.push(`<h2>${g.grade}-сынып</h2>`);
+    for (const c of g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length))) {
+      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
+      out.push(`<details><summary>${esc(c.title)} <small>(${n})</small></summary>${c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
+        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("")}</details>`);
+    }
+  }
+  $("tree").innerHTML = out.join("");
+  $("tree").addEventListener("change", upd);
+  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
+  let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
+  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); $("ht").value = "Қайталау: әлсіз дағдылар"; }
+  upd();
+})();
+try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
+$("hd").value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+$("hm").onchange = () => { $("hnl").style.display = $("hm").value === "n" ? "" : "none"; };
+const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
+function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
+$("make").onclick = () => {
+  const sk = picked(); if (!sk.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
+  if (sk.length > 40) { $("msg").textContent = "Бір тапсырмаға 40 дағдыдан артық қоспаңыз."; return; }
+  $("msg").textContent = "";
+  const d = { id: "h" + Date.now().toString(36), t: $("ht").value.trim() || "Үй тапсырмасы", g: $("hg").value.trim(), d: $("hd").value, m: $("hm").value, n: Math.max(1, +$("hn").value || 5), mt: Math.max(10, +$("hmt").value || 45), sk };
+  let list = []; try { list = JSON.parse(localStorage.getItem("sanzhol.assign")) || []; } catch (e) {}
+  list.push({ ...d, created: new Date().toISOString().slice(0, 10) }); localStorage.setItem("sanzhol.assign", JSON.stringify(list));
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), link = new URL("./#/hw/" + b64, location.href).href;
+  const msg = `${d.t}\nМерзімі: ${d.d}\n${link}`;
+  $("out").innerHTML = `<div class="box" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 16px;margin-top:12px"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз. Тапсырма осы браузерде сақталды: нәтижелер бетінде орындалуын көресіз.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="dbtn" id="cp">Көшіру</button></div>`;
+  $("cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("cp").textContent = "Көшірілді ✓"; } catch (e) {} };
+};
+</script>
+</body>
+</html>
