@@ -42,6 +42,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "hw") return hwPage(index, a);
     if (page === "challenge") return challengePage(index, a);
     if (page === "boss") return bossRun(index, a);
     if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
@@ -53,7 +54,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${xpBar()}${questBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${xpBar()}${minBox()}${questBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -61,6 +62,7 @@ function homePage(index) {
     `<h2>Мұғалімге</h2><a class="card" href="diag.html"><b>Диагностикалық тест жасау</b><span>Дағдыларды таңдап, басып шығаруға болатын тест пен кілт жасаңыз</span></a>` +
     `<a class="card" href="certificate.html"><b>Сертификат басып шығару</b><span>Оқушыны немесе топты марапаттау үшін</span></a>` +
     `<a class="card" href="scan.html"><b>Жауап парағы және сканерлеу</b><span>Бланкіні басып шығарып, телефонмен суретке түсіріңіз — ZipGrade керек емес</span></a>` +
+    `<a class="card" href="homework.html"><b>Үй тапсырмасы (сілтеме)</b><span>Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді</span></a>` +
     `<a class="card" href="worksheet.html"><b>Жұмыс парағы (қағазға)</b><span>Дағдыларды таңдап, жаңа сандармен басып шығаруға жұмыс парағы мен кілтін жасаңыз</span></a>` +
     `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
   bindChest(); nextCard(index).catch(() => {});
@@ -199,6 +201,37 @@ function addXP(n) {
   const L0 = lvlOf(stats.xp); stats.xp += n; store.set("sanzhol.stats", stats);
   const L1 = lvlOf(stats.xp); if (L1 > L0) toast(`🎉 <b>${L1}-деңгей!</b> ${esc(rankOf(L1))}`);
 }
+// ---- Active minutes (idle gaps over 60 s are not counted) and homework assignments
+function addSecs() {
+  const now = Date.now(), last = +(sessionStorage.getItem("sz.t") || 0); sessionStorage.setItem("sz.t", now);
+  const gap = last ? Math.min(60, (now - last) / 1000) : 15, m = store.get("sanzhol.secs", {}), k = dayKey();
+  m[k] = (m[k] || 0) + gap; for (const x of Object.keys(m).sort().slice(0, -35)) delete m[x];
+  store.set("sanzhol.secs", m);
+}
+const weekMins = () => { const m = store.get("sanzhol.secs", {}); let t = 0; for (let i = 0; i < 7; i++) t += m[dayKey(new Date(Date.now() - i * 864e5))] || 0; return Math.ceil(t / 60); };
+const minTarget = () => store.get("sanzhol.minTarget", 45);
+function minBox() {
+  const w = weekMins(), t = minTarget(), pc = Math.min(100, Math.round((100 * w) / t));
+  return `<div class="questbox" style="background:#f3fbf5;border-color:#b8e0c4"><div class="xpl"><b>⏱ Осы аптадағы жаттығу</b><span>${w} / ${t} мин</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${w >= t ? "🎉 Апталық мақсат орындалды!" : "Күніне 10–15 минут жеткілікті."}</small></div>`;
+}
+const hwDefs = () => store.get("sanzhol.hwdefs", {}), hwProg = () => store.get("sanzhol.hw", {});
+function hwDone(def, sid) { const c = (hwProg()[def.id] || {})[sid] || 0; return def.m === "m" ? !!(progress[sid] || {}).mastered : c >= def.n; }
+function hwTick(sid) { // one right answer inside an opened assignment
+  const id = sessionStorage.getItem("sz.hw"), def = id && hwDefs()[id]; if (!def || !def.sk.includes(sid)) return;
+  const was = hwDone(def, sid), all = hwProg(); (all[id] ||= {})[sid] = (all[id][sid] || 0) + 1; store.set("sanzhol.hw", all);
+  if (!was && hwDone(def, sid)) { toast(`📚 <b>Тапсырма орындалды:</b> ${esc(code(sid))}`); if (def.sk.every((x) => hwDone(def, x))) toast("🎉 <b>Барлық үй тапсырмасы орындалды!</b> Мұғалімге есеп жібер"); }
+}
+function hwPage(index, codeStr) {
+  let d; try { d = JSON.parse(decodeURIComponent(escape(atob(codeStr.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  const defs = hwDefs(); defs[d.id] = d; store.set("sanzhol.hwdefs", defs); if (d.mt) store.set("sanzhol.minTarget", d.mt);
+  const meta = {}; for (const g of index.grades) for (const t of g.topics) for (const sk of t.skills) meta[sk.id] = sk;
+  const left = Math.ceil((new Date(d.d) - new Date(dayKey())) / 864e5), doneN = d.sk.filter((x) => hwDone(d, x)).length, pc = Math.round((100 * doneN) / d.sk.length), c = hwProg()[d.id] || {};
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>📚 ${esc(d.t)}</h1><p class="sub">${esc(d.g || "")} · мерзімі: <b>${esc(d.d)}</b> (${left > 0 ? left + " күн қалды" : left === 0 ? "бүгін!" : "мерзімі өтті"}) · ${d.m === "m" ? "әр дағдыны игеру (100/100)" : `әр дағдыдан ${d.n} дұрыс жауап`}</p>
+    <div class="xpbox" style="display:block"><div class="xpl"><b>Орындалды</b><span>${doneN} / ${d.sk.length}</span></div><div class="mini"><i style="width:${pc}%"></i></div></div>` +
+    d.sk.map((id) => { const ok = hwDone(d, id), m = meta[id]; return `<a class="card hwrow${ok ? " done" : ""}" href="#/skill/${id}" data-hw="${id}"><b>${ok ? "✅" : "▫️"} ${esc(code(id))} ${esc(m ? m.title : "")}</b><span>${d.m === "m" ? `${(progress[id] || {}).score || 0}/100` : `${Math.min(c[id] || 0, d.n)} / ${d.n} дұрыс`}</span></a>`; }).join("") +
+    `<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="#/me">📨 Мұғалімге есеп жіберу</a>`;
+  sessionStorage.setItem("sz.hw", d.id);
+}
 // ---- Daily quests: 3 small tasks a day; finishing all opens a chest (+30 XP and a sticker)
 const QPOOL = [
   { id: "right8", icon: "✅", t: "8 дұрыс жауап бер", ok: (q) => q.right >= 8, prog: (q) => `${Math.min(q.right, 8)}/8` },
@@ -277,7 +310,7 @@ function checkBadges() {
   store.set("sanzhol.badges", got);
 }
 function recordPractice(right) {
-  stats.asked++;
+  addSecs(); stats.asked++;
   if (right) { stats.right++; stats.run++; stats.best = Math.max(stats.best, stats.run); } else stats.run = 0;
   store.set("sanzhol.stats", stats);
   if (right) { addXP(stats.run >= 5 ? 15 : 10); bumpDaily(); qRun(stats.run); qTick("right"); }
@@ -303,7 +336,7 @@ function mePage(index) {
     if (!n) { out.innerHTML = '<p class="sub" style="color:#c0392b">Алдымен аты-жөнінді жаз.</p>'; return; }
     store.set("sanzhol.profile", { n, g });
     const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
-    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
+    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
       s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
     const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(rep))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
     const code = "SP1." + b64u(new Uint8Array(await r.arrayBuffer())), msg = `Санжол · жаттығу есебі · ${n}\n${code}`;
@@ -436,7 +469,7 @@ async function drillRun(index, chapId) {
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
     else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
-  const recordPractiseSafe = (ok) => { stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); qTick("right"); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
+  const recordPractiseSafe = (ok) => { addSecs(); stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); qTick("right"); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
   next();
   drillTimer = setInterval(() => {
     if (!location.hash.startsWith("#/drill/")) return clearInterval(drillTimer);
@@ -622,7 +655,7 @@ function answer(s, response, el) {
   if (s.score >= 100 && !pp.mastered) { addXP(50); qTick("mast"); }
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
-  recordPractice(right);
+  recordPractice(right); if (right) hwTick(s.meta.id);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${rich(E.correctText(q))}`) +

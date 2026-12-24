@@ -437,6 +437,12 @@ function render() {
     const blocks = gs.map((g) => { const m = missingIn(g, rows.filter((r) => f !== "*" || r.group === g).map((r) => r.name)); return m.length ? `<b>${esc(g)}</b> (${m.length} / ${roster()[g].length}): ${m.map(esc).join(", ")}` : ""; }).filter(Boolean);
     if (blocks.length) h += `<div class="stat bad" style="margin:8px 0"><b style="font-size:17px">Тест тапсырмағандар (сүзгі бойынша)</b><span style="display:block;margin-top:4px">${blocks.join("<br>")}</span></div>`;
   }
+  { // who needs help now: shared weak skills ranked by how many students missed them
+    const need = skills.map((x) => ({ x, miss: sk[x].n - sk[x].c, n: sk[x].n, pc: sk[x].c / sk[x].n })).filter((y) => y.miss >= 3 && y.pc < 0.6).sort((u, v) => v.miss - u.miss || u.pc - v.pc).slice(0, 5);
+    if (need.length) h += `<div class="stat bad" style="margin:8px 0;text-align:left"><b style="font-size:17px">🚨 Қазір көмек керек</b><span style="display:block;margin:4px 0">Көп оқушы қате жіберген дағдылар (кемінде 3 оқушы):</span><ol style="margin:4px 0 8px 18px;padding:0">${need.map((y) => `<li><b>${code(y.x)}</b> ${esc(titles[y.x] || "")} — ${y.miss} оқушы қателесті (${Math.round(100 * y.pc)}% дұрыс)</li>`).join("")}</ol>
+      <button class="dbtn solid" id="nh-hw">📚 Үй тапсырмасы жасау</button> <button class="dbtn" id="nh-ws">🖨 Жұмыс парағы</button> <button class="dbtn" id="nh-lp">📋 Сабақ жоспары</button></div>`;
+    window.__need = need.map((y) => y.x);
+  }
   h += `<p class="legend"><span class="dot r"></span> 0–49% қиын <span class="dot y"></span> 50–74% орташа <span class="dot g"></span> 75–100% жақсы</p>`;
   h += chartsHtml(recs, st, names, tot, pct, stu);
   h += `<h2>1. Қай дағдыны қайталау керек?</h2><p class="sub">Реті жоғарыдағы «Дағдыларды сұрыптау» бойынша. Дағды атын басып, жаттығуды ашуға болады.</p>`;
@@ -467,6 +473,10 @@ function render() {
     h += `</table></div><p class="sub">Тақырыбын көру үшін бағанның үстіне меңзерді апарыңыз.</p></details>`;
   }
   $("out").innerHTML = h;
+  const nhb = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
+  nhb("nh-hw", () => { store.set("sanzhol.hw.preselect", window.__need); location.href = "homework.html"; });
+  nhb("nh-ws", () => { store.set("sanzhol.ws.preselect", window.__need); location.href = "worksheet.html"; });
+  nhb("nh-lp", () => lessonPlan());
   $("parall").onclick = parentAll;
   $("lessonbtn").onclick = lessonPlan;
   $("mk").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
@@ -523,7 +533,7 @@ $("pimp").addEventListener("click", async () => {
       const c = await unpackSP(tok); if (!c.n || !Array.isArray(c.s)) { bad++; continue; }
       const w = who(String(c.n).trim(), (c.g || "").trim()), key = w.key;
       L = L.filter((x) => !(x.key === key && x.date === c.d));
-      L.push({ key, pl: c.pl || {}, name: w.name, group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, xp: c.xp || 0, s: c.s }); ok++;
+      L.push({ key, pl: c.pl || {}, name: w.name, group: (c.g || "").trim(), date: c.d, st: c.st || 0, a30: c.a30 || 0, r: c.r || 0, q: c.q || 0, m: c.m || 0, rv: c.rv || 0, xp: c.xp || 0, mn: c.mn || 0, hw: c.hw || {}, s: c.s }); ok++;
     } catch { bad++; }
   }
   store.set("sanzhol.practice", L);
@@ -550,6 +560,22 @@ function renderPractice() {
     const eff = rows.map((r) => { const h = r.hist, last = h[h.length - 1], base = [...h].reverse().find((x) => days(x.date) - days(last.date) >= 7) || (h.length > 1 ? h[0] : null);
       return { r, dr: last.r - (base ? base.r : 0), dm: last.m - (base ? base.m : 0), first: !base }; }).filter((x) => x.dr > 0 || x.dm > 0).sort((a, b) => b.dr - a.dr || b.dm - a.dm);
     $("lb").innerHTML = eff.length ? `<h3>🏆 Апталық белсенділік рейтингі <small class="sub">(${g === "*" ? "барлық топ" : esc(g)})</small></h3><ol class="lbl">${eff.slice(0, 10).map((x, i) => `<li><b>${["🥇", "🥈", "🥉"][i] || ""} ${esc(x.r.name)}</b> <small>${esc(x.r.group || "")}</small> — +${x.dr} дұрыс жауап${x.dm > 0 ? `, +${x.dm} игерілген дағды` : ""}${x.first ? ' <small class="sub">(бірінші есеп: барлығы)</small>' : ""}</li>`).join("")}</ol><p class="sub">Рейтинг жауап санына (еңбекке) қарай, дұрыстығына емес. Апта сайын жаңа есептер жүктеңіз — айырма автоматты есептеледі.</p><button class="dbtn" onclick="window.print()">Басып шығару</button>` : "";
+  }
+  { // homework completion from practice reports
+    const A = store.get("sanzhol.assign", []), sel = $("hwsel"), cur = sel.value;
+    sel.innerHTML = A.length ? A.slice().reverse().map((d) => `<option value="${esc(d.id)}">${esc(d.t)} · ${esc(d.g || "")} · до ${esc(d.d)}</option>`).join("") : `<option value="">(тапсырма жоқ — «Үй тапсырмасы» бетінде жасаңыз)</option>`;
+    if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+    const d = A.find((x) => x.id === sel.value);
+    if (!d) $("hwout").innerHTML = "";
+    else {
+      const list = rows.filter((r) => !d.g || r.group === d.g), miss = d.g ? missingIn(d.g, list.map((r) => r.name)) : [];
+      const st = (r) => { const h = (r.hw || {})[d.id]; if (!h) return { k: "—", cls: "c0", sort: 0, txt: "бастаған жоқ" };
+        const done = d.sk.filter((x) => h[x] && h[x][1]).length; return done >= d.sk.length ? { k: "✅", cls: "c2", sort: 3, txt: "орындады" } : { k: "🟡", cls: "c1", sort: 2, txt: `${done} / ${d.sk.length}` }; };
+      const sorted = list.slice().sort((a, b) => st(a).sort - st(b).sort);
+      const late = new Date().toISOString().slice(0, 10) > d.d;
+      $("hwout").innerHTML = `<p class="sub">${esc(d.t)} · ${d.sk.length} дағды · мерзімі ${esc(d.d)}${late ? " (өтті)" : ""} · орындады: ${list.filter((r) => st(r).sort === 3).length} / ${list.length}${miss.length ? ` · есеп жібермегендер: ${miss.map(esc).join(", ")}` : ""}</p><div class="scroll"><table class="g"><tr><th>Оқушы</th><th>Күйі</th><th>Осы аптада, мин</th></tr>${sorted.map((r) => `<tr class="${st(r).cls}"><td class="n">${esc(r.name)}</td><td>${st(r).k} ${st(r).txt}</td><td>${r.mn || 0}</td></tr>`).join("")}</table></div>`;
+    }
+    sel.onchange = renderPractice;
   }
   $("wkbtn").onclick = () => { // short weekly message per student, Kazakh, ready for WhatsApp
     const msgs = rows.map((r) => {

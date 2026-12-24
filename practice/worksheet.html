@@ -79,6 +79,8 @@ let CUR, BYSEC = {}, TT = {}, E;
     }
   }
   $("tree").innerHTML = out.join("");
+  { let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.ws.preselect")) || []; } catch (e) {}
+    if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.ws.preselect"); } }
   $("tree").addEventListener("change", upd);
   $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
   $("per").addEventListener("input", upd); upd();
