@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — сынып есебі</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.row select,.row input{font-size:16px;padding:7px 9px;width:auto}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi.g{border-color:#9bd3ac}.kpi.y{border-color:#f0c36d}.kpi.r{border-color:#e9a3a0}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dde5ee;padding:5px 8px;text-align:center}table.t td.n{text-align:left}
+  .hb{background:#eef2f7;border-radius:5px;height:16px;position:relative;min-width:80px}.hb i{display:block;height:100%;border-radius:5px;background:#2f7de1}
+  .obs{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:8px 16px;margin:12px 0}.obs li{margin:6px 0}
+  .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+  @media print{.noprint,.tnav{display:none!important}body{background:#fff}.kpi,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>Сынып есебі (әкімшілікке)</h1>
+  <p class="sub noprint">Нәтижелер бетіне жүктелген оқушы есептерінен бір беттік есеп жасайды. Басып шығарыңыз немесе PDF сақтаңыз.</p>
+  <div class="row noprint"><label>Топ <select id="g"></select></label><label><input type="checkbox" id="hide"> Оқушы аттарын жасыру (№ ғана)</label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
+  <div id="out"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
+let TITLE = {};
+async function init() {
+  try { const ix = await (await fetch("content/index.json")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const reps = get("sanzhol.practice", []);
+  const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
+  if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
+  $("g").onchange = $("hide").onchange = render; render();
+}
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
+function render() {
+  const g = $("g").value, hide = $("hide").checked, all = get("sanzhol.practice", []).filter((x) => (x.group || "") === g), latest = {};
+  for (const x of all) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
+  const A = get("sanzhol.assign", []).filter((d) => !d.g || d.g === g), tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
+  const rows = Object.values(latest).map((x) => {
+    const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || "", prev = all.filter((y) => y.key === x.key && dd(x.date, y.date) >= 7).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, dm: prev ? x.m - prev.m : null, weak: x.s.filter((y) => !y[2] && y[1] < 60) };
+  }).sort((a, b) => a.x.name.localeCompare(b.x.name, "kk"));
+  const n = rows.length, active = rows.filter((r) => r.idle <= 7).length, pa = Math.round((100 * active) / n);
+  const mm = med(rows.map((r) => r.mn)), reached = rows.filter((r) => r.mn >= tgt).length;
+  const hws = A.slice(-3).map((d) => { const done = rows.filter((r) => r.x.hw && r.x.hw[d.id] && d.sk.every((k) => r.x.hw[d.id][k] && r.x.hw[d.id][k][1])).length; return { t: d.t, done, due: d.d }; });
+  const cnt = {}; for (const r of rows) for (const y of r.weak) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const grow = rows.filter((r) => r.dm !== null), gsum = grow.reduce((s, r) => s + r.dm, 0);
+  const tone = (v, hi, lo) => (v >= hi ? "g" : v >= lo ? "y" : "r");
+  const obs = [];
+  obs.push(`${n} оқушының ${active}-і (${pa}%) соңғы 7 күнде жаттықты.`);
+  obs.push(`Апталық минуттың медианасы ${mm} (мақсат ${tgt}); мақсатқа ${reached} оқушы жетті.`);
+  if (grow.length) obs.push(`Алдыңғы есептен бері игерілген дағдылар саны ${gsum >= 0 ? "+" : ""}${gsum} (${grow.length} оқушы бойынша).`);
+  if (top.length) obs.push(`Ең көп қиындық тудырған дағды: ${esc(TITLE[top[0][0]] || top[0][0])} (${top[0][1]} оқушы).`);
+  const quiet = rows.filter((r) => r.idle > 7).length; if (quiet) obs.push(`${quiet} оқушымен жеке жұмыс керек: 7 күннен артық жаттықпаған.`);
+  const nm = (r, i) => hide ? "№" + (i + 1) : esc(r.x.name);
+  $("out").innerHTML = `<h2 style="margin-top:6px">${esc(g || "Топ")} · ${today}</h2>
+    <div class="kpis"><div class="kpi ${tone(pa, 70, 40)}"><b>${pa}%</b><span>соңғы 7 күнде белсенді (${active}/${n})</span></div>
+    <div class="kpi ${tone(mm, tgt, tgt / 2)}"><b>${mm}</b><span>апталық минут, медиана (мақсат ${tgt})</span></div>
+    <div class="kpi"><b>${Math.round(rows.reduce((s, r) => s + r.m, 0) / n * 10) / 10}</b><span>игерілген дағды, орташа</span></div>
+    <div class="kpi ${tone(Math.round((100 * reached) / n), 60, 30)}"><b>${reached}/${n}</b><span>мақсатқа жеткен оқушы</span></div></div>
+    <div class="obs"><b>Қорытынды</b><ul>${obs.map((o) => `<li>${o}</li>`).join("")}</ul></div>
+    ${hws.length ? `<h2>Үй тапсырмасы</h2><table class="t"><tr><th>Тапсырма</th><th>Мерзімі</th><th>Орындады</th></tr>${hws.map((h) => `<tr><td class="n">${esc(h.t)}</td><td>${esc(h.due || "")}</td><td>${h.done}/${n}</td></tr>`).join("")}</table>` : ""}
+    ${top.length ? `<h2>Ең қиын дағдылар</h2><table class="t"><tr><th>Дағды</th><th>Қиналған оқушы</th></tr>${top.map(([id, c]) => `<tr><td class="n">${esc(id.toUpperCase())} ${esc(TITLE[id] || "")}</td><td>${c}/${n}</td></tr>`).join("")}</table>` : ""}
+    <h2>Оқушылар</h2><table class="t"><tr><th>${hide ? "№" : "Оқушы"}</th><th>Соңғы жаттығу</th><th>Минут</th><th>Игерген</th><th>Өсім</th><th>Әлсіз дағды</th></tr>
+    ${rows.map((r, i) => `<tr><td class="n">${nm(r, i)}</td><td>${r.idle >= 999 ? "—" : r.idle === 0 ? "бүгін" : r.idle + " күн бұрын"}</td><td><div class="hb"><i style="width:${Math.min(100, Math.round((100 * r.mn) / tgt))}%;background:${r.mn >= tgt ? "#2fa35b" : "#e8a317"}"></i></div>${r.mn}</td><td>${r.m}</td><td>${r.dm === null ? "—" : (r.dm >= 0 ? "+" : "") + r.dm}</td><td>${r.weak.length}</td></tr>`).join("")}</table>
+    <p class="sub" style="margin-top:14px">Деректер: оқушылардың сайттағы жаттығу есептері (соңғы жүктелгені), осы браузерде сақталған. Бұл — көмекші көрсеткіш, баға емес.</p>`;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
