@@ -105,13 +105,38 @@
      "тотықұс"
     ]
    ]
+  },
+  "pm": {
+   "pick": [
+    5,
+    10,
+    20,
+    25,
+    30,
+    40,
+    45,
+    50,
+    60,
+    75,
+    80
+   ]
+  },
+  "pq": {
+   "pick": [
+    16,
+    20,
+    25,
+    40,
+    50,
+    80
+   ]
   }
  },
  "where": [
   "e%10!==0||e>100"
  ],
  "derive": {
-  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>fin(q[1])&&String(q[1]).length<=5?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');const sum=(...a)=>a.reduce((x,y)=>add(x,y)),prod=(...a)=>a.reduce((x,y)=>mul(x,y));const Fp=q=>P(F(q)),Dp=q=>P(D(q)),Vp=q=>P(V(q)),val=q=>q[0]/q[1];return {sum,prod,Fp,Dp,Vp,val,G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>10000%q[1]===0?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');const sum=(...a)=>a.reduce((x,y)=>add(x,y)),prod=(...a)=>a.reduce((x,y)=>mul(x,y));const Fp=q=>P(F(q)),Dp=q=>P(D(q)),Vp=q=>P(V(q)),val=q=>q[0]/q[1];return {sum,prod,Fp,Dp,Vp,val,G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
   "es": "String(e/100).replace('.',',')",
   "e1": "e-100",
   "all": "100+g",
@@ -120,7 +145,9 @@
   "a": "H.V(H.r(n,n-1))",
   "a1": "H.V(H.r(n+1,n))",
   "a2": "H.V(H.r(n-1,n))",
-  "a3": "H.V(H.r(n,1))"
+  "a3": "H.V(H.r(n,1))",
+  "pmx": "H.S((100+pm)/100)",
+  "inv": "10000/pq"
  },
  "variants": [
   {
@@ -168,6 +195,26 @@
    ],
    "answerIndex": "0",
    "explain": "Соңғы баға алғашқының ({m}/{n}) бөлігі. Сондықтан алғашқы баға {a} есе артық."
+  },
+  {
+   "type": "number",
+   "text": "Бірінші сан екінші саннан {pm}%-ке артық. Бірінші сан екінші саннан неше есе артық?",
+   "fields": [
+    {
+     "answer": "(100+pm)/100"
+    }
+   ],
+   "explain": "Екінші сан 100%, бірінші сан 100% + {pm}%. Сондықтан ол {pmx} есе артық."
+  },
+  {
+   "type": "number",
+   "text": "Аулада тауықтар мен үйректер жүр. Тауық саны үйрек санының {pq}%-індей. Үйрек саны тауық санының неше процентіндей?",
+   "fields": [
+    {
+     "answer": "inv"
+    }
+   ],
+   "explain": "Үйрек саны 100 бөлік болса, тауық саны {pq} бөлік. 100 : {pq} · 100 = {inv}%."
   }
  ]
 }

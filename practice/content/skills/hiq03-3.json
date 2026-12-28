@@ -44,6 +44,12 @@
     1,
     1000000
    ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
   }
  },
  "where": [],
@@ -56,7 +62,8 @@
   "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
   "X1": "((K,r)=>{const a=r.int(2,30),b=a+r.int(1,15),c=r.int(2,30),d=c+r.int(1,15);const S=K.S;const l=a*c/100,u=b*d/100;const f=(x,y)=>x===y?undefined:`${x} < xy < ${y}`;\n return {t:`${S(a/10)} < x < ${S(b/10)} және ${S(c/10)} < y < ${S(d/10)} болса, xy көбейтіндісін бағала.`,o:K.opts(f(S(l),S(u)),[f(S((a+c)/10),S((b+d)/10)),a*d<b*c?f(S(a*d/100),S(b*c/100)):undefined,f(S(l*10),S(u*10)),f(S(l/10),S(u/10))]),e:`Шектері оң, сондықтан мүшелеп көбейтеміз: ${S(a/10)} · ${S(c/10)} = ${S(l)}, ${S(b/10)} · ${S(d/10)} = ${S(u)}.`}})(K,K.rng(seed*7919+517))",
   "X2": "((K,r)=>{const q=r.pick([5,7,9]),a=r.int(1,q-2),b=r.int(a+1,q-1),w=r.int(2,9),z=w+r.int(1,6);const f=(x,y)=>x===y?undefined:`${x} < ab < ${y}`;\n return {t:`${K.F(a,q)} < a < ${K.F(b,q)} және ${w} < b < ${z} болса, ab көбейтіндісін бағала.`,o:K.opts(f(K.F(a*w,q),K.F(b*z,q)),[f(K.F(a*z,q),K.F(b*w,q)),f(K.F(a+w*q,q),K.F(b+z*q,q)),f(K.F(a*w,q*w),K.F(b*z,q*w)),f(K.F(a,q*w),K.F(b,q*z)),f(K.F(a*w,q),K.F(b*w,q))]),e:`Төменгі шектерді және жоғарғы шектерді жеке көбейтеміз: ${K.F(a*w,q)} < ab < ${K.F(b*z,q)}.`}})(K,K.rng(seed*7919+105246))",
-  "X3": "((K,r)=>{const c=r.int(2,9),d=c+r.int(1,6),i=r.int(1,6),j=i+r.int(1,6);const S=K.S;const a=i*c/10,b=j*c/10;const f=(x,y)=>x===y?undefined:`${x} < a : b < ${y}`;const lo=K.F(i*c,10*d),hi=K.F(j,10);\n return {t:`${S(a)} < a < ${S(b)} және ${c} < b < ${d} болса, a : b бөліндісін бағала.`,o:K.opts(f(lo,hi),[f(K.F(i,10),K.F(j*c,10*d)),f(S(a*c),S(b*d)),f(K.F(10*c,i*c),K.F(10*d,j*c)),f(K.F(i*c,10*c),K.F(j*c,10*d)),f(K.F(i*c,10),hi),f(K.F(i,10),hi),f(lo,K.F(j*c,10))]),e:`Бөліндінің төменгі шегі: ${S(a)} : ${d}, жоғарғы шегі: ${S(b)} : ${c}. Сондықтан ${lo} < a : b < ${hi}.`}})(K,K.rng(seed*7919+209975))"
+  "X3": "((K,r)=>{const c=r.int(2,9),d=c+r.int(1,6),i=r.int(1,6),j=i+r.int(1,6);const S=K.S;const a=i*c/10,b=j*c/10;const f=(x,y)=>x===y?undefined:`${x} < a : b < ${y}`;const lo=K.F(i*c,10*d),hi=K.F(j,10);\n return {t:`${S(a)} < a < ${S(b)} және ${c} < b < ${d} болса, a : b бөліндісін бағала.`,o:K.opts(f(lo,hi),[f(K.F(i,10),K.F(j*c,10*d)),f(S(a*c),S(b*d)),f(K.F(10*c,i*c),K.F(10*d,j*c)),f(K.F(i*c,10*c),K.F(j*c,10*d)),f(K.F(i*c,10),hi),f(K.F(i,10),hi),f(lo,K.F(j*c,10))]),e:`Бөліндінің төменгі шегі: ${S(a)} : ${d}, жоғарғы шегі: ${S(b)} : ${c}. Сондықтан ${lo} < a : b < ${hi}.`}})(K,K.rng(seed*7919+209975))",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const [a,b,c,d]=P([[[1,3],[5,3],[3,4],[3,2]],[[5,4],[9,4],[4,5],[8,5]],[[6,5],[5,2],[5,6],[10,3]],[[3,2],[7,2],[2,3],[8,7]]]);const f=x=>F(x[0],x[1]),m=(x,y)=>F(x[0]*y[0],x[1]*y[1]),s=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const o=(l,u)=>l+' < xy < '+u;return Q(f(a)+' < x < '+f(b)+' және '+f(c)+' < y < '+f(d)+' болса, xy көбейтіндісін бағала.',[o(m(a,c),m(b,d)),o(m(a,d),m(b,c)),o(s(a,c),s(b,d)),o(m(a,c),m(b,c))],'Аралас сандарды бұрыс бөлшекке айналдырып, төменгі және жоғарғы шектерді бөлек көбейтеміз.');})(zs)"
  },
  "variants": [
   {
@@ -172,6 +179,18 @@
    ],
    "answerIndex": "0",
    "explain": "{X3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}"
   }
  ]
 }

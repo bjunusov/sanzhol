@@ -199,6 +199,26 @@
     4,
     5
    ]
+  },
+  "zx": {
+   "pick": [
+    "10",
+    "5",
+    "3",
+    "1,2",
+    "0,1",
+    "0,5",
+    "2,4",
+    "1,5"
+   ]
+  },
+  "zp": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
   }
  },
  "where": [
@@ -207,7 +227,7 @@
   "f1!=f2"
  ],
  "derive": {
-  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>fin(q[1])&&String(q[1]).length<=5?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');return {G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>10000%q[1]===0?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');return {G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
   "sup": "['','','²','³','⁴','⁵']",
   "em": "sup[m]",
   "ek": "sup[k]",
@@ -234,7 +254,11 @@
   "nb": "nm(sb)",
   "bs": "[c,f1,f2,a,b].slice(0,3+(m%3))",
   "pw": "bs.map((x,i)=>{const t=(i+k+a)%3; return t===0?'(−'+x+')':(t===1?'(−'+x+sup[2+(i%2)]+')':'(−'+x+')'+sup[2+((i+b)%2)])}).concat(z===2?['0']:[]).join(' · ')",
-  "sp": "z===2?0:bs.reduce((p,x,i)=>{const t=(i+k+a)%3; return p*(t===2?((i+b)%2?-1:1):-1)},1)"
+  "sp": "z===2?0:bs.reduce((p,x,i)=>{const t=(i+k+a)%3; return p*(t===2?((i+b)%2?-1:1):-1)},1)",
+  "zs": "sup[zp]",
+  "Ls": "H.S(L)",
+  "Rs": "H.S(R)",
+  "zex": "zp%2==0?'Жұп дәрежеде минус таңбасы жойылады, сондықтан мәндері тең.':'Тақ дәрежеде сол жағы теріс, оң жағы оң болады.'"
  },
  "variants": [
   {
@@ -246,7 +270,7 @@
     "="
    ],
    "answerIndex": "L<R?0:(L>R?1:2)",
-   "explain": "Теріс санның жұп дәрежесі оң, тақ дәрежесі теріс болады.",
+   "explain": "Теріс санның жұп дәрежесі оң, тақ дәрежесі теріс болады. Мұнда сол жағы {Ls}, оң жағы {Rs}.",
    "shuffle": false
   },
   {
@@ -296,6 +320,18 @@
    ],
    "answerIndex": "cnt%2==0?0:1",
    "explain": "Теріс көбейткіштер саны {cnt}. Жұп болса 1, тақ болса −1."
+  },
+  {
+   "type": "text",
+   "text": "Есептемей салыстыр: (−{zx}){zs} және {zx}{zs}",
+   "options": [
+    "<",
+    ">",
+    "="
+   ],
+   "answerIndex": "zp%2==0?2:0",
+   "explain": "{zex}",
+   "shuffle": false
   }
  ]
 }

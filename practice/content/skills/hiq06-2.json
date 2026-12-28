@@ -8,6 +8,12 @@
     1,
     1000000
    ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
   }
  },
  "where": [],
@@ -16,7 +22,8 @@
   "V1": "((K,r)=>{const give=(op,B,f)=>{f=f||K.S;const s=(o,v)=>'x '+o+' '+f(v);const good=s(op,B);return K.opts(good,[s(K.FL[op],B),s(op,-B),s(K.ST[op],B),s(K.FL[op],-B),s(op,B+1),s(op,B-1)])};const b=r.nz(-30,30),c=r.int(-25,25),op0=r.pick(K.SG),neg=r.bit();const op=neg?K.FL[op0]:op0;const B=neg?b-c:c-b;const L=neg?`${b} − x`:`x ${b>0?'+':'−'} ${Math.abs(b)}`;\n return {t:`Теңсіздікті шеш: ${neg?(b<0?`−x − ${-b}`:L):L} ${op0} ${K.S(c)}.`,o:give(op,B),e:neg?`−x ${op0} ${K.S(c-b)}. Екі жағын −1 санына көбейтеміз, таңба өзгереді: x ${op} ${K.S(B)}.`:`Санды қарама-қарсы таңбамен екінші жаққа көшіреміз: x ${op} ${K.S(B)}.`}})(K,K.rng(seed*7919+519))",
   "V2": "((K,r)=>{const give=(op,B,f)=>{f=f||K.S;const s=(o,v)=>'x '+o+' '+f(v);const good=s(op,B);return K.opts(good,[s(K.FL[op],B),s(op,-B),s(K.ST[op],B),s(K.FL[op],-B),s(op,B+1),s(op,B-1)])};const a=r.int(2,12)*(r.bit()?1:-1),c=r.int(-9,9),B=r.nz(-12,12);let k=a-c;const d=a-c;if(!d)return {t:'Теңсіздікті шеш: 5x − 3 > 2x + 9.',o:['x > 4','x < 4','x > 2','x > −4'],e:'3x > 12, x > 4.'};\n const b=r.nz(-30,30),s=b+d*B,op0=r.pick(K.SG);const op=d<0?K.FL[op0]:op0;\n return {t:`Теңсіздікті шеш: ${K.lin(a,b)} ${op0} ${K.lin(c,s)}.`,o:give(op,B),e:`x бар мүшелерді бір жаққа, сандарды екінші жаққа жинаймыз: ${K.T(d,'x')} ${op0} ${K.S(s-b)}, сонда x ${op} ${K.S(B)}.`}})(K,K.rng(seed*7919+105248))",
   "V3": "((K,r)=>{const give=(op,B,f)=>{f=f||K.S;const s=(o,v)=>'x '+o+' '+f(v);const good=s(op,B);return K.opts(good,[s(K.FL[op],B),s(op,-B),s(K.ST[op],B),s(K.FL[op],-B),s(op,B+1),s(op,B-1)])};const a=r.int(2,9),c=r.nz(-9,9),neg=r.bit(),op0=r.pick(K.SG);const op=neg?K.FL[op0]:op0;const B=neg?-a*c:a*c;\n return {t:`Теңсіздікті шеш: ${neg?'−':''}x/${a} ${op0} ${K.S(c)}.`,o:K.opts('x '+op+' '+K.S(B),['x '+K.FL[op]+' '+K.S(B),'x '+op+' '+K.S(-B),'x '+op+' '+K.F(c,a),'x '+op+' '+K.S(c+a),'x '+K.ST[op]+' '+K.S(B)]),e:`Екі жағын ${neg?'−':''}${a} санына көбейтеміз${neg?', теріс сан болғандықтан таңба өзгереді':''}: x ${op} ${K.S(B)}.`}})(K,K.rng(seed*7919+209977))",
-  "V4": "((K,r)=>{const give=(op,B,f)=>{f=f||K.S;const s=(o,v)=>'x '+o+' '+f(v);const good=s(op,B);return K.opts(good,[s(K.FL[op],B),s(op,-B),s(K.ST[op],B),s(K.FL[op],-B),s(op,B+1),s(op,B-1)])};let a=r.int(3,15),c=r.nz(-20,20);if(c%a===0)c+=1;const neg=r.bit(),b=r.nz(-20,20),op0=r.pick(K.SG);const k=neg?-a:a;const d=b+c;const op=neg?K.FL[op0]:op0;const n=neg?-c:c;\n const f=(o,p,q)=>'x '+o+' '+K.F(p,q);const good=f(op,n,a);\n return {t:`Теңсіздікті шеш: ${K.lin(k,b)} ${op0} ${K.S(d)}.`,o:K.opts(good,[f(K.FL[op],n,a),f(op,-n,a),f(op,neg?-a:a,c),f(op,neg?-(d+b):d+b,a),f(K.ST[op],n,a)]),e:`${K.T(k,'x')} ${op0} ${K.S(c)}. ${K.S(k)} санына бөлеміз${neg?', таңба өзгереді':''}: ${good}.`}})(K,K.rng(seed*7919+314706))"
+  "V4": "((K,r)=>{const give=(op,B,f)=>{f=f||K.S;const s=(o,v)=>'x '+o+' '+f(v);const good=s(op,B);return K.opts(good,[s(K.FL[op],B),s(op,-B),s(K.ST[op],B),s(K.FL[op],-B),s(op,B+1),s(op,B-1)])};let a=r.int(3,15),c=r.nz(-20,20);if(c%a===0)c+=1;const neg=r.bit(),b=r.nz(-20,20),op0=r.pick(K.SG);const k=neg?-a:a;const d=b+c;const op=neg?K.FL[op0]:op0;const n=neg?-c:c;\n const f=(o,p,q)=>'x '+o+' '+K.F(p,q);const good=f(op,n,a);\n return {t:`Теңсіздікті шеш: ${K.lin(k,b)} ${op0} ${K.S(d)}.`,o:K.opts(good,[f(K.FL[op],n,a),f(op,-n,a),f(op,neg?-a:a,c),f(op,neg?-(d+b):d+b,a),f(K.ST[op],n,a)]),e:`${K.T(k,'x')} ${op0} ${K.S(c)}. ${K.S(k)} санына бөлеміз${neg?', таңба өзгереді':''}: ${good}.`}})(K,K.rng(seed*7919+314706))",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const k=P([1.2,1.5,2.5,6.5,7.5,0.4]),x=I(2,12),b=I(1,9),neg=P([false,true]),op=P(['<','>','≤','≥']);const fl={'<':'>','>':'<','≤':'≥','≥':'≤'}[op],st={'<':'≤','>':'≥','≤':'<','≥':'>'}[op];const K=neg?-k:k,c=Math.round((K*x+b)*10)/10;const r=neg?fl:op;const iv=(o,v)=>o==='<'?'(−∞; '+S(v)+')':o==='≤'?'(−∞; '+S(v)+']':o==='>'?'('+S(v)+'; +∞)':'['+S(v)+'; +∞)';const fr={'<':'>','>':'<','≤':'≥','≥':'≤'}[r];return Q('Теңсіздікті шешіп, шешімдер жиынын сан аралығымен жаз: '+S(K)+'x + '+b+' '+op+' '+S(c)+'.',[iv(r,x),iv(fr,x),iv(r,-x),iv(st===op?r:{'<':'≤','>':'≥','≤':'<','≥':'>'}[r],x)],S(K)+'x '+op+' '+S(Math.round((c-b)*10)/10)+'. '+S(K)+' санына бөлеміз'+(neg?', таңба өзгереді':'')+': x '+r+' '+S(x)+'.');})(zs)"
  },
  "variants": [
   {
@@ -66,6 +73,18 @@
    ],
    "answerIndex": "0",
    "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}"
   }
  ]
 }

@@ -44,6 +44,12 @@
     10,
     30
    ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
   }
  },
  "where": [],
@@ -52,7 +58,8 @@
   "V1": "((p,H)=>{const r=((q,H)=>{const k=q.v%2?-q.k:q.k;const x=q.x0;const b=-k*x;const pos=q.s===0;const s=pos?'>':'<';const r=k<0?H.FL[s]:s;const E=k<0?`${H.S(b)} − ${-k}x`:`${k}x${H.J(b)}`;\n   return {t:`x-тің қандай мәндерінде ${E} өрнегінің мәні ${pos?'оң':'теріс'} сан болады?`,o:[`x ${r} ${H.S(x)}`,`x ${H.FL[r]} ${H.S(x)}`,`x ${r} ${H.S(x===0?1:-x)}`,`x ${H.FL[r]} ${H.S(x===0?-1:-x)}`],e:`${E} ${s} 0 теңсіздігін шешеміз${k<0?' (теріс санға бөлгенде таңба өзгереді)':''}: x ${r} ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,x0,s,v,n},H)",
   "V2": "((p,H)=>{const r=((q,H)=>{const p=q.k,d=q.p,k=p-d===0?p-1:d;const x=q.x0;const c=p-k;const b=q.m;const a=c*x-b;const pos=q.s===0;const s=pos?'>':'<';const E=`${H.S(a)} + ${H.T(p,'x')} − (${H.T(k,'x')} − ${b})`;const r=c<0?H.FL[s]:s;const wrong=H.F(-(a-b),c);\n   return {t:`x-тің қандай мәндерінде ${E} өрнегінің мәні ${pos?'оң':'теріс'} сан болады?`,o:[`x ${r} ${H.S(x)}`,`x ${H.FL[r]} ${H.S(x)}`,`x ${r} ${wrong}`,`x ${r} ${H.S(x===0?1:-x)}`],e:`Жақшаның алдында минус тұр, таңбалар өзгереді: ${H.T(c,'x')}${H.J(a+b)} ${s} 0. Сонда x ${r} ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,x0,s,v,n},H)",
   "V3": "((p,H)=>{const r=((q,H)=>{const k=q.v<2?q.k:-q.k;const x=q.x0;const b=-k*x;const c=q.p*(q.v%2?-1:1);const lt=q.s===0;const s=lt?'<':'>';const need=(c>0)===lt?'<':'>';const r=k<0?H.FL[need]:need;const D=k<0?`${H.S(b)} − ${-k}x`:`${k}x${H.J(b)}`;\n   return {t:`${H.S(c)} : (${D}) ${s} 0 теңсіздігін шеш.`,o:[`x ${r} ${H.S(x)}`,`x ${H.FL[r]} ${H.S(x)}`,`x ${r} ${H.S(x===0?1:-x)}`,`x ${H.ST[r]} ${H.S(x)}`],e:`Бөліндінің мәні ${lt?'теріс':'оң'} болуы үшін алымы мен бөлімінің таңбалары ${lt?'әртүрлі':'бірдей'} болуы керек, яғни ${D} ${need} 0. Сонда x ${r} ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,x0,s,v,n},H)",
-  "V4": "((p,H)=>{const r=((q,H)=>{const k=q.k,x=q.x0,m=k*x;const neg=q.s===0;const E=`${k}x${H.J(-m)}`,F=`${H.S(m)} − ${k}x`;const rhs=neg?(m===0?`−${k}x`:F):E;const r=neg?'≤':'≥';\n   return {t:`x-тің қандай мәндерінде |${E}| = ${rhs} теңдігі тура болады?`,o:[`x ${r} ${H.S(x)}`,`x ${H.FL[r]} ${H.S(x)}`,`x = ${H.S(x)}`,`x ${r} ${H.S(x===0?1:-x)}`],e:neg?`|a| = −a теңдігі a ≤ 0 болғанда тура: ${E} ≤ 0, яғни x ≤ ${H.S(x)}.`:`|a| = a теңдігі a ≥ 0 болғанда тура: ${E} ≥ 0, яғни x ≥ ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,x0,s,v,n},H)"
+  "V4": "((p,H)=>{const r=((q,H)=>{const k=q.k,x=q.x0,m=k*x;const neg=q.s===0;const E=`${k}x${H.J(-m)}`,F=`${H.S(m)} − ${k}x`;const rhs=neg?(m===0?`−${k}x`:F):E;const r=neg?'≤':'≥';\n   return {t:`x-тің қандай мәндерінде |${E}| = ${rhs} теңдігі тура болады?`,o:[`x ${r} ${H.S(x)}`,`x ${H.FL[r]} ${H.S(x)}`,`x = ${H.S(x)}`,`x ${r} ${H.S(x===0?1:-x)}`],e:neg?`|a| = −a теңдігі a ≤ 0 болғанда тура: ${E} ≤ 0, яғни x ≤ ${H.S(x)}.`:`|a| = a теңдігі a ≥ 0 болғанда тура: ${E} ≥ 0, яғни x ≥ ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,x0,s,v,n},H)",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const k=I(2,7),x=I(2,9),pos=P([true,false]);const d=I(1,9);/* kx - d = root condition */const b=I(2,6),m=b*x;return Q('c-ның қандай мәндерінде '+k+'x + c = '+b+'c − '+d+' теңдеуінің түбірі '+(pos?'оң':'теріс')+' болады?',(()=>{const v=F(d,b-1),s=pos?'>':'<',w=pos?'<':'>';return ['c '+s+' '+v,'c '+w+' '+v,'c '+s+' −'+v,'c '+s+' '+F(d,b)]})(),'x = ('+(b===2?'':b-1)+'c − '+d+') : '+k+'. Түбірдің таңбасы '+(b===2?'':b-1)+'c − '+d+' өрнегінің таңбасымен бірдей.');})(zs)"
  },
  "variants": [
   {
@@ -102,6 +109,18 @@
    ],
    "answerIndex": "V4.i",
    "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}"
   }
  ]
 }

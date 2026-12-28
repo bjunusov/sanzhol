@@ -147,6 +147,24 @@
      "ks": "0,5"
     }
    ]
+  },
+  "D": {
+   "pick": [
+    2,
+    3,
+    5,
+    10,
+    20
+   ]
+  },
+  "D2": {
+   "pick": [
+    4,
+    6,
+    8,
+    30,
+    100
+   ]
   }
  },
  "where": [
@@ -164,7 +182,7 @@
   "f": "'y = '+String(Math.round((m)*100)/100).replace('.',',').replace('-','−')+'x'",
   "g1": "'y = '+((x,y)=>{const g=(a,b)=>b?g(b,a%b):a;const d=g(Math.abs(x),Math.abs(y))||1;let p=x/d,q=y/d;const s=p*q<0?'−':'';p=Math.abs(p);q=Math.abs(q);return q==1?s+p:s+'('+p+'/'+q+')'})(1,m)+'x'",
   "g2": "'y = '+String(Math.round((-m)*100)/100).replace('.',',').replace('-','−')+'x'",
-  "g3": "'y = x + '+String(Math.round((m*x-x)*100)/100).replace('.',',').replace('-','−')",
+  "g3": "'y = x '+(m*x-x<0?'− ':'+ ')+String(Math.abs(m*x-x))",
   "tpx": "[[0,0],[t,d]]",
   "ymax": "2*d",
   "ys2": "d/2",
@@ -188,7 +206,9 @@
   "sst": "sn.k*2",
   "kn1": "kk.v<0?String(-kk.v).replace('.',','):'−'+String(kk.v).replace('.',',')",
   "kn2": "String(Math.round(1/kk.v*100)/100).replace('.',',').replace('-','−')",
-  "kn3": "String(kk.x).replace('.',',')"
+  "kn3": "String(kk.x).replace('.',',')",
+  "Cl": "Math.round(314*D)/100",
+  "Cl2": "Math.round(314*D2)/100"
  },
  "variants": [
   {
@@ -492,6 +512,30 @@
      }
     ]
    }
+  },
+  {
+   "type": "number",
+   "text": "Шеңбер ұзындығы C оның диаметріне D тура пропорционал: C = 3,14D. D = {D} дм болғанда C-ны, ал C = {Cl2} дм болғанда D-ны табыңыз.",
+   "fields": [
+    {
+     "label": "C",
+     "answer": "Cl",
+     "unit": "дм"
+    },
+    {
+     "label": "D",
+     "answer": "D2",
+     "unit": "дм"
+    }
+   ],
+   "explain": "C = 3,14 ∙ {D} = {Cl} дм. D = {Cl2} : 3,14 = {D2} дм.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "Math.round(314*Cl2)/100",
+     "msg": "D табу үшін C-ны 3,14-ке бөл."
+    }
+   ]
   }
  ]
 }

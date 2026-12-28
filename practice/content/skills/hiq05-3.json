@@ -50,6 +50,12 @@
     0,
     4
    ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
   }
  },
  "where": [],
@@ -57,7 +63,11 @@
   "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
   "V1": "((p,H)=>{const r=((q,H)=>{const mk=(q,H)=>{const I=Infinity;const a=q.a,c=a+q.g,b=c+q.h,d=b+q.j;const L=q.l<2,R=q.l%2===0,L2=q.r<2,R2=q.r%2===0;\n const kinds=[[H.I(a,L,b,R),H.I(c,L2,d,R2)],[H.I(-I,0,b,R),H.I(c,L2,I,0)],[H.I(a,L,b,R),H.I(c,L2,I,0)],[H.I(-I,0,b,R),H.I(c,L2,d,R2)],[H.I(a,L,c,R),H.I(b,L2,d,R2)],[H.I(a,L,d,R),H.I(c,L2,b,R2)],[H.I(a,L,I,0),H.I(c,L2,I,0)]];return {kinds,a,b,c,d}};const say=(x,H)=>{const e=(v,f)=>`${H.S(v)} (${f?'боялған':'боялмаған'})`;if(x.l===-Infinity)return `${e(x.u,x.uc)} нүктесінен солға қарай`;if(x.u===Infinity)return `${e(x.l,x.lc)} нүктесінен оңға қарай`;return `${e(x.l,x.lc)} мен ${e(x.u,x.uc)} арасы`};return ((q,H,mk,say)=>{const [x,y]=mk(q,H).kinds[q.k];const r=H.and(x,y);const flip=(z)=>H.I(z.l,!z.lc,z.u,!z.uc);\n   return {t:`Координаталық түзуде екі аралық штрихталған. Біріншісі: ${say(x,H)}. Екіншісі: ${say(y,H)}. Олардың қиылысуын тап.`,o:[H.iv(r),H.or(x,y),H.iv(H.and(flip(x),flip(y))),H.iv(x),H.iv(y),'∅'].filter((v,i,a)=>a.indexOf(v)===i).slice(0,4),e:`Қиылысу — екі аралыққа да ортақ бөлік: ${H.iv(r)}.`}})(q,H,mk,say)})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,h,j,l,r,k,v},H)",
   "V2": "((p,H)=>{const r=((q,H)=>{const mk=(q,H)=>{const I=Infinity;const a=q.a,c=a+q.g,b=c+q.h,d=b+q.j;const L=q.l<2,R=q.l%2===0,L2=q.r<2,R2=q.r%2===0;\n const kinds=[[H.I(a,L,b,R),H.I(c,L2,d,R2)],[H.I(-I,0,b,R),H.I(c,L2,I,0)],[H.I(a,L,b,R),H.I(c,L2,I,0)],[H.I(-I,0,b,R),H.I(c,L2,d,R2)],[H.I(a,L,c,R),H.I(b,L2,d,R2)],[H.I(a,L,d,R),H.I(c,L2,b,R2)],[H.I(a,L,I,0),H.I(c,L2,I,0)]];return {kinds,a,b,c,d}};const say=(x,H)=>{const e=(v,f)=>`${H.S(v)} (${f?'боялған':'боялмаған'})`;if(x.l===-Infinity)return `${e(x.u,x.uc)} нүктесінен солға қарай`;if(x.u===Infinity)return `${e(x.l,x.lc)} нүктесінен оңға қарай`;return `${e(x.l,x.lc)} мен ${e(x.u,x.uc)} арасы`};return ((q,H,mk,say)=>{const [x,y]=mk(q,H).kinds[q.k];const r=H.or(x,y);const flip=(z)=>H.I(z.l,!z.lc,z.u,!z.uc);\n   return {t:`Координаталық түзуде екі аралық штрихталған. Біріншісі: ${say(x,H)}. Екіншісі: ${say(y,H)}. Олардың бірігуін тап.`,o:[r,H.iv(H.and(x,y)),H.or(flip(x),flip(y)),H.iv(x),H.iv(y),'(−∞; +∞)'].filter((v,i,a)=>a.indexOf(v)===i).slice(0,4),e:`Бірігу — аралықтардың ең болмағанда біреуіне жататын барлық сандар: ${r}.`}})(q,H,mk,say)})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,h,j,l,r,k,v},H)",
-  "V3": "((p,H)=>{const r=((q,H)=>{const mk=(q,H)=>{const I=Infinity;const a=q.a,c=a+q.g,b=c+q.h,d=b+q.j;const L=q.l<2,R=q.l%2===0,L2=q.r<2,R2=q.r%2===0;\n const kinds=[[H.I(a,L,b,R),H.I(c,L2,d,R2)],[H.I(-I,0,b,R),H.I(c,L2,I,0)],[H.I(a,L,b,R),H.I(c,L2,I,0)],[H.I(-I,0,b,R),H.I(c,L2,d,R2)],[H.I(a,L,c,R),H.I(b,L2,d,R2)],[H.I(a,L,d,R),H.I(c,L2,b,R2)],[H.I(a,L,I,0),H.I(c,L2,I,0)]];return {kinds,a,b,c,d}};const say=(x,H)=>{const e=(v,f)=>`${H.S(v)} (${f?'боялған':'боялмаған'})`;if(x.l===-Infinity)return `${e(x.u,x.uc)} нүктесінен солға қарай`;if(x.u===Infinity)return `${e(x.l,x.lc)} нүктесінен оңға қарай`;return `${e(x.l,x.lc)} мен ${e(x.u,x.uc)} арасы`};return ((q,H,mk,say)=>{const m=mk(q,H);const [x,y]=m.kinds[[0,2,3,5][q.k%4]];const r=H.and(x,y);const cand=[m.a,m.b,m.c,m.d,m.a-2,m.d+2,Math.floor((m.c+m.b)/2),m.c-1,m.b+1];\n   const yes=cand.filter(v=>H.has(r,v)),no=cand.filter((v,i)=>!H.has(r,v)&&cand.indexOf(v)===i);const g=H.rot(yes.length?yes:[0],q.v);const w=no.slice(q.v%2,q.v%2+3);\n   return {t:`Бірінші аралық: ${say(x,H)}. Екінші аралық: ${say(y,H)}. Қай сан олардың қиылысуына тиісті?`,o:[yes.length?H.S(g):'ондай сан жоқ',...w.map(H.S)],e:`Қиылысу: ${H.iv(r)}.`}})(q,H,mk,say)})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,h,j,l,r,k,v},H)"
+  "V3": "((p,H)=>{const r=((q,H)=>{const mk=(q,H)=>{const I=Infinity;const a=q.a,c=a+q.g,b=c+q.h,d=b+q.j;const L=q.l<2,R=q.l%2===0,L2=q.r<2,R2=q.r%2===0;\n const kinds=[[H.I(a,L,b,R),H.I(c,L2,d,R2)],[H.I(-I,0,b,R),H.I(c,L2,I,0)],[H.I(a,L,b,R),H.I(c,L2,I,0)],[H.I(-I,0,b,R),H.I(c,L2,d,R2)],[H.I(a,L,c,R),H.I(b,L2,d,R2)],[H.I(a,L,d,R),H.I(c,L2,b,R2)],[H.I(a,L,I,0),H.I(c,L2,I,0)]];return {kinds,a,b,c,d}};const say=(x,H)=>{const e=(v,f)=>`${H.S(v)} (${f?'боялған':'боялмаған'})`;if(x.l===-Infinity)return `${e(x.u,x.uc)} нүктесінен солға қарай`;if(x.u===Infinity)return `${e(x.l,x.lc)} нүктесінен оңға қарай`;return `${e(x.l,x.lc)} мен ${e(x.u,x.uc)} арасы`};return ((q,H,mk,say)=>{const m=mk(q,H);const [x,y]=m.kinds[[0,2,3,5][q.k%4]];const r=H.and(x,y);const cand=[m.a,m.b,m.c,m.d,m.a-2,m.d+2,Math.floor((m.c+m.b)/2),m.c-1,m.b+1];\n   const yes=cand.filter(v=>H.has(r,v)),no=cand.filter((v,i)=>!H.has(r,v)&&cand.indexOf(v)===i);const g=H.rot(yes.length?yes:[0],q.v);const w=no.slice(q.v%2,q.v%2+3);\n   return {t:`Бірінші аралық: ${say(x,H)}. Екінші аралық: ${say(y,H)}. Қай сан олардың қиылысуына тиісті?`,o:[yes.length?H.S(g):'ондай сан жоқ',...w.map(H.S)],e:`Қиылысу: ${H.iv(r)}.`}})(q,H,mk,say)})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,h,j,l,r,k,v},H)",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const p1=I(-12,-2),p2=p1+I(1,4),p3=p2+I(1,4),p4=p3+I(1,4);const iv=(x,a,b,y)=>(x?'[':'(')+S(a)+'; '+S(b)+(y?']':')');const c1=false,c2=true;const o=[iv(c2,p2,p3,c1),iv(!c2,p2,p3,c1),iv(c2,p2,p3,!c1),iv(c1,p1,p4,c2)];const e='Қиылысу — екі аралыққа да ортақ бөлік: '+o[0]+'.';return {...Q('Суретте екі сан аралығы бірінің үстіне бірі кескінделген. Олардың қиылысуын тап.',o,e),s1:S(p1),s2:S(p2),s3:S(p3),s4:S(p4)};})(zs)",
+  "Z2": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const p1=I(-12,-2),p2=p1+I(1,4),p3=p2+I(1,4),p4=p3+I(1,4);const iv=(x,a,b,y)=>(x?'[':'(')+S(a)+'; '+S(b)+(y?']':')');const c1=true,c2=false;const o=[iv(c2,p2,p3,c1),iv(!c2,p2,p3,c1),iv(c2,p2,p3,!c1),iv(c1,p1,p4,c2)];const e='Қиылысу — екі аралыққа да ортақ бөлік: '+o[0]+'.';return {...Q('Суретте екі сан аралығы бірінің үстіне бірі кескінделген. Олардың қиылысуын тап.',o,e),s1:S(p1),s2:S(p2),s3:S(p3),s4:S(p4)};})(zs)",
+  "Z3": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const p1=I(-12,-2),p2=p1+I(1,4),p3=p2+I(1,4),p4=p3+I(1,4);const iv=(x,a,b,y)=>(x?'[':'(')+S(a)+'; '+S(b)+(y?']':')');const c1=false,c2=true;const o=[iv(c1,p1,p4,c2),iv(!c1,p1,p4,c2),iv(c1,p1,p4,!c2),iv(c2,p2,p3,c1)];const e='Бірігу — кемінде бір аралыққа жататын барлық сандар: '+o[0]+'.';return {...Q('Суретте екі сан аралығы бірінің үстіне бірі кескінделген. Олардың бірігуін тап.',o,e),s1:S(p1),s2:S(p2),s3:S(p3),s4:S(p4)};})(zs)",
+  "Z4": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const p1=I(-12,-2),p2=p1+I(1,4),p3=p2+I(1,4),p4=p3+I(1,4);const iv=(x,a,b,y)=>(x?'[':'(')+S(a)+'; '+S(b)+(y?']':')');const c1=true,c2=false;const o=[iv(c1,p1,p4,c2),iv(!c1,p1,p4,c2),iv(c1,p1,p4,!c2),iv(c2,p2,p3,c1)];const e='Бірігу — кемінде бір аралыққа жататын барлық сандар: '+o[0]+'.';return {...Q('Суретте екі сан аралығы бірінің үстіне бірі кескінделген. Олардың бірігуін тап.',o,e),s1:S(p1),s2:S(p2),s3:S(p3),s4:S(p4)};})(zs)"
  },
  "variants": [
   {
@@ -95,6 +105,638 @@
    ],
    "answerIndex": "V3.i",
    "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       6,
+       0
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1.22,
+       1.2
+      ],
+      "to": [
+       6.78,
+       1.2
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       1,
+       1.2
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       0
+      ],
+      "to": [
+       1,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       7,
+       1.2
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       7,
+       0
+      ],
+      "to": [
+       7,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4,
+       2.4
+      ],
+      "to": [
+       10,
+       2.4
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       4,
+       2.4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4,
+       0
+      ],
+      "to": [
+       4,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       10,
+       2.4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       10,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       -0.7
+      ],
+      "text": "{Z1.s1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       -0.7
+      ],
+      "text": "{Z1.s2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       7,
+       -0.7
+      ],
+      "text": "{Z1.s3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       -0.7
+      ],
+      "text": "{Z1.s4}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{Z2.t}",
+   "options": [
+    "{Z2.o0}",
+    "{Z2.o1}",
+    "{Z2.o2}",
+    "{Z2.o3}"
+   ],
+   "answerIndex": "Z2.i",
+   "explain": "{Z2.e}",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       6,
+       0
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       1.2
+      ],
+      "to": [
+       7,
+       1.2
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       1,
+       1.2
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       0
+      ],
+      "to": [
+       1,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       7,
+       1.2
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       7,
+       0
+      ],
+      "to": [
+       7,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4.22,
+       2.4
+      ],
+      "to": [
+       9.78,
+       2.4
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       4,
+       2.4
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4,
+       0
+      ],
+      "to": [
+       4,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       10,
+       2.4
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       10,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       -0.7
+      ],
+      "text": "{Z2.s1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       -0.7
+      ],
+      "text": "{Z2.s2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       7,
+       -0.7
+      ],
+      "text": "{Z2.s3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       -0.7
+      ],
+      "text": "{Z2.s4}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{Z3.t}",
+   "options": [
+    "{Z3.o0}",
+    "{Z3.o1}",
+    "{Z3.o2}",
+    "{Z3.o3}"
+   ],
+   "answerIndex": "Z3.i",
+   "explain": "{Z3.e}",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       6,
+       0
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1.22,
+       1.2
+      ],
+      "to": [
+       6.78,
+       1.2
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       1,
+       1.2
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       0
+      ],
+      "to": [
+       1,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       7,
+       1.2
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       7,
+       0
+      ],
+      "to": [
+       7,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4,
+       2.4
+      ],
+      "to": [
+       10,
+       2.4
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       4,
+       2.4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4,
+       0
+      ],
+      "to": [
+       4,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       10,
+       2.4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       10,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       -0.7
+      ],
+      "text": "{Z3.s1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       -0.7
+      ],
+      "text": "{Z3.s2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       7,
+       -0.7
+      ],
+      "text": "{Z3.s3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       -0.7
+      ],
+      "text": "{Z3.s4}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{Z4.t}",
+   "options": [
+    "{Z4.o0}",
+    "{Z4.o1}",
+    "{Z4.o2}",
+    "{Z4.o3}"
+   ],
+   "answerIndex": "Z4.i",
+   "explain": "{Z4.e}",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       6,
+       0
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       1.2
+      ],
+      "to": [
+       7,
+       1.2
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       1,
+       1.2
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       0
+      ],
+      "to": [
+       1,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       7,
+       1.2
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       7,
+       0
+      ],
+      "to": [
+       7,
+       0.98
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4.22,
+       2.4
+      ],
+      "to": [
+       9.78,
+       2.4
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       4,
+       2.4
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4,
+       0
+      ],
+      "to": [
+       4,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       10,
+       2.4
+      ],
+      "r": 0.22
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       10,
+       2.1799999999999997
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       -0.7
+      ],
+      "text": "{Z4.s1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       -0.7
+      ],
+      "text": "{Z4.s2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       7,
+       -0.7
+      ],
+      "text": "{Z4.s3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       -0.7
+      ],
+      "text": "{Z4.s4}"
+     }
+    ]
+   }
   }
  ]
 }

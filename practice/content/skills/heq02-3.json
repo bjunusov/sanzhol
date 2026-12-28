@@ -87,13 +87,44 @@
     45.9,
     10
    ]
+  },
+  "kz": {
+   "pick": [
+    2,
+    4,
+    5
+   ]
+  },
+  "mz": {
+   "int": [
+    1,
+    19
+   ]
+  },
+  "bz": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "pz": {
+   "pick": [
+    5.2,
+    6.7,
+    12.3,
+    26.9,
+    3.4,
+    0.8
+   ]
   }
  },
  "where": [
   "a!=b",
   "a!=c",
   "b!=c",
-  "d!=2*a"
+  "d!=2*a",
+  "mz%kz!==0",
+  "mz/kz!==bz"
  ],
  "derive": {
   "Z": "(n)=>{const r=Math.round(n*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
@@ -119,7 +150,12 @@
   "v0": "Z(s)",
   "v1": "Z(-s)",
   "v2": "Z(Math.round(-w*s*10)/10)",
-  "v3": "Z(-g)"
+  "v3": "Z(-g)",
+  "rz": "Z(mz/kz)",
+  "n0": "Ls([mz/kz,bz])",
+  "n1": "Ls([-mz/kz,bz])",
+  "n2": "Ls([-mz/kz,mz/kz,bz])",
+  "n3": "Ls([mz/kz,-bz])"
  },
  "variants": [
   {
@@ -170,6 +206,29 @@
    ],
    "answerIndex": "0",
    "explain": "−{gg} нөлге тең емес, сондықтан {lin} = 0. Осыдан x = {v0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: |{kz}x − {mz}| · (x − {bz}) = 0",
+   "options": [
+    "{n0}",
+    "{n1}",
+    "{n2}",
+    "{n3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{kz}x − {mz} = 0 болса, x = {rz}. x − {bz} = 0 болса, x = {bz}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: ({pz} − x) · {gg} = 0",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "pz"
+    }
+   ],
+   "explain": "{gg} нөлге тең емес, сондықтан {pz} − x = 0. Осыдан x = {pz}."
   }
  ]
 }

@@ -97,10 +97,29 @@
     2,
     6
    ]
+  },
+  "za": {
+   "int": [
+    120,
+    990
+   ]
+  },
+  "zs": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "zm": {
+   "int": [
+    15,
+    890
+   ]
   }
  },
  "where": [
-  "n1!=n2"
+  "n1!=n2",
+  "za!=zm"
  ],
  "derive": {
   "D": "(v)=>{v=Math.round(v*10000)/10000;return (v<0?'−':'')+String(Math.abs(v)).replace('.',',')}",
@@ -136,7 +155,12 @@
   "v3o0": "D(va-vb)",
   "v3o1": "D(vb-va)",
   "v3o2": "D(va+vb)",
-  "v3o3": "D(-(va+vb))"
+  "v3o3": "D(-(va+vb))",
+  "z": "D(zs*za)",
+  "zo0": "D(zs*za-zm)",
+  "zo1": "D(zs*za+zm)",
+  "zo2": "D(zm-zs*za)",
+  "zo3": "D(-(zs*za+zm))"
  },
  "variants": [
   {
@@ -186,6 +210,18 @@
    ],
    "answerIndex": "0",
    "explain": "Сандар: {va} және {vb}. Айырымы: {va} − {vb} = {res4}."
+  },
+  {
+   "type": "text",
+   "text": "{z} санын {zm} бірлікке кемітіңіз. Шыққан санды табыңыз.",
+   "options": [
+    "{zo0}",
+    "{zo1}",
+    "{zo2}",
+    "{zo3}"
+   ],
+   "answerIndex": "0",
+   "explain": "«Кеміту» дегені азайту: {z} − {zm} = {zo0}."
   }
  ]
 }

@@ -119,13 +119,32 @@
     8,
     9
    ]
+  },
+  "bm": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "km": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "cm": {
+   "int": [
+    1,
+    12
+   ]
   }
  },
  "where": [
   "Math.abs(b)!==c",
   "p!==s",
   "Math.abs((c2-b2)/k2*100-Math.round((c2-b2)/k2*100))<1e-9",
-  "Math.abs((-c2-b2)/k2*100-Math.round((-c2-b2)/k2*100))<1e-9"
+  "Math.abs((-c2-b2)/k2*100-Math.round((-c2-b2)/k2*100))<1e-9",
+  "bm!==cm"
  ],
  "derive": {
   "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
@@ -155,7 +174,13 @@
   "R3": "two2(-n*s,p,n*s,p)",
   "v1": "q+' = '+F(n*s,p)",
   "v2": "two2(-p,n*s,p,n*s)",
-  "v3": "two2(-n*p,s,n*p,s)"
+  "v3": "two2(-n*p,s,n*p,s)",
+  "lo": "(bm-cm)/km",
+  "hi": "(bm+cm)/km",
+  "r0": "'x = '+F(bm-cm,km)+' және x = '+F(bm+cm,km)",
+  "r1": "'x = '+F(-bm-cm,km)+' және x = '+F(cm-bm,km)",
+  "r2": "'x = '+F(bm+cm,km)",
+  "r3": "'x = '+F(-cm,km)+' және x = '+F(cm,km)"
  },
  "variants": [
   {
@@ -205,6 +230,18 @@
    ],
    "answerIndex": "0",
    "explain": "{n} : |{q}| = ({p}/{s}), сондықтан |{q}| = {n} · {s} : {p}. Сонда {R3}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n|{bm} − {km}x| = {cm}",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{bm} − {km}x = {cm} немесе {bm} − {km}x = −{cm}. Екі теңдеуді шешсек, {r0}."
   }
  ]
 }

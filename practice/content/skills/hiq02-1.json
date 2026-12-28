@@ -38,6 +38,12 @@
     1,
     1000000
    ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
   }
  },
  "where": [],
@@ -50,7 +56,9 @@
   "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
   "X1": "((K,r)=>{const L=r.shuf(['a','b','c','d','m','n','k','p']).slice(0,3);const [x,y,z]=L;const up=r.bit();const s=up?'<':'>';\n return {t:`${x} ${s} ${y} және ${y} ${s} ${z} болса, ${x} мен ${z} сандарын салыстыр: ${x} * ${z}.`,o:['>','<','='],i:up?1:0,e:`Теңсіздіктің транзитивтік қасиеті бойынша ${x} ${s} ${z}.`}})(K,K.rng(seed*7919+514))",
   "X2": "((K,r)=>{const [x,y]=r.shuf(['a','b','c','m','n','x','y']).slice(0,2);const k=r.int(2,9),s=r.bit()?'<':'>';const op=r.int(0,3);const neg=op<2;\n const F=v=>op===0?`−${k}${v}`:op===1?`${k} − ${v}`:op===2?`${k}${v}`:`${v} + ${k}`;const given=`${F(x)} ${s} ${F(y)}`;const res=neg?K.FL[s]:s;\n return {t:`${given} екені белгілі. ${x} мен ${y} сандарын салыстыр: ${x} * ${y}.`,o:['>','<','='],i:['>','<'].indexOf(res),e:neg?`Теріс санға көбейткенде не бөлгенде таңба өзгереді, сондықтан ${x} ${res} ${y}.`:`Бұл амалда таңба өзгермейді: ${x} ${res} ${y}.`}})(K,K.rng(seed*7919+105243))",
-  "X3": "((K,r)=>{const q=r.pick([3,4,5,7]),p=r.int(1,q-1);const g=K.g(p,q),P=p/g,Q=q/g;const neg=r.bit();const a=r.nz(-6,6)*P,b=a+r.int(1,5)*P;const d=(neg?'−':'')+`(${P}/${Q})`;const div=v=>K.F((neg?-v:v)*Q,P);const res=neg?'>':'<';\n const mul=v=>K.F((neg?-v:v)*P,Q);\n return {t:`${K.S(a)} < ${K.S(b)} теңсіздігінің екі жақ бөлігін ${d} санына бөлгенде шығатын тура теңсіздікті таңда.`,o:K.opts(`${div(a)} ${res} ${div(b)}`,[`${div(a)} ${K.FL[res]} ${div(b)}`,`${mul(a)} ${res} ${mul(b)}`,`${mul(a)} ${K.FL[res]} ${mul(b)}`,`${div(a)} ${res} ${K.S(b)}`,`${K.S(a)} ${res} ${div(b)}`]),e:`Бөлшекке бөлу үшін оған кері санға көбейтеміз. ${neg?'Сан теріс болғандықтан таңба өзгереді':'Сан оң болғандықтан таңба өзгермейді'}: ${div(a)} ${res} ${div(b)}.`}})(K,K.rng(seed*7919+209972))"
+  "X3": "((K,r)=>{const q=r.pick([3,4,5,7]),p=r.int(1,q-1);const g=K.g(p,q),P=p/g,Q=q/g;const neg=r.bit();const a=r.nz(-6,6)*P,b=a+r.int(1,5)*P;const d=(neg?'−':'')+`(${P}/${Q})`;const div=v=>K.F((neg?-v:v)*Q,P);const res=neg?'>':'<';\n const mul=v=>K.F((neg?-v:v)*P,Q);\n return {t:`${K.S(a)} < ${K.S(b)} теңсіздігінің екі жақ бөлігін ${d} санына бөлгенде шығатын тура теңсіздікті таңда.`,o:K.opts(`${div(a)} ${res} ${div(b)}`,[`${div(a)} ${K.FL[res]} ${div(b)}`,`${mul(a)} ${res} ${mul(b)}`,`${mul(a)} ${K.FL[res]} ${mul(b)}`,`${div(a)} ${res} ${K.S(b)}`,`${K.S(a)} ${res} ${div(b)}`]),e:`Бөлшекке бөлу үшін оған кері санға көбейтеміз. ${neg?'Сан теріс болғандықтан таңба өзгереді':'Сан оң болғандықтан таңба өзгермейді'}: ${div(a)} ${res} ${div(b)}.`}})(K,K.rng(seed*7919+209972))",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const a=I(2,6),b=I(1,9),c=I(1,9),k=I(2,7);const L=a+'x − '+b,R='x + '+c;return Q(L+' < '+R+' теңсіздігінің екі жағына да '+k+'x қосқанда шығатын тура теңсіздікті таңда.',[(a+k)+'x − '+b+' < '+(k+1)+'x + '+c,(a+k)+'x − '+b+' > '+(k+1)+'x + '+c,(a+k)+'x − '+b+' < x + '+c,a+'x − '+b+' < '+(k+1)+'x + '+c],'Екі жаққа бірдей өрнек қосқанда таңба өзгермейді, өрнек екі жаққа да қосылады.');})(zs)",
+  "Z2": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const d=P([8,9,12]),n=I(1,d-1),b=I(2,9),m=P([2,3,4,6]);const k=-m;const L=F(-n,d),R=S(b);const l=F(-n*k,d),r=S(b*k);return Q(L+' < '+R+' теңсіздігінің екі жақ бөлігін −'+m+' санына көбейткенде шығатын тура теңсіздікті таңда.',[l+' > '+r,l+' < '+r,F(n*k,d)+' > '+r,l+' > '+S(b)],'Теріс санға көбейткенде таңба қарама-қарсыға өзгереді: '+l+' > '+r+'.');})(zs)"
  },
  "variants": [
   {
@@ -136,6 +144,30 @@
    ],
    "answerIndex": "0",
    "explain": "{X3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z2.t}",
+   "options": [
+    "{Z2.o0}",
+    "{Z2.o1}",
+    "{Z2.o2}",
+    "{Z2.o3}"
+   ],
+   "answerIndex": "Z2.i",
+   "explain": "{Z2.e}"
   }
  ]
 }

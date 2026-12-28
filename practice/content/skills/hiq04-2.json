@@ -32,6 +32,12 @@
     0,
     2
    ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
   }
  },
  "where": [],
@@ -39,7 +45,9 @@
   "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
   "V1": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w;const lc=q.k<2,uc=q.k%2===0;const d=(x,y)=>`${H.S(a)} нүктесі ${x?'боялған':'боялмаған'}, ${H.S(b)} нүктесі ${y?'боялған':'боялмаған'}, арасы штрихталған`;\n   return {t:`${H.iv(H.I(a,lc,b,uc))} аралығын координаталық түзуде кескіндегенде сурет қандай болады?`,o:[d(lc,uc),d(!lc,uc),d(lc,!uc),d(!lc,!uc)],e:'Квадрат жақшаның нүктесі боялады, дөңгелек жақшаның нүктесі боялмайды.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,k,s,v},H)",
   "V2": "((p,H)=>{const r=((q,H)=>{const a=q.a;const s=H.SG[q.k];const v=H.rot(['x','y','z'],q.v);const right=s==='>'||s==='≥',fill=s==='≤'||s==='≥';const d=(f,r)=>`${H.S(a)} нүктесі ${f?'боялған':'боялмаған'}, одан ${r?'оңға':'солға'} қарай штрихталған`;\n   return {t:`${v} ${s} ${H.S(a)} теңсіздігінің шешімін координаталық түзуде қалай кескіндейді?`,o:[d(fill,right),d(!fill,right),d(fill,!right),d(!fill,!right)],e:`${right?'Үлкен сандар оң жақта':'Кіші сандар сол жақта'}; ${fill?'қатаң емес теңсіздікте нүкте боялады':'қатаң теңсіздікте нүкте боялмайды'}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,k,s,v},H)",
-  "V3": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w;const lc=q.k<2,uc=q.k%2===0;const x=H.I(a,lc,b,uc);\n   return {t:`Координаталық түзуде ${H.S(a)} нүктесі ${lc?'боялған':'боялмаған'}, ${H.S(b)} нүктесі ${uc?'боялған':'боялмаған'}, арасы штрихталуы керек. Қай аралықтың суреті осындай болады?`,o:[H.iv(x),H.iv(H.I(a,!lc,b,uc)),H.iv(H.I(a,lc,b,!uc)),H.iv(H.I(a,!lc,b,!uc))],e:`Боялған нүкте — квадрат жақша, боялмаған нүкте — дөңгелек жақша: ${H.iv(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,k,s,v},H)"
+  "V3": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w;const lc=q.k<2,uc=q.k%2===0;const x=H.I(a,lc,b,uc);\n   return {t:`Координаталық түзуде ${H.S(a)} нүктесі ${lc?'боялған':'боялмаған'}, ${H.S(b)} нүктесі ${uc?'боялған':'боялмаған'}, арасы штрихталуы керек. Қай аралықтың суреті осындай болады?`,o:[H.iv(x),H.iv(H.I(a,!lc,b,uc)),H.iv(H.I(a,lc,b,!uc)),H.iv(H.I(a,!lc,b,!uc))],e:`Боялған нүкте — квадрат жақша, боялмаған нүкте — дөңгелек жақша: ${H.iv(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,k,s,v},H)",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const a=I(-9,9),f=P([1,0]),v=P(['x','y','z']);const R=r=>v+(r?(f?' ≥ ':' > '):(f?' ≤ ':' < '))+S(a);const R2=r=>v+(r?(f?' > ':' ≥ '):(f?' < ':' ≤ '))+S(a);return {...Q('Суретте қай теңсіздіктің шешімі кескінделген?',[R(true),R2(true),R(false),R2(false)],'Боялған нүкте — қатаң емес, боялмаған нүкте — қатаң теңсіздік; сызылған жаққа қарай таңба таңдалады.'),a,lo:a-5,hi:a+5,open:!f};})(zs)",
+  "Z2": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const a=I(-9,9),f=P([1,0]),v=P(['x','y','z']);const R=r=>v+(r?(f?' ≥ ':' > '):(f?' ≤ ':' < '))+S(a);const R2=r=>v+(r?(f?' > ':' ≥ '):(f?' < ':' ≤ '))+S(a);return {...Q('Суретте қай теңсіздіктің шешімі кескінделген?',[R(false),R2(false),R(true),R2(true)],'Боялған нүкте — қатаң емес, боялмаған нүкте — қатаң теңсіздік; сызылған жаққа қарай таңба таңдалады.'),a,lo:a-5,hi:a+5,open:!f};})(zs)"
  },
  "variants": [
   {
@@ -77,6 +85,58 @@
    ],
    "answerIndex": "V3.i",
    "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}",
+   "figure": {
+    "type": "numberline",
+    "from": "Z1.lo",
+    "to": "Z1.hi",
+    "numbers": [
+     "Z1.a"
+    ],
+    "intervals": [
+     {
+      "from": "Z1.a",
+      "fromOpen": "Z1.open"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{Z2.t}",
+   "options": [
+    "{Z2.o0}",
+    "{Z2.o1}",
+    "{Z2.o2}",
+    "{Z2.o3}"
+   ],
+   "answerIndex": "Z2.i",
+   "explain": "{Z2.e}",
+   "figure": {
+    "type": "numberline",
+    "from": "Z2.lo",
+    "to": "Z2.hi",
+    "numbers": [
+     "Z2.a"
+    ],
+    "intervals": [
+     {
+      "to": "Z2.a",
+      "toOpen": "Z2.open"
+     }
+    ]
+   }
   }
  ]
 }

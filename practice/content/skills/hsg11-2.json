@@ -111,12 +111,19 @@
     false,
     true
    ]
+  },
+  "j2": {
+   "int": [
+    1,
+    6
+   ]
   }
  },
  "where": [
   "n<d",
   "mn<md",
-  "(mn%3!=0||md%3!=0)"
+  "(mn%3!=0||md%3!=0)",
+  "j!=j2"
  ],
  "derive": {
   "ks": "String(Math.round((a/10)*100)/100).replace('.',',').replace('-','−')",
@@ -144,7 +151,9 @@
   "ys": "f(my)",
   "z1": "f(-my)",
   "z2": "f(-(mw+mn)*mx/md)",
-  "z3": "f(-mw*mx)"
+  "z3": "f(-mw*mx)",
+  "x2": "d*j2",
+  "y2": "n*j2"
  },
  "variants": [
   {
@@ -185,18 +194,18 @@
   },
   {
    "type": "number",
-   "text": "y = ({n}/{d})x. x = {xx} болғандағы y-ті және y = {yy} болғандағы x-ті табыңыз.",
+   "text": "y = ({n}/{d})x. x = {xx} болғандағы y-ті және y = {y2} болғандағы x-ті табыңыз.",
    "fields": [
     {
-     "answer": "yy",
-     "label": "x = {xx} болғанда y"
+     "label": "x = {xx} болғанда y",
+     "answer": "yy"
     },
     {
-     "answer": "xx",
-     "label": "y = {yy} болғанда x"
+     "label": "y = {y2} болғанда x",
+     "answer": "x2"
     }
    ],
-   "explain": "y = ({n}/{d}) ∙ {xx} = {yy}; x = {yy} : ({n}/{d}) = {xx}.",
+   "explain": "y = ({n}/{d}) ∙ {xx} = {yy}; x = {y2} : ({n}/{d}) = {x2}.",
    "mistakes": [
     {
      "field": 0,

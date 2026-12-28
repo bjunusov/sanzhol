@@ -32,6 +32,12 @@
     0,
     1
    ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
   }
  },
  "where": [
@@ -41,7 +47,8 @@
   "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
   "V1": "((p,H)=>{const r=((p,H)=>{const s=p.k?'<':'>';const d=s==='<'?1:-1;const a=p.a,b=a+d*p.g,c=p.c,e=c+d*p.h;\n   return {t:`Теңсіздіктерді мүшелеп қос: ${H.S(a)} ${s} ${H.S(b)} және ${H.S(c)} ${s} ${H.S(e)}.`,o:[`${H.S(a+c)} ${s} ${H.S(b+e)}`,`${H.S(a+c)} ${H.FL[s]} ${H.S(b+e)}`,`${H.S(a+b)} ${s} ${H.S(c+e)}`,`${H.S(a+e)} ${s} ${H.S(b+c)}`],e:`Сол жақтарын сол жақтарымен, оң жақтарын оң жақтарымен қосамыз: ${H.S(a)} + ${H.P(c)} = ${H.S(a+c)}, ${H.S(b)} + ${H.P(e)} = ${H.S(b+e)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,h,k},H)",
   "V2": "((p,H)=>{const r=((p,H)=>{const a=p.a/2,b=a+p.g,c=p.c/2,d=c+p.h;\n   return {t:`${H.S(a)} < x < ${H.S(b)} және ${H.S(c)} < y < ${H.S(d)} теңсіздіктерін мүшелеп қос.`,o:[`${H.S(a+c)} < x + y < ${H.S(b+d)}`,`${H.S(a+d)} < x + y < ${H.S(b+c)}`,`${H.S(a-d)} < x + y < ${H.S(b-c)}`,`${H.S(a+c)} < x + y < ${H.S(b+c)}`],e:`Төменгі шектерін бөлек, жоғарғы шектерін бөлек қосамыз.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,h,k},H)",
-  "V3": "((p,H)=>{const r=((p,H)=>{const a=p.a,c=p.c,g=p.g,h=p.h;\n   const good=p.k?`${H.S(a)} < ${H.S(a+g)} және ${H.S(c)} < ${H.S(c+h)}`:`${H.S(a+g)} > ${H.S(a)} және ${H.S(c+h)} > ${H.S(c)}`;\n   return {t:'Қай жұп теңсіздікті бірден мүшелеп қосуға болады?',o:[good,`${H.S(a)} < ${H.S(a+g)} және ${H.S(c+h)} > ${H.S(c)}`,`${H.S(a+g)} > ${H.S(a)} және ${H.S(c)} < ${H.S(c+h)}`,`${H.S(a)} < ${H.S(a+g)} және ${H.S(c+h+1)} > ${H.S(c-1)}`],e:'Мүшелеп қосу үшін екі теңсіздіктің таңбалары бірдей болуы керек.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,h,k},H)"
+  "V3": "((p,H)=>{const r=((p,H)=>{const a=p.a,c=p.c,g=p.g,h=p.h;\n   const good=p.k?`${H.S(a)} < ${H.S(a+g)} және ${H.S(c)} < ${H.S(c+h)}`:`${H.S(a+g)} > ${H.S(a)} және ${H.S(c+h)} > ${H.S(c)}`;\n   return {t:'Қай жұп теңсіздікті бірден мүшелеп қосуға болады?',o:[good,`${H.S(a)} < ${H.S(a+g)} және ${H.S(c+h)} > ${H.S(c)}`,`${H.S(a+g)} > ${H.S(a)} және ${H.S(c)} < ${H.S(c+h)}`,`${H.S(a)} < ${H.S(a+g)} және ${H.S(c+h+1)} > ${H.S(c-1)}`],e:'Мүшелеп қосу үшін екі теңсіздіктің таңбалары бірдей болуы керек.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,h,k},H)",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const d=P([8,12,16]),a=I(3,d-1),b=I(1,a-1),p=I(2,7),q=I(p+1,12);return Q('Теңсіздіктерді мүшелеп қос: '+F(a,d)+' > '+F(b,d)+' және −'+p+' > −'+q+'.',[F(a-p*d,d)+' > '+F(b-q*d,d),F(a-p*d,d)+' < '+F(b-q*d,d),F(a+p*d,d)+' > '+F(b+q*d,d),F(a-q*d,d)+' > '+F(b-p*d,d)],'Сол жақтарын сол жақтарымен, оң жақтарын оң жақтарымен қосамыз.');})(zs)"
  },
  "variants": [
   {
@@ -79,6 +86,18 @@
    ],
    "answerIndex": "V3.i",
    "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}"
   }
  ]
 }

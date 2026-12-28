@@ -160,7 +160,11 @@
   "x1+sg*lx!=y1+ly",
   "7+s1*a>=0",
   "13+s2*b<=20",
-  "a!=b||s1!=s2"
+  "a!=b||s1!=s2",
+  "who.k!=2||n<=3",
+  "who.k!=20||n<=6",
+  "Math.abs(x1+sg*lx)<=7",
+  "Math.abs(y1+ly)<=7"
  ],
  "derive": {
   "f": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*100)/100).replace('.',',')",
@@ -188,7 +192,12 @@
   "qa": "pt(y1,x1)",
   "qb": "pt(y1+ly,x1+sg*lx)",
   "ma": "pt(-x1,y1)",
-  "mb": "pt(-(x1+sg*lx),y1+ly)"
+  "mb": "pt(-(x1+sg*lx),y1+ly)",
+  "ux": "hz?sg:0",
+  "uy": "hz?0:sg",
+  "len5": "Math.sqrt(lx*lx+ly*ly)",
+  "wx": "sg*lx/len5",
+  "wy": "ly/len5"
  },
  "variants": [
   {
@@ -609,6 +618,30 @@
    "figure": {
     "type": "shape",
     "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -6.6,
+       0
+      ],
+      "to": [
+       6.6,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       -6.6
+      ],
+      "to": [
+       0,
+       6.6
+      ],
+      "dashed": true
+     },
      {
       "kind": "ray",
       "from": [
@@ -1305,6 +1338,26 @@
        "x2",
        "y2"
       ]
+     },
+     {
+      "from": [
+       "x2",
+       "y2"
+      ],
+      "to": [
+       "x2-1.2*ux+(1)*0.5*uy",
+       "y2-1.2*uy-(1)*0.5*ux"
+      ]
+     },
+     {
+      "from": [
+       "x2",
+       "y2"
+      ],
+      "to": [
+       "x2-1.2*ux+(-1)*0.5*uy",
+       "y2-1.2*uy-(-1)*0.5*ux"
+      ]
      }
     ]
    },
@@ -1358,6 +1411,26 @@
       "to": [
        "x3",
        "y3"
+      ]
+     },
+     {
+      "from": [
+       "x3",
+       "y3"
+      ],
+      "to": [
+       "x3-1.2*wx+(1)*0.5*wy",
+       "y3-1.2*wy-(1)*0.5*wx"
+      ]
+     },
+     {
+      "from": [
+       "x3",
+       "y3"
+      ],
+      "to": [
+       "x3-1.2*wx+(-1)*0.5*wy",
+       "y3-1.2*wy-(-1)*0.5*wx"
       ]
      }
     ]
