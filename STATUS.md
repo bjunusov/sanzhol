@@ -209,3 +209,9 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - 36 new skills BG01-BG36 for the biggest computable gaps found in the grade 5-6 Kazakh book sorting (interval intersection, mixed numbers, percent of a number, rounding, river/chase motion, simple equations, decimal/fraction conversion, perimeter/area/volume, etc.). They sit in their textbook sections (curriculum-map) and in topic "bg-gaps" in the old list.
 - Checked: check-skills 8 runs OK, coverage STALE 0, on-screen sweep clean.
 - Kazakh wording needs a native check. Still missing (need pictures or drawing): constructions, measuring, reading charts, plotting points.
+
+## Grade 5 textbooks re-sorted chapter by chapter (proposal, teacher review pending; 2026-12-28)
+- `practice/content/proposals/books-g5-deep-map.json`: both Kazakh textbooks, 424 atomic skills, 2599 entries (ids and skill names only), 95 unassigned. 111 skills marked existing, 147 new but partly covered, 166 new (matched mostly by title; check generators before reusing).
+- Replaces the shallow `books-g5-kk-map.json` as the basis for new generators. Nothing is built or applied yet.
+- Teacher reviews the private board "Grade 5 sorting: review boards" (claude.ai/artifact/9iZnuwPxs426y73iFpnW59) and pastes "Copy my decisions" back. Exercise text lives only there.
+- Open: drawing/measuring tasks (multiple-choice or leave out), decimal word problems separate or merged with fraction ones, mistakes found in the books, native Kazakh check of titles.
