@@ -1,0 +1,175 @@
+{
+ "id": "qqt11-2",
+ "title": "Қосынды мен көбейтінді арқылы симметриялы жүйені шешу",
+ "source": "Grade 8 textbooks, QT11.2",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "w": {
+   "pick": [
+    {
+     "a": 1,
+     "b": 2
+    },
+    {
+     "a": 2,
+     "b": 4
+    },
+    {
+     "a": 3,
+     "b": 6
+    },
+    {
+     "a": 4,
+     "b": 8
+    },
+    {
+     "a": 5,
+     "b": 10
+    },
+    {
+     "a": 6,
+     "b": 12
+    }
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a>b"
+ ],
+ "derive": {
+  "F": "x=>String(Math.round(x*100)/100).replace('-','−').replace('.',',')",
+  "T": "(c,s)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1&&s?'':String(Math.abs(c)).replace('.',','))+s",
+  "TM": "h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return a&&b?a+' сағат '+b+' минут':a?a+' сағат':b+' минут'}",
+  "S": "a*a+b*b",
+  "p": "a*b",
+  "p2": "2*a*b",
+  "s": "a+b",
+  "sq": "(a+b)*(a+b)",
+  "sm": "w.a+w.b",
+  "kk": "F((w.a**3+w.b**3)/(w.a*w.b))",
+  "pr": "w.a*w.b",
+  "sm2": "a+b",
+  "pr2": "a*b",
+  "A": "a+b+a*b",
+  "B": "a*a+a*b+b*b",
+  "AB": "a+b+a*b+a*a+a*b+b*b"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шеш: x² + y² = {S}, xy = {p}",
+   "options": [
+    "({a}; {b}), ({b}; {a}), (−{a}; −{b}), (−{b}; −{a})",
+    "({a}; {b}), ({b}; {a})",
+    "({a}; {b}), (−{a}; −{b})",
+    "({a}; {b}), ({b}; {a}), (−{a}; {b}), ({a}; −{b})"
+   ],
+   "answerIndex": "0",
+   "explain": "(x + y)² = x² + y² + 2xy = {sq}, яғни x + y = ±{s}. xy = {p} бола отырып, төрт жұп шығады."
+  },
+  {
+   "type": "choice",
+   "text": "x² + y² = {S} және xy = {p} болса, |x + y| нешеге тең?",
+   "answer": "s",
+   "distractors": [
+    "sq",
+    "S+p",
+    "Math.abs(a-b)",
+    "S",
+    "2*p",
+    "s+1"
+   ],
+   "hints": [
+    "Бұл (x + y)². Квадрат түбір алу керек.",
+    "2xy қосу керек, xy емес.",
+    "Бұл |x − y|.",
+    "",
+    "",
+    ""
+   ],
+   "explain": "(x + y)² = x² + y² + 2xy = {S} + {p2} = {sq}, |x + y| = {s}."
+  },
+  {
+   "type": "choice",
+   "text": "x²/y + y²/x = {kk}, x + y = {sm} болса, xy нешеге тең?",
+   "answer": "w.a*w.b",
+   "distractors": [
+    "w.a+w.b",
+    "w.a*w.a",
+    "w.b*w.b",
+    "2*w.a*w.b",
+    "w.a*w.b+w.a",
+    "w.a*w.b-1"
+   ],
+   "hints": [
+    "Бұл x + y, көбейтінді емес.",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Теңдеудің сол жағы (x³ + y³) : (xy) = (s³ − 3s·xy) : (xy), мұнда s = x + y = {sm}. Осыдан xy = {pr}."
+  },
+  {
+   "type": "number",
+   "text": "Жүйенің оң шешімін тап: 1/x + 1/y = ({sm2}/{pr2}), x + y = {sm2}",
+   "fields": [
+    {
+     "label": "Кіші сан",
+     "answer": "Math.min(a,b)"
+    },
+    {
+     "label": "Үлкен сан",
+     "answer": "Math.max(a,b)"
+    }
+   ],
+   "explain": "1/x + 1/y = (x + y) : (xy), сондықтан xy = {pr2}. x пен y — t² − {sm2}t + {pr2} = 0 түбірлері."
+  },
+  {
+   "type": "number",
+   "text": "Жүйенің оң шешімін тап (x > y): x + y + xy = {A}, x² + xy + y² = {B}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "Math.max(a,b)"
+    },
+    {
+     "label": "y =",
+     "answer": "Math.min(a,b)"
+    }
+   ],
+   "explain": "u = x + y, v = xy деп белгілесек: u + v = {A}, u² − v = {B}. Қоссақ u² + u = {AB}, u = {s}, v = {p}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.min(a,b)",
+     "msg": "x > y шарты бойынша үлкен сан x."
+    }
+   ]
+  }
+ ]
+}

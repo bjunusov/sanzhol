@@ -1,0 +1,135 @@
+{
+ "id": "qrt10-4",
+ "title": "Калькулятормен түбірлі өрнектің жуық мәнін табу",
+ "source": "Grade 8 textbooks, qrt10-4",
+ "params": {
+  "n": {
+   "int": [
+    1000,
+    9999
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    10,
+    11
+   ]
+  },
+  "b": {
+   "pick": [
+    13,
+    14,
+    15,
+    17,
+    19,
+    21
+   ]
+  },
+  "d": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "Math.sqrt(n)%1!==0",
+  "Math.sqrt(d/10)%1!==0",
+  "d%10!==0"
+ ],
+ "derive": {
+  "F": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "r1": "Math.round(Math.sqrt(n)*100)/100",
+  "r2": "Math.round((Math.sqrt(a)+Math.sqrt(b))*100)/100",
+  "r3": "Math.round(Math.sqrt(k+Math.sqrt(a))*100)/100",
+  "dd": "d/10",
+  "r4": "Math.round(c*Math.sqrt(dd)*100)/100"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Калькулятормен √{n} мәнін табыңдар. Жауабын жүздік үлеске дейін дөңгелектеңдер.",
+   "fields": [
+    {
+     "answer": "Math.round(Math.sqrt(n)*100)/100"
+    }
+   ],
+   "explain": "√{n} ≈ {r1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n/2",
+     "msg": "Квадрат түбір алу 2-ге бөлу емес."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Калькулятормен √{a} + √{b} мәнін табыңдар. Жауабын жүздік үлеске дейін дөңгелектеңдер.",
+   "fields": [
+    {
+     "answer": "Math.round((Math.sqrt(a)+Math.sqrt(b))*100)/100"
+    }
+   ],
+   "explain": "Әр түбірді бөлек тауып қосамыз: ≈ {r2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(Math.sqrt(a+b)*100)/100",
+     "msg": "√a + √b және √(a + b) тең емес."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Калькулятормен √({k} + √{a}) мәнін табыңдар. Жауабын жүздік үлеске дейін дөңгелектеңдер.",
+   "fields": [
+    {
+     "answer": "Math.round(Math.sqrt(k+Math.sqrt(a))*100)/100"
+    }
+   ],
+   "explain": "Алдымен ішкі түбірді табамыз, {k} қосамыз, содан түбір аламыз: ≈ {r3}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((Math.sqrt(k)+Math.sqrt(Math.sqrt(a)))*100)/100",
+     "msg": "Алдымен қосып, содан кейін түбір алу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Калькулятормен {c} · √{dd} мәнін табыңдар. Жауабын жүздік үлеске дейін дөңгелектеңдер.",
+   "fields": [
+    {
+     "answer": "Math.round(c*Math.sqrt(dd)*100)/100"
+    }
+   ],
+   "explain": "√{dd} мәнін дөңгелектемей {c} санына көбейтеміз: ≈ {r4}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(Math.sqrt(c*dd)*100)/100",
+     "msg": "{c} саны түбірдің сыртында тұр."
+    }
+   ]
+  }
+ ]
+}

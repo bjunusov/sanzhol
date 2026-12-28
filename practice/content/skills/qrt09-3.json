@@ -1,0 +1,160 @@
+{
+ "id": "qrt09-3",
+ "title": "√x = b түріндегі қарапайым теңдеуді шешу",
+ "source": "Grade 8 textbooks, qrt09-3",
+ "params": {
+  "r": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    2
+   ]
+  }
+ },
+ "derive": {
+  "F": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "rr": "r*r",
+  "kr": "k*r",
+  "rb": "r+b",
+  "kk": "k*k",
+  "kkn": "k*k*n",
+  "sq": "k*r*k*r",
+  "eq": "['√x = '+r,'√(−x) = '+r,'√x = −'+r][t]",
+  "why": "['x = '+r+'² = '+r*r+'.','−x = '+r*r+', сондықтан x = −'+r*r+'.','Арифметикалық квадрат түбір теріс болмайды.'][t]"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: {k}√x = {kr}.",
+   "fields": [
+    {
+     "answer": "r*r"
+    }
+   ],
+   "explain": "√x = {r}, сондықтан x = {r}² = {rr}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "r",
+     "msg": "Екі жағын квадраттау керек."
+    },
+    {
+     "field": 0,
+     "answer": "kr*kr",
+     "msg": "Алдымен {k} санына бөл."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: √x + {b} = {rb}.",
+   "fields": [
+    {
+     "answer": "r*r"
+    }
+   ],
+   "explain": "√x = {r}, x = {rr}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "r",
+     "msg": "Квадраттауды ұмытпа."
+    },
+    {
+     "field": 0,
+     "answer": "(r+2*b)*(r+2*b)",
+     "msg": "{b} санын азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: √x = {k}√{n}.",
+   "fields": [
+    {
+     "answer": "k*k*n"
+    }
+   ],
+   "explain": "x = ({k}√{n})² = {kk} · {n} = {kkn}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k*n",
+     "msg": "{k} санын да квадраттау керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {eq}.",
+   "options": [
+    "x = {rr}",
+    "x = −{rr}",
+    "түбірі жоқ",
+    "x = {r}"
+   ],
+   "answerIndex": "t",
+   "explain": "{why}"
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеудің түбірі жоқ?",
+   "options": [
+    "√x + {b} = 0",
+    "√x − {b} = 0",
+    "√(−x) = {b}",
+    "{k}√x = 0"
+   ],
+   "answerIndex": "0",
+   "explain": "√x ≥ 0, сондықтан √x + {b} оң сан, 0 бола алмайды."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: √x/{k} = {r}.",
+   "fields": [
+    {
+     "answer": "k*k*r*r"
+    }
+   ],
+   "explain": "√x = {kr}, x = {kr}² = {sq}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k*r",
+     "msg": "Квадраттауды ұмытпа."
+    },
+    {
+     "field": 0,
+     "answer": "r*r",
+     "msg": "Алдымен екі жағын {k} санына көбейт."
+    }
+   ]
+  }
+ ]
+}

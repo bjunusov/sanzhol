@@ -1,0 +1,231 @@
+{
+ "id": "qpy04-2",
+ "title": "Тікбұрышты теңбүйірлі үшбұрыштың қабырғаларын табу",
+ "source": "Grade 8 textbooks, qpy04-2",
+ "params": {
+  "n": {
+   "int": [
+    2,
+    14
+   ]
+  },
+  "d": {
+   "int": [
+    20,
+    90
+   ],
+   "step": 10
+  },
+  "m": {
+   "pick": [
+    "см",
+    "м",
+    "дм"
+   ]
+  }
+ },
+ "derive": {
+  "R": "(n)=>{let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;const r=n/(k*k);return r===1?String(k):(k===1?'':k)+'√'+r;}",
+  "h": "R(2*n*n)",
+  "w1": "String(2*n)",
+  "w2": "R(3*n*n)",
+  "w3": "String(n*n)",
+  "e": "2*n",
+  "leg": "R(2*n*n)",
+  "x2": "2*n*n",
+  "e2": "R(8*n*n)",
+  "v": "R(3*n*n)",
+  "leg2": "R(2*n*n)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі тікбұрышты теңбүйірлі үшбұрыштың гипотенузасы x-ті табыңдар.",
+   "options": [
+    "{h}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x² = {n}² + {n}² = 2 · {n}², x = {h}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        0,
+        5
+       ]
+      ],
+      "sides": [
+       "{n}",
+       "x",
+       "{n}"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true,
+      "size": 12
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Тікбұрышты теңбүйірлі үшбұрыштың гипотенузасы {e} {m}. Катетін табыңдар.",
+   "options": [
+    "{leg} {m}",
+    "{n} {m}",
+    "{e2} {m}",
+    "{v} {m}"
+   ],
+   "answerIndex": "0",
+   "explain": "2x² = {e}², x² = {x2}, x = {leg}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        0,
+        5
+       ]
+      ],
+      "sides": [
+       "x",
+       "{e}",
+       "x"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true,
+      "size": 12
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Өзеннің арғы жағында A, бергі жағында B және C нүктелері бар. ∠B = 90°, ∠ACB = 45°, BC = {d} м. Өзеннің енін (AB) табыңдар.",
+   "fields": [
+    {
+     "answer": "d",
+     "unit": "м",
+     "label": "AB"
+    }
+   ],
+   "explain": "∠A = 90° − 45° = 45°, сондықтан үшбұрыш теңбүйірлі: AB = BC = {d} м.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*d",
+     "msg": "45° бұрышты үшбұрыштың катеттері тең."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        0,
+        5
+       ]
+      ],
+      "vertices": [
+       "B",
+       "C",
+       "A"
+      ],
+      "sides": [
+       "{d} м",
+       "",
+       "?"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true,
+      "size": 12
+     },
+     {
+      "kind": "angle",
+      "at": [
+       5,
+       0
+      ],
+      "from": 135,
+      "to": 180,
+      "label": "45°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, AC = BC = {leg2} см, CD ⊥ AB. AB мен CD-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "2*n",
+     "unit": "см",
+     "label": "AB"
+    },
+    {
+     "answer": "n",
+     "unit": "см",
+     "label": "CD"
+    }
+   ],
+   "explain": "AB² = 2 · ({leg2})², AB = {e}. CD — гипотенузаға түсірілген медиана да, сондықтан CD = {n}."
+  }
+ ]
+}

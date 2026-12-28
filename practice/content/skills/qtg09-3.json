@@ -1,0 +1,112 @@
+{
+ "id": "qtg09-3",
+ "title": "Доғал және сүйір бұрыш функцияларын өсу ретімен орналастыру",
+ "source": "Grade 8 textbooks, TG09.3",
+ "params": {
+  "fn": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150
+   ]
+  },
+  "c": {
+   "pick": [
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150
+   ]
+  },
+  "d": {
+   "pick": [
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const L=[a,b,c,d];if(new Set(L).size<4)return false;if(fn==='tg'&&L.includes(90))return false;const v=L.map(x=>{const r=x*Math.PI/180;return Math.round(1e6*(fn==='sin'?Math.sin(r):fn==='cos'?Math.cos(r):fn==='tg'?Math.tan(r):Math.cos(r)/Math.sin(r)))});return new Set(v).size===4&&L.some(x=>x>90)&&L.some(x=>x<90)})()"
+ ],
+ "derive": {
+  "P": "(ans,list)=>[...new Set(list)].filter(x=>x!==ans).slice(0,3)",
+  "V": "(a)=>{const r=a*Math.PI/180;return fn==='sin'?Math.sin(r):fn==='cos'?Math.cos(r):fn==='tg'?Math.tan(r):Math.cos(r)/Math.sin(r)}",
+  "L": "[a,b,c,d]",
+  "up": "[...L].sort((x,y)=>V(x)-V(y))",
+  "J": "(l)=>l.map(x=>fn+' '+x+'°').join(' < ')",
+  "ans": "J(up)",
+  "byA": "[...L].sort((x,y)=>x-y)",
+  "abs": "[...L].sort((x,y)=>Math.abs(V(x))-Math.abs(V(y)))",
+  "w": "P(ans,[J(byA),J([...up].reverse()),J(abs),J([...byA].reverse()),J([up[1],up[0],up[2],up[3]]),J([up[0],up[1],up[3],up[2]])])",
+  "o": "up.map(x=>fn+' '+x+'°')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{fn} {a}°, {fn} {b}°, {fn} {c}°, {fn} {d}° мәндерін өсу ретімен орналастырыңыз.",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен таңбасын анықтаймыз, содан кейін мәндерін салыстырамыз. Дұрыс реті: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Қай мән ең үлкен?",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "3",
+   "explain": "Өсу реті: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Қай мән ең кіші?",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Өсу реті: {ans}."
+  }
+ ]
+}

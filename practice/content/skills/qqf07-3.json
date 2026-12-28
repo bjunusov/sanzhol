@@ -1,0 +1,162 @@
+{
+ "id": "qqf07-3",
+ "title": "Кесіндідегі ең үлкен және ең кіші мәнді табу",
+ "source": "Grade 8 textbooks, QF07.3",
+ "params": {
+  "a": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    -6,
+    8
+   ]
+  },
+  "l": {
+   "int": [
+    -4,
+    2
+   ]
+  },
+  "len": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "gm": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "gn": {
+   "int": [
+    8,
+    30
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    4
+   ]
+  }
+ },
+ "where": [
+  "l!=m",
+  "l+len!=m",
+  "gn>gm*gm"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "K": "(c)=>c==1?'':c==-1?'−':Z(c)",
+  "Q": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
+  "UP": "(n)=>'['+Z(n)+'; +∞)'",
+  "DN": "(n)=>'(−∞; '+Z(n)+']'",
+  "SEG": "(p,q)=>'['+Z(p)+'; '+Z(q)+']'",
+  "f": "Q(a,-2*a*m,a*m*m+n)",
+  "r": "l+len",
+  "seg": "SEG(l,l+len)",
+  "F": "(x)=>a*(x-m)**2+n",
+  "u": "F(l)",
+  "v": "F(l+len)",
+  "inside": "l<m&&m<l+len",
+  "mx": "inside?Math.max(u,v,n):Math.max(u,v)",
+  "mn": "inside?Math.min(u,v,n):Math.min(u,v)",
+  "W": "(x,y)=>'ең үлкені '+Z(x)+', ең кішісі '+Z(y)",
+  "note": "inside?'Төбесі кесіндіде жатыр, сондықтан y('+Z(m)+') = '+Z(n)+' мәнін де салыстырамыз':'Төбесі кесіндіден тыс, сондықтан тек ұштарындағы мәндерді аламыз'",
+  "gf": "'y = −x² + '+2*gm+'x'+SG(gn-gm*gm)",
+  "gr": "gm+e",
+  "w": "2*h",
+  "nf": "'y = −n² + '+2*h+'n'",
+  "h2": "h*h",
+  "k0": "U(W(mx,mn),[inside?W(Math.max(u,v),Math.min(u,v)):W(Math.max(u,v,n),Math.min(u,v,n)),W(mn,mx),W(Math.max(u,n),Math.min(u,n)),W(Math.max(v,n),Math.min(v,n)),W(mx+1,mn),W(mx,mn-1)])",
+  "k1": "U(SEG(mn,mx),[SEG(Math.min(u,v),Math.max(u,v)),SEG(Math.min(u,v,n),Math.max(u,v,n)),a>0?UP(n):DN(n),SEG(mn,mx+1),SEG(mn-1,mx)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {f} функциясының {seg} кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{note}. y({l}) = {u}, y({r}) = {v}."
+  },
+  {
+   "type": "text",
+   "text": "x ∈ {seg} болғанда y = {f} функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{k1.0}",
+    "{k1.1}",
+    "{k1.2}",
+    "{k1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{note}. Мәндер жиыны ең кіші мәннен ең үлкен мәнге дейін."
+  },
+  {
+   "type": "number",
+   "text": "{gf} функциясының [0; {gr}] кесіндісіндегі ең үлкен мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "gn"
+    }
+   ],
+   "explain": "Төбесі x = {gm} нүктесі кесіндіде жатыр, тармақтары төмен: ең үлкен мәні {gn}.",
+   "mistakes": [
+    {
+     "answer": "gn-gm*gm",
+     "msg": "Тек ұшындағы мәнді емес, төбедегі мәнді де тексер."
+    },
+    {
+     "answer": "gn-e*e",
+     "msg": "Төбесі кесіндіде жатыр, сол нүктедегі мәнді есепте."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{nf} формуласымен берілген функцияда n — натурал сан, n ≤ 5. Функцияның ең үлкен мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "h*h"
+    }
+   ],
+   "explain": "n = 1, 2, 3, 4, 5 мәндерін тексереміз: ең үлкен мән n = {h} болғанда {h2}.",
+   "mistakes": [
+    {
+     "answer": "2*h-1",
+     "msg": "n-нің барлық мәндерін тексер."
+    }
+   ]
+  }
+ ]
+}

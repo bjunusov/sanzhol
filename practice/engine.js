@@ -103,9 +103,9 @@
   }
   function correctText(q) {
     if (q.type === "text") return q.answer;
-    if (q.type === "choice") return fmt(q.answer) + (q.unit ? " " + q.unit : "");
+    if (q.type === "choice") return fmt(q.answer) + (q.unit ? (q.unit === "°" ? "" : " ") + q.unit : "");
     if (q.type === "number") return q.fields.map((f) => {
-      const val = fmt(f.answer) + (f.unit ? " " + f.unit : "");
+      const val = fmt(f.answer) + (f.unit ? (f.unit === "°" ? "" : " ") + f.unit : "");
       const label = (f.label || "").trim();
       if (!label) return val;
       return /[\/=]$/.test(label) ? label + " " + val : label + ": " + val; // "1 /" + 30 -> "1 / 30"

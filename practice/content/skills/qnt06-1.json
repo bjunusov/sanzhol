@@ -1,0 +1,143 @@
+{
+ "id": "qnt06-1",
+ "title": "Өзара жай сандарды табу",
+ "source": "Grade 8 textbooks, NT06-1",
+ "params": {
+  "n": {
+   "pick": [
+    8,
+    9,
+    10,
+    12,
+    14,
+    15,
+    16,
+    18,
+    20,
+    21,
+    22,
+    24
+   ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "q": {
+   "pick": [
+    11,
+    13
+   ]
+  },
+  "a": {
+   "pick": [
+    4,
+    8,
+    16
+   ]
+  },
+  "b": {
+   "pick": [
+    9,
+    27
+   ]
+  },
+  "c": {
+   "pick": [
+    25,
+    125
+   ]
+  },
+  "d": {
+   "pick": [
+    49,
+    121
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "big": {
+   "int": [
+    30,
+    90
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "W3": "(c,list)=>[...new Set(list.map(String))].filter(x=>x!==String(c)).slice(0,3)",
+  "L": "Array.from({length:n-1},(_,i)=>i+1).filter(x=>G(x,n)==1)",
+  "ls": "L.join(', ')",
+  "cnt": "L.length",
+  "wr": "W3(L.join(', '),[L.slice(1).join(', '),Array.from({length:n-1},(_,i)=>i+1).filter(x=>x%2==1).join(', '),L.slice(0,-1).join(', '),Array.from({length:n-1},(_,i)=>i+1).filter(x=>n%x!=0).join(', '),Array.from({length:n-1},(_,i)=>i+1).filter(x=>n%x==0).join(', '),L.concat(n).join(', ')])",
+  "cp": "(()=>{let x=big;while(G(x,n)!=1)x++;return x})()",
+  "bad": "(()=>{const r=[];for(let x=big-6;r.length<5;x++)if(G(x,n)>1)r.push(x);return r})()",
+  "T": "[a,b,c].join(', ')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{n} санынан кіші және {n} санымен өзара жай болатын барлық натурал сандарды табыңыз.",
+   "options": [
+    "{ls}",
+    "{wr.0}",
+    "{wr.1}",
+    "{wr.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлгіші тек 1 болатын сандар: {ls}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санынан кіші натурал сандардың нешеуі {n} санымен өзара жай?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "Олар: {ls}. Барлығы {cnt}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "cnt-1",
+     "msg": "1 саны да кез келген санмен өзара жай."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Төмендегі сандардың қайсысы {n} санымен өзара жай?",
+   "answer": "cp",
+   "distractors": [
+    "bad[0]",
+    "bad[1]",
+    "bad[2]",
+    "bad[3]",
+    "bad[4]"
+   ],
+   "explain": "{cp} мен {n} сандарының ортақ бөлгіші тек 1."
+  },
+  {
+   "type": "text",
+   "text": "Төмендегі үштіктердің қайсысында үш сан да құрама және кез келген екеуі өзара жай?",
+   "options": [
+    "{a}, {b}, {c}",
+    "{p}, {q}, {a}",
+    "{a}, {b}, 6",
+    "{b}, {c}, 15"
+   ],
+   "answerIndex": "0",
+   "explain": "{a}, {b}, {c} — құрама сандар, олардың жай көбейткіштері әртүрлі (2, 3, 5)."
+  }
+ ]
+}

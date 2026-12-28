@@ -1,0 +1,186 @@
+{
+ "id": "qtz07-3",
+ "title": "Кесіндіні берілген қатынаста бөлу арқылы ұзындықтарды табу",
+ "source": "Grade 8 textbooks, TZ07-3",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    4,
+    9
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    10
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "l": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "m2": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "n2": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "v": {
+   "pick": [
+    {
+     "d": "d",
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "d": "a",
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "d": "s",
+     "x": "p",
+     "y": "q"
+    }
+   ]
+  }
+ },
+ "where": [
+  "a<b",
+  "b<c",
+  "m2>n2",
+  "(m2*(m2+n2)*g)%(m2-n2)===0",
+  "m*(k+l)+n*k!==n*l"
+ ],
+ "derive": {
+  "T": "(a+b+c)*u",
+  "ab": "(m2+n2)*g",
+  "q1": "((m*(k+l)+n*k)/(function g(a,b){return b?g(b,a%b):a})(m*(k+l)+n*k,n*l)+' : '+(n*l)/(function g(a,b){return b?g(b,a%b):a})(m*(k+l)+n*k,n*l))",
+  "q2": "((m*(k+l)+n*l)/(function g(a,b){return b?g(b,a%b):a})(m*(k+l)+n*l,n*k)+' : '+(n*k)/(function g(a,b){return b?g(b,a%b):a})(m*(k+l)+n*l,n*k))",
+  "q3": "((m+k)/(function g(a,b){return b?g(b,a%b):a})(m+k,n+l)+' : '+(n+l)/(function g(a,b){return b?g(b,a%b):a})(m+k,n+l))",
+  "q4": "((n*l)/(function g(a,b){return b?g(b,a%b):a})(n*l,m*(k+l)+n*k)+' : '+(m*(k+l)+n*k)/(function g(a,b){return b?g(b,a%b):a})(n*l,m*(k+l)+n*k))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Ұзындығы {T} см кесінді {a}, {b}, {c} сандарына пропорционал үш бөлікке бөлінген. Бөліктердің ұзындығын табыңдар.",
+   "fields": [
+    {
+     "answer": "a*u",
+     "label": "1-бөлік",
+     "unit": "см"
+    },
+    {
+     "answer": "b*u",
+     "label": "2-бөлік",
+     "unit": "см"
+    },
+    {
+     "answer": "c*u",
+     "label": "3-бөлік",
+     "unit": "см"
+    }
+   ],
+   "explain": "Бір үлес = {T} : ({a} + {b} + {c}).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "T/a",
+     "msg": "Алдымен үлестер қосындысына бөл."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "P нүктесі AB кесіндісін AP : PB = {m} : {n}, ал Q нүктесі PB кесіндісін PQ : QB = {k} : {l} қатынасында бөледі. AQ : QB қатынасын табыңдар.",
+   "options": [
+    "{q1}",
+    "{q2}",
+    "{q3}",
+    "{q4}"
+   ],
+   "answerIndex": "0",
+   "explain": "AB-ны {m} + {n} үлес, ал PB-ны {k} + {l} үлеске бөліп, AQ = AP + PQ-ды есепте."
+  },
+  {
+   "type": "number",
+   "text": "AB = {ab} см. AB түзуінде AD : DB = {m2} : {n2} болатын D нүктесі бар. D кесіндінің ішінде болғанда және сыртында болғанда AD неше см?",
+   "fields": [
+    {
+     "answer": "m2*g",
+     "label": "D ішінде: AD",
+     "unit": "см"
+    },
+    {
+     "answer": "m2*ab/(m2-n2)",
+     "label": "D сыртында: AD",
+     "unit": "см"
+    }
+   ],
+   "explain": "Ішінде: AB – {m2} + {n2} үлес. Сыртында (B-дан әрі): AB – {m2} − {n2} үлес.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "m2*g",
+     "msg": "Сыртқы нүктеде AB = AD − DB."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "AC = {v.d} кесіндісінде AB : BC = {v.x} : {v.y} болатын B нүктесі алынған. AB-ны табыңдар.",
+   "options": [
+    "{v.d}·{v.x} : ({v.x} + {v.y})",
+    "{v.d}·{v.y} : ({v.x} + {v.y})",
+    "{v.d}·{v.x} : {v.y}",
+    "{v.d} : ({v.x} + {v.y})"
+   ],
+   "answerIndex": "0",
+   "explain": "AB – {v.x} + {v.y} үлестің {v.x} үлесі."
+  }
+ ]
+}

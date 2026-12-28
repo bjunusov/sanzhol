@@ -246,3 +246,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Book misprints found by the builders were not copied into questions.
 - Next: grade 7 second pass, then grades 8 and 9.
 
+
+## Grade 8 (on the session branch, not merged; 2026-12-28)
+- All grade 8 books in the Drive folder (2018 editions, no newer ones there): 14 topics sorted into 603 skills, 603 generators (ids q..), 14 chapters in the grade 8 view, home page has a 8-сынып button. Proposal map: proposals/books-g8-map.json.
+- Grade 8 has NOT had the separate "check every question" pass that grades 6 and 7 had. Teacher review and native Kazakh check are still needed.
+- Scans gsm pages 104-105 are blank (start of the Smirnov area section is lost). Several book misprints and ambiguous exercises were not copied.

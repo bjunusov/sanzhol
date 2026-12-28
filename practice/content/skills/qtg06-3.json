@@ -1,0 +1,141 @@
+{
+ "id": "qtg06-3",
+ "title": "tg не ctg бойынша sin мен cos-ты табу",
+ "source": "Grade 8 textbooks, TG06.3",
+ "params": {
+  "p": {
+   "pick": [
+    "tg",
+    "ctg"
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    {
+     "p": "tg",
+     "m": 3,
+     "n": 4,
+     "s": 0.6,
+     "c": 0.8
+    },
+    {
+     "p": "tg",
+     "m": 4,
+     "n": 3,
+     "s": 0.8,
+     "c": 0.6
+    },
+    {
+     "p": "ctg",
+     "m": 7,
+     "n": 24,
+     "s": 0.96,
+     "c": 0.28
+    },
+    {
+     "p": "ctg",
+     "m": 4,
+     "n": 3,
+     "s": 0.6,
+     "c": 0.8
+    },
+    {
+     "p": "tg",
+     "m": 7,
+     "n": 24,
+     "s": 0.28,
+     "c": 0.96
+    },
+    {
+     "p": "ctg",
+     "m": 3,
+     "n": 4,
+     "s": 0.8,
+     "c": 0.6
+    }
+   ]
+  }
+ },
+ "where": [
+  "m!==n",
+  "[1,2,3,4,5,6,7].every(k=>k<2||m%k||n%k)"
+ ],
+ "derive": {
+  "mn": "m+n",
+  "o": "p==='tg'?m:n",
+  "j": "p==='tg'?n:m",
+  "tv": "n===1?''+m:'('+m+'/'+n+')'",
+  "sn": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(o*o,o*o+j*j)",
+  "cs": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(j*j,o*o+j*j)",
+  "r0": "f==='sin'?sn:cs",
+  "r1": "f==='sin'?cs:sn",
+  "r2": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(o*o,j*j)",
+  "r3": "f==='sin'?((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(o*o,(o+j)*(o+j)):((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(j*j,(o+j)*(o+j))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "α — сүйір бұрыш, {p} α = {tv}. {f} α мәнін табыңдар.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Катеттерін {o} және {j} (α бұрышына қарсы және іргелес) деп алуға болады, гипотенуза √({o}² + {j}²). {f} α = {r0}."
+  },
+  {
+   "type": "number",
+   "text": "α — сүйір бұрыш, {d.p} α = ({d.m}/{d.n}). sin α мен cos α мәндерін ондық бөлшекпен жазыңдар.",
+   "fields": [
+    {
+     "label": "sin α",
+     "answer": "d.s"
+    },
+    {
+     "label": "cos α",
+     "answer": "d.c"
+    }
+   ],
+   "explain": "Катеттер қатынасы бойынша гипотенузаны тауып, sin α мен cos α-ны есептейміз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.c",
+     "msg": "Қарсы және іргелес катеттерді шатастырдыңдар."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "α — сүйір бұрыш, ctg α = ({m}/{n}). tg α мәнін табыңдар.",
+   "options": [
+    "({n}/{m})",
+    "({m}/{n})",
+    "({m}/{mn})",
+    "({n}/{mn})"
+   ],
+   "answerIndex": "0",
+   "explain": "tg α · ctg α = 1."
+  }
+ ]
+}

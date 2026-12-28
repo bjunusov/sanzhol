@@ -1,0 +1,145 @@
+{
+ "id": "qco03-3",
+ "title": "Үшбұрыш медианаларының қиылысу нүктесін табу",
+ "source": "Grade 8 textbooks, qco03-3",
+ "params": {
+  "x1": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "y1": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "x2": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "y2": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "gx": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "gy": {
+   "int": [
+    -5,
+    5
+   ]
+  }
+ },
+ "where": [
+  "gx!==0||gy!==0",
+  "Math.abs(3*gx-x1-x2)<=12",
+  "Math.abs(3*gy-y1-y2)<=12",
+  "(x2-x1)*(3*gy-y1-y2-y1)!==(y2-y1)*(3*gx-x1-x2-x1)",
+  "Math.abs(x1-x2)+Math.abs(y1-y2)>4",
+  "Math.abs((x2-x1)*(3*gy-y1-y2-y1)-(y2-y1)*(3*gx-x1-x2-x1))>20",
+  "Math.abs(3*gx-x1-x2)<=9",
+  "Math.abs(3*gy-y1-y2)<=9"
+ ],
+ "derive": {
+  "f": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*100)/100).replace('.',',')",
+  "pt": "(x,y)=>'('+f(x)+'; '+f(y)+')'",
+  "gcd": "(m,n)=>{m=Math.abs(m);n=Math.abs(n);while(n){[m,n]=[n,m%n]}return m}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}",
+  "gen": "(a,b,c)=>{let d=gcd(gcd(a,b),c)||1;if(a<0||(a===0&&b<0))d=-d;a/=d;b/=d;c/=d;let s='';const t=(k,v)=>{if(!k)return;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':m)+v};t(a,'x');t(b,'y');t(c,'');return s+' = 0'}",
+  "ln": "(x1,y1,x2,y2)=>gen(y1-y2,x2-x1,x1*y2-x2*y1)",
+  "sf": "(kn,kd,bn,bd)=>{if(kd<0){kn=-kn;kd=-kd}if(bd<0){bn=-bn;bd=-bd}let s='';if(kn){const k=fr(Math.abs(kn),kd);s=(kn<0?'−':'')+(k==='1'?'':k)+'x'}if(bn){const b=fr(Math.abs(bn),bd);s+=s?(bn<0?' − ':' + ')+b:(bn<0?'−':'')+b}return 'y = '+(s||'0')}",
+  "root": "(n)=>{let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;const m=n/(k*k);return m===1?String(k):(k===1?'':k)+'√'+m}",
+  "x3": "3*gx-x1-x2",
+  "y3": "3*gy-y1-y2",
+  "o0": "pt(gx,gy)",
+  "o1": "pt(3*gx/2,3*gy/2)",
+  "o2": "pt(3*gx,3*gy)",
+  "o3": "pt((x1+x2)/2,(y1+y2)/2)",
+  "c0": "pt(x3,y3)",
+  "c1": "pt(2*gx-(x1+x2)/2,2*gy-(y1+y2)/2)",
+  "c2": "pt(gx-x1-x2,gy-y1-y2)",
+  "c3": "pt(3*gx-x1,3*gy-y1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Төбелері A({x1}; {y1}), B({x2}; {y2}), C({x3}; {y3}) болатын үшбұрыштың медианаларының қиылысу нүктесін табыңыз.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Медианалардың қиылысу нүктесі: x = (x₁ + x₂ + x₃) : 3, y = (y₁ + y₂ + y₃) : 3."
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі ABC үшбұрышының медианалары қай нүктеде қиылысады?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбелердің координаталарын оқып, үшеуінің арифметикалық ортасын табамыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -10,
+     10
+    ],
+    "y": [
+     -10,
+     10
+    ],
+    "polygons": [
+     {
+      "points": [
+       [
+        "x1",
+        "y1"
+       ],
+       [
+        "x2",
+        "y2"
+       ],
+       [
+        "x3",
+        "y3"
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышының екі төбесі A({x1}; {y1}), B({x2}; {y2}), ал медианаларының қиылысу нүктесі M({gx}; {gy}). C төбесін табыңыз.",
+   "options": [
+    "{c0}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x_C = 3 · ({gx}) − ({x1}) − ({x2}), y_C = 3 · ({gy}) − ({y1}) − ({y2})."
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "id": "qrx10-4",
+ "title": "Түбірі бар бөлшектерге бірнеше амал қолданып ықшамдау",
+ "source": "Grade 8 textbooks, qrx10-4",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "a": {
+   "pick": [
+    "a",
+    "x",
+    "m"
+   ]
+  },
+  "v": {
+   "pick": [
+    [
+     "x",
+     "y"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    [
+     "m",
+     "n"
+    ]
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    2,
+    4,
+    5,
+    8,
+    10
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    12
+   ]
+  }
+ },
+ "where": [
+  "s !== k"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => ({ K: k * k, a: 4 * k, d: [2 * k, k * k, 4 * k * k, 8 * k, k + 4] }))()",
+  "v2": "(() => {\n    const [x, y] = v; return { x, y, o: [\"1 : \" + x, x, \"1 : \" + y, \"1 : (\" + x + \" + \" + y + \")\"] };\n  })()",
+  "v3": "(() => ({ val: k * k + d, o: H.opts(H.frac({ 1: 2 * k }, d), [H.frac({ 1: d }, 2 * k), H.frac({ 1: 2 * k }, 2 * k * k + d), H.frac({ 1: k }, d), H.frac({ 1: 2 * (k * k + d) }, d), \"\" + 2 * k]) }))()",
+  "v4": "(() => ({ P: s * s, K: k * k, o: H.opts(H.frac({ 1: 4 * k }, c * s), [H.frac({ 1: -4 * k }, c * s), H.frac({ 1: 4 * k }, c * s * s), H.frac({ 1: 2 * k }, c * s), H.frac({ 1: c * s }, 4 * k), H.frac({ 1: 4 * k }, c)]) }))()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Өрнекті ықшамдаңдар: ((√{a} + {k}) : (√{a} − {k}) − (√{a} − {k}) : (√{a} + {k})) · ({a} − {v1.K}) : √{a}.",
+   "answer": "v1.a",
+   "distractors": [
+    "v1.d[0]",
+    "v1.d[1]",
+    "v1.d[2]",
+    "v1.d[3]",
+    "v1.d[4]"
+   ],
+   "hints": [
+    "Алымдар квадраттарының айырымы 4{k}√{a} болады.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Жақша ішінде ортақ бөлім {a} − {v1.K}, алымы 4 · {k}√{a}. Қысқартқаннан кейін {v1.a} қалады."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: (√{v2.x} : (√{v2.x} − √{v2.y}) − √{v2.y} : (√{v2.x} + √{v2.y})) · ({v2.x} − {v2.y}) : ({v2.x}² + {v2.x}{v2.y}).",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақша ішінде ({v2.x} + {v2.y}) : ({v2.x} − {v2.y}) шығады. Ал {v2.x}² + {v2.x}{v2.y} = {v2.x}({v2.x} + {v2.y})."
+  },
+  {
+   "type": "text",
+   "text": "{a} = {v3.val} болғанда 1 : (√{a} − {k}) − 1 : (√{a} + {k}) өрнегінің мәнін табыңдар.",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен ықшамдаймыз: ортақ бөлім {a} − {k}², алымы 2 · {k}. Содан соң мәнін қоямыз."
+  },
+  {
+   "type": "text",
+   "text": "p = {v4.P} болғанда ((√p − {k}) : (√p + {k}) − (√p + {k}) : (√p − {k})) : ({c}p : ({v4.K} − p)) өрнегінің мәнін табыңдар.",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақша ішінде −4 · {k}√p : (p − {v4.K}). Бөлуді орындағанда 4 · {k} : ({c}√p) қалады, мұнда √p = {s}."
+  }
+ ]
+}

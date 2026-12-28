@@ -1,0 +1,227 @@
+{
+ "id": "qqf19-1",
+ "title": "y = |f(x)| және y = f(|x|) қасиеттерін анықтау",
+ "source": "Grade 8 textbooks, QF19-1",
+ "params": {
+  "n1": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5
+   ]
+  },
+  "p1": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "p2": {
+   "pick": [
+    6,
+    7,
+    8
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    -11,
+    -8,
+    -5,
+    4,
+    7
+   ]
+  },
+  "sx": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "m": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4
+   ]
+  },
+  "w": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "st": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "a!=Math.abs(b)",
+  "n1+p1!=0",
+  "-n1!=p1",
+  "-n1!=p2",
+  "k!=p1"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return FR(Math.round(v*d),d)}return Z(v)}",
+  "SG": "(c)=>c>0?' + '+Q(c):c<0?' − '+Q(-c):''",
+  "PT": "(x,y)=>'('+Q(x)+'; '+Q(y)+')'",
+  "RUN": "(f,x0,x1,y0,y1)=>{const ok=x=>{const y=f(x);return Number.isFinite(y)&&y>=y0&&y<=y1};const cut=(i,o)=>{for(let k=0;k<30;k++){const m=(i+o)/2;ok(m)?i=m:o=m}return [i,f(i)]};const a=[];let prev=null;for(let k=Math.round(x0*4);k<=Math.round(x1*4);k++){const x=k/4;if(ok(x)){if(prev!==null&&!ok(prev))a.push(cut(x,prev));a.push([x,f(x)])}else if(prev!==null&&ok(prev))a.push(cut(prev,x));prev=x}return a}",
+  "S": "(l)=>[...new Set(l)].sort((x,y)=>x-y).map(Q).join('; ')",
+  "src": "S([n1,p1,p2])",
+  "z0": "S([n1,p1,p2])",
+  "z1": "S([-p2,-p1,p1,p2])",
+  "z2": "S([n1,-n1,p1,p2])",
+  "z3": "S([p1,p2])",
+  "lst": "S([p1-k,-p1-k,p2-k,-p2-k])",
+  "y1": "S([p1-k,p2-k,p1+k,p2+k])",
+  "y2": "S([p1-k,p2-k])",
+  "y3": "S([p1+k,-p1+k,p2+k,-p2+k])",
+  "y4": "S([p1,-p1,p2,-p2])",
+  "A": "PT(sx*a,b)",
+  "B": "PT(a,b)",
+  "c0": "PT(sx*a,Math.abs(b))",
+  "c1": "PT(sx*a,-Math.abs(b))==c0?PT(sx*a,b):PT(sx*a,-Math.abs(b))",
+  "c2": "PT(Math.abs(sx*a),b)==c0?PT(-sx*a,-Math.abs(b)):PT(-sx*a,Math.abs(b))",
+  "c3": "PT(b,sx*a)",
+  "e0": "PT(a,b)+' және '+PT(-a,b)",
+  "e1": "PT(a,b)+' және '+PT(a,-b)",
+  "e2": "PT(a,b)+' және '+PT(-a,-b)",
+  "e3": "PT(-a,-b)+' және '+PT(a,-b)",
+  "FS": "['y = |x'+SG(m)+'|','y = |x'+SG(-m)+'|','y = |x|'+SG(m),'y = −|x|'+SG(m)]",
+  "fn": "[x=>Math.abs(x+m),x=>Math.abs(x-m),x=>Math.abs(x)+m,x=>m-Math.abs(x)][w]",
+  "gr": "RUN(fn,-8,8,-8,8)",
+  "f0": "FS[w]",
+  "f1": "FS[(w+1)%4]",
+  "f2": "FS[(w+2)%4]",
+  "f3": "FS[(w+3)%4]",
+  "TR": "['y = f(x) және y = f(|x|) графиктерінің Oy осімен қиылысу нүктелері бірдей','y = f(x) және y = |f(x)| функцияларының нөлдері бірдей','y = f(|x|) функциясының графигі Oy осіне қатысты симметриялы','y = |f(x)| функциясының мәндері теріс болмайды']",
+  "FL": "['y = |f(x)| графигін Ox осіне симметриялы бейнелеп, y = f(x) графигін әрқашан алуға болады','y = f(x) және y = f(|x|) функцияларының нөлдері әрқашан бірдей','y = f(x) және y = |f(x)| графиктері Oy осін әрқашан бір нүктеде қияды','y = f(|x|) функциясы тек оң мәндер қабылдайды']",
+  "t0": "TR[st]",
+  "u1": "FL[st]",
+  "u2": "FL[(st+1)%4]",
+  "u3": "FL[(st+2)%4]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = f(x) функциясының нөлдері: {src}. y = f(|x|) функциясының нөлдерін табыңдар.",
+   "options": [
+    "{z1}",
+    "{z0}",
+    "{z2}",
+    "{z3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|x| теріс болмайды, сондықтан тек оң нөлдер алынады: |x| = {p1} немесе |x| = {p2}."
+  },
+  {
+   "type": "text",
+   "text": "y = f(x) функциясының нөлдері: {src}. y = f(|x + {k}|) функциясының нөлдерін табыңдар.",
+   "options": [
+    "{lst}",
+    "{y1}",
+    "{y3}",
+    "{y4}"
+   ],
+   "answerIndex": "0",
+   "explain": "|x + {k}| = {p1} немесе |x + {k}| = {p2}. Әр теңдеудің екі түбірі бар: {lst}."
+  },
+  {
+   "type": "text",
+   "text": "A{A} нүктесі y = f(x) графигінде жатыр. y = |f(x)| графигін салғанда A нүктесі қайда көшеді?",
+   "options": [
+    "{c0}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль ординатаны теріс емес етеді, абсцисса өзгермейді: {c0}."
+  },
+  {
+   "type": "text",
+   "text": "B{B} нүктесі y = f(x) графигінде жатыр. y = f(|x|) графигінде оған сәйкес қандай нүктелер болады?",
+   "options": [
+    "{e0}",
+    "{e1}",
+    "{e2}",
+    "{e3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a > 0 болғанда x = a және x = −a үшін мән f(a) болады: {e0}."
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график қай функцияға сәйкес келеді?",
+   "options": [
+    "{f0}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бұрылыс нүктесі мен тармақтардың бағытына қараңыз: {f0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "gr"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Кез келген y = f(x) функциясы үшін қай тұжырым дұрыс?",
+   "options": [
+    "{t0}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f(|0|) = f(0), |f(x)| = 0 болуы f(x) = 0 дегенмен бірдей, ал f(|x|) жұп функция."
+  }
+ ]
+}

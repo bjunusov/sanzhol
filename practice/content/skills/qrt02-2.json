@@ -1,0 +1,179 @@
+{
+ "id": "qrt02-2",
+ "title": "Периодты ондық бөлшекті жай бөлшекке айналдыру",
+ "source": "Grade 8 textbooks, RT02-2",
+ "params": {
+  "w": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "y": {
+   "int": [
+    10,
+    98
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "w2": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k": {
+   "pick": [
+    3,
+    6,
+    9,
+    12,
+    18
+   ]
+  },
+  "sg": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "w3": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a3": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "b3": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "where": [
+  "y%11!==0",
+  "x!==Math.floor(y/10)",
+  "(()=>{const G=((a,b)=>{while(b){[a,b]=[b,a%b]}return a});const g1=G(a*k+9,9*k);const sn=(a*k+9)/g1;const sd=9*k/g1;return sn%sd!==0})()",
+  "(()=>{const G=((a,b)=>{while(b){[a,b]=[b,a%b]}return a});const t=2*(18*w3+a3+b3);const g2=G(t,9);const md=9/g2;return md>1})()",
+  "(()=>{const F=((n,d)=>{const s=n<0?'−':'';n=Math.abs(n);let a=n,b=d;while(b){[a,b]=[b,a%b]}n/=a;d/=a;if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'});const num=x*100+y-x;const ok=F(sg*(w*990+num),990);const e1=F(sg*(w*999+x*100+y),999);const e2=F(sg*(w*1000+x*100+y),1000);const e3=F(sg*(w*99+y),99);return new Set([ok,e1,e2,e3]).size===4})()"
+ ],
+ "derive": {
+  "F": "((n,d)=>{const s=n<0?'−':'';n=Math.abs(n);let a=n,b=d;while(b){[a,b]=[b,a%b]}n/=a;d/=a;if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'})",
+  "G": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})",
+  "c": "9-a",
+  "dec": "(sg<0?'−':'')+w+','+x+'('+y+')'",
+  "num": "x*100+y-x",
+  "dif": "x*100+y-x",
+  "ok": "F(sg*(w*990+num),990)",
+  "e1": "F(sg*(w*999+x*100+y),999)",
+  "e2": "F(sg*(w*1000+x*100+y),1000)",
+  "e3": "F(sg*(w*99+y),99)",
+  "g1": "G(a*k+9,9*k)",
+  "sn": "(a*k+9)/g1",
+  "sd": "9*k/g1",
+  "t": "2*(18*w3+a3+b3)",
+  "g2": "G(t,9)",
+  "mn": "t/g2",
+  "md": "9/g2",
+  "mn0": "mn/4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{dec} санын жай бөлшек түрінде жаз.",
+   "options": [
+    "{ok}",
+    "{e1}",
+    "{e2}",
+    "{e3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аралас периодты бөлшек: алымы — үтірден кейінгі барлық цифрдан периодқа дейінгі цифрды азайтқанда {dif}, бөлімі 990. Жауабы: {ok}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {w},({a}) + {w2},({c})",
+   "fields": [
+    {
+     "label": "",
+     "answer": "w+w2+1"
+    }
+   ],
+   "explain": "{w},({a}) = {w} + ({a}/9), {w2},({c}) = {w2} + ({c}/9). Бөлшек бөліктерінің қосындысы 1-ге тең.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w+w2",
+     "msg": "({a}/9) + ({c}/9) = 1 екенін ұмытпа."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "0,({a}) + (1/{k}) қосындысын қысқармайтын жай бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "sn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "sd"
+    }
+   ],
+   "explain": "0,({a}) = ({a}/9). Ортақ бөлімге келтіріп қосамыз.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "90",
+     "msg": "Периодты бөлшекті 9-ға бөліп жазу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есепте: ({w3},({a3}) + {w3},({b3})) : 0,5. Жауапты қысқармайтын жай бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "mn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "md"
+    }
+   ],
+   "explain": "Алдымен периодты бөлшектерді тоғыздық бөлімге келтіреміз, қосамыз, сосын 2-ге көбейтеміз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "mn0",
+     "msg": "0,5-ке бөлу — 2-ге көбейту."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,232 @@
+{
+ "id": "qtg15-1",
+ "title": "Шеңбердегі хорда мен жанаманы тригонометриямен табу",
+ "source": "Grade 8 textbooks, TG15.1",
+ "params": {
+  "th": {
+   "pick": [
+    60,
+    90,
+    120
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "ask": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "arc": {
+   "pick": [
+    60,
+    90,
+    120
+   ]
+  },
+  "wc": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "R": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "ins": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "t": {
+   "pick": [
+    {
+     "m": 2,
+     "n": 3
+    },
+    {
+     "m": 1,
+     "n": 2
+    },
+    {
+     "m": 3,
+     "n": 4
+    },
+    {
+     "m": 1,
+     "n": 3
+    },
+    {
+     "m": 2,
+     "n": 5
+    }
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "S": "(c,r,d)=>{let k=2,m=r,o=c;while(k*k<=m){while(m%(k*k)===0){m/=k*k;o*=k}k++}let a=Math.abs(o),b=Math.abs(d),x=a,y=b;while(y){const t=x%y;x=y;y=t}a/=x;b/=x;const g=a&&(o<0)!==(d<0)?'−':'';if(m===1)return g+(b===1?String(a):'('+a+'/'+b+')');return g+(a===1?'':a)+'√'+m+(b===1?'':'/'+b)}",
+  "P": "(ans,list)=>[...new Set(list)].filter(x=>x!==ans).slice(0,3)",
+  "tn": "ask?'Жанаманың ұзындығын':'P нүктесінен центрге дейінгі қашықтықты'",
+  "OP": "th===60?S(2*r,1,1):th===90?S(r,2,1):S(2*r,3,3)",
+  "TL": "th===60?S(r,3,1):th===90?String(r):S(r,3,3)",
+  "tv": "ask?TL:OP",
+  "tw": "P(tv,[ask?OP:TL,S(2*r,1,1),S(r,3,1),S(r,2,1),S(r,3,3),String(r),S(2*r,3,3)])",
+  "cn": "wc?'Центрден хордаға дейінгі қашықтықты':'Хорданың ұзындығын'",
+  "CH": "arc===60?String(r):arc===90?S(r,2,1):S(r,3,1)",
+  "DS": "arc===60?S(r,3,2):arc===90?S(r,2,2):S(r,1,2)",
+  "cv": "wc?DS:CH",
+  "cw": "P(cv,[wc?CH:DS,S(r,3,2),S(r,2,2),S(r,1,2),S(r,3,1),String(r),S(r,2,1),S(2*r,1,1)])",
+  "wh": "ins?'іштей':'сырттай'",
+  "side": "ins?S(2*R,3,1):S(R,3,1)",
+  "sw": "P(side,[ins?S(R,3,1):S(2*R,3,1),S(R,3,2),S(2*R,1,1),S(R,2,1),S(2*R,3,3)])",
+  "hc": "t.m*t.n*j",
+  "tg": "S(t.m,1,t.n)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Радиусы {r} см шеңберге P нүктесінен екі жанама жүргізілген, арасындағы бұрыш {th}°. {tn} табыңыз.",
+   "options": [
+    "{tv} см",
+    "{tw.0} см",
+    "{tw.1} см",
+    "{tw.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "OP бұрышты қақ бөледі, радиус жанамаға перпендикуляр. Жауабы: {tv} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5/Math.sin(th*Math.PI/360)",
+       0
+      ],
+      "to": [
+       "5*Math.cos((90-th/2)*Math.PI/180)",
+       "5*Math.sin((90-th/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5/Math.sin(th*Math.PI/360)",
+       0
+      ],
+      "to": [
+       "5*Math.cos((90-th/2)*Math.PI/180)",
+       "-5*Math.sin((90-th/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "5*Math.cos((90-th/2)*Math.PI/180)",
+       "5*Math.sin((90-th/2)*Math.PI/180)"
+      ],
+      "label": "{r} см"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5/Math.sin(th*Math.PI/360)",
+       0
+      ],
+      "from": "180-th/2",
+      "to": "180+th/2",
+      "label": "{th}°",
+      "size": 28
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5/Math.sin(th*Math.PI/360)",
+       0
+      ],
+      "label": "P",
+      "dir": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Радиусы {r} см шеңбердің хордасы {arc}° доғаны кереді. {cn} табыңыз.",
+   "options": [
+    "{cv} см",
+    "{cw.0} см",
+    "{cw.1} см",
+    "{cw.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "Орталық бұрыш {arc}°. Центрден перпендикуляр түсіреміз. Жауабы: {cv} см."
+  },
+  {
+   "type": "text",
+   "text": "Теңқабырғалы үшбұрышқа {wh} сызылған шеңбердің радиусы {R} см. Үшбұрыштың қабырғасын табыңыз.",
+   "options": [
+    "{side} см",
+    "{sw.0} см",
+    "{sw.1} см",
+    "{sw.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "a = 2R · sin 60° = R√3, ал a = 2r · √3. Жауабы: {side} см."
+  },
+  {
+   "type": "number",
+   "text": "AB – шеңбердің диаметрі, C – шеңбердегі нүкте. C нүктесінен AB-ға дейінгі қашықтық {hc} см, tg ∠ABC = {tg}. AB диаметрін табыңыз.",
+   "fields": [
+    {
+     "answer": "hc*t.n/t.m+hc*t.m/t.n",
+     "unit": "см"
+    }
+   ],
+   "explain": "∠C = 90°. CH = {hc}, BH = CH : tg B, AH = CH · tg B. AB = AH + BH.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "hc*t.n/t.m",
+     "msg": "Бұл тек BH кесіндісі. AH-ты да қос."
+    }
+   ]
+  }
+ ]
+}

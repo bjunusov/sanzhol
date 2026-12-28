@@ -1,0 +1,200 @@
+{
+ "id": "qqf18-1",
+ "title": "Созу, сығу және симметрия түрлендірулерін анықтау",
+ "source": "Grade 8 textbooks, QF18-1",
+ "params": {
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "n": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "side": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "up": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "sym": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "mm": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "ax": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "w": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return FR(Math.round(v*d),d)}return Z(v)}",
+  "SG": "(c)=>c>0?' + '+Q(c):c<0?' − '+Q(-c):''",
+  "XM": "(m)=>m==0?'x':'(x'+SG(-m)+')'",
+  "RUN": "(f,x0,x1,y0,y1)=>{const ok=x=>{const y=f(x);return Number.isFinite(y)&&y>=y0&&y<=y1};const cut=(i,o)=>{for(let k=0;k<30;k++){const m=(i+o)/2;ok(m)?i=m:o=m}return [i,f(i)]};const a=[];let prev=null;for(let k=Math.round(x0*4);k<=Math.round(x1*4);k++){const x=k/4;if(ok(x)){if(prev!==null&&!ok(prev))a.push(cut(x,prev));a.push([x,f(x)])}else if(prev!==null&&ok(prev))a.push(cut(prev,x));prev=x}return a}",
+  "wx": "side?'солға':'оңға'",
+  "wy": "up?'жоғары':'төмен'",
+  "txt": "['абсцисса осінен '+k+' есе созу','абсцисса осіне қарай '+k+' есе қысу','ординаталар осіне қарай '+k+' есе қысу','ординаталар осінен '+k+' есе созу'][kind]",
+  "mv": "kind<2?'абсцисса осі бойымен '+m+' бірлікке '+wx:'ординаталар осі бойымен '+n+' бірлікке '+wy",
+  "F": "(kd,sh)=>{const inner=sh===null?'x':sh;if(kd==0)return k+'f('+inner+')';if(kd==1)return '(1/'+k+')f('+inner+')';if(kd==2)return 'f('+k+'x)';return 'f((1/'+k+')x)'}",
+  "S": "(s)=>'x'+(s?' + '+m:' − '+m)",
+  "U": "(u)=>u?' + '+n:' − '+n",
+  "B": "(kd,s,u)=>kd<2?'y = '+F(kd,S(s)):'y = '+F(kd,null)+U(u)",
+  "pair": "[1,0,3,2][kind]",
+  "o0": "B(kind,side,up)",
+  "o1": "B(pair,side,up)",
+  "o2": "B(kind,1-side,1-up)",
+  "o3": "B(pair,1-side,1-up)",
+  "form": "['y = −f(x)','y = f(−x)','y = −f(−x)'][sym]",
+  "names": "['Ox осіне қатысты симметрия','Oy осіне қатысты симметрия','Координаталар басына қатысты симметрия']",
+  "s0": "names[sym]",
+  "s1": "names[(sym+1)%3]",
+  "s2": "names[(sym+2)%3]",
+  "par": "'y = '+XM(mm)+'²'",
+  "axis": "ax?'Oy':'Ox'",
+  "p0": "ax?'y = '+XM(-mm)+'²':'y = −'+XM(mm)+'²'",
+  "p1": "ax?'y = −'+XM(mm)+'²':'y = '+XM(-mm)+'²'",
+  "p2": "'y = −'+XM(-mm)+'²'",
+  "p3": "'y = '+XM(mm)+'² − '+Math.abs(mm)",
+  "FS": "['y = −√x','y = √(−x)','y = −√(−x)','y = 2√x','y = (1/2)√x']",
+  "fn": "[x=>-Math.sqrt(x),x=>Math.sqrt(-x),x=>-Math.sqrt(-x),x=>2*Math.sqrt(x),x=>Math.sqrt(x)/2][w]",
+  "base": "RUN(x=>Math.sqrt(x),0,9,-7,7)",
+  "img": "w==0||w>2?RUN(fn,0,9,-7,7):RUN(fn,-9,0,-7,7)",
+  "t0": "FS[w]",
+  "t1": "FS[(w+1)%5]",
+  "t2": "FS[(w+2)%5]",
+  "t3": "FS[(w+3)%5]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = f(x) графигіне мына түрлендірулер орындалды: {txt}, содан кейін {mv} жылжыту. Жаңа функция қайсы?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Осьтен созу не оське қысу функцияны санға көбейту арқылы, ал Ox бойымен жылжыту аргументті өзгерту арқылы жазылады: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "y = f(x) графигінен {form} графигі қандай түрлендірумен алынады?",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "Ox осі бойымен жылжыту"
+   ],
+   "answerIndex": "0",
+   "explain": "Функция алдындағы минус Ox осіне, аргумент алдындағы минус Oy осіне қатысты симметрия береді."
+  },
+  {
+   "type": "text",
+   "text": "{par} параболасына {axis} осіне қарағанда симметриялы параболаның теңдеуі қайсы?",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ox осіне симметрияда y орнына −y, ал Oy осіне симметрияда x орнына −x қойылады."
+  },
+  {
+   "type": "text",
+   "text": "Суретте үзік сызықпен y = √x, тұтас сызықпен одан алынған функцияның графигі салынған. Тұтас графиктің формуласы қайсы?",
+   "options": [
+    "{t0}",
+    "{t1}",
+    "{t2}",
+    "{t3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Графиктің қай жаққа аударылғанын және бірнеше нүктесінің биіктігін салыстырамыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -9,
+     9
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "base",
+      "dashed": true
+     },
+     {
+      "points": "img"
+     }
+    ]
+   }
+  }
+ ]
+}

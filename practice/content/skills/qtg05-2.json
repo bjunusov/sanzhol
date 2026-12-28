@@ -1,0 +1,559 @@
+{
+ "id": "qtg05-2",
+ "title": "Фигурадағы толықтауыш бұрыштар арқылы функция мәнін табу",
+ "source": "Grade 8 textbooks, TG05.2",
+ "params": {
+  "p": {
+   "pick": [
+    {
+     "f": "sin",
+     "g": "cos"
+    },
+    {
+     "f": "cos",
+     "g": "sin"
+    },
+    {
+     "f": "tg",
+     "g": "ctg"
+    },
+    {
+     "f": "ctg",
+     "g": "tg"
+    }
+   ]
+  },
+  "h": {
+   "pick": [
+    {
+     "f": "sin",
+     "g": "cos"
+    },
+    {
+     "f": "cos",
+     "g": "sin"
+    },
+    {
+     "f": "tg",
+     "g": "ctg"
+    },
+    {
+     "f": "ctg",
+     "g": "tg"
+    }
+   ]
+  },
+  "val100": {
+   "int": [
+    11,
+    89
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    11
+   ]
+  },
+  "t": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     4,
+     3,
+     5
+    ],
+    [
+     5,
+     12,
+     13
+    ],
+    [
+     12,
+     5,
+     13
+    ],
+    [
+     8,
+     15,
+     17
+    ],
+    [
+     7,
+     24,
+     25
+    ]
+   ]
+  },
+  "r": {
+   "pick": [
+    {
+     "a": "1,25",
+     "b": 0.8
+    },
+    {
+     "a": "0,8",
+     "b": 1.25
+    },
+    {
+     "a": "2,5",
+     "b": 0.4
+    },
+    {
+     "a": "0,4",
+     "b": 2.5
+    },
+    {
+     "a": "2",
+     "b": 0.5
+    },
+    {
+     "a": "0,5",
+     "b": 2
+    },
+    {
+     "a": "0,2",
+     "b": 5
+    },
+    {
+     "a": "1,6",
+     "b": 0.625
+    }
+   ]
+  },
+  "sn": {
+   "pick": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.8
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    12
+   ]
+  }
+ },
+ "where": [
+  "m<n",
+  "val100%10!==0",
+  "2*m!==n"
+ ],
+ "derive": {
+  "val": "val100/100",
+  "nm": "n-m",
+  "ms": "n+m",
+  "cv": "'('+t[0]+'/'+t[2]+')'",
+  "sv": "'('+t[1]+'/'+t[2]+')'",
+  "other": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(n*n-m*m,n*n)",
+  "t0": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(t[0]*t[0],t[1]*t[1])",
+  "t1": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(t[1]*t[1],t[0]*t[0])",
+  "ac": "k",
+  "cd": "Math.round(k*sn*100)/100"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, {p.f} A = {val}. {p.g} B мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "val"
+    }
+   ],
+   "explain": "A + B = 90°, сондықтан {p.g} B = {p.f} A = {val}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "",
+       "",
+       ""
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "1-val",
+     "msg": "Толықтауыш бұрыш үшін мәнді 1-ден азайтпайды, функция ауысады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "ABCD — тіктөртбұрыш, sin ∠BCA = ({m}/{n}). cos ∠BAC мәнін табыңдар.",
+   "options": [
+    "({m}/{n})",
+    "({nm}/{n})",
+    "{other}",
+    "({m}/{ms})"
+   ],
+   "answerIndex": "0",
+   "explain": "ABC үшбұрышында ∠B = 90°, сондықтан ∠BAC + ∠BCA = 90°. cos ∠BAC = sin ∠BCA.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        5,
+        3
+       ],
+       [
+        5,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       5,
+       3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD — тіктөртбұрыш, cos ∠CAD = {cv}. tg ∠ACD мәнін табыңдар.",
+   "options": [
+    "{t0}",
+    "{t1}",
+    "{cv}",
+    "{sv}"
+   ],
+   "answerIndex": "0",
+   "explain": "∠ACD = 90° − ∠CAD, сондықтан tg ∠ACD = ctg ∠CAD. Пифагор бойынша sin ∠CAD = {sv}, ctg ∠CAD = {t0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        5,
+        3
+       ],
+       [
+        5,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       5,
+       3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABCD — тіктөртбұрыш, tg ∠ABD = {r.a}. tg ∠ADB мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "r.b"
+    }
+   ],
+   "explain": "∠ABD + ∠ADB = 90°, сондықтан tg ∠ADB = 1 : {r.a}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        5,
+        3
+       ],
+       [
+        5,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       3
+      ],
+      "to": [
+       5,
+       0
+      ]
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "r.a",
+     "msg": "Бұл екі бұрыш толықтауыш, тангенстері өзара кері."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты ABC үшбұрышында (∠C = 90°) CD биіктігі жүргізілген. {h.f} ∠ACD = {val}. {h.g} ∠BCD мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "val"
+    }
+   ],
+   "explain": "∠ACD + ∠BCD = 90°, сондықтан {h.g} ∠BCD = {h.f} ∠ACD.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        0,
+        3.75
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true,
+      "size": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       1.8,
+       2.4
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       1.8,
+       2.4
+      ],
+      "label": "D",
+      "dir": 45
+     },
+     {
+      "kind": "angle",
+      "at": [
+       1.8,
+       2.4
+      ],
+      "from": 233.13,
+      "to": 323.13,
+      "right": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты ABC үшбұрышында (∠C = 90°) CD биіктігі жүргізілген. CD = {cd}, sin ∠BCD = {sn}. AC-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "ac"
+    }
+   ],
+   "explain": "cos ∠ACD = sin ∠BCD = {sn}. ACD үшбұрышынан AC = CD : cos ∠ACD = {cd} : {sn}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        0,
+        3.75
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true,
+      "size": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       1.8,
+       2.4
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       1.8,
+       2.4
+      ],
+      "label": "D",
+      "dir": 45
+     },
+     {
+      "kind": "angle",
+      "at": [
+       1.8,
+       2.4
+      ],
+      "from": 233.13,
+      "to": 323.13,
+      "right": true
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "cd*sn",
+     "msg": "CD — катет, AC — гипотенуза: көбейтпей, бөлу керек."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "id": "qqt11-1",
+ "title": "Бір теңдеуі сызықтық жүйені алмастыру тәсілімен шешу",
+ "source": "Grade 8 textbooks, QT11.1",
+ "params": {
+  "m": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "m>n",
+  "m!==d",
+  "d!==2*m",
+  "m!==k*t",
+  "Number.isInteger(m*10/k)"
+ ],
+ "derive": {
+  "F": "x=>String(Math.round(x*100)/100).replace('-','−').replace('.',',')",
+  "T": "(c,s)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1&&s?'':String(Math.abs(c)).replace('.',','))+s",
+  "TM": "h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return a&&b?a+' сағат '+b+' минут':a?a+' сағат':b+' минут'}",
+  "S1": "m*m+(m-d)*(m-d)",
+  "x1": "m",
+  "y1": "F(m-d)",
+  "x2": "F(d-m)",
+  "y2": "F(-m)",
+  "nx": "F(-m)",
+  "ny": "F(d-m)",
+  "s": "m+n",
+  "D": "(m-n)*(m+n)",
+  "df": "m-n",
+  "s2": "m+k*t",
+  "p2": "m*t",
+  "x1b": "m",
+  "x2b": "k*t",
+  "y2b": "F(m/k)",
+  "nx2": "F(-m)",
+  "ny2": "F(-t)",
+  "x3": "k*t+d",
+  "p3": "(k*t+d)*t"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шеш: x − y = {d}, x² + y² = {S1}",
+   "options": [
+    "({x1}; {y1}), ({x2}; {y2})",
+    "({x1}; {y1})",
+    "({x1}; {y1}), ({nx}; {ny})",
+    "({y1}; {x1}), ({y2}; {x2})"
+   ],
+   "answerIndex": "0",
+   "explain": "x = y + {d} деп екінші теңдеуге қоямыз. Квадрат теңдеуден y = {y1} не y = {y2}, сонда x = y + {d}."
+  },
+  {
+   "type": "number",
+   "text": "x + y = {s} және x² − y² = {D} жүйесін шеш.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "m"
+    },
+    {
+     "label": "y =",
+     "answer": "n"
+    }
+   ],
+   "explain": "x² − y² = (x − y)(x + y), сондықтан x − y = {D} : {s} = {df}. Енді x мен y-ті табамыз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n",
+     "msg": "x пен y орындарын ауыстырып алдың: x − y оң сан."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Жүйені шеш: x + {k}y = {s2}, xy = {p2}",
+   "options": [
+    "({x1b}; {t}), ({x2b}; {y2b})",
+    "({x1b}; {t})",
+    "({t}; {x1b}), ({y2b}; {x2b})",
+    "({x1b}; {t}), ({nx2}; {ny2})"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {s2} − {k}y деп xy = {p2} теңдеуіне қоямыз: {k}y² − {s2}y + {p2} = 0. y = {t} не y = {y2b}."
+  },
+  {
+   "type": "number",
+   "text": "Жүйенің оң шешімін тап: x − {k}y = {d}, xy = {p3}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x3"
+    },
+    {
+     "label": "y =",
+     "answer": "t"
+    }
+   ],
+   "explain": "x = {k}y + {d}. Сонда y({k}y + {d}) = {p3}, оң түбірі y = {t}, x = {x3}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t",
+     "msg": "x пен y орындарын ауыстырма."
+    }
+   ]
+  }
+ ]
+}

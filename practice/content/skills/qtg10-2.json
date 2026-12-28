@@ -1,0 +1,312 @@
+{
+ "id": "qtg10-2",
+ "title": "Функция мәні бойынша қабырғаны табу",
+ "source": "Grade 8 textbooks, TG10.2",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "p": 3,
+     "q": 4,
+     "h": 5
+    },
+    {
+     "p": 4,
+     "q": 3,
+     "h": 5
+    },
+    {
+     "p": 5,
+     "q": 12,
+     "h": 13
+    },
+    {
+     "p": 12,
+     "q": 5,
+     "h": 13
+    },
+    {
+     "p": 8,
+     "q": 15,
+     "h": 17
+    },
+    {
+     "p": 15,
+     "q": 8,
+     "h": 17
+    },
+    {
+     "p": 7,
+     "q": 24,
+     "h": 25
+    },
+    {
+     "p": 24,
+     "q": 7,
+     "h": 25
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "d": {
+   "pick": [
+    {
+     "f": "sin",
+     "g": "BC",
+     "w": "AB",
+     "gs": "p",
+     "ws": "h"
+    },
+    {
+     "f": "sin",
+     "g": "AB",
+     "w": "BC",
+     "gs": "h",
+     "ws": "p"
+    },
+    {
+     "f": "cos",
+     "g": "AC",
+     "w": "AB",
+     "gs": "q",
+     "ws": "h"
+    },
+    {
+     "f": "cos",
+     "g": "AB",
+     "w": "AC",
+     "gs": "h",
+     "ws": "q"
+    },
+    {
+     "f": "tg",
+     "g": "BC",
+     "w": "AC",
+     "gs": "p",
+     "ws": "q"
+    },
+    {
+     "f": "tg",
+     "g": "AC",
+     "w": "BC",
+     "gs": "q",
+     "ws": "p"
+    },
+    {
+     "f": "ctg",
+     "g": "BC",
+     "w": "AC",
+     "gs": "p",
+     "ws": "q"
+    },
+    {
+     "f": "ctg",
+     "g": "AC",
+     "w": "BC",
+     "gs": "q",
+     "ws": "p"
+    }
+   ]
+  },
+  "i": {
+   "pick": [
+    {
+     "f": "sin",
+     "g": "AC",
+     "w": "AB",
+     "gs": "q",
+     "ws": "h"
+    },
+    {
+     "f": "sin",
+     "g": "AC",
+     "w": "BC",
+     "gs": "q",
+     "ws": "p"
+    },
+    {
+     "f": "cos",
+     "g": "BC",
+     "w": "AB",
+     "gs": "p",
+     "ws": "h"
+    },
+    {
+     "f": "cos",
+     "g": "BC",
+     "w": "AC",
+     "gs": "p",
+     "ws": "q"
+    },
+    {
+     "f": "tg",
+     "g": "BC",
+     "w": "AB",
+     "gs": "p",
+     "ws": "h"
+    },
+    {
+     "f": "tg",
+     "g": "AC",
+     "w": "AB",
+     "gs": "q",
+     "ws": "h"
+    },
+    {
+     "f": "ctg",
+     "g": "AC",
+     "w": "AB",
+     "gs": "q",
+     "ws": "h"
+    }
+   ]
+  }
+ },
+ "where": [
+  "t.p/t.q>0.25 && t.p/t.q<4"
+ ],
+ "derive": {
+  "S": "(c,r,d)=>{let k=2,m=r,o=c;while(k*k<=m){while(m%(k*k)===0){m/=k*k;o*=k}k++}let a=Math.abs(o),b=Math.abs(d),x=a,y=b;while(y){const t=x%y;x=y;y=t}a/=x;b/=x;const g=a&&(o<0)!==(d<0)?'−':'';if(m===1)return g+(b===1?String(a):'('+a+'/'+b+')');return g+(a===1?'':a)+'√'+m+(b===1?'':'/'+b)}",
+  "dg": "t[d.gs]*k",
+  "dw": "t[d.ws]*k",
+  "val": "(f)=>f==='sin'?S(t.p,1,t.h):f==='cos'?S(t.q,1,t.h):f==='tg'?S(t.p,1,t.q):S(t.q,1,t.p)",
+  "dv": "val(d.f)",
+  "ig": "t[i.gs]*k",
+  "iw": "t[i.ws]*k",
+  "iv": "val(i.f)",
+  "hy": "t.h*k",
+  "cs": "val('cos')",
+  "bq": "t.q*k",
+  "tv": "val('tg')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, {d.g} = {dg}, {d.f} A = {dv}. {d.w} қабырғасын табыңыз.",
+   "fields": [
+    {
+     "answer": "dw"
+    }
+   ],
+   "explain": "{d.f} A анықтамасы бойынша {d.w} = {dw}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "dg*t[d.gs]/t[d.ws]",
+     "msg": "Қатынасты төңкеріп алдың: анықтаманы тексер."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, {i.g} = {ig}, {i.f} A = {iv}. {i.w} қабырғасын табыңыз.",
+   "fields": [
+    {
+     "answer": "iw"
+    }
+   ],
+   "explain": "Берілген қатынастан BC : AC : AB = {t.p} : {t.q} : {t.h}. Сондықтан {i.w} = {iw}."
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрыштың гипотенузасы {hy} см, ал cos α = {cs}. Катеттерін табыңыз.",
+   "fields": [
+    {
+     "answer": "t.q*k",
+     "unit": "см",
+     "label": "α-ға іргелес катет"
+    },
+    {
+     "answer": "t.p*k",
+     "unit": "см",
+     "label": "α-ға қарсы катет"
+    }
+   ],
+   "explain": "Іргелес катет = {hy} · cos α. Екінші катетті Пифагор теоремасымен табамыз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t.p*k",
+     "msg": "Катеттердің орнын шатастырдың: cos α іргелес катетті береді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте α-ға іргелес катет {bq} см, ал tg α = {tv}. α-ға қарсы жатқан x катетін табыңыз.",
+   "fields": [
+    {
+     "answer": "t.p*k",
+     "unit": "см"
+    }
+   ],
+   "explain": "x = {bq} · tg α.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t.q*k*t.q/t.p",
+     "msg": "tg α = қарсы катет : іргелес катет."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*t.p/t.q"
+       ]
+      ],
+      "vertices": [
+       "",
+       "",
+       ""
+      ],
+      "sides": [
+       "{bq} см",
+       "",
+       "x"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*t.p/t.q)/(10))*180/Math.PI",
+      "to": 180,
+      "label": "α",
+      "size": 30
+     }
+    ]
+   }
+  }
+ ]
+}

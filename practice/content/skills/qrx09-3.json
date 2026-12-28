@@ -1,0 +1,163 @@
+{
+ "id": "qrx09-3",
+ "title": "Иррационал бөлімді бөлшектерді қосу және азайту",
+ "source": "Grade 8 textbooks, qrx09-3",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "pr": {
+   "pick": [
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     7
+    ]
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "L": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "c": {
+   "pick": [
+    10,
+    11,
+    13,
+    14,
+    15,
+    17
+   ]
+  },
+  "e": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  }
+ },
+ "where": [
+  "a * a > b",
+  "a * a > e"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => {\n    const D = a * a - b; const plus = H.frac({ 1: 2 * a }, D), minus = H.frac(H.S(2, b), D);\n    return { s: sg > 0 ? \"+\" : \"−\", D: H.n(D), o: H.opts(sg > 0 ? plus : minus, [sg > 0 ? minus : plus, sg > 0 ? H.frac({ 1: 2 * a }, a * a + b) : H.frac(H.S(2, b), a * a + b), sg > 0 ? H.frac({ 1: a }, D) : H.frac(H.S(1, b), D), sg > 0 ? \"\" + 2 * a : H.str(H.S(2, b))]) };\n  })()",
+  "v2": "(() => { const [p, q] = pr; const v = 2 * (p + q) / (p - q); return { p, q, D: p - q, a: v, d: [v / 2, p + q, 2 * (p - q), v * 2, p - q] }; })()",
+  "v3": "(() => {\n    const lo = m * m, hi = (m + L) * (m + L); const t = (i) => \"1 : (√\" + (i + 1) + \" + √\" + i + \")\";\n    return { sum: t(lo) + \" + \" + t(lo + 1) + \" + … + \" + t(hi - 1), lo, hi, x: m + L, y: m, a: L };\n  })()",
+  "v4": "(() => {\n    const f = (x, y, z) => H.str(H.add(H.S(x, 1), H.S(y, c), H.S(z, e)));\n    return { D1: a * a - e, D2: c - e, o: H.opts(f(a, -1, 0), [f(a, 1, 0), f(a, 1, 2), f(a, -1, 2), f(-a, 1, 0)]) };\n  })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңдер: 1 : ({a} − √{b}) {v1.s} 1 : ({a} + √{b}).",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлім: ({a} − √{b})({a} + √{b}) = {v1.D}. Алымдарын {v1.s} таңбасымен біріктіреміз."
+  },
+  {
+   "type": "choice",
+   "text": "Есептеңдер: (√{v2.p} − √{v2.q}) : (√{v2.p} + √{v2.q}) + (√{v2.p} + √{v2.q}) : (√{v2.p} − √{v2.q}).",
+   "answer": "v2.a",
+   "distractors": [
+    "v2.d[0]",
+    "v2.d[1]",
+    "v2.d[2]",
+    "v2.d[3]",
+    "v2.d[4]"
+   ],
+   "explain": "Ортақ бөлім {v2.p} − {v2.q} = {v2.D}. Алымында (√{v2.p} − √{v2.q})² + (√{v2.p} + √{v2.q})² = 2({v2.p} + {v2.q})."
+  },
+  {
+   "type": "number",
+   "text": "Қосындыны есептеңдер: {v3.sum}.",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v3.a"
+    }
+   ],
+   "explain": "Әр қосылғыш 1 : (√(n + 1) + √n) = √(n + 1) − √n. Аралық түбірлер жойылып, √{v3.hi} − √{v3.lo} = {v3.x} − {v3.y} қалады.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v3.x",
+     "msg": "Бірінші мүшедегі √n алынып тасталады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: {v4.D1} : ({a} − √{e}) − {v4.D2} : (√{c} − √{e}).",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр бөлшектің бөлімін түйіндесі арқылы рационалдаймыз: бірінші бөлшек {a} + √{e}, екіншісі √{c} + √{e}. Енді азайтамыз."
+  }
+ ]
+}

@@ -1,0 +1,312 @@
+{
+ "id": "qtg12-1",
+ "title": "30°, 45° бұрышты үшбұрышта биіктік пен оның кесінділерін табу",
+ "source": "Grade 8 textbooks, TG12.1",
+ "params": {
+  "al": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "g": {
+   "pick": [
+    "AB",
+    "AC",
+    "BC"
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "be": {
+   "pick": [
+    30,
+    60
+   ]
+  }
+ },
+ "derive": {
+  "S": "(c,r,d)=>{let k=2,m=r,o=c;while(k*k<=m){while(m%(k*k)===0){m/=k*k;o*=k}k++}let a=Math.abs(o),b=Math.abs(d),x=a,y=b;while(y){const t=x%y;x=y;y=t}a/=x;b/=x;const g=a&&(o<0)!==(d<0)?'−':'';if(m===1)return g+(b===1?String(a):'('+a+'/'+b+')');return g+(a===1?'':a)+'√'+m+(b===1?'':'/'+b)}",
+  "P": "(ans,list)=>[...new Set(list)].filter(x=>x!==ans).slice(0,3)",
+  "sc": "({30:{s:[1,1],c:[1,3]},45:{s:[1,2],c:[1,2]},60:{s:[1,3],c:[1,1]}})[al]",
+  "gn": "g",
+  "gv": "k",
+  "cv": "g==='AB'?[k,1,1]:g==='AC'?[2*k,sc.c[1],sc.c[1]]:[2*k,sc.s[1],sc.s[1]]",
+  "M": "(x,y)=>[cv[0]*x[0]*y[0],cv[1]*x[1]*y[1],cv[2]*4]",
+  "F": "(v)=>S(v[0],v[1],v[2])",
+  "ch": "F(M(sc.s,sc.c))",
+  "ah": "F(M(sc.c,sc.c))",
+  "bh": "F(M(sc.s,sc.s))",
+  "half": "F([cv[0],cv[1],cv[2]*2])",
+  "ac": "F([cv[0]*sc.c[0],cv[1]*sc.c[1],cv[2]*2])",
+  "w1": "P(ch,[ah,bh,half,ac,S(k,3,2),S(k,1,4),S(k,2,2),S(k,3,4)])",
+  "w2": "P(ah,[bh,ch,half,ac,S(3*k,1,4),S(k,1,4),S(k,3,2),S(k,2,2)])",
+  "w3": "P(bh,[ah,ch,half,ac,S(k,1,4),S(3*k,1,4),S(k,3,2),S(k,3,4)])",
+  "L": "4*e"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = {al}°, {gn} = {gv} см, CH – биіктік. CH биіктігін табыңыз.",
+   "options": [
+    "{ch} см",
+    "{w1.0} см",
+    "{w1.1} см",
+    "{w1.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "CH = AC · sin A, AC = AB · cos A. Жауабы: {ch} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.cos(al*Math.PI/180)**2",
+        "10*Math.sin(al*Math.PI/180)*Math.cos(al*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       "10*Math.sin(al*Math.PI/180)*Math.cos(al*Math.PI/180)"
+      ],
+      "to": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       0
+      ],
+      "ends": [
+       "",
+       "H"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "al",
+      "label": "{al}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = {al}°, {gn} = {gv} см, CH – биіктік. AH кесіндісін табыңыз.",
+   "options": [
+    "{ah} см",
+    "{w2.0} см",
+    "{w2.1} см",
+    "{w2.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "AH = AC · cos A. Жауабы: {ah} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.cos(al*Math.PI/180)**2",
+        "10*Math.sin(al*Math.PI/180)*Math.cos(al*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       "10*Math.sin(al*Math.PI/180)*Math.cos(al*Math.PI/180)"
+      ],
+      "to": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       0
+      ],
+      "ends": [
+       "",
+       "H"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "al",
+      "label": "{al}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = {al}°, {gn} = {gv} см, CH – биіктік. BH кесіндісін табыңыз.",
+   "options": [
+    "{bh} см",
+    "{w3.0} см",
+    "{w3.1} см",
+    "{w3.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "BH = BC · sin A. Жауабы: {bh} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.cos(al*Math.PI/180)**2",
+        "10*Math.sin(al*Math.PI/180)*Math.cos(al*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       "10*Math.sin(al*Math.PI/180)*Math.cos(al*Math.PI/180)"
+      ],
+      "to": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       0
+      ],
+      "ends": [
+       "",
+       "H"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.cos(al*Math.PI/180)**2",
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "al",
+      "label": "{al}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = {be}°, AB = {L} см, CH – биіктік. AH пен BH неше см?",
+   "fields": [
+    {
+     "answer": "be===30?3*e:e",
+     "unit": "см",
+     "label": "AH"
+    },
+    {
+     "answer": "be===30?e:3*e",
+     "unit": "см",
+     "label": "BH"
+    }
+   ],
+   "explain": "30° бұрышқа қарсы катет гипотенузаның жартысы. Осы қасиетті екі рет қолданамыз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "be===30?e:3*e",
+     "msg": "AH пен BH орнын ауыстырып алдың."
+    }
+   ]
+  }
+ ]
+}

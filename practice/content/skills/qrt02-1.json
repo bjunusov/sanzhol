@@ -1,0 +1,174 @@
+{
+ "id": "qrt02-1",
+ "title": "Жай бөлшекті ондық бөлшекке айналдыру",
+ "source": "Grade 8 textbooks, RT02-1",
+ "params": {
+  "d": {
+   "pick": [
+    6,
+    12,
+    15,
+    18,
+    22,
+    30
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    45
+   ]
+  },
+  "sg": {
+   "pick": [
+    "",
+    "−"
+   ]
+  },
+  "td": {
+   "pick": [
+    4,
+    5,
+    8,
+    20,
+    25,
+    40,
+    50,
+    125
+   ]
+  },
+  "tu": {
+   "int": [
+    1,
+    60
+   ]
+  },
+  "q": {
+   "pick": [
+    3,
+    7,
+    9,
+    11
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "tn": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "t2": {
+   "pick": [
+    4,
+    5,
+    8,
+    20,
+    25
+   ]
+  },
+  "pd": {
+   "pick": [
+    3,
+    7,
+    9,
+    11,
+    13,
+    27,
+    33,
+    37,
+    41
+   ]
+  },
+  "pu": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "u%d!==0",
+  "(()=>{const R=((u,v)=>{let w=Math.floor(u/v),m=u%v,g='',i=0;const s={};while(m&&s[m]===undefined&&i<40){s[m]=i++;m*=10;g+=Math.floor(m/v);m%=v}return m?[w+',',g.slice(0,s[m]),g.slice(s[m])]:[w+',',g,'']})(u,d);return R[1].length>0 && R[2].length>0})()",
+  "(()=>{const R=((u,v)=>{let w=Math.floor(u/v),m=u%v,g='',i=0;const s={};while(m&&s[m]===undefined&&i<40){s[m]=i++;m*=10;g+=Math.floor(m/v);m%=v}return m?[w+',',g.slice(0,s[m]),g.slice(s[m])]:[w+',',g,'']})(u,d);const ok=sg+R[0]+R[1]+'('+R[2]+')';const w1=sg+R[0]+'('+R[1]+R[2]+')';const w2=sg+R[0]+R[1]+R[2];const w3=sg+R[0]+R[1]+'0('+R[2]+')';return new Set([ok,w1,w2,w3]).size===4})()",
+  "u%3!==0||d%3!==0",
+  "(()=>{const G=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};return tu%td!==0 && G(tu,td)===1})()",
+  "(()=>{const G=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};return G(tn,t2)===1 && tn<t2*2})()",
+  "v%7!==0 && v%11!==0 && v%13!==0 && v%3!==0",
+  "(()=>{const G=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};return pu<pd && G(pu,pd)===1})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "R": "((u,v)=>{let w=Math.floor(u/v),m=u%v,g='',i=0;const s={};while(m&&s[m]===undefined&&i<40){s[m]=i++;m*=10;g+=Math.floor(m/v);m%=v}return m?[w+',',g.slice(0,s[m]),g.slice(s[m])]:[w+',',g,'']})(u,d)",
+  "ok": "sg+R[0]+R[1]+'('+R[2]+')'",
+  "w1": "sg+R[0]+'('+R[1]+R[2]+')'",
+  "w2": "sg+R[0]+R[1]+R[2]",
+  "w3": "sg+R[0]+R[1]+'0('+R[2]+')'",
+  "n1": "21",
+  "n2": "33",
+  "n3": "39",
+  "PD": "((u,v)=>{let w=Math.floor(u/v),m=u%v,g='',i=0;const s={};while(m&&s[m]===undefined&&i<40){s[m]=i++;m*=10;g+=Math.floor(m/v);m%=v}return m?[w+',',g.slice(0,s[m]),g.slice(s[m])]:[w+',',g,'']})(pu,pd)",
+  "len": "PD[2].length",
+  "pdec": "PD[0]+PD[1]+'('+PD[2]+')'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{sg}({u}/{d}) бөлшегін ондық бөлшек түрінде жаз.",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымын бөліміне бөлеміз. Қалдық қайталанғанда цифрлар да қайталанады: {ok}."
+  },
+  {
+   "type": "number",
+   "text": "({tu}/{td}) бөлшегін ондық бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "",
+     "answer": "tu/td"
+    }
+   ],
+   "explain": "{tu} санын {td} санына бөлеміз: шекті ондық бөлшек шығады.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "td/tu",
+     "msg": "Алымын бөліміне бөлу керек, керісінше емес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай бөлшекті шекті ондық бөлшек түрінде жазуға болады?",
+   "options": [
+    "({tn}/{t2})",
+    "({v}/{n1})",
+    "({v}/{n2})",
+    "({v}/{n3})"
+   ],
+   "answerIndex": "0",
+   "explain": "Қысқармайтын бөлшектің бөлімінде тек 2 мен 5 көбейткіштері болса ғана ондық бөлшек шекті болады."
+  },
+  {
+   "type": "number",
+   "text": "({pu}/{pd}) бөлшегін ондық бөлшекке айналдырғанда периодында неше цифр болады?",
+   "fields": [
+    {
+     "label": "Цифр саны",
+     "answer": "len"
+    }
+   ],
+   "explain": "Бөлгенде қалдықтар қайталана бастағанға дейін цифрларды жазамыз: ({pu}/{pd}) = {pdec}."
+  }
+ ]
+}

@@ -1,0 +1,191 @@
+{
+ "id": "qiq10-3",
+ "title": "Геометриялық есепті теңсіздіктер жүйесімен шығару",
+ "source": "Grade 8 textbooks, qiq10-3",
+ "params": {
+  "d": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "x": {
+   "int": [
+    9,
+    15
+   ]
+  },
+  "e1": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "e2": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    10,
+    25
+   ]
+  },
+  "a": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "y": {
+   "int": [
+    -4,
+    5
+   ]
+  },
+  "dx": {
+   "pick": [
+    3,
+    4
+   ]
+  },
+  "r1": {
+   "pick": [
+    5,
+    6
+   ]
+  },
+  "r2": {
+   "int": [
+    7,
+    9
+   ]
+  }
+ },
+ "where": [
+  "e1<x-4 && e2<x-4",
+  "x>d+3",
+  "a+g<c",
+  "[...Array(40).keys()].some(h=>h>0 && h*h>=c*c-(a+g)*(a+g) && h*h<c*c-a*a)",
+  "[1,2,3,4,5,6,7,8,9].some(t=>dx*dx+t*t>=r1*r1 && dx*dx+t*t<r2*r2)"
+ ],
+ "derive": {
+  "L": "(function () {\nconst S = (x) => { const r = Math.round(x * 1000) / 1000; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };\nconst gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; };\nconst F = (n, d) => { if (d < 0) { n = -n; d = -d; } const k = gcd(n, d) || 1; n /= k; d /= k; return d === 1 ? S(n) : (n < 0 ? '−' : '') + '(' + Math.abs(n) + '/' + d + ')'; };\nconst fr = (n, d) => [n / d, F(n, d)];\nconst SUP = ['', '', '²', '³', '⁴', '⁵', '⁶'];\nconst poly = (c, v) => { v = v || 'x'; let s = ''; const n = c.length - 1;\nc.forEach((k, i) => { if (!k) return; const p = n - i; const a = Math.abs(k);\nconst body = (a === 1 && p ? '' : S(a)) + (p ? v + SUP[p] : '');\ns += s ? (k < 0 ? ' − ' : ' + ') + body : (k < 0 ? '−' : '') + body; });\nreturn s || '0'; };\nconst lin = (a, b) => poly([a, b]);\nconst fac = (r) => r === 0 ? 'x' : '(x ' + (r > 0 ? '− ' + S(r) : '+ ' + S(-r)) + ')';\nconst pw = (s, k) => k === 1 ? s : s + SUP[k];\nconst single = (s) => { if (/^[0-9a-zA-Z²³⁴]+$/.test(s) || /^\\|[^|]*\\|$/.test(s)) return true; if (s[0] !== '(' || !/\\)[²³⁴⁵⁶]?$/.test(s)) return false; let d = 0; for (let i = 0; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')') { d--; if (!d) return i >= s.length - 2; } } return false; };\nconst W = (s) => single(s) ? s : '(' + s + ')';\nconst Q = (n, d) => W(n) + ' : ' + W(d);\nconst Z = (v) => Math.abs(v) < 1e-9 ? 0 : v;\nconst OPS = ['<', '>', '≤', '≥'];\nconst C = (v, op) => { v = Z(v); return op === '<' ? v < 0 : op === '>' ? v > 0 : op === '≤' ? v <= 0 : v >= 0; };\nconst R = (n, d, op) => Z(d) !== 0 && C(n / d, op);\nconst flip = (op) => ({ '<': '>', '>': '<', '≤': '≥', '≥': '≤' })[op];\nconst toggle = (op) => ({ '<': '≤', '≤': '<', '>': '≥', '≥': '>' })[op];\nconst set = (crit, f) => {\nconst a = crit.map((c) => Array.isArray(c) ? c : [c, S(c)]).filter((c) => Number.isFinite(c[0])).sort((x, y) => x[0] - y[0]);\nconst u = []; a.forEach((c) => { if (!u.length || c[0] - u[u.length - 1][0] > 1e-9) u.push(c); });\nconst flags = [];\nfor (let i = 0; i <= u.length; i++) {\nconst l = i ? u[i - 1][0] : (u.length ? u[0][0] - 2 : -1), r = i < u.length ? u[i][0] : l + 2;\nflags.push(!!f((l + r) / 2));\nif (i < u.length) flags.push(!!f(u[i][0]));\n}\nreturn { c: u, f: flags };\n};\nconst show = (m) => {\nconst { c, f } = m; const out = []; let i = 0; const n = f.length;\nwhile (i < n) {\nif (!f[i]) { i++; continue; }\nlet j = i; while (j + 1 < n && f[j + 1]) j++;\nif (i === j && i % 2 === 1) out.push('❴' + c[(i - 1) / 2][1] + '❵');\nelse {\nconst lc = i % 2 === 1, rc = j % 2 === 1;\nconst li = lc ? (i - 1) / 2 : i / 2 - 1, ri = rc ? (j - 1) / 2 : j / 2;\nconst lo = li < 0 ? '−∞' : c[li][1], hi = ri >= c.length ? '+∞' : c[ri][1];\nout.push((lc ? '[' : '(') + lo + '; ' + hi + (rc ? ']' : ')'));\n}\ni = j + 1;\n}\nreturn out.length ? out.join(' ∪ ') : '∅';\n};\nconst mapF = (m, fn) => ({ c: m.c, f: m.f.map(fn) });\nconst open = (m) => mapF(m, (v, i) => i % 2 ? false : v);\nconst closed = (m) => mapF(m, (v, i) => i % 2 ? (v || m.f[i - 1] || m.f[i + 1]) : v);\nconst comp = (m) => mapF(m, (v) => !v);\nconst neg = (s) => s === '0' ? s : s[0] === '−' ? s.slice(1) : '−' + s;\nconst mirror = (m) => ({ c: m.c.slice().reverse().map((x) => [-x[0], neg(x[1])]), f: m.f.slice().reverse() });\nconst noIso = (m) => mapF(m, (v, i) => (i % 2 && v && !m.f[i - 1] && !m.f[i + 1]) ? false : v);\nconst holes = (m) => mapF(m, (v, i) => (i % 2 && !v && m.f[i - 1] && m.f[i + 1]) ? true : v);\nconst opts = (ans, cands) => {\nconst str = (x) => typeof x === 'string' ? x : show(x);\nconst out = [str(ans)];\nconst add = (x) => { if (x === undefined || out.length >= 4) return; const s = str(x); if (!out.includes(s)) out.push(s); };\n(cands || []).forEach(add);\nif (typeof ans !== 'string') [open(ans), closed(ans), comp(ans), noIso(ans), holes(ans), open(comp(ans)), closed(comp(ans)), mirror(ans), comp(mirror(ans)), '(−∞; +∞)', '∅'].forEach(add);\nreturn out;\n};\nconst num = (a, cands) => { const out = [S(a)]; (cands || []).concat([a + 1, a - 1, a + 2, a - 2, -a, a + 3]).forEach((x) => { if (x === undefined || !Number.isFinite(x) || out.length >= 4) return; const s = S(x); if (!out.includes(s)) out.push(s); }); return out; };\nconst ints = (f, lo, hi) => { const r = []; for (let x = lo === undefined ? -60 : lo; x <= (hi === undefined ? 60 : hi); x++) if (f(x)) r.push(x); return r; };\nconst sum = (a) => a.reduce((s, x) => s + x, 0);\nconst iq = (c, f, s) => ({ c, f, s });\nconst quad = (p, q, op, lead) => { const a = lead || 1; return iq([p, q], (x) => C(a * (x - p) * (x - q), op), poly([a, -a * (p + q), a * p * q]) + ' ' + op + ' 0'); };\nconst linq = (k, r, op) => iq([[r, Number.isInteger(Math.round(r * 2e6) / 1e6) ? S(r) : F(Math.round(k * r), k)]], (x) => C(k * (x - r), op), lin(k, -k * r) + ' ' + op + ' 0');\nconst sq = (p, v, op) => iq([p - v, p + v], (x) => C((x - p) * (x - p) - v * v, op), (p ? fac(p) : 'x') + '² ' + op + ' ' + S(v * v));\nconst absq = (p, v, op) => iq([p - v, p + v], (x) => C(Math.abs(x - p) - v, op), '|' + lin(1, -p) + '| ' + op + ' ' + S(v));\nconst rat = (p, q, op) => iq([p, q], (x) => R(x - p, x - q, op), Q(lin(1, -p), lin(1, -q)) + ' ' + op + ' 0');\nconst crits = (l) => l.reduce((a, x) => a.concat(x.c), []);\nconst sys = (l, extra) => set(crits(l).concat(extra || []), (x) => l.every((i) => i.f(x)));\nconst uni = (l, extra) => set(crits(l).concat(extra || []), (x) => l.some((i) => i.f(x)));\nconst soft = (i) => iq(i.c, (x) => i.f(x) || i.c.some((z) => Math.abs((Array.isArray(z) ? z[0] : z) - x) < 1e-9), i.s);\nconst sysText = (l) => 'Теңсіздіктер жүйесін шешіңіз:\\n' + l.map((i) => i.s).join(',\\n');\nconst uniText = (l) => 'Теңсіздіктер жиынтығын шешіңіз (теңсіздіктердің кемінде біреуі орындалса жеткілікті):\\n' + l.map((i) => i.s).join(';\\n');\nreturn { iq, quad, linq, sq, absq, rat, sys, uni, soft, sysText, uniText, S, F, fr, poly, lin, fac, pw, W, Q, Z, OPS, C, R, flip, toggle, set, show, open, closed, comp, mirror, noIso, holes, opts, num, ints, sum, gcd };\n})()",
+  "D": "(function (P, L) {\n    const { d, x, e1, e2, c, a, g, u, v, y, dx, r1, r2 } = P, { S, opts, ints } = L;\n    const A = x * (x - d);\n    const b = a + g;\n    const hs = ints((h) => h * h >= c * c - b * b && h * h < c * c - a * a, 1, 40);\n    const M = (x - u) * (x + v);\n    const q = x - 6, R = q * (q + 1) / 2;\n    const ms = ints((m) => { const s = dx * dx + (m - y) * (m - y); return s >= r1 * r1 && s < r2 * r2; }, -30, 30);\n    return {\n      t1: 'Тіктөртбұрыштың қабырғалары бүтін сандармен өрнектеледі, бірі екіншісінен ' + d + ' см қысқа. Ауданы ' + (A - e1) + ' см²-ден артық, ' + (A + e2) + ' см²-ден кем болса, үлкен қабырғасы неше сантиметр?',\n      n1: x, m1: [x - d], e1: 'Үлкен қабырға x болсын: ' + (A - e1) + ' < x(x − ' + d + ') < ' + (A + e2) + '. Жалғыз натурал шешім: x = ' + x + '.',\n      t2: 'Ұзындығы ' + c + ' м баспалдақ қабырғаға сүйелген. Оның төменгі ұшы қабырғадан ' + a + ' м-ден артық, бірақ ' + b + ' м-ден артық емес қашықтықта. Жоғарғы ұшының биіктігі (м) бүтін санмен өрнектелсе, ол неше түрлі мән қабылдай алады?',\n      n2: hs.length, m2: [hs.length + 1, hs.length - 1],\n      e2: 'h² = ' + c + '² − s², мұндағы ' + a + ' < s ≤ ' + b + '. Сонда ' + (c * c - b * b) + ' ≤ h² < ' + (c * c - a * a) + '. Бүтін h: ' + hs.join('; ') + '.',\n      t3: 'Шаршының бір қабырғасын ' + u + ' м-ге қысқартып, көршілес қабырғасын ' + v + ' м-ге ұзартқанда, ауданы ' + (M - e1) + ' м²-ден артық, ' + (M + e2) + ' м²-ден кем тіктөртбұрыш шықты. Шаршының қабырғасы бүтін сан болса, оның ауданы неше м²?',\n      n3: x * x, m3: [x], e3: (M - e1) + ' < (x − ' + u + ')(x + ' + v + ') < ' + (M + e2) + '. Бүтін шешімі x = ' + x + ', ал шаршының ауданы ' + x * x + ' м².',\n      t4: 'Ромбының бір диагоналі екіншісінен 1 см ұзын, ал ауданы ' + S(R - 1) + ' см²-ден артық, ' + S(R + 1) + ' см²-ден кем. Диагональдары бүтін сандармен өрнектелсе, кіші диагоналі неше сантиметр?',\n      n4: q, m4: [q + 1], e4: S(R - 1) + ' < d(d + 1) : 2 < ' + S(R + 1) + '. Натурал шешімі: d = ' + q + '.',\n      t5: 'A(1; ' + y + ') және B(' + (1 + dx) + '; m) нүктелері берілген. AB қашықтығы ' + r1 + ' бірліктен кем емес, бірақ ' + r2 + ' бірліктен кем болатын бүтін m мәндерінің саны нешеу?',\n      n5: ms.length, m5: [ms.length / 2], e5: r1 * r1 + ' ≤ ' + dx * dx + ' + (m − ' + (y < 0 ? '(−' + (-y) + ')' : y) + ')² < ' + r2 * r2 + '. Бүтін мәндер: ' + ms.map(S).join('; ') + '.'\n    };\n  })({d,x,e1,e2,c,a,g,u,v,y,dx,r1,r2}, L)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{D.t1}",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "D.n1"
+    }
+   ],
+   "explain": "{D.e1}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D.m1[0]",
+     "msg": "Бұл кіші қабырға."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{D.t2}",
+   "fields": [
+    {
+     "answer": "D.n2"
+    }
+   ],
+   "explain": "{D.e2}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D.m2[0]",
+     "msg": ""
+    },
+    {
+     "field": 0,
+     "answer": "D.m2[1]",
+     "msg": ""
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{D.t3}",
+   "fields": [
+    {
+     "unit": "м²",
+     "answer": "D.n3"
+    }
+   ],
+   "explain": "{D.e3}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D.m3[0]",
+     "msg": "Бұл шаршының қабырғасы, ал ауданы сұралып тұр."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{D.t4}",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "D.n4"
+    }
+   ],
+   "explain": "{D.e4}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D.m4[0]",
+     "msg": "Бұл үлкен диагональ."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{D.t5}",
+   "fields": [
+    {
+     "answer": "D.n5"
+    }
+   ],
+   "explain": "{D.e5}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D.m5[0]",
+     "msg": "Қашықтық шарты AB-ның екі жағында да орындалатынын ескеріңіз."
+    }
+   ]
+  }
+ ]
+}

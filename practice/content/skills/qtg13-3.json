@@ -1,0 +1,373 @@
+{
+ "id": "qtg13-3",
+ "title": "Кез келген үшбұрышты екі тікбұрышты үшбұрышқа бөліп шешу",
+ "source": "Grade 8 textbooks, TG13.3",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "p": 3,
+     "q": 4,
+     "h": 5
+    },
+    {
+     "p": 5,
+     "q": 12,
+     "h": 13
+    },
+    {
+     "p": 8,
+     "q": 15,
+     "h": 17
+    },
+    {
+     "p": 20,
+     "q": 21,
+     "h": 29
+    },
+    {
+     "p": 7,
+     "q": 24,
+     "h": 25
+    }
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "ask": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "w": {
+   "pick": [
+    {
+     "n": "AC",
+     "a": "h : sin α",
+     "x": "h : sin β",
+     "y": "h · sin α",
+     "z": "h : cos α"
+    },
+    {
+     "n": "BC",
+     "a": "h : sin β",
+     "x": "h : sin α",
+     "y": "h · sin β",
+     "z": "h : cos β"
+    },
+    {
+     "n": "AB",
+     "a": "h · (ctg α + ctg β)",
+     "x": "h · (tg α + tg β)",
+     "y": "h · (sin α + sin β)",
+     "z": "h : (ctg α + ctg β)"
+    },
+    {
+     "n": "AH",
+     "a": "h · ctg α",
+     "x": "h · tg α",
+     "y": "h · sin α",
+     "z": "h · cos α"
+    }
+   ]
+  }
+ },
+ "derive": {
+  "S": "(c,r,d)=>{let k=2,m=r,o=c;while(k*k<=m){while(m%(k*k)===0){m/=k*k;o*=k}k++}let a=Math.abs(o),b=Math.abs(d),x=a,y=b;while(y){const t=x%y;x=y;y=t}a/=x;b/=x;const g=a&&(o<0)!==(d<0)?'−':'';if(m===1)return g+(b===1?String(a):'('+a+'/'+b+')');return g+(a===1?'':a)+'√'+m+(b===1?'':'/'+b)}",
+  "P": "(ans,list)=>[...new Set(list)].filter(x=>x!==ans).slice(0,3)",
+  "s1": "t.p*m",
+  "s2": "t.q*m",
+  "side": "ask?'BC':'AC'",
+  "res": "ask?S(k,2,1):S(2*k,1,1)",
+  "rw": "P(res,[ask?S(2*k,1,1):S(k,2,1),S(k,3,1),S(k,1,1),S(2*k,2,1),S(k,6,1)])",
+  "res2": "ask?S(j,6,1):S(2*j,1,1)",
+  "rw2": "P(res2,[ask?S(2*j,1,1):S(j,6,1),S(2*j,3,1),S(j,2,1),S(j,1,1),S(j,3,2)])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Үшбұрыштың табанындағы үлкен бұрышы 45°, ал биіктігі табанын {s1} см және {s2} см кесінділерге бөледі. Үлкен бүйір қабырғасын табыңыз.",
+   "fields": [
+    {
+     "answer": "t.h*m",
+     "unit": "см"
+    }
+   ],
+   "explain": "45° бұрыш жағында кесінді биіктікке тең: h = {s1}. Үлкен қабырға = √({s1}² + {s2}²).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(t.p*m)*Math.SQRT2",
+     "msg": "Бұл кіші бүйір қабырға."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "-10*t.q/t.p",
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        10
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       10
+      ],
+      "to": [
+       0,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": 135,
+      "to": 180,
+      "label": "45°",
+      "size": 30
+     },
+     {
+      "kind": "text",
+      "at": [
+       "-5*t.q/t.p",
+       -1.5
+      ],
+      "text": "{s2} см"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5,
+       -1.5
+      ],
+      "text": "{s1} см"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠A = 30°, ∠B = 45°, AB = {k}(√3 + 1) см. {side} қабырғасын табыңыз.",
+   "options": [
+    "{res} см",
+    "{rw.0} см",
+    "{rw.1} см",
+    "{rw.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "CH = h болсын: AH = h√3, BH = h, сонда h = {k}. AC = 2h, BC = h√2. Жауабы: {res} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "-10/Math.tan(30*Math.PI/180)",
+        0
+       ],
+       [
+        "10/Math.tan(45*Math.PI/180)",
+        0
+       ],
+       [
+        0,
+        10
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       10
+      ],
+      "to": [
+       0,
+       0
+      ],
+      "ends": [
+       "",
+       "H"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "-10/Math.tan(30*Math.PI/180)",
+       0
+      ],
+      "from": 0,
+      "to": 30,
+      "label": "30°",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10/Math.tan(45*Math.PI/180)",
+       0
+      ],
+      "from": 135,
+      "to": 180,
+      "label": "45°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠A = 60°, ∠B = 45°, CH = {j}√3 см биіктік. {side} қабырғасын табыңыз.",
+   "options": [
+    "{res2} см",
+    "{rw2.0} см",
+    "{rw2.1} см",
+    "{rw2.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "AC = CH : sin 60°, BC = CH : sin 45°. Жауабы: {res2} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "-10/Math.tan(60*Math.PI/180)",
+        0
+       ],
+       [
+        "10/Math.tan(45*Math.PI/180)",
+        0
+       ],
+       [
+        0,
+        10
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       10
+      ],
+      "to": [
+       0,
+       0
+      ],
+      "ends": [
+       "",
+       "H"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "-10/Math.tan(60*Math.PI/180)",
+       0
+      ],
+      "from": 0,
+      "to": 60,
+      "label": "60°",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10/Math.tan(45*Math.PI/180)",
+       0
+      ],
+      "from": 135,
+      "to": 180,
+      "label": "45°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышының AB қабырғасына жүргізілген биіктігі h, ∠A = α, ∠B = β (екеуі де сүйір). {w.n} неге тең?",
+   "options": [
+    "{w.a}",
+    "{w.x}",
+    "{w.y}",
+    "{w.z}"
+   ],
+   "answerIndex": "0",
+   "explain": "Биіктік үшбұрышты екі тікбұрышты үшбұрышқа бөледі: {w.n} = {w.a}."
+  }
+ ]
+}

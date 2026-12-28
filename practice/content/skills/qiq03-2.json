@@ -1,0 +1,76 @@
+{
+ "id": "qiq03-2",
+ "title": "Толымсыз ax² + bx теңсіздігін жіктеп шешу",
+ "source": "Grade 8 textbooks, IQ03-2",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nn();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\nshuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst SUP={2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷'};\nconst poly=(cs,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i;const a=Math.abs(c);const body=(a===1&&d>0?'':S(a))+(d>0?v+(d>1?SUP[d]:''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst fpoly=(cs,D,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i;const a=Math.abs(c);let cf=F(a,D);if(d>0&&cf==='1')cf='';const body=cf+(d>0?v+(d>1?SUP[d]:''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst lin=(k,b,v)=>{v=v||'x';const t=(Math.abs(k)===1?'':S(Math.abs(k)))+v;if(k<0&&b>0)return S(b)+' − '+t;return (k<0?'−':'')+t+J(b)};\nconst par=(k,b,v)=>(b===0&&k===1)?(v||'x'):'('+lin(k,b,v)+')';\nconst R_=(n,d)=>{d=d===undefined?1:d;return {v:n/d,s:F(n,d),m:1,p:false,n,d}};\nconst RT=(n,d,m,p)=>({v:n/d,s:F(n,d),m:m===undefined?1:m,p:!!p,n,d});\nconst merge=roots=>{const r=[];roots.slice().sort((a,b)=>a.v-b.v).forEach(x=>{const l=r[r.length-1];if(l&&Math.abs(l.v-x.v)<1e-9){l.m+=x.m;l.p=l.p||x.p}else r.push(Object.assign({},x))});return r};\nconst solveP=(roots,lead,op)=>{const rs=merge(roots);const n=rs.length;const want=(op==='>'||op==='≥')?1:-1;const non=op==='≤'||op==='≥';\n const sg=new Array(n+1);sg[n]=lead>0?1:-1;for(let i=n-1;i>=0;i--)sg[i]=sg[i+1]*(rs[i].m%2?-1:1);\n const inI=sg.map(s=>s===want);const inP=rs.map(x=>non&&!x.p);\n const out=[];let start=inI[0]?{l:null,lc:false}:null;\n for(let i=0;i<n;i++){const x=rs[i];\n  if(start){ if(inP[i]&&inI[i+1])continue; out.push({l:start.l,lc:start.lc,u:x,uc:inP[i]}); start=inI[i+1]?{l:x,lc:false}:null; }\n  else { if(inI[i+1])start={l:x,lc:inP[i]}; else if(inP[i])out.push({pt:x}); } }\n if(start)out.push({l:start.l,lc:start.lc,u:null,uc:false});\n return out};\nconst piece=a=>a.pt?'x = '+a.pt.s:(a.lc?'[':'(')+(a.l?a.l.s:'−∞')+'; '+(a.u?a.u.s:'+∞')+(a.uc?']':')');\nconst show=out=>{if(!out.length)return '∅';const onlyPts=out.every(a=>a.pt);if(onlyPts)return out.length===1?piece(out[0]):'x = '+out.map(a=>a.pt.s).join('; x = ');\n const ints=out.filter(a=>!a.pt).map(piece).join(' ∪ ');const pts=out.filter(a=>a.pt).map(piece);return pts.length?ints+' немесе '+pts.join(', '):ints};\nconst solve=(roots,lead,op)=>show(solveP(roots,lead,op));\nconst has=(roots,lead,op,x)=>solveP(roots,lead,op).some(a=>a.pt?Math.abs(a.pt.v-x)<1e-9:((!a.l||x>a.l.v+1e-9||(a.lc&&Math.abs(x-a.l.v)<1e-9))&&(!a.u||x<a.u.v-1e-9||(a.uc&&Math.abs(x-a.u.v)<1e-9))));\nconst ALL='(−∞; +∞)';\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nconst wrong=(r,roots,lead,op)=>{const neg=roots.map(x=>Object.assign({},x,{v:-x.v,s:F(-x.n,x.d),n:-x.n}));\n const c=r.shuf([solve(roots,lead,FL[op]),solve(roots,lead,ST[op]),solve(roots,lead,FL[ST[op]])]);\n return [...c,solve(neg,lead,op),solve(neg,lead,FL[op]),solve(roots.map(x=>Object.assign({},x,{m:1,p:false})),lead,op),solve(neg,lead,ST[op]),'∅',ALL]};\nconst q=(t,ans,c,e)=>({t,o:opts(ans,c),e});\nconst sq=(roots,lead,op)=>'Нөлдерін сан түзуіне белгілеп, аралықтардағы таңбаны анықтаймыз.';\nconst ints=(roots,lead,op,lo,hi)=>{const r=[];for(let x=lo===undefined?-100:lo;x<=(hi===undefined?100:hi);x++)if(has(roots,lead,op,x))r.push(x);return r};\nconst zeros=roots=>merge(roots).map(x=>'x = '+x.s).join(', ');\nconst para=(h,k,s)=>{const top=s>0?6:-6;const w=Math.sqrt((top-k)/s);const p=[];for(let i=-24;i<=24;i++){const x=h+w*i/24;const y=s*(x-h)*(x-h)+k;if(x>=-6&&x<=6)p.push([Math.round(x*1000)/1000,Math.max(-6,Math.min(6,Math.round(y*1000)/1000))])}return p};\nreturn {S,g,F,rng,J,SG,FL,ST,SUP,poly,fpoly,lin,par,R:R_,RT,merge,solveP,solve,show,has,ALL,opts,wrong,q,ints,zeros,para};\n})()",
+  "V1": "((K,r)=>{const a=r.pick([1,1,2,3,4,5,6,15]),b=r.nz(-13,13),op=r.pick(K.SG),v=r.pick(['x','t','b']);const x=K.RT(-b,a);const roots=[K.R(0),x];const ans=K.solve(roots,a,op);\nreturn K.q(`Теңсіздікті шешіңдер: ${K.poly([a,b,0],v)} ${op} 0.`,ans,K.wrong(r,roots,a,op),`${v} айнымалысын жақша сыртына шығарамыз: ${v}(${K.lin(a,b,v)}) ${op} 0. Нөлдері: 0 және ${x.s}. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+121004))",
+  "V2": "((K,r)=>{const a=r.pick([1,2,3,5]),b=r.nz(-12,12),op=r.pick(K.SG);const x=K.RT(b,a);const roots=[K.R(0),x];const ans=K.solve(roots,a,op);\nreturn K.q(`Теңсіздікті шешіңдер: ${K.poly([a,0,0])} ${op} ${K.poly([b,0])}.`,ans,[K.solve([x],1,op),...K.wrong(r,roots,a,op)],`Екі жағын x-ке бөлуге болмайды. Барлығын бір жаққа көшіреміз: ${K.poly([a,-b,0])} ${op} 0. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+225733))",
+  "V3": "((K,r)=>{const a=r.pick([1,2,3,6]),b=r.nz(-11,11),op=r.pick(K.SG);const x=K.RT(b,a);const roots=[K.R(0),x];const ans=K.solve(roots,-a,op);\nreturn K.q(`Теңсіздікті шешіңдер: ${K.poly([-a,b,0])} ${op} 0.`,ans,K.wrong(r,roots,-a,op),`Нөлдері: 0 және ${x.s}. x² алдындағы коэффициент теріс, парабола тармақтары төмен. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+330462))",
+  "V4": "((K,r)=>{const n=r.int(3,40);const st=r.bit();\nreturn {t:`x² ${st?'<':'≤'} ${n}x теңсіздігінің неше бүтін шешімі бар?`,a:st?n-1:n+1,w:st?n+1:n-1,m:'Шеткі сандар (0 және нөл болатын екінші сан) кіре ме, соны теңсіздік таңбасынан тексеріңдер.',e:`x(x − ${n}) ${st?'<':'≤'} 0, яғни 0 ${st?'<':'≤'} x ${st?'<':'≤'} ${n}. Бүтін шешімдер саны: ${st?n-1:n+1}.`};})(K,K.rng(seed*7919+435191))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "answer": "V4.a"
+    }
+   ],
+   "explain": "{V4.e}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V4.w",
+     "msg": "{V4.m}"
+    }
+   ]
+  }
+ ]
+}

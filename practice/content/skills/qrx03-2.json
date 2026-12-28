@@ -1,0 +1,113 @@
+{
+ "id": "qrx03-2",
+ "title": "Жұп дәрежелі саннан түбір табу",
+ "source": "Grade 8 textbooks, qrx03-2",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    13
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p !== k * k"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => ({ e: H.sup(2 * h), m: H.sup(h), a: Math.pow(a, h), d: [Math.pow(a, 2 * h), a * h, a * 2 * h, Math.pow(a, h + 1), a] }))()",
+  "v2": "(() => { const v = k * a * a; return { o: H.opts(\"−\" + v, [\"\" + v, \"−\" + k * a, \"\" + k * a, \"−\" + v * a * a]) }; })()",
+  "v3": "(() => ({ a: p * q * q, d: [p * q, p * p * q * q * q * q, p * q * q * q, p * p * q * q, p + q * q] }))()",
+  "v4": "(() => { const f = (x) => H.n(x); return { o: H.opts(f(p - k * k), [f(-p - k * k), f(p + k * k), f(k * k - p), f(p - k), f(-p - k)]) }; })()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Есептеңдер: √((−{a}){v1.e}).",
+   "answer": "v1.a",
+   "distractors": [
+    "v1.d[0]",
+    "v1.d[1]",
+    "v1.d[2]",
+    "v1.d[3]",
+    "v1.d[4]"
+   ],
+   "hints": [
+    "Түбір алынбаған: дәреже көрсеткішін екіге бөл.",
+    "Дәреже мен көбейтуді шатастырма.",
+    "",
+    "",
+    ""
+   ],
+   "explain": "√(c{v1.e}) = |c{v1.m}|. Сондықтан жауабы {a}{v1.m} = {v1.a}. Түбір теріс болмайды."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңдар: −{k}√((−{a})⁴).",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√((−{a})⁴) = {a}², ал түбір алдындағы минус сақталады."
+  },
+  {
+   "type": "choice",
+   "text": "Есептеңдер: √({p}² · (−{q})⁴).",
+   "answer": "v3.a",
+   "distractors": [
+    "v3.d[0]",
+    "v3.d[1]",
+    "v3.d[2]",
+    "v3.d[3]",
+    "v3.d[4]"
+   ],
+   "hints": [
+    "(−{q})⁴ санының түбірі {q}² болады.",
+    "Түбір алынбаған.",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Әр көбейткіштен түбір аламыз: √({p}²) = {p}, √((−{q})⁴) = {q}². Жауабы {v3.a}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңдар: √((−{p})²) − √((−{k})⁴).",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр түбір теріс емес: бірінші түбірдің мәні {p}, екіншісінің мәні {k}²."
+  }
+ ]
+}

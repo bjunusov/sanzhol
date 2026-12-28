@@ -1,0 +1,142 @@
+{
+ "id": "qco03-5",
+ "title": "Параллелограмның төртінші төбесін табу",
+ "source": "Grade 8 textbooks, qco03-5",
+ "params": {
+  "ax": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "ay": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "ux": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "uy": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "vx": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "vy": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "w": {
+   "pick": [
+    {
+     "n": "C",
+     "k": 0
+    },
+    {
+     "n": "D",
+     "k": 1
+    }
+   ]
+  }
+ },
+ "where": [
+  "ux*vy!==uy*vx"
+ ],
+ "derive": {
+  "f": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*100)/100).replace('.',',')",
+  "pt": "(x,y)=>'('+f(x)+'; '+f(y)+')'",
+  "gcd": "(m,n)=>{m=Math.abs(m);n=Math.abs(n);while(n){[m,n]=[n,m%n]}return m}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}",
+  "gen": "(a,b,c)=>{let d=gcd(gcd(a,b),c)||1;if(a<0||(a===0&&b<0))d=-d;a/=d;b/=d;c/=d;let s='';const t=(k,v)=>{if(!k)return;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':m)+v};t(a,'x');t(b,'y');t(c,'');return s+' = 0'}",
+  "ln": "(x1,y1,x2,y2)=>gen(y1-y2,x2-x1,x1*y2-x2*y1)",
+  "sf": "(kn,kd,bn,bd)=>{if(kd<0){kn=-kn;kd=-kd}if(bd<0){bn=-bn;bd=-bd}let s='';if(kn){const k=fr(Math.abs(kn),kd);s=(kn<0?'−':'')+(k==='1'?'':k)+'x'}if(bn){const b=fr(Math.abs(bn),bd);s+=s?(bn<0?' − ':' + ')+b:(bn<0?'−':'')+b}return 'y = '+(s||'0')}",
+  "root": "(n)=>{let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;const m=n/(k*k);return m===1?String(k):(k===1?'':k)+'√'+m}",
+  "bx": "ax+ux",
+  "by": "ay+uy",
+  "cx": "bx+vx",
+  "cy": "by+vy",
+  "dx": "ax+vx",
+  "dy": "ay+vy",
+  "d0": "pt(dx,dy)",
+  "d1": "pt(ax+bx-cx,ay+by-cy)",
+  "d2": "pt(bx+cx-ax,by+cy-ay)",
+  "d3": "pt((ax+cx)/2,(ay+cy)/2)",
+  "b0": "pt(bx,by)",
+  "b1": "pt(ax+dx-cx,ay+dy-cy)",
+  "b2": "pt(cx+dx-ax,cy+dy-ay)",
+  "b3": "pt((ax+cx)/2,(ay+cy)/2)",
+  "ex": "(ax+cx)/2",
+  "ey": "(ay+cy)/2",
+  "e0": "w.k?pt(dx,dy):pt(cx,cy)",
+  "e1": "w.k?pt(cx,cy):pt(dx,dy)",
+  "e2": "w.k?pt((bx+ex)/2,(by+ey)/2):pt((ax+ex)/2,(ay+ey)/2)",
+  "e3": "w.k?pt(2*bx-ex,2*by-ey):pt(2*ax-ex,2*ay-ey)",
+  "n0": "pt(Math.round((ax+bx+cx)/3),Math.round((ay+by+cy)/3))",
+  "n1": "pt(dx,dy)",
+  "n2": "pt(ax+bx-cx,ay+by-cy)",
+  "n3": "pt(bx+cx-ax,by+cy-ay)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCD параллелограмы берілген: A({ax}; {ay}), B({bx}; {by}), C({cx}; {cy}). D төбесінің координаталарын табыңыз.",
+   "options": [
+    "{d0}",
+    "{d1}",
+    "{d2}",
+    "{d3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Диагональдардың ортасы ортақ: D = A + C − B."
+  },
+  {
+   "type": "text",
+   "text": "ABCD параллелограмы берілген: A({ax}; {ay}), C({cx}; {cy}), D({dx}; {dy}). B төбесінің координаталарын табыңыз.",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "B = A + C − D (диагональдардың ортасы ортақ)."
+  },
+  {
+   "type": "text",
+   "text": "ABCD параллелограмының A({ax}; {ay}), B({bx}; {by}) төбелері және диагональдарының қиылысу нүктесі E({ex}; {ey}) берілген. {w.n} төбесін табыңыз.",
+   "options": [
+    "{e0}",
+    "{e1}",
+    "{e2}",
+    "{e3}"
+   ],
+   "answerIndex": "0",
+   "explain": "E нүктесі AC мен BD диагональдарының ортасы, сондықтан C = 2E − A, D = 2E − B."
+  },
+  {
+   "type": "text",
+   "text": "Параллелограмның үш төбесі берілген: ({ax}; {ay}), ({bx}; {by}), ({cx}; {cy}). Төбелердің реті белгісіз. Қай нүкте төртінші төбе БОЛА АЛМАЙДЫ?",
+   "options": [
+    "{n0}",
+    "{n1}",
+    "{n2}",
+    "{n3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Үш түрлі төртінші төбе болуы мүмкін: A + C − B, A + B − C, B + C − A. Басқа нүкте жарамайды."
+  }
+ ]
+}

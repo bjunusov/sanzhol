@@ -1,0 +1,309 @@
+{
+ "id": "qtz08-1",
+ "title": "Биссектриса қасиетімен қабырға кесінділерін табу",
+ "source": "Grade 8 textbooks, TZ08-1",
+ "params": {
+  "t": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     2,
+     3,
+     4
+    ],
+    [
+     4,
+     5,
+     6
+    ],
+    [
+     5,
+     6,
+     7
+    ],
+    [
+     3,
+     5,
+     7
+    ],
+    [
+     4,
+     7,
+     8
+    ],
+    [
+     5,
+     7,
+     9
+    ]
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "tr": {
+   "pick": [
+    {
+     "on": 12,
+     "om": 9,
+     "mn": 15
+    },
+    {
+     "on": 8,
+     "om": 15,
+     "mn": 17
+    },
+    {
+     "on": 24,
+     "om": 18,
+     "mn": 30
+    },
+    {
+     "on": 16,
+     "om": 30,
+     "mn": 34
+    },
+    {
+     "on": 36,
+     "om": 27,
+     "mn": 45
+    }
+   ]
+  }
+ },
+ "where": [
+  "h<k",
+  "(t[1]-t[0])*k<(t[0]+t[1])*h",
+  "(10*tr.om*tr.on/(tr.on+tr.mn))%1===0"
+ ],
+ "derive": {
+  "c": "t[0]*k",
+  "b": "t[1]*k",
+  "a": "(t[0]+t[1])*h",
+  "x": "t[0]*h",
+  "y": "t[1]*h",
+  "Pp": "(t[0]+t[1])*(k+h)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында AB = {c} см, AC = {b} см, BC = {a} см. AD – биссектриса (D ∈ BC). BD мен DC-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "t[0]*h",
+     "label": "BD",
+     "unit": "см"
+    },
+    {
+     "answer": "t[1]*h",
+     "label": "DC",
+     "unit": "см"
+    }
+   ],
+   "explain": "Биссектриса қасиеті: BD : DC = AB : AC.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t[1]*h",
+     "msg": "BD кесіндісі AB қабырғасына сәйкес келеді."
+    },
+    {
+     "field": 0,
+     "answer": "a/2",
+     "msg": "Биссектриса қабырғаны қақ бөлмейді (медиана емес)."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        10,
+        0
+       ]
+      ],
+      "vertices": [
+       "B",
+       "A",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       3,
+       6
+      ],
+      "to": [
+       4,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       4,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында CD – биссектриса, AC = {c} см, BC = {b} см, AB = {a} см. AD мен BD-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "t[0]*h",
+     "label": "AD",
+     "unit": "см"
+    },
+    {
+     "answer": "t[1]*h",
+     "label": "BD",
+     "unit": "см"
+    }
+   ],
+   "explain": "AD : BD = AC : BC.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t[1]*h",
+     "msg": "AD кесіндісі AC қабырғасына сәйкес келеді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "PNK үшбұрышының периметрі {Pp} см. PM биссектрисасы NK қабырғасын NM = {x} см, MK = {y} см бөліктерге бөледі. PN мен PK-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "t[0]*k",
+     "label": "PN",
+     "unit": "см"
+    },
+    {
+     "answer": "t[1]*k",
+     "label": "PK",
+     "unit": "см"
+    }
+   ],
+   "explain": "PN + PK = P − NK, ал PN : PK = NM : MK.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t[1]*k",
+     "msg": "PN қабырғасы NM кесіндісіне сәйкес келеді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты OMN үшбұрышында ∠O = 90°, ON = {tr.on} см, MN = {tr.mn} см, OM = {tr.om} см. NK – N бұрышының биссектрисасы (K ∈ OM). OK-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "tr.om*tr.on/(tr.on+tr.mn)",
+     "label": "OK",
+     "unit": "см"
+    }
+   ],
+   "explain": "OK : KM = ON : MN, сондықтан OK = OM · ON : (ON + MN).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "tr.om/2",
+     "msg": "Биссектриса қабырғаны қақ бөлмейді."
+    },
+    {
+     "field": 0,
+     "answer": "tr.om*tr.mn/(tr.on+tr.mn)",
+     "msg": "Бұл – KM кесіндісі."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        8,
+        0
+       ]
+      ],
+      "vertices": [
+       "O",
+       "N",
+       "M"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       6
+      ],
+      "to": [
+       3,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       3,
+       0
+      ],
+      "label": "K",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     }
+    ]
+   }
+  }
+ ]
+}

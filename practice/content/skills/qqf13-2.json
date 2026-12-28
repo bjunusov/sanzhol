@@ -1,0 +1,253 @@
+{
+ "id": "qqf13-2",
+ "title": "Графикке қарап формуласын анықтау",
+ "source": "Grade 8 textbooks, QF13-2",
+ "params": {
+  "a": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2,
+    0.5,
+    -0.5
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4
+   ]
+  },
+  "d": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    3,
+    4,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    -2,
+    2
+   ]
+  }
+ },
+ "where": [
+  "a*m*m+n!=0",
+  "Math.abs(a*(Math.abs(a)==0.5?4:1)+n)<=10"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){if(Math.abs(v*d-Math.round(v*d))<1e-9)return FR(Math.round(v*d),d)}return Z(v)}",
+  "CF": "(c,s)=>c==1?s:c==-1?'−'+s:Q(c)+s",
+  "SG": "(c)=>c>0?' + '+Q(c):c<0?' − '+Q(-c):''",
+  "XM": "(m)=>m==0?'x':'(x'+SG(-m)+')'",
+  "VF": "(a,m,n)=>CF(a,XM(m)+'²')+SG(n)",
+  "RUN": "(f,x0,x1,y0,y1)=>{const ok=x=>{const y=f(x);return Number.isFinite(y)&&y>=y0&&y<=y1};const cut=(i,o)=>{for(let k=0;k<30;k++){const m=(i+o)/2;ok(m)?i=m:o=m}return [i,f(i)]};const a=[];let prev=null;for(let k=Math.round(x0*4);k<=Math.round(x1*4);k++){const x=k/4;if(ok(x)){if(prev!==null&&!ok(prev))a.push(cut(x,prev));a.push([x,f(x)])}else if(prev!==null&&ok(prev))a.push(cut(prev,x));prev=x}return a}",
+  "dx": "Math.abs(a)==0.5?2:1",
+  "py": "a*dx*dx+n",
+  "gr": "RUN(x=>a*(x-m)*(x-m)+n,-8,8,-10,10)",
+  "gr0": "RUN(x=>a*x*x+n,-8,8,-10,10)",
+  "gr1": "RUN(x=>a*(x-m)*(x-m),-8,8,-10,10)",
+  "f0": "VF(a,m,n)",
+  "f1": "VF(a,-m,n)",
+  "f2": "VF(-a,m,n)",
+  "f3": "VF(a,m,-n)",
+  "h0": "VF(a,0,n)",
+  "h1": "VF(-a,0,n)",
+  "h2": "VF(a,0,-n)",
+  "h3": "VF(Math.abs(a)==1?2*a:1*Math.sign(a),0,n)",
+  "k0": "VF(a,m,0)",
+  "k1": "VF(a,-m,0)",
+  "k2": "VF(-a,m,0)",
+  "k3": "VF(a,0,m)",
+  "m1": "d>0?-3:3",
+  "m2": "m1+d",
+  "p1": "RUN(x=>s/2*(x-m1)*(x-m1)-s,-8,8,-8,8)",
+  "p2": "RUN(x=>s/2*(x-m2)*(x-m2)-s,-8,8,-8,8)",
+  "dv": "Q(d)",
+  "dn": "Q(-d)",
+  "d2": "Q(m2)",
+  "d3": "Q(m1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте парабола салынған. Оның формуласы қайсы?",
+   "options": [
+    "y = {f0}",
+    "y = {f1}",
+    "y = {f2}",
+    "y = {f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбесі ({m}; {n}), тармақтардың бағыты мен белгіленген нүкте бойынша a табылады: y = {f0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -10,
+     10
+    ],
+    "graphs": [
+     {
+      "points": "gr"
+     }
+    ],
+    "points": [
+     {
+      "x": "m",
+      "y": "n"
+     },
+     {
+      "x": "m+dx",
+      "y": "py"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = ax² + n түріндегі функцияның графигі берілген. Функцияны анықтаңдар.",
+   "options": [
+    "y = {h0}",
+    "y = {h1}",
+    "y = {h2}",
+    "y = {h3}"
+   ],
+   "answerIndex": "0",
+   "explain": "n: графиктің Oy осімен қиылысу нүктесі. Белгіленген нүктеден a табылады: y = {h0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -10,
+     10
+    ],
+    "graphs": [
+     {
+      "points": "gr0"
+     }
+    ],
+    "points": [
+     {
+      "x": 0,
+      "y": "n"
+     },
+     {
+      "x": "dx",
+      "y": "py"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = a(x − m)² түріндегі функцияның графигі берілген. Функцияны анықтаңдар.",
+   "options": [
+    "y = {k0}",
+    "y = {k1}",
+    "y = {k2}",
+    "y = {k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбесі ({m}; 0). Белгіленген нүктеден a табылады: y = {k0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -10,
+     10
+    ],
+    "graphs": [
+     {
+      "points": "gr1"
+     }
+    ],
+    "points": [
+     {
+      "x": "m",
+      "y": 0
+     },
+     {
+      "x": "m+dx",
+      "y": "a*dx*dx"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = f(x) және y = f(x − m) функцияларының графиктері берілген. m-ді табыңдар.",
+   "options": [
+    "m = {dv}",
+    "m = {dn}",
+    "m = {d2}",
+    "m = {d3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = f(x − m) графигі f графигін Ox осі бойымен m бірлікке жылжытудан шығады (m > 0 болса оңға). Төбелерін салыстырамыз: m = {dv}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "p1",
+      "label": "f(x)",
+      "dashed": true
+     },
+     {
+      "points": "p2",
+      "label": "f(x−m)"
+     }
+    ],
+    "points": [
+     {
+      "x": "m1",
+      "y": "-s"
+     },
+     {
+      "x": "m2",
+      "y": "-s"
+     }
+    ]
+   }
+  }
+ ]
+}

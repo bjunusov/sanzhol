@@ -1,0 +1,339 @@
+{
+ "id": "qtg10-3",
+ "title": "Кез келген бұрыш бойынша қабырғаны кестемен табу",
+ "source": "Grade 8 textbooks, TG10.3",
+ "params": {
+  "a": {
+   "pick": [
+    20,
+    25,
+    32,
+    36,
+    40,
+    47,
+    54,
+    62,
+    68,
+    70,
+    76
+   ]
+  },
+  "c": {
+   "int": [
+    5,
+    30
+   ]
+  },
+  "b": {
+   "int": [
+    4,
+    25
+   ]
+  },
+  "n": {
+   "int": [
+    5,
+    30
+   ]
+  }
+ },
+ "derive": {
+  "s": "Math.round(Math.sin(a*Math.PI/180)*100)/100",
+  "co": "Math.round(Math.cos(a*Math.PI/180)*100)/100",
+  "tn": "Math.round(Math.tan(a*Math.PI/180)*100)/100",
+  "sv": "s",
+  "cv": "co",
+  "tv": "tn",
+  "leg": "Math.round(n*s*100)/100"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрыштың гипотенузасы {c} см, сүйір бұрышы {a}°. sin {a}° ≈ {sv} деп, осы бұрышқа қарсы катетті табыңыз.",
+   "fields": [
+    {
+     "answer": "c*s",
+     "unit": "см"
+    }
+   ],
+   "explain": "Қарсы катет = c · sin α = {c} · {sv}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "c/s",
+     "msg": "Гипотенузаны синусқа көбейту керек."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "",
+       "{c} см",
+       "x"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180))/(10))*180/Math.PI",
+      "to": 180,
+      "label": "{a}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрыштың гипотенузасы {c} см, сүйір бұрышы {a}°. cos {a}° ≈ {cv} деп, осы бұрышқа іргелес катетті табыңыз.",
+   "fields": [
+    {
+     "answer": "c*co",
+     "unit": "см"
+    }
+   ],
+   "explain": "Іргелес катет = c · cos α = {c} · {cv}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "c/co",
+     "msg": "Гипотенузаны косинусқа көбейту керек."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "x",
+       "{c} см",
+       ""
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180))/(10))*180/Math.PI",
+      "to": 180,
+      "label": "{a}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрышта {a}° бұрышқа іргелес катет {b} см. tg {a}° ≈ {tv} деп, қарсы катетті табыңыз.",
+   "fields": [
+    {
+     "answer": "b*tn",
+     "unit": "см"
+    }
+   ],
+   "explain": "Қарсы катет = іргелес катет · tg α = {b} · {tv}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b/tn",
+     "msg": "Іргелес катетті тангенске көбейту керек."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "{b} см",
+       "",
+       "x"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180))/(10))*180/Math.PI",
+      "to": 180,
+      "label": "{a}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрышта {a}° бұрышқа қарсы катет {leg} см. sin {a}° ≈ {sv} деп, гипотенузаны табыңыз.",
+   "fields": [
+    {
+     "answer": "n",
+     "unit": "см"
+    }
+   ],
+   "explain": "c = a : sin α = {leg} : {sv} = {n}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n*s*s",
+     "msg": "Катетті синусқа бөлу керек."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "",
+       "x",
+       "{leg} см"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180))/(10))*180/Math.PI",
+      "to": 180,
+      "label": "{a}°",
+      "size": 30
+     }
+    ]
+   }
+  }
+ ]
+}

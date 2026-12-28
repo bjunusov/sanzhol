@@ -1,0 +1,337 @@
+{
+ "id": "qpg02-5",
+ "title": "Төртбұрыш пен көпбұрыштың белгісіз бұрыштарын табу",
+ "source": "Grade 8 textbooks, qpg02-5",
+ "params": {
+  "a": {
+   "int": [
+    70,
+    130
+   ],
+   "step": 5
+  },
+  "b": {
+   "int": [
+    70,
+    130
+   ],
+   "step": 5
+  },
+  "c": {
+   "int": [
+    60,
+    120
+   ],
+   "step": 5
+  },
+  "c2": {
+   "int": [
+    90,
+    140
+   ],
+   "step": 2
+  },
+  "p5": {
+   "int": [
+    90,
+    140
+   ],
+   "step": 2
+  },
+  "be": {
+   "int": [
+    100,
+    140
+   ],
+   "step": 2
+  },
+  "k1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "k2": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k3": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "k4": {
+   "int": [
+    4,
+    8
+   ]
+  },
+  "m1": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "m2": {
+   "pick": [
+    5,
+    7,
+    9,
+    11,
+    13
+   ]
+  }
+ },
+ "where": [
+  "360-a-b-c>=55 && 360-a-b-c<=140",
+  "540-a-b-c2-p5>=80 && 540-a-b-c2-p5<=150",
+  "((A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([a,b,c,360-a-b-c])).every(v=>v)",
+  "((A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([a,b,c2,p5,540-a-b-c2-p5])).every(v=>v)",
+  "k1<k2 && k2<k3 && k3<k4",
+  "360%(k1+k2+k3+k4)==0",
+  "k4*360/(k1+k2+k3+k4)<180",
+  "m1<m2",
+  "180%(m1+m2)==0"
+ ],
+ "derive": {
+  "x": "360-a-b-c",
+  "y": "540-a-b-c2-p5",
+  "z": "240-be",
+  "sk": "k1+k2+k3+k4",
+  "w5": "180*m1/(m1+m2)",
+  "u": "360/(k1+k2+k3+k4)",
+  "Q": "(A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([a,b,c,x])",
+  "R": "(A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([a,b,c2,p5,y])",
+  "H": "(A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([z,be,z,be,z,be])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Суреттегі төртбұрыштың белгісіз x бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "x",
+     "unit": "°"
+    }
+   ],
+   "explain": "Төртбұрыштың бұрыштарының қосындысы 360°: 360° − ({a}° + {b}° + {c}°) = {x}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "540-a-b-c",
+     "msg": "Төртбұрыштың бұрыштар қосындысы 360°."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "Q"
+     },
+     {
+      "kind": "angle",
+      "at": "Q[0]",
+      "from": "Math.atan2(Q[1][1]-Q[0][1],Q[1][0]-Q[0][0])*180/Math.PI",
+      "to": "Math.atan2(Q[3][1]-Q[0][1],Q[3][0]-Q[0][0])*180/Math.PI",
+      "label": "{a}°"
+     },
+     {
+      "kind": "angle",
+      "at": "Q[1]",
+      "from": "Math.atan2(Q[2][1]-Q[1][1],Q[2][0]-Q[1][0])*180/Math.PI",
+      "to": "Math.atan2(Q[0][1]-Q[1][1],Q[0][0]-Q[1][0])*180/Math.PI",
+      "label": "{b}°"
+     },
+     {
+      "kind": "angle",
+      "at": "Q[2]",
+      "from": "Math.atan2(Q[3][1]-Q[2][1],Q[3][0]-Q[2][0])*180/Math.PI",
+      "to": "Math.atan2(Q[1][1]-Q[2][1],Q[1][0]-Q[2][0])*180/Math.PI",
+      "label": "{c}°"
+     },
+     {
+      "kind": "angle",
+      "at": "Q[3]",
+      "from": "Math.atan2(Q[0][1]-Q[3][1],Q[0][0]-Q[3][0])*180/Math.PI",
+      "to": "Math.atan2(Q[2][1]-Q[3][1],Q[2][0]-Q[3][0])*180/Math.PI",
+      "label": "x"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суреттегі бесбұрыштың белгісіз y бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "y",
+     "unit": "°"
+    }
+   ],
+   "explain": "Бесбұрыштың бұрыштарының қосындысы 540°: 540° − ({a}° + {b}° + {c2}° + {p5}°) = {y}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "720-a-b-c2-p5",
+     "msg": "Бесбұрыштың бұрыштар қосындысы 540°."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "R"
+     },
+     {
+      "kind": "angle",
+      "at": "R[0]",
+      "from": "Math.atan2(R[1][1]-R[0][1],R[1][0]-R[0][0])*180/Math.PI",
+      "to": "Math.atan2(R[4][1]-R[0][1],R[4][0]-R[0][0])*180/Math.PI",
+      "label": "{a}°"
+     },
+     {
+      "kind": "angle",
+      "at": "R[1]",
+      "from": "Math.atan2(R[2][1]-R[1][1],R[2][0]-R[1][0])*180/Math.PI",
+      "to": "Math.atan2(R[0][1]-R[1][1],R[0][0]-R[1][0])*180/Math.PI",
+      "label": "{b}°"
+     },
+     {
+      "kind": "angle",
+      "at": "R[2]",
+      "from": "Math.atan2(R[3][1]-R[2][1],R[3][0]-R[2][0])*180/Math.PI",
+      "to": "Math.atan2(R[1][1]-R[2][1],R[1][0]-R[2][0])*180/Math.PI",
+      "label": "{c2}°"
+     },
+     {
+      "kind": "angle",
+      "at": "R[3]",
+      "from": "Math.atan2(R[4][1]-R[3][1],R[4][0]-R[3][0])*180/Math.PI",
+      "to": "Math.atan2(R[2][1]-R[3][1],R[2][0]-R[3][0])*180/Math.PI",
+      "label": "{p5}°"
+     },
+     {
+      "kind": "angle",
+      "at": "R[4]",
+      "from": "Math.atan2(R[0][1]-R[4][1],R[0][0]-R[4][0])*180/Math.PI",
+      "to": "Math.atan2(R[3][1]-R[4][1],R[3][0]-R[4][0])*180/Math.PI",
+      "label": "y"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Алтыбұрыштың бұрыштары кезектесіп x° және {be}°. x-ті табыңдар.",
+   "fields": [
+    {
+     "answer": "z"
+    }
+   ],
+   "explain": "Алтыбұрыштың бұрыштар қосындысы 720°: 3x + 3 · {be} = 720, x = {z}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "H"
+     },
+     {
+      "kind": "angle",
+      "at": "H[0]",
+      "from": "Math.atan2(H[1][1]-H[0][1],H[1][0]-H[0][0])*180/Math.PI",
+      "to": "Math.atan2(H[5][1]-H[0][1],H[5][0]-H[0][0])*180/Math.PI",
+      "label": "x"
+     },
+     {
+      "kind": "angle",
+      "at": "H[1]",
+      "from": "Math.atan2(H[2][1]-H[1][1],H[2][0]-H[1][0])*180/Math.PI",
+      "to": "Math.atan2(H[0][1]-H[1][1],H[0][0]-H[1][0])*180/Math.PI",
+      "label": "{be}°"
+     },
+     {
+      "kind": "angle",
+      "at": "H[2]",
+      "from": "Math.atan2(H[3][1]-H[2][1],H[3][0]-H[2][0])*180/Math.PI",
+      "to": "Math.atan2(H[1][1]-H[2][1],H[1][0]-H[2][0])*180/Math.PI",
+      "label": "x"
+     },
+     {
+      "kind": "angle",
+      "at": "H[3]",
+      "from": "Math.atan2(H[4][1]-H[3][1],H[4][0]-H[3][0])*180/Math.PI",
+      "to": "Math.atan2(H[2][1]-H[3][1],H[2][0]-H[3][0])*180/Math.PI",
+      "label": "{be}°"
+     },
+     {
+      "kind": "angle",
+      "at": "H[4]",
+      "from": "Math.atan2(H[5][1]-H[4][1],H[5][0]-H[4][0])*180/Math.PI",
+      "to": "Math.atan2(H[3][1]-H[4][1],H[3][0]-H[4][0])*180/Math.PI",
+      "label": "x"
+     },
+     {
+      "kind": "angle",
+      "at": "H[5]",
+      "from": "Math.atan2(H[0][1]-H[5][1],H[0][0]-H[5][0])*180/Math.PI",
+      "to": "Math.atan2(H[4][1]-H[5][1],H[4][0]-H[5][0])*180/Math.PI",
+      "label": "{be}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Төртбұрыштың бұрыштары {k1}, {k2}, {k3}, {k4} сандарына пропорционал. Ең кіші және ең үлкен бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "answer": "k1*u",
+     "unit": "°",
+     "label": "Ең кіші"
+    },
+    {
+     "answer": "k4*u",
+     "unit": "°",
+     "label": "Ең үлкен"
+    }
+   ],
+   "explain": "Бір бөлік: 360° : {sk} = {u}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k1*180/sk",
+     "msg": "Төртбұрыштың бұрыштар қосындысы 360°."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Төртбұрыштың қарама-қарсы екі бұрышының кішісі үлкенінің ({m1}/{m2}) бөлігіне тең, ал қалған екі бұрышының қосындысы 180°. Кіші бұрышты табыңдар.",
+   "answer": "180*m1/(m1+m2)",
+   "distractors": [
+    "180*m2/(m1+m2)",
+    "360*m1/(m1+m2)",
+    "180*m1/m2",
+    "90*m1/(m1+m2)"
+   ],
+   "hints": [
+    "Бұл үлкен бұрыш.",
+    "",
+    "",
+    ""
+   ],
+   "unit": "°",
+   "explain": "Қарастырылып отырған екі бұрыштың қосындысы да 180°. Бір бөлік: 180° : ({m1} + {m2}), кіші бұрыш: {m1} бөлік = {w5}°."
+  }
+ ]
+}
