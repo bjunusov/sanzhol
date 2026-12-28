@@ -1,0 +1,85 @@
+{
+ "id": "vrv13-3",
+ "title": "Пайыз, пропорция және бөліктер",
+ "source": "Grade 9 textbooks, RV13-3",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function LIB(){\nconst S=x=>{const v=Math.round(x*10000)/10000;return (v<0?'−':'')+String(Math.abs(v)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};n();n();\nconst R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},\nshuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nconst q=(t,ans,c,e,x)=>Object.assign({t,o:opts(ans,c),e},x||{});\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\nconst poly=(cs,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i,a=Math.abs(c);const body=(a===1&&d>0?'':S(a))+(d>0?v+(d>1?SUP(d):''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst lin=(k,b,v)=>poly([k,b],v);\n/* exact sums of p/q*sqrt(n): a surd is {n: [num, den]} */\nconst sq=n=>{let s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}return [s,n]};\nconst V=(p,d,n)=>{d=d===undefined?1:d;const [s,m]=sq(n===undefined?1:n);const o={};if(p)o[m]=[p*s,d];return o};\nconst add=(a,b)=>{const o=Object.assign({},a);for(const k in b){const x=o[k]||[0,1];let num=x[0]*b[k][1]+b[k][0]*x[1],den=x[1]*b[k][1];const c=g(num,den)||1;if(num)o[k]=[num/c,den/c];else delete o[k]}return o};\nconst mul=(a,b)=>{let o={};for(const i in a)for(const j in b){const [s,m]=sq(i*j);const num=a[i][0]*b[j][0]*s,den=a[i][1]*b[j][1],c=g(num,den)||1;o=add(o,{[m]:[num/c,den/c]})}return o};\nconst show=a=>{const ks=Object.keys(a).map(Number).sort((x,y)=>x-y);if(!ks.length)return '0';let s='';for(const k of ks){let [num,den]=a[k];const c=g(num,den)*(den<0?-1:1);num/=c;den/=c;const m=Math.abs(num);let body;if(k===1)body=den===1?''+m:'('+m+'/'+den+')';else{const t=(m===1?'':m)+'√'+k;body=den===1?t:'('+t+')/'+den}s+=s?(num<0?' − ':' + ')+body:(num<0?'−':'')+body}return s};\nconst val=a=>Object.keys(a).reduce((t,k)=>t+a[k][0]/a[k][1]*Math.sqrt(k),0);\nconst C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};\nconst ord=n=>n+'-'+(([6,9].includes(n%10)||[10,20,30,40,60,90].includes(n%100))?'шы':'ші');\nconst range=(f,a,b,m)=>{const p=[];m=m||40;for(let i=0;i<=m;i++){const x=a+(b-a)*i/m;p.push([Math.round(x*1000)/1000,Math.round(f(x)*1000)/1000])}return p};\n/* a curve cut to the window |y|<=Y */\nconst curve=(f,a,b,Y)=>{const p=[];for(let i=0;i<=300;i++){const x=a+(b-a)*i/300,y=f(x);if(Math.abs(y)<=Y+1e-9)p.push([Math.round(x*1000)/1000,Math.round(y*1000)/1000])}const m=Math.max(1,Math.ceil((p.length-1)/70));return p.filter((_,i)=>i%m===0||i===p.length-1)};\nreturn {S,g,F,rng,opts,q,J,SUP,poly,lin,sq,V,add,mul,show,val,C,range,curve,ord};\n})()",
+  "V1": "((K,r)=>{const f=(K,r)=>{const S=r.pick([100000,200000,300000,500000]),y=r.int(8,11);const a=S*y/100,b=S*12/100;\n return {t:`Салымшы ${S} теңге салды. А банкі жылына ${y}% қосады, В банкі ай сайын алғашқы соманың 1%-ын қосады. Бір жылда В банкіндегі өсім А банкіндегіден неше теңгеге артық?`,a:b-a,e:`В банкі: 12 · 1% = 12%, яғни ${b} теңге. А банкі: ${a} теңге. Айырмасы: ${b-a}.`,w:b}};return f(K,r)})(K,K.rng(seed*7919+255661))",
+  "V2": "((K,r)=>{const f=(K,r)=>{const P=r.pick([100,200,300,400,600]),p=r.pick([20,50,60,75]);const pairs={20:25,50:100,60:150,75:300},d=P*p/100,ans=pairs[p];\n return {t:`Тауардың бағасы ${P} теңге еді, ол ${d} теңгеге арзандады. Алғашқы бағаға қайта келтіру үшін жаңа бағаны неше пайызға көтеру керек?`,a:ans,e:`Жаңа баға ${P-d} теңге. ${d} : ${P-d} · 100% = ${ans}%.`,w:p}};return f(K,r)})(K,K.rng(seed*7919+263378))",
+  "V3": "((K,r)=>{const f=(K,r)=>{const s=r.pick([50,100,150,200,250,300]),c=r.int(0,1);\n return {t:`Саудагер үш жыл бойы жыл басында ақшасынан ${s} теңгені отбасына жұмсап, қалған ақшасын үштен біріне көбейтіп отырды. Үш жылдың соңында оның ақшасы бастапқыдан екі есе көп болды. ${c?'Үшінші жылдың соңында қанша ақшасы болды?':'Бастапқыда қанша ақшасы болды?'}`,a:(c?2:1)*14.8*s,e:`x бастапқы сома болсын. Үш жылдан соң: (64x : 27) − (148 · ${s} : 27) = 2x. Бұдан 10x = 148 · ${s}, x = ${K.S(14.8*s)}.`,w:s*3}};return f(K,r)})(K,K.rng(seed*7919+271095))",
+  "V4": "((K,r)=>{const f=(K,r)=>{const p=r.pick([10,20,25,50]),A=r.pick([64000,128000,192000,320000]);const k=1-p*p/10000;const B=Math.round(A*k*k*k*10000)/10000;\n return {t:`Тауар бағасы ${A} теңге еді. Оны үш рет бірдей пайызға қымбаттатып, содан кейін үш рет дәл сол пайызға арзандатты. Соңғы баға ${K.S(B)} теңге болды. Пайыз санын табыңдар.`,a:p,e:`(1 + t)³(1 − t)³ = (1 − t²)³ = ${K.S(B)} : ${A}. 1 − t² = ${K.S(k)}, t = ${K.S(p/100)}.`}};return f(K,r)})(K,K.rng(seed*7919+278812))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V1.a",
+     "unit": "тг"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V1.w",
+     "msg": "Екі банктің өсімдерінің айырмасын табу керек."
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V2.a",
+     "unit": "%"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.w",
+     "msg": "Пайызды жаңа бағадан есептеу керек."
+    }
+   ],
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V3.a",
+     "unit": "тг"
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V4.a",
+     "unit": "%"
+    }
+   ],
+   "explain": "{V4.e}"
+  }
+ ]
+}

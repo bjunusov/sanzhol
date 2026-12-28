@@ -1,0 +1,149 @@
+{
+ "id": "vtr04-3",
+ "title": "Радианмен берілген ерекше бұрыштардың мәндерін табу",
+ "source": "Grade 9 textbooks, TR04.3",
+ "params": {
+  "f": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150,
+    210,
+    225,
+    240,
+    300,
+    315,
+    330
+   ]
+  },
+  "g": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "h": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "c": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+   ]
+  },
+  "e": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  }
+ },
+ "derive": {
+  "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "ra": "P(a,180)",
+  "rb": "P(b,180)",
+  "rc": "P(c,180)",
+  "x": "T(f,a)",
+  "N": "(v)=>[R(-v),R(v===0?1:1/v),R(Math.abs(v)===1?0:1),R(-1),'(1/2)','(√3)/2','(√2)/2','√3','(√3)/3','−(1/2)','−(√3)/2']",
+  "y": "T(g,b)+T(h,c)",
+  "z": "Math.round(k*T(g,b)*T(h,c)*100000)/100000",
+  "cof": "({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[f]",
+  "x4": "T(f,e)",
+  "re": "P(e,180)",
+  "alt": "[30,45,60].filter(v=>v!==e)",
+  "o1": "U(R(x),[R(-x),R(T(cof,a)),R(-T(cof,a)),R(1/x),'(1/2)','(√3)/2','(√2)/2','√3'])",
+  "o2": "U(R(y),[R(T(g,90-b)+T(h,c)),R(T(g,b)+T(h,90-c)),R(T(g,90-b)+T(h,90-c)),R(T(g,b)*T(h,c)),R(y+1),R(y-1),R(y*2)].filter(s=>s!=='?'))",
+  "o3": "U(R(z),[R(k*T(g,90-b)*T(h,c)),R(k*T(g,b)*T(h,90-c)),R(k*T(g,90-b)*T(h,90-c)),R(z*2),R(z/2),R(z+1),R(k*(T(g,b)+T(h,c)))].filter(s=>s!=='?'))",
+  "o4": "U(cof+'('+P(90-e,180)+')',[cof+'('+re+')',f+'('+P(alt[0],180)+')',f+'('+P(alt[1],180)+')',cof+'('+P(alt[0],180)+')',cof+'('+P(alt[1],180)+')'].filter(s=>{const m=s.match(/^(\\w+)\\((\\d*)π\\/(\\d+)\\)$/);return Math.abs(T(m[1],180*(+m[2]||1)/+m[3])-x4)>1e-6;}))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{f}({ra}) мәнін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "{ra} = {a}°. Ширегі бойынша таңбасын анықтап, мәнін аламыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: {g}({rb}) + {h}({rc})",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "Әр мәнді жеке тауып қосамыз: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: {k}·{g}({rb})·{h}({rc})",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "Мәндерін қойып көбейтеміз: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Қай өрнектің мәні {f}({re}) мәніне тең?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "o4.includes('§')||o4.includes('?')?-1:0",
+   "explain": "Толықтауыш бұрыштар үшін: sin α = cos(π/2 − α), tg α = ctg(π/2 − α)."
+  }
+ ]
+}

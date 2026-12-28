@@ -1,0 +1,74 @@
+{
+ "id": "vrv20-3",
+ "title": "Логикалық есептер",
+ "source": "Grade 9 textbooks, RV20-3",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function LIB(){\nconst S=x=>{const v=Math.round(x*10000)/10000;return (v<0?'−':'')+String(Math.abs(v)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};n();n();\nconst R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},\nshuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nconst q=(t,ans,c,e,x)=>Object.assign({t,o:opts(ans,c),e},x||{});\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\nconst poly=(cs,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i,a=Math.abs(c);const body=(a===1&&d>0?'':S(a))+(d>0?v+(d>1?SUP(d):''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst lin=(k,b,v)=>poly([k,b],v);\n/* exact sums of p/q*sqrt(n): a surd is {n: [num, den]} */\nconst sq=n=>{let s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}return [s,n]};\nconst V=(p,d,n)=>{d=d===undefined?1:d;const [s,m]=sq(n===undefined?1:n);const o={};if(p)o[m]=[p*s,d];return o};\nconst add=(a,b)=>{const o=Object.assign({},a);for(const k in b){const x=o[k]||[0,1];let num=x[0]*b[k][1]+b[k][0]*x[1],den=x[1]*b[k][1];const c=g(num,den)||1;if(num)o[k]=[num/c,den/c];else delete o[k]}return o};\nconst mul=(a,b)=>{let o={};for(const i in a)for(const j in b){const [s,m]=sq(i*j);const num=a[i][0]*b[j][0]*s,den=a[i][1]*b[j][1],c=g(num,den)||1;o=add(o,{[m]:[num/c,den/c]})}return o};\nconst show=a=>{const ks=Object.keys(a).map(Number).sort((x,y)=>x-y);if(!ks.length)return '0';let s='';for(const k of ks){let [num,den]=a[k];const c=g(num,den)*(den<0?-1:1);num/=c;den/=c;const m=Math.abs(num);let body;if(k===1)body=den===1?''+m:'('+m+'/'+den+')';else{const t=(m===1?'':m)+'√'+k;body=den===1?t:'('+t+')/'+den}s+=s?(num<0?' − ':' + ')+body:(num<0?'−':'')+body}return s};\nconst val=a=>Object.keys(a).reduce((t,k)=>t+a[k][0]/a[k][1]*Math.sqrt(k),0);\nconst C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};\nconst ord=n=>n+'-'+(([6,9].includes(n%10)||[10,20,30,40,60,90].includes(n%100))?'шы':'ші');\nconst range=(f,a,b,m)=>{const p=[];m=m||40;for(let i=0;i<=m;i++){const x=a+(b-a)*i/m;p.push([Math.round(x*1000)/1000,Math.round(f(x)*1000)/1000])}return p};\n/* a curve cut to the window |y|<=Y */\nconst curve=(f,a,b,Y)=>{const p=[];for(let i=0;i<=300;i++){const x=a+(b-a)*i/300,y=f(x);if(Math.abs(y)<=Y+1e-9)p.push([Math.round(x*1000)/1000,Math.round(y*1000)/1000])}const m=Math.max(1,Math.ceil((p.length-1)/70));return p.filter((_,i)=>i%m===0||i===p.length-1)};\nreturn {S,g,F,rng,opts,q,J,SUP,poly,lin,sq,V,add,mul,show,val,C,range,curve,ord};\n})()",
+  "V1": "((K,r)=>{const f=(K,r)=>{const n=r.int(5,20),t=r.int(0,1),f=r.int(2,11),rest=r.int(1,n);\n return t?{t:`${n} жабық құлып және оларды ашатын ${n} кілт бар, әр құлыпқа бір ғана кілт келеді. Қай кілт қай құлыптікі екенін анықтау үшін ең жаман жағдайда неше рет тексеріп көру керек? (Соңғы қалған кілтті тексермеуге болады.)`,a:n*(n-1)/2,e:`Бірінші кілтке ${n-1}, екіншісіне ${n-2}, … тексеру: қосындысы ${n*(n-1)/2}.`,w:n*n}:\n {t:`Үйдің бір кіреберісінде әр қабатта ${n} пәтер бар, пәтерлер 1-ден бастап қабат бойынша нөмірленген. Нөмірі ${n*f+rest} пәтер нешінші қабатта?`,a:f+1,e:`${f} қабатта ${f*n} пәтер бар. ${n*f+rest} саны ${f*n} санынан үлкен, ал ${f*n+n} санынан аспайды, сондықтан бұл ${f+1}-қабат.`,w:f}};return f(K,r)})(K,K.rng(seed*7919+772700))",
+  "V2": "((K,r)=>{const f=(K,r)=>{const L=r.pick([6,8,10,12]),t=r.int(0,1);\n if(t){const P=r.int(8,40)*2,c=Math.floor(P/4);return {t:`Тіктөртбұрыштың периметрі ${P} см, қабырғалары бүтін сандармен өрнектеледі. Неше түрлі (бір-біріне тең емес) тіктөртбұрыш салуға болады?`,a:c,e:`a + b = ${P/2}, a ≤ b: a = 1, …, ${c}.`,w:P/2-1}}\n const L2=L+2,per1=L/2-1,per2=L2/2-1;\n const sc=r.int(2,9)*10,time=r.int(2,9);const M=per2*sc,K2=per1*sc*time;const rate=M*per1;\n return {t:`Станок ${L} метрлік ${M} тақтайды бір сағатта 2 метрлік бөліктерге кеседі. ${L2} метрлік ${K2} тақтайды 2 метрлік бөліктерге кесуге неше сағат керек? (Кесу жылдамдығы бірдей.)`,a:time,e:`Кесу саны: ${M} · ${per1} = ${rate} (бір сағатта). Керегі: ${K2} · ${per2} = ${K2*per2}. Уақыт: ${K.S(time)} сағ.`,w:K2/M}};return f(K,r)})(K,K.rng(seed*7919+780417))",
+  "V3": "((K,r)=>{const f=(K,r)=>{const total=r.int(50,120);const a1=r.int(15,30),a2=r.int(2,a1-5);const sh=a1-a2;const b2=r.int(1,sh-1);const b1=total-sh+b2;\n return {t:`Екі оқушы көлді жағалай отырғызылған талдарды бір бағытта санады, бірақ санауды әртүрлі талдан бастады. Бірінші оқушыда ${a1}-нөмірлі тал екіншісінде ${a2}-нөмірлі болды, ал екіншісінде ${b1}-нөмірлі тал біріншісінде ${b2}-нөмірлі болды. Көл жағасында неше тал бар?`,a:total,e:`Нөмірлердің ығысуы ${a1} − ${a2} = ${sh}. ${b1} + ${sh} санынан толық айналымды алып тастағанда ${b2} шығады: ${b1} + ${sh} − ${b2} = ${total}.`,w:b1}};return f(K,r)})(K,K.rng(seed*7919+788134))",
+  "V4": "((K,r)=>{const f=(K,r)=>{const k=r.int(2,8),t=r.int(0,1);\n if(t)return {t:`Әкесі алма бөліп берді: бірінші балаға барлық алманың жартысы мен тағы жарты алма, келесі әр балаға қалған алманың жартысы мен тағы жарты алма тиді. ${k} балаға берілгеннен кейін алма қалмады. Барлығы неше алма болған?`,a:2**k-1,e:`Соңынан есептейміз: әр қадамда алдыңғы сан 2x + 1 болады: 1, 3, 7, … ${2**k-1}.`,w:2**k};\n const cars=r.pick([60,80,100]),p=r.pick([20,25,30]);const work=cars*(100-p)/100;const [plus,den]=r.pick([[1,4],[1,5],[1,2]].filter(([x,d])=>work%d===0));const drivers=work+work*plus/den;const off=30*(drivers-work)/drivers;\n return {t:`Кәсіпорында ${drivers} жүргізуші және ${cars} машина бар. Күн сайын машиналардың ${p}%-ы жөндеуде тұрады, қалғандары жүреді. Әр жүргізушіге бір айда (30 күн) неше демалыс күн тиеді?`,a:off,e:`Күнде ${work} машина жүреді. Жұмыс күндері: 30 · ${work} : ${drivers} = ${30-off}, демалыс ${off} күн.`,w:30-off}};return f(K,r)})(K,K.rng(seed*7919+795851))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V1.a"
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V2.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.w",
+     "msg": "Уақыт тақтай санына емес, кесу санына байланысты."
+    }
+   ],
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V3.a"
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V4.a"
+    }
+   ],
+   "explain": "{V4.e}"
+  }
+ ]
+}

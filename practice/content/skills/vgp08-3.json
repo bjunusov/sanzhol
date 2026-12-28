@@ -1,0 +1,115 @@
+{
+ "id": "vgp08-3",
+ "title": "Белгісіз n, q не b1-ді тауып, қосындыны есептеу",
+ "source": "Grade 9 textbooks, vgp08-3",
+ "params": {
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "F": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}const g=a||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}",
+  "bn": "b*q**(n-1)",
+  "S": "b*(q**n-1)/(q-1)",
+  "big": "c*d**(n-1)",
+  "S2": "c*(d**n-1)/(d-1)",
+  "qs": "F(1,d)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда b₁ = {b}, bₙ = {bn}, q = {q}. n мен Sₙ-ді тап.",
+   "fields": [
+    {
+     "label": "n",
+     "answer": "n"
+    },
+    {
+     "label": "Sₙ",
+     "answer": "S"
+    }
+   ],
+   "explain": "qⁿ⁻¹ = {bn} : {b}, n = {n}. Sₙ = (bₙq − b₁) : (q − 1) = {S}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n-1",
+     "msg": "Бұл n−1. Нөмірге 1 қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Мүшелері оң геометриялық прогрессияда b₁ = {b}, bₙ = {bn}, n = {n}. q мен Sₙ-ді тап.",
+   "fields": [
+    {
+     "label": "q",
+     "answer": "q"
+    },
+    {
+     "label": "Sₙ",
+     "answer": "S"
+    }
+   ],
+   "explain": "qⁿ⁻¹ = {bn} : {b}, q = {q}. Sₙ = {S}."
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда q = {q}, n = {n}, bₙ = {bn}. b₁ мен Sₙ-ді тап.",
+   "fields": [
+    {
+     "label": "b₁",
+     "answer": "b"
+    },
+    {
+     "label": "Sₙ",
+     "answer": "S"
+    }
+   ],
+   "explain": "b₁ = bₙ : qⁿ⁻¹ = {b}, Sₙ = {S}."
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда q = {qs}, n = {n}, bₙ = {c}. b₁ мен Sₙ-ді тап.",
+   "fields": [
+    {
+     "label": "b₁",
+     "answer": "big"
+    },
+    {
+     "label": "Sₙ",
+     "answer": "S2"
+    }
+   ],
+   "explain": "b₁ = bₙ : qⁿ⁻¹ = {big}. Мүшелерді қоссақ Sₙ = {S2}."
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "id": "vrv17-2",
+ "title": "Радиандық өлшем және бірлік шеңбер",
+ "source": "Grade 9 textbooks, RV17-2",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function LIB(){\nconst S=x=>{const v=Math.round(x*10000)/10000;return (v<0?'−':'')+String(Math.abs(v)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};n();n();\nconst R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},\nshuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nconst q=(t,ans,c,e,x)=>Object.assign({t,o:opts(ans,c),e},x||{});\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\nconst poly=(cs,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i,a=Math.abs(c);const body=(a===1&&d>0?'':S(a))+(d>0?v+(d>1?SUP(d):''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst lin=(k,b,v)=>poly([k,b],v);\n/* exact sums of p/q*sqrt(n): a surd is {n: [num, den]} */\nconst sq=n=>{let s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}return [s,n]};\nconst V=(p,d,n)=>{d=d===undefined?1:d;const [s,m]=sq(n===undefined?1:n);const o={};if(p)o[m]=[p*s,d];return o};\nconst add=(a,b)=>{const o=Object.assign({},a);for(const k in b){const x=o[k]||[0,1];let num=x[0]*b[k][1]+b[k][0]*x[1],den=x[1]*b[k][1];const c=g(num,den)||1;if(num)o[k]=[num/c,den/c];else delete o[k]}return o};\nconst mul=(a,b)=>{let o={};for(const i in a)for(const j in b){const [s,m]=sq(i*j);const num=a[i][0]*b[j][0]*s,den=a[i][1]*b[j][1],c=g(num,den)||1;o=add(o,{[m]:[num/c,den/c]})}return o};\nconst show=a=>{const ks=Object.keys(a).map(Number).sort((x,y)=>x-y);if(!ks.length)return '0';let s='';for(const k of ks){let [num,den]=a[k];const c=g(num,den)*(den<0?-1:1);num/=c;den/=c;const m=Math.abs(num);let body;if(k===1)body=den===1?''+m:'('+m+'/'+den+')';else{const t=(m===1?'':m)+'√'+k;body=den===1?t:'('+t+')/'+den}s+=s?(num<0?' − ':' + ')+body:(num<0?'−':'')+body}return s};\nconst val=a=>Object.keys(a).reduce((t,k)=>t+a[k][0]/a[k][1]*Math.sqrt(k),0);\nconst C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};\nconst ord=n=>n+'-'+(([6,9].includes(n%10)||[10,20,30,40,60,90].includes(n%100))?'шы':'ші');\nconst range=(f,a,b,m)=>{const p=[];m=m||40;for(let i=0;i<=m;i++){const x=a+(b-a)*i/m;p.push([Math.round(x*1000)/1000,Math.round(f(x)*1000)/1000])}return p};\n/* a curve cut to the window |y|<=Y */\nconst curve=(f,a,b,Y)=>{const p=[];for(let i=0;i<=300;i++){const x=a+(b-a)*i/300,y=f(x);if(Math.abs(y)<=Y+1e-9)p.push([Math.round(x*1000)/1000,Math.round(y*1000)/1000])}const m=Math.max(1,Math.ceil((p.length-1)/70));return p.filter((_,i)=>i%m===0||i===p.length-1)};\nreturn {S,g,F,rng,opts,q,J,SUP,poly,lin,sq,V,add,mul,show,val,C,range,curve,ord};\n})()",
+  "V1": "((K,r)=>{const f=(K,r)=>{const k=r.int(3,30);return {t:`Шкив (π/${k}) рад/с бұрыштық жылдамдықпен айналады. Бір толық айналым жасауға неше секунд кетеді?`,a:2*k,e:`Толық айналым 2π радиан: 2π : (π : ${k}) = ${2*k} с.`,w:k}};return f(K,r)})(K,K.rng(seed*7919+502605))",
+  "V2": "((K,r)=>{const f=(K,r)=>{const R=r.pick([4,5,8,10,12,15,20,25]),al=r.pick([0.5,1.5,2,2.5,3,0.4,0.8,1.2]);const l=al*R;const dm=K.S(l/10);\n return {t:`Радиусы ${R} см шеңбердің ұзындығы ${dm} дм доғасының радиандық өлшемін табыңдар.`,a:al,e:`${dm} дм = ${K.S(l)} см. α = l : R = ${K.S(l)} : ${R} = ${K.S(al)}.`,w:l/10/R}};return f(K,r)})(K,K.rng(seed*7919+510322))",
+  "V3": "((K,r)=>{const f=(K,r)=>{const n=r.pick([5,6,8,9,10,12,15]);const F=(a,b)=>{const g=K.g(a,b);a/=g;b/=g;const t=(a===1?'':a)+'π';return b===1?t:`${t} : ${b}`};\n return K.q(`Дұрыс ${n}-бұрыштың бір ішкі бұрышының радиандық өлшемін табыңдар.`,F(n-2,n),[F(2,n),F(n-1,n),F(n-2,2*n),F(n-2,1),F(n,n-2),F(n+2,n)],`Ішкі бұрыштардың қосындысы (n − 2)π, оны ${n}-ге бөлеміз.`)};return f(K,r)})(K,K.rng(seed*7919+518039))",
+  "V4": "((K,r)=>{const f=(K,r)=>{const x=r.int(25,65);const angs=[x,180-x,180+x,360-x];const lab=r.shuf(['A','B','C','D']);const which=r.int(0,3);const names=['x','π − x','π + x','−x'];\n const rd=d=>Math.PI*d/180;const pts=angs.map((a,i)=>[Math.round(5*Math.cos(rd(a))*1000)/1000,Math.round(5*Math.sin(rd(a))*1000)/1000,a]);\n return K.q(`Суретте бірлік шеңбер бойында A, B, C, D нүктелері берілген, 0 < x < (π/2). ${names[which]} бұрышына қай нүкте сәйкес келеді?`,lab[which],lab.filter((_,i)=>i!==which),'Бұрыш Ox осінің оң бағытынан сағат тіліне қарсы есептеледі; теріс бұрыш сағат тілімен.',{p:pts.map((p,i)=>({x:p[0],y:p[1],l:lab[i],a:p[2]}))})};return f(K,r)})(K,K.rng(seed*7919+525756))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V1.a",
+     "unit": "с"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V1.w",
+     "msg": "Толық айналым π емес, 2π радиан."
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V2.a",
+     "unit": "рад"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.w",
+     "msg": "Дециметрді сантиметрге айналдыру керек."
+    }
+   ],
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 12
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 12
+     },
+     {
+      "kind": "point",
+      "at": [
+       "V4.p[0].x",
+       "V4.p[0].y"
+      ],
+      "label": "{V4.p.0.l}",
+      "dir": "V4.p[0].a"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "V4.p[1].x",
+       "V4.p[1].y"
+      ],
+      "label": "{V4.p.1.l}",
+      "dir": "V4.p[1].a"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "V4.p[2].x",
+       "V4.p[2].y"
+      ],
+      "label": "{V4.p.2.l}",
+      "dir": "V4.p[2].a"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "V4.p[3].x",
+       "V4.p[3].y"
+      ],
+      "label": "{V4.p.3.l}",
+      "dir": "V4.p[3].a"
+     }
+    ]
+   }
+  }
+ ]
+}

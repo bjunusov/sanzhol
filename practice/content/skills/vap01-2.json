@@ -1,0 +1,144 @@
+{
+ "id": "vap01-2",
+ "title": "Рекурренттік формула бойынша тізбектің мүшелерін жазу",
+ "source": "Grade 9 textbooks, vap01-2",
+ "params": {
+  "a": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    -5,
+    7
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "n0": {
+   "int": [
+    12,
+    79
+   ]
+  },
+  "h": {
+   "pick": [
+    64,
+    96,
+    128,
+    160,
+    192,
+    224,
+    320
+   ]
+  },
+  "k": {
+   "int": [
+    4,
+    6
+   ]
+  }
+ },
+ "where": [
+  "a!=0",
+  "b!=0",
+  "a!=b"
+ ],
+ "derive": {
+  "s": "x=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "g": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);return g})()",
+  "fr": "(n,d)=>{const k=g(n,d)||1;let a=n/k,b=d/k;if(b<0){a=-a;b=-b}const m=a<0?'−':'';return b===1?m+Math.abs(a):m+'('+Math.abs(a)+'/'+b+')'}",
+  "sb": "k=>String(k).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('')",
+  "sp": "k=>String(k).split('').map(c=>({'-':'⁻','+':'⁺','n':'ⁿ'}[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c])).join('')",
+  "lin": "(a,b,v)=>{v=v||'n';let t=a===0?'':(a===1?'':a===-1?'−':s(a))+v;if(t==='')return s(b);return t+(b>0?' + '+s(b):b<0?' − '+s(-b):'')}",
+  "pm": "b=>b<0?' − '+s(-b):b>0?' + '+s(b):''",
+  "L": "f=>[1,2,3,4].map(i=>f(i)).join('; ')",
+  "rec": "(()=>{const x=[a,b];for(let i=2;i<6;i++)x.push(p*x[i-1]-(p-1)*x[i-2]);return x})()",
+  "v": "s(rec[k-1])",
+  "v1": "s(rec[k-2])",
+  "v2": "s(rec[k-1]+(b-a)*Math.pow(p-1,k-2))",
+  "v3": "s(p*rec[k-2]+(p-1)*rec[k-3])",
+  "q": "p-1",
+  "ks": "sb(k)",
+  "rl": "rec.slice(0,k).map(s).join('; ')",
+  "ds": "n=>String(n).split('').reduce((t,c)=>t+Number(c),0)",
+  "dg": "(()=>{const x=[n0];for(let i=1;i<5;i++)x.push(x[i-1]+ds(x[i-1]));return x})()",
+  "d5": "dg[4]",
+  "d4": "dg[3]",
+  "dl": "dg.join('; ')",
+  "df": "(()=>{const x=[a,b];for(let i=2;i<6;i++)x.push(x[i-2]-x[i-1]);return x})()",
+  "l1": "df.slice(0,5).map(s).join('; ')",
+  "l2": "(()=>{const x=[a,b];for(let i=2;i<5;i++)x.push(x[i-1]-x[i-2]);return x.map(s).join('; ')})()",
+  "l3": "(()=>{const x=[a,b];for(let i=2;i<5;i++)x.push(x[i-1]+x[i-2]);return x.map(s).join('; ')})()",
+  "l4": "(()=>{const x=[a,b];for(let i=2;i<5;i++)x.push(-(x[i-2]+x[i-1]));return x.map(s).join('; ')})()",
+  "hv": "h/Math.pow(2,k-1)",
+  "hs": "s(hv)",
+  "formula": "'cₙ₊₂ = '+p+'cₙ₊₁ − '+(p===2?'':p-1)+'cₙ'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "c₁ = {a}, c₂ = {b}, {formula} рекурренттік формуласымен берілген тізбектің {k}-мүшесін табыңыз.",
+   "options": [
+    "{v}",
+    "{v1}",
+    "{v2}",
+    "{v3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Мүшелерді бірінен соң бірін есептейміз: {rl}."
+  },
+  {
+   "type": "number",
+   "text": "Тізбектің бірінші мүшесі {n0}. Әрбір келесі мүше алдыңғы мүшеге оның цифрларының қосындысын қосқанда шығады. 5-мүшесін табыңыз.",
+   "fields": [
+    {
+     "answer": "d5"
+    }
+   ],
+   "explain": "Тізбек: {dl}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d4",
+     "msg": "Бұл — 4-мүше, тағы бір қадам жасаңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "a₁ = {a}, a₂ = {b}, aₙ₊₂ = aₙ − aₙ₊₁ тізбегінің алғашқы бес мүшесін көрсетіңіз.",
+   "options": [
+    "{l1}",
+    "{l2}",
+    "{l3}",
+    "{l4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр жаңа мүше = екі мүше бұрынғысы минус алдыңғысы: {l1}."
+  },
+  {
+   "type": "number",
+   "text": "b₁ = {h}, bₙ₊₁ = 0,5·bₙ. Тізбектің {k}-мүшесін табыңыз.",
+   "fields": [
+    {
+     "answer": "hv"
+    }
+   ],
+   "explain": "Әр қадамда мүше екіге бөлінеді, барлығы {k} − 1 қадам. Жауабы: {hs}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "h/Math.pow(2,k)",
+     "msg": "b₁-ден {k}-мүшеге дейін қадам саны мүше нөмірінен біреуге кем."
+    }
+   ]
+  }
+ ]
+}

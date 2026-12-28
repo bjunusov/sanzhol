@@ -1,0 +1,156 @@
+{
+ "id": "vkb10-5",
+ "title": "Түбірі бар екімүшені дәрежеге шығару",
+ "source": "Grade 9 textbooks, vkb10-5",
+ "params": {
+  "p": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "c": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "odd": {
+   "pick": [
+    3,
+    5
+   ]
+  },
+  "even": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "yes": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "dl": {
+   "pick": [
+    -5,
+    -2,
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p!==q",
+  "!(n===4&&p===2&&c===1&&even===4)",
+  "!(odd===5&&p===5&&q===2)",
+  "!(p===3&&c===1&&even===6)"
+ ],
+ "derive": {
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "SP": "(s)=>String(s).split('').map(c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','−':'⁻','+':'⁺','n':'ⁿ','k':'ᵏ','m':'ᵐ','x':'ˣ','(':'⁽',')':'⁾'}[c]||c)).join('')",
+  "J": "(ts)=>{let s='';for(const [c,v] of ts){if(!c)continue;const a=Math.abs(c);const body=(a===1&&v?'':a)+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x)}return r}",
+  "F": "(c,s,n)=>{let R=0,S=0;for(let k=0;k<=n;k++){const t=C(n,k)*Math.pow(s*c,n-k)*Math.pow(p,Math.floor(k/2));if(k%2)S+=t;else R+=t}return [R,S]}",
+  "W": "(R,S)=>J([[R,''],[S,'√'+p]])",
+  "v": "F(c,s,n)",
+  "e": "W(v[0],v[1])",
+  "base": "'√'+p+(s>0?' + ':' − ')+c",
+  "ns": "SP(n)",
+  "o1": "U(e,[W(v[0],-v[1]),W(Math.pow(p,Math.floor(n/2))*(n%2?0:1)+Math.pow(s*c,n),n%2?Math.pow(p,Math.floor(n/2)):0),W(v[0],n),W(v[1],v[0]),W(-v[0],v[1]),W(v[0]+Math.pow(c,n),v[1])])",
+  "G": "(n)=>{let X=0,Y=0;for(let k=0;k<=n;k++){const t=C(n,k);if(k%2)Y+=t*Math.pow(p,(n-k)/2)*Math.pow(q,(k-1)/2);else X+=t*Math.pow(p,(n-k-1)/2)*Math.pow(q,k/2)}return [X,Y]}",
+  "W2": "(X,Y)=>J([[X,'√'+p],[Y,'√'+q]])",
+  "g": "G(odd)",
+  "e2": "W2(g[0],g[1])",
+  "os": "SP(odd)",
+  "o2": "U(e2,[W2(g[1],g[0]),W2(Math.pow(p,(odd-1)/2),Math.pow(q,(odd-1)/2)),W2(g[0],-g[1]),J([[g[0]+g[1],'√'+(p+q)]]),W2(g[0]+odd,g[1]),W2(g[0],g[1]+odd)])",
+  "ve": "F(c,1,even)",
+  "sum": "2*ve[0]",
+  "half": "ve[0]",
+  "es": "SP(even)",
+  "f4": "F(c,s,4)",
+  "claim": "W(f4[0]+(yes?0:dl),f4[1])",
+  "real": "W(f4[0],f4[1])",
+  "ans": "yes?0:1"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есепте: ({base}){ns}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бином бойынша жіктеп, √{p} жоқ мүшелерді бөлек, √{p} бар мүшелерді бөлек қосамыз. Жауабы: {e}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: (√{p} + √{q}){os}",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бином жіктелуіндегі √{p} бар және √{q} бар мүшелерді бөлек топтаймыз: {e2}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: (√{p} + {c}){es} + (√{p} − {c}){es}",
+   "fields": [
+    {
+     "answer": "sum"
+    }
+   ],
+   "explain": "Қосқанда √{p} бар мүшелер өзара жойылады, ал қалғандары екі еселенеді: 2·{half} = {sum}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "half",
+     "msg": "Екі жіктеуді де қос: бүтін мүшелер екі еселенеді."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдік ақиқат па: ({base})⁴ = {claim}?",
+   "options": [
+    "Иә, ақиқат",
+    "Жоқ, жалған"
+   ],
+   "answerIndex": "ans",
+   "shuffle": false,
+   "explain": "Бином бойынша: ({base})⁴ = {real}."
+  }
+ ]
+}

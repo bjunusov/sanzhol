@@ -1,0 +1,129 @@
+{
+ "id": "vtr04-7",
+ "title": "Санды тригонометриялық функция арқылы жазу",
+ "source": "Grade 9 textbooks, TR04.7",
+ "params": {
+  "f": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "a": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "j": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "g": {
+   "pick": [
+    "tg",
+    "ctg"
+   ]
+  },
+  "c": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "e": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "h": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "m": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "c!==e"
+ ],
+ "derive": {
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "op": "j>0?'+':'−'",
+  "W": "(fn,x,y)=>fn+x+'° '+(j>0?'+':'−')+' '+fn+y+'°'",
+  "V": "(fn,x,y)=>T(fn,x)+j*T(fn,y)",
+  "co": "({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})",
+  "pickd": "(fn,x,y)=>{const out=[W(fn,x,y)],vs=[V(fn,x,y)];const all=[];for(const p of [fn,co[fn]])for(const u of [30,45,60])for(const w of [30,45,60])if(u!==w)all.push([p,u,w]);all.sort(()=>Math.random()-0.5);for(const [p,u,w] of all){const v=V(p,u,w);if(out.length<4&&vs.every(z=>Math.abs(z-v)>1e-6)){out.push(W(p,u,w));vs.push(v);}}while(out.length<4)out.push('§');return out;}",
+  "n1": "R(T(f,a))",
+  "n2": "R(T(f,b))",
+  "n3": "R(T(g,c))",
+  "n4": "R(T(g,e))",
+  "single": "(()=>{const v=T(h,m),out=[h+m+'°'],vs=[v];const all=[];for(const p of ['sin','cos','tg','ctg'])for(const u of [30,45,60])all.push([p,u]);all.sort(()=>Math.random()-0.5);for(const [p,u] of all){const w=T(p,u);if(out.length<4&&Math.abs(w-v)>1e-6&&vs.every(z=>Math.abs(z-w)>1e-6)){out.push(p+u+'°');vs.push(w);}}return out;})()",
+  "nm": "R(T(h,m))",
+  "o1": "pickd(f,a,b)",
+  "o2": "pickd(g,c,e)",
+  "o3": "single"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{n1} {op} {n2} өрнегін сүйір бұрыштардың {f} функциясы арқылы жазыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "{f}{a}° = {n1}, {f}{b}° = {n2}."
+  },
+  {
+   "type": "text",
+   "text": "{n3} {op} {n4} өрнегін сүйір бұрыштардың {g} функциясы арқылы жазыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "{g}{c}° = {n3}, {g}{e}° = {n4}."
+  },
+  {
+   "type": "text",
+   "text": "Төмендегілердің қайсысы {nm} санына тең?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "{h}{m}° = {nm}."
+  }
+ ]
+}

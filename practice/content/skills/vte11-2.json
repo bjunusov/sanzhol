@@ -1,0 +1,151 @@
+{
+ "id": "vte11-2",
+ "title": "Теңдеулерді қосып не азайтып ықшамдау",
+ "source": "Grade 9 textbooks, TE11.2",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "r": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "s": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    7
+   ]
+  }
+ },
+ "where": [
+  "a>b",
+  "r<s",
+  "(()=>{const p=a*(a+b),q=b*(a-b),t2=q*a/(p*b),x2=p/(1+t2),x=Math.sqrt(x2);return !(Math.abs(x-Math.round(x))<1e-9&&Math.abs(t2*x-Math.round(t2*x))<1e-9&&Math.abs(t2-b/a)>1e-9)})()"
+ ],
+ "derive": {
+  "N": "x=>String(Math.round(x*1000)/1000).replace('.',',').replace('-','−')",
+  "T": "(c,v)=>v===''?(c==0?'':N(c)):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+  "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+  "SG": "c=>c==0?'':c>0?'+'+N(c):N(c)",
+  "Q": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "PS": "a=>a.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(p=>Q(p[0],p[1])).filter((s,i,r)=>r.indexOf(s)===i).join(', ')",
+  "BR": "(v,a)=>a==0?v:'('+v+SG(-a)+')'",
+  "FR": "(n,d)=>{const g=(a,b)=>b?g(b,a%b):a;const k=g(Math.abs(n),Math.abs(d))||1;const s=n*d<0?'−':'';n=Math.abs(n)/k;d=Math.abs(d)/k;return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "p": "a*(a+b)",
+  "q": "b*(a+b)",
+  "m": "b*(a-b)",
+  "e1": "'x²+xy='+p",
+  "e2": "'y²+xy='+q",
+  "a0": "PS([[a,b],[-a,-b]])",
+  "a1": "PS([[b,a],[-b,-a]])",
+  "a2": "PS([[a,b]])",
+  "a3": "PS([[a,-b],[-a,b]])",
+  "f2": "'xy−y²='+m",
+  "S": "r+s+1",
+  "P1": "r*(S-r)+(S-r)",
+  "Q1": "r*(S-r)-r",
+  "g1": "'xy+y='+N(P1)",
+  "g2": "'xy−x='+N(Q1)",
+  "b0": "PS([[r,S-r],[s,S-s]])",
+  "b1": "PS([[S-r,r],[S-s,s]])",
+  "b2": "PS([[-r,r-S],[-s,s-S]])",
+  "b3": "PS([[r,S-r]])",
+  "n": "t*t-t+1",
+  "h1": "'x²+y='+n",
+  "h2": "'y²+x='+n",
+  "c0": "PS([[t,1-t],[1-t,t]])",
+  "c1": "PS([[-t,t-1],[t-1,-t]])",
+  "c2": "PS([[t,t-1],[t-1,t]])",
+  "c3": "PS([[t,1-t]])",
+  "SS": "N(S)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шешіңдер:\n{e1}\n{e2}",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Теңдеулерді қоссақ, (x+y)² шығады, сондықтан x+y санының екі мәні бар. Жауабы: {a0}."
+  },
+  {
+   "type": "text",
+   "text": "Жүйенің бүтін шешімдерін табыңдар:\n{e1}\n{f2}",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x(x+y)={p}, y(x−y)={m}. Бүтін мәндерді тексерсек: {a0}."
+  },
+  {
+   "type": "text",
+   "text": "Жүйені шешіңдер:\n{g1}\n{g2}",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші теңдеуден екіншісін азайтсақ, x+y={SS} шығады. Одан кейін алмастырамыз: {b0}."
+  },
+  {
+   "type": "text",
+   "text": "x≠y болатын шешімдерін табыңдар:\n{h1}\n{h2}",
+   "options": [
+    "{c0}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Азайтсақ: (x−y)(x+y−1)=0. x≠y болғандықтан x+y=1. Жауабы: {c0}."
+  }
+ ]
+}

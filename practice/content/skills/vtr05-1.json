@@ -1,0 +1,180 @@
+{
+ "id": "vtr05-1",
+ "title": "Функция мәні бойынша бірнеше бұрышты табу",
+ "source": "Grade 9 textbooks, TR05.1",
+ "params": {
+  "f": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "a": {
+   "pick": [
+    0,
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150,
+    180,
+    210,
+    225,
+    240,
+    270,
+    300,
+    315,
+    330
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "g": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "h": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "e": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150,
+    210,
+    225,
+    240,
+    300,
+    315,
+    330
+   ]
+  },
+  "i": {
+   "pick": [
+    {
+     "t": "[−π/2; π/2]",
+     "a": -90,
+     "b": 90
+    },
+    {
+     "t": "[0; π]",
+     "a": 0,
+     "b": 180
+    },
+    {
+     "t": "[π/2; 3π/2]",
+     "a": 90,
+     "b": 270
+    },
+    {
+     "t": "[π; 2π]",
+     "a": 180,
+     "b": 360
+    },
+    {
+     "t": "[3π/2; 5π/2]",
+     "a": 270,
+     "b": 450
+    },
+    {
+     "t": "[−π; 0]",
+     "a": -180,
+     "b": 0
+    }
+   ]
+  }
+ },
+ "where": [
+  "!(f==='tg'&&a%180===90)",
+  "!(f==='ctg'&&a%180===0)",
+  "(()=>{let n=0;for(let t=i.a;t<=i.b;t+=15){const v=(x)=>h==='sin'?Math.sin(x*Math.PI/180):Math.cos(x*Math.PI/180);if(Math.abs(v(t)-v(e))<1e-6)n++;}return n>0;})()"
+ ],
+ "derive": {
+  "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "v": "T(f,a)",
+  "vs": "R(v)",
+  "sols": "(fn,w)=>{const r=[];for(let x=0;x<360;x+=15)if(Math.abs(T(fn,x)-w)<1e-6)r.push(x);return r;}",
+  "tri": "l=>l.map(x=>x<0?'−'+(-x)+'°':x+'°').join(', ')",
+  "vals": "(fn,w)=>{const s=sols(fn,w),p=fn==='tg'||fn==='ctg'?180:360;const l=s.length>1&&p===360?[s[0],s[1],s[0]+360]:[s[0],s[0]+p,s[0]-p];return l.sort((x,y)=>x-y);}",
+  "three": "(fn,w)=>tri(vals(fn,w))",
+  "wrong": "[[f,-v],[({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[f],v],[({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[f],-v],[f,f==='tg'||f==='ctg'?(Math.abs(v)===1?Math.sqrt(3):(v===0?1:1/v)):(Math.abs(v)===1?0:(v===0?1:Math.sign(v)*(Math.abs(v)===0.5?Math.sqrt(3)/2:0.5)))],[f,f==='tg'||f==='ctg'?-Math.sqrt(3)*(Math.sign(v)||1):-1]].filter(z=>sols(z[0],z[1]).length>0&&vals(z[0],z[1]).some(x=>Math.abs(T(f,x)-v)>1e-6)).map(z=>three(z[0],z[1]))",
+  "q1": "T(g,b)",
+  "q1s": "R(q1)",
+  "w": "T(h,e)",
+  "ws": "R(w)",
+  "inI": "(fn,x,y)=>{const r=[];for(let t=-360;t<=540;t+=15)if(t>=x&&t<=y&&Math.abs(T(fn,t)-w)<1e-6)r.push(t);return r;}",
+  "list": "l=>l.length?l.map(x=>P(x,180)).join('; '):'ондай бұрыш жоқ'",
+  "c1": "inI(h,i.a,i.b)",
+  "o1": "U(three(f,v),wrong)",
+  "o2": "U(list(c1),[list(c1.map(x=>i.a+i.b-x).sort((x,y)=>x-y)),list(c1.map(x=>x+180)),list(c1.map(x=>-x).sort((x,y)=>x-y)),list(inI(h==='sin'?'cos':'sin',i.a,i.b)),list(c1.map(x=>x+90)),list(c1.map(x=>x-180)),list(c1.slice(0,1).map(x=>x+360))])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{f} α = {vs} болатын α бұрышының үш мәнін көрсетіңдер.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "Бірлік шеңберден негізгі бұрышты тауып, период қосамыз не азайтамыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{h} β = {ws} теңдігін {i.t} аралығындағы қандай β қанағаттандырады?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "Шешімдерді аралық шегінде ғана аламыз: {o2.0}."
+  },
+  {
+   "type": "choice",
+   "text": "α — I ширектің бұрышы және {g} α = {q1s}. α неше градус?",
+   "answer": "b",
+   "distractors": [
+    "90-b",
+    "180-b",
+    "b+180",
+    "b+90",
+    "b/2"
+   ],
+   "explain": "Кестелік мән бойынша {g}{b}° = {q1s}.",
+   "hints": [
+    "Функция мен оның кофункциясын шатастырмаңдар.",
+    "I ширектің бұрышы 90°-тан кіші.",
+    "I ширектің бұрышы 90°-тан кіші.",
+    "",
+    ""
+   ],
+   "unit": "°"
+  }
+ ]
+}

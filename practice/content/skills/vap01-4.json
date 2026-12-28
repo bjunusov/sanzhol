@@ -1,0 +1,135 @@
+{
+ "id": "vap01-4",
+ "title": "Қосынды түрінде берілген тізбектің мүшелерін жазу",
+ "source": "Grade 9 textbooks, vap01-4",
+ "params": {
+  "r": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "alt": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "w": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "pw": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "s": "x=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "g": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);return g})()",
+  "fr": "(n,d)=>{const k=g(n,d)||1;let a=n/k,b=d/k;if(b<0){a=-a;b=-b}const m=a<0?'−':'';return b===1?m+Math.abs(a):m+'('+Math.abs(a)+'/'+b+')'}",
+  "sb": "k=>String(k).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('')",
+  "sp": "k=>String(k).split('').map(c=>({'-':'⁻','+':'⁺','n':'ⁿ'}[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c])).join('')",
+  "lin": "(a,b,v)=>{v=v||'n';let t=a===0?'':(a===1?'':a===-1?'−':s(a))+v;if(t==='')return s(b);return t+(b>0?' + '+s(b):b<0?' − '+s(-b):'')}",
+  "pm": "b=>b<0?' − '+s(-b):b>0?' + '+s(b):''",
+  "L": "f=>[1,2,3,4].map(i=>f(i)).join('; ')",
+  "sg": "alt>0?' + ':' − '",
+  "ser": "'1'+sg+'1/'+r+' + 1/'+r*r+(alt>0?' + … + 1/':' − … ')+''",
+  "expr": "alt>0?'1 + (1/'+r+') + (1/'+r*r+') + …':'1 − (1/'+r+') + (1/'+r*r+') − …'",
+  "val": "(x,sgn)=>{let n=0,d=Math.pow(r,x-1);for(let i=0;i<x;i++)n+=Math.pow(sgn,i)*Math.pow(r,x-1-i);return fr(n,d)}",
+  "s1": "val(k,alt)",
+  "s2": "val(k+1,alt)",
+  "s3": "val(k,-alt)",
+  "s4": "fr(alt<0&&k%2===0?-1:1,Math.pow(r,k-1))",
+  "den": "i=>w?i*(i+1):(2*i-1)*(2*i+1)",
+  "tele": "x=>{let n=0,d=1;for(let i=1;i<=x;i++){const q=den(i);n=n*q+d;d*=q;const h=g(n,d);n/=h;d/=h}return fr(n,d)}",
+  "head": "w?'1/(1·2) + 1/(2·3) + 1/(3·4) + …':'1/(1·3) + 1/(3·5) + 1/(5·7) + …'",
+  "gen": "w?'1/(n(n + 1))':'1/((2n − 1)(2n + 1))'",
+  "t1": "tele(k)",
+  "t2": "tele(k+1)",
+  "t3": "fr(1,den(k))",
+  "t4": "tele(k-1)",
+  "t5": "fr(k,den(k))",
+  "u1": "'aₙ + 1/(n + 1)'+sp(pw)",
+  "u2": "'aₙ + 1/n'+sp(pw)",
+  "u3": "'aₙ + 1/(n'+sp(pw)+' + 1)'",
+  "u4": "'aₙ + 1/(2n)'+sp(pw)",
+  "ps": "sp(pw)",
+  "root": "x=>{let t='√'+c;for(let i=1;i<x;i++)t='√('+c+' + '+t+')';return t}",
+  "q1": "root(k)",
+  "q2": "root(k+1)",
+  "q3": "root(k-1)",
+  "q4": "(()=>{let t='√'+c;for(let i=1;i<k;i++)t='√'+c+' + '+t;return t})()",
+  "last": "alt"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Тізбектің n-мүшесі n қосылғыштан тұрады: aₙ = {expr} (барлығы n қосылғыш). {k}-мүшесін табыңыз.",
+   "options": [
+    "{s1}",
+    "{s2}",
+    "{s3}",
+    "{s4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алғашқы {k} қосылғышты ғана аламыз, қосындысы {s1}."
+  },
+  {
+   "type": "text",
+   "text": "aₙ = {head} + {gen}. {k}-мүшесін табыңыз.",
+   "options": [
+    "{t1}",
+    "{t2}",
+    "{t3}",
+    "{t4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алғашқы {k} қосылғышты қосамыз: {t1}."
+  },
+  {
+   "type": "text",
+   "text": "aₙ = 1 + 1/2{ps} + 1/3{ps} + … + 1/n{ps}. aₙ₊₁ мүшесі қалай жазылады?",
+   "options": [
+    "{u1}",
+    "{u2}",
+    "{u3}",
+    "{u4}"
+   ],
+   "answerIndex": "0",
+   "explain": "aₙ₊₁-де бір қосылғыш артық: соңында 1/(n + 1){ps} қосылады."
+  },
+  {
+   "type": "text",
+   "text": "Тізбектің n-мүшесінде n түбір бар: b₁ = √{c}, b₂ = √({c} + √{c}), … . {k}-мүшесі қайсы?",
+   "options": [
+    "{q1}",
+    "{q2}",
+    "{q3}",
+    "{q4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}-мүшеде дәл {k} түбір болады: {q1}."
+  }
+ ]
+}

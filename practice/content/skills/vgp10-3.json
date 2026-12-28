@@ -1,0 +1,108 @@
+{
+ "id": "vgp10-3",
+ "title": "Бөлшектерді айырымға жіктеп қосындыны табу",
+ "source": "Grade 9 textbooks, vgp10-3",
+ "params": {
+  "f": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "k1": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "where": [
+  "(function g(a,b){return b?g(b,a%b):a})(f,d)===1"
+ ],
+ "derive": {
+  "g": "f+d",
+  "h": "f+2*d",
+  "h4": "f+3*d",
+  "sm": "d===f?'':(f<d?'− '+(d-f):'+ '+(f-d))",
+  "f2": "f",
+  "x": "f+d*(n-1)",
+  "y": "f+d*n",
+  "A": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(n,f*(f+d*n))",
+  "W1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(d*n,f*(f+d*n))",
+  "W2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(n,f+d*n)",
+  "W3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,f*(f+d*n))",
+  "Inf": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,d*f)",
+  "Inf2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,f*(f+d))",
+  "Inf3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,d*(f+d))",
+  "k2": "k1+1",
+  "k3": "k1+2",
+  "k4": "k1+3",
+  "k5": "k1+4",
+  "T": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,2*k1*(k1+1))",
+  "TW1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,k1*(k1+1))",
+  "TW2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,2*k1)",
+  "TW3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,k1*(k1+1)*(k1+2))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қосындыны табыңыз: 1/({f}·{g}) + 1/({g}·{h}) + … + 1/(({d}n {sm})({d}n + {f2}))",
+   "options": [
+    "n : ({f}({d}n + {f}))",
+    "{d}n : ({f}({d}n + {f}))",
+    "n : ({d}n + {f})",
+    "n : ({f}({d}n {sm}))"
+   ],
+   "answerIndex": "0",
+   "explain": "1/(k(k + {d})) = (1/{d})(1/k − 1/(k + {d})). Ортаңғы мүшелер қысқарып, (1/{d})(1/{f} − 1/({d}n + {f})) = n : ({f}({d}n + {f})) қалады."
+  },
+  {
+   "type": "text",
+   "text": "Қосындының мәнін табыңыз: 1/({f}·{g}) + 1/({g}·{h}) + … + 1/({x}·{y})",
+   "options": [
+    "{A}",
+    "{W1}",
+    "{W2}",
+    "{W3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр бөлшек (1/{d})(1/k − 1/(k + {d})). Қосынды: (1/{d})(1/{f} − 1/{y}) = {A}."
+  },
+  {
+   "type": "text",
+   "text": "Шексіз қосындыны табыңыз: 1/({f}·{g}) + 1/({g}·{h}) + 1/({h}·{h4}) + …",
+   "options": [
+    "{Inf}",
+    "(1/{f})",
+    "{Inf2}",
+    "{Inf3}"
+   ],
+   "answerIndex": "0",
+   "explain": "n мүшенің қосындысы (1/{d})(1/{f} − 1/({d}n + {f})). n өскенде екінші бөлшек нөлге ұмтылады, қосынды {Inf}."
+  },
+  {
+   "type": "text",
+   "text": "Шексіз қосындыны табыңыз: 1/({k1}·{k2}·{k3}) + 1/({k2}·{k3}·{k4}) + 1/({k3}·{k4}·{k5}) + …",
+   "options": [
+    "{T}",
+    "{TW1}",
+    "{TW2}",
+    "{TW3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1/(k(k+1)(k+2)) = (1/2)(1/(k(k+1)) − 1/((k+1)(k+2))). Қосындыда тек (1/2)·1/({k1}·{k2}) қалады: {T}."
+  }
+ ]
+}

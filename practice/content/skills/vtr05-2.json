@@ -1,0 +1,122 @@
+{
+ "id": "vtr05-2",
+ "title": "cos не tg мәні бойынша фигура бұрыштарын табу",
+ "source": "Grade 9 textbooks, TR05.2",
+ "params": {
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150
+   ]
+  },
+  "c": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150
+   ]
+  },
+  "s": {
+   "pick": [
+    {
+     "n": "Параллелограмның"
+    },
+    {
+     "n": "Ромбының"
+    },
+    {
+     "n": "Теңбүйірлі трапецияның"
+    }
+   ]
+  },
+  "k": {
+   "pick": [
+    {
+     "w": "доғал",
+     "o": 1
+    },
+    {
+     "w": "сүйір",
+     "o": 0
+    }
+   ]
+  }
+ },
+ "derive": {
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "ca": "R(T('cos',a))",
+  "tb": "R(T('tg',b))",
+  "cc": "R(T('cos',c))",
+  "ix": "x=>[30,45,60,90].indexOf(Math.min(x,180-x))",
+  "ans": "k.o?Math.max(c,180-c):Math.min(c,180-c)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Параллелограмның бір бұрышының косинусы {ca}. Оның бұрыштарын табыңдар.",
+   "options": [
+    "30° және 150°",
+    "45° және 135°",
+    "60° және 120°",
+    "90° және 90°"
+   ],
+   "answerIndex": "ix(a)",
+   "shuffle": false,
+   "explain": "cos α = {ca} болса, α = {a}°. Көршілес бұрыш 180° − {a}°."
+  },
+  {
+   "type": "text",
+   "text": "{s.n} бір бұрышының тангенсі {tb}. Оның бұрыштарын табыңдар.",
+   "options": [
+    "30° және 150°",
+    "45° және 135°",
+    "60° және 120°",
+    "90° және 90°"
+   ],
+   "answerIndex": "ix(b)",
+   "shuffle": false,
+   "explain": "tg α = {tb} болса, α = {b}°. Көршілес бұрыш 180° − {b}°."
+  },
+  {
+   "type": "choice",
+   "text": "{s.n} бір бұрышының косинусы {cc}. Оның {k.w} бұрышы неше градус?",
+   "answer": "ans",
+   "distractors": [
+    "180-ans",
+    "ans+15",
+    "ans-15",
+    "90",
+    "ans+30",
+    "360-ans"
+   ],
+   "explain": "cos α = {cc} болғандықтан α = {c}°. Сонда {k.w} бұрыш {ans}°-қа тең.",
+   "hints": [
+    "Сүйір және доғал бұрышты шатастырмаңдар.",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "unit": "°"
+  }
+ ]
+}

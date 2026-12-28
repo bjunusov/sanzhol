@@ -1,0 +1,175 @@
+{
+ "id": "vtr04-8",
+ "title": "360°-тан үлкен және үлкен теріс бұрыштың мәнін табу",
+ "source": "Grade 9 textbooks, TR04.8",
+ "params": {
+  "f": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "a": {
+   "pick": [
+    0,
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150,
+    180,
+    210,
+    225,
+    240,
+    270,
+    300,
+    315,
+    330
+   ]
+  },
+  "k": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    11
+   ]
+  },
+  "g": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150,
+    210,
+    225,
+    240,
+    300,
+    315,
+    330
+   ]
+  },
+  "l": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "h": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "e": {
+   "pick": [
+    30,
+    45,
+    60,
+    135,
+    150,
+    210,
+    225,
+    300,
+    330
+   ]
+  },
+  "j": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "!(f==='tg'&&a%180===90)",
+  "!(f==='ctg'&&a%180===0)"
+ ],
+ "derive": {
+  "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "ang": "a+360*k",
+  "x": "T(f,a)",
+  "r": "P(b+360*l,180)",
+  "rb": "P(b,180)",
+  "y": "T(g,b)",
+  "ang2": "e+360*3*j",
+  "z": "c+T(h,e)",
+  "pool": "v=>[R(-v),R(Math.abs(v)<1e-9?1:1/v),R(Math.abs(v)<1e-9?-1:-1/v),'0','1','−1','(1/2)','−(1/2)','(√3)/2','−(√3)/2','(√2)/2','−(√2)/2','√3','−√3','(√3)/3','−(√3)/3'].filter(s=>s!=='?').sort(()=>Math.random()-0.5)",
+  "near": "v=>[R(-v),R(Math.abs(v)<1e-9?1:1/v),R(Math.abs(v)<1e-9?-1:-1/v),...pool(v)]",
+  "o1": "U(R(x),near(x))",
+  "o2": "U(R(y),near(y))",
+  "o3": "U(R(z),[R(c-T(h,e)),R(T(h,e)),R(c+T(({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[h],e)),R(c-T(({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[h],e)),R(z+1),R(z-1)].filter(s=>s!=='?'))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{f}({ang}°) мәнін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "Период бойынша 360°-тың еселігін алып тастаймыз: {f}({ang}°) = {f}{a}° = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{g}({r}) мәнін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "2π-дің еселігін алып тастасақ, {g}({rb}) қалады: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: {c} + {h}({ang2}°)",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "{h}({ang2}°) мәні {h}{e}° мәніне тең. Жауабы: {o3.0}."
+  }
+ ]
+}

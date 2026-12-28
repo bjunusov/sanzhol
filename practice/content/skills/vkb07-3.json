@@ -1,0 +1,183 @@
+{
+ "id": "vkb07-3",
+ "title": "P, A, C аралас өрнегін есептеу",
+ "source": "Grade 9 textbooks, KB07",
+ "params": {
+  "a": {
+   "int": [
+    6,
+    10
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    5,
+    8
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    3,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    4,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    4,
+    6
+   ]
+  },
+  "j": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8
+   ]
+  }
+ },
+ "where": [
+  "a>=b+3",
+  "((a,b,c,m,n)=>{const A=(x,k)=>{let r=1;for(let i=0;i<k;i++)r*=x-i;return r};const F=x=>A(x,x);return A(a,b)>A(c,m)&&F(n)>A(a,2)&&n-m>=2&&!(a===8&&b===3&&c===7&&m===2)&&!(n===7&&m===2)})(a,b,c,m,n)"
+ ],
+ "derive": {
+  "F": "(k)=>{let r=1;for(let i=2;i<=k;i++)r*=i;return r}",
+  "A": "(n,k)=>{let r=1;for(let i=0;i<k;i++)r*=n-i;return r}",
+  "C": "(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "sb": "(s)=>String(s).replace(/./g,c=>({0:'₀',1:'₁',2:'₂',3:'₃',4:'₄',5:'₅',6:'₆',7:'₇',8:'₈',9:'₉'}[c]||c))",
+  "sp": "(s)=>String(s).replace(/./g,c=>({0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'}[c]||c))",
+  "sa": "sb(a)",
+  "sb_": "sp(b)",
+  "sc": "sb(c)",
+  "sm": "sp(m)",
+  "sn": "sb(n)",
+  "snm": "sp(n-m)",
+  "sbb": "sp(b+1)",
+  "d": "A(a,b)-A(c,m)",
+  "av": "A(a,b)",
+  "cv": "A(c,m)",
+  "e": "F(n)-A(a,2)",
+  "nf": "F(n)",
+  "a2": "A(a,2)",
+  "f": "A(a,b+1)/A(a-1,b)",
+  "sa1": "sb(a-1)",
+  "g": "F(n)/A(n,n-m)",
+  "mf": "F(m)",
+  "pr": "A(p+1,2)*F(q)",
+  "sp1": "sb(p+1)",
+  "spq": "sb(q)",
+  "ap": "A(p+1,2)",
+  "qf": "F(q)",
+  "aq": "A(h,3)/F(3)",
+  "sh": "sb(h)",
+  "hv": "A(h,3)",
+  "big": "24/j",
+  "sh4": "sb(h+3)",
+  "sph": "sp(h-1)",
+  "sj": "sb(j)",
+  "spj": "sp(j-1)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есептеңіз: A{sa}{sb_} − A{sc}{sm}",
+   "fields": [
+    {
+     "answer": "d"
+    }
+   ],
+   "explain": "A{sa}{sb_} = {av}, A{sc}{sm} = {cv}. Айырмасы {d}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: P{sn} − A{sa}²",
+   "fields": [
+    {
+     "answer": "e"
+    }
+   ],
+   "explain": "P{sn} = {nf}, A{sa}² = {a2}, айырмасы {e}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: A{sa}{sbb} : A{sa1}{sb_}",
+   "fields": [
+    {
+     "answer": "f"
+    }
+   ],
+   "explain": "Ортақ көбейткіштер қысқарады, {a} қалады.",
+   "mistakes": [
+    {
+     "answer": "A(a,b+1)",
+     "msg": "A{sa1}{sb_}-ге бөлуді ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: P{sn} : A{sn}{snm}",
+   "fields": [
+    {
+     "answer": "g"
+    }
+   ],
+   "explain": "A{sn}{snm} = {n}! : {m}!, сондықтан бөлінді {m}! = {g}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: A{sp1}² · P{spq}",
+   "fields": [
+    {
+     "answer": "pr"
+    }
+   ],
+   "explain": "A{sp1}² = {ap}, P{spq} = {qf}. Көбейтіндісі {pr}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: A{sh}³ : 3!",
+   "fields": [
+    {
+     "answer": "aq"
+    }
+   ],
+   "explain": "A{sh}³ = {hv}, 3! = 6. Бөлінді {aq}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: P{sh4} : A{sh4}{sph} : C{sj}{spj}",
+   "fields": [
+    {
+     "answer": "big"
+    }
+   ],
+   "explain": "P{sh4} : A{sh4}{sph} = 4! = 24, C{sj}{spj} = {j}. Бөлінді {big}."
+  }
+ ]
+}

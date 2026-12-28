@@ -1,0 +1,140 @@
+{
+ "id": "vgp15-1",
+ "title": "Периодты ондық бөлшекті жай бөлшекке айналдыру",
+ "source": "Grade 9 textbooks, vgp15-1",
+ "params": {
+  "w": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    11
+   ]
+  },
+  "a": {
+   "pick": [
+    "1",
+    "2",
+    "4",
+    "5",
+    "7",
+    "12",
+    "23",
+    "34"
+   ]
+  },
+  "p": {
+   "pick": [
+    "3",
+    "7",
+    "12",
+    "25",
+    "31",
+    "45",
+    "46"
+   ]
+  },
+  "p3": {
+   "pick": [
+    "18",
+    "27",
+    "54",
+    "72",
+    "126",
+    "71",
+    "17",
+    "05",
+    "234"
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "derive": {
+  "ap": "Number(a+p)",
+  "den": "(Math.pow(10,p.length)-1)*Math.pow(10,a.length)",
+  "A": "(function(w,n,p){var N=Number((n+p)||0)-Number(n||0),D=(Math.pow(10,p.length)-1)*Math.pow(10,n.length);var x=w*D+N,y=D;var g=(function g(a,b){return b?g(b,a%b):a})(x,y);x/=g;y/=g;return '('+x+'/'+y+')'})(w,a,p)",
+  "W1": "(function(w,n,p){var N=Number((n+p)||0)-Number(n||0),D=(Math.pow(10,p.length)-1)*Math.pow(10,n.length);var x=w*D+N,y=D;var g=(function g(a,b){return b?g(b,a%b):a})(x,y);x/=g;y/=g;return '('+x+'/'+y+')'})(w,'',a+p)",
+  "W2": "(function(x,y){var g=(function g(a,b){return b?g(b,a%b):a})(x,y);return '('+x/g+'/'+y/g+')'})(w*den+ap,den)",
+  "W3": "(function(x,y){var g=(function g(a,b){return b?g(b,a%b):a})(x,y);return '('+x/g+'/'+y/g+')'})(w*Math.pow(10,a.length+p.length)+ap,Math.pow(10,a.length+p.length))",
+  "pn": "Number(p3)",
+  "t": "Math.pow(10,p3.length)",
+  "t2": "Math.pow(10,2*p3.length)",
+  "nines": "Math.pow(10,p3.length)-1",
+  "B": "(function(w,n,p){var N=Number((n+p)||0)-Number(n||0),D=(Math.pow(10,p.length)-1)*Math.pow(10,n.length);var x=w*D+N,y=D;var g=(function g(a,b){return b?g(b,a%b):a})(x,y);x/=g;y/=g;return '('+x+'/'+y+')'})(w,'',p3)",
+  "V1": "(function(x,y){var g=(function g(a,b){return b?g(b,a%b):a})(x,y);return '('+x/g+'/'+y/g+')'})(w*t+Number(p3),t)",
+  "V2": "(function(x,y){var g=(function g(a,b){return b?g(b,a%b):a})(x,y);return '('+x/g+'/'+y/g+')'})(w*(nines+1)*10+Number(p3),nines*10)",
+  "V3": "(function(x,y){var g=(function g(a,b){return b?g(b,a%b):a})(x,y);return '('+x/g+'/'+y/g+')'})(Number(p3),nines)",
+  "M": "'−'+String((w*Math.pow(10,a.length)+Number(a)+1)/Math.pow(10,a.length)).replace('-','−').replace('.',',')",
+  "M1": "'−'+w+','+a+'9'",
+  "M2": "'−'+w+','+a",
+  "M3": "'−'+String(w+1).replace('-','−').replace('.',',')",
+  "Z": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(x+y,9)",
+  "Z1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(x+y,10)",
+  "Z2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(x+y,18)",
+  "Z3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(x+y,99)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Периодты ондық бөлшекті жай бөлшек түрінде жазыңыз: {w},{a}({p})",
+   "options": [
+    "{A}",
+    "{W1}",
+    "{W2}",
+    "{W3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Период алдындағы бөлік {a}, период {p}. Бөлшек бөлігі: ({ap} − {a}) : {den}. Бүтін бөлігімен бірге: {A}."
+  },
+  {
+   "type": "text",
+   "text": "{w},({p3}) санын шексіз қосынды ретінде жазып, жай бөлшекке айналдырыңыз.",
+   "options": [
+    "{B}",
+    "{V1}",
+    "{V2}",
+    "{V3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{w} + {pn}/{t} + {pn}/{t2} + …: еселігі (1/{t}). Қосынды {pn} : {nines}. Жауабы: {B}."
+  },
+  {
+   "type": "text",
+   "text": "−{w},{a}(9) саны неге тең?",
+   "options": [
+    "{M}",
+    "{M1}",
+    "{M2}",
+    "{M3}"
+   ],
+   "answerIndex": "0",
+   "explain": "0,0999… = 0,1 болатын сияқты, периоды 9 болса, алдыңғы разряд 1-ге артады: жауабы {M}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: 0,({x}) + 0,({y})",
+   "options": [
+    "{Z}",
+    "{Z1}",
+    "{Z2}",
+    "{Z3}"
+   ],
+   "answerIndex": "0",
+   "explain": "0,({x}) = ({x}/9), 0,({y}) = ({y}/9). Қосындысы {Z}."
+  }
+ ]
+}

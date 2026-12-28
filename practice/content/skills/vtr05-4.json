@@ -1,0 +1,287 @@
+{
+ "id": "vtr05-4",
+ "title": "Бірлік шеңбермен тригонометриялық теңсіздікті шешу",
+ "source": "Grade 9 textbooks, TR05.4",
+ "params": {
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    -30,
+    -45,
+    -60
+   ]
+  },
+  "c": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150
+   ]
+  },
+  "s": {
+   "pick": [
+    {
+     "s": ">",
+     "g": 1,
+     "e": 0
+    },
+    {
+     "s": "≥",
+     "g": 1,
+     "e": 1
+    },
+    {
+     "s": "<",
+     "g": 0,
+     "e": 0
+    },
+    {
+     "s": "≤",
+     "g": 0,
+     "e": 1
+    }
+   ]
+  },
+  "t": {
+   "pick": [
+    0,
+    30,
+    45,
+    60,
+    -30,
+    -45,
+    -60
+   ]
+  },
+  "f": {
+   "pick": [
+    "tg",
+    "ctg"
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "z": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  }
+ },
+ "derive": {
+  "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "av": "R(T('sin',a))",
+  "an": "T('sin',a)",
+  "cv": "R(T('cos',c))",
+  "cn": "T('cos',c)",
+  "tv": "R(f==='tg'?T('tg',t):T('ctg',90-t))",
+  "W": "x=>P(x,180)",
+  "I": "(x,y,p,st)=>{const o=st?' ≤ ':' < ';return W(x)+' + '+p+o+'x'+o+W(y)+' + '+p;}",
+  "M": "(l,r,p,sl,sr)=>(l===null?'':l)+' '+sl+' x '+sr+' '+r",
+  "J": "(x,y,el,er,p)=>(x===0?p:W(x)+' + '+p)+(el?' ≤ ':' < ')+'x'+(er?' ≤ ':' < ')+(y===0?p:W(y)+' + '+p)",
+  "s1": "s.g?[a,180-a]:[-180-a,a]",
+  "s2": "s.g?[-c,c]:[c,360-c]",
+  "tc": "f==='tg'?(s.g?[t,90,s.e,0]:[-90,t,0,s.e]):(s.g?[0,90-t,0,s.e]:[90-t,180,s.e,0])",
+  "td": "f==='tg'?(s.g?[-90,t,0,s.e]:[t,90,s.e,0]):(s.g?[90-t,180,s.e,0]:[0,90-t,0,s.e])",
+  "Z": "(fn,pos)=>{const d=2*k;const q=(n)=>n===0?'':P(n,d)+' + ';const step='2πn/'+k;const o=s.e?' ≤ ':' < ';let l,r;if(fn==='sin'){l=pos?0:-2;r=pos?2:0;}else{l=pos?-1:1;r=pos?1:3;}const g=q(l),h=q(r);return (g+step).replace('2πn/2','πn').replace('2πn/4','πn/2')+o+'x'+o+(h+step).replace('2πn/2','πn').replace('2πn/4','πn/2');}",
+  "o1": "U(J(s1[0],s1[1],s.e,s.e,'2πn'),[J(s.g?-180-a:a,s.g?a:180-a,s.e,s.e,'2πn'),J(s1[0],s1[1],1-s.e,1-s.e,'2πn'),J(s1[0],s1[1],s.e,s.e,'πn'),J(s.g?a-90:90-a,s.g?90-a:270+a,s.e,s.e,'2πn'),J(-a,a+180,s.e,s.e,'2πn')])",
+  "o2": "U(J(s2[0],s2[1],s.e,s.e,'2πn'),[J(s.g?c:-c,s.g?360-c:c,s.e,s.e,'2πn'),J(s2[0],s2[1],1-s.e,1-s.e,'2πn'),J(s2[0],s2[1],s.e,s.e,'πn'),J(s.g?c-180:180-c,s.g?180-c:180+c,s.e,s.e,'2πn'),J(c,180-c>c?180-c:c+90,s.e,s.e,'2πn')])",
+  "o3": "U(J(tc[0],tc[1],tc[2],tc[3],'πn'),[J(td[0],td[1],td[2],td[3],'πn'),J(tc[0],tc[1],tc[2],tc[3],'2πn'),J(tc[0],tc[1],1-tc[2],1-tc[3],'πn'),J(td[0],td[1],td[2],td[3],'2πn'),J(tc[0],tc[1],1,1,'πn')])",
+  "o4": "U(Z(z,s.g),[Z(z,1-s.g),Z(z==='sin'?'cos':'sin',s.g),Z(z==='sin'?'cos':'sin',1-s.g)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "sin x {s.s} {av} теңсіздігін бірлік шеңбер арқылы шешіңдер (n — бүтін сан).",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "y = {av} түзуін жүргізіп, sin x {s.s} {av} шарты орындалатын доғаны сағат тіліне қарсы оқимыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Бірлік шеңбер және үзік түзу",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 13
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 13
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.8,
+       -0.6
+      ],
+      "text": "x"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.6,
+       6.6
+      ],
+      "text": "y"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.5,
+       -0.6
+      ],
+      "text": "O"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       "5*an"
+      ],
+      "angle": 0,
+      "length": 12,
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "cos x {s.s} {cv} теңсіздігін бірлік шеңбер арқылы шешіңдер (n — бүтін сан).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "x = {cv} түзуін жүргізіп, cos x {s.s} {cv} шарты орындалатын доғаны табамыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Бірлік шеңбер және үзік түзу",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 13
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 13
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.8,
+       -0.6
+      ],
+      "text": "x"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.6,
+       6.6
+      ],
+      "text": "y"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.5,
+       -0.6
+      ],
+      "text": "O"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "line",
+      "through": [
+       "5*cn",
+       0
+      ],
+      "angle": 90,
+      "length": 12,
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{f} x {s.s} {tv} теңсіздігін шешіңдер (n — бүтін сан).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "{f} x функциясының периоды π. Шекара нүктесінен бастап функция анықталмайтын нүктеге дейін аламыз; ол нүкте аралыққа кірмейді."
+  },
+  {
+   "type": "text",
+   "text": "{z} {k}x {s.s} 0 теңсіздігін шешіңдер (n — бүтін сан).",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "o4.includes('§')||o4.includes('?')?-1:0",
+   "explain": "Алдымен t = {k}x үшін шешіп, сосын бәрін {k}-ге бөлеміз."
+  }
+ ]
+}

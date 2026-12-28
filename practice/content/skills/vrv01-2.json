@@ -1,0 +1,226 @@
+{
+ "id": "vrv01-2",
+ "title": "Бөлінгіштік белгілері, ЕҮОБ және ЕКОЕ",
+ "source": "Grade 9 textbooks, vrv01-2",
+ "params": {
+  "head": {
+   "int": [
+    1203,
+    9876
+   ]
+  },
+  "D": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    11
+   ]
+  },
+  "pr": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     9
+    ]
+   ]
+  },
+  "two": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     8
+    ]
+   ]
+  },
+  "d": {
+   "int": [
+    6,
+    35
+   ]
+  },
+  "qv2": {
+   "pick": [
+    {
+     "t": "Сан 18-ге бөлінуі үшін қандай шарт қажетті әрі жеткілікті?",
+     "o0": "2-ге және 9-ға бөлінуі",
+     "o1": "3-ке және 6-ға бөлінуі",
+     "o2": "Цифрларының қосындысы 18-ге бөлінуі",
+     "o3": "Соңғы екі цифры 18-ге бөлінуі",
+     "e": "18 = 2 · 9, ал 2 мен 9 өзара жай."
+    },
+    {
+     "t": "Сан 25-ке бөлінуі үшін қандай шарт қажетті әрі жеткілікті?",
+     "o0": "Соңғы екі цифры 00, 25, 50 немесе 75 болуы",
+     "o1": "Соңғы цифры 5 болуы",
+     "o2": "Цифрларының қосындысы 25-ке бөлінуі",
+     "o3": "Соңғы цифры 0 немесе 5 болуы",
+     "e": "100 саны 25-ке бөлінеді, сондықтан соңғы екі цифрды тексеру жеткілікті."
+    },
+    {
+     "t": "Сан 12-ге бөлінуі үшін қандай шарт қажетті әрі жеткілікті?",
+     "o0": "3-ке және 4-ке бөлінуі",
+     "o1": "2-ге және 6-ға бөлінуі",
+     "o2": "Соңғы екі цифры 12-ге бөлінуі",
+     "o3": "Цифрларының қосындысы 12-ге бөлінуі",
+     "e": "12 = 3 · 4, ал 3 пен 4 өзара жай."
+    },
+    {
+     "t": "Сан 45-ке бөлінуі үшін қандай шарт қажетті әрі жеткілікті?",
+     "o0": "5-ке және 9-ға бөлінуі",
+     "o1": "3-ке және 15-ке бөлінуі",
+     "o2": "Соңғы цифры 5 болуы",
+     "o3": "Цифрларының қосындысы 45-ке бөлінуі",
+     "e": "45 = 5 · 9, ал 5 пен 9 өзара жай."
+    },
+    {
+     "t": "Сан 36-ға бөлінуі үшін қандай шарт қажетті әрі жеткілікті?",
+     "o0": "4-ке және 9-ға бөлінуі",
+     "o1": "6-ға бөлінуі және жұп болуы",
+     "o2": "3-ке және 12-ге бөлінуі",
+     "o3": "Соңғы екі цифры 36-ға бөлінуі",
+     "e": "36 = 4 · 9, ал 4 пен 9 өзара жай."
+    }
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function () {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const paren = (x) => (x < 0 ? \"(\" + n(x) + \")\" : n(x));\n  const sg = (c) => (c < 0 ? \" − \" : \" + \") + n(Math.abs(c));\n  const lin = (v, c) => (c === 0 ? v : v + sg(c));\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const sq = (r) => { let c = 1; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return [c, r]; };\n  // c·√r with the square factor taken out\n  const rt = (c, r) => { if (!c || !r) return \"0\"; const [k, s] = sq(r); const v = c * k, m = Math.abs(v), g = v < 0 ? \"−\" : \"\"; return g + (s === 1 ? n(m) : (m === 1 ? \"\" : n(m)) + \"√\" + s); };\n  // (c·√r)/d reduced\n  const rfr = (c, r, d) => { const [k, s] = sq(r); c *= k; if (s === 1) return fr(c, d); if (d < 0) { c = -c; d = -d; } const g = gcd(c, d) || 1; c /= g; d /= g; const t = rt(c, s); return d === 1 ? t : (c < 0 ? \"−\" : \"\") + \"(\" + rt(Math.abs(c), s) + \") : \" + d; };\n  const supc = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => supc[c]).join(\"\");\n  const pw = (v, k) => (k === 0 ? \"1\" : k === 1 ? v : v + sup(k));\n  // v to the power p/q\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // polynomial from coefficients, highest power first\n  const poly = (cs, v) => { v = v || \"x\"; let out = \"\"; const d = cs.length - 1; cs.forEach((c, i) => { if (!c) return; const k = d - i, a = Math.abs(c); const t = (a === 1 && k ? \"\" : n(a)) + (k ? pw(v, k) : \"\"); out += out ? (c < 0 ? \" − \" : \" + \") + t : (c < 0 ? \"−\" : \"\") + t; }); return out || \"0\"; };\n  const set = (arr) => [...new Set(arr)].sort((a, b) => a - b).map(n).join(\"; \");\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, paren, sg, lin, fr, sq, rt, rfr, sup, pw, pq, poly, set, opts };\n})()",
+  "v1": "((p, H) => {\n    const { head, D } = p;\n    const digits = (d) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((x) => (head * 10 + x) % d === 0);\n    const str = (a) => (a.length ? a.join(\", \") : \"ондай цифр жоқ\");\n    const right = digits(D);\n    const other = { 3: [9, 2], 4: [2, 8], 6: [3, 2], 9: [3, 6], 8: [4, 2], 5: [10, 2], 2: [4, 5], 11: [3, 9] }[D];\n    const shift = right.map((x) => (x + 1) % 10).sort((a, b) => a - b);\n    const ru = { 2: \"Соңғы цифр жұп болуы керек.\", 3: \"Цифрларының қосындысы 3-ке бөлінуі керек.\", 4: \"Соңғы екі цифрдан тұратын сан 4-ке бөлінуі керек.\", 5: \"Соңғы цифр 0 немесе 5 болуы керек.\", 6: \"Сан 2-ге де, 3-ке де бөлінуі керек.\", 8: \"Соңғы үш цифрдан тұратын сан 8-ге бөлінуі керек.\", 9: \"Цифрларының қосындысы 9-ға бөлінуі керек.\", 11: \"Тақ және жұп орындағы цифрлар қосындыларының айырмасы 11-ге бөлінуі керек.\" }[D];\n    const end = { 2: \"ге\", 3: \"ке\", 4: \"ке\", 5: \"ке\", 6: \"ға\", 8: \"ге\", 9: \"ға\", 11: \"ге\" }[D];\n    return { t: `${head}* саны ${D}-${end} қалдықсыз бөлінуі үшін * орнына қоюға болатын барлық цифрларды көрсетіңдер.`,\n      o: H.opts(str(right), [str(digits(other[0])), str(digits(other[1])), str(shift), str(right.slice(0, -1)), str(right.concat([(right.length ? right[right.length - 1] + 1 : 1) % 10]))]), e: ru };\n  })({head,D,pr,two,d}, H)",
+  "v3": "((p, H) => {\n    const { pr, d } = p; const [m, n] = pr;\n    return { t: `a : b = ${m} : ${n} және ЕҮОБ(a; b) = ${d}. a мен b сандарын табыңдар.`, a: m * d, b: n * d, e: `${m} мен ${n} өзара жай, сондықтан a = ${m} · ${d} = ${m * d}, b = ${n} · ${d} = ${n * d}.` };\n  })({head,D,pr,two,d}, H)",
+  "v4": "((p, H) => {\n    const { pr, d } = p; const [m, n] = pr; const a = m * d, b = n * d;\n    return { t: `Екі натурал санның көбейтіндісі ${a * b}, ал ЕКОЕ-сі ${d * m * n}. Олардың ЕҮОБ-ін табыңдар.`, a: d, e: `a · b = ЕҮОБ · ЕКОЕ, сондықтан ЕҮОБ = ${a * b} : ${d * m * n} = ${d}.` };\n  })({head,D,pr,two,d}, H)",
+  "v5": "((p, H) => {\n    const { two, d } = p; const [m, n] = two;\n    return { t: `ЕКОЕ(a; b) = ${m * n * d}, ЕҮОБ(a; b) = ${d}. Сандардың ешқайсысы екіншісіне бөлінбейді. a + b қосындысын табыңдар.`, a: (m + n) * d, m: (m * n + 1) * d, mm: \"Сандардың бірі екіншісіне бөлінбеуі керек.\", e: `a = ${d}x, b = ${d}y, x · y = ${m * n}, x пен y өзара жай: ${m} және ${n}. a + b = ${d * m} + ${d * n} = ${(m + n) * d}.` };\n  })({head,D,pr,two,d}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{qv2.t}",
+   "options": [
+    "{qv2.o0}",
+    "{qv2.o1}",
+    "{qv2.o2}",
+    "{qv2.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{qv2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{v3.t}",
+   "fields": [
+    {
+     "label": "a =",
+     "answer": "v3.a"
+    },
+    {
+     "label": "b =",
+     "answer": "v3.b"
+    }
+   ],
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{v4.t}",
+   "fields": [
+    {
+     "answer": "v4.a"
+    }
+   ],
+   "explain": "{v4.e}"
+  },
+  {
+   "type": "number",
+   "text": "{v5.t}",
+   "fields": [
+    {
+     "answer": "v5.a"
+    }
+   ],
+   "explain": "{v5.e}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v5.m",
+     "msg": "{v5.mm}"
+    }
+   ]
+  }
+ ]
+}

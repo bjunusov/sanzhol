@@ -1,0 +1,172 @@
+{
+ "id": "vrv12-1",
+ "title": "Негізгі функциялардың графиктері",
+ "source": "Grade 9 textbooks, RV12-1",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function LIB(){\nconst S=x=>{const v=Math.round(x*10000)/10000;return (v<0?'−':'')+String(Math.abs(v)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};n();n();\nconst R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},\nshuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nconst q=(t,ans,c,e,x)=>Object.assign({t,o:opts(ans,c),e},x||{});\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\nconst poly=(cs,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i,a=Math.abs(c);const body=(a===1&&d>0?'':S(a))+(d>0?v+(d>1?SUP(d):''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst lin=(k,b,v)=>poly([k,b],v);\n/* exact sums of p/q*sqrt(n): a surd is {n: [num, den]} */\nconst sq=n=>{let s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}return [s,n]};\nconst V=(p,d,n)=>{d=d===undefined?1:d;const [s,m]=sq(n===undefined?1:n);const o={};if(p)o[m]=[p*s,d];return o};\nconst add=(a,b)=>{const o=Object.assign({},a);for(const k in b){const x=o[k]||[0,1];let num=x[0]*b[k][1]+b[k][0]*x[1],den=x[1]*b[k][1];const c=g(num,den)||1;if(num)o[k]=[num/c,den/c];else delete o[k]}return o};\nconst mul=(a,b)=>{let o={};for(const i in a)for(const j in b){const [s,m]=sq(i*j);const num=a[i][0]*b[j][0]*s,den=a[i][1]*b[j][1],c=g(num,den)||1;o=add(o,{[m]:[num/c,den/c]})}return o};\nconst show=a=>{const ks=Object.keys(a).map(Number).sort((x,y)=>x-y);if(!ks.length)return '0';let s='';for(const k of ks){let [num,den]=a[k];const c=g(num,den)*(den<0?-1:1);num/=c;den/=c;const m=Math.abs(num);let body;if(k===1)body=den===1?''+m:'('+m+'/'+den+')';else{const t=(m===1?'':m)+'√'+k;body=den===1?t:'('+t+')/'+den}s+=s?(num<0?' − ':' + ')+body:(num<0?'−':'')+body}return s};\nconst val=a=>Object.keys(a).reduce((t,k)=>t+a[k][0]/a[k][1]*Math.sqrt(k),0);\nconst C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};\nconst ord=n=>n+'-'+(([6,9].includes(n%10)||[10,20,30,40,60,90].includes(n%100))?'шы':'ші');\nconst range=(f,a,b,m)=>{const p=[];m=m||40;for(let i=0;i<=m;i++){const x=a+(b-a)*i/m;p.push([Math.round(x*1000)/1000,Math.round(f(x)*1000)/1000])}return p};\n/* a curve cut to the window |y|<=Y */\nconst curve=(f,a,b,Y)=>{const p=[];for(let i=0;i<=300;i++){const x=a+(b-a)*i/300,y=f(x);if(Math.abs(y)<=Y+1e-9)p.push([Math.round(x*1000)/1000,Math.round(y*1000)/1000])}const m=Math.max(1,Math.ceil((p.length-1)/70));return p.filter((_,i)=>i%m===0||i===p.length-1)};\nreturn {S,g,F,rng,opts,q,J,SUP,poly,lin,sq,V,add,mul,show,val,C,range,curve,ord};\n})()",
+  "V1": "((K,r)=>{const f=(K,r)=>{let h,k,s;do{h=r.int(-3,3);k=r.int(-3,3);s=r.pick([1,-1])}while(h===0&&k===0);\n const f=(S,H,Q)=>`y = ${S<0?'−':''}${H===0?'x²':'(x'+K.J(-H)+')²'}${K.J(Q)}`;\n return K.q('Суретте қай функцияның графигі салынған?',f(s,h,k),r.shuf([f(s,-h,k),f(s,h,-k),f(-s,h,k),f(s,-h,-k),f(s,k,h),f(-s,-h,k)]),`Төбесі (${K.S(h)}; ${K.S(k)}) нүктесінде, тармақтары ${s>0?'жоғары':'төмен'} бағытталған.`,{g:K.curve(x=>s*(x-h)*(x-h)+k,-6,6,7)})};return f(K,r)})(K,K.rng(seed*7919+132189))",
+  "V2": "((K,r)=>{const f=(K,r)=>{const a=r.int(-2,2),b=r.int(-2,2),k=r.pick([1,2,3,4,-1,-2,-3,-4]);\n const f=(K_,A,B)=>`y = ${K_<0?'−':''}${Math.abs(K_)} : ${A===0?'x':'(x'+K.J(-A)+')'}${K.J(B)}`;const fn=x=>k/(x-a)+b;\n return K.q('Суретте қай функцияның графигі (гипербола) салынған? Үзік сызықтар — асимптоталар.',f(k,a,b),r.shuf([f(-k,a,b),f(k,-a,b),f(k,a,-b),f(k,-a,-b),f(k,b,a),f(-k,-a,b),f(k,a,b+1),f(k,a+1,b)]),`Асимптоталары x = ${K.S(a)} және y = ${K.S(b)}; тармақтарының орны k = ${K.S(k)} таңбасын көрсетеді.`,\n {g:K.curve(fn,-7,a-0.05,7),h:K.curve(fn,a+0.05,7,7),a,b})};return f(K,r)})(K,K.rng(seed*7919+139906))",
+  "V3": "((K,r)=>{const f=(K,r)=>{let a,b,s;do{a=r.int(-4,2);b=r.int(-3,3);s=r.pick([1,-1])}while(a===0&&b===0);\n const f=(S,A,B)=>`y = ${S<0?'−':''}√${A===0?'x':'(x'+K.J(-A)+')'}${K.J(B)}`;\n return K.q('Суретте қай функцияның графигі салынған?',f(s,a,b),r.shuf([f(-s,a,b),f(s,-a,b),f(s,a,-b),f(s,-a,-b),f(s,b,a),f(-s,-a,b),f(s,a,b+1)]),`Графиктің басы (${K.S(a)}; ${K.S(b)}) нүктесінде, одан ${s>0?'жоғары':'төмен'} қарай кетеді.`,{g:K.curve(x=>s*Math.sqrt(Math.max(0,x-a))+b,a,7,7),a,b})};return f(K,r)})(K,K.rng(seed*7919+147623))",
+  "V4": "((K,r)=>{const f=(K,r)=>{const h=r.int(-3,3),k=r.int(-3,3),s=r.pick([1,-1]),ask=r.int(0,1);const S=K.S;\n let ans,w;if(ask===0){ans=s>0?`[${S(k)}; +∞)`:`(−∞; ${S(k)}]`;w=[s>0?`(−∞; ${S(k)}]`:`[${S(k)}; +∞)`,`[${S(h)}; +∞)`,`(−∞; ${S(h)}]`,'(−∞; +∞)',`[${S(k+1)}; +∞)`,`[${S(k-1)}; +∞)`,`(−∞; ${S(k+2)}]`];}\n else{ans=`[${S(h)}; +∞)`;w=[`(−∞; ${S(h)}]`,`[${S(k)}; +∞)`,`(−∞; ${S(k)}]`,'(−∞; +∞)',`[${S(-h)}; +∞)`,`(−∞; ${S(-h)}]`,`[${S(h+1)}; +∞)`,`[${S(h-1)}; +∞)`];}\n return K.q(`Суретте квадраттық функцияның графигі берілген. ${ask===0?'Функцияның мәндер жиынын табыңдар.':'Функция қай аралықта '+(s>0?'өседі':'кемиді')+'?'}`,ans,w,`Парабола төбесі (${S(h)}; ${S(k)}), тармақтары ${s>0?'жоғары':'төмен'}.`,{g:K.curve(x=>s*(x-h)*(x-h)+k,-6,6,7)})};return f(K,r)})(K,K.rng(seed*7919+155340))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "V1.g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "lines": [
+     {
+      "through": [
+       [
+        "V2.a",
+        0
+       ],
+       [
+        "V2.a",
+        1
+       ]
+      ],
+      "dashed": true
+     },
+     {
+      "through": [
+       [
+        0,
+        "V2.b"
+       ],
+       [
+        1,
+        "V2.b"
+       ]
+      ],
+      "dashed": true
+     }
+    ],
+    "graphs": [
+     {
+      "points": "V2.g"
+     },
+     {
+      "points": "V2.h"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "points": [
+     {
+      "x": "V3.a",
+      "y": "V3.b"
+     }
+    ],
+    "graphs": [
+     {
+      "points": "V3.g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "V4.g"
+     }
+    ]
+   }
+  }
+ ]
+}

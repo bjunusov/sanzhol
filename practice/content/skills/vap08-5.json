@@ -1,0 +1,131 @@
+{
+ "id": "vap08-5",
+ "title": "Барлық оң (теріс) мүшелердің немесе ең үлкен қосындыны табу",
+ "source": "Grade 9 textbooks, aab1, aso",
+ "params": {
+  "k": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "B": {
+   "int": [
+    40,
+    140
+   ]
+  },
+  "k2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "B2": {
+   "int": [
+    30,
+    90
+   ]
+  },
+  "a": {
+   "int": [
+    50,
+    160
+   ]
+  },
+  "d": {
+   "int": [
+    6,
+    17
+   ]
+  },
+  "t": {
+   "int": [
+    30,
+    90
+   ]
+  },
+  "e": {
+   "int": [
+    4,
+    9
+   ]
+  }
+ },
+ "where": [
+  "a%d!==0",
+  "t%e!==0"
+ ],
+ "derive": {
+  "a1": "k-B",
+  "m": "Math.floor((B-1)/k)",
+  "am": "k*Math.floor((B-1)/k)-B",
+  "Sn": "((x)=>String(Math.round(x*100)/100).replace('.',',').replace('-','−'))(Math.floor((B-1)/k)*(k-B+k*Math.floor((B-1)/k)-B)/2)",
+  "w1": "((x)=>String(Math.round(x*100)/100).replace('.',',').replace('-','−'))(-Math.floor((B-1)/k)*(k-B+k*Math.floor((B-1)/k)-B)/2)",
+  "w2": "((x)=>String(Math.round(x*100)/100).replace('.',',').replace('-','−'))((Math.floor((B-1)/k)+1)*(k-B+k*(Math.floor((B-1)/k)+1)-B)/2)",
+  "w3": "((x)=>String(Math.round(x*100)/100).replace('.',',').replace('-','−'))(Math.floor((B-1)/k)*(k-B+k*Math.floor((B-1)/k)-B))",
+  "p1": "B2-k2",
+  "pm": "Math.floor((B2-1)/k2)",
+  "plast": "B2-k2*Math.floor((B2-1)/k2)",
+  "PS": "Math.floor((B2-1)/k2)*(B2-k2+B2-k2*Math.floor((B2-1)/k2))/2",
+  "a2": "a-d",
+  "M": "Math.floor(a/d)+1",
+  "low": "a-d*Math.floor(a/d)",
+  "Max": "(Math.floor(a/d)+1)*(a+a-d*Math.floor(a/d))/2",
+  "t2": "t-e",
+  "t3": "t-2*e",
+  "Tm": "Math.floor(t/e)+1",
+  "tl": "t-e*Math.floor(t/e)",
+  "TS": "(Math.floor(t/e)+1)*(t+t-e*Math.floor(t/e))/2"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "aₙ = {k}n − {B} тізбегінің барлық теріс мүшелерінің қосындысын табыңыз.",
+   "options": [
+    "{Sn}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a₁ = {a1}, соңғы теріс мүше aₙ = {am}, саны {m}. S = ({a1} + ({am}))·{m} : 2 = {Sn}."
+  },
+  {
+   "type": "number",
+   "text": "aₙ = {B2} − {k2}n тізбегінің барлық оң мүшелерінің қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "PS"
+    }
+   ],
+   "explain": "a₁ = {p1}, соңғы оң мүше {plast}, саны {pm}. S = ({p1} + {plast})·{pm} : 2 = {PS}."
+  },
+  {
+   "type": "number",
+   "text": "Арифметикалық прогрессияда a₁ = {a} және a₂ = {a2}. Алғашқы n мүшесінің қосындысының ең үлкен мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "Max"
+    }
+   ],
+   "explain": "d = −{d}. Қосынды оң мүшелерді қосқанша өседі. Соңғы оң мүше {low} (n = {M}). S = ({a} + {low})·{M} : 2 = {Max}.",
+   "mistakes": [
+    {
+     "answer": "(M-1)*(a+low+d)/2",
+     "msg": "Соңғы оң мүшені де қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{t}; {t2}; {t3}; … арифметикалық прогрессиясының барлық оң мүшелерінің қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "TS"
+    }
+   ],
+   "explain": "d = −{e}. Оң мүшелер саны {Tm}, соңғысы {tl}. S = ({t} + {tl})·{Tm} : 2 = {TS}."
+  }
+ ]
+}

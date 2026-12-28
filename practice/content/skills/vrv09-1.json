@@ -1,0 +1,262 @@
+{
+ "id": "vrv09-1",
+ "title": "Координаталық жазықтықтағы теңсіздіктер",
+ "source": "Grade 9 textbooks, vrv09-1",
+ "params": {
+  "k": {
+   "int": [
+    -2,
+    6
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "x1": {
+   "int": [
+    -6,
+    1
+   ]
+  },
+  "w": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "y1": {
+   "int": [
+    -5,
+    2
+   ]
+  },
+  "hh": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "h": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "R": {
+   "int": [
+    5,
+    40
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "b": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "bb": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "m": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "px": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "st": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sd": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "cx": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "cy": {
+   "int": [
+    3,
+    30
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(m*px+b)<=4",
+  "b!=0"
+ ],
+ "derive": {
+  "H": "(function () {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const paren = (x) => (x < 0 ? \"(\" + n(x) + \")\" : n(x));\n  const sg = (c) => (c < 0 ? \" − \" : \" + \") + n(Math.abs(c));\n  const lin = (v, c) => (c === 0 ? v : v + sg(c));\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const sq = (r) => { let c = 1; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return [c, r]; };\n  // c·√r with the square factor taken out\n  const rt = (c, r) => { if (!c || !r) return \"0\"; const [k, s] = sq(r); const v = c * k, m = Math.abs(v), g = v < 0 ? \"−\" : \"\"; return g + (s === 1 ? n(m) : (m === 1 ? \"\" : n(m)) + \"√\" + s); };\n  // (c·√r)/d reduced\n  const rfr = (c, r, d) => { const [k, s] = sq(r); c *= k; if (s === 1) return fr(c, d); if (d < 0) { c = -c; d = -d; } const g = gcd(c, d) || 1; c /= g; d /= g; const t = rt(c, s); return d === 1 ? t : (c < 0 ? \"−\" : \"\") + \"(\" + rt(Math.abs(c), s) + \") : \" + d; };\n  const supc = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => supc[c]).join(\"\");\n  const pw = (v, k) => (k === 0 ? \"1\" : k === 1 ? v : v + sup(k));\n  // v to the power p/q\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // polynomial from coefficients, highest power first\n  const poly = (cs, v) => { v = v || \"x\"; let out = \"\"; const d = cs.length - 1; cs.forEach((c, i) => { if (!c) return; const k = d - i, a = Math.abs(c); const t = (a === 1 && k ? \"\" : n(a)) + (k ? pw(v, k) : \"\"); out += out ? (c < 0 ? \" − \" : \" + \") + t : (c < 0 ? \"−\" : \"\") + t; }); return out || \"0\"; };\n  const set = (arr) => [...new Set(arr)].sort((a, b) => a - b).map(n).join(\"; \");\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, paren, sg, lin, fr, sq, rt, rfr, sup, pw, pq, poly, set, opts };\n})()",
+  "v1": "((p, H) => {\n    const { k, x, y } = p; const ok = (a, b) => b < a * a && a >= k;\n    const pr = (a, b) => `(${H.n(a)}; ${H.n(b)})`;\n    const right = [x + k, (x + k) * (x + k) - y];\n    const wrong = [[x + k, (x + k) * (x + k) + y], [x + k, (x + k) * (x + k)], [k - y, 0], [k - x - 1, -y], [x + k + 1, (x + k + 1) ** 2 + 1]].filter(([a, b]) => !ok(a, b)).map(([a, b]) => pr(a, b));\n    return { t: `Қай нүкте y < x² және x ≥ ${H.n(k)} теңсіздіктер жүйесінің шешімі болады?`, o: H.opts(pr(...right), wrong), e: `${pr(...right)}: x ≥ ${H.n(k)} және ${H.n(right[1])} < ${H.n(right[0] * right[0])}. Екі шарт та орындалады.` };\n  })({k,x,y,x1,w,y1,hh,h,R,f,b,bb,d,r,m,px,st,sd,cx,cy}, H)",
+  "v2": "((p, H) => {\n    const { x1, w, y1, hh: h } = p; const ax = x1 + w, ay = y1 + h;\n    return { t: `${H.n(x1)} < x < ${H.n(ax)} және ${H.n(y1)} < y < ${H.n(ay)} жүйесінің неше бүтін санды шешімі (x; y) бар?`, a: (w - 1) * (h - 1), m: (w + 1) * (h + 1), mm: \"Теңсіздіктер қатаң: шеткі мәндер кірмейді.\", e: `x-тің ${w - 1} мәні, y-тің ${h - 1} мәні бар: ${w - 1} · ${h - 1} = ${(w - 1) * (h - 1)}.` };\n  })({k,x,y,x1,w,y1,hh,h,R,f,b,bb,d,r,m,px,st,sd,cx,cy}, H)",
+  "v3": "((p, H) => {\n    const { R, f } = p; let c = 0;\n    for (let x = -10; x <= 10; x++) for (let y = -10; y <= 10; y++) if (x * x + y * y < R && (f ? y < Math.abs(x) : y > Math.abs(x))) c++;\n    return { t: `x² + y² < ${R} және y ${f ? \"<\" : \">\"} |x| жүйесінің неше бүтін санды шешімі (x; y) бар?`, a: c, e: `x-тің мүмкін бүтін мәндерін кезекпен алып, әрқайсысына сәйкес y мәндерін санаймыз. Барлығы ${c}.` };\n  })({k,x,y,x1,w,y1,hh,h,R,f,b,bb,d,r,m,px,st,sd,cx,cy}, H)",
+  "v4": "((p, H) => {\n    const { bb: b, d } = p; const a = b + d;\n    return { t: `|x| + |y| ≤ ${a} және |y| ≤ ${b} теңсіздіктер жүйесімен берілген фигураның ауданын табыңдар.`, a: 2 * a * a - 2 * d * d, m: 2 * a * a, mm: \"|y| шарты ромбтың жоғарғы және төменгі бөлігін қиып тастайды.\", e: `Ромбтың ауданы ${2 * a * a}. Жоғарыдан және төменнен екі кіші үшбұрыш қиылады, олардың ауданы ${2 * d * d}. Нәтиже ${2 * a * a - 2 * d * d}.` };\n  })({k,x,y,x1,w,y1,hh,h,R,f,b,bb,d,r,m,px,st,sd,cx,cy}, H)",
+  "v5": "((p, H) => {\n    const { r, h, k, f } = p; const num = [3, 1, 2][f]; const R = r * r;\n    const area = (n) => { const g = H.gcd(n * R, 4), a = (n * R) / g, b = 4 / g; return b === 1 ? (a === 1 ? \"π\" : `${a}π`) : `(${a}/${b})π`; };\n    const X = H.lin(\"x\", -h), Y = H.lin(\"y\", -k);\n    const cond = [`y − (${H.n(k)}) ≥ −|${X}|`, `y − (${H.n(k)}) ≥ |${X}|`, `y ≥ ${H.n(k)}`][f].replace(`y − (${H.n(k)})`, Y);\n    const xx = h ? `(${X})²` : \"x²\", yy = k ? `(${Y})²` : \"y²\";\n    return { t: `${cond} және ${xx} + ${yy} ≤ ${R} жүйесімен берілген фигураның ауданын табыңдар.`, o: H.opts(area(num), [area(4), area(3), area(2), area(1), `${R}`]), e: `Бұл — дөңгелектің бөлігі, төбесі дөңгелектің центрінде. Ол дөңгелектің ${[\"(3/4)\", \"(1/4)\", \"(1/2)\"][f]} бөлігі: ${area(num)}.` };\n  })({k,x,y,x1,w,y1,hh,h,R,f,b,bb,d,r,m,px,st,sd,cx,cy}, H)",
+  "v6": "((p, H) => {\n    const { m, b, px, st, sd } = p;\n    // region y >= / <= mx+b, x >= / <= px, inside the grid [-6, 6]\n    const clip = (poly, inside, cut) => { const out = []; poly.forEach((P, i) => { const Q = poly[(i + 1) % poly.length]; const a = inside(P), c = inside(Q); if (a) out.push(P); if (a !== c) out.push(cut(P, Q)); }); return out; };\n    const at = (F) => (P, Q) => { const u = F(P), w = F(Q), t = u / (u - w); return [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]; };\n    const F1 = (P) => st * (P[1] - m * P[0] - b), F2 = (P) => sd * (P[0] - px);\n    let poly = [[-6, -6], [6, -6], [6, 6], [-6, 6]];\n    poly = clip(poly, (P) => F1(P) >= 0, at(F1)); poly = clip(poly, (P) => F2(P) >= 0, at(F2));\n    const line = `${m === 1 ? \"\" : m === -1 ? \"−\" : H.n(m)}x${H.sg(b)}`;\n    const s = (t, d) => `y ${t > 0 ? \"≥\" : \"≤\"} ${line} және x ${d > 0 ? \"≥\" : \"≤\"} ${H.n(px)}`;\n    return { t: \"Суретте боялған аймақ қай теңсіздіктер жүйесінің шешімі?\", o: H.opts(s(st, sd), [s(-st, sd), s(st, -sd), s(-st, -sd)]), e: `Боялған аймақ түзуден ${st > 0 ? \"жоғары\" : \"төмен\"} және x = ${H.n(px)} түзуінен ${sd > 0 ? \"оңға\" : \"солға\"} орналасқан.`, poly, l1: [[0, b], [1, m + b]], l2: [[px, 0], [px, 1]] };\n  })({k,x,y,x1,w,y1,hh,h,R,f,b,bb,d,r,m,px,st,sd,cx,cy}, H)",
+  "v7": "((p, H) => {\n    const { cx, cy } = p; const sols = [];\n    for (let x = 1; x <= 20; x++) for (let y = 1; y <= 200; y++) if (y > x * x && (x - cx) ** 2 + (y - cy) ** 2 < 4) sols.push([x, y]);\n    const pr = (a, b) => `${a} және ${b}`;\n    const [x, y] = sols.length === 1 ? sols[0] : [0, 0];\n    const o = sols.length === 1 ? H.opts(pr(x, y), [pr(y, x), pr(cx, cy), pr(x + 1, y), pr(x, y + 1), pr(x + 1, y + 1)]) : [\"\", \"\", \"\", \"\"];\n    return { t: `Екінші натурал сан біріншісінің квадратынан артық. (Бірінші сан − ${cx})² + (екінші сан − ${cy})² < 4. Осы сандарды табыңдар (бірінші; екінші).`, o, e: `Дөңгелек ішіндегі бүтін нүктелердің арасынан y > x² шартына тек x = ${x}, y = ${y} сәйкес келеді.` };\n  })({k,x,y,x1,w,y1,hh,h,R,f,b,bb,d,r,m,px,st,sd,cx,cy}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{v2.t}",
+   "fields": [
+    {
+     "answer": "v2.a"
+    }
+   ],
+   "explain": "{v2.e}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v2.m",
+     "msg": "{v2.mm}"
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{v3.t}",
+   "fields": [
+    {
+     "answer": "v3.a"
+    }
+   ],
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{v4.t}",
+   "fields": [
+    {
+     "answer": "v4.a"
+    }
+   ],
+   "explain": "{v4.e}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v4.m",
+     "msg": "{v4.mm}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{v5.t}",
+   "options": [
+    "{v5.o.0}",
+    "{v5.o.1}",
+    "{v5.o.2}",
+    "{v5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v5.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v6.t}",
+   "options": [
+    "{v6.o.0}",
+    "{v6.o.1}",
+    "{v6.o.2}",
+    "{v6.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v6.e}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "polygons": [
+     {
+      "points": "v6.poly",
+      "fill": true
+     }
+    ],
+    "lines": [
+     {
+      "through": "v6.l1"
+     },
+     {
+      "through": "v6.l2"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{v7.t}",
+   "options": [
+    "{v7.o.0}",
+    "{v7.o.1}",
+    "{v7.o.2}",
+    "{v7.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v7.e}"
+  }
+ ]
+}

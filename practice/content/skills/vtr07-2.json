@@ -1,0 +1,141 @@
+{
+ "id": "vtr07-2",
+ "title": "Екі шарт қатар орындала ала ма, анықтау",
+ "source": "Grade 9 textbooks, TR07.2",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "p": 3,
+     "q": 4,
+     "h": 5
+    },
+    {
+     "p": 5,
+     "q": 12,
+     "h": 13
+    },
+    {
+     "p": 8,
+     "q": 15,
+     "h": 17
+    },
+    {
+     "p": 7,
+     "q": 24,
+     "h": 25
+    },
+    {
+     "p": 20,
+     "q": 21,
+     "h": 29
+    },
+    {
+     "p": 12,
+     "q": 35,
+     "h": 37
+    }
+   ]
+  },
+  "sx": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sy": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "j": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    5,
+    9
+   ]
+  }
+ },
+ "where": [
+  "m<n",
+  "(()=>{let x=m,y=n;while(y){const t=x%y;x=y;y=t;}return x===1;})()"
+ ],
+ "derive": {
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "F": "(x,y)=>(x<0?'−':'')+'('+Math.abs(x)+'/'+y+')'",
+  "pr": "(x,y)=>'sin α = '+x+', cos α = '+y",
+  "good": "pr(F(sy*t.p,t.h),F(sx*t.q,t.h))",
+  "bad": "[pr(F(t.p,t.h),F(t.q,t.p+t.q)),pr(F(sy*t.p,t.h),F(sx*(t.h-t.p),t.h)),pr(F(t.q,t.h),F(t.q,t.h)),pr(F(t.h,t.q),F(t.p,t.q))].sort(()=>Math.random()-0.5)",
+  "tc": "(x,y)=>'tg α = '+x+', ctg α = '+y",
+  "tgood": "tc(F(sy*m,n),F(sy*n,m))",
+  "tbad": "[tc(F(m,n),F(-n,m)),tc(F(m,n),F(m,n)),tc(F(n,m),F(-m,n)),tc(F(-m,n),F(n,m))].sort(()=>Math.random()-0.5)",
+  "E": "(x,y,z)=>x+' sin α '+(z<0?'− ':'+ ')+y+' cos α'",
+  "imp": "E(a,b,j)+' = '+(a+b+m)",
+  "poss": "(()=>{const l=[];const rnd=(x,y)=>x+Math.floor(Math.random()*(y-x+1));for(let i=0;i<30&&l.length<3;i++){const p=rnd(2,9),q=rnd(2,9),s=E(p,q,Math.random()<0.5?1:-1)+' = '+rnd(1,Math.max(p,q));if(!l.includes(s))l.push(s);}return l;})()",
+  "o1": "U(good,bad)",
+  "o2": "U(tgood,tbad)",
+  "o3": "U(imp,poss)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай жұп теңдік бір α бұрышы үшін қатар орындалуы мүмкін?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "sin²α + cos²α = 1 болуы керек. Бұл шарт тек мына жұпта орындалады: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Қай жұп теңдік бір α бұрышы үшін қатар орындалуы мүмкін?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "tg α · ctg α = 1 болуы керек: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік ешбір α бұрышында орындалмайды?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "|sin α| ≤ 1 және |cos α| ≤ 1, сондықтан {imp} теңдігінің сол жағы {a} + {b} қосындысынан үлкен бола алмайды."
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "id": "vrv08-8",
+ "title": "Параметрі бар теңсіздіктер",
+ "source": "Grade 9 textbooks, vrv08-8",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "u": {
+   "int": [
+    -6,
+    -1
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "r1": {
+   "int": [
+    -6,
+    -1
+   ]
+  },
+  "r2": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "len": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "strictq": {
+   "pick": [
+    0
+   ]
+  }
+ },
+ "where": [
+  "u+v!=0",
+  "Math.abs(r1)!=r2",
+  "u*v+9!=0"
+ ],
+ "derive": {
+  "H": "(function () {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const paren = (x) => (x < 0 ? \"(\" + n(x) + \")\" : n(x));\n  const sg = (c) => (c < 0 ? \" − \" : \" + \") + n(Math.abs(c));\n  const lin = (v, c) => (c === 0 ? v : v + sg(c));\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const sq = (r) => { let c = 1; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return [c, r]; };\n  // c·√r with the square factor taken out\n  const rt = (c, r) => { if (!c || !r) return \"0\"; const [k, s] = sq(r); const v = c * k, m = Math.abs(v), g = v < 0 ? \"−\" : \"\"; return g + (s === 1 ? n(m) : (m === 1 ? \"\" : n(m)) + \"√\" + s); };\n  // (c·√r)/d reduced\n  const rfr = (c, r, d) => { const [k, s] = sq(r); c *= k; if (s === 1) return fr(c, d); if (d < 0) { c = -c; d = -d; } const g = gcd(c, d) || 1; c /= g; d /= g; const t = rt(c, s); return d === 1 ? t : (c < 0 ? \"−\" : \"\") + \"(\" + rt(Math.abs(c), s) + \") : \" + d; };\n  const supc = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => supc[c]).join(\"\");\n  const pw = (v, k) => (k === 0 ? \"1\" : k === 1 ? v : v + sup(k));\n  // v to the power p/q\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // polynomial from coefficients, highest power first\n  const poly = (cs, v) => { v = v || \"x\"; let out = \"\"; const d = cs.length - 1; cs.forEach((c, i) => { if (!c) return; const k = d - i, a = Math.abs(c); const t = (a === 1 && k ? \"\" : n(a)) + (k ? pw(v, k) : \"\"); out += out ? (c < 0 ? \" − \" : \" + \") + t : (c < 0 ? \"−\" : \"\") + t; }); return out || \"0\"; };\n  const set = (arr) => [...new Set(arr)].sort((a, b) => a - b).map(n).join(\"; \");\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, paren, sg, lin, fr, sq, rt, rfr, sup, pw, pq, poly, set, opts };\n})()",
+  "v1": "((p, H) => {\n    const { m, k, strictq } = p; const e = H.fr(2 * m, k), K = k === 1 ? \"\" : k;\n    return { t: `a-ның қандай мәндерінде x² − ${K}ax + ${m * m} > 0 теңсіздігі кез келген x үшін орындалады?`, o: H.opts(`(−${e}; ${e})`, [`[−${e}; ${e}]`, `(−∞; −${e}) ∪ (${e}; +∞)`, `(−∞; ${e})`, `(−${H.fr(m, k)}; ${H.fr(m, k)})`, `(−${H.fr(4 * m * m, k * k)}; ${H.fr(4 * m * m, k * k)})`]), e: `D < 0 болуы керек: ${k * k === 1 ? \"\" : k * k}a² − ${4 * m * m} < 0, |a| < ${e}.` };\n  })({m,k,u,v,r1,r2,s,len,strictq}, H)",
+  "v2": "((p, H) => {\n    const { u, v } = p; const lin = -(u + v), rest = u * v; // a^2 + lin a + rest > 0\n    const lo = Math.min(u, v), hi = Math.max(u, v); const d = 9, mm = d + rest;\n    const B = lin;\n    const lead = `${B === 1 ? \"\" : B === -1 ? \"−\" : H.n(B)}ax²`;\n    return { t: `a-ның қандай мәндерінде x = 1 саны ${lead} + (a² ${mm < 0 ? \"−\" : \"+\"} ${Math.abs(mm)})x − ${d} > 0 теңсіздігінің шешімі болады?`, o: H.opts(`(−∞; ${H.n(lo)}) ∪ (${H.n(hi)}; +∞)`, [`(${H.n(lo)}; ${H.n(hi)})`, `(−∞; ${H.n(lo)}] ∪ [${H.n(hi)}; +∞)`, `(−∞; ${H.n(-hi)}) ∪ (${H.n(-lo)}; +∞)`, `(${H.n(hi)}; +∞)`]), e: `x = 1 қоямыз: ${H.poly([1, B, rest], \"a\")} > 0. Түбірлері ${H.n(lo)} және ${H.n(hi)}.` };\n  })({m,k,u,v,r1,r2,s,len,strictq}, H)",
+  "v3": "((p, H) => {\n    const { r1, r2 } = p; const M = Math.max(Math.abs(r1), Math.abs(r2));\n    const q = H.poly([1, -(r1 + r2), r1 * r2]);\n    return { t: `a-ның қандай мәндерінде ${q} < 0 теңсіздігінің әрбір шешімі x² − a² < 0 теңсіздігінің де шешімі болады?`, o: H.opts(`(−∞; −${M}] ∪ [${M}; +∞)`, [`[−${M}; ${M}]`, `(−∞; −${M}) ∪ (${M}; +∞)`, `[${M}; +∞)`, `(−∞; −${Math.min(Math.abs(r1), Math.abs(r2))}] ∪ [${Math.min(Math.abs(r1), Math.abs(r2))}; +∞)`]), e: `Бірінші теңсіздіктің шешімі (${H.n(r1)}; ${H.n(r2)}). Ол (−|a|; |a|) ішінде жатуы керек: |a| ≥ ${M}.` };\n  })({m,k,u,v,r1,r2,s,len,strictq}, H)",
+  "v4": "((p, H) => {\n    const { s, len } = p; const t = s + len; const q = H.poly([1, -(s + t), s * t]);\n    return { t: `a-ның қандай мәндерінде ${q} ≤ 0 теңсіздігінің әрбір шешімі x² − a² > 0 теңсіздігінің де шешімі болады?`, o: H.opts(`(−${s}; ${s})`, [`[−${s}; ${s}]`, `(−${t}; ${t})`, `(−∞; −${t}) ∪ (${t}; +∞)`, `(−∞; ${s})`]), e: `Бірінші теңсіздіктің шешімі [${s}; ${t}]. Онда x > |a| болуы керек: |a| < ${s}.` };\n  })({m,k,u,v,r1,r2,s,len,strictq}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  }
+ ]
+}

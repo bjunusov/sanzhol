@@ -1,0 +1,168 @@
+{
+ "id": "vtr05-3",
+ "title": "sin x = a, cos x = a теңдігінің барлық шешімін жазу",
+ "source": "Grade 9 textbooks, TR05.3",
+ "params": {
+  "e": {
+   "pick": [
+    {
+     "f": "sin",
+     "a": "1",
+     "s": "x = π/2 + 2πn"
+    },
+    {
+     "f": "sin",
+     "a": "0",
+     "s": "x = πn"
+    },
+    {
+     "f": "sin",
+     "a": "−1",
+     "s": "x = −π/2 + 2πn"
+    },
+    {
+     "f": "cos",
+     "a": "1",
+     "s": "x = 2πn"
+    },
+    {
+     "f": "cos",
+     "a": "0",
+     "s": "x = π/2 + πn"
+    },
+    {
+     "f": "cos",
+     "a": "−1",
+     "s": "x = π + 2πn"
+    },
+    {
+     "f": "sin",
+     "a": "π/2",
+     "s": "шешімі жоқ"
+    },
+    {
+     "f": "cos",
+     "a": "−π",
+     "s": "шешімі жоқ"
+    },
+    {
+     "f": "sin",
+     "a": "(3/2)",
+     "s": "шешімі жоқ"
+    },
+    {
+     "f": "cos",
+     "a": "√2",
+     "s": "шешімі жоқ"
+    }
+   ]
+  },
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    -30,
+    -45,
+    -60
+   ]
+  },
+  "c": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "z": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "m": {
+   "pick": [
+    "mul",
+    "div"
+   ]
+  }
+ },
+ "derive": {
+  "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "av": "R(T('sin',a))",
+  "cv": "R(T('cos',c))",
+  "W": "x=>P(x,180)",
+  "sp": "(x,y)=>'x = '+W(x)+' + 2πn; x = '+W(y)+' + 2πn'",
+  "pm": "x=>'x = ±'+W(x)+' + 2πn'",
+  "arg": "m==='mul'?z+' '+k+'x':z+'(x/'+k+')'",
+  "Z": "(fn,md)=>{if(fn==='sin')return md==='mul'?'x = πn/'+k:'x = '+k+'πn';return md==='mul'?'x = π/'+(2*k)+' + πn/'+k:'x = '+P(k,2)+' + '+(k===1?'':k)+'πn';}",
+  "o1": "U(e.s,['x = πn','x = 2πn','x = π/2 + 2πn','x = π/2 + πn','x = π + 2πn','x = −π/2 + 2πn','шешімі жоқ'].sort(()=>Math.random()-0.5))",
+  "o2": "U(sp(a,180-a),[sp(a,-a),sp(a,180+a),sp(90-a,a-90),'x = '+W(a)+' + 2πn',sp(-a,180+a),'x = '+W(a)+' + πn'])",
+  "o3": "U(pm(c),[pm(180-c),pm(Math.abs(90-c)),'x = '+W(c)+' + 2πn',sp(c,180-c),'x = ±'+W(c)+' + πn'])",
+  "o4": "U(Z(z,m),[Z(z==='sin'?'cos':'sin',m),Z(z,m==='mul'?'div':'mul'),Z(z==='sin'?'cos':'sin',m==='mul'?'div':'mul'),'x = πn','x = π/2 + πn'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e.f} x = {e.a} теңдеуінің барлық шешімін жазыңдар (n — бүтін сан).",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "Бірлік шеңберде sin x — ордината, cos x — абсцисса, олар [−1; 1] аралығынан шықпайды. Жауабы: {e.s}."
+  },
+  {
+   "type": "text",
+   "text": "sin x = {av} теңдеуінің барлық шешімін жазыңдар (n — бүтін сан).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "Ординатасы {av} болатын екі нүкте бар, әрқайсысына 2πn қосылады."
+  },
+  {
+   "type": "text",
+   "text": "cos x = {cv} теңдеуінің барлық шешімін жазыңдар (n — бүтін сан).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "Абсциссасы {cv} болатын нүктелер Ox осіне қарағанда симметриялы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "y = {arg} функциясының нөлдерін табыңдар (n — бүтін сан).",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "o4.includes('§')||o4.includes('?')?-1:0",
+   "explain": "{z} t = 0 теңдеуінен аргументті тауып, x-ті өрнектейміз: {o4.0}."
+  }
+ ]
+}

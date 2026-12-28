@@ -1,0 +1,166 @@
+{
+ "id": "vkb10-6",
+ "title": "Бірнеше өрнектен x дәрежесінің коэффициентін жинау",
+ "source": "Grade 9 textbooks, vkb10-6",
+ "params": {
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "f": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "i": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "sp": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sq": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "N": {
+   "int": [
+    3,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    6
+   ]
+  }
+ },
+ "where": [
+  "!(i===1&&sp===1&&sq===-1&&N===3&&m===5)",
+  "!(i===2&&sp===1&&sq===-1&&N===4&&m===5)",
+  "(()=>{const f=(k)=>k<2?1:k*f(k-1);let s=0;for(let u=0;u<=N;u++)for(let w=0;u+w<=N;w++)if(i*u+(i+1)*w===m)s+=f(N)/f(u)/f(w)/f(N-u-w)*Math.pow(sp,u)*Math.pow(sq,w);return s!==0})()",
+  "!(c===4&&a===3&&n===4)",
+  "!(b===3&&a===2&&n===5&&e===2)"
+ ],
+ "derive": {
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "SP": "(s)=>String(s).split('').map(c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','−':'⁻','+':'⁺','n':'ⁿ','k':'ᵏ','m':'ᵐ','x':'ˣ','(':'⁽',')':'⁾'}[c]||c)).join('')",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x)}return r}",
+  "M": "(x)=>String(x).replace('-','−')",
+  "j": "i+1",
+  "fact": "(function f(k){return k<2?1:k*f(k-1)})",
+  "parts": "(()=>{const r=[];for(let u=0;u<=N;u++)for(let w=0;u+w<=N;w++)if(i*u+j*w===m)r.push([fact(N)/fact(u)/fact(w)/fact(N-u-w),Math.pow(sp,u)*Math.pow(sq,w),u,w]);return r})()",
+  "tri": "parts.reduce((s,x)=>s+x[0]*x[1],0)",
+  "plist": "parts.map(x=>M(x[0]*x[1])).join(' және ')",
+  "k1": "C(n,3)*Math.pow(a,3)",
+  "r1": "c+k1",
+  "k2": "-C(n,3)*Math.pow(a,3)*Math.pow(b,n-3)",
+  "r2": "k2+e",
+  "ko": "M(k2)",
+  "o2": "U(M(r2),[M(k2),M(-k2+e),M(k2-e),M(-C(n,3)*a*Math.pow(b,n-3)+e),M(k2+e+f),M(-r2)])",
+  "u": "C(5,3)*a*a",
+  "w": "C(4,3)*Math.pow(b,3)",
+  "r3": "u-w",
+  "o3": "U(M(r3),[M(u+w),M(w-u),M(u),M(C(5,3)*a-C(4,3)*b),M(C(5,2)*Math.pow(a,3)-w),M(r3+a)])",
+  "o4": "U(M(tri),[M(-tri),M(parts.reduce((s,x)=>s+x[0],0)),M(tri+N),M(tri-N),M(parts.length?parts[0][0]*parts[0][1]:1),M(tri*2),M(tri+1)])",
+  "base": "'1 '+(sp>0?'+ ':'− ')+(i===1?'x':'x²')+(sq>0?' + ':' − ')+(j===2?'x²':'x³')",
+  "ns": "SP(n)",
+  "Ns": "SP(N)",
+  "ms": "SP(m)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "P(x) = {c}x³ + (1 + {a}x){ns} көпмүшесіндегі x³ дәрежесінің коэффициентін тап.",
+   "fields": [
+    {
+     "answer": "r1"
+    }
+   ],
+   "explain": "Жақшадан x³ коэффициенті {k1}, оған {c} қосылады: {r1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k1",
+     "msg": "Жақшадан тыс тұрған x³ мүшесін де қос."
+    },
+    {
+     "field": 0,
+     "answer": "c+C(n,3)*a",
+     "msg": "{a} санын да үшінші дәрежеге шығар."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "P(x) = ({b} − {a}x){ns} + {e}x³ + {f} көпмүшесіндегі x³ дәрежесінің коэффициентін тап.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшадан x³ коэффициенті {ko}. Оған {e} қосылады: {r2}. Бос мүше {f} әсер етпейді."
+  },
+  {
+   "type": "text",
+   "text": "P(x) = (x + {a})⁵ − ({b}x + 1)⁴ көпмүшесіндегі x³ дәрежесінің коэффициентін тап.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші жақшадан {u}, екіншісінен {w}. Айырмасы: {u} − {w} = {r3}."
+  },
+  {
+   "type": "text",
+   "text": "({base}){Ns} көпмүшесіндегі x{ms} дәрежесінің коэффициентін анықта.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр жақшадан бір қосылғыш алып, дәрежелерінің қосындысы {m} болатын барлық нұсқаларды санаймыз. Олардың қосылғыштары: {plist}. Жиыны: {tri}."
+  }
+ ]
+}

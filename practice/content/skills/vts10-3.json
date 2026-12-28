@@ -1,0 +1,154 @@
+{
+ "id": "vts10-3",
+ "title": "Екі шеңбермен шектелген сақинаны кескіндеу",
+ "source": "Grade 9 textbooks, vts10-3",
+ "params": {
+  "r": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "R": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "j": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "R>=r+2"
+ ],
+ "derive": {
+  "N": "v=>String(v).replace('.',',').replace('-','−')",
+  "S": "c=>c>0?' + '+String(c).replace('.',','):c<0?' − '+String(-c).replace('.',','):''",
+  "PK": "(f,R)=>{const T=[],F=[],G=[];const sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++){if(f(x,y))T.push([x,y]);else{F.push([x,y]);if(f(x+1,y)||f(x-1,y)||f(x,y+1)||f(x,y-1))G.push([x,y])}}const g=sh(G).slice(0,3),r=sh(F).filter(p=>!g.some(q=>q[0]==p[0]&&q[1]==p[1]));const w=g.concat(r).slice(0,3);const t=sh(T)[0]||[0,0];return [t].concat(w).map(p=>'('+String(p[0]).replace('-','−')+'; '+String(p[1]).replace('-','−')+')')}",
+  "a": "r*r",
+  "b": "R*R",
+  "o0": "a+' ≤ x² + y² ≤ '+b",
+  "o1": "r+' ≤ x² + y² ≤ '+R",
+  "o2": "'x² + y² ≤ '+b",
+  "o3": "'x² + y² ≥ '+a",
+  "ARC": "(t0,t1)=>{const c=v=>Math.round(v*1000)/1000,P=[],Q=[];for(let i=0;i<=36;i++){const u=t0+(t1-t0)*i/36;P.push([c(R*Math.cos(u)),c(R*Math.sin(u))]);Q.push([c(r*Math.cos(u)),c(r*Math.sin(u))])}return P.concat(Q.reverse())}",
+  "U1": "ARC(0,Math.PI)",
+  "U2": "ARC(Math.PI,2*Math.PI)",
+  "st": "[Math.PI/4, -3*Math.PI/4, -Math.PI/4, 3*Math.PI/4][j]",
+  "Hf": "ARC(st, st+Math.PI)",
+  "L": "['x ≤ y','x ≥ y','x + y ≥ 0','x + y ≤ 0']",
+  "w0": "o0+', '+L[j]",
+  "w1": "o0+', '+L[j^1]",
+  "w2": "o0+', '+L[j^2]",
+  "w3": "o0+', '+L[j^3]",
+  "k": "b-a",
+  "count": "(()=>{let n=0;for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++){const s=x*x+y*y;if(s>=a&&s<=b)n++}return n})()",
+  "V": "PK((x,y)=>x*x+y*y>=a && x*x+y*y<=b && x<=y, 6)",
+  "v0": "V[0]",
+  "v1": "V[1]",
+  "v2": "V[2]",
+  "v3": "V[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте боялған сақинаны қай теңсіздік береді?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Центрі O, радиустары {r} және {R}. Теңсіздікте радиустардың квадраты тұрады: {o0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "polygons": [
+     {
+      "points": "U1",
+      "fill": true
+     },
+     {
+      "points": "U2",
+      "fill": true
+     }
+    ],
+    "alt": "Координаталық жазықтықтағы боялған облыс"
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте боялған облысты қай теңсіздіктер жүйесі береді?",
+   "options": [
+    "{w0}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сақина радиустары {r} және {R}, оны центрден өтетін түзу қиып тұр: {w0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "polygons": [
+     {
+      "points": "Hf",
+      "fill": true
+     }
+    ],
+    "alt": "Координаталық жазықтықтағы боялған облыс"
+   }
+  },
+  {
+   "type": "number",
+   "text": "{o0} сақинасының ауданы S = kπ. k-ны табыңыз.",
+   "fields": [
+    {
+     "label": "k =",
+     "answer": "k"
+    }
+   ],
+   "explain": "S = π · {R}² − π · {r}² = {k}π.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(R-r)*(R-r)",
+     "msg": "Алдымен әр радиусты квадраттап, содан кейін азайтыңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{o0}, x ≤ y жүйесінің шешімі болатын нүктені таңдаңыз.",
+   "options": [
+    "{v0}",
+    "{v1}",
+    "{v2}",
+    "{v3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нүктенің координаталарын қойып тексереміз: {v0} үшін екі шарт та орындалады, басқа нүктелер үшін орындалмайды."
+  }
+ ]
+}
