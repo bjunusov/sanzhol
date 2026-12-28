@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — тікелей ойын нәтижелері</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:980px}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input,.row select{font-size:16px;padding:6px 8px;width:auto}
+  table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;margin:8px 0 18px}th,td{border-bottom:1px solid #e5ebf2;padding:7px 10px;text-align:left;font-size:15px}th{background:#f2f6fb}
+  .bar{display:inline-block;height:10px;border-radius:5px;background:#2fa35b;vertical-align:middle}.bar.l{background:#e5534b}.bar.m{background:#e8a317}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">тікелей ойын нәтижелері</span></header>
+<main id="app">
+  <h1>📊 Тікелей ойындар: нәтижелер</h1>
+  <div id="tk" class="row" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px"></div>
+  <div id="out"></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="live-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const code = (id) => id.replace("-", ".").toUpperCase();
+
+// teacher code: the first browser creates it; other computers type it in
+async function tkBox(onOk) {
+  const el = document.getElementById("tk"); if (!el) return;
+  const k = LiveAPI.tkey();
+  if (k) { try { if (await LiveAPI.check(k)) { el.innerHTML = `🔑 Мұғалім коды қосулы. <button class="dbtn" id="tkshow" type="button">Кодты көрсету</button> <span id="tkv" class="sub"></span>`; document.getElementById("tkshow").onclick = () => (document.getElementById("tkv").textContent = k); onOk && onOk(); return; } } catch (e) { el.textContent = "Желі қатесі, қайта жүктеңіз."; return; } }
+  el.innerHTML = `🔑 Нәтижелерді сақтау үшін мұғалім коды керек. <button class="dbtn solid" id="tknew" type="button">Код жасау (бірінші рет)</button> <span class="sub">немесе бар кодты енгізіңіз:</span> <input type="text" id="tkin" placeholder="код" style="width:190px"> <button class="dbtn" id="tkset" type="button">OK</button> <span id="tkm" class="sub" style="color:#c0392b"></span>`;
+  document.getElementById("tknew").onclick = async () => {
+    const nk = "sz" + crypto.randomUUID().replace(/-/g, "");
+    try { const r = await LiveAPI.claim(nk); if (r === "new") { LiveAPI.setTkey(nk); alert("Мұғалім коды жасалды. Оны міндетті түрде жазып алыңыз (басқа компьютерде керек болады):\n\n" + nk); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код бұрын жасалған — оны енгізіңіз."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; }
+  };
+  document.getElementById("tkset").onclick = async () => { const v = document.getElementById("tkin").value.trim(); try { if (await LiveAPI.check(v)) { LiveAPI.setTkey(v); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код дұрыс емес."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; } };
+}
+
+let TT = {}, GAMES = [];
+const pct = (r, t) => (t ? Math.round((100 * r) / t) : 0);
+const cls = (p) => (p >= 75 ? "" : p >= 50 ? "m" : "l");
+const bar = (p) => `<span class="bar ${cls(p)}" style="width:${Math.max(2, p)}px"></span> ${p}%`;
+async function load() {
+  try { const ix = await (await fetch("content/index.json")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; } catch (e) {}
+  try { GAMES = await LiveAPI.read(LiveAPI.tkey()); } catch (e) { $("out").innerHTML = `<p class="sub" style="color:#c0392b">Қате: ${esc(e.message)}</p>`; return; }
+  draw();
+}
+function draw() {
+  const groups = [...new Set(GAMES.map((g) => g.group_name || ""))];
+  const sel = $("grpsel") ? $("grpsel").value : "__all";
+  const G = GAMES.filter((g) => sel === "__all" || (g.group_name || "") === sel);
+  if (!GAMES.length) { $("out").innerHTML = '<p class="sub">Әзірге сақталған ойын жоқ. «Тікелей сабақ» ойнап көріңіз.</p>'; return; }
+  const per = {}, sk = {};
+  G.forEach((g) => g.rows.forEach((r) => { const p = (per[r.name] ||= { g: 0, r: 0, t: 0, pts: 0 }); p.g++; p.r += r.right; p.t += r.total; p.pts += r.score;
+    for (const [k, v] of Object.entries(r.skills || {})) { const s = (sk[k] ||= [0, 0]); s[0] += v[0]; s[1] += v[1]; } }));
+  const skRows = Object.entries(sk).map(([k, v]) => [k, v[0], v[1], pct(v[0], v[1])]).sort((a, b) => a[3] - b[3]);
+  const stRows = Object.entries(per).map(([n, p]) => [n, p.g, p.r, p.t, pct(p.r, p.t), p.pts]).sort((a, b) => a[4] - b[4]);
+  $("out").innerHTML = `<div class="row"><label>Топ <select id="grpsel"><option value="__all">Барлығы</option>${groups.map((g) => `<option value="${esc(g)}" ${g === sel ? "selected" : ""}>${esc(g || "(топсыз)")}</option>`).join("")}</select></label>
+    <button class="dbtn" id="csv">⬇ Excel (CSV)</button></div>
+    <h2>Әлсіз дағдылар (ең төменгісі бірінші)</h2><table><tr><th>Дағды</th><th>Дұрыс / барлығы</th><th>Үлес</th></tr>${skRows.map((s) => `<tr><td><b>${esc(TT[s[0]] ? code(s[0]) : s[0])}</b> ${esc(TT[s[0]] ? TT[s[0]].title : "")}</td><td>${s[1]} / ${s[2]}</td><td>${bar(s[3])}</td></tr>`).join("")}</table>
+    <h2>Оқушылар (ең әлсізі бірінші)</h2><table><tr><th>Оқушы</th><th>Ойын</th><th>Дұрыс жауап</th><th>Үлес</th><th>Ұпай</th></tr>${stRows.map((s) => `<tr><td>${esc(s[0])}</td><td>${s[1]}</td><td>${s[2]} / ${s[3]}</td><td>${bar(s[4])}</td><td>${s[5]}</td></tr>`).join("")}</table>
+    <h2>Ойындар</h2><table><tr><th>Күні</th><th>Топ</th><th>Сұрақ</th><th>Қатысушы</th><th>Жеңімпаз</th></tr>${G.map((g) => `<tr><td>${new Date(g.played_at).toLocaleString("kk-KZ")}</td><td>${esc(g.group_name || "—")}</td><td>${g.questions}</td><td>${g.players}</td><td>${esc((g.rows[0] || {}).name || "—")}</td></tr>`).join("")}</table>`;
+  $("grpsel").onchange = draw;
+  $("csv").onclick = () => { const L = [["date", "group", "student", "rank", "score", "right", "total"]]; G.forEach((g) => g.rows.forEach((r) => L.push([g.played_at, g.group_name || "", r.name, r.rank, r.score, r.right, r.total]))); const b = new Blob(["\ufeff" + L.map((l) => l.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n")], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "sanzhol-live-results.csv"; a.click(); };
+}
+tkBox(load);
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
