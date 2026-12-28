@@ -53,9 +53,9 @@ const code = (id) => id.replace("-", ".").toUpperCase();
 const V = Math.floor(Date.now() / 3600000); // scripts and data are re-fetched at most once an hour
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 const rich = (t) => esc(t)
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
   .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
   .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
 const LET = "ABCDE";
 const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();

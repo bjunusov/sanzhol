@@ -4,9 +4,9 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
   const rich = (t) => esc(t)
-    .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+    .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
     .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-    .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span class="mx">${w}</span>${frac(n, d)}`)
+    .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
     .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
   const E = window.SanzholEngine;
   const tip = document.createElement("div");
