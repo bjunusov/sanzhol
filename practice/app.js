@@ -345,6 +345,24 @@ function duelSummary(R) {
   document.getElementById("dcp").onclick = async () => { try { await navigator.clipboard.writeText(share); document.getElementById("dcp").textContent = "Көшірілді ✓"; } catch (e) { prompt("Көшіріңіз:", share); } };
   addXP(10);
 }
+// ---- Daily reminder: downloads a calendar file with a repeating daily event and an alarm
+function remBox() {
+  return `<h2>⏰ Күнделікті еске салу</h2><div class="uibox"><div class="uirow"><span>Жаттығу уақыты</span><input type="time" id="remt" value="${esc(store.get("sanzhol.remTime", "17:00"))}" style="font-size:18px;padding:6px"></div>
+    <div class="uirow"><button class="btn" id="remgo" style="margin:0">Күнтізбеге қосу</button></div><p class="sub" style="margin:4px 0 8px">Телефонның күнтізбесіне күн сайын қайталанатын еске салғыш қосылады. Файлды ашқанда «Қосу» батырмасын басыңыз.</p></div>`;
+}
+function bindRem() {
+  const go = document.getElementById("remgo"); if (!go) return;
+  go.onclick = () => {
+    const t = document.getElementById("remt").value || "17:00", [h, m] = t.split(":").map(Number); store.set("sanzhol.remTime", t);
+    const d = new Date(), p2 = (n) => String(n).padStart(2, "0"), ymd = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, end = new Date(2000, 0, 1, h, m + 15);
+    const url = new URL("./", location.href).href, stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanzhol//KK", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:sanzhol-daily-reminder@sanzhol", `DTSTAMP:${stamp}`,
+      `DTSTART:${ymd}T${p2(h)}${p2(m)}00`, `DTEND:${ymd}T${p2(end.getHours())}${p2(end.getMinutes())}00`, "RRULE:FREQ=DAILY", "SUMMARY:Санжол: 10 минут математика", `DESCRIPTION:Бүгінгі қайталау мен күндік мақсатты орында. ${url}`, `URL:${url}`,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Санжол: математика жаттығуының уақыты!", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })); a.download = "sanzhol-eske-salu.ics"; document.body.appendChild(a); a.click(); a.remove();
+    go.textContent = "Файл жүктелді ✓";
+  };
+}
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
   { ic: "👋", t: "Санжолға қош келдің!", x: "Мұнда математиканы ойнап жаттығасың. Басты беттегі үлкен көк батырма сені келесі қадамға апарады." },
@@ -506,13 +524,13 @@ function mePage(index) {
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
-    ${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
+    ${remBox()}${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
     <label class="sub">Аты-жөнің<input id="pn" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 8px" value="${esc(store.get("sanzhol.profile", {}).n || "")}"></label>
     <label class="sub">Тобың (мысалы 6А)<input id="pg" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 8px" value="${esc(store.get("sanzhol.profile", {}).g || "")}"></label>
     <button class="btn" id="mkrep">Есеп жасау</button><div id="repout"></div>
         <div class="badges">${BADGES.map((b) => `<div class="badge${got[b.id] ? " on" : ""}"><i>${got[b.id] ? b.icon : "🔒"}</i><b>${esc(b.name)}</b><span>${got[b.id] ? "Ашылды: " + got[b.id] : esc(b.how)}</span></div>`).join("")}</div>`;
   document.getElementById("mycert").onclick = (e) => { e.preventDefault(); const pr = store.get("sanzhol.profile", {}), L = lvlOf(stats.xp); location.href = "certificate.html#" + new URLSearchParams({ n: pr.n || "", a: `${L}-деңгейге жеткені үшін · ${rankOf(L)}`, s: `${stats.xp} XP · ${mastered()} дағды игерілді` }); };
-  bindChest(); bindUi(index);
+  bindChest(); bindUi(index); bindRem();
   document.getElementById("goalsel").onchange = (e) => { store.set("sanzhol.goal", +e.target.value); mePage(index); };
   const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   document.getElementById("mkrep").onclick = async () => {
