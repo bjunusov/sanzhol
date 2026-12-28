@@ -43,6 +43,7 @@ async function route() {
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
     if (page === "mix") return mixPage(index);
+    if (page === "back") return mixPage(index, 3);
     if (page === "cfg") return cfgPage(a);
     if (page === "hw") return hwPage(index, a);
     if (page === "challenge") return challengePage(index, a);
@@ -56,7 +57,7 @@ async function route() {
 
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/mix"><b>🔀 Аралас жаттығу</b><span>Әртүрлі тақырыптардан араластырып: естен шығармау үшін</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
+  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/mix"><b>🔀 Аралас жаттығу</b><span>Әртүрлі тақырыптардан араластырып: естен шығармау үшін</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
     `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
     `<h2>Тақырып бойынша</h2>` +
@@ -203,6 +204,13 @@ const rankOf = (L) => RANKS[Math.min(L, RANKS.length) - 1];
 function addXP(n) {
   const L0 = lvlOf(stats.xp); stats.xp += n; store.set("sanzhol.stats", stats);
   const L1 = lvlOf(stats.xp); if (L1 > L0) toast(`🎉 <b>${L1}-деңгей!</b> ${esc(rankOf(L1))}`);
+}
+// ---- Comeback: a warm welcome after missed days, with an easy 3-question restart (no guilt, streak is not shown as lost)
+function comebackBox() {
+  const ds = [...allDays()].sort(); if (!ds.length) return "";
+  const gap = Math.floor((new Date(dayKey()) - new Date(ds[ds.length - 1])) / 864e5);
+  if (gap < 3) return "";
+  return `<a class="card" href="#/back" style="background:#eefaf1;border-color:#9bd3ac"><b>👋 Қайта оралғаныңа қуаныштымыз!</b><span>Тек 3 жеңіл сұрақ: жаңадан бастау үшін жеткілікті</span></a>`;
 }
 // ---- Class settings from the teacher (a link opened once): which mechanics are on, weekly minutes, custom rewards
 const cfg = () => Object.assign({ xp: true, quests: true, goal: true, drill: true, boss: true, minutes: true }, store.get("sanzhol.cfg", {}));
@@ -560,13 +568,13 @@ function challengePage(index, code) {
 }
 
 // ---- Mixed practice: skills from different chapters interleaved (recent ones and older ones together)
-async function mixPage(index) {
+async function mixPage(index, cap = 10) {
   const P = await pathData(index);
   const lists = P.map((c) => c.skills.filter((x) => progress[x.id] && progress[x.id].last).sort((a, b) => progress[b.id].last - progress[a.id].last)).filter((l) => l.length);
   const total = lists.reduce((n, l) => n + l.length, 0);
   if (total < 3) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🔀 Аралас жаттығу</h1><p class="sub">Алдымен кемінде 3 дағдыны жаттық, сонда әртүрлі тақырыптардан араластырып береміз.</p>`; return; }
   const queue = [], used = new Set();
-  for (let guard = 0; queue.length < Math.min(10, total) && guard < 200; guard++) {
+  for (let guard = 0; queue.length < Math.min(cap, total) && guard < 200; guard++) {
     const l = lists[guard % lists.length], it = l[Math.floor(Math.random() * Math.random() * l.length)]; // recent skills are likelier
     if (!used.has(it.id)) { used.add(it.id); queue.push(it.id); }
   }
