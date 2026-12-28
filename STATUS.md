@@ -56,6 +56,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Results page tabs:** the results page now has a sticky tab bar (📈 Жаттығу белсенділігі, 📝 Тесттер, 👥 Топ тізімдері, 💾 Көшірме) so only one group of sections shows at a time (about half the length). Opens on the practice tab if practice data exists; the last tab you chose is remembered.
 - **Skill page feedback:** answers stay readable after answering (green tick on the right one, red cross on the chosen wrong one), the right answer is shown in its own box, the "Next" button sticks to the bottom of the screen so it is always under the thumb.
 - **Bottom menu:** fixed bar on the main site (Басты, Жолым, Жетістіктер, Мұғалім) with the current page highlighted; hidden when printing. The sticky "Next" button sits above it.
+- **Teacher header:** all teacher pages (homework, worksheet, test, results, scanner, class settings, certificate) share one sticky top bar (`practice/teachernav.js`): a "👩‍🏫 Панель" link back to the teacher panel plus the same tool links on every page, current page highlighted, hidden when printing.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
