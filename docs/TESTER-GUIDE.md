@@ -33,7 +33,7 @@ Write **OK**, **Problem** (something broke or is wrong) or **Confusing** (works,
 
 **A6. Speed drill.** Open "⚡ Жылдам есептеу". Does the 60-second timer work? Is the result screen clear? Is your record saved when you play again?
 
-**A7. Level, goal, quests.** On the home page and on "Менің жетістіктерім" check: XP bar and level, avatar (can you change it?), daily goal ring, daily quests and the chest. Do they change after you answer questions? Is anything unclear or cheating-friendly (can you get a reward without really working)?
+**A7. Level, goal, quests.** On the home page and on "Жетістіктер" (tile on the home page) check: XP bar and level, avatar (can you change it?), daily goal ring, daily quests and the chest. Do they change after you answer questions? Is anything unclear or cheating-friendly (can you get a reward without really working)?
 
 **A8. Boss battle.** In a chapter list find the "👹" boss link. Play a battle. Do lives, the timer and the end screen work?
 
@@ -50,15 +50,15 @@ Write **OK**, **Problem** (something broke or is wrong) or **Confusing** (works,
 ---
 
 ## Part B: Teacher side (on the computer)
-**B1. Homework link.** Open the site, find the card "Үй тапсырмасы (сілтеме)" (page `homework.html`). Create a homework: a title, group "TEST", a due date, choose 3 skills in the tree, rule "5 right answers per skill", weekly minutes 30. Press the button to make the link.
+**B1. Homework link.** Open the site, open "👩‍🏫 Мұғалім панелі" at the bottom of the home page, then "Үй тапсырмасы (сілтеме)" (page `homework.html`). Create a homework: a title, group "TEST", a due date, choose 3 skills in the tree, rule "5 right answers per skill", weekly minutes 30. Press the button to make the link.
 - Copy the link and open it **on the phone**. The checklist should show your 3 skills.
 - On the phone, answer questions in those skills. Does the checklist tick when you reach 5 right answers?
 
-**B2. Class settings.** Open `class-settings.html` (card "Сынып баптаулары және сыйлықтар"). Group "TEST". Switch off two things (for example the drill and quests). Add one reward (for example "Мақтау қағазы" at 10 XP). Make the link and open it **on the phone**.
+**B2. Class settings.** Open `class-settings.html` (in the Мұғалім панелі). Group "TEST". Switch off two things (for example the drill and quests). Add one reward (for example "Мақтау қағазы" at 10 XP). Make the link and open it **on the phone**.
 - The switched-off items should disappear from the phone's home page.
 - The reward should appear in a box. Answer questions until you reach 10 XP: a message "Сыйлық ашылды" should appear.
 
-**B3. Student report.** On the phone: "Менің жетістіктерім" → enter the name "Test Bala 1" and group "TEST" → create the report code. Copy it (or send it to the computer by WhatsApp).
+**B3. Student report.** On the phone: "Жетістіктер" (tile on the home page) → enter the name "Test Bala 1" and group "TEST" → create the report code. Copy it (or send it to the computer by WhatsApp).
 
 **B4. Results page.** On the computer open `results.html`. Find the practice section and paste the code. Check:
 - The student appears with the right name and group.
