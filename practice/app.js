@@ -73,7 +73,7 @@ function homePage(index) {
     <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a></div>
     ${index.grades.map((g) => `<a class="plink" href="#/grade/${g.grade}">Барлық тақырыптар (${g.topics.filter((t) => t.skills.length).length}) →</a>`).join("")}
     <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
-  bindChest(); nextCard(index).catch(() => {});
+  bindChest(); nextCard(index).catch(() => {}); showTour(false);
 }
 
 function todayBox(index) { // "Бүгін": what needs the teacher's attention, from data saved in this browser
@@ -253,6 +253,24 @@ function comebackBox() {
   const gap = Math.floor((new Date(dayKey()) - new Date(ds[ds.length - 1])) / 864e5);
   if (gap < 3) return "";
   return `<a class="card" href="#/back" style="background:#eefaf1;border-color:#9bd3ac"><b>👋 Қайта оралғаныңа қуаныштымыз!</b><span>Тек 3 жеңіл сұрақ: жаңадан бастау үшін жеткілікті</span></a>`;
+}
+// ---- First-time tour: 3 short steps for a new student
+const TOUR = [
+  { ic: "👋", t: "Санжолға қош келдің!", x: "Мұнда математиканы ойнап жаттығасың. Басты беттегі үлкен көк батырма сені келесі қадамға апарады." },
+  { ic: "⭐", t: "Жаттықсаң — ұпай жинайсың", x: "Дұрыс жауап XP береді, XP деңгейіңді өсіреді. Күнде кішкентай тапсырмалар мен қазына күтіп тұр. Қателесу — қалыпты: сайт қатеңді түсіндіріп береді." },
+  { ic: "⏱", t: "Күніне 10–15 минут жеткілікті", x: "Аз, бірақ күнде жаттыққан — ең жақсы жол. Бүгінгі қайталау ескі дағдыларды естен шығармауға көмектеседі." },
+];
+function showTour(force) {
+  if (!force && (store.get("sanzhol.tour", false) || Object.keys(progress).length)) return;
+  let i = 0; const ov = document.createElement("div"); ov.className = "tour";
+  const draw = () => {
+    const d = TOUR[i], last = i === TOUR.length - 1;
+    ov.innerHTML = `<div class="tbox"><div class="tic">${d.ic}</div><h2>${d.t}</h2><p>${d.x}</p><div class="tdots">${TOUR.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><button class="btn" id="tn">${last ? "Бастайық!" : "Әрі қарай"}</button>${last ? "" : `<button class="tskip" id="ts">Өткізіп жіберу</button>`}</div>`;
+    ov.querySelector("#tn").onclick = () => { if (last) done(); else { i++; draw(); } };
+    const sk = ov.querySelector("#ts"); if (sk) sk.onclick = done;
+  };
+  const done = () => { store.set("sanzhol.tour", true); ov.remove(); };
+  document.body.appendChild(ov); draw();
 }
 // ---- Class settings from the teacher (a link opened once): which mechanics are on, weekly minutes, custom rewards
 const cfg = () => Object.assign({ xp: true, quests: true, goal: true, drill: true, boss: true, minutes: true }, store.get("sanzhol.cfg", {}));
