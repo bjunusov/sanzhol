@@ -110,7 +110,7 @@ let CUR, BYSEC = {}, TT = {};
   $("tree").addEventListener("change", upd);
   $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
   let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
-  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); $("qt").value = "Қайталау: әлсіз дағдылар"; }
+  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); }
   upd();
 })();
 try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
@@ -129,7 +129,7 @@ $("bk").onchange = drawNames; $("gf").onchange = drawNames; drawNames();
 const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text questions from the picked skills
   const skills = []; for (const id of ids.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
   const qs = []; let tries = 0;
-  while (qs.length < N && tries++ < N * 40 && skills.length) { let q = null; try { q = E.makeQuestion(skills[Math.floor(Math.random() * skills.length)]); } catch (e) {} if (q && (q.type === "choice" || q.type === "text") && q.options && q.options.length >= 3 && !qs.some((x) => x.text === q.text)) qs.push(q); }
+  while (qs.length < N && tries++ < N * 40 && skills.length) { let q = null; const sk0 = skills[Math.floor(Math.random() * skills.length)]; try { q = E.makeQuestion(sk0); if (q) q.sid = sk0.id; } catch (e) {} if (q && (q.type === "choice" || q.type === "text") && q.options && q.options.length >= 3 && !qs.some((x) => x.text === q.text)) qs.push(q); }
   return qs;
 };
 const isRight = (q, o) => (q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9);
@@ -141,7 +141,7 @@ $("make").onclick = async () => {
   if (qs.length < 3) { $("msg").textContent = "Бұл дағдылардан таңдау сұрақтары жеткіліксіз. Басқа дағдыларды таңдаңыз."; return; }
   $("msg").textContent = qs.length < N ? `Тек ${qs.length} сұрақ дайындалды.` : "";
   const teams = [...document.querySelectorAll(".tn")].map((x, i) => ({ e: TEAMS[i][0], n: x.value.trim() || TEAMS[i][1], c: TEAMS[i][2], pos: 0, streak: 0, x2: false, used: { x2: false, half: false }, pts: 0 }));
-  play({ fmt, qs, teams, sec: +$("bs").value, pu: $("pu").checked, i: 0, hp0: Math.ceil(qs.length * teams.length * 0.6), hp: 0, hearts: 5, bag: [], pos: 0, poss: -1 });
+  play({ fmt, qs, teams, sec: +$("bs").value, pu: $("pu").checked, i: 0, hp0: Math.ceil(qs.length * teams.length * 0.6), hp: 0, hearts: 5, bag: [], pos: 0, poss: -1, log: [] });
 };
 function play(G) {
   const g = $("game"); g.hidden = false; document.body.style.overflow = "hidden"; try { g.requestFullscreen && g.requestFullscreen(); } catch (e) {}
@@ -196,7 +196,7 @@ function play(G) {
   }
   function nextTtt() { if (G.i + 1 >= G.qs.length) return fin(); G.i++; show(); }
   function apply() {
-    const msgs = [];
+    const msgs = []; { const qq = G.qs[G.i]; G.log[G.i] = { sid: qq.sid, text: qq.text, ok: awarded.length, n: TUGLIKE ? 1 : G.teams.length }; }
     if (G.fmt === "ttt") {
       const w = awarded[0]; G.teams.forEach((t) => (t.x2 = false)); if (w === undefined) return nextTtt();
       const t = G.teams[w], LN = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -229,7 +229,21 @@ function play(G) {
     G.teams.forEach((t, i) => { if (awarded.includes(i)) { t.streak++; let st = 1 * (t.x2 ? 2 : 1); if (t.streak % 3 === 0) { st += 1; msgs.push(`🚀 ${t.n}: жылдамдату!`); } t.pos += st; } else t.streak = 0; t.x2 = false; });
     advance(G.fmt === "tug" ? Math.abs(G.teams[0].pos - G.teams[1].pos) >= L : G.teams.some((t) => t.pos >= L), msgs);
   }
-  function fin() {
+  const TT2 = (id) => (TT[id] ? TT[id].title : id);
+  function addReport() {
+    const L2 = G.log.filter(Boolean); if (!L2.length) return;
+    const by = {}; for (const x of L2) { const b = (by[x.sid] ||= { r: 0, n: 0, k: 0 }); b.r += Math.min(x.ok, x.n); b.n += x.n; b.k++; }
+    const rows = Object.entries(by).map(([id, b]) => ({ id, pc: Math.round((100 * b.r) / b.n), k: b.k })).sort((a, b) => a.pc - b.pc), weak = rows.filter((r) => r.pc < 60).map((r) => r.id);
+    const hard = [...L2].sort((a, b) => a.ok / a.n - b.ok / b.n).filter((x) => x.ok / x.n < 0.6).slice(0, 3);
+    let hist = []; try { hist = JSON.parse(localStorage.getItem("sanzhol.gamelog")) || []; } catch (e) {} hist.push({ d: new Date().toISOString().slice(0, 10), f: G.fmt, rows }); localStorage.setItem("sanzhol.gamelog", JSON.stringify(hist.slice(-40)));
+    const box = document.createElement("div"); box.style.cssText = "max-width:900px;margin:18px auto 0;background:#2b3160;border-radius:14px;padding:12px 18px;font-size:16px;text-align:left";
+    box.innerHTML = `<b>📊 Мұғалімге есеп</b><div style="margin:6px 0">${rows.map((r) => `<div>${r.pc >= 60 ? "✅" : "⚠️"} ${esc(TT2(r.id))} — <b>${r.pc}%</b> <small>(${r.k} сұрақ)</small></div>`).join("")}</div>${hard.length ? `<div style="opacity:.85;margin-top:6px">Ең қиын сұрақтар:<br>${hard.map((x) => "• " + rich(x.text)).join("<br>")}</div>` : "<div>Барлығы жақсы жауап берді! 🎉</div>"}
+      ${weak.length ? `<div class="ctl" style="margin-top:10px"><button class="gb" id="hwb">📚 Әлсіз дағдылардан үй тапсырмасы (${weak.length})</button></div>` : ""}<small style="opacity:.6">Футбол, Көкпар, Арқан және Нөлдер ойындарында тек бірінші жауап берген команда есептеледі.</small>`;
+    const gq = g.querySelector(".gq"); (gq || g).appendChild(box);
+    const hb = box.querySelector("#hwb"); if (hb) hb.onclick = () => { localStorage.setItem("sanzhol.hw.preselect", JSON.stringify(weak)); location.href = "homework.html"; };
+  }
+  function fin() { finBase(); try { addReport(); } catch (e) { console.error(e); } }
+  function finBase() {
     if (G.fmt === "boss") { const win = G.hp <= 0; g.innerHTML = `<div class="gq"><div class="big">${win ? "🏆 Айдаһар жеңілді!" : "😈 Айдаһар жеңді..."}</div><p class="hint" style="font-size:24px">${win ? "Бүкіл сынып бірігіп жеңді! Ұжым — күш! 💪" : "Қайта көріңіздер: бірге жеңуге болады!"}</p><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`; document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; G.hp = G.hp0; G.hearts = 5; show(); }; document.getElementById("ex").onclick = quit; return; }
     const key = G.fmt === "boxes" ? "pts" : ["football", "kokpar", "ttt"].includes(G.fmt) ? "goals" : "pos", r = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && (r[0][key] || 0) === (r[1][key] || 0);
     g.innerHTML = `<div class="gq"><div class="big">${tie ? "🤝 Тең!" : "🏆 " + esc(r[0].n) + " жеңді!"}</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 && !tie ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t[key] || 0}</em></div>`).join("")}</div><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`;
