@@ -1,0 +1,184 @@
+{
+ "id": "dc03-1",
+ "title": "Ұзындық, масса, ақша шамаларын ондық бөлшекпен өрнектеу",
+ "source": "Grade 5 textbooks, DC03.1",
+ "params": {
+  "u": {
+   "pick": [
+    {
+     "big": "м",
+     "bigW": "метрмен",
+     "small": "дм",
+     "p": 1
+    },
+    {
+     "big": "м",
+     "bigW": "метрмен",
+     "small": "см",
+     "p": 2
+    },
+    {
+     "big": "кг",
+     "bigW": "килограммен",
+     "small": "г",
+     "p": 3
+    },
+    {
+     "big": "км",
+     "bigW": "километрмен",
+     "small": "м",
+     "p": 3
+    },
+    {
+     "big": "см",
+     "bigW": "сантиметрмен",
+     "small": "мм",
+     "p": 1
+    },
+    {
+     "big": "ц",
+     "bigW": "центнермен",
+     "small": "кг",
+     "p": 2
+    },
+    {
+     "big": "т",
+     "bigW": "тоннамен",
+     "small": "кг",
+     "p": 3
+    },
+    {
+     "big": "тг",
+     "bigW": "теңгемен",
+     "small": "тиын",
+     "p": 2
+    },
+    {
+     "big": "дм²",
+     "bigW": "квадрат дециметрмен",
+     "small": "см²",
+     "p": 2
+    },
+    {
+     "big": "м²",
+     "bigW": "шаршы метрмен",
+     "small": "дм²",
+     "p": 2
+    },
+    {
+     "big": "га",
+     "bigW": "гектармен",
+     "small": "а",
+     "p": 2
+    }
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    29
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    999
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    999
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    99
+   ]
+  }
+ },
+ "where": [
+  "b<Math.pow(10,u.p) && b%10!==0",
+  "c<Math.pow(10,u.p) && c%10!==0 && c!==b"
+ ],
+ "derive": {
+  "T": "(n,p)=>{const s=String(n).padStart(p+1,'0');return p?(s.slice(0,-p)+','+s.slice(-p)).replace(/0+$/,'').replace(/,$/,''):s}",
+  "k": "Math.pow(10,u.p)",
+  "ans": "T(a*k+b,u.p)",
+  "w1": "a+','+b",
+  "w2": "T(a*k*10+b,u.p+1)",
+  "w3": "String(a*k+b)",
+  "w4": "u.p>1?T(a*k/10+b,u.p-1):T(a*100+b,2)",
+  "s": "T(b,u.p)",
+  "s1": "T(b,u.p+1)",
+  "s2": "u.p>1?T(b,u.p-1):String(b*10)",
+  "s3": "'0,'+b+'0'+b%10",
+  "back": "T(a*10+e%9+1,1)",
+  "bn": "(a*10+e%9+1)*k/10",
+  "x": "T(a*k+b,u.p)",
+  "y": "T(a*k+(e%4===0?b:c),u.p)",
+  "more": "e%4===0?2:(b>c?0:1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{a} {u.big} {b} {u.small} шамасын {u.bigW} өрнектеңдер.",
+   "options": [
+    "{ans} {u.big}",
+    "{w2} {u.big}",
+    "{w3} {u.big}",
+    "{w4} {u.big}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 {u.big} = {k} {u.small}, сондықтан {b} {u.small} = {s} {u.big}. Барлығы {ans} {u.big}."
+  },
+  {
+   "type": "text",
+   "text": "{b} {u.small} шамасын {u.bigW} өрнектеңдер.",
+   "options": [
+    "{s} {u.big}",
+    "{s1} {u.big}",
+    "{s2} {u.big}",
+    "{b} {u.big}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 {u.big} = {k} {u.small}, {b} санын {k} санына бөлеміз: {s}."
+  },
+  {
+   "type": "number",
+   "text": "Көп нүктенің орнына қажетті санды жазыңдар: {back} {u.big} = … {u.small}.",
+   "fields": [
+    {
+     "unit": "{u.small}",
+     "answer": "bn"
+    }
+   ],
+   "explain": "1 {u.big} = {k} {u.small}, {back} санын {k} санына көбейтеміз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "bn/10",
+     "msg": "1 {u.big} = {k} {u.small} екенін тексеріңдер."
+    },
+    {
+     "field": 0,
+     "answer": "bn*10",
+     "msg": "1 {u.big} = {k} {u.small} екенін тексеріңдер."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар: {a} {u.big} {b} {u.small} және {y} {u.big}. Қай белгі қойылады?",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "more",
+   "shuffle": false,
+   "explain": "{a} {u.big} {b} {u.small} = {x} {u.big}, енді разрядтап салыстырамыз."
+  }
+ ]
+}

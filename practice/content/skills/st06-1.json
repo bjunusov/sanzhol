@@ -1,0 +1,105 @@
+{
+  "id": "st06-1",
+  "title": "Тізіммен берілген екі жиынның қиылысуы мен бірігуін табу",
+  "source": "Grade 5 textbooks, ST06.1",
+  "params": {
+    "M": {
+      "int": [
+        10000,
+        99999
+      ]
+    },
+    "K": {
+      "int": [
+        10000,
+        99999
+      ]
+    }
+  },
+  "where": [
+    "(()=>{const A=[...new Set(String(M))],B=[...new Set(String(K))],I=A.filter(c=>B.includes(c));return A.length>=3&&B.length>=3&&I.length>=1&&I.length<Math.min(A.length,B.length)})()"
+  ],
+  "derive": {
+    "E": "[...new Set(String(M))].map(Number).sort((a,b)=>a-b)",
+    "F": "[...new Set(String(K))].map(Number).sort((a,b)=>a-b)",
+    "I": "E.filter(c=>F.includes(c))",
+    "U": "[...new Set([...E,...F])].sort((a,b)=>a-b)",
+    "sE": "'｛'+(E).join(', ')+'｝'",
+    "sF": "'｛'+(F).join(', ')+'｝'",
+    "sI": "'｛'+(I).join(', ')+'｝'",
+    "sU": "'｛'+(U).join(', ')+'｝'",
+    "sD": "'｛'+(U.filter(c=>!I.includes(c))).join(', ')+'｝'",
+    "nE": "E.length",
+    "nF": "F.length",
+    "nI": "I.length",
+    "nU": "U.length"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "E — {M} санындағы цифрлар жиыны, F — {K} санындағы цифрлар жиыны. E ∩ F жиынын табыңыз.",
+      "options": [
+        "{sI}",
+        "{sU}",
+        "{sE}",
+        "{sD}"
+      ],
+      "answerIndex": "0",
+      "explain": "E = {sE}, F = {sF}. Қиылысуға ортақ цифрлар кіреді: {sI}."
+    },
+    {
+      "type": "text",
+      "text": "E — {M} санындағы цифрлар жиыны, F — {K} санындағы цифрлар жиыны. E ∪ F жиынын табыңыз.",
+      "options": [
+        "{sU}",
+        "{sI}",
+        "{sE}",
+        "{sD}"
+      ],
+      "answerIndex": "0",
+      "explain": "Бірігуге екі жиынның барлық цифры бір рет кіреді: {sU}."
+    },
+    {
+      "type": "choice",
+      "text": "A = {sE}, B = {sF}. A ∪ B жиынында неше элемент бар?",
+      "answer": "nU",
+      "distractors": [
+        "nE+nF",
+        "nI",
+        "nE",
+        "nF",
+        "nU+1"
+      ],
+      "hints": [
+        "Ортақ элементтерді екі рет санамаңыз.",
+        "Бұл — қиылысудағы элементтер саны.",
+        "",
+        "",
+        ""
+      ],
+      "explain": "A ∪ B = {sU}."
+    },
+    {
+      "type": "number",
+      "text": "A = {sE}, B = {sF}. A ∩ B және A ∪ B жиындарында неше элемент бар?",
+      "fields": [
+        {
+          "label": "A ∩ B",
+          "answer": "nI"
+        },
+        {
+          "label": "A ∪ B",
+          "answer": "nU"
+        }
+      ],
+      "explain": "A ∩ B = {sI}; A ∪ B = {sU}.",
+      "mistakes": [
+        {
+          "field": 1,
+          "answer": "nE+nF",
+          "msg": "Ортақ элементтерді бір рет санаңыз."
+        }
+      ]
+    }
+  ]
+}

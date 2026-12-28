@@ -1,0 +1,112 @@
+{
+ "id": "fc04-1",
+ "title": "Тең бөлшектерді тану және теңдікті тексеру",
+ "source": "Grade 5 textbooks, FC04.1",
+ "params": {
+  "n": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "where": [
+  "n<d"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "F": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;return d===1?String(n):'('+n+'/'+d+')'}",
+  "R": "(n,d)=>'('+n+'/'+d+')'",
+  "M": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;const w=Math.floor(n/d),r=n-w*d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "g": "G(n,d)",
+  "nk": "n*k",
+  "dk": "d*k",
+  "E": "R(nk,dk)",
+  "W1": "R(n+k,d+k)",
+  "W2": "R(nk,d)",
+  "W3": "R(n,dk)",
+  "W4": "R(nk+1,dk)",
+  "base": "R(n,d)",
+  "T1": "R(n,d)+' = '+R(nk,dk)",
+  "F1": "R(n,d)+' = '+R(n+k,d+k)",
+  "F2": "R(n,d)+' = '+R(nk,dk+d)",
+  "F3": "R(n,d)+' = '+R(nk+c,dk)",
+  "eq": "c===1",
+  "nx": "eq?nk:nk+c",
+  "yi": "eq?0:1",
+  "X": "R(nx,dk)",
+  "m": "d*k"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай бөлшек {base} бөлшегіне тең?",
+   "options": [
+    "{E}",
+    "{W1}",
+    "{W2}",
+    "{W3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы мен бөлімін бірдей {k} санына көбейтсек: {base} = {E}."
+  },
+  {
+   "type": "text",
+   "text": "{base} = {X} теңдігі дұрыс па?",
+   "options": [
+    "Иә, дұрыс",
+    "Жоқ, дұрыс емес"
+   ],
+   "answerIndex": "yi",
+   "explain": "{base} бөлшегінің алымы мен бөлімін {k} санына көбейтсек, {E} шығады.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{T1}",
+    "{F1}",
+    "{F2}",
+    "{F3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тең бөлшекте алым мен бөлім бірдей санға көбейтіледі."
+  },
+  {
+   "type": "number",
+   "text": "(1/{d}) үлесінде неше (1/{m}) үлес бар?",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "(1/{d}) = ({k}/{m}), сондықтан {k} үлес бар.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m-d",
+     "msg": "Айырманы емес, {m} : {d} бөліндісін тап."
+    }
+   ]
+  }
+ ]
+}

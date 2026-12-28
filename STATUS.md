@@ -212,7 +212,13 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 
 ## Grade 5 textbooks re-sorted chapter by chapter (proposal, teacher review pending; 2026-12-28)
 - `practice/content/proposals/books-g5-deep-map.json`: both Kazakh textbooks, 424 atomic skills, 2599 entries (ids and skill names only), 95 unassigned. 111 skills marked existing, 147 new but partly covered, 166 new (matched mostly by title; check generators before reusing).
-- Replaces the shallow `books-g5-kk-map.json` as the basis for new generators. Nothing is built or applied yet.
+- Replaces the shallow `books-g5-kk-map.json` as the basis for new generators. The new ones are now built (below).
 - Teacher reviews the private board "Grade 5 sorting: review boards" (claude.ai/artifact/9iZnuwPxs426y73iFpnW59) and pastes "Copy my decisions" back. Exercise text lives only there.
 - Teacher decided: drawing/measuring tasks become multiple-choice questions; decimal word problems stay separate skills from fraction/whole-number ones.
 - Open: mistakes found in the books, native Kazakh check of titles.
+
+## New grade 5 textbook skills built (on the session branch, not merged; 2026-12-28)
+- 313 generators for the skills marked new or partly new in the deep sort: topics `g5-nt, g5-dv, g5-fc, g5-fd, g5-dc, g5-dd, g5-st, g5-pt, g5-gn, g5-dg, g5-mx` (ids `dv11-1` etc.), placed in the textbook chapters via `curriculum-map.json` (confidence "m"). Difficulty is the sorter's proposal.
+- Checked: check-skills ok, check-coverage STALE 0, all 313 opened on screen without errors. The teacher has not reviewed questions or the sorting boards; Kazakh wording needs a native check.
+- The site has no pictures: drawing, measuring and figure tasks were turned into word descriptions or multiple choice, or left out of the skill.
+- The 111 "existing" matches were not re-verified against their generators.

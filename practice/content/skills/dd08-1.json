@@ -1,0 +1,156 @@
+{
+ "id": "dd08-1",
+ "title": "Бір амалды теңдеуді шешу (ax = b, x : a = b)",
+ "source": "Grade 5 textbooks, DD08.1",
+ "params": {
+  "a": {
+   "int": [
+    12,
+    98
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    95
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    95
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    60
+   ]
+  },
+  "n": {
+   "int": [
+    12,
+    89
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    99
+   ]
+  },
+  "rp": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "co": {
+   "int": [
+    12,
+    95
+   ]
+  },
+  "re": {
+   "int": [
+    101,
+    999
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "a%10!==0",
+  "x%10!==0",
+  "d%10!==0",
+  "r%10!==0",
+  "n%10!==0",
+  "co%10!==0",
+  "re%10!==0"
+ ],
+ "derive": {
+  "F": "(n,p)=>{if(p<=0)return String(n)+'0'.repeat(-p);const s=String(n).padStart(p+1,'0');const f=s.slice(s.length-p).replace(/0+$/,'');return s.slice(0,s.length-p)+(f?','+f:'');}",
+  "A": "a/10",
+  "B": "F(a*x,2)",
+  "X": "x/10",
+  "Dd": "d/10",
+  "X2": "d*e/10",
+  "Bn": "F(n*r,rp)",
+  "R": "F(r,rp)",
+  "o1": "F(r,rp-1)",
+  "o2": "F(r,rp+1)",
+  "o3": "F(r,rp-2)",
+  "Co": "co/10",
+  "Re": "re/10",
+  "eq": "kind?('x : '+F(co,1)+' = '+F(re,1)):(F(co,1)+'x = '+F(re,1))",
+  "y0": "kind?(F(re,1)+' · '+F(co,1)):(F(re,1)+' : '+F(co,1))",
+  "y1": "kind?(F(re,1)+' : '+F(co,1)):(F(re,1)+' · '+F(co,1))",
+  "y2": "F(co,1)+' : '+F(re,1)",
+  "y3": "F(re,1)+' − '+F(co,1)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: {A}x = {B}",
+   "fields": [
+    {
+     "answer": "X"
+    }
+   ],
+   "explain": "x = {B} : {A} = {X}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(a*a*x/10)/100",
+     "msg": "Белгісіз көбейткішті табу үшін көбейтіндіні бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: x : {Dd} = {e}",
+   "fields": [
+    {
+     "answer": "X2"
+    }
+   ],
+   "explain": "Белгісіз бөлінгіш: x = {e} · {Dd} = {X2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(e*1000/d)/100",
+     "msg": "Бөлінгішті табу үшін бөліндіні бөлгішке көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шеш: {n}x = {Bn}",
+   "options": [
+    "x = {R}",
+    "x = {o1}",
+    "x = {o2}",
+    "x = {o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {Bn} : {n} = {R}."
+  },
+  {
+   "type": "text",
+   "text": "{eq} теңдеуінде x-ті қалай табамыз?",
+   "options": [
+    "x = {y0}",
+    "x = {y1}",
+    "x = {y2}",
+    "x = {y3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Белгісізді кері амал арқылы табамыз: x = {y0}."
+  }
+ ]
+}

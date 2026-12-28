@@ -1,0 +1,168 @@
+{
+ "id": "fc04-4",
+ "title": "Тең бөлшектерден белгісізді табу",
+ "source": "Grade 5 textbooks, FC04.4",
+ "params": {
+  "x": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    13
+   ]
+  },
+  "z": {
+   "pick": [
+    {
+     "s": "+",
+     "v": 1
+    },
+    {
+     "s": "−",
+     "v": -1
+    }
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    17
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    11
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    30
+   ]
+  }
+ },
+ "where": [
+  "p*x+z.v*q>0",
+  "n<d",
+  "d*k>c",
+  "(d*k-c)%p===0"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "F": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;return d===1?String(n):'('+n+'/'+d+')'}",
+  "R": "(n,d)=>'('+n+'/'+d+')'",
+  "M": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;const w=Math.floor(n/d),r=n-w*d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "g": "G(n,d)",
+  "v": "p*x+z.v*q",
+  "vk": "v*k",
+  "mk": "m*k",
+  "nk": "n*k",
+  "dk": "d*k",
+  "y": "(dk-c)/p",
+  "den": "d*k"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "x-ті тап: ({p}x {z.s} {q})/{m} = ({vk}/{mk})",
+   "fields": [
+    {
+     "answer": "x",
+     "label": "x ="
+    }
+   ],
+   "explain": "Оң жақты {k} санына қысқартамыз: ({v}/{m}). Сонда {p}x {z.s} {q} = {v}, x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(vk-z.v*q)/p",
+     "msg": "Алдымен бөлшектерді бірдей бөлімге келтір: бөлімдері әртүрлі."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "a-ны тап: {nk}/(a + {c}) = ({n}/{d})",
+   "fields": [
+    {
+     "answer": "dk-c",
+     "label": "a ="
+    }
+   ],
+   "explain": "({n}/{d}) = ({nk}/{dk}), сондықтан a + {c} = {dk}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d-c",
+     "msg": "Алымдарын теңестіру үшін бөлімін де {k} санына көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "dk",
+     "msg": "Соңында {c} санын шегер."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "x-ті тап: ({n}/{d}) = {nk}/({p}x + {c})",
+   "fields": [
+    {
+     "answer": "y",
+     "label": "x ="
+    }
+   ],
+   "explain": "({n}/{d}) = ({nk}/{dk}), сондықтан {p}x + {c} = {dk}, x = {y}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "dk-c",
+     "msg": "Соңында {p} санына бөл."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "x-тің қандай мәнінде x/{dk} = ({n}/{d}) теңдігі дұрыс болады?",
+   "answer": "nk",
+   "distractors": [
+    "n",
+    "dk-d+n",
+    "d",
+    "nk+k",
+    "k"
+   ],
+   "explain": "Толықтауыш көбейткіш {k}: x = {n} · {k} = {nk}.",
+   "hints": [
+    "Алымын да {k} санына көбейту керек.",
+    "Қосуға болмайды, көбейту керек.",
+    "",
+    "",
+    ""
+   ]
+  }
+ ]
+}

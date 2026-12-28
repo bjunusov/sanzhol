@@ -1,0 +1,170 @@
+{
+ "id": "dd16-2",
+ "title": "Жай бөлшектерден тұратын тізбектің мүшелері мен формуласын табу",
+ "source": "Grade 5 textbooks, DD16.2",
+ "params": {
+  "v1_d": {
+   "pick": [
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    37
+   ]
+  },
+  "v1_a": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "v1_s": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "v2_d": {
+   "pick": [
+    3,
+    5,
+    7,
+    9,
+    11
+   ]
+  },
+  "v2_a": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "v3_q": {
+   "pick": [
+    3,
+    4,
+    5,
+    7,
+    9
+   ]
+  },
+  "v3_p": {
+   "int": [
+    2,
+    14
+   ]
+  },
+  "v3_s": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "v4_a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "v4_d": {
+   "pick": [
+    1.5,
+    2.5,
+    0.5,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "v1_a+4*v1_s<v1_d",
+  "v3_p%v3_q!==0",
+  "v3_s%v3_q!==0",
+  "(v3_p+4*v3_s)%v3_q!==0",
+  "v4_a!==v4_d",
+  "v4_a>v4_d"
+ ],
+ "derive": {
+  "v1_t1": "'('+(v1_a)+'/'+(v1_d)+')'",
+  "v1_t2": "'('+(v1_a+v1_s)+'/'+(v1_d)+')'",
+  "v1_t3": "'('+(v1_a+2*v1_s)+'/'+(v1_d)+')'",
+  "v1_t4": "'('+(v1_a+3*v1_s)+'/'+(v1_d)+')'",
+  "v1_ok": "'('+(v1_a+4*v1_s)+'/'+(v1_d)+')'",
+  "v1_w1": "'('+(v1_a+3*v1_s+1)+'/'+(v1_d)+')'",
+  "v1_w2": "'('+(v1_a+4*v1_s)+'/'+(v1_d+v1_s)+')'",
+  "v1_w3": "'('+(v1_a+5*v1_s)+'/'+(v1_d)+')'",
+  "v2_t1": "'('+(v2_a)+'/'+(v2_d*8)+')'",
+  "v2_t2": "'('+(v2_a)+'/'+(v2_d*4)+')'",
+  "v2_t3": "'('+(v2_a)+'/'+(v2_d*2)+')'",
+  "v2_ok": "'('+(v2_a)+'/'+(v2_d)+')'",
+  "v2_w1": "'('+(v2_a*2)+'/'+(v2_d*2+v2_d)+')'",
+  "v2_w2": "'('+(v2_a)+'/'+(v2_d*6)+')'",
+  "v2_w3": "'('+(v2_a)+'/'+(v2_d*16)+')'",
+  "v2_h1": "v2_d*8",
+  "v3_t1": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p,v3_q)",
+  "v3_t2": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p+v3_s,v3_q)",
+  "v3_t3": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p+2*v3_s,v3_q)",
+  "v3_t4": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p+3*v3_s,v3_q)",
+  "v3_ok": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p+4*v3_s,v3_q)",
+  "v3_w1": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p+5*v3_s,v3_q)",
+  "v3_w2": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p+4*v3_s+1,v3_q)",
+  "v3_w3": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_p+4*v3_s+v3_q,v3_q)",
+  "v3_step": "((v3_p,v3_q)=>{const g=(x,y)=>y?g(y,x%y):x;const w=Math.floor(v3_p/v3_q),r=v3_p-w*v3_q;if(!r)return String(w);const h=g(r,v3_q);return (w?w:'')+'('+(r/h)+'/'+(v3_q/h)+')';})(v3_s,v3_q)",
+  "v4_b": "Math.round((v4_a+v4_d)*100)/100",
+  "v4_c": "Math.round((v4_a+2*v4_d)*100)/100",
+  "v4_e": "Math.round((v4_a+3*v4_d)*100)/100",
+  "v4_m": "Math.round((v4_a-v4_d)*100)/100"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Тізбектің келесі мүшесі қандай: {v1_t1}; {v1_t2}; {v1_t3}; {v1_t4}; …",
+   "options": [
+    "{v1_ok}",
+    "{v1_w1}",
+    "{v1_w2}",
+    "{v1_w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімі өзгермейді, ал алымы {v1_s} санына артып отырады."
+  },
+  {
+   "type": "text",
+   "text": "Тізбектің алдыңғы мүшесі қандай: …; {v2_t3}; {v2_t2}; {v2_t1}",
+   "options": [
+    "{v2_ok}",
+    "{v2_w1}",
+    "{v2_w2}",
+    "{v2_w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр келесі бөлшектің бөлімі 2 есе үлкейеді, сондықтан алдыңғы мүшенің бөлімі 2 есе кіші."
+  },
+  {
+   "type": "text",
+   "text": "Тізбектің келесі мүшесі қандай: {v3_t1}; {v3_t2}; {v3_t3}; {v3_t4}; …",
+   "options": [
+    "{v3_ok}",
+    "{v3_w1}",
+    "{v3_w2}",
+    "{v3_w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр мүше алдыңғысынан {v3_step} санына артық."
+  },
+  {
+   "type": "text",
+   "text": "Тізбектің n-ші мүшесінің формуласы қандай: {v4_a}; {v4_b}; {v4_c}; {v4_e}; …",
+   "options": [
+    "aₙ = {v4_d}n + {v4_m}",
+    "aₙ = {v4_a}n + {v4_d}",
+    "aₙ = {v4_d}n + {v4_a}",
+    "aₙ = n + {v4_d}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көрші мүшелердің айырмасы {v4_d}. n = 1 болғанда {v4_a} шығуы керек."
+  }
+ ]
+}
