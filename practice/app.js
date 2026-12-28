@@ -54,6 +54,7 @@ async function route() {
     if (page === "goal") return goalPage(a);
     if (page === "prize") return prizePage(a);
     if (page === "shelf") return shelfPage(a);
+    if (page === "mini") return a ? miniPlay(index, a) : miniHome(index);
     if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
@@ -80,6 +81,7 @@ function homePage(index) {
       ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
       ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
       ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
+      ${tile("#/mini", "🎮", "Мини-ойын", "тірі қал, уақытқа қарсы")}
     </div>
     ${cfg().quests ? questBox() : ""}${rewardsBox()}
     <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a></div>
@@ -489,6 +491,49 @@ function shelfPage(codeStr) {
 function shelfChip() {
   const d = store.get("sanzhol.shelf", null); if (!d || !d.t.length) return "";
   return `<div class="card" style="background:linear-gradient(#fff7ea,#ffe9c4);border-color:#d9a85c"><b>🏆 ${esc(d.g || "Сынып")} кубоктары (${d.t.length})</b><span style="font-size:30px;letter-spacing:3px">${d.t.slice(-8).map((x) => esc(x.i)).join(" ")}</span><span>Соңғысы: ${esc(d.t[d.t.length - 1].n)}</span></div>`;
+}
+// ---- Solo mini-games for phones: "Тірі қал" (3 lives, rising difficulty) and "Уақытқа қарсы" (10 questions, fastest time, +5 s per mistake)
+function miniPool(index) {
+  const all = []; for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) all.push(s);
+  const seen = all.filter((s) => (progress[s.id] || {}).last);
+  return seen.length >= 6 ? seen : all.filter((s) => (s.difficulty || 3) <= 3).slice(0, 120);
+}
+function miniHome(index) {
+  const m = store.get("sanzhol.mini", {});
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎮 Мини-ойындар</h1><p class="sub">Қысқа ойындар: ойнап жүріп жаттығасың.</p>
+    <a class="card" href="#/mini/survive" style="text-decoration:none;color:inherit"><b>❤️ Тірі қал</b><span>3 жан. Сұрақтар біртіндеп қиындай береді. Қанша дұрыс жауап бере аласың?</span><span>Рекордың: <b>${m.survive || 0}</b></span></a>
+    <a class="card" href="#/mini/race" style="text-decoration:none;color:inherit"><b>⏱ Уақытқа қарсы</b><span>10 сұрақ, мүмкіндігінше тез. Әр қате — +5 секунд.</span><span>Рекордың: <b>${m.race ? m.race + " с" : "—"}</b></span></a>
+    <a class="card" href="#/drill" style="text-decoration:none;color:inherit"><b>⚡ Жылдам (60 секунд)</b><span>Бір минутта қанша есеп шығарасың?</span></a>`;
+}
+async function miniPlay(index, mode) {
+  const pool = miniPool(index), cache = {}; const S = { mode, n: 0, right: 0, lives: 3, wrong: 0, t0: Date.now(), left: 10 };
+  const pickSkill = () => { let d = mode === "survive" ? Math.min(5, 1 + Math.floor(S.n / 4)) : 0; let c = d ? pool.filter((s) => (s.difficulty || 3) === d) : pool; if (!c.length) c = pool; return c[Math.floor(Math.random() * c.length)]; };
+  async function nextQ() {
+    let q = null, tries = 0;
+    while (!q && tries++ < 30) { const meta = pickSkill(); try { const sk = cache[meta.id] || (cache[meta.id] = await load("content/" + meta.file)); const c = E.makeQuestion(sk); if (c.type === "choice" || c.type === "text" || (c.type === "number" && c.fields.length === 1)) q = c; } catch (e) {} }
+    if (!q) { app.innerHTML = `<a class="back" href="#/mini">← Мини-ойындар</a><p>Сұрақ табылмады.</p>`; return; }
+    const head = mode === "survive" ? `<p class="sub">${"❤️".repeat(S.lives)}${"🖤".repeat(3 - S.lives)} · дұрыс: <b>${S.right}</b></p>` : `<p class="sub">Сұрақ ${S.n + 1} / 10 · ⏱ <b id="mt">0</b> с · қате: ${S.wrong}</p>`;
+    let body = `<a class="back" href="#/mini">← Шығу</a>${head}<p class="q">${rich(q.text)}</p>`;
+    if (q.type === "text") body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
+    else if (q.type === "choice") body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
+    else body += `<input class="num" id="mi" inputmode="decimal" autocomplete="off" style="width:100%;box-sizing:border-box"><button class="btn" id="mok" style="margin-top:8px">Жауап беру</button>`;
+    app.innerHTML = body + `<div id="mmsg"></div>`;
+    let done = false; const fin = (resp, btn) => { if (done) return; done = true; const ok = E.check(q, resp); S.n++; if (ok) S.right++; else if (mode === "survive") S.lives--; else S.wrong++;
+      if (btn) btn.classList.add(ok ? "right" : "wrong"); document.getElementById("mmsg").innerHTML = ok ? `<div class="fb good">✅</div>` : `<div class="fb miss">❌ Дұрыс жауап: ${rich(E.correctText(q))}</div>`;
+      app.querySelectorAll(".opt").forEach((x) => (x.disabled = true));
+      setTimeout(() => { if ((mode === "survive" && S.lives <= 0) || (mode === "race" && S.n >= 10)) return end(); nextQ(); }, ok ? 500 : 1500); };
+    app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(q.type === "text" ? b.dataset.t : Number(b.dataset.v), b)));
+    const mi = document.getElementById("mi"); if (mi) { const go = () => fin([mi.value], null); document.getElementById("mok").onclick = go; mi.onkeydown = (e) => { if (e.key === "Enter") go(); }; mi.focus(); }
+    const mt = document.getElementById("mt"); if (mt) { const iv = setInterval(() => { if (!document.getElementById("mt")) return clearInterval(iv); mt.textContent = Math.round((Date.now() - S.t0) / 1000); }, 500); }
+  }
+  function end() {
+    const m = store.get("sanzhol.mini", {}); let line;
+    if (mode === "survive") { const best = S.right > (m.survive || 0); if (best) m.survive = S.right; line = `<div class="score">${S.right}</div><p class="sub" style="text-align:center">дұрыс жауап${best && S.right ? " · 🎉 жаңа рекорд!" : ""}</p>`; addXP(Math.min(30, S.right * 2)); }
+    else { const tm = Math.round((Date.now() - S.t0) / 1000) + S.wrong * 5, best = !m.race || tm < m.race; if (best) m.race = tm; line = `<div class="score">${tm} с</div><p class="sub" style="text-align:center">${S.wrong} қате (+${S.wrong * 5} с)${best ? " · 🎉 жаңа рекорд!" : " · рекорд: " + m.race + " с"}</p>`; addXP(Math.max(0, 20 - S.wrong * 4)); }
+    store.set("sanzhol.mini", m);
+    app.innerHTML = `<div class="big">${mode === "survive" ? "❤️" : "⏱"}</div>${line}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/mini/${mode}" onclick="setTimeout(()=>location.reload(),0)">Қайта ойнау</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="#/mini">Мини-ойындар</a>`;
+  }
+  nextQ();
 }
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
