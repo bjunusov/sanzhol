@@ -1,0 +1,203 @@
+{
+ "id": "vvk11-6",
+ "title": "Скаляр квадратты пайдаланып өрнекті түрлендіру және есептеу",
+ "source": "Grade 9 textbooks, vvk11-6",
+ "params": {
+  "p": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "q": {
+   "pick": [
+    1,
+    2,
+    3,
+    -1,
+    -2
+   ]
+  },
+  "r": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "t": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "n": {
+   "pick": [
+    1,
+    3,
+    5
+   ]
+  },
+  "ang": {
+   "pick": [
+    {
+     "a": 60,
+     "c": 1
+    },
+    {
+     "a": 90,
+     "c": 0
+    },
+    {
+     "a": 120,
+     "c": -1
+    }
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "side": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "p*t+q*r!=0",
+  "p!=r"
+ ],
+ "derive": {
+  "A": "p*r",
+  "B": "p*t+q*r",
+  "C": "q*t",
+  "e1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return (TM([[p,'a⃗'],[q,'b⃗']]))})()",
+  "e2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return (TM([[r,'a⃗'],[t,'b⃗']]))})()",
+  "L0": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return ([...new Set([(TM([[A,'a⃗²'],[B,'a⃗·b⃗'],[C,'b⃗²']])),(TM([[A,'a⃗²'],[p*t-q*r,'a⃗·b⃗'],[C,'b⃗²']])),(TM([[A,'a⃗²'],[B,'a⃗·b⃗'],[-C,'b⃗²']])),(TM([[p+r,'a⃗²'],[B,'a⃗·b⃗'],[q+t,'b⃗²']])),(TM([[A,'a⃗²'],[0,'a⃗·b⃗'],[C,'b⃗²']]))])])})()",
+  "o0_0": "L0[0]===undefined?'-0':L0[0]",
+  "o0_1": "L0[1]===undefined?'-1':L0[1]",
+  "o0_2": "L0[2]===undefined?'-2':L0[2]",
+  "o0_3": "L0[3]===undefined?'-3':L0[3]",
+  "v": "A*m*m+B*m*n*ang.c/2+C*n*n",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([(F(v)),(F(A*m*m+B*m*n+C*n*n)),(F(A*m*m+C*n*n)),(F(A*m*m-B*m*n*ang.c/2+C*n*n)),(F(A*m+B*m*n*ang.c/2+C*n))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "sv": "side*side*(1+k*k)",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([(F(sv)),(F(side*side*(1+k))),(F(side*side*(1-k*k))),(F(side*side*(1-k)*(1-k))),(F(side*side*(1+k*k+k)))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]",
+  "P3": "3*side",
+  "tv": "side*side*(1+k*k-k)",
+  "L3": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([(F(tv)),(F(side*side*(1+k*k))),(F(side*side*(1+k*k+k))),(F(side*side*(1+k*k-2*k))),(F(P3*P3*(1+k*k-k)))])])})()",
+  "o3_0": "L3[0]===undefined?'-0':L3[0]",
+  "o3_1": "L3[1]===undefined?'-1':L3[1]",
+  "o3_2": "L3[2]===undefined?'-2':L3[2]",
+  "o3_3": "L3[3]===undefined?'-3':L3[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жақшаларды ашып, ықшамдаңыз: ({e1})·({e2}).",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "L0.length>=4?0:-1",
+   "explain": "Әр қосылғышты әрқайсысына көбейтеміз, a⃗·b⃗ = b⃗·a⃗. Ұқсас мүшелерді біріктіреміз."
+  },
+  {
+   "type": "text",
+   "text": "|a⃗| = {m}, |b⃗| = {n}, (a⃗, b⃗) = {ang.a}°. ({e1})·({e2}) өрнегінің мәнін табыңыз.",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "Жақшаларды ашамыз: a⃗² = {m}², b⃗² = {n}², a⃗·b⃗ = {m}·{n}·cos {ang.a}°. Нәтиже: {v}."
+  },
+  {
+   "type": "text",
+   "text": "ABCD шаршысының қабырғасы {side} бірлік. (AB⃗ − {k}BC⃗)² мәнін табыңыз.",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "AB⃗ ⊥ BC⃗, сондықтан AB⃗·BC⃗ = 0 және өрнек {side}² + {k}²·{side}² болады.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Периметрі {P3} бірлік болатын ABC тең қабырғалы үшбұрышы берілген. (AB⃗ − {k}AC⃗)² мәнін табыңыз.",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "L3.length>=4?0:-1",
+   "explain": "Қабырға {P3} : 3 = {side}. (AB⃗ − {k}AC⃗)² = AB² − 2·{k}·AB⃗·AC⃗ + {k}²·AC², мұндағы AB⃗·AC⃗ = {side}²·cos 60°."
+  }
+ ]
+}

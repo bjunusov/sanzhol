@@ -1,0 +1,667 @@
+{
+ "id": "vvk06-2",
+ "title": "Кесіндіні қатынаста бөлетін нүкте бар фигурада векторды жіктеу",
+ "source": "Grade 9 textbooks, vvk06-2",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "w1": {
+   "pick": [
+    {
+     "v": "AN",
+     "i": 0
+    },
+    {
+     "v": "ND",
+     "i": 1
+    }
+   ]
+  },
+  "w2": {
+   "pick": [
+    {
+     "v": "AN",
+     "i": 0
+    },
+    {
+     "v": "NC",
+     "i": 1
+    },
+    {
+     "v": "BN",
+     "i": 2
+    }
+   ]
+  },
+  "w3": {
+   "pick": [
+    {
+     "v": "AE",
+     "i": 0
+    },
+    {
+     "v": "KE",
+     "i": 1
+    }
+   ]
+  },
+  "al": {
+   "pick": [
+    {
+     "ah": 8,
+     "hb": 2
+    },
+    {
+     "ah": 12,
+     "hb": 3
+    },
+    {
+     "ah": 16,
+     "hb": 9
+    },
+    {
+     "ah": 16,
+     "hb": 4
+    },
+    {
+     "ah": 9,
+     "hb": 4
+    },
+    {
+     "ah": 18,
+     "hb": 8
+    }
+   ]
+  },
+  "an": {
+   "pick": [
+    {
+     "g": 120,
+     "r": "2",
+     "w": "",
+     "z": "(2/3)"
+    },
+    {
+     "g": 60,
+     "r": "(2/3)",
+     "w": "2",
+     "z": ""
+    }
+   ]
+  }
+ },
+ "where": [
+  "[2,3,5,7].every((k)=>m%k||n%k)",
+  "m!==n"
+ ],
+ "derive": {
+  "GC": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=GC(n,d);n/=g;d/=g;return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')}",
+  "LC": "(t)=>{let s='';for(const [n,d,v] of t){if(Math.abs(n)<1e-9)continue;let k=FR(Math.abs(n),Math.abs(d));if(k==='1')k='';const neg=(n<0)!==(d<0);s+=(s?(neg?' − ':' + '):(neg?'−':''))+k+v}return s||'0'+'⃗'}",
+  "U": "(l)=>[...new Set(l)].slice(0,4)",
+  "Q": "(x)=>{for(let d=1;d<=60;d++)if(Math.abs(x*d-Math.round(x*d))<1e-7)return [Math.round(x*d),d];return [x,1]}",
+  "EX": "(c,s,t)=>LC([[...Q(c[0]),s],[...Q(c[1]),t]])",
+  "OP": "(c,s,t)=>{const [x,y]=c;return U([c,[y,x],[-x,-y],[x,-y],[-x,y],[2*x,y],[x,2*y],[x/2,y/2],[x+1,y],[x,y+1]].map(k=>EX(k,s,t)))}",
+  "g": "GC(m,n)",
+  "t": "m/(m+n)",
+  "f1": "FR(m,m+n)",
+  "o1": "OP(w1.i===0?[1,t]:[-1,1-t],'a⃗','b⃗')",
+  "o2": "OP(w2.i===0?[t,0]:w2.i===1?[1-t,1]:[t,-1],'a⃗','b⃗')",
+  "o3": "OP([t,t],'a⃗','b⃗')",
+  "o4": "OP([(1-t)-0.5,1],'a⃗','b⃗')",
+  "o5": "OP([al.hb/(al.ah+al.hb),al.ah/(al.ah+al.hb)],'a⃗','b⃗')",
+  "o6": "OP([1-t,t],'a⃗','c⃗')",
+  "o7": "OP(w3.i===0?[1,t]:[0.5,t-1],'a⃗','b⃗')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCD — параллелограмм, N нүктесі BC қабырғасында, BN : NC = {m} : {n}. a⃗ = AB⃗, b⃗ = AD⃗. {w1.v}⃗ векторын өрнектеңдер.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "BN⃗ = {f1}b⃗. {w1.v}⃗ = {o1.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        11,
+        5
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "2+9*t",
+       5
+      ],
+      "label": "N",
+      "dir": 90
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "2+9*t",
+       5
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "2+9*t",
+       5
+      ],
+      "to": [
+       9,
+       0
+      ],
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD — параллелограмм, N нүктесі AD қабырғасында, AN : ND = {m} : {n}. a⃗ = AD⃗, b⃗ = AB⃗. {w2.v}⃗ векторын өрнектеңдер.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "N нүктесі AD-ны {m} : {n} қатынасында бөледі: AD-ның {f1} бөлігі — AN. Жолды бөліктеп қосамыз: {w2.v}⃗ = {o2.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        11,
+        5
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "9*t",
+       0
+      ],
+      "label": "N",
+      "dir": 270
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "9*t",
+       0
+      ],
+      "to": [
+       2,
+       5
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "9*t",
+       0
+      ],
+      "to": [
+       11,
+       5
+      ],
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD — параллелограмм, M нүктесі AC диагоналін A төбесінен бастап {m} : {n} қатынасында бөледі. AM⃗ векторын AB⃗ = a⃗, AD⃗ = b⃗ арқылы өрнектеңдер.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AM⃗ = {f1}·AC⃗ және AC⃗ = a⃗ + b⃗.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        11,
+        5
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       11,
+       5
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "11*t",
+       "5*t"
+      ],
+      "label": "M",
+      "dir": 120
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD — параллелограмм, K — AB ортасы, M нүктесі CD-да, CM : MD = {m} : {n}. a⃗ = AB⃗, b⃗ = AD⃗. KM⃗ векторын өрнектеңдер.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "KM⃗ = AM⃗ − AK⃗ = {o4.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        11,
+        5
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       1,
+       2.5
+      ],
+      "label": "K",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "11-9*t",
+       5
+      ],
+      "label": "M",
+      "dir": 90
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       2.5
+      ],
+      "to": [
+       "11-9*t",
+       5
+      ],
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, CH — биіктік, AH = {al.ah}, HB = {al.hb}. a⃗ = CA⃗, b⃗ = CB⃗. CH⃗ векторын жіктеңдер.",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "H нүктесі AB-ны AH : HB = {al.ah} : {al.hb} қатынасында бөледі, сондықтан CH⃗ = {o5.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        10,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "C",
+       "B"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       8,
+       4
+      ],
+      "to": [
+       8,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       8,
+       0
+      ],
+      "label": "H",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       8,
+       0
+      ],
+      "from": 90,
+      "to": 180,
+      "right": true,
+      "size": 14
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "O — кез келген нүкте, A, B, C бір түзуде, B нүктесі A мен C арасында, AB : BC = {m} : {n}. a⃗ = OA⃗, c⃗ = OC⃗. OB⃗ векторын өрнектеңдер.",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "OB⃗ = OA⃗ + {f1}·AC⃗ = {o6.0}."
+  },
+  {
+   "type": "text",
+   "text": "ABCD — ромб, a⃗ = AB⃗, b⃗ = AD⃗. K — DC ортасы, E нүктесі BC-да, BE : EC = {m} : {n}. {w3.v}⃗ векторын өрнектеңдер.",
+   "options": [
+    "{o7.0}",
+    "{o7.1}",
+    "{o7.2}",
+    "{o7.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AE⃗ = a⃗ + {f1}b⃗, AK⃗ = (1/2)a⃗ + b⃗. {w3.v}⃗ = {o7.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        5,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "O центрлі шеңберге A және B нүктелерінде жүргізілген жанамалар C нүктесінде қиылысады, ∠AOB = {an.g}°. a⃗ = OA⃗, b⃗ = OB⃗. OC⃗ векторын өрнектеңдер.",
+   "options": [
+    "{an.r}(a⃗ + b⃗)",
+    "{an.w}(a⃗ + b⃗)",
+    "{an.z}(a⃗ + b⃗)",
+    "(1/2)(a⃗ + b⃗)"
+   ],
+   "answerIndex": "0",
+   "explain": "OC бұрыш биссектрисасы бойымен бағытталған және OC = R : cos({an.g}° : 2).",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 3
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       3,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       -1.5,
+       2.598
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       3,
+       0
+      ],
+      "to": [
+       3,
+       5.196
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1.5,
+       2.598
+      ],
+      "to": [
+       3,
+       5.196
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       3,
+       5.196
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 225
+     },
+     {
+      "kind": "point",
+      "at": [
+       3,
+       0
+      ],
+      "label": "A",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       -1.5,
+       2.598
+      ],
+      "label": "B",
+      "dir": 150
+     },
+     {
+      "kind": "point",
+      "at": [
+       3,
+       5.196
+      ],
+      "label": "C",
+      "dir": 45
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,295 @@
+{
+ "id": "vtl11-2",
+ "title": "Ортақ не тең бұрышты (параллель емес) ұқсас үшбұрыштардан кесіндіні табу",
+ "source": "Grade 9 textbooks, TL11.2",
+ "params": {
+  "s": {
+   "pick": [
+    {
+     "er": 2,
+     "qe": 6
+    },
+    {
+     "er": 4,
+     "qe": 5
+    },
+    {
+     "er": 3,
+     "qe": 9
+    },
+    {
+     "er": 4,
+     "qe": 12
+    },
+    {
+     "er": 9,
+     "qe": 16
+    },
+    {
+     "er": 5,
+     "qe": 15
+    },
+    {
+     "er": 8,
+     "qe": 10
+    },
+    {
+     "er": 2,
+     "qe": 16
+    }
+   ]
+  },
+  "g": {
+   "pick": [
+    {
+     "ab": 8,
+     "bc": 12,
+     "ac": 16
+    },
+    {
+     "ab": 6,
+     "bc": 9,
+     "ac": 12
+    },
+    {
+     "ab": 12,
+     "bc": 15,
+     "ac": 18
+    },
+    {
+     "ab": 10,
+     "bc": 12,
+     "ac": 20
+    },
+    {
+     "ab": 6,
+     "bc": 8,
+     "ac": 9
+    },
+    {
+     "ab": 12,
+     "bc": 18,
+     "ac": 24
+    }
+   ]
+  },
+  "h": {
+   "pick": [
+    {
+     "ab": 25,
+     "bc": 20,
+     "ac": 30,
+     "bk": 4
+    },
+    {
+     "ab": 25,
+     "bc": 20,
+     "ac": 30,
+     "bk": 8
+    },
+    {
+     "ab": 15,
+     "bc": 12,
+     "ac": 18,
+     "bk": 4
+    },
+    {
+     "ab": 12,
+     "bc": 10,
+     "ac": 14,
+     "bk": 5
+    },
+    {
+     "ab": 18,
+     "bc": 15,
+     "ac": 12,
+     "bk": 5
+    },
+    {
+     "ab": 16,
+     "bc": 24,
+     "ac": 20,
+     "bk": 12
+    }
+   ]
+  },
+  "A": {
+   "pick": [
+    40,
+    50,
+    55,
+    65,
+    70
+   ]
+  },
+  "B": {
+   "pick": [
+    45,
+    60,
+    70,
+    75
+   ]
+  },
+  "z": {
+   "pick": [
+    4,
+    6,
+    8,
+    10,
+    12
+   ]
+  }
+ },
+ "where": [
+  "(g.ab*g.ab*10)%g.ac===0",
+  "(g.ab*g.bc*10)%g.ac===0",
+  "(((h.ab+h.bc+h.ac)*h.bk/h.bc)*100)%1<1e-9 || (((h.ab+h.bc+h.ac)*h.bk/h.bc)*100)%1>1-1e-9",
+  "A+B<150",
+  "180-A-B!==A",
+  "A!==B",
+  "h.bk<h.bc",
+  "h.bk*h.ab/h.bc<h.bc"
+ ],
+ "derive": {
+  "sr": "Math.sqrt(s.er*(s.er+s.qe))",
+  "rq": "s.er+s.qe",
+  "per": "(h.ab+h.bc+h.ac)*h.bk/h.bc",
+  "dz": "2*z"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "△QSR-дың QR қабырғасында E нүктесі алынған және ∠RSE = ∠Q. QE = {s.qe} см, ER = {s.er} см. SR-ді табыңыз.",
+   "answer": "Math.round((sr)*100)/100",
+   "distractors": [
+    "s.qe+s.er",
+    "(s.qe+s.er)/2",
+    "s.qe*s.er"
+   ],
+   "explain": "∠R ортақ, ∠RSE = ∠Q, сондықтан △RSE ~ △RQS: SR² = RE · RQ = {s.er} · {rq}.",
+   "unit": "см",
+   "hints": [
+    "Бұл бүкіл QR қабырғасы.",
+    "",
+    ""
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        14,
+        0
+       ],
+       [
+        9,
+        7
+       ]
+      ],
+      "vertices": [
+       "Q",
+       "R",
+       "S"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       9,
+       7
+      ],
+      "to": [
+       8,
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       8,
+       0
+      ],
+      "label": "E",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "△ABC-ның AC қабырғасында ∠ABD = ∠ACB болатындай D нүктесі алынған. AB = {g.ab} см, BC = {g.bc} см, AC = {g.ac} см. AD мен BD-ны табыңыз.",
+   "fields": [
+    {
+     "answer": "g.ab*g.ab/g.ac",
+     "label": "AD =",
+     "unit": "см"
+    },
+    {
+     "answer": "g.ab*g.bc/g.ac",
+     "label": "BD =",
+     "unit": "см"
+    }
+   ],
+   "explain": "△ABD ~ △ACB (∠A ортақ): AD : AB = AB : AC = BD : CB."
+  },
+  {
+   "type": "choice",
+   "text": "△ABC-да AB = {h.ab} см, BC = {h.bc} см, AC = {h.ac} см. AB қабырғасында BK = {h.bk} см кесінді, ал BC қабырғасында ∠BKL = ∠C болатындай L нүктесі алынған. △BKL периметрін табыңыз.",
+   "answer": "Math.round((per)*100)/100",
+   "distractors": [
+    "(h.ab+h.bc+h.ac)*h.bk/h.ab",
+    "per+h.bk",
+    "h.ab+h.bc+h.ac-per"
+   ],
+   "explain": "△BKL ~ △BCA (∠B ортақ), k = BK : BC = {h.bk} : {h.bc}. Периметрлер де осы қатынаста.",
+   "unit": "см",
+   "hints": [
+    "BK-ге AB емес, BC сәйкес келеді.",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "number",
+   "text": "△ABC-да ∠A = {A}°, ∠B = {B}°, AK мен BH — биіктіктер (K ∈ BC, H ∈ AC). △HKC үшбұрышының H және K төбелеріндегі бұрыштарын табыңыз.",
+   "fields": [
+    {
+     "answer": "B",
+     "label": "∠CHK =",
+     "unit": "°"
+    },
+    {
+     "answer": "A",
+     "label": "∠CKH =",
+     "unit": "°"
+    }
+   ],
+   "explain": "△HKC ~ △BAC (C ортақ, бірақ H ↔ B, K ↔ A).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "A",
+     "msg": "Сәйкес төбелер ауысады: H төбесіне B бұрышы сәйкес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңбүйірлі △ABC-да AC = BC = {dz} см, ∠C = 36°, BD — биссектриса. △ABD ~ △ACB ұқсастығын пайдаланып, AB-ны табыңыз.",
+   "options": [
+    "{z}(√5 − 1) см",
+    "{z}(√5 + 1) см",
+    "{z}√5 см",
+    "{dz}(√5 − 1) см"
+   ],
+   "answerIndex": "0",
+   "explain": "AB = BD = CD = x, x : {dz} = ({dz} − x) : x. Бұдан x = {z}(√5 − 1)."
+  }
+ ]
+}

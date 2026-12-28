@@ -1,0 +1,163 @@
+{
+ "id": "vvk12-5",
+ "title": "|a⃗ ± b⃗| ұзындығын және бұрышын скаляр көбейтіндімен табу",
+ "source": "Grade 9 textbooks, vvk12-5",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "ang": {
+   "pick": [
+    {
+     "a": 60,
+     "c": 1
+    },
+    {
+     "a": 120,
+     "c": -1
+    }
+   ]
+  },
+  "g": {
+   "pick": [
+    {
+     "t": "a⃗ + b⃗",
+     "s": 1
+    },
+    {
+     "t": "a⃗ − b⃗",
+     "s": -1
+    }
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "q": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "u": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "t": {
+   "pick": [
+    20,
+    40,
+    60,
+    80,
+    100,
+    120,
+    140,
+    160
+   ]
+  }
+ },
+ "derive": {
+  "N": "m*m+n*n+g.s*ang.c*m*n",
+  "L0": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return ([...new Set([(R(1,N)),(R(1,m*m+n*n-g.s*ang.c*m*n)),(R(1,m*m+n*n)),(F(m+g.s*n==0?m+n:Math.abs(m+g.s*n))),(F(N))])])})()",
+  "o0_0": "L0[0]===undefined?'-0':L0[0]",
+  "o0_1": "L0[1]===undefined?'-1':L0[1]",
+  "o0_2": "L0[2]===undefined?'-2':L0[2]",
+  "o0_3": "L0[3]===undefined?'-3':L0[3]",
+  "e1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return (TM([[p,'i⃗'],[q,'j⃗']]))})()",
+  "z": "p*p+q*q",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return ([...new Set([(R(1,z)),(F(z)),(F(Math.abs(p+q)||z+1)),(F(p+Math.abs(q))),(R(1,z+2*p*Math.abs(q)))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "uv": "u*v/2",
+  "d1": "4*u*u+v*v*9",
+  "C2": "4*u*u+v*v-4*uv",
+  "D2": "9*v*v",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return ([...new Set([(R(1,C2)),(R(1,D2)),(R(1,4*u*u+v*v)),(R(1,4*u*u+v*v+4*uv)),(F(2*u+v))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "|a⃗| = {m}, |b⃗| = {n}, (a⃗, b⃗) = {ang.a}°. |{g.t}| неге тең?",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "L0.length>=4?0:-1",
+   "explain": "|{g.t}|² = |a⃗|² ± 2a⃗·b⃗ + |b⃗|² = {N}."
+  },
+  {
+   "type": "text",
+   "text": "i⃗ және j⃗ — өзара перпендикуляр бірлік векторлар. a⃗ = {e1} векторының ұзындығын табыңыз.",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "|a⃗|² = a⃗² = {p}² + ({q})², өйткені i⃗·j⃗ = 0."
+  },
+  {
+   "type": "text",
+   "text": "ABCD параллелограмында AB⃗ = a⃗ + b⃗, AD⃗ = a⃗ − 2b⃗, |a⃗| = {u}, |b⃗| = {v}, (a⃗, b⃗) = 60°. AC диагоналінің ұзындығын табыңыз.",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "AC⃗ = AB⃗ + AD⃗ = 2a⃗ − b⃗. AC² = 4·{u}² − 4·a⃗·b⃗ + {v}², мұндағы a⃗·b⃗ = {uv}."
+  },
+  {
+   "type": "choice",
+   "text": "|a⃗| = |b⃗| және (a⃗, b⃗) = {t}°. a⃗ мен a⃗ + b⃗ векторларының арасындағы бұрышты табыңыз.",
+   "answer": "t/2",
+   "distractors": [
+    "t",
+    "180-t",
+    "(180-t)/2",
+    "90",
+    "45",
+    "30"
+   ],
+   "explain": "Ұзындықтары тең болғанда a⃗ + b⃗ векторы ромбының диагоналі, ол бұрышты қақ бөледі.",
+   "unit": "°"
+  }
+ ]
+}

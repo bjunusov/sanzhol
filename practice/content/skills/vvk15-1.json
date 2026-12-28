@@ -1,0 +1,242 @@
+{
+ "id": "vvk15-1",
+ "title": "Екі түзудің параллель, перпендикуляр не беттесетінін анықтау",
+ "source": "Grade 9 textbooks, vvk15-1",
+ "params": {
+  "a": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    -2,
+    -1
+   ]
+  },
+  "d": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "t": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "n": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "r": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "u": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "v": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(a)!=Math.abs(b)",
+  "d!=k*c",
+  "!(kind==3 && a*(a+b)+b*b==0)",
+  "d*v!=r*c",
+  "Math.abs(u)!=Math.abs(v)"
+ ],
+ "derive": {
+  "l1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};const L=(a,b,c)=>TM([[a,'x'],[b,'y'],[c,'']])+' = 0';return (L(a,b,c))})()",
+  "l2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};const L=(a,b,c)=>TM([[a,'x'],[b,'y'],[c,'']])+' = 0';return (kind==0?L(k*a,k*b,d):kind==1?L(k*b,-k*a,d):kind==2?L(k*a,k*b,k*c):L(a+b,b,d))})()",
+  "tt": "t*t",
+  "l3": "'ax + '+tt+'y + b = 0'",
+  "l4": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};const L=(a,b,c)=>TM([[a,'x'],[b,'y'],[c,'']])+' = 0';return (L(1,0,0).replace(' = 0','')+' + ay'+(n<0?' − '+(-n):' + '+n)+' = 0')})()",
+  "tn": "t*n",
+  "mt": "-t",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([('a = '+t+', b = '+F(tn)),('a = '+t+', b = '+F(-tn)),('a = '+tt+', b = '+F(tt*n)),('a = '+t+', b = '+F(n))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "e1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};const L=(a,b,c)=>TM([[a,'x'],[b,'y'],[c,'']])+' = 0';return (L(u,v,c))})()",
+  "lm": "'mx'+(r<0?' − ':' + ')+(Math.abs(r)===1?'':Math.abs(r))+'y'+(d<0?' − '+(-d):' + '+d)+' = 0'",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return ([...new Set([(Q(-v*r,u)),(Q(v*r,u)),(Q(u*r,v)),(Q(-u*r,v)),(Q(-v,u*r))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]",
+  "L3": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return ([...new Set([(Q(u*r,v)),(Q(-u*r,v)),(Q(v*r,u)),(Q(-v*r,u)),(Q(v,u*r))])])})()",
+  "o3_0": "L3[0]===undefined?'-0':L3[0]",
+  "o3_1": "L3[1]===undefined?'-1':L3[1]",
+  "o3_2": "L3[2]===undefined?'-2':L3[2]",
+  "o3_3": "L3[3]===undefined?'-3':L3[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{l1} және {l2} түзулері өзара қалай орналасқан?",
+   "options": [
+    "Параллель",
+    "Перпендикуляр",
+    "Беттеседі",
+    "Қиылысады, бірақ перпендикуляр емес"
+   ],
+   "answerIndex": "kind",
+   "explain": "Параллельдік: a₁ : a₂ = b₁ : b₂ ≠ c₁ : c₂; беттесу: үш қатынас та тең; перпендикулярлық: a₁a₂ + b₁b₂ = 0.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "{l3} және {l4} түзулері беттеседі. a > 0 болса, a мен b-ны табыңыз.",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "Беттесу шарты: a : 1 = {tt} : a = b : ({n}). Бұдан a² = {tt}, a = {t}, b = a·({n}) = {tn}."
+  },
+  {
+   "type": "text",
+   "text": "m-нің қандай мәнінде {e1} және {lm} түзулері перпендикуляр болады?",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "a₁a₂ + b₁b₂ = 0, яғни {u}·m + ({v})·({r}) = 0."
+  },
+  {
+   "type": "text",
+   "text": "m-нің қандай мәнінде {e1} және {lm} түзулері параллель болады? (Бұл мәнде түзулер беттеспейді.)",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "L3.length>=4?0:-1",
+   "explain": "Параллельдік шарты: {u} : m = ({v}) : ({r})."
+  }
+ ]
+}

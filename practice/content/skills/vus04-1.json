@@ -1,0 +1,333 @@
+{
+ "id": "vus04-1",
+ "title": "Қолданбалы есептерде биіктік пен қашықтықты табу",
+ "source": "Grade 9 textbooks, vus04-1",
+ "params": {
+  "q": {
+   "pick": [
+    {
+     "a": 30,
+     "b": 45
+    },
+    {
+     "a": 30,
+     "b": 60
+    },
+    {
+     "a": 45,
+     "b": 60
+    }
+   ]
+  },
+  "d": {
+   "int": [
+    100,
+    900
+   ],
+   "step": 50
+  },
+  "A": {
+   "pick": [
+    40,
+    45,
+    50,
+    60,
+    65,
+    70
+   ]
+  },
+  "B": {
+   "pick": [
+    55,
+    60,
+    70,
+    75,
+    80
+   ]
+  },
+  "c": {
+   "int": [
+    120,
+    600
+   ],
+   "step": 20
+  },
+  "f": {
+   "pick": [
+    {
+     "x": 3,
+     "y": 5,
+     "z": 7,
+     "d": 60
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "z": 13,
+     "d": 60
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "z": 7,
+     "d": 120
+    },
+    {
+     "x": 8,
+     "y": 15,
+     "z": 13,
+     "d": 120
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    10,
+    40
+   ],
+   "step": 5
+  },
+  "L": {
+   "pick": [
+    {
+     "p": "A",
+     "q": "B",
+     "r": "C"
+    },
+    {
+     "p": "M",
+     "q": "N",
+     "r": "K"
+    },
+    {
+     "p": "P",
+     "q": "Q",
+     "r": "T"
+    }
+   ]
+  }
+ },
+ "where": [
+  "180-A-B>=20",
+  "A!==B",
+  "A+B!==180-A",
+  "A+B!==180-B"
+ ],
+ "derive": {
+  "sn": "d=>Math.round(Math.sin(d*Math.PI/180)*100)/100",
+  "cs": "d=>Math.cos(d*Math.PI/180)",
+  "si": "d=>Math.sin(d*Math.PI/180)",
+  "h": "Math.round(d/(1/Math.tan(q.a*Math.PI/180)-1/Math.tan(q.b*Math.PI/180)))",
+  "D": "180-A-B",
+  "sA": "sn(A)",
+  "sB": "sn(B)",
+  "sD": "sn(180-A-B)",
+  "hk": "Math.round(c*sA*sB/sD)",
+  "x": "f.x*k",
+  "y": "f.y*k",
+  "z": "f.z*k"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Бақылаушы таудың төбесін {q.a}° бұрышпен көреді. Тауға қарай {d} м жүргенде төбе {q.b}° бұрышпен көрінеді. Таудың биіктігін метрмен жуықтап табыңдар.",
+   "answer": "h",
+   "distractors": [
+    "Math.round(h*0.73)",
+    "Math.round(h*1.37)",
+    "d",
+    "Math.round(d*Math.tan(q.a*Math.PI/180))",
+    "Math.round(h*0.5)"
+   ],
+   "explain": "Горизонталь қашықтықтардың айырымы {d} м: h · (ctg {q.a}° − ctg {q.b}°) = {d}, h ≈ {h} м.",
+   "unit": "м",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "d+h/Math.tan(q.b*Math.PI/180)",
+       0
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "d+h/Math.tan(q.b*Math.PI/180)",
+       0
+      ],
+      "to": [
+       "d+h/Math.tan(q.b*Math.PI/180)",
+       "h"
+      ],
+      "label": "h",
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "d+h/Math.tan(q.b*Math.PI/180)",
+       "h"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "d",
+       0
+      ],
+      "to": [
+       "d+h/Math.tan(q.b*Math.PI/180)",
+       "h"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "q.a",
+      "label": "{q.a}°",
+      "size": 40
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "d",
+       0
+      ],
+      "from": 0,
+      "to": "q.b",
+      "label": "{q.b}°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "d/2",
+       "-h*0.09"
+      ],
+      "text": "{d} м"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "d+h/Math.tan(q.b*Math.PI/180)",
+       0
+      ],
+      "from": 90,
+      "to": 180,
+      "right": true,
+      "size": 14
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "Жағалаудағы A және B нүктелерінің арасы {c} м. K қайығы A нүктесінен {A}°, B нүктесінен {B}° бұрышпен көрінеді (AB түзуімен). Қайықтан жағаға дейінгі қашықтықты жуықтап табыңдар (sin {A}° ≈ {sA}, sin {B}° ≈ {sB}, sin {D}° ≈ {sD}).",
+   "answer": "hk",
+   "distractors": [
+    "Math.round(c*sA/sD)",
+    "Math.round(c*sB/sD)",
+    "Math.round(c*sA*sB)",
+    "Math.round(hk*1.4)",
+    "Math.round(hk*0.6)"
+   ],
+   "explain": "∠K = {D}°. AK = AB · sin B : sin K, қашықтық h = AK · sin A ≈ {hk} м.",
+   "unit": "м",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "c",
+        0
+       ],
+       [
+        "c*si(B)/si(A+B)*cs(A)",
+        "c*si(B)/si(A+B)*si(A)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "K"
+      ],
+      "sides": [
+       "{c} м",
+       "",
+       ""
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "A",
+      "label": "{A}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "c",
+       0
+      ],
+      "from": "180-B",
+      "to": 180,
+      "label": "{B}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Бір нүктеге шамалары {x} Н және {y} Н екі күш {f.d}° бұрыш жасай әрекет етеді. Тең әрекетті күштің шамасын табыңдар.",
+   "fields": [
+    {
+     "answer": "z",
+     "unit": "Н"
+    }
+   ],
+   "explain": "Параллелограмм ережесі мен косинустар теоремасы: R² = F₁² + F₂² + 2F₁F₂ · cos {f.d}°, R = {z} Н.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "x+y",
+     "msg": "Күштер бір бағытта емес: шамаларды жай қосуға болмайды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Өзеннің арғы жағындағы {L.q} нүктесіне дейінгі {L.p}{L.q} қашықтығын өлшеу керек. Бергі жағада {L.r} нүктесі алынып, {L.p}{L.r} = b, ∠{L.p} = α, ∠{L.r} = γ өлшенді. {L.p}{L.q} неге тең?",
+   "options": [
+    "b · sin γ : sin(α + γ)",
+    "b · sin α : sin(α + γ)",
+    "b · sin(α + γ) : sin γ",
+    "b · sin γ : sin α"
+   ],
+   "answerIndex": "0",
+   "explain": "∠{L.q} = 180° − (α + γ). Синустар теоремасы: {L.p}{L.q} : sin γ = b : sin {L.q}."
+  }
+ ]
+}

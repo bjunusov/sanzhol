@@ -1,0 +1,360 @@
+{
+ "id": "vrg01-2",
+ "title": "Тікбұрышты үшбұрышты бұрыш не тригонометриялық қатынас арқылы шешу",
+ "source": "Grade 9 textbooks, vrg01-2",
+ "params": {
+  "g": {
+   "pick": [
+    {
+     "A": 30,
+     "ask": "AB",
+     "t": 0,
+     "why": "cos 30° = AC : AB = √3/2."
+    },
+    {
+     "A": 45,
+     "ask": "AB",
+     "t": 1,
+     "why": "Теңбүйірлі тікбұрышты үшбұрышта гипотенуза катеттен √2 есе ұзын."
+    },
+    {
+     "A": 60,
+     "ask": "BC",
+     "t": 2,
+     "why": "BC = AC · tg 60° = AC · √3."
+    },
+    {
+     "A": 30,
+     "ask": "AC",
+     "t": 3,
+     "why": "AC = AB · cos 30° = AB · √3/2."
+    },
+    {
+     "A": 60,
+     "ask": "AB",
+     "t": 4,
+     "why": "cos 60° = AC : AB = 1/2."
+    },
+    {
+     "A": 45,
+     "ask": "BC",
+     "t": 5,
+     "why": "BC = AB · sin 45°."
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "r": {
+   "pick": [
+    {
+     "f": "cos A",
+     "v": "0,8",
+     "known": "AC",
+     "ask": "AB",
+     "a": 4,
+     "m": 5,
+     "wm": 3.2,
+     "def": "AC : AB"
+    },
+    {
+     "f": "cos A",
+     "v": "0,6",
+     "known": "AC",
+     "ask": "AB",
+     "a": 3,
+     "m": 5,
+     "wm": 1.8,
+     "def": "AC : AB"
+    },
+    {
+     "f": "sin A",
+     "v": "0,8",
+     "known": "BC",
+     "ask": "AB",
+     "a": 4,
+     "m": 5,
+     "wm": 3.2,
+     "def": "BC : AB"
+    },
+    {
+     "f": "sin A",
+     "v": "0,6",
+     "known": "BC",
+     "ask": "AB",
+     "a": 3,
+     "m": 5,
+     "wm": 1.8,
+     "def": "BC : AB"
+    },
+    {
+     "f": "tg A",
+     "v": "(3/4)",
+     "known": "BC",
+     "ask": "AC",
+     "a": 3,
+     "m": 4,
+     "wm": 2.25,
+     "def": "BC : AC"
+    },
+    {
+     "f": "tg A",
+     "v": "(5/12)",
+     "known": "BC",
+     "ask": "AC",
+     "a": 5,
+     "m": 12,
+     "wm": 2.5,
+     "def": "BC : AC"
+    }
+   ]
+  },
+  "h": {
+   "pick": [
+    {
+     "A": 30,
+     "seg": "AH",
+     "n": 3,
+     "w": 1,
+     "why": "AC = AB · cos 30°, AH = AC · cos 30° = (3/4)AB."
+    },
+    {
+     "A": 60,
+     "seg": "AH",
+     "n": 1,
+     "w": 3,
+     "why": "AC = AB : 2, AH = AC : 2 = (1/4)AB."
+    },
+    {
+     "A": 45,
+     "seg": "CH",
+     "n": 2,
+     "w": 4,
+     "why": "Үшбұрыш теңбүйірлі, CH гипотенузаның жартысына тең."
+    },
+    {
+     "A": 30,
+     "seg": "HB",
+     "n": 1,
+     "w": 3,
+     "why": "BC = AB : 2, HB = BC : 2 = (1/4)AB."
+    }
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    10
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "H": {
+   "int": [
+    100,
+    900
+   ],
+   "step": 50
+  }
+ },
+ "where": [
+  "q-p>=1"
+ ],
+ "derive": {
+  "R": "(n)=>{let k=1,r=n;for(let i=2;i*i<=r;i++)while(r%(i*i)===0){r/=i*i;k*=i;}return r===1?String(k):(k===1?'':k)+'√'+r;}",
+  "K": "(k,r)=>(k===1?'':k)+'√'+r",
+  "ok": "g.t===0?String(2*k):g.t===1?K(k,2):g.t===2?K(k,3):g.t===3?K(k,3):g.t===4?String(2*k):String(k)",
+  "w1": "g.t===0?K(k,3):g.t===1?String(2*k):g.t===2?String(2*k):g.t===3?String(k):g.t===4?K(k,2):K(k,2)",
+  "w2": "g.t===0?String(3*k):g.t===1?K(k,3):g.t===2?K(k,2):g.t===3?K(k,2):g.t===4?K(k,3):String(2*k)",
+  "w3": "g.t===0?K(2*k,3):g.t===1?String(k):g.t===2?String(k):g.t===3?String(4*k):g.t===4?String(k):K(k,3)",
+  "L": "r.a*k",
+  "ans": "r.m*k",
+  "c": "4*j",
+  "hv": "4*j*h.n/4",
+  "AC": "(q-p)*H",
+  "given": "g.t===0?'AC = '+K(k,3):g.t===3?'AB = '+2*k:g.t===5?'AB = '+K(k,2):'AC = '+k"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = {g.A}°, {given}. {g.ask} қабырғасын табыңдар.",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{g.why} Жауабы: {ok}."
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, {r.f} = {r.v}, {r.known} = {L}. {r.ask} қабырғасын табыңдар.",
+   "fields": [
+    {
+     "answer": "r.m*k"
+    }
+   ],
+   "explain": "{r.f} = {r.def}, сондықтан {r.ask} = {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "r.wm*k",
+     "msg": "Қатынасты керісінше қолдандың."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, CH — биіктік, ∠A = {h.A}°, AB = {c}. {h.seg} кесіндісін табыңдар.",
+   "fields": [
+    {
+     "answer": "c*h.n/4"
+    }
+   ],
+   "explain": "{h.why} {h.seg} = {hv}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "c*h.w/4",
+     "msg": "Қай кесінді сұралғанын тексер: AH пен HB, CH әртүрлі."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Таудың биіктігі OB, O нүктесі — биіктіктің табаны. O, A, C нүктелері бір түзудің бойында, C нүктесі таудан A-ға қарағанда алысырақ. tg ∠BAO = (1/{p}), tg ∠BCO = (1/{q}), AC = {AC} м. Таудың биіктігін табыңдар.",
+   "fields": [
+    {
+     "answer": "H",
+     "unit": "м"
+    }
+   ],
+   "explain": "OA = {p}h, OC = {q}h. AC = OC − OA = ({q} − {p})h = {AC}, h = {H} м.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "AC/q",
+     "msg": "AC — бұл OC емес, OC мен OA-ның айырымы."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       0,
+       4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       11,
+       0
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       6,
+       0
+      ],
+      "to": [
+       0,
+       4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       11,
+       0
+      ],
+      "to": [
+       0,
+       4
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 225
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       4
+      ],
+      "label": "B",
+      "dir": 100
+     },
+     {
+      "kind": "point",
+      "at": [
+       6,
+       0
+      ],
+      "label": "A",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       11,
+       0
+      ],
+      "label": "C",
+      "dir": 300
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       8.5,
+       -0.9
+      ],
+      "text": "{AC} м"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "id": "vvk08-1",
+ "title": "Векторды i⃗ және j⃗ арқылы жазу, координаталарын сызбадан оқу",
+ "source": "Grade 9 textbooks, vvk08-1",
+ "params": {
+  "x": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "y": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "x0": {
+   "int": [
+    -1,
+    1
+   ]
+  },
+  "y0": {
+   "int": [
+    -1,
+    1
+   ]
+  }
+ },
+ "where": [
+  "x!==0||y!==0",
+  "Math.abs(x+x0)<=6",
+  "Math.abs(y+y0)<=6"
+ ],
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "PT": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "GC": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=GC(n,d);n/=g;d/=g;return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')}",
+  "LC": "(t)=>{let s='';for(const [n,d,v] of t){if(Math.abs(n)<1e-9)continue;let k=FR(Math.abs(n),Math.abs(d));if(k==='1')k='';const neg=(n<0)!==(d<0);s+=(s?(neg?' − ':' + '):(neg?'−':''))+k+v}return s||'0'+'⃗'}",
+  "U": "(l)=>[...new Set(l)].slice(0,4)",
+  "AR": "(x0,y0,x1,y1)=>{const a=Math.atan2(y1-y0,x1-x0),h=(t)=>[x1-0.45*Math.cos(a+t),y1-0.45*Math.sin(a+t)];return [[x0,y0],[x1,y1],h(0.45),[x1,y1],h(-0.45)]}",
+  "va": "AR(x0,y0,x0+x,y0+y)",
+  "sx": "N(x)",
+  "sy": "N(y)",
+  "co": "PT(x,y)",
+  "o": "U([PT(x,y),PT(y,x),PT(-x,-y),PT(x,-y),PT(-x,y),PT(x+1,y),PT(x,y+1)])",
+  "lc": "(p,q)=>LC([[p,1,'i\\u20d7'],[q,1,'j\\u20d7']])",
+  "ij": "U([lc(x,y),lc(y,x),lc(-x,-y),lc(x,-y),lc(-x,y),lc(x+1,y),lc(x,y+1)])",
+  "v": "lc(x,y)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі a⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Басынан ұшына дейін x бойынша {sx}, y бойынша {sy}: a⃗ = {o.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "va",
+      "label": "a⃗"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі a⃗ векторын i⃗ және j⃗ арқылы жіктеңдер.",
+   "options": [
+    "{ij.0}",
+    "{ij.1}",
+    "{ij.2}",
+    "{ij.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a⃗ = {ij.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "va",
+      "label": "a⃗"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{v} векторының координаталарын жазыңдар.",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "i⃗ алдындағы сан — x, j⃗ алдындағы сан — y; жоқ мүше 0-ге тең."
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = {co} векторы i⃗ және j⃗ арқылы қалай жазылады?",
+   "options": [
+    "{ij.0}",
+    "{ij.1}",
+    "{ij.2}",
+    "{ij.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a⃗ = {ij.0}."
+  }
+ ]
+}

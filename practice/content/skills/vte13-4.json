@@ -1,0 +1,136 @@
+{
+ "id": "vte13-4",
+ "title": "Түбірі бар теңдеулер жүйесі",
+ "source": "Grade 9 textbooks, vte13-4",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a>b"
+ ],
+ "derive": {
+  "N": "x=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "SP": "a=>[...new Map(a.map(p=>[p.map(N).join('; '),p])).values()].sort((p,q)=>p[0]-q[0]||p[1]-q[1]||((p[2]||0)-(q[2]||0))).map(p=>'('+p.map(N).join('; ')+')').join(', ')",
+  "L": "t=>{let s='';for(const [c,v] of t){if(c===0)continue;const m=Math.abs(c);const b=(v&&m===1)?v:N(m)+v;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b;}return s||'0';}",
+  "FR": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b];}const g=a||1;const s=n*d<0?'−':'';n=Math.abs(n)/g;d=Math.abs(d)/g;return d===1?s+n:s+'('+n+'/'+d+')';}",
+  "s1": "a+b",
+  "d1": "a-b",
+  "P1": "a*a*b*b",
+  "X": "a*a",
+  "Y": "b*b",
+  "both": "SP([[X,Y],[Y,X]])",
+  "o0_0": "both",
+  "o0_1": "SP([[a,b],[b,a]])",
+  "o0_2": "SP([[X,Y]])",
+  "o0_3": "SP([[X*X,Y*Y],[Y*Y,X*X]])",
+  "c3": "a*a+b*b-k*a*b",
+  "kk": "k===1?'':String(k)",
+  "eq": "'x + y − '+kk+'√(xy) = '+N(c3)",
+  "o2_0": "both",
+  "o2_1": "SP([[a,b],[b,a]])",
+  "o2_2": "SP([[X,Y]])",
+  "o2_3": "SP([[X,b],[b,X]])",
+  "S4": "j*(n*n+1)",
+  "rr": "FR(n*n+1,n)",
+  "g1": "j*n*n",
+  "g2": "j",
+  "o3_0": "SP([[g1,g2],[g2,g1]])",
+  "o3_1": "SP([[g1,g2]])",
+  "o3_2": "SP([[j*n,S4-j*n],[S4-j*n,j*n]])",
+  "o3_3": "SP([[g1+j,g2],[g2,g1+j]])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңіз:\n√x + √y = {s1}\nxy = {P1}",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a = √x, b = √y деп белгілейміз: a + b = {s1}, ab = √{P1}. a, b — {a} және {b}, сондықтан x = a², y = b². Жауабы: {o0_0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеулер жүйесін шешіңіз:\n√x − √y = {d1}\nxy = {P1}",
+   "fields": [
+    {
+     "label": "x",
+     "answer": "X"
+    },
+    {
+     "label": "y",
+     "answer": "Y"
+    }
+   ],
+   "explain": "a = √x, b = √y: a − b = {d1}, ab = √{P1} (теріс болмайды). Осыдан a = {a}, b = {b}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a",
+     "msg": "Бұл √x мәні, x табу үшін квадраттаңыз."
+    },
+    {
+     "field": 1,
+     "answer": "b",
+     "msg": "Бұл √y мәні, y табу үшін квадраттаңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңіз:\n√x + √y = {s1}\n{eq}",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(√x + √y)² = x + y + 2√(xy) = {s1}². Осыдан √(xy) табылады, сосын √x пен √y — квадрат теңдеудің түбірлері: {o2_0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңіз:\n√(x/y) + √(y/x) = {rr}\nx + y = {S4}",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = √(x/y) деп алсақ, t + 1/t = {rr}, t = {n} не (1/{n}). Сондықтан бір сан екіншісінен {n}² есе үлкен."
+  }
+ ]
+}

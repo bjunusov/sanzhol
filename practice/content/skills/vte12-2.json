@@ -1,0 +1,189 @@
+{
+ "id": "vte12-2",
+ "title": "x² + y² пен xy берілген жүйе",
+ "source": "Grade 9 textbooks, vte12-2",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "c": {
+   "pick": [
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3
+   ]
+  },
+  "e": {
+   "pick": [
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3
+   ]
+  },
+  "f": {
+   "pick": [
+    1,
+    4,
+    9,
+    16,
+    25
+   ]
+  },
+  "g": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "i": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "where": [
+  "a>Math.abs(b)",
+  "c>e",
+  "f!==g*g",
+  "i>j"
+ ],
+ "derive": {
+  "N": "x=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "SP": "a=>[...new Map(a.map(p=>[p.map(N).join('; '),p])).values()].sort((p,q)=>p[0]-q[0]||p[1]-q[1]||((p[2]||0)-(q[2]||0))).map(p=>'('+p.map(N).join('; ')+')').join(', ')",
+  "L": "t=>{let s='';for(const [c,v] of t){if(c===0)continue;const m=Math.abs(c);const b=(v&&m===1)?v:N(m)+v;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b;}return s||'0';}",
+  "FR": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b];}const g=a||1;const s=n*d<0?'−':'';n=Math.abs(n)/g;d=Math.abs(d)/g;return d===1?s+n:s+'('+n+'/'+d+')';}",
+  "S1": "a*a+b*b",
+  "P1": "a*b",
+  "u1": "(a+b)**2",
+  "w1": "(a-b)**2",
+  "four": "(p,q)=>SP([[p,q],[q,p],[-p,-q],[-q,-p]])",
+  "o0_0": "four(a,b)",
+  "o0_1": "four(a,-b)",
+  "o0_2": "SP([[a,b],[b,a]])",
+  "o0_3": "SP([[a,b],[-a,-b]])",
+  "S2": "c*c+e*e",
+  "P2": "c*e",
+  "s2": "c+e",
+  "d2": "c-e",
+  "h3": "g*g",
+  "T3": "h3*h3+f*f",
+  "P3": "f*h3",
+  "o2_0": "SP([[f,g],[f,-g],[h3,Math.sqrt(f)],[h3,-Math.sqrt(f)]])",
+  "o2_1": "SP([[f,g],[h3,Math.sqrt(f)]])",
+  "o2_2": "SP([[f,g],[-f,-g],[h3,Math.sqrt(f)],[-h3,-Math.sqrt(f)]])",
+  "o2_3": "SP([[f,g],[f,-g]])",
+  "S4": "i*i+j*j",
+  "P4": "-i*j",
+  "v4": "i-j",
+  "o3_0": "'±'+v4",
+  "o3_1": "'±'+(i+j)",
+  "o3_2": "N(v4)",
+  "o3_3": "'±'+v4*v4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңіз:\nx² + y² = {S1}\nxy = {P1}",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(x + y)² = {S1} + 2 · ({P1}) = {u1}, (x − y)² = {S1} − 2 · ({P1}) = {w1}. Төрт шешім шығады: {o0_0}."
+  },
+  {
+   "type": "number",
+   "text": "x пен y — оң сандар, x > y. Мына жүйе берілген:\nx² + y² = {S2}\nxy = {P2}\nx + y және x − y мәндерін табыңыз.",
+   "fields": [
+    {
+     "label": "x + y",
+     "answer": "s2"
+    },
+    {
+     "label": "x − y",
+     "answer": "d2"
+    }
+   ],
+   "explain": "(x + y)² = {S2} + 2 · {P2}, (x − y)² = {S2} − 2 · {P2}. Оң түбір аламыз: x + y = {s2}, x − y = {d2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "s2*s2",
+     "msg": "Бұл (x + y)² мәні, түбір алу керек."
+    },
+    {
+     "field": 1,
+     "answer": "d2*d2",
+     "msg": "Бұл (x − y)² мәні, түбір алу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "y² = t белгілеуін қолданып, жүйені шешіңіз:\nx² + y⁴ = {T3}\nxy² = {P3}",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = y² ≥ 0, x² + t² = {T3}, xt = {P3}. Мұнда x > 0. t мәнін тапқан соң y = ±√t болады: {o2_0}."
+  },
+  {
+   "type": "text",
+   "text": "x² + y² = {S4} және xy = {P4}. x + y қандай мәндер қабылдайды?",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(x + y)² = x² + y² + 2xy = {S4} + 2 · ({P4}), сондықтан x + y = ±{v4}."
+  }
+ ]
+}

@@ -1,0 +1,426 @@
+{
+ "id": "vsb02-2",
+ "title": "Диаметрге тірелген тік бұрышты қолданып бұрыш пен кесіндіні табу",
+ "source": "Grade 9 textbooks, SB02-2",
+ "params": {
+  "b": {
+   "int": [
+    20,
+    70
+   ]
+  },
+  "t": {
+   "pick": [
+    {
+     "x": 3,
+     "y": 4,
+     "d": 5
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "d": 10
+    },
+    {
+     "x": 9,
+     "y": 12,
+     "d": 15
+    },
+    {
+     "x": 12,
+     "y": 16,
+     "d": 20
+    },
+    {
+     "x": 15,
+     "y": 20,
+     "d": 25
+    },
+    {
+     "x": 7,
+     "y": 24,
+     "d": 25
+    }
+   ]
+  },
+  "m": {
+   "int": [
+    40,
+    140
+   ],
+   "step": 2
+  }
+ },
+ "derive": {
+  "c": "90-b",
+  "d": "t.d",
+  "x": "t.x",
+  "y": "t.y",
+  "ab": "(t.y*t.y-t.x*t.x)/t.d",
+  "ta": "2*Math.asin(t.x/t.d)*180/Math.PI",
+  "r": "180-m",
+  "h": "(180-m)/2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "AB — шеңбердің диаметрі, C нүктесі шеңбер бойында, ABC бұрышы {b}°. BAC бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "90-b",
+     "unit": "°"
+    }
+   ],
+   "explain": "Диаметрге тірелген ACB бұрышы 90°. BAC = 90° − {b}° = {c}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "180-b",
+     "msg": "ACB бұрышы 90° екенін ескеріңіз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180-2*b)*Math.PI/180)",
+       "5*Math.sin((180-2*b)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180-2*b)*Math.PI/180)",
+       "5*Math.sin((180-2*b)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "label": "A",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180-2*b)*Math.PI/180)",
+       "5*Math.sin((180-2*b)*Math.PI/180)"
+      ],
+      "label": "C",
+      "dir": "180-2*b"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "from": "180-b",
+      "to": "180",
+      "label": "{b}°",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "from": "0",
+      "to": "90-b",
+      "label": "?",
+      "size": 34
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Шеңбердің AB хордасы CD диаметріне параллель, A нүктесі C жағында. AC = {x} см, BC = {y} см. AB хордасының ұзындығын табыңыз.",
+   "fields": [
+    {
+     "answer": "(y*y-x*x)/d",
+     "unit": "см"
+    }
+   ],
+   "explain": "CBD — тік бұрышты: BD = AC = {x}, CD = √({x}² + {y}²) = {d}. B нүктесінен CD-ға түсірілген перпендикулярдың табаны D-дан {x}² : {d} қашықтықта. AB = {d} − 2 · {x}² : {d} = {ab} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180-ta)*Math.PI/180)",
+       "5*Math.sin((180-ta)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((ta)*Math.PI/180)",
+       "5*Math.sin((ta)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180-ta)*Math.PI/180)",
+       "5*Math.sin((180-ta)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((ta)*Math.PI/180)",
+       "5*Math.sin((ta)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": "[(6.4)*Math.cos((180-ta/2)*Math.PI/180),(6.4)*Math.sin((180-ta/2)*Math.PI/180)]",
+      "text": "{x} см"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "-5+0.7*(5*Math.cos(ta*Math.PI/180)+5)+0.6",
+       "0.7*5*Math.sin(ta*Math.PI/180)-0.7"
+      ],
+      "text": "{y} см"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "label": "C",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "label": "D",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180-ta)*Math.PI/180)",
+       "5*Math.sin((180-ta)*Math.PI/180)"
+      ],
+      "label": "A",
+      "dir": "180-ta"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((ta)*Math.PI/180)",
+       "5*Math.sin((ta)*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": "ta"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "AB хордасы {m}°-қа тең доғаны кереді, BC — диаметр. AB хордасы мен BC диаметрінің арасындағы бұрышты табыңыз.",
+   "fields": [
+    {
+     "answer": "(180-m)/2",
+     "unit": "°"
+    }
+   ],
+   "explain": "AC доғасы 180° − {m}° = {r}°. ABC бұрышы оның жартысы: {h}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m/2",
+     "msg": "Бұл C бұрышы. ABC бұрышы AC доғасына тіреледі."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((m+180)*Math.PI/180)",
+       "5*Math.sin((m+180)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "label": "C",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((m+180)*Math.PI/180)",
+       "5*Math.sin((m+180)*Math.PI/180)"
+      ],
+      "label": "A",
+      "dir": "m+180"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "from": "((180)+(m+180))/2+90",
+      "to": "((180)+(360))/2+90",
+      "label": "?",
+      "size": 34
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Центрі белгісіз шеңбердің центрін тік бұрышты үшбұрыш сызғыш (бұрыштық) арқылы қалай табуға болады?",
+   "options": [
+    "Тік бұрыш төбесін шеңберге қойып, қабырғалары қиған нүктелерді қосу; мұны екі рет жасап, кесінділердің қиылысуын алу",
+    "Тік бұрыш төбесін шеңберге қойып, бір қабырғасының бойынан орта нүктені белгілеу",
+    "Шеңберге тиетін екі жанама жүргізіп, олардың қиылысуын алу",
+    "Бір хорда жүргізіп, оның бір ұшын центр деп алу"
+   ],
+   "answerIndex": "0",
+   "explain": "Тік іштей бұрыш диаметрге тіреледі. Екі диаметрдің қиылысуы — центр."
+  }
+ ]
+}

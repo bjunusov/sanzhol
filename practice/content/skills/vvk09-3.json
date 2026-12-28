@@ -1,0 +1,209 @@
+{
+ "id": "vvk09-3",
+ "title": "Сызықтық комбинацияның координаталары мен ұзындығын табу",
+ "source": "Grade 9 textbooks, vvk09-3",
+ "params": {
+  "tr": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     6,
+     8,
+     10
+    ],
+    [
+     5,
+     12,
+     13
+    ],
+    [
+     8,
+     15,
+     17
+    ]
+   ]
+  },
+  "sx": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sy": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "l": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "bx": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "by": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "ux": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "uy": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "wx": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "wy": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "x1": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "y1": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "x2": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "y2": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "x3": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "y3": {
+   "int": [
+    -3,
+    3
+   ]
+  }
+ },
+ "where": [
+  "Number.isInteger((sx*tr[0]+l*bx)/k)",
+  "Number.isInteger((sy*tr[1]+l*by)/k)",
+  "Math.abs((sx*tr[0]+l*bx)/k)<=12",
+  "Math.abs((sy*tr[1]+l*by)/k)<=12",
+  "(k*ux+l*wx)!==0&&(k*uy+l*wy)!==0",
+  "(x2-x1+l*(x3-x2))!==0&&(y2-y1+l*(y3-y2))!==0"
+ ],
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "PT": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "RT": "(n)=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i}return n===1?String(k):(k===1?'':k)+'√'+n}",
+  "U": "(l)=>[...new Set(l)].slice(0,4)",
+  "px": "sx*tr[0]",
+  "py": "sy*tr[1]",
+  "z": "tr[2]",
+  "ax": "(px+l*bx)/k",
+  "ay": "(py+l*by)/k",
+  "va": "PT(ax,ay)",
+  "vb": "PT(bx,by)",
+  "r": "PT(px,py)",
+  "rx": "k*ux+l*wx",
+  "ry": "k*uy+l*wy",
+  "sa": "PT(ux,uy)",
+  "sb": "PT(wx,wy)",
+  "sr": "PT(rx,ry)",
+  "n": "rx*rx+ry*ry",
+  "o": "U([RT(n),String(n),String(Math.abs(rx)+Math.abs(ry)),RT(n+1),RT(2*n),RT(n+3)])",
+  "p1": "PT(x1,y1)",
+  "p2": "PT(x2,y2)",
+  "p3": "PT(x3,y3)",
+  "ab": "PT(x2-x1,y2-y1)",
+  "bc": "PT(x3-x2,y3-y2)",
+  "qx": "x2-x1+l*(x3-x2)",
+  "qy": "y2-y1+l*(y3-y2)",
+  "m": "qx*qx+qy*qy",
+  "it": "(x,y,s)=>PT(x,y)+', ұзындығы '+s",
+  "o3": "U([it(qx,qy,RT(m)),it(qx,qy,String(m)),it(-qx,-qy,RT(m)),it(qx+1,qy,RT((qx+1)**2+qy*qy)),it(qy,qx,RT(m)),it(qx,qy+1,RT(qx*qx+(qy+1)**2))])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "a⃗ = {va}, b⃗ = {vb}. |{k}a⃗ − {l}b⃗| табыңдар.",
+   "fields": [
+    {
+     "answer": "tr[2]"
+    }
+   ],
+   "explain": "{k}a⃗ − {l}b⃗ = {r}, ұзындығы {z}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(px)+Math.abs(py)",
+     "msg": "Координаталар квадраттарының қосындысынан түбір алыңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = {sa}, b⃗ = {sb}. {k}a⃗ + {l}b⃗ векторының ұзындығын табыңдар.",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен координаталары: {sr}. Ұзындығы {o.0}."
+  },
+  {
+   "type": "text",
+   "text": "A{p1}, B{p2}, C{p3}. AB⃗ + {l}BC⃗ векторының координаталары мен ұзындығы қандай?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AB⃗ = {ab}, BC⃗ = {bc}; нәтижесі {o3.0}."
+  }
+ ]
+}

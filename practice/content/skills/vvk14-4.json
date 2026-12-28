@@ -1,0 +1,189 @@
+{
+ "id": "vvk14-4",
+ "title": "Бағыттаушы вектор не бұрыштық коэффициент бойынша түзу теңдеуін жазу",
+ "source": "Grade 9 textbooks, vvk14-4",
+ "params": {
+  "p": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "x": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "y": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "t": {
+   "pick": [
+    {
+     "p": 3,
+     "q": 4,
+     "z": 5
+    },
+    {
+     "p": 4,
+     "q": 3,
+     "z": 5
+    },
+    {
+     "p": 6,
+     "q": 8,
+     "z": 10
+    },
+    {
+     "p": 5,
+     "q": 12,
+     "z": 13
+    },
+    {
+     "p": 8,
+     "q": 15,
+     "z": 17
+    },
+    {
+     "p": 12,
+     "q": 5,
+     "z": 13
+    }
+   ]
+  },
+  "i": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "j": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(p)!=Math.abs(q)",
+  "Math.abs(x)!=Math.abs(y)",
+  "q*x-p*y!=0",
+  "p*x+q*y!=0"
+ ],
+ "derive": {
+  "L0": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};const L=(a,b,c)=>TM([[a,'x'],[b,'y'],[c,'']])+' = 0';return ([...new Set([(L(q,-p,p*y-q*x)),(L(p,q,-(p*x+q*y))),(L(q,-p,q*x-p*y)),(L(q,p,-(q*x+p*y))),(L(p,-q,q*y-p*x+(q*y-p*x==p*y-q*x?1:0)))])])})()",
+  "o0_0": "L0[0]===undefined?'-0':L0[0]",
+  "o0_1": "L0[1]===undefined?'-1':L0[1]",
+  "o0_2": "L0[2]===undefined?'-2':L0[2]",
+  "o0_3": "L0[3]===undefined?'-3':L0[3]",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return ([...new Set([('x = '+TM([[x,''],[p,'t']])+', y = '+TM([[y,''],[q,'t']])),('x = '+TM([[p,''],[x,'t']])+', y = '+TM([[q,''],[y,'t']])),('x = '+TM([[x,''],[q,'t']])+', y = '+TM([[y,''],[p,'t']])),('x = '+TM([[-x,''],[p,'t']])+', y = '+TM([[-y,''],[q,'t']]))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "l1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return ('x = '+TM([[p,'t']])+', y = '+TM([[q,'t']]))})()",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return ([...new Set([('x = '+TM([[x,''],[p,'t']])+', y = '+TM([[y,''],[q,'t']])),('x = '+TM([[x,''],[-q,'t']])+', y = '+TM([[y,''],[p,'t']])),('x = '+TM([[p,''],[x,'t']])+', y = '+TM([[q,''],[y,'t']])),('x = '+TM([[-x,''],[p,'t']])+', y = '+TM([[-y,''],[q,'t']]))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]",
+  "mo": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return ('x = '+TM([[x,''],[i*t.p,'t']])+', y = '+TM([[y,''],[j*t.q,'t']]))})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "M₀({x}; {y}) нүктесі арқылы өтетін, бағыттаушы векторы p⃗({p}; {q}) болатын түзудің теңдеуін табыңыз.",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "L0.length>=4?0:-1",
+   "explain": "Канондық теңдеу: (x − x₀) : p = (y − y₀) : q. Пропорциядан q(x − x₀) − p(y − y₀) = 0."
+  },
+  {
+   "type": "text",
+   "text": "A({x}; {y}) нүктесі арқылы өтетін, бағыттаушы векторы m⃗({p}; {q}) болатын түзудің параметрлік теңдеуін табыңыз.",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "x = x₀ + pt, y = y₀ + qt."
+  },
+  {
+   "type": "text",
+   "text": "A({x}; {y}) нүктесі арқылы өтетін және {l1} түзуіне параллель түзудің параметрлік теңдеуін табыңыз.",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "Параллель түзулердің бағыттаушы векторы бірдей: ({p}; {q})."
+  },
+  {
+   "type": "number",
+   "text": "Нүкте түзу бойымен {mo} заңы бойынша қозғалады (t — уақыт, секунд; координаталар метрмен). Нүктенің жылдамдығын табыңыз.",
+   "fields": [
+    {
+     "unit": "м/с",
+     "answer": "t.z"
+    }
+   ],
+   "explain": "Жылдамдық векторы — t алдындағы коэффициенттер, оның ұзындығы: √({t.p}² + {t.q}²) = {t.z}.",
+   "mistakes": [
+    {
+     "answer": "t.p+t.q",
+     "msg": "Вектордың ұзындығы координаталарының қосындысы емес."
+    }
+   ]
+  }
+ ]
+}
