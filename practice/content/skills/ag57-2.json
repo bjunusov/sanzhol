@@ -82,7 +82,8 @@
   },
   "where": [
     "((L)=>{const c={};L.forEach(v=>c[v]=(c[v]||0)+1);const mx=Math.max(...Object.values(c));return mx>=2&&Object.values(c).filter(x=>x===mx).length===1})([r1,r2,r3,r4,r5,r6,r7].slice(0,n))",
-    "((s)=>Math.abs(s/n*10-Math.round(s/n*10))<1e-9)([r1,r2,r3,r4,r5,r6,r7].slice(0,n).map(r=>(ctx.base+r)*ctx.mult).reduce((a,v)=>a+v,0))"
+    "((s)=>Math.abs(s/n*10-Math.round(s/n*10))<1e-9)([r1,r2,r3,r4,r5,r6,r7].slice(0,n).map(r=>(ctx.base+r)*ctx.mult).reduce((a,v)=>a+v,0))",
+    "new Set([r1,r2,r3,r4,r5,r6,r7].slice(0,n)).size>=3"
   ],
   "derive": {
     "L": "[r1,r2,r3,r4,r5,r6,r7].slice(0,n).map(r=>(ctx.base+r)*ctx.mult)",
