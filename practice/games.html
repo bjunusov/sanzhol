@@ -174,7 +174,8 @@ function play(G) {
     const R = RACE[G.fmt] || RACE.baige;
     return G.teams.map((t) => `<div class="lane" style="--c:${t.c}"><span class="ln">${t.e} ${esc(t.n)}</span><div class="tr" style="background:${R[3]}"><span class="fl">${R[1]}</span><span class="hs" style="${R[2] ? "" : "transform:translateY(-50%)!important;"}left:calc(${Math.min(100, (t.pos / L) * 100)}% * 0.93 + 4px)">${R[0]}</span></div><span class="pt">${t.pos}/${L}</span></div>`).join("");
   };
-  const pw = () => (!G.pu ? "" : `<div class="pw">${G.teams.map((t, i) => `<span style="color:${t.c};font-weight:800">${t.e}</span><button data-i="${i}" data-k="x2" style="--c:${t.c}" class="${t.x2 ? "on" : ""}" ${t.used.x2 && !t.x2 ? "disabled" : ""}>⚡ ×2</button><button data-i="${i}" data-k="half" style="--c:${t.c}" ${t.used.half ? "disabled" : ""}>🔍 50/50</button>`).join("")}</div>`);
+  const SHF = ["millionaire", "auction", "boss", "boxes", "wheel"];
+  const pw = () => (!G.pu ? "" : `<div class="pw">${G.teams.map((t, i) => `<span style="color:${t.c};font-weight:800">${t.e}</span><button data-i="${i}" data-k="x2" style="--c:${t.c}" class="${t.x2 ? "on" : ""}" ${t.used.x2 && !t.x2 ? "disabled" : ""}>⚡ ×2</button><button data-i="${i}" data-k="half" style="--c:${t.c}" ${t.used.half ? "disabled" : ""}>🔍 50/50</button>${G.sec ? `<button data-i="${i}" data-k="time" style="--c:${t.c}" ${t.used.time ? "disabled" : ""}>⏳ +15с</button>` : ""}${SHF.includes(G.fmt) ? `<button data-i="${i}" data-k="shield" style="--c:${t.c}" class="${t.sh ? "on" : ""}" ${t.used.shield && !t.sh ? "disabled" : ""}>🛡 Қалқан</button>` : ""}`).join("")}</div>`);
   function show() {
     if (G.fmt !== "auction") return showMain();
     clearTimeout(timer); rev = false; awarded = []; const q = G.qs[G.i];
@@ -183,7 +184,7 @@ function play(G) {
     document.getElementById("bdgo").onclick = () => { const bs = [...g.querySelectorAll(".bd")].map((x) => Math.max(0, Math.min(+x.value || 0, G.teams[+x.dataset.i].pts))), top = Math.max(...bs); G.bid = Math.max(top, 1); G.bidder = bs.indexOf(top); showMain(); };
   }
   function showMain() {
-    clearTimeout(timer); rev = false; awarded = []; const q = G.qs[G.i];
+    clearTimeout(timer); rev = false; awarded = []; G.teams.forEach((t) => (t.sh = false)); const q = G.qs[G.i];
     const opts = q.options.map((o, i) => `<div class="gopt o${i}" data-i="${i}"><i>${LET[i]}</i><span>${q.type === "text" ? rich(o) : esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")}</span></div>`).join("");
     g.innerHTML = `<div id="trk">${track()}</div><div class="gq"><div class="hint">Сұрақ ${G.i + 1} / ${G.qs.length}${G.fmt === "millionaire" ? " · Кезек: " + G.teams[turnTeam()].e + " " + esc(G.teams[turnTeam()].n) : G.fmt === "auction" ? " · Жауап береді: " + G.teams[G.bidder].e + " " + esc(G.teams[G.bidder].n) + " (баға: " + G.bid + ")" : ""}</div><div class="qt" style="margin:8px 0 14px;font-size:clamp(24px,3.4vw,48px)">${rich(q.text)}</div>${G.sec ? '<div class="tbar"><i id="tb"></i></div>' : ""}<div class="go">${opts}</div>${pw()}
       <div class="ctl"><button class="gb" id="rv">Жауапты көрсету (Бос орын)</button><button class="gb alt" id="qt2">✕ Шығу</button></div></div>`;
@@ -192,7 +193,12 @@ function play(G) {
     if (G.sec) { const b = document.getElementById("tb"); requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = `width ${G.sec}s linear`; b.style.width = "0%"; })); timer = setTimeout(reveal, G.sec * 1000); clrTicks(); for (let k = 5; k >= 1; k--) if (G.sec > k) tickT.push(setTimeout(SFX.tick, (G.sec - k) * 1000)); }
   }
   const show2 = () => { const w = g.querySelector(".pw"); if (w) w.outerHTML = pw(); rebind(); };
-  function rebind() { const q = G.qs[G.i]; g.querySelectorAll(".pw button").forEach((b) => (b.onclick = () => { const t = G.teams[+b.dataset.i]; if (b.dataset.k === "x2") { if (t.x2) { t.x2 = false; t.used.x2 = false; } else if (!t.used.x2) { t.x2 = true; t.used.x2 = true; } } else if (!t.used.half) { t.used.half = true; [...g.querySelectorAll(".gopt")].filter((el) => !isRight(q, q.options[+el.dataset.i])).sort(() => Math.random() - 0.5).slice(0, 2).forEach((el) => el.classList.add("gone")); } show2(); })); }
+  function extraTime() {
+    if (!G.sec || rev) return; const tb = document.getElementById("tb"); if (!tb) return; const wnow = parseFloat(getComputedStyle(tb).width) / tb.parentElement.clientWidth, rem = Math.max(0, wnow) * G.sec * 1000 + 15000, w2 = Math.min(1, rem / (G.sec * 1000));
+    clearTimeout(timer); clrTicks(); tb.style.transition = "none"; tb.style.width = w2 * 100 + "%"; void tb.offsetWidth; tb.style.transition = `width ${rem / 1000}s linear`; tb.style.width = "0%"; timer = setTimeout(reveal, rem);
+    for (let k = 5; k >= 1; k--) if (rem / 1000 > k) tickT.push(setTimeout(SFX.tick, rem - k * 1000));
+  }
+  function rebind() { const q = G.qs[G.i]; g.querySelectorAll(".pw button").forEach((b) => (b.onclick = () => { const t = G.teams[+b.dataset.i], k = b.dataset.k; if (k === "x2") { if (t.x2) { t.x2 = false; t.used.x2 = false; } else if (!t.used.x2) { t.x2 = true; t.used.x2 = true; } } else if (k === "shield") { if (t.sh) { t.sh = false; t.used.shield = false; } else if (!t.used.shield) { t.sh = true; t.used.shield = true; } } else if (k === "time") { if (!t.used.time) { t.used.time = true; extraTime(); SFX.pop(); } } else if (!t.used.half) { t.used.half = true; [...g.querySelectorAll(".gopt")].filter((el) => !isRight(q, q.options[+el.dataset.i])).sort(() => Math.random() - 0.5).slice(0, 2).forEach((el) => el.classList.add("gone")); } show2(); })); }
   function reveal() {
     if (rev) return; rev = true; clearTimeout(timer); clrTicks(); SFX.ding(); const q = G.qs[G.i];
     g.querySelectorAll(".gopt").forEach((el) => el.classList.add(isRight(q, q.options[+el.dataset.i]) ? "right" : "dim")); const pww = g.querySelector(".pw"); if (pww) pww.remove();
@@ -212,7 +218,7 @@ function play(G) {
     g.querySelectorAll(".bx").forEach((b) => (b.onclick = () => {
       const r = picks[+b.dataset.k]; g.querySelectorAll(".bx").forEach((x) => (x.onclick = null)); SFX.pop(); b.classList.add("open"); b.textContent = r[0]; G.bag.splice(G.bag.indexOf(r), 1);
       if (r[1] === "steal") { const v = G.teams.filter((x, k) => k !== ti).sort((a, b) => b.pts - a.pts)[0]; const take = v ? Math.min(2, v.pts) : 0; if (v) { v.pts -= take; } t.pts += take; $("bxm") ; document.getElementById("bxm").textContent = v ? `${t.e} ${esc(t.n)} ${esc(v.n)} командасынан ${take} ұпай ұрлады!` : ""; }
-      else { t.pts = Math.max(0, t.pts + r[1]); document.getElementById("bxm").textContent = `${t.e} ${esc(t.n)}: ${r[0]}`; }
+      else { t.pts = Math.max(0, t.pts + (r[1] < 0 && t.sh ? 0 : r[1])); document.getElementById("bxm").textContent = `${t.e} ${esc(t.n)}: ${r[0]}${r[1] < 0 && t.sh ? " 🛡 қорғалды" : ""}`; }
       g.querySelector("#trk").innerHTML = track(); setTimeout(() => boxTurn(queue.slice(1), then), 1600);
     }));
   }
@@ -223,14 +229,14 @@ function play(G) {
     g.innerHTML = `<div id="trk">${track()}</div><div class="gq"><div class="big" style="font-size:clamp(26px,4vw,46px)">${t.e} ${esc(t.n)}: дөңгелекті айналдыр!</div><span class="whl" id="whl">🎡</span><div class="big" id="wr" style="font-size:clamp(30px,5vw,60px);min-height:1.3em"></div></div>`;
     requestAnimationFrame(() => document.getElementById("whl").classList.add("spin")); for (let k = 0; k < 14; k++) setTimeout(SFX.tick, k * k * 11 + k * 40);
     setTimeout(() => {
-      let m = r[0]; if (r[1] === "dbl") t.pts = Math.min(t.pts * 2, t.pts + 10); else if (r[1] === "steal") { const v = G.teams.filter((x, k) => k !== ti).sort((a, b) => b.pts - a.pts)[0], take = v ? Math.min(2, v.pts) : 0; if (v) v.pts -= take; t.pts += take; m = `🎯 ${take} ұпай ұрланды`; } else t.pts = Math.max(0, t.pts + r[1]);
+      let m = r[0]; if (r[1] === "dbl") t.pts = Math.min(t.pts * 2, t.pts + 10); else if (r[1] === "steal") { const v = G.teams.filter((x, k) => k !== ti).sort((a, b) => b.pts - a.pts)[0], take = v ? Math.min(2, v.pts) : 0; if (v) v.pts -= take; t.pts += take; m = `🎯 ${take} ұпай ұрланды`; } else t.pts = Math.max(0, t.pts + (r[1] < 0 && t.sh ? 0 : r[1]));
       document.getElementById("wr").textContent = m; SFX.ding(); g.querySelector("#trk").innerHTML = track(); setTimeout(() => wheelTurn(queue.slice(1), then), 1600);
     }, 2300);
   }
   function apply() {
     const msgs = []; { const qq = G.qs[G.i]; G.log[G.i] = { sid: qq.sid, text: qq.text, ok: awarded.length, n: TUGLIKE || TURN ? 1 : G.teams.length }; }
-    if (G.fmt === "millionaire") { const t = G.teams[G.i % G.teams.length]; if (awarded.length) { t.pos++; msgs.push("✅"); } else t.pos = t.pos >= 5 ? 5 : 0; t.x2 = false; return advance(t.pos >= 10, msgs); }
-    if (G.fmt === "auction") { const t = G.teams[G.bidder]; if (awarded.length) t.pts += G.bid; else t.pts = Math.max(0, t.pts - G.bid); t.x2 = false; return advance(false, msgs); }
+    if (G.fmt === "millionaire") { const t = G.teams[G.i % G.teams.length]; if (awarded.length) { t.pos++; msgs.push("✅"); } else if (!t.sh) t.pos = t.pos >= 5 ? 5 : 0; t.x2 = false; return advance(t.pos >= 10, msgs); }
+    if (G.fmt === "auction") { const t = G.teams[G.bidder]; if (awarded.length) t.pts += G.bid; else if (!t.sh) t.pts = Math.max(0, t.pts - G.bid); t.x2 = false; return advance(false, msgs); }
     if (G.fmt === "wheel") { G.teams.forEach((t, i) => { if (awarded.includes(i)) t.pts += t.x2 ? 2 : 1; t.x2 = false; }); return wheelTurn(awarded.slice(), () => { g.innerHTML = '<div id="trk"></div>'; if (G.i + 1 >= G.qs.length) fin(); else { G.i++; show(); } }); }
     if (G.fmt === "ttt") {
       const w = awarded[0]; G.teams.forEach((t) => (t.x2 = false)); if (w === undefined) return nextTtt();
@@ -254,7 +260,7 @@ function play(G) {
     }
     if (G.fmt === "boss") {
       const dmg = awarded.reduce((a, i) => a + (G.teams[i].x2 ? 2 : 1), 0); G.hp -= dmg; let hurt = false;
-      if (awarded.length * 2 < G.teams.length) { G.hearts--; hurt = true; }
+      if (awarded.length * 2 < G.teams.length) { if (G.teams.some((t) => t.sh)) msgs.push("🛡"); else { G.hearts--; hurt = true; } }
       G.teams.forEach((t, i) => { if (awarded.includes(i)) t.streak++; else t.streak = 0; t.x2 = false; });
       g.querySelector("#trk").innerHTML = track(); const bi = document.getElementById("bi"); if (bi && dmg) { bi.classList.add("hit"); SFX.boom(); } if (hurt) setTimeout(SFX.sad, 400);
       const over = G.hp <= 0 || G.hearts <= 0; if (hurt) msgs.push("💔");
@@ -297,10 +303,10 @@ function play(G) {
   }
   function fin() { finBase(); try { addTrophy(); } catch (e) { console.error(e); } { const lost = G.fmt === "boss" && G.hp > 0; if (lost) SFX.sad(); else { SFX.fan(); confetti(); } } try { addReport(); } catch (e) { console.error(e); } try { addPrizes(); } catch (e) { console.error(e); } }
   function finBase() {
-    if (G.fmt === "boss") { const win = G.hp <= 0; g.innerHTML = `<div class="gq"><div class="big">${win ? "🏆 Айдаһар жеңілді!" : "😈 Айдаһар жеңді..."}</div><p class="hint" style="font-size:24px">${win ? "Бүкіл сынып бірігіп жеңді! Ұжым — күш! 💪" : "Қайта көріңіздер: бірге жеңуге болады!"}</p><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`; document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; G.hp = G.hp0; G.hearts = 5; show(); }; document.getElementById("ex").onclick = quit; return; }
+    if (G.fmt === "boss") { const win = G.hp <= 0; g.innerHTML = `<div class="gq"><div class="big">${win ? "🏆 Айдаһар жеңілді!" : "😈 Айдаһар жеңді..."}</div><p class="hint" style="font-size:24px">${win ? "Бүкіл сынып бірігіп жеңді! Ұжым — күш! 💪" : "Қайта көріңіздер: бірге жеңуге болады!"}</p><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`; document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { streak: 0, x2: false, sh: false, used: { x2: false, half: false, time: false, shield: false } })); G.i = 0; G.hp = G.hp0; G.hearts = 5; show(); }; document.getElementById("ex").onclick = quit; return; }
     const key = ["boxes", "wheel", "auction"].includes(G.fmt) ? "pts" : ["football", "kokpar", "ttt"].includes(G.fmt) ? "goals" : "pos", r = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && (r[0][key] || 0) === (r[1][key] || 0);
     g.innerHTML = `<div class="gq"><div class="big">${tie ? "🤝 Тең!" : "🏆 " + esc(r[0].n) + " жеңді!"}</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 && !tie ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t[key] || 0}</em></div>`).join("")}</div><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`;
-    document.getElementById("again").onclick = () => { G.pos = 0; G.poss = -1; G.board = Array(9).fill(-1); G.teams.forEach((t) => (t.goals = 0)); G.teams.forEach((t) => Object.assign(t, { pos: 0, pts: 0, streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; show(); }; document.getElementById("ex").onclick = quit;
+    document.getElementById("again").onclick = () => { G.pos = 0; G.poss = -1; G.board = Array(9).fill(-1); G.teams.forEach((t) => (t.goals = 0)); G.teams.forEach((t) => Object.assign(t, { pos: 0, pts: 0, streak: 0, x2: false, sh: false, used: { x2: false, half: false, time: false, shield: false } })); G.i = 0; show(); }; document.getElementById("ex").onclick = quit;
   }
   document.onkeydown = (e) => { if (g.hidden || e.code !== "Space") return; e.preventDefault(); const nx = document.getElementById("nx"), rv = document.getElementById("rv"); (nx || rv) && (nx || rv).click(); };
   show();
