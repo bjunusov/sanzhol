@@ -3,6 +3,7 @@
 // Generates 500 questions per skill and checks them. Run after adding or editing any skill.
 const fs = require("fs"), path = require("path");
 const E = require("../engine.js");
+const F = require("../figure.js");
 const root = path.join(__dirname, "..", "content");
 const index = JSON.parse(fs.readFileSync(path.join(root, "index.json"), "utf8"));
 let bad = 0, total = 0;
@@ -14,8 +15,10 @@ for (const file of targets) {
   try {
     for (let i = 0; i < 500; i++) {
       const q = E.makeQuestion(skill);
-      total++; seen.add(q.text); types[q.type] = (types[q.type] || 0) + 1;
+      total++; seen.add(q.text + JSON.stringify(q.figure || "")); types[q.type] = (types[q.type] || 0) + 1;
       if (/[{}]|NaN|undefined|Infinity/.test(q.text + q.explain + (q.unit || "") + E.correctText(q))) throw new Error("bad text: " + q.text);
+      // makeQuestion already rejects a wrong description; this also checks the stored form (test links) can be drawn
+      if (q.figure && !F.svg(JSON.parse(JSON.stringify(q.figure))).includes("<svg")) throw new Error("picture cannot be drawn: " + q.text);
       if (q.type === "choice") {
         if (new Set(q.options).size !== 4 || !q.options.includes(q.answer)) throw new Error("bad options: " + q.text);
         if (!E.check(q, q.answer)) throw new Error("choice answer rejected");

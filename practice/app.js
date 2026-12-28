@@ -18,6 +18,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const DIFF = ["", "Өте жеңіл", "Жеңіл", "Орташа", "Күрделі", "Өте күрделі"];
 const dots = (n) => n ? `<span class="dif" title="Күрделілігі: ${DIFF[n]}">${"●".repeat(n)}<i>${"●".repeat(5 - n)}</i></span>` : "";
 const code = (id) => id.replace("-", ".").toUpperCase();
+const fig = (q) => window.SanzholFigure.svg(q.figure); // picture of a question, "" if it has none
 const cache = {};
 async function load(path) {
   if (!cache[path]) {
@@ -568,7 +569,7 @@ async function placeRun(R) {
   const skill = await load("content/" + meta.file);
   let q = E.makeQuestion(skill); for (let i = 0; i < 8 && q.type === "order"; i++) q = E.makeQuestion(skill);
   R.cur = { ch, meta, q, d };
-  let body = `<a class="back" href="#/placement">← Тоқтату</a><p class="sub">Тарау ${R.ci + 1} / ${R.ids.length} · сұрақ ${R.qi + 1} / 3 · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>`;
+  let body = `<a class="back" href="#/placement">← Тоқтату</a><p class="sub">Тарау ${R.ci + 1} / ${R.ids.length} · сұрақ ${R.qi + 1} / 3 · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>${fig(q)}`;
   if (q.type === "text") body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
   else if (q.type === "choice") body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
   else body += q.fields.map((f, i) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" data-i="${i}" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Жауап беру</button><button class="btn alt" id="skip">Білмеймін</button>`;
@@ -617,7 +618,7 @@ async function drillRun(index, chapId) {
   const next = () => {
     let sk = skills[Math.floor(Math.random() * skills.length)]; q = E.makeQuestion(sk);
     for (let i = 0; i < 8 && q.type === "order"; i++) q = E.makeQuestion(sk);
-    let b = `<div class="row" style="justify-content:space-between"><b id="dt" style="font-size:28px">${left}</b><span>✔ <b id="dr">${right}</b> &nbsp; ✘ ${wrong}</span></div><div class="mini"><i id="dbar" style="width:${(left / 60) * 100}%"></i></div><p class="q">${rich(q.text)}</p>`;
+    let b = `<div class="row" style="justify-content:space-between"><b id="dt" style="font-size:28px">${left}</b><span>✔ <b id="dr">${right}</b> &nbsp; ✘ ${wrong}</span></div><div class="mini"><i id="dbar" style="width:${(left / 60) * 100}%"></i></div><p class="q">${rich(q.text)}</p>${fig(q)}`;
     if (q.type === "text") b += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
     else if (q.type === "choice") b += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
     else b += q.fields.map((f) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Жауап</button>`;
@@ -655,14 +656,14 @@ async function bossRun(index, chapId) {
   const ask = () => {
     if (i >= 10) return end();
     let q = E.makeQuestion(skills[i]); for (let k = 0; k < 8 && q.type === "order"; k++) q = E.makeQuestion(skills[i]);
-    let b = `<a class="back" href="#/path">← Тоқтату</a>${hp()}<p class="sub">Сұрақ ${i + 1} / 10 · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>`;
+    let b = `<a class="back" href="#/path">← Тоқтату</a>${hp()}<p class="sub">Сұрақ ${i + 1} / 10 · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>${fig(q)}`;
     if (q.type === "text") b += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
     else if (q.type === "choice") b += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
     else b += q.fields.map((f) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Соққы беру ⚔️</button>`;
     app.innerHTML = b;
     const fin = (ok, resp) => {
       if (ok) hits++;
-      app.innerHTML = `${hp()}<h2>${ok ? "💥 Дәл тидің!" : "🛡 Босс қорғанды"}</h2><p class="q">${rich(q.text)}</p><div class="keyline" style="background:${ok ? "#e8f7ee" : "#fdecea"};padding:8px 12px;border-radius:10px">${!ok && E.diagnose(q, resp) ? `<div style="margin-bottom:6px">💡 <b>Ықтимал қате:</b> ${rich(E.diagnose(q, resp))}</div>` : ""}<b>Дұрыс жауап:</b> ${rich(E.correctText(q))}${q.explain ? `<div class="sub" style="margin:4px 0 0">${rich(q.explain)}</div>` : ""}</div><button class="btn" id="nx">${i === 9 ? "Нәтиже" : "Келесі сұрақ →"}</button>`;
+      app.innerHTML = `${hp()}<h2>${ok ? "💥 Дәл тидің!" : "🛡 Босс қорғанды"}</h2><p class="q">${rich(q.text)}</p>${fig(q)}<div class="keyline" style="background:${ok ? "#e8f7ee" : "#fdecea"};padding:8px 12px;border-radius:10px">${!ok && E.diagnose(q, resp) ? `<div style="margin-bottom:6px">💡 <b>Ықтимал қате:</b> ${rich(E.diagnose(q, resp))}</div>` : ""}<b>Дұрыс жауап:</b> ${rich(E.correctText(q))}${q.explain ? `<div class="sub" style="margin:4px 0 0">${rich(q.explain)}</div>` : ""}</div><button class="btn" id="nx">${i === 9 ? "Нәтиже" : "Келесі сұрақ →"}</button>`;
       document.getElementById("nx").onclick = () => { i++; ask(); };
     };
     if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)))));
@@ -777,7 +778,7 @@ function meter(s) {
 
 function draw(s) {
   const q = s.q;
-  let body = `<p class="q">${rich(q.text)}</p>`;
+  let body = `<p class="q">${rich(q.text)}</p>${fig(q)}`;
   if (q.type === "text") {
     body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
   } else if (q.type === "choice") {
@@ -828,7 +829,7 @@ function answer(s, response, el) {
   if (q.type === "choice" && !right) app.querySelectorAll(".opt").forEach((b) => Number(b.dataset.v) === q.answer && b.classList.add("ok"));
   if (q.type === "text" && !right) app.querySelectorAll(".opt").forEach((b) => b.dataset.t === q.answer && b.classList.add("ok"));
   if (right) { s.right++; s.score = Math.min(100, s.score + (s.score >= 80 ? 5 : 10)); }
-  else { s.score = Math.max(0, s.score - 15); s.wrong.push(q.text.replace(/\n/g, " ") + " → " + E.correctText(q)); }
+  else { s.score = Math.max(0, s.score - 15); s.wrong.push(q.text.replace(/\n/g, " ") + " → " + E.correctText(q)); if (q.figure) (s.figs ||= {})[s.wrong.length - 1] = fig(q); }
   const pp = progress[s.meta.id] || {}, b0 = boxOf(pp), now = Date.now();
   // spaced repetition: a right answer moves the skill up one box (at most once per 12 hours), a wrong one sends it back to box 0
   if (s.score >= 100 && !pp.mastered) { addXP(50); qTick("mast"); }
@@ -866,7 +867,7 @@ function summary(s, mastered) {
   app.innerHTML = `<div class="big">${mastered ? "🏅" : s.right >= s.asked * 0.7 ? "👍" : "💪"}</div>
     <div class="score">${s.right} / ${s.asked}</div>
     <p class="sub" style="text-align:center">${esc(s.meta.title)}<br>Деңгей: ${s.score}/100</p>
-    ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w) => `<div class="wrong">${rich(w)}</div>`).join("")}` : ""}
+    ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w, i) => `<div class="wrong">${rich(w)}${(s.figs || {})[i] || ""}</div>`).join("")}` : ""}
     <button class="btn" id="more">${mastered ? "Тағы жаттығу" : "Жалғастыру"}</button>
     <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="${s.back.href}">Дағдылар</a>
     <p class="sub" style="margin-top:22px">Нәтижені мұғалімге жіберу үшін көшіріп ал:</p><textarea readonly>${esc(report)}</textarea>`;

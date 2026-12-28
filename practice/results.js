@@ -286,6 +286,7 @@ const richT = (t) => { const fr = (n, d) => `<span class="fr"><span>${n}</span><
   .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${fr(n, d)}</span>`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => fr(n, d))
   .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${fr(n, d)}</span>`).replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => fr(n, d)); };
 const LETS = "ABCDE";
+const figT = (q) => window.SanzholFigure.svg(q.figure);
 async function lessonPlan() {
   if (!LAST || !LAST.weak.length) { alert("Бұл топта әлсіз дағды жоқ (барлығы 60%-дан жоғары) — сабақ жоспары керек емес."); return; }
   const E = window.SanzholEngine, V = window.SANZHOL_V || "";
@@ -295,7 +296,7 @@ async function lessonPlan() {
   const sameChap = Object.keys(diffOf).filter((x) => chapOf[x] === chapOf[W0] && !LAST.weak.includes(x)).sort((a, b) => diffOf[a] - diffOf[b] || (a < b ? -1 : 1));
   const warm = sameChap[0] || W0;
   const gen = async (id, n, needExplain) => { const sk = await getSk(id), out = []; for (let i = 0; i < n * 6 && out.length < n; i++) { const q = E.makeQuestion(sk); if (q.type === "order") continue; if (needExplain && !q.explain) continue; out.push({ id, q }); } return out; };
-  const qHtml = (it, no, showKey) => { const q = it.q; let h = `<div class="qi"><b>${no}.</b> ${richT(q.text)}`;
+  const qHtml = (it, no, showKey) => { const q = it.q; let h = `<div class="qi"><b>${no}.</b> ${richT(q.text)}${figT(q)}`;
     if (q.type === "choice") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
     else if (q.type === "text") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div>`;
     else if (q.type === "number") h += q.fields.map((f) => `<div class="ans">${f.label ? richT(f.label) + " " : "Жауабы: "}<i></i> ${esc(f.unit || "")}</div>`).join("");
@@ -311,7 +312,7 @@ async function lessonPlan() {
       for (const r of LAST.rows) if (r.testId === t.id) { const a = r.answers[it.n]; if (!a) continue; n++; const l = a.l || "—"; cnt[l] = (cnt[l] || 0) + 1; }
       if (!n) continue;
       const ix = LETS.indexOf(it.key);
-      parts.push(`<div class="qi"><b>Тесттегі есеп (${esc(t.name)}, №${it.n}):</b> ${richT(it.text)}<div>${it.opts.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div>
+      parts.push(`<div class="qi"><b>Тесттегі есеп (${esc(t.name)}, №${it.n}):</b> ${richT(it.text)}${figT(it)}<div>${it.opts.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div>
         <div class="keyline"><b>Дұрыс жауап: ${esc(it.key)}</b> (${ix >= 0 ? richT(it.opts[ix]) : ""}). Оқушылардың жауабы: ${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([l, c]) => `${esc(l)} — ${c}${l === it.key ? " ✔" : ""}`).join(", ")} (барлығы ${n})</div></div>`);
     }
     return parts.join("");
@@ -351,7 +352,7 @@ async function notebook(key) {
   const ids = Object.keys(bad).slice(0, 15);
   if (!ids.length) { alert("Бұл оқушының қатесі жоқ — дәптер керек емес."); return; }
   const ans = (q) => q.type === "choice" ? LETS[q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9)] + ") " + E.correctText(q) : q.type === "text" ? LETS[q.options.indexOf(q.answer)] + ") " + q.answer : E.correctText(q);
-  const qh = (q, no) => { let h = `<div class="qi"><b>${no}</b> ${richT(q.text)}`;
+  const qh = (q, no) => { let h = `<div class="qi"><b>${no}</b> ${richT(q.text)}${figT(q)}`;
     if (q.type === "choice") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
     else if (q.type === "text") h += `<div>${q.options.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div>`;
     else if (q.type === "number") h += q.fields.map((f) => `<div class="ans">${f.label ? richT(f.label) + " " : "Жауабы: "}<i></i> ${esc(f.unit || "")}</div>`).join("");
@@ -360,11 +361,11 @@ async function notebook(key) {
   for (const id of ids) {
     const sk = await (await fetch(`content/skills/${id}.json?v=${V}`)).json(); let ex = null, pr = [];
     for (let i = 0; i < 30 && !ex; i++) { const q = E.makeQuestion(sk); if (q.type !== "order" && q.explain) ex = q; }
-    for (let i = 0; i < 30 && pr.length < 2; i++) { const q = E.makeQuestion(sk); if (q.type !== "order" && (!ex || q.text !== ex.text)) pr.push(q); }
+    for (let i = 0; i < 30 && pr.length < 2; i++) { const q = E.makeQuestion(sk); if (q.type !== "order" && (!ex || q.text + figT(q) !== ex.text + figT(ex))) pr.push(q); }
     body += `<section class="lp"><h2>${code(id)} ${esc(titles[id] || "")}</h2>` + bad[id].map((x) => {
       const ix = LETS.indexOf(x.it.key), chosen = x.a.l ? esc(x.a.l) : "жауап жоқ";
-      return `<div class="qi"><b>Тесттегі есеп (${esc(x.t.name)}, №${x.it.n}):</b> ${richT(x.it.text)}<div>${x.it.opts.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div><div class="keyline">Сенің жауабың: <b>${chosen}</b> · Дұрыс жауап: <b>${esc(x.it.key)}</b>${ix >= 0 ? ` (${richT(x.it.opts[ix])})` : ""}</div></div>`; }).join("") +
-      (ex ? `<h3>Қалай шешеміз (ұқсас есеп)</h3><div class="qi">${richT(ex.text)}<div class="keyline"><b>Жауабы:</b> ${richT(ans(ex))}<div class="sub" style="margin:2px 0 0">${richT(ex.explain)}</div></div></div>` : "") +
+      return `<div class="qi"><b>Тесттегі есеп (${esc(x.t.name)}, №${x.it.n}):</b> ${richT(x.it.text)}${figT(x.it)}<div>${x.it.opts.map((o, i) => `<span class="o">${LETS[i]}) ${richT(o)}</span>`).join("")}</div><div class="keyline">Сенің жауабың: <b>${chosen}</b> · Дұрыс жауап: <b>${esc(x.it.key)}</b>${ix >= 0 ? ` (${richT(x.it.opts[ix])})` : ""}</div></div>`; }).join("") +
+      (ex ? `<h3>Қалай шешеміз (ұқсас есеп)</h3><div class="qi">${richT(ex.text)}${figT(ex)}<div class="keyline"><b>Жауабы:</b> ${richT(ans(ex))}<div class="sub" style="margin:2px 0 0">${richT(ex.explain)}</div></div></div>` : "") +
       `<h3>Өзің шығар</h3>` + pr.map((q) => { no++; keys.push(`${no}. ${ans(q)}`); return qh(q, no + "."); }).join("") + `</section>`;
   }
   $("lesson").innerHTML = `<div class="noprint row"><button class="dbtn" id="lback">← Артқа</button><button class="dbtn solid" id="lprint">Басып шығару / PDF</button></div>
