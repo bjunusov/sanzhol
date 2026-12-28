@@ -262,13 +262,13 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - The site has no pictures: drawing, measuring and figure tasks were turned into word descriptions or multiple choice, or left out of the skill.
 - The 111 "existing" matches were not re-verified against their generators.
 
-## New grade 6 textbook skills built (on the session branch, not merged; 2026-12-28)
+## New grade 6 textbook skills built (merged 2026-12-28)
 - All grade 6 Kazakh textbooks (both publishers) sorted chapter by chapter: 403 skills; map in `practice/content/proposals/books-g6-deep-map.json` (ids and skill names only).
 - 230 generators for the new and partly new ones: topics `g6-rp, g6-in, g6-as, g6-md, g6-ae, g6-eq, g6-iq, g6-co, g6-sg, g6-sy` (ids `hrp01-1` etc.), placed in the grade 6 chapters (confidence "m").
 - Checked: check-skills ok, coverage STALE 0, all 230 open on screen without errors. No teacher review; Kazakh needs a native check.
 - Picture tasks (number lines, graphs, figures) are described in words; 6 drawing/measuring skills not built. The Mektep teacher's guide was not sorted.
 
-## Grade 7 and deeper grade 6 (on the session branch, not merged; 2026-12-28)
+## Grade 7 and deeper grade 6 (merged 2026-12-28)
 - Grade 7 (newest 2025 editions: both algebra and both geometry books): 429 generators (ids j..), 10 chapters in the grade 7 view (curriculum.json), home page has a 7-сынып button. Proposal map: proposals/books-g7-map.json.
 - Grade 6 second pass: gaps and too-broad skills filled; 425 grade 6 textbook generators (ids h..) in total.
 - Pictures: a variant can have a "figure" (practice/figure.js, format in SKILL-FORMAT.md). Small exact decimals are no longer rounded away.
@@ -277,7 +277,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Next: grade 7 second pass, then grades 8 and 9.
 
 
-## Grade 8 (on the session branch, not merged; 2026-12-28)
+## Grade 8 (merged 2026-12-28)
 - All grade 8 books in the Drive folder (2018 editions, no newer ones there): 14 topics sorted into 603 skills, 603 generators (ids q..), 14 chapters in the grade 8 view, home page has a 8-сынып button. Proposal map: proposals/books-g8-map.json.
-- Grade 8 has NOT had the separate "check every question" pass that grades 6 and 7 had. Teacher review and native Kazakh check are still needed.
+- Grades 6, 7 and 8 have all had a separate "check every question" pass. Teacher review and native Kazakh check are still needed.
 - Scans gsm pages 104-105 are blank (start of the Smirnov area section is lost). Several book misprints and ambiguous exercises were not copied.
