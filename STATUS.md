@@ -214,4 +214,5 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - `practice/content/proposals/books-g5-deep-map.json`: both Kazakh textbooks, 424 atomic skills, 2599 entries (ids and skill names only), 95 unassigned. 111 skills marked existing, 147 new but partly covered, 166 new (matched mostly by title; check generators before reusing).
 - Replaces the shallow `books-g5-kk-map.json` as the basis for new generators. Nothing is built or applied yet.
 - Teacher reviews the private board "Grade 5 sorting: review boards" (claude.ai/artifact/9iZnuwPxs426y73iFpnW59) and pastes "Copy my decisions" back. Exercise text lives only there.
-- Open: drawing/measuring tasks (multiple-choice or leave out), decimal word problems separate or merged with fraction ones, mistakes found in the books, native Kazakh check of titles.
+- Teacher decided: drawing/measuring tasks become multiple-choice questions.
+- Open: decimal word problems separate or merged with fraction ones, mistakes found in the books, native Kazakh check of titles.
