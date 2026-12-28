@@ -52,6 +52,7 @@ async function route() {
     if (page === "quiz") return quizPage(index, a);
     if (page === "team") return teamPage(a);
     if (page === "goal") return goalPage(a);
+    if (page === "prize") return prizePage(a);
     if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
@@ -468,6 +469,17 @@ function seasonPage() {
       <span>${SEASON_TIERS.map((t) => `${n >= t[0] ? t[1] : "⚪"} ${t[0]} күн`).join(" · ")}</span>${nx ? `<span style="display:block;margin-top:6px">Келесі медальға ${nx[0] - n} күн қалды 💪</span>` : `<span style="display:block;margin-top:6px">🎉 Ең жоғары медаль алынды!</span>`}</div>
     <h2>Өткен маусымдар</h2>${Object.keys(hist).length ? Object.keys(hist).sort((a, b) => b - a).map((id) => { const si2 = seasonInfo(new Date(SEASON0 + id * SEASON_LEN * 864e5).toISOString().slice(0, 10)); return `<p class="sub">${si2.th[0]} ${esc(si2.th[1])} · ${hist[id].n} күн · ${hist[id].m || "—"}</p>`; }).join("") : '<p class="sub">Әлі аяқталған маусым жоқ.</p>'}`;
 }
+// ---- Game prizes: a team prize link from the teacher's game (XP + game medal, claimed once); never touches mastery scores
+function prizePage(codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.i || !d.xp) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  const med = store.get("sanzhol.gamemedals", []), done = med.some((x) => x.i === d.i);
+  if (!done) { med.push({ i: d.i, f: d.f, m: d.m, t: d.t, d: d.d }); store.set("sanzhol.gamemedals", med.slice(-100)); addXP(Math.min(60, +d.xp || 0)); }
+  app.innerHTML = `<div class="big">${esc(d.m)}</div><h1 style="text-align:center">${done ? "Сыйлық бұрын алынған" : "🎁 Сыйлық алынды!"}</h1><p class="sub" style="text-align:center">${esc(d.f)} · ${esc(d.t)} командасы · ${esc(d.d)}</p>${done ? "" : `<div class="score">+${Math.min(60, +d.xp || 0)} XP</div>`}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/me">Жетістіктерім</a>`;
+}
+function gameMedalsBox() {
+  const med = store.get("sanzhol.gamemedals", []); if (!med.length) return "";
+  return `<h2>🎮 Ойын медальдары (${med.length})</h2><div class="card" style="background:#fff"><span style="font-size:30px;letter-spacing:4px">${med.slice(-12).reverse().map((x) => esc(x.m)).join(" ")}</span><span>Соңғысы: ${esc(med[med.length - 1].f)} · ${esc(med[med.length - 1].d)}</span></div>`;
+}
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
   { ic: "👋", t: "Санжолға қош келдің!", x: "Мұнда математиканы ойнап жаттығасың. Басты беттегі үлкен көк батырма сені келесі қадамға апарады." },
@@ -626,7 +638,7 @@ function recordPractice(right) {
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}${gameMedalsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
     ${remBox()}${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
