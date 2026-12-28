@@ -43,6 +43,8 @@ Write **OK**, **Problem** (something broke or is wrong) or **Confusing** (works,
 
 **A11. Phone comfort.** Rotate the phone. Zoom the page. Use it with one thumb. Are buttons big enough? Is any text cut off?
 
+**A11b. Welcome back.** (Needs a student who has not practised for 3+ days. If you cannot wait, ask the owner to simulate it.) The home page should show a green card "👋 Қайта оралғаныңа қуаныштымыз!". Press it: exactly 3 easy questions. The text should feel friendly, not scolding.
+
 **A12. Wrong turns.** Press the browser's Back button in the middle of a skill. Close the tab and reopen the site: is your progress still there?
 
 ---
