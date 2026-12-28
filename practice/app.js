@@ -44,6 +44,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "map") return mapPage(index);
+    if (page === "cards") return cardsPage(index);
     if (page === "placement") return placementPage(index);
     if (page === "duel") return duelPage(index, a);
     if (page === "quiz") return quizPage(index, a);
@@ -427,6 +428,22 @@ function goalChip() {
   const pc = Math.min(100, Math.round((100 * d.cur) / d.tg));
   return `<div class="card" style="background:#fff"><b>🌡 Сыныптың ортақ мақсаты</b><span>${d.cur} / ${d.tg} ${esc(d.t)} · ${pc >= 100 ? "🎉 орындалды!" : "мерзімі " + esc(d.un)}</span><div class="mini" style="margin-top:8px;height:14px"><i style="width:${pc}%"></i></div>${d.rw ? `<span style="display:block;margin-top:6px">🎁 ${esc(d.rw)}</span>` : ""}<small class="sub">Деректер: ${esc(d.asof)}. Әрбір дұрыс жауап бүкіл сыныпқа көмектеседі!</small></div>`;
 }
+// ---- Collectible cards: one animal card per chapter; rarity grows with the share of mastered skills (1+ = bronze, 50% = silver, 100% = gold)
+const CARD_ANIMALS = ["🦁", "🐯", "🐺", "🦅", "🐼", "🦊", "🐘", "🦒", "🐬", "🦉", "🐻", "🦄", "🐉", "🦋", "🐢", "🦓", "🐧", "🦈", "🐆", "🦜", "🐨", "🦦", "🦔", "🐙"];
+const CARD_TIERS = [["", "Жабық"], ["bronze", "Қола"], ["silver", "Күміс"], ["gold", "Алтын"]];
+const cardTier = (done, tot) => (!done ? 0 : done >= tot ? 3 : done * 2 >= tot ? 2 : 1);
+async function cardsPage(index) {
+  const P = await pathData(index), seen = store.get("sanzhol.cardseen", {}), next = { ...seen };
+  let h = 0, got = 0, gold = 0;
+  const cards = P.map((c, i) => {
+    const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, t = cardTier(done, tot), an = CARD_ANIMALS[[...c.chap.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % CARD_ANIMALS.length];
+    if (t) got++; if (t === 3) gold++; const fresh = t > (seen[c.chap.id] || 0); next[c.chap.id] = t;
+    return { grade: c.grade, html: `<a class="ccard ${CARD_TIERS[t][0]}${fresh ? " fresh" : ""}" href="#/chapter/${c.chap.id}"><i>${t ? an : "❓"}</i><b>${esc(c.chap.title)}</b><span>${t ? CARD_TIERS[t][1] + " · " : ""}${done}/${tot}</span>${fresh ? "<em>ЖАҢА!</em>" : ""}</a>` };
+  });
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🃏 Карточкаларым</h1><p class="sub">Әр тарауда өз жануарың бар. Бірінші дағдыны игерсең — қола, тараудың жартысын игерсең — күміс, толық игерсең — алтын карточка! ${got} / ${cards.length} ашылды · 🥇 ${gold}</p>` +
+    [...new Set(cards.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2><div class="cgrid">${cards.filter((c) => c.grade === gr).map((c) => c.html).join("")}</div>`).join("");
+  store.set("sanzhol.cardseen", next);
+}
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
   { ic: "👋", t: "Санжолға қош келдің!", x: "Мұнда математиканы ойнап жаттығасың. Басты беттегі үлкен көк батырма сені келесі қадамға апарады." },
@@ -585,7 +602,7 @@ function recordPractice(right) {
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
     ${remBox()}${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
