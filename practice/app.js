@@ -47,6 +47,7 @@ async function route() {
     if (page === "placement") return placementPage(index);
     if (page === "duel") return duelPage(index, a);
     if (page === "quiz") return quizPage(index, a);
+    if (page === "team") return teamPage(a);
     if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
@@ -64,7 +65,7 @@ async function route() {
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
-  app.innerHTML = `<div id="nextcard"></div>${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `<div id="nextcard"></div>${teamChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -140,7 +141,7 @@ function teacherPage(index) {
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}${autoHwBox()}
     <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("quiz.html", "🎯 Сынып викторинасы (Kahoot сияқты)", "Тақырып таңдаңыз: оқушылар бірдей сұрақтарды уақытпен шешеді, жеңімпаздар тақтасы шығады")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
     <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("class-report.html", "Сынып есебі (әкімшілікке)", "Бір беттік есеп: белсенділік, минут, үй тапсырмасы, қиын дағдылар")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
-    <h2>3. Қызықтыру</h2>${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
+    <h2>3. Қызықтыру</h2>${L("teams.html", "👥 Командалар", "Сыныпты теңдестірілген командаларға бөліңіз; команданың апталық еңбек есебі")}${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
     <h2>Мазмұн</h2>${L("studio.html", "Контент студиясы", "Дағдыларды өңдеу")}`;
   bindAutoHw(index);
 }
@@ -403,6 +404,17 @@ async function quizSummary(R) {
     <a class="btn" target="_blank" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a><button class="btn alt" id="qzcp">Көшіру</button>
     <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
   document.getElementById("qzcp").onclick = async () => { try { await navigator.clipboard.writeText(codeStr); document.getElementById("qzcp").textContent = "Көшірілді ✓"; } catch (e) { document.getElementById("qzc").select(); } };
+}
+// ---- Teams (student side): open the teacher's team link, pick your name, see your team on the home page
+function teamPage(codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.t || !d.t.length) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👥 Командалар</h1><p class="sub">${esc(d.g || "")} тобы. Өз атыңды бас:</p>` +
+    d.t.map((t, i) => `<div class="card" style="border-color:${esc(t.c)}"><b>${esc(t.e)} ${esc(t.n)}</b>${t.m.map((m) => `<button class="btn alt tmbtn" data-i="${i}" data-n="${esc(m)}" style="margin:4px 0">${esc(m)}</button>`).join("")}</div>`).join("");
+  app.querySelectorAll(".tmbtn").forEach((b) => (b.onclick = () => { const t = d.t[+b.dataset.i]; store.set("sanzhol.myteam", { g: d.g, e: t.e, n: t.n, c: t.c, m: t.m, me: b.dataset.n }); store.set("sanzhol.profile", Object.assign(store.get("sanzhol.profile", {}), { n: b.dataset.n, g: d.g })); location.hash = "#/"; }));
+}
+function teamChip() {
+  const t = store.get("sanzhol.myteam", null); if (!t) return "";
+  return `<div class="card" style="border-color:${esc(t.c)};background:#fff"><b>${esc(t.e)} ${esc(t.n)} командасы</b><span>${t.m.map((m) => (m === t.me ? "<u>" + esc(m) + "</u>" : esc(m))).join(", ")}</span><span style="display:block;margin-top:4px">Апталық мақсатқа бәрі қосылса, команда жеңеді! 💪</span></div>`;
 }
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
