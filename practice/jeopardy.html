@@ -94,7 +94,7 @@ let CUR, BYSEC = {}, TT = {};
   $("tree").addEventListener("change", upd);
   $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
   let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
-  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); $("qt").value = "Қайталау: әлсіз дағдылар"; }
+  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); }
   upd();
 })();
 try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
