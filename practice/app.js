@@ -29,6 +29,7 @@ async function load(path) {
 }
 
 async function route() {
+  applyUi();
   const [, page, a] = location.hash.split("/");
   window.scrollTo(0, 0);
   try {
@@ -254,6 +255,24 @@ function comebackBox() {
   if (gap < 3) return "";
   return `<a class="card" href="#/back" style="background:#eefaf1;border-color:#9bd3ac"><b>👋 Қайта оралғаныңа қуаныштымыз!</b><span>Тек 3 жеңіл сұрақ: жаңадан бастау үшін жеткілікті</span></a>`;
 }
+// ---- Display settings: larger text, calm mode (no animations), high contrast. Saved on this device.
+const uiPrefs = () => Object.assign({ big: 0, calm: false, hc: false }, store.get("sanzhol.ui", {}));
+function applyUi() {
+  const u = uiPrefs(), c = document.body.classList;
+  c.toggle("big1", u.big === 1); c.toggle("big2", u.big === 2); c.toggle("calm", !!u.calm); c.toggle("hc", !!u.hc);
+}
+function uiBox() {
+  const u = uiPrefs(), opt = (v, t) => `<button class="uibtn${u.big === v ? " on" : ""}" data-big="${v}">${t}</button>`;
+  return `<h2>⚙️ Көрініс</h2><div class="uibox"><div class="uirow"><span>Мәтін өлшемі</span><div>${opt(0, "A")}${opt(1, "A+")}${opt(2, "A++")}</div></div>
+    <label class="uirow"><span>Тыныш режим (анимациясыз)</span><input type="checkbox" id="ui-calm"${u.calm ? " checked" : ""}></label>
+    <label class="uirow"><span>Жоғары контраст</span><input type="checkbox" id="ui-hc"${u.hc ? " checked" : ""}></label></div>`;
+}
+function bindUi(index) {
+  const set = (o) => { store.set("sanzhol.ui", Object.assign(uiPrefs(), o)); applyUi(); };
+  document.querySelectorAll(".uibtn").forEach((b) => (b.onclick = () => { set({ big: +b.dataset.big }); mePage(index); }));
+  document.getElementById("ui-calm").onchange = (e) => set({ calm: e.target.checked });
+  document.getElementById("ui-hc").onchange = (e) => set({ hc: e.target.checked });
+}
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
   { ic: "👋", t: "Санжолға қош келдің!", x: "Мұнда математиканы ойнап жаттығасың. Басты беттегі үлкен көк батырма сені келесі қадамға апарады." },
@@ -415,13 +434,13 @@ function mePage(index) {
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
-    <h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
+    ${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
     <label class="sub">Аты-жөнің<input id="pn" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 8px" value="${esc(store.get("sanzhol.profile", {}).n || "")}"></label>
     <label class="sub">Тобың (мысалы 6А)<input id="pg" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 8px" value="${esc(store.get("sanzhol.profile", {}).g || "")}"></label>
     <button class="btn" id="mkrep">Есеп жасау</button><div id="repout"></div>
         <div class="badges">${BADGES.map((b) => `<div class="badge${got[b.id] ? " on" : ""}"><i>${got[b.id] ? b.icon : "🔒"}</i><b>${esc(b.name)}</b><span>${got[b.id] ? "Ашылды: " + got[b.id] : esc(b.how)}</span></div>`).join("")}</div>`;
   document.getElementById("mycert").onclick = (e) => { e.preventDefault(); const pr = store.get("sanzhol.profile", {}), L = lvlOf(stats.xp); location.href = "certificate.html#" + new URLSearchParams({ n: pr.n || "", a: `${L}-деңгейге жеткені үшін · ${rankOf(L)}`, s: `${stats.xp} XP · ${mastered()} дағды игерілді` }); };
-  bindChest();
+  bindChest(); bindUi(index);
   document.getElementById("goalsel").onchange = (e) => { store.set("sanzhol.goal", +e.target.value); mePage(index); };
   const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   document.getElementById("mkrep").onclick = async () => {
