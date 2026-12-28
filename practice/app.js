@@ -30,6 +30,7 @@ async function load(path) {
 
 async function route() {
   const [, page, a] = location.hash.split("/");
+  window.scrollTo(0, 0);
   try {
     const index = await load("content/index.json");
     if (page === "cgrade") return cGradePage(index, a);
@@ -42,6 +43,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "teacher") return teacherPage();
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
     if (page === "cfg") return cfgPage(a);
@@ -56,20 +58,31 @@ async function route() {
 }
 
 function homePage(index) {
-  const due = dueList(index).length, streak = reviewStreak();
-  app.innerHTML = `<h1>Математика</h1><a class="card" href="#/review"><b>🔁 Бүгінгі қайталау</b><span>${due ? due + " дағды қайталауға дайын"  : "Қайталайтын дағды әзірге жоқ — алдымен бірнеше дағдыны жаттықтыр"}</span></a><a class="card" href="#/mix"><b>🔀 Аралас жаттығу</b><span>Әртүрлі тақырыптардан араластырып: естен шығармау үшін</span></a><a class="card" href="#/me"><b>🏅 Менің жетістіктерім</b><span>${Object.keys(store.get("sanzhol.badges", {})).length} / ${BADGES.length} жетістік${streak ? ` · 🔥 ${streak} күн` : ""}</span></a>${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<div id="nextcard"></div><p class="sub">Сыныбыңды таңда</p>` +
-    `<a class="card" href="#/cgrade/5"><b>5-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
-    `<a class="card" href="#/cgrade/6"><b>6-сынып</b><span>Оқулық бойынша тараулар</span></a>` +
-    `<h2>Тақырып бойынша</h2>` +
-    index.grades.map((g) => `<a class="card" href="#/grade/${g.grade}"><b>Барлық тақырыптар</b><span>${g.topics.filter((t) => t.skills.length).length} тақырып</span></a>`).join("") +
-    `<h2>Мұғалімге</h2><a class="card" href="diag.html"><b>Диагностикалық тест жасау</b><span>Дағдыларды таңдап, басып шығаруға болатын тест пен кілт жасаңыз</span></a>` +
-    `<a class="card" href="certificate.html"><b>Сертификат басып шығару</b><span>Оқушыны немесе топты марапаттау үшін</span></a>` +
-    `<a class="card" href="scan.html"><b>Жауап парағы және сканерлеу</b><span>Бланкіні басып шығарып, телефонмен суретке түсіріңіз — ZipGrade керек емес</span></a>` +
-    `<a class="card" href="class-settings.html"><b>Сынып баптаулары және сыйлықтар</b><span>Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз</span></a>` +
-    `<a class="card" href="homework.html"><b>Үй тапсырмасы (сілтеме)</b><span>Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді</span></a>` +
-    `<a class="card" href="worksheet.html"><b>Жұмыс парағы (қағазға)</b><span>Дағдыларды таңдап, жаңа сандармен басып шығаруға жұмыс парағы мен кілтін жасаңыз</span></a>` +
-    `<a class="card" href="results.html"><b>Диагностика нәтижелері</b><span>ZipGrade файлын жүктеп, оқушылардың әлсіз дағдыларын көріңіз</span></a>`;
+  const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
+  const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
+  app.innerHTML = `<div id="nextcard"></div>${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+    <h2>Жаттығу</h2><div class="tiles">
+      ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
+      ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
+      ${cfg().drill === false ? "" : tile("#/drill", "⚡", "Жылдам", "60 секунд")}
+      ${tile("#/path", "🧭", "Менің жолым", "тараулар бойынша")}
+      ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
+      ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
+    </div>
+    ${cfg().quests ? questBox() : ""}${rewardsBox()}
+    <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a></div>
+    ${index.grades.map((g) => `<a class="plink" href="#/grade/${g.grade}">Барлық тақырыптар (${g.topics.filter((t) => t.skills.length).length}) →</a>`).join("")}
+    <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
   bindChest(); nextCard(index).catch(() => {});
+}
+
+function teacherPage() {
+  const L = (href, t, sub) => `<a class="card" href="${href}"><b>${t}</b><span>${sub}</span></a>`;
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>
+    <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
+    <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
+    <h2>3. Қызықтыру</h2>${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
+    <h2>Мазмұн</h2>${L("studio.html", "Контент студиясы", "Дағдыларды өңдеу")}`;
 }
 
 const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.skills.length;
@@ -408,8 +421,9 @@ async function nextCard(index) {
   for (const [id, p] of Object.entries(progress)) if ((p.last || 0) > lastT) { lastT = p.last; lastId = id; }
   const ch = lastId ? P.find((c) => c.skills.some((x) => x.id === lastId)) : null;
   const nx = ch && nextIn(ch);
-  if (!nx) { box.innerHTML = `<a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс және келесі қадам</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>${drillCard()}`; return; }
-  box.innerHTML = `<a class="card" href="#/skill/${nx.id}"><b>➡️ Келесі қадам</b><span>${code(nx.id)} ${esc(nx.title)} · ${esc(ch.chap.title)}</span></a><a class="card" href="#/path"><b>🧭 Менің жолым</b><span>Тараулар бойынша прогресс</span></a><a class="card" href="#/placement"><b>🎯 Деңгейімді анықтау</b><span>Қысқа тест: қай тараудан бастау керек</span></a>${drillCard()}`;
+  box.innerHTML = nx
+    ? `<a class="hero2" href="#/skill/${nx.id}"><small>Жалғастыр</small><b>${code(nx.id)} ${esc(nx.title)}</b><span>${esc(ch.chap.title)}</span><i>Бастау →</i></a>`
+    : `<a class="hero2" href="#/placement"><small>Бастайық!</small><b>Деңгейіңді анықта</b><span>Қысқа тест: қай тараудан бастау керек</span><i>Бастау →</i></a>`;
 }
 async function pathPage(index) {
   const P = await pathData(index);
