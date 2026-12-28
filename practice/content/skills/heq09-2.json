@@ -1,0 +1,197 @@
+{
+ "id": "heq09-2",
+ "title": "Ұқсас модульді мүшелерді біріктіріп шешу",
+ "source": "Grade 6 textbooks, EQ09.2",
+ "params": {
+  "q": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    12,
+    1.5,
+    2.5
+   ]
+  },
+  "a": {
+   "int": [
+    5,
+    19
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "k1": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "k2": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a!==c+1",
+  "a-c>1",
+  "(a-c)*m%1===0",
+  "k1!==k2",
+  "(k1+k2*n)*m%0.5===0",
+  "(a-b)!==0",
+  "a>b"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "S": "Math.round((a-c)*m*10)/10",
+  "D": "Math.round(S+d)",
+  "eq1": "a+'|'+q+'| − '+d+' = '+c+'|'+q+'| + '+Z(Math.round((S-d)*10)/10)",
+  "eq1b": "S-d>0?eq1:a+'|'+q+'| = '+c+'|'+q+'| + '+Z(S)",
+  "R": "two(q,-m,m)",
+  "one": "q+' = '+Z(m)",
+  "w1": "two(q,-Math.round(S/(a+c)*100)/100,Math.round(S/(a+c)*100)/100)",
+  "w2": "two(q,-S,S)",
+  "T2": "Math.round((k1+k2*n)*m*10)/10",
+  "eq2": "'|'+k1+q+'| + '+n+'|'+k2+q+'| = '+Z(Math.round((k1+k2*n)*m*10)/10)",
+  "R2": "two(q,-m,m)",
+  "u1": "two(q,-Math.round(T2/(k1+n)*100)/100,Math.round(T2/(k1+n)*100)/100)",
+  "u2": "one",
+  "u3": "two(q,-T2,T2)",
+  "eq3": "b+'|'+q+'| + '+d+' = '+a+'|'+q+'| + '+(d+e)",
+  "nr": "'түбірі жоқ'",
+  "x1": "two(q,-Math.round(e/(a-b)*100)/100,Math.round(e/(a-b)*100)/100)",
+  "x2": "q+' = −'+Z(Math.round(e/(a-b)*100)/100)",
+  "x3": "two(q,-Math.round(e/(a+b)*100)/100,Math.round(e/(a+b)*100)/100)",
+  "eq4": "(a+t)+'|'+q+'| − '+t+'|'+q+'| − '+Math.round(a*w)+' = 0'",
+  "neg": "q+' = '+Z(-w)",
+  "pos": "q+' = '+Z(w)",
+  "y1": "q+' = '+Z(-Math.round(a*w))",
+  "y2": "q+' = '+Z(Math.round(a*w))",
+  "aw": "a*w",
+  "diff": "a-c",
+  "ab": "a-b"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq1b}",
+   "options": [
+    "{R}",
+    "{one}",
+    "{w1}",
+    "{w2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульді мүшелерді бір жаққа, сандарды екінші жаққа жинаймыз: {diff}|{q}| = {S}, |{q}| = {m}. Сонда {R}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq2}",
+   "options": [
+    "{R2}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|{k1}{q}| = {k1}|{q}| және |{k2}{q}| = {k2}|{q}|. Біріктіріп, |{q}| = {m} табамыз: {R2}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq3}",
+   "options": [
+    "{nr}",
+    "{x1}",
+    "{x2}",
+    "{x3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Біріктіргенде {ab}|{q}| теріс санға тең болып шығады. Модуль теріс болмайды, сондықтан түбірі жоқ."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің теріс таңбалы түбірін табыңдар:\n{eq4}",
+   "options": [
+    "{neg}",
+    "{pos}",
+    "{y1}",
+    "{y2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a}|{q}| = {aw}, |{q}| = {w}. Түбірлері −{w} және {w}, теріс түбірі {neg}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің оң таңбалы түбірін табыңдар:\n{eq4}",
+   "options": [
+    "{pos}",
+    "{neg}",
+    "{y2}",
+    "{y1}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a}|{q}| = {aw}, |{q}| = {w}. Оң түбірі {pos}."
+  }
+ ]
+}

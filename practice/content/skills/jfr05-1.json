@@ -1,0 +1,159 @@
+{
+ "id": "jfr05-1",
+ "title": "Бөлшекті қысқартып, мәнін табу",
+ "source": "Grade 7 textbooks, FR05.1",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x": {
+   "pick": [
+    -0.9,
+    -0.7,
+    -0.6,
+    -0.5,
+    -0.4,
+    -0.3,
+    -0.2,
+    0.3,
+    0.6,
+    0.8,
+    1.2,
+    1.5
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "p!==q",
+  "(n+k)*10%h===0",
+  "u!==w",
+  "u!==3*w"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "xs": "H.s(x)",
+  "sqv": "Math.round(x*x*100)/100",
+  "as": "'−'+p",
+  "bs": "'−'+H.dec(q/10)",
+  "cm": "2*k",
+  "cn": "k*k",
+  "v2": "H.fr(c*p*10,q)",
+  "w1": "H.fr(-c*p*10,q)",
+  "w2": "H.fr(q,c*p*10)",
+  "w3": "H.fr(c*p,q)",
+  "ce": "c*3",
+  "ce2": "c*2",
+  "an": "H.s(-n)",
+  "xh": "H.s(-h)",
+  "ans": "(n+k)/h",
+  "us": "H.s(-u/10)",
+  "ws": "H.s(-w/10)",
+  "z0": "H.fr(u+3*w,4*u)",
+  "z1": "H.fr(-(u+3*w),4*u)",
+  "z2": "H.fr(u+3*w,4)",
+  "z3": "H.fr(4*u,u+3*w)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "x = {xs} болғанда (x⁵ + {a}x⁴) : (x³ + {a}x²) бөлшегін қысқартып, мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "sqv"
+    }
+   ],
+   "explain": "x⁴(x + {a}) : (x²(x + {a})) = x². x = {xs} болса, мәні {sqv}."
+  },
+  {
+   "type": "text",
+   "text": "a = {as}, b = {bs} болғанда ({ce}a² − {ce2}ab) : (3ab − 2b²) бөлшегін қысқартып, мәнін табыңдар.",
+   "options": [
+    "{v2}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қысқартсақ: ({c}a) : b. Мәндерін қойсақ: {v2}."
+  },
+  {
+   "type": "number",
+   "text": "a = {an}, x = {xh} болғанда (a² − {cm}a + {cn}) : (ax − {k}x) бөлшегін қысқартып, мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "(a − {k})² : (x(a − {k})) = (a − {k}) : x. Мәні: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "x = {us}, y = {ws} болғанда (x² + 6xy + 9y²) : (4x² + 12xy) бөлшегін қысқартып, мәнін табыңдар.",
+   "options": [
+    "{z0}",
+    "{z1}",
+    "{z2}",
+    "{z3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қысқартсақ: (x + 3y) : (4x). Мәндерін қойсақ: {z0}."
+  }
+ ]
+}

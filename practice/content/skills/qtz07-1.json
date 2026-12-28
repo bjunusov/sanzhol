@@ -1,0 +1,223 @@
+{
+ "id": "qtz07-1",
+ "title": "Кесінділердің қатынасын табу",
+ "source": "Grade 8 textbooks, TZ07-1",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    24
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    24
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    90
+   ]
+  },
+  "pr": {
+   "pick": [
+    {
+     "p": "BC",
+     "q": "CE",
+     "m": 1,
+     "n": 2
+    },
+    {
+     "p": "AD",
+     "q": "EG",
+     "m": 3,
+     "n": 2
+    },
+    {
+     "p": "AC",
+     "q": "BE",
+     "m": 2,
+     "n": 3
+    },
+    {
+     "p": "CF",
+     "q": "AG",
+     "m": 3,
+     "n": 6
+    },
+    {
+     "p": "BE",
+     "q": "DG",
+     "m": 3,
+     "n": 3
+    },
+    {
+     "p": "AB",
+     "q": "BF",
+     "m": 1,
+     "n": 4
+    },
+    {
+     "p": "AF",
+     "q": "CE",
+     "m": 5,
+     "n": 2
+    },
+    {
+     "p": "BG",
+     "q": "AE",
+     "m": 5,
+     "n": 4
+    },
+    {
+     "p": "DE",
+     "q": "AG",
+     "m": 1,
+     "n": 6
+    }
+   ]
+  },
+  "k": {
+   "pick": [
+    {
+     "q": "Қай тұжырым жалған?",
+     "a": "Кесінділердің қатынасы өлшеу бірлігіне тәуелді",
+     "w1": "AB = CD және a = b болса, AB мен CD a мен b-ға пропорционал",
+     "w2": "Параллель түзулер бұрыш қабырғаларынан пропорционал кесінділер қияды",
+     "w3": "AB – бірлік кесінді болса, PG : AB қатынасы PG ұзындығына тең",
+     "e": "Екі кесінді бірдей бірлікпен өлшенсе, қатынас бірлікке тәуелсіз."
+    },
+    {
+     "q": "Қай тұжырым ақиқат?",
+     "a": "Қатынасты табу үшін екі кесінді бір бірлікпен өлшенуі керек",
+     "w1": "Қатынас әрқашан сантиметрмен жазылады",
+     "w2": "Бірлікті ауыстырса, қатынас 10 есе өзгереді",
+     "w3": "Кесінділердің қатынасы – олардың айырмасы",
+     "e": "Қатынас – ұзындықтардың бөліндісі, өлшем бірлігі жоқ."
+    },
+    {
+     "q": "Екі кесінді де 10 есе ұзартылды. Олардың қатынасы қалай өзгереді?",
+     "a": "Өзгермейді",
+     "w1": "10 есе артады",
+     "w2": "10 есе кемиді",
+     "w3": "100 есе артады",
+     "e": "Алымы да, бөлімі де бірдей санға көбейеді."
+    }
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "d*10!==s",
+  "a!==a+b"
+ ],
+ "derive": {
+  "r1": "((a)/(function g(a,b){return b?g(b,a%b):a})(a,b)+' : '+(b)/(function g(a,b){return b?g(b,a%b):a})(a,b))",
+  "r2": "((b)/(function g(a,b){return b?g(b,a%b):a})(b,a)+' : '+(a)/(function g(a,b){return b?g(b,a%b):a})(b,a))",
+  "r3": "((a)/(function g(a,b){return b?g(b,a%b):a})(a,a+b)+' : '+(a+b)/(function g(a,b){return b?g(b,a%b):a})(a,a+b))",
+  "r4": "((a+b)/(function g(a,b){return b?g(b,a%b):a})(a+b,b)+' : '+(b)/(function g(a,b){return b?g(b,a%b):a})(a+b,b))",
+  "d10": "d*10",
+  "u1": "((d*10)/(function g(a,b){return b?g(b,a%b):a})(d*10,s)+' : '+(s)/(function g(a,b){return b?g(b,a%b):a})(d*10,s))",
+  "u2": "((d)/(function g(a,b){return b?g(b,a%b):a})(d,s)+' : '+(s)/(function g(a,b){return b?g(b,a%b):a})(d,s))",
+  "u3": "((s)/(function g(a,b){return b?g(b,a%b):a})(s,d*10)+' : '+(d*10)/(function g(a,b){return b?g(b,a%b):a})(s,d*10))",
+  "u4": "((d*100)/(function g(a,b){return b?g(b,a%b):a})(d*100,s)+' : '+(s)/(function g(a,b){return b?g(b,a%b):a})(d*100,s))",
+  "n1": "((pr.m)/(function g(a,b){return b?g(b,a%b):a})(pr.m,pr.n)+' : '+(pr.n)/(function g(a,b){return b?g(b,a%b):a})(pr.m,pr.n))",
+  "n2": "pr.m===pr.n?((pr.m+1)/(function g(a,b){return b?g(b,a%b):a})(pr.m+1,pr.n)+' : '+(pr.n)/(function g(a,b){return b?g(b,a%b):a})(pr.m+1,pr.n)):((pr.n)/(function g(a,b){return b?g(b,a%b):a})(pr.n,pr.m)+' : '+(pr.m)/(function g(a,b){return b?g(b,a%b):a})(pr.n,pr.m))",
+  "n3": "pr.m===pr.n?((pr.m)/(function g(a,b){return b?g(b,a%b):a})(pr.m,pr.n+1)+' : '+(pr.n+1)/(function g(a,b){return b?g(b,a%b):a})(pr.m,pr.n+1)):((pr.m+1)/(function g(a,b){return b?g(b,a%b):a})(pr.m+1,pr.n+1)+' : '+(pr.n+1)/(function g(a,b){return b?g(b,a%b):a})(pr.m+1,pr.n+1))",
+  "n4": "((pr.m)/(function g(a,b){return b?g(b,a%b):a})(pr.m,pr.m+pr.n)+' : '+(pr.m+pr.n)/(function g(a,b){return b?g(b,a%b):a})(pr.m,pr.m+pr.n))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "AB = {a} см, CD = {b} см. AB : CD қатынасын табыңдар.",
+   "options": [
+    "{r1}",
+    "{r2}",
+    "{r3}",
+    "{r4}"
+   ],
+   "answerIndex": "0",
+   "explain": "AB : CD = {a} : {b}, қысқартылғаны {r1}."
+  },
+  {
+   "type": "text",
+   "text": "AB = {d} дм, CD = {s} см. AB : CD қатынасын табыңдар.",
+   "options": [
+    "{u1}",
+    "{u2}",
+    "{u3}",
+    "{u4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен бір бірлікке келтір: {d} дм = {d10} см."
+  },
+  {
+   "type": "text",
+   "text": "Түзу бойында A, B, C, D, E, F, G нүктелері бірдей қашықтықта белгіленген. {pr.p} : {pr.q} қатынасын табыңдар.",
+   "options": [
+    "{n1}",
+    "{n2}",
+    "{n3}",
+    "{n4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аралықтарды сана: {pr.p} : {pr.q} = {n1}.",
+   "figure": {
+    "type": "numberline",
+    "from": 0,
+    "to": 6,
+    "numbers": [],
+    "points": [
+     {
+      "x": 0,
+      "label": "A"
+     },
+     {
+      "x": 1,
+      "label": "B"
+     },
+     {
+      "x": 2,
+      "label": "C"
+     },
+     {
+      "x": 3,
+      "label": "D"
+     },
+     {
+      "x": 4,
+      "label": "E"
+     },
+     {
+      "x": 5,
+      "label": "F"
+     },
+     {
+      "x": 6,
+      "label": "G"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{k.q}",
+   "options": [
+    "{k.a}",
+    "{k.w1}",
+    "{k.w2}",
+    "{k.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k.e}"
+  }
+ ]
+}

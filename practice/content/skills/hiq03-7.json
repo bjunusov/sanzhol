@@ -1,0 +1,112 @@
+{
+ "id": "hiq03-7",
+ "title": "Шаршының ауданы мен дененің көлемін бағалау",
+ "source": "Grade 6 textbooks, IQ03.7",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
+  "V1": "((K,r)=>{const ge=r.bit(),s=r.bit();const x=r.int(2,19);const dec=r.bit();const a=dec?x/10:x;const sq=dec?x*x/100:x*x;const op=ge?(s?'≥':'>'):(s?'≤':'<');const F=K.FL[op];\n return {t:`Шаршының қабырғасы a см, a ${op} ${K.S(a)}. Шаршының S ауданы туралы не айтуға болады?`,o:K.opts(`S ${op} ${K.S(sq)} см²`,[`S ${op} ${K.S(4*a)} см²`,`S ${F} ${K.S(sq)} см²`,`S ${op} ${K.S(2*a)} см²`,`S ${op} ${K.S(sq*10)} см²`,`S ${op} ${K.S(a)} см²`]),e:`S = a · a, сондықтан S ${op} ${K.S(a)} · ${K.S(a)} = ${K.S(sq)} см².`}})(K,K.rng(seed*7919+521))",
+  "V2": "((K,r)=>{const d=r.pick([2,3,4,5]),n=r.int(1,3*d),w=r.int(1,4);const m=n+w;const q=(x)=>K.F(x*x,d*d);\n if(K.g(n,d)>1&&n<d){}\n return {t:`${K.F(n,d)} см ≤ a ≤ ${K.F(m,d)} см болса, қабырғасы a см болатын шаршының S ауданын бағала.`,o:K.opts(`${q(n)} ≤ S ≤ ${q(m)}`,[`${K.F(4*n,d)} ≤ S ≤ ${K.F(4*m,d)}`,`${K.F(2*n,d)} ≤ S ≤ ${K.F(2*m,d)}`,`${K.F(n*n,d)} ≤ S ≤ ${K.F(m*m,d)}`,`${q(m)} ≤ S ≤ ${q(n)}`,`${q(n)} < S < ${q(m)}`]),e:`Екі шекті де квадраттаймыз: ${q(n)} ≤ S ≤ ${q(m)} (см²).`}})(K,K.rng(seed*7919+105250))",
+  "V3": "((K,r)=>{const ge=r.bit();const op=ge?'≥':'≤';const w=r.int(2,9),h=r.pick([1,3,5,7]),q=8*r.int(2,9);const dec=r.bit();let A,B,P,Sum,Per;\n if(dec){const x=r.int(12,95),y=r.int(12,95);A=K.S(x/10);B=K.S(y/10);P=x*y/100;Sum=(x+y)/10;Per=(x+y)/5}\n else{const x=8*w+h;A=K.F(x,8);B=K.S(q);P=x*q/8;Sum=x/8+q;Per=2*Sum}\n return {t:`Тіктөртбұрыштың қабырғалары a см және b см. a ${op} ${A} және b ${op} ${B} болса, оның S ауданы туралы не айтуға болады?`,o:K.opts(`S ${op} ${K.S(P)} см²`,[`S ${op} ${K.S(Sum)} см²`,`S ${op} ${K.S(Per)} см²`,`S ${K.FL[op]} ${K.S(P)} см²`,`S ${op} ${K.S(P+10)} см²`]),e:`Мүшелері оң теңсіздіктерді мүшелеп көбейтеміз: S = ab ${op} ${A} · ${B} = ${K.S(P)}.`}})(K,K.rng(seed*7919+209979))",
+  "V4": "((K,r)=>{const m=r.int(1,6),n=m+r.int(1,4);const s=r.bit();const l=s?'≤':'<';\n return {t:`Текшенің қыры a см, ${m} ${l} a ${l} ${n}. Текшенің V көлемін бағала.`,o:K.opts(`${m**3} ${l} V ${l} ${n**3}`,[`${m*m} ${l} V ${l} ${n*n}`,`${3*m} ${l} V ${l} ${3*n}`,`${6*m*m} ${l} V ${l} ${6*n*n}`,`${n**3} ${l} V ${l} ${m**3}`]),e:`V = a · a · a, сондықтан ${m}³ = ${m**3} және ${n}³ = ${n**3} шектері шығады (см³).`}})(K,K.rng(seed*7919+314708))",
+  "V5": "((K,r)=>{const x=[r.int(2,6),r.int(2,6),r.int(2,6)];const y=x.map(v=>v+r.int(1,4));const p=x[0]*x[1]*x[2],q=y[0]*y[1]*y[2];\n return {t:`Тікбұрышты параллелепипедтің өлшемдері a см, b см, c см: ${x[0]} < a < ${y[0]}, ${x[1]} < b < ${y[1]}, ${x[2]} < c < ${y[2]}. Оның V көлемінің шектерін жаз (см³).`,a:[p,q],m:[x[0]+x[1]+x[2],y[0]+y[1]+y[2]],e:`${x[0]} · ${x[1]} · ${x[2]} < V < ${y[0]} · ${y[1]} · ${y[2]}, яғни ${p} < V < ${q}.`}})(K,K.rng(seed*7919+419437))",
+  "V6": "((K,r)=>{const x=[r.int(2,9),r.int(2,9),r.int(2,9)];const s=r.bit();const op=s?'≥':'≤';const p=x[0]*x[1]*x[2]/1000;const sum=(x[0]+x[1]+x[2])/10;\n return {t:`Тікбұрышты параллелепипедтің өлшемдері үшін a ${op} ${K.S(x[0]/10)} см, b ${op} ${K.S(x[1]/10)} см, c ${op} ${K.S(x[2]/10)} см. Оның V көлемі туралы не айтуға болады?`,o:K.opts(`V ${op} ${K.S(p)} см³`,[`V ${op} ${K.S(p*10)} см³`,`V ${op} ${K.S(sum)} см³`,`V ${K.FL[op]} ${K.S(p)} см³`,`V ${op} ${K.S(p*100)} см³`]),e:`V ${op} ${K.S(x[0]/10)} · ${K.S(x[1]/10)} · ${K.S(x[2]/10)} = ${K.S(p)} см³.`}})(K,K.rng(seed*7919+524166))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V5.t}",
+   "fields": [
+    {
+     "answer": "V5.a[0]",
+     "label": "Төменгі шек"
+    },
+    {
+     "answer": "V5.a[1]",
+     "label": "Жоғарғы шек"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V5.m[0]",
+     "msg": "Көлем үшін өлшемдерді қоспай, көбейту керек."
+    },
+    {
+     "field": 1,
+     "answer": "V5.m[1]",
+     "msg": "Көлем үшін өлшемдерді қоспай, көбейту керек."
+    }
+   ],
+   "explain": "{V5.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V6.t}",
+   "options": [
+    "{V6.o.0}",
+    "{V6.o.1}",
+    "{V6.o.2}",
+    "{V6.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V6.e}"
+  }
+ ]
+}

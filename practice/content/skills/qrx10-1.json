@@ -1,0 +1,174 @@
+{
+ "id": "qrx10-1",
+ "title": "Түбірі бар өрнекті көбейткіштерге жіктеу",
+ "source": "Grade 8 textbooks, qrx10-1",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17
+   ]
+  },
+  "x": {
+   "pick": [
+    "a",
+    "b",
+    "x",
+    "y",
+    "m"
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "sp": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    7,
+    11,
+    13
+   ]
+  },
+  "zp": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "zq": {
+   "pick": [
+    11,
+    13,
+    17
+   ]
+  },
+  "zi": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "zs": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "zx": {
+   "pick": [
+    "a",
+    "b",
+    "m",
+    "y"
+   ]
+  }
+ },
+ "where": [
+  "p !== q"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => {\n    const K = k === 1 ? \"\" : k, X = K + x, e = (k === 1 ? \"\" : k * k) + x + \"² − \" + n, rn = \"√\" + n;\n    return { e, o: [\"(\" + X + \" − \" + rn + \")(\" + X + \" + \" + rn + \")\", \"(\" + X + \" − \" + rn + \")²\", \"(\" + X + \" − \" + n + \")(\" + X + \" + \" + n + \")\", \"(\" + (k === 1 ? \"\" : k * k) + x + \" − \" + rn + \")(\" + x + \" + \" + rn + \")\"] };\n  })()",
+  "v2": "(() => {\n    const R = \"√\" + x;\n    return { o: [R + \"(\" + R + \" − \" + p + \")\", R + \"(1 − \" + p + R + \")\", x + \"(1 − \" + p + R + \")\", R + \"(\" + x + \" − \" + p + \")\"] };\n  })()",
+  "v3": "(() => {\n    const a = p, b = -sp * q; const S = a + b, Pr = a * b; const R = \"√\" + x;\n    const mid = S === 0 ? \"\" : (S > 0 ? \" − \" : \" + \") + (Math.abs(S) === 1 ? \"\" : Math.abs(S)) + R;\n    const e = x + mid + (Pr > 0 ? \" + \" : \" − \") + Math.abs(Pr);\n    const f = (u, v) => { const g = (w) => \"(\" + R + (w > 0 ? \" − \" : \" + \") + Math.abs(w) + \")\"; return g(u) + g(v); };\n    return { e, o: H.opts(f(a, b), [f(-a, -b), f(a, -b), f(-a, b), f(Math.abs(Pr), Pr > 0 ? 1 : -1)]) };\n  })()",
+  "v4": "(() => ({ o: [\"√\" + r + \"(√\" + r + \" − √\" + s + \" + 1)\", \"√\" + r + \"(√\" + r + \" − √\" + s + \")\", \"√\" + r + \"(\" + r + \" − √\" + s + \" + 1)\", \"√\" + r + \"(1 − √\" + s + \" + √\" + r + \" · √\" + s + \")\"] }))()",
+  "w1": "(() => { const x = zx, g = zs > 0 ? ' + ' : ' − ', h = zs > 0 ? ' − ' : ' + '; const L = zi === 0 ? x + '²' + g + '2' + x + '√' + zp + ' + ' + zp : zi === 1 ? x + g + '2√(' + zp + x + ') + ' + zp : (zp + zq) + g + '2√' + (zp * zq); const u = zi === 0 ? x : zi === 1 ? '√' + x : '√' + zq, v = '√' + zp, sq = (s) => '(' + u + s + v + ')²'; return { L, u, v, cond: zi === 1 ? ', мұндағы ' + x + ' ≥ 0' : '', o: [sq(g), sq(h), '(' + u + g + zp + ')²', '(' + u + ' − ' + v + ')(' + u + ' + ' + v + ')'] }; })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жіктеңдер: {v1.e}.",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a² − b = (a − √b)(a + √b) формуласы: мұнда b = {n} = (√{n})²."
+  },
+  {
+   "type": "text",
+   "text": "Ортақ көбейткішті жақшаның сыртына шығарыңдар: {x} − {p}√{x}, мұндағы {x} ≥ 0.",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x} = (√{x})², сондықтан ортақ көбейткіш √{x}."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жіктеңдер: {v3.e}.",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√{x} = t деп алсақ, квадрат үшмүше шығады. Көбейтіндісі мен қосындысы бойынша екі санды табамыз."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жіктеңдер: {r} − √({r} · {s}) + √{r}.",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{r} = √{r} · √{r} және √({r} · {s}) = √{r} · √{s}. Ортақ көбейткіш √{r}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті екімүшенің квадраты түрінде жазыңдар: {w1.L}{w1.cond}.",
+   "options": [
+    "{w1.o.0}",
+    "{w1.o.1}",
+    "{w1.o.2}",
+    "{w1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(u ± v)² = u² ± 2uv + v² формуласында u = {w1.u}, v = {w1.v}."
+  }
+ ]
+}

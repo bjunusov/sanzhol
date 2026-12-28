@@ -1,0 +1,119 @@
+{
+ "id": "hmd15-7",
+ "title": "Жай және күрделі процентпен банк есебін шығару",
+ "source": "Grade 6 textbooks, MD15.7",
+ "params": {
+  "P": {
+   "int": [
+    100000,
+    900000
+   ],
+   "step": 50000
+  },
+  "p": {
+   "pick": [
+    5,
+    8,
+    10,
+    12,
+    15,
+    20
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "nm": {
+   "pick": [
+    "Арман",
+    "Дана",
+    "Ерлан",
+    "Айгүл",
+    "Бекзат",
+    "Мадина"
+   ]
+  }
+ },
+ "where": [
+  "(P*Math.pow(100+p,n))%Math.pow(100,n)==0"
+ ],
+ "derive": {
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>10000%q[1]===0?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');return {G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "C": "Math.round(P*Math.pow(100+p,n)/Math.pow(100,n))",
+  "S": "P+P*p*n/100",
+  "Y": "P*(1+Math.pow(p/100,1)*(n+1))",
+  "D": "C-S",
+  "k": "H.S(1+p/100)",
+  "pow": "n==2?'²':'³'"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Банкке жылдық {p}% күрделі өсіммен {P} тг салынды. {n} жылдан соң неше теңге болады?",
+   "answer": "C",
+   "distractors": [
+    "S",
+    "Y",
+    "P*(1+p/100)",
+    "P*p/100*n",
+    "C-P"
+   ],
+   "explain": "Күрделі өсімде әр жылы жаңа соманың {p}%-ы қосылады: {P} · {k}{pow} = {C} тг.",
+   "hints": [
+    "Бұл жай өсім. Күрделі өсімде процент жаңа сомадан есептеледі.",
+    "",
+    "Бұл тек бір жылдан кейінгі сома.",
+    "Бұл жай өсімнің пайдасы ғана.",
+    "Бұл тек пайда. Бастапқы ақшаны да қос."
+   ],
+   "unit": "тг"
+  },
+  {
+   "type": "number",
+   "text": "{nm} банкке {P} тг-ні жылдық {p}% өсіммен {n} жылға салды. Күрделі өсіммен алса, жай өсімге қарағанда неше теңге артық алады?",
+   "fields": [
+    {
+     "answer": "C-S"
+    }
+   ],
+   "explain": "Жай өсім: {S} тг. Күрделі өсім: {C} тг. Айырмасы: {D} тг."
+  },
+  {
+   "type": "number",
+   "text": "Жылдық {p}% күрделі өсіммен салынған ақша {n} жылдан соң {C} тг болды. Банкке алғашында неше теңге салынған?",
+   "fields": [
+    {
+     "answer": "P"
+    }
+   ],
+   "explain": "Бастапқы сома: {C} : {k}{pow} = {P} тг.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C/(1+p*n/100)",
+     "msg": "Мұны жай өсім сияқты есептедің. Әр жылға жеке бөл."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Банкке {p}% жылдық жай өсіммен {P} тг салынды. {n} жылдан соң неше теңге болады?",
+   "fields": [
+    {
+     "answer": "S"
+    }
+   ],
+   "explain": "Жай өсімде әр жылы бастапқы соманың {p}%-ы қосылады: {P} + {P} · {p} : 100 · {n} = {S} тг.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C",
+     "msg": "Бұл күрделі өсім. Жай өсімде процент тек бастапқы сомадан алынады."
+    }
+   ]
+  }
+ ]
+}

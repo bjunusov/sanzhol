@@ -1,0 +1,163 @@
+{
+ "id": "qtg09-4",
+ "title": "0°–180° аралығында бір функция бойынша қалғандарын табу",
+ "source": "Grade 8 textbooks, TG09.4",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "p": 3,
+     "q": 4,
+     "h": 5
+    },
+    {
+     "p": 4,
+     "q": 3,
+     "h": 5
+    },
+    {
+     "p": 5,
+     "q": 12,
+     "h": 13
+    },
+    {
+     "p": 12,
+     "q": 5,
+     "h": 13
+    },
+    {
+     "p": 8,
+     "q": 15,
+     "h": 17
+    },
+    {
+     "p": 15,
+     "q": 8,
+     "h": 17
+    },
+    {
+     "p": 7,
+     "q": 24,
+     "h": 25
+    },
+    {
+     "p": 24,
+     "q": 7,
+     "h": 25
+    }
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "fn": {
+   "pick": [
+    {
+     "f": "cos",
+     "i": 0
+    },
+    {
+     "f": "tg",
+     "i": 1
+    }
+   ]
+  }
+ },
+ "where": [
+  "k<n"
+ ],
+ "derive": {
+  "S": "(c,r,d)=>{let k=2,m=r,o=c;while(k*k<=m){while(m%(k*k)===0){m/=k*k;o*=k}k++}let a=Math.abs(o),b=Math.abs(d),x=a,y=b;while(y){const t=x%y;x=y;y=t}a/=x;b/=x;const g=a&&(o<0)!==(d<0)?'−':'';if(m===1)return g+(b===1?String(a):'('+a+'/'+b+')');return g+(a===1?'':a)+'√'+m+(b===1?'':'/'+b)}",
+  "P": "(ans,list)=>[...new Set(list)].filter(x=>x!==ans).slice(0,3)",
+  "sn": "S(t.p,1,t.h)",
+  "sm": "S(-t.p,1,t.h)",
+  "cp": "S(t.q,1,t.h)",
+  "cm": "S(-t.q,1,t.h)",
+  "tn": "S(-t.p,1,t.q)",
+  "ans1": "fn.i===0?cm:tn",
+  "w1": "fn.i===0?P(ans1,[cp,S(-t.p,1,t.q),S(t.h-t.p,1,t.h),sm,S(t.p,1,t.q)]):P(ans1,[S(t.p,1,t.q),S(-t.q,1,t.p),sm,cm,S(t.q,1,t.p)])",
+  "cv": "S(sg*k,1,n)",
+  "ans2": "S(1,n*n-k*k,n)",
+  "w2": "P(ans2,[S(-1,n*n-k*k,n),S(n-k,1,n),S(1,n*n+k*k,n),S(n*n-k*k,1,n*n),S(k,1,n)])",
+  "nc": "S(-1,n*n-k*k,n)",
+  "sk": "S(k,1,n)",
+  "w3": "P(nc,[ans2,S(-k,1,n),S(k-n,1,n),S(-1,n*n+k*k,n),sk])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "α – доғал бұрыш және sin α = {sn}. {fn.f} α неге тең?",
+   "options": [
+    "{ans1}",
+    "{w1.0}",
+    "{w1.1}",
+    "{w1.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "sin² α + cos² α = 1. Доғал бұрышта {fn.f} α теріс. Жауабы: {ans1}."
+  },
+  {
+   "type": "text",
+   "text": "cos α = {cv} және 0° < α < 180°. sin α неге тең?",
+   "options": [
+    "{ans2}",
+    "{w2.0}",
+    "{w2.1}",
+    "{w2.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "sin α = √(1 − cos² α). 0° мен 180° арасында синус оң. Жауабы: {ans2}."
+  },
+  {
+   "type": "text",
+   "text": "sin α = {sn} және 0° < α < 180°. cos α неге тең болуы мүмкін?",
+   "options": [
+    "{cp} немесе {cm}",
+    "Тек {cp}",
+    "Тек {cm}",
+    "{sn} немесе {sm}"
+   ],
+   "answerIndex": "0",
+   "explain": "α сүйір де, доғал да бола алады, сондықтан косинустың екі мәні бар."
+  },
+  {
+   "type": "text",
+   "text": "tg α = {tn}, 0° < α < 180°. sin α мен cos α мәндерін табыңыз.",
+   "options": [
+    "sin α = {sn}, cos α = {cm}",
+    "sin α = {sm}, cos α = {cp}",
+    "sin α = {sn}, cos α = {cp}",
+    "sin α = {cp}, cos α = {sm}"
+   ],
+   "answerIndex": "0",
+   "explain": "tg α теріс, демек α доғал: синус оң, косинус теріс. 1 + tg² α = 1 : cos² α."
+  },
+  {
+   "type": "text",
+   "text": "α – доғал бұрыш және sin α = {sk}. cos α неге тең?",
+   "options": [
+    "{nc}",
+    "{w3.0}",
+    "{w3.1}",
+    "{w3.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "cos² α = 1 − sin² α. Доғал бұрышта косинус теріс. Жауабы: {nc}."
+  }
+ ]
+}

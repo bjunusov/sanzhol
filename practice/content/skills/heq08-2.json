@@ -1,0 +1,138 @@
+{
+ "id": "heq08-2",
+ "title": "Санның модульді теңдеудің түбірі болатынын тексеру",
+ "source": "Grade 6 textbooks, EQ08.2",
+ "params": {
+  "n": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "w": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    6,
+    12
+   ]
+  },
+  "u": {
+   "pick": [
+    1.7,
+    2.5,
+    3.4,
+    0.8,
+    4.6
+   ]
+  }
+ },
+ "where": [
+  "n+a!=0",
+  "a!=n",
+  "Math.abs(n)!=a"
+ ],
+ "derive": {
+  "Z": "(n)=>{const r=Math.round(n*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "P": "(n)=>{const r=Math.round(n*100)/100;const s=String(Math.abs(r)).replace('.',',');return r<0?'(−'+s+')':s}",
+  "S": "(n)=>{const r=Math.round(n*100)/100;const s=String(Math.abs(r)).replace('.',',');return r<0?' − '+s:' + '+s}",
+  "nn": "Z(n)",
+  "na": "Math.abs(n+a)",
+  "o0": "`|x + ${a}| = ${Math.abs(n+a)}`",
+  "o1": "`|x| = ${Math.abs(n)+d}`",
+  "o2": "`|x − ${a}| = ${Math.abs(n-a)+d}`",
+  "o3": "`|x + ${a}| = ${Math.abs(n+a)+d}`",
+  "r1": "h-g",
+  "r2": "-h-g",
+  "p0": "`${Z(h-g)}; ${Z(-h-g)}`",
+  "p1": "`${Z(h+g)}; ${Z(-h+g)}`",
+  "p2": "`${Z(h-g)}; ${Z(g-h)}`",
+  "p3": "`${Z(h)}; ${Z(-h)}`",
+  "uu": "Z(u)",
+  "gg": "Z(Math.round((u+g)*10)/10)",
+  "cv": "w==0?Math.round((-2*g-u-g)*10)/10:Math.round((-u)*10)/10",
+  "cn": "Z(w==0?Math.round((-u-2*g)*10)/10:-u)",
+  "val": "Z(Math.round(Math.abs((w==0?-u-2*g:-u)+g)*10)/10)",
+  "rhs": "Z(Math.round((u+g)*10)/10)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{nn} саны қай теңдеудің түбірі болады?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x орнына {nn} қойып тексереміз: |{nn} + {a}| = {na}."
+  },
+  {
+   "type": "text",
+   "text": "{cn} саны |x + {g}| = {rhs} теңдеуінің түбірі бола ма?",
+   "options": [
+    "Иә, түбірі болады",
+    "Жоқ, түбірі болмайды"
+   ],
+   "answerIndex": "w",
+   "explain": "x орнына {cn} қойсақ, сол жағы {val} болады, оң жағы {rhs}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Қай екі сан да |x + {g}| = {h} теңдеуінің түбірі болады?",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль ішіндегі өрнек {h} не −{h} болуы керек. Сандарды қойып тексереміз."
+  }
+ ]
+}

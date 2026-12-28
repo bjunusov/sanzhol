@@ -1,0 +1,116 @@
+{
+ "id": "hsg05-1",
+ "title": "Берілген цифрлардан қайталамай сан құрастыру",
+ "source": "Grade 6 textbooks, SG05.1",
+ "params": {
+  "ds": {
+   "pick": [
+    "123456",
+    "247689",
+    "352917",
+    "864213",
+    "971354",
+    "538126",
+    "725439",
+    "619847"
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    4
+   ]
+  },
+  "pl": {
+   "pick": [
+    {
+     "w": "бірінші"
+    },
+    {
+     "w": "екінші"
+    },
+    {
+     "w": "үшінші"
+    }
+   ]
+  }
+ },
+ "where": [
+  "k<=n",
+  "n>=4||k==3"
+ ],
+ "derive": {
+  "list": "ds.slice(0,n).split('').join('; ')",
+  "num": "Number(ds.slice(0,n))",
+  "fact": "Array.from({length:n},(_,i)=>n-i).reduce((p,x)=>p*x,1)",
+  "other": "Array.from({length:n},(_,i)=>n-i).reduce((p,x)=>p*x,1)-1",
+  "tot": "Array.from({length:k},(_,i)=>n-i).reduce((p,x)=>p*x,1)",
+  "fix": "ds[0]",
+  "fixc": "Array.from({length:(k-1)},(_,i)=>(n-1)-i).reduce((p,x)=>p*x,1)",
+  "prod": "Array.from({length:k},(_,i)=>n-i).join(' ∙ ')",
+  "prodf": "Array.from({length:k-1},(_,i)=>n-1-i).join(' ∙ ')",
+  "all": "Array.from({length:n},(_,i)=>n-i).join(' ∙ ')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{num} санындағы цифрлардың орындарын ауыстырып, бұл саннан басқа тағы неше {n} таңбалы сан жазуға болады?",
+   "fields": [
+    {
+     "answer": "other"
+    }
+   ],
+   "explain": "Барлық орналастыру саны: {all} = {fact}. Берілген санды алып тастаймыз: {fact} − 1 = {other}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "fact",
+     "msg": "Берілген санның өзін санама: «тағы» деп сұралған."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "{list} цифрларынан цифрлары әртүрлі неше {k} таңбалы сан құрастыруға болады?",
+   "answer": "tot",
+   "distractors": [
+    "n**k",
+    "n*k",
+    "Array.from({length:k},(_,i)=>n-i).reduce((p,x)=>p*x,1)/2",
+    "Array.from({length:(k-1)},(_,i)=>n-i).reduce((p,x)=>p*x,1)",
+    "tot+n"
+   ],
+   "hints": [
+    "Цифрлар қайталанбауы керек.",
+    "Цифрлар санын көбейтпей, орындар бойынша нұсқаларды көбейт.",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Әр орынға цифрлар саны бірге азаяды: {prod} = {tot}."
+  },
+  {
+   "type": "number",
+   "text": "{list} цифрларынан барлық цифрлары әртүрлі және {pl.w} цифры {fix} болатын неше {k} таңбалы сан жазуға болады?",
+   "fields": [
+    {
+     "answer": "fixc"
+    }
+   ],
+   "explain": "{fix} цифрының орны бекітілген. Қалған орындарға: {prodf} = {fixc}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "tot",
+     "msg": "Бір цифрдың орны бекітілген: тек қалған орындарды сана."
+    }
+   ]
+  }
+ ]
+}

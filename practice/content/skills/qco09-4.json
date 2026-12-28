@@ -1,0 +1,237 @@
+{
+ "id": "qco09-4",
+ "title": "Сызбадағы шеңбердің теңдеуін жазу",
+ "source": "Grade 8 textbooks, qco09-4",
+ "params": {
+  "a": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "b": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "h": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "sx": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "sy": {
+   "pick": [
+    -1,
+    1
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(a)!=Math.abs(b)"
+ ],
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "SQ": "(v,a)=>a==0?v+'²':'('+v+(a>0?' − '+N(a):' + '+N(-a))+')²'",
+  "CL": "(a,b)=>SQ('x',a)+' + '+SQ('y',b)",
+  "CE": "(a,b,r)=>CL(a,b)+' = '+(typeof r==='number'?N(r):r)",
+  "CIRC": "(a,b,r)=>Array.from({length:73},(_,i)=>[Math.round((a+r*Math.cos(i*Math.PI/36))*1000)/1000,Math.round((b+r*Math.sin(i*Math.PI/36))*1000)/1000])",
+  "circ": "CIRC(a,b,r)",
+  "o0": "CE(a,b,r*r)",
+  "o1": "CE(-a,-b,r*r)",
+  "o2": "CE(a,b,r)",
+  "o3": "CE(b,a,r*r)",
+  "C": "Q(a,b)",
+  "rr": "r*r",
+  "s": "h[0]*h[0]+h[1]*h[1]",
+  "circ2": "CIRC(a,b,Math.sqrt(h[0]*h[0]+h[1]*h[1]))",
+  "Ax": "a+sx*h[0]",
+  "Ay": "b+sy*h[1]",
+  "A": "Q(a+sx*h[0],b+sy*h[1])",
+  "w0": "CE(a,b,h[0]*h[0]+h[1]*h[1])",
+  "w1": "CE(a,b,h[0]+h[1])",
+  "w2": "CE(-a,-b,h[0]*h[0]+h[1]*h[1])",
+  "w3": "CE(a+sx*h[0],b+sy*h[1],h[0]*h[0]+h[1]*h[1])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі шеңбердің теңдеуін табыңыз. C — шеңбердің центрі.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сызбадан центр {C}, радиус {r}. R² = {rr}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "circ"
+     }
+    ],
+    "points": [
+     {
+      "x": "a",
+      "y": "b",
+      "label": "C"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте центрі C болатын шеңбер берілген. Оның радиусы неше бірлік?",
+   "fields": [
+    {
+     "label": "R =",
+     "answer": "r"
+    }
+   ],
+   "explain": "Центрден шеңберге дейін торкөздерді санаймыз: {r}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*r",
+     "msg": "Бұл диаметр, радиус оның жартысы."
+    }
+   ],
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "circ"
+     }
+    ],
+    "points": [
+     {
+      "x": "a",
+      "y": "b",
+      "label": "C"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте центрі C болатын және A нүктесі арқылы өтетін шеңбер берілген. Оның теңдеуін табыңыз.",
+   "options": [
+    "{w0}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C{C}, A{A}. R² = CA² = {s}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "circ2"
+     }
+    ],
+    "segments": [
+     {
+      "from": [
+       "a",
+       "b"
+      ],
+      "to": [
+       "Ax",
+       "Ay"
+      ],
+      "dashed": true
+     }
+    ],
+    "points": [
+     {
+      "x": "a",
+      "y": "b",
+      "label": "C"
+     },
+     {
+      "x": "Ax",
+      "y": "Ay",
+      "label": "A"
+     }
+    ]
+   }
+  }
+ ]
+}

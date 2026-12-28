@@ -1,0 +1,257 @@
+{
+ "id": "qrx01-4",
+ "title": "Квадраттар айырымы арқылы түбір табу",
+ "source": "Grade 8 textbooks, qrx01-4",
+ "params": {
+  "s": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "tr": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     5,
+     12,
+     13
+    ],
+    [
+     8,
+     15,
+     17
+    ],
+    [
+     7,
+     24,
+     25
+    ],
+    [
+     20,
+     21,
+     29
+    ],
+    [
+     9,
+     40,
+     41
+    ]
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "j": {
+   "pick": [
+    2,
+    4,
+    5,
+    10
+   ]
+  },
+  "h": {
+   "pick": [
+    3,
+    5,
+    7,
+    9,
+    11
+   ]
+  },
+  "op": {
+   "pick": [
+    "−",
+    "+"
+   ]
+  },
+  "zt": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     5,
+     12,
+     13
+    ],
+    [
+     8,
+     15,
+     17
+    ],
+    [
+     7,
+     24,
+     25
+    ],
+    [
+     20,
+     21,
+     29
+    ],
+    [
+     9,
+     40,
+     41
+    ]
+   ]
+  },
+  "zs": {
+   "pick": [
+    10,
+    100
+   ]
+  },
+  "zk": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "zi": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "zc": {
+   "pick": [
+    49,
+    36,
+    64,
+    81,
+    121
+   ]
+  },
+  "zq": {
+   "pick": [
+    1.69,
+    1.44,
+    1.21,
+    2.25,
+    1.96,
+    2.56
+   ]
+  },
+  "zr": {
+   "int": [
+    31,
+    95
+   ]
+  }
+ },
+ "where": [
+  "t > s"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => ({ p: s * s, q: t * t, a: s * t, A: (t * t + s * s) / 2, B: (t * t - s * s) / 2, d: [s * s, t * t, s * s * t * t, s + t, (s * s + t * t) / 2] }))()",
+  "v2": "(() => { const [x, y, z] = tr; return { a: z * k, A: x * k, B: y * k, d: [(x + y) * k, z * z * k * k, (y - x) * k, x * y * k, z * k + k] }; })()",
+  "v3": "(() => { return { A: (h * h + 1) / 2, B: (h * h - 1) / 2, C: j * j, a: h / j }; })()",
+  "v4": "(() => { const [x, y, z] = tr; const plus = op === \"+\"; const A = plus ? x * k : z * k, B = plus ? y * k : x * k; return { A, B, o: plus ? [\"<\", \">\", \"=\"] : [\">\", \"<\", \"=\"] }; })()",
+  "w1": "(() => ({ c: zk * zt[2] / zs, a: zk * zt[zi] / zs, x: zk * zt[1 - zi] / zs }))()",
+  "w2": "(() => { const p = zr / 100, q = Math.round((zq - p) * 100) / 100, m = Math.round(Math.sqrt(zq) * 10) / 10, k = Math.sqrt(zc); return { p, q, k, m, a: Math.round(k * m * 100) / 100 }; })()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Есептеңдер: √({v1.A}² − {v1.B}²).",
+   "answer": "v1.a",
+   "distractors": [
+    "v1.d[0]",
+    "v1.d[1]",
+    "v1.d[2]",
+    "v1.d[3]",
+    "v1.d[4]"
+   ],
+   "hints": [
+    "Бұл a − b айырмасы; квадраттар айырымын көбейткіштерге жікте.",
+    "",
+    "Түбір алу ұмытылды.",
+    "",
+    ""
+   ],
+   "explain": "a² − b² = (a − b)(a + b) = {v1.p} · {v1.q}. Түбірі {v1.a}."
+  },
+  {
+   "type": "choice",
+   "text": "Өрнектің мәнін табыңдар: √({v2.A}² + {v2.B}²).",
+   "answer": "v2.a",
+   "distractors": [
+    "v2.d[0]",
+    "v2.d[1]",
+    "v2.d[2]",
+    "v2.d[3]",
+    "v2.d[4]"
+   ],
+   "hints": [
+    "√(a² + b²) ≠ a + b.",
+    "Түбір алу ұмытылды.",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Қосындыны жіктеуге болмайды: квадраттарды есептеп қосамыз, сонан соң түбір аламыз."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңдер: √(({v3.A}² − {v3.B}²) : {v3.C}).",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v3.a"
+    }
+   ],
+   "explain": "Алымын (a − b)(a + b) түрінде жазып, бөліммен қысқартамыз, сонан соң түбір аламыз."
+  },
+  {
+   "type": "text",
+   "text": "* орнына қандай таңба қойылады? √({v4.A}² {op} {v4.B}²) * {v4.A} {op} {v4.B}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі өрнекті де есептеп салыстырамыз. √(a² {op} b²) пен a {op} b бірдей емес."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңдер: √({w1.c}² − {w1.a}²).",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "w1.x"
+    }
+   ],
+   "explain": "a² − b² = (a − b)(a + b) формуласымен жіктеп, шыққан көбейтіндіден түбір аламыз."
+  },
+  {
+   "type": "number",
+   "text": "Өрнектің мәнін табыңдар: √({w2.p} · {zc} + {w2.q} · {zc}).",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "w2.a"
+    }
+   ],
+   "explain": "Ортақ көбейткішті жақшаның сыртына шығарамыз: {zc} · ({w2.p} + {w2.q}) = {zc} · {zq}. Түбірі {w2.k} · {w2.m}."
+  }
+ ]
+}

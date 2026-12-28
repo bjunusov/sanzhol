@@ -1,0 +1,218 @@
+{
+ "id": "qrx11-3",
+ "title": "Түбірі бар өрнектерді салыстыру",
+ "source": "Grade 8 textbooks, qrx11-3",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    10
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    11
+   ]
+  },
+  "z": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "S": {
+   "int": [
+    14,
+    40
+   ]
+  },
+  "i": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "x": {
+   "pick": [
+    0.055,
+    0.08,
+    0.3,
+    0.45,
+    0.64,
+    0.83,
+    1.079,
+    1.6,
+    2.5,
+    4.3,
+    7.2
+   ]
+  },
+  "u": {
+   "int": [
+    10,
+    20
+   ]
+  },
+  "v": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "g": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "zn": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "zd": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "zk": {
+   "pick": [
+    1,
+    10
+   ]
+  },
+  "zi": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "zs": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "a * a * b !== c * c * d",
+  "u > v",
+  "v > g + 1",
+  "S - Math.floor(S / 2) - j - i > 1"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => {\n    const eq = z === 0; const L = eq ? a + \"√\" + b * 4 : a + \"√\" + b, R = eq ? 2 * a + \"√\" + b : c + \"√\" + d;\n    const x1 = eq ? 1 : a * a * b, y1 = eq ? 1 : c * c * d; const right = x1 === y1 ? \"=\" : x1 > y1 ? \">\" : \"<\";\n    return { L, R, o: H.opts(right, [\">\", \"<\", \"=\"]).slice(0, 3) };\n  })()",
+  "v2": "(() => {\n    const h = Math.floor(S / 2), p = h + j, q = S - p, r = h + j + i, t = S - r; return { p, q, r, t, o: [\">\", \"<\", \"=\"] };\n  })()",
+  "v3": "(() => { const x1 = a * a * b, y1 = c * c * d; return { x1, y1, o: x1 < y1 ? [\">\", \"<\", \"=\"] : [\"<\", \">\", \"=\"] }; })()",
+  "v4": "(() => ({ o: x < 1 ? [\"<\", \">\", \"=\"] : [\">\", \"<\", \"=\"] }))()",
+  "v5": "(() => ({ u2: u - g, v2: v - g, o: [\"<\", \">\", \"=\"] }))()",
+  "w1": "(() => { const sq = zn * zn, r = Math.round((sq + zd) / (zk * zk) * 100) / 100, num = Math.round(zn / zk * 10) / 10, root = '√' + H.n(r), a = H.n(num), m = zs < 0 ? '−' : ''; const L = m + (zi ? root : a), R = m + (zi ? a : root); const bigger = (zd > 0) === (zi === 1); const s = bigger === (zs > 0) ? '>' : '<'; return { L, R, a, r: H.n(r), a2: H.n(Math.round(num * num * 100) / 100), o: [s, s === '>' ? '<' : '>', '='] }; })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Сандарды салыстырыңдар: {v1.L} * {v1.R}. * орнына қандай таңба қойылады?",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көбейткіштерді түбір астына енгізіп, түбір астындағы сандарды салыстырамыз."
+  },
+  {
+   "type": "text",
+   "text": "* орнына қандай таңба қойылады: √{v2.p} + √{v2.q} * √{v2.r} + √{v2.t}?",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын квадраттаймыз: қосындылар тең ({S}), сондықтан √({v2.p} · {v2.q}) пен √({v2.r} · {v2.t}) салыстырылады."
+  },
+  {
+   "type": "text",
+   "text": "Сандарды салыстырыңдар: −{a}√{b} * −{c}√{d}.",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен {a}√{b} = √{v3.x1} мен {c}√{d} = √{v3.y1} салыстырамыз. Теріс сандарда таңба кері болады."
+  },
+  {
+   "type": "text",
+   "text": "y = √x функциясы өспелі екенін ескеріп, салыстырыңдар: {x} * √{x}.",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = √(x²). Сондықтан x² пен x салыстырылады: 0 < x < 1 болса, x < √x; x > 1 болса, x > √x."
+  },
+  {
+   "type": "text",
+   "text": "* орнына қандай таңба қойылады: √{u} − √{v5.u2} * √{v} − √{v5.v2}?",
+   "options": [
+    "{v5.o.0}",
+    "{v5.o.1}",
+    "{v5.o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр айырманы {g} : (қосынды) түрінде жазамыз. Қосынды үлкен болса, бөлшек кіші болады."
+  },
+  {
+   "type": "text",
+   "text": "Сандарды салыстырыңдар: {w1.L} * {w1.R}. * орнына қандай таңба қойылады?",
+   "options": [
+    "{w1.o.0}",
+    "{w1.o.1}",
+    "{w1.o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{w1.a} = √{w1.a2}. Сондықтан түбір астындағы {w1.r} мен {w1.a2} сандарын салыстырамыз. Теріс сандарда таңба кері болады."
+  }
+ ]
+}

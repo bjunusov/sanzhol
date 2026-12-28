@@ -1,0 +1,86 @@
+{
+ "id": "hiq03-6",
+ "title": "1/a өрнегінің мәнін бағалау",
+ "source": "Grade 6 textbooks, IQ03.6",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
+  "V1": "((K,r)=>{const R=(n)=>'(1/'+n+')';const m=r.int(2,9),n=m+r.int(1,7);\n return {t:`${m} < a < ${n} болса, 1/a өрнегін бағала.`,o:K.opts(`${R(n)} < 1/a < ${R(m)}`,[`${R(m)} < 1/a < ${R(n)}`,`${m} < 1/a < ${n}`,`−${n} < 1/a < −${m}`]),e:`Оң сандардың кері сандарында үлкен-кішілік керісінше болады: ${R(n)} < 1/a < ${R(m)}.`}})(K,K.rng(seed*7919+520))",
+  "V2": "((K,r)=>{const R=(n)=>'(1/'+n+')';const m=r.int(2,9),n=m+r.int(1,7);\n return {t:`${R(n)} < a < ${R(m)} болса, 1/a өрнегін бағала.`,o:K.opts(`${m} < 1/a < ${n}`,[`${n} < 1/a < ${m}`,`${R(n)} < 1/a < ${R(m)}`,`${R(m)} < 1/a < ${R(n)}`,`−${n} < 1/a < −${m}`]),e:`1 : ${R(m)} = ${m} және 1 : ${R(n)} = ${n}. Шектердің орны ауысады: ${m} < 1/a < ${n}.`}})(K,K.rng(seed*7919+105249))",
+  "V3": "((K,r)=>{const R=(n)=>'(1/'+n+')';const m=r.int(2,9),n=m+r.int(1,7),s=r.bit();const l=s?'≤':'<',u=s?'<':'≤';\n return {t:`${m} ${l} a ${u} ${n} болса, 1/a өрнегін бағала.`,o:K.opts(`${R(n)} ${u} 1/a ${l} ${R(m)}`,[`${R(n)} ${l} 1/a ${u} ${R(m)}`,`${R(m)} ${l} 1/a ${u} ${R(n)}`,`${R(n)} < 1/a < ${R(m)}`,`${R(n)} ≤ 1/a ≤ ${R(m)}`]),e:`Шектердің орны ауысқанда олардың қатаң не қатаң емес белгісі де бірге ауысады: ${R(n)} ${u} 1/a ${l} ${R(m)}.`}})(K,K.rng(seed*7919+209978))",
+  "V4": "((K,r)=>{const m=r.int(2,12),n=m+r.int(2,9);\n return {t:`${m} < a < ${n} болса, 1 : p < 1/a < 1 : q болады. p және q натурал сандарын тап.`,a:[n,m],m:[m,n],e:`(1/${n}) < 1/a < (1/${m}), яғни p = ${n}, q = ${m}.`}})(K,K.rng(seed*7919+314707))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "answer": "V4.a[0]",
+     "label": "p"
+    },
+    {
+     "answer": "V4.a[1]",
+     "label": "q"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V4.m[0]",
+     "msg": "Кері санға көшкенде шектердің орны ауысады."
+    },
+    {
+     "field": 1,
+     "answer": "V4.m[1]",
+     "msg": "Кері санға көшкенде шектердің орны ауысады."
+    }
+   ],
+   "explain": "{V4.e}"
+  }
+ ]
+}

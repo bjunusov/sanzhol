@@ -1,0 +1,238 @@
+{
+ "id": "qrx04-1",
+ "title": "Айнымалының берілген мәнінде √(x²) бар өрнекті есептеу",
+ "source": "Grade 8 textbooks, qrx04-1",
+ "params": {
+  "x": {
+   "pick": [
+    -12.75,
+    -9,
+    -7,
+    -4,
+    -3,
+    -2.7,
+    -1.23,
+    3,
+    7,
+    9,
+    10.4,
+    12.75
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "n": {
+   "pick": [
+    -6.5,
+    -4.5,
+    -3,
+    -2.5,
+    -0.5,
+    0.5,
+    1.5,
+    4.5,
+    8
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "sg": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "q": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "zk": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "zs": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => ({ o: H.opts(H.n(x < 0 ? 0 : 2 * x), [H.n(2 * x), H.n(-2 * x), H.n(x), \"0\", H.n(-x)]) }))()",
+  "v2": "(() => { const m = Math.abs(n); return { o: H.opts(H.n((k + 1) * m), [H.n(-(k + 1) * m), H.n((k - 1) * m), H.n(-(k - 1) * m), H.n(k * m), H.n(k * n * n + m)]) }; })()",
+  "v3": "(() => ({ x: (sg < 0 ? \"−\" : \"\") + \"(1/\" + r + \")\", o: H.opts(H.n(sg - r), [H.n(1 - r), H.n(-1 - r), H.n(sg + r), H.n(sg), H.n(r - sg)]) }))()",
+  "v4": "(() => { const K = q === 1 ? \"\" : \"\" + q; const m = s < 0 ? \"−\" : \"\"; const o = s < 0 ? \"\" : \"−\"; return { pts: [[-3, 3 * q * s], [0, 0], [3, 3 * q * s]], o: [\"y = \" + m + K + \"√(x²)\", \"y = \" + o + K + \"√(x²)\", \"y = \" + K + \"x\", \"y = −\" + K + \"x\"] }; })()",
+  "w1": "(() => { const c = zk * zs, m = zs < 0 ? '−' : '', p = zs < 0 ? '' : '−', K = zk === 1 ? '' : '' + zk; return { c, d: -c, o: ['y = ' + m + K + '√(x²) : x', 'y = ' + p + K + '√(x²) : x', 'y = ' + m + K + '√(x²)', 'y = ' + m + K + 'x'] }; })()",
+  "w2": "(() => { const m = zs < 0 ? '−' : '', p = zs < 0 ? '' : '−', pts = []; for (let i = -12; i <= 12; i++) { const x = i / 4; pts.push([x, zs * x * Math.abs(x)]); } return { pts, o: ['y = ' + m + 'x√(x²)', 'y = ' + p + 'x√(x²)', 'y = ' + m + '√(x²)', 'y = ' + m + 'x²'] }; })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "x = {x} болғанда x + √(x²) өрнегінің мәнін табыңдар.",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(x²) = |x|. x = {x} мәнінде |x| санын x-ке қосамыз."
+  },
+  {
+   "type": "text",
+   "text": "n = {n} болғанда {k}√(n²) + |n| өрнегінің мәнін табыңдар.",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(n²) = |n|, сондықтан өрнек {k}|n| + |n| болады."
+  },
+  {
+   "type": "text",
+   "text": "x = {v3.x} болғанда √(x²) : x − x⁰ : √(x²) өрнегінің мәнін табыңдар.",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(x²) = |x|, x⁰ = 1. |x| = 1/{r}, сондықтан екінші бөлшектің мәні {r}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(x²) = |x|. Графиктің екі тармағы да Ox осінің бір жағында орналасқан.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "v4.pts"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{w1.o.0}",
+    "{w1.o.1}",
+    "{w1.o.2}",
+    "{w1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x > 0 болса, √(x²) : x = 1, ал x < 0 болса, √(x²) : x = −1. x = 0 мәнінде функция анықталмаған.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -4,
+     4
+    ],
+    "segments": [
+     {
+      "from": [
+       -4,
+       "w1.d"
+      ],
+      "to": [
+       0,
+       "w1.d"
+      ]
+     },
+     {
+      "from": [
+       0,
+       "w1.c"
+      ],
+      "to": [
+       4,
+       "w1.c"
+      ]
+     }
+    ],
+    "points": [
+     {
+      "x": 0,
+      "y": "w1.d",
+      "open": true
+     },
+     {
+      "x": 0,
+      "y": "w1.c",
+      "open": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{w2.o.0}",
+    "{w2.o.1}",
+    "{w2.o.2}",
+    "{w2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(x²) = |x|, сондықтан x√(x²) өрнегі x ≥ 0 болғанда x², ал x < 0 болғанда −x² болады.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -10,
+     10
+    ],
+    "graphs": [
+     {
+      "points": "w2.pts"
+     }
+    ]
+   }
+  }
+ ]
+}

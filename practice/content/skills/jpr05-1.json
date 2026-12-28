@@ -1,0 +1,205 @@
+{
+ "id": "jpr05-1",
+ "title": "Үшбұрыштың үшінші бұрышын табу",
+ "source": "Grade 7 textbooks, PR05.1",
+ "params": {
+  "a": {
+   "int": [
+    20,
+    110
+   ]
+  },
+  "b": {
+   "int": [
+    20,
+    110
+   ]
+  },
+  "r": {
+   "int": [
+    15,
+    75
+   ]
+  },
+  "k": {
+   "pick": [
+    {
+     "t": "Теңбүйірлі тікбұрышты",
+     "i": 0,
+     "e": "Тік бұрыш 90°, қалған екеуі тең: (180 − 90) : 2 = 45°."
+    },
+    {
+     "t": "Теңқабырғалы",
+     "i": 1,
+     "e": "Үш бұрышы тең: 180 : 3 = 60°."
+    }
+   ]
+  }
+ },
+ "where": [
+  "a+b<=150 && a+b>=60"
+ ],
+ "derive": {
+  "c": "180-a-b",
+  "rc": "90-r"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Үшбұрыштың екі бұрышы {a}° және {b}°. Үшінші бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "180-a-b",
+     "unit": "°"
+    }
+   ],
+   "explain": "180 − {a} − {b} = {c}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a+b",
+     "msg": "Қосындыны 180°-тан азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "360-a-b",
+     "msg": "Үшбұрыш бұрыштарының қосындысы 180°."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{k.t} үшбұрыштың бұрыштары неге тең?",
+   "options": [
+    "45°, 45°, 90°",
+    "60°, 60°, 60°",
+    "30°, 60°, 90°",
+    "90°, 90°, 90°"
+   ],
+   "answerIndex": "k.i",
+   "explain": "{k.e}"
+  },
+  {
+   "type": "choice",
+   "text": "ABC үшбұрышында ∠B = 90°, ∠A = {r}°. ∠C неше градус?",
+   "answer": "90-r",
+   "distractors": [
+    "180-r",
+    "90+r",
+    "r",
+    "(180-r)/2"
+   ],
+   "hints": [
+    "Тік бұрышты (90°) да азайтуды ұмытпаңыз.",
+    "",
+    "",
+    ""
+   ],
+   "unit": "°",
+   "explain": "∠C = 180 − 90 − {r} = {rc}°.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "6",
+        0
+       ],
+       [
+        0,
+        "6*Math.tan(r*Math.PI/180)>9?9:6*Math.tan(r*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "B",
+       "A",
+       "C"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Сызбадағы үшбұрыштың x бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "180-a-b",
+     "unit": "°"
+    }
+   ],
+   "explain": "x = 180 − {a} − {b} = {c}°.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        8,
+        0
+       ],
+       [
+        "8*Math.sin(b*Math.PI/180)/Math.sin((a+b)*Math.PI/180)*Math.cos(a*Math.PI/180)",
+        "8*Math.sin(b*Math.PI/180)/Math.sin((a+b)*Math.PI/180)*Math.sin(a*Math.PI/180)"
+       ]
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "size": 18,
+      "label": "{a}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       8,
+       0
+      ],
+      "from": "180-b",
+      "to": 180,
+      "size": 18,
+      "label": "{b}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "8*Math.sin(b*Math.PI/180)/Math.sin((a+b)*Math.PI/180)*Math.cos(a*Math.PI/180)",
+       "8*Math.sin(b*Math.PI/180)/Math.sin((a+b)*Math.PI/180)*Math.sin(a*Math.PI/180)"
+      ],
+      "from": "180+a",
+      "to": "360-b",
+      "size": 18,
+      "label": "x"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,191 @@
+{
+ "id": "heq09-4",
+ "title": "Модульді белгісіз компонент ретінде тауып, теңдеуді шешу",
+ "source": "Grade 6 textbooks, EQ09.4",
+ "params": {
+  "m": {
+   "pick": [
+    0.5,
+    1.5,
+    2,
+    2.5,
+    3,
+    4,
+    4.5,
+    6,
+    7.2,
+    8.6,
+    9,
+    12,
+    15,
+    22.5,
+    27
+   ]
+  },
+  "a": {
+   "pick": [
+    1.1,
+    2.4,
+    3,
+    6,
+    9.3,
+    12,
+    20.9,
+    74.6
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    12,
+    2.6,
+    3.4
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "q": {
+   "pick": [
+    "x",
+    "m",
+    "n",
+    "y"
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(m*n-Math.round(m*n))<1e-9"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "b": "Math.round((m+a)*10)/10",
+  "bm": "Math.round((a+m)*10)/10",
+  "am": "Math.round((m+a)*10)/10",
+  "c": "Math.round(k*m*100)/100",
+  "e": "Math.round((k*m+a)*100)/100",
+  "R": "two(q,-m,m)",
+  "one": "q+' = '+Z(m)",
+  "eq1": "'|'+q+'| + '+Z(a)+' = '+Z(b)",
+  "eq2": "Z(am)+' − |'+q+'| = '+Z(a)",
+  "w1": "two(q,-Math.round((b+a)*10)/10,Math.round((b+a)*10)/10)",
+  "w2": "two(q,-a,a)",
+  "w3": "two(q,-Math.round((am+a)*10)/10,Math.round((am+a)*10)/10)",
+  "eq3": "Z(k)+'|'+q+'| + '+Z(a)+' = '+Z(e)",
+  "w4": "two(q,-Math.round(k*m*10)/10,Math.round(k*m*10)/10)",
+  "w5": "two(q,-Math.round((e+a)/k*100)/100,Math.round((e+a)/k*100)/100)",
+  "l": "d+n",
+  "eq4": "'−|'+q+'| + '+Z(d)+' = '+Z(d+n)",
+  "nr": "'түбірі жоқ'",
+  "x1": "two(q,-n,n)",
+  "x2": "q+' = '+Z(n)",
+  "x3": "q+' = '+Z(-n)",
+  "eq5": "'|−'+q+'| : '+Z(n)+' = '+Z(m)",
+  "M5": "Math.round(m*n*10)/10",
+  "R5": "two(q,-M5,M5)",
+  "w6": "two(q,-Math.round(m/n*100)/100,Math.round(m/n*100)/100)",
+  "w7": "q+' = '+Z(M5)",
+  "w8": "two(q,-m,m)",
+  "a6": "Math.round(k*m*100)/100",
+  "eq6": "Z(a6)+' : |'+q+'| = '+Z(k)",
+  "w9": "two(q,-Math.round(a6*k*100)/100,Math.round(a6*k*100)/100)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq1}",
+   "options": [
+    "{R}",
+    "{one}",
+    "{w1}",
+    "{w2}"
+   ],
+   "answerIndex": "0",
+   "explain": "|{q}| = {b} − {a} = {m}. Модулі {m} болатын екі сан бар: {R}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq2}",
+   "options": [
+    "{R}",
+    "{one}",
+    "{w3}",
+    "{nr}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль мұнда азайтқыш: |{q}| = {am} − {a} = {m}. Сонда {R}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq3}",
+   "options": [
+    "{R}",
+    "{one}",
+    "{w4}",
+    "{w5}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен {k}|{q}| = {e} − {a} = {c}, одан |{q}| = {m}. Сонда {R}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq4}",
+   "options": [
+    "{nr}",
+    "{x1}",
+    "{x2}",
+    "{x3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|{q}| = {d} − {l}. Бұл теріс сан шығады, ал модуль теріс болмайды. Теңдеудің түбірі жоқ."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq5}",
+   "options": [
+    "{R5}",
+    "{w6}",
+    "{w7}",
+    "{w8}"
+   ],
+   "answerIndex": "0",
+   "explain": "|−{q}| = |{q}|. Бөлінгіш: |{q}| = {m} · {n} = {M5}. Сонда {R5}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq6}",
+   "options": [
+    "{R}",
+    "{one}",
+    "{w9}",
+    "{nr}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлгішті табамыз: |{q}| = {a6} : {k} = {m}. Сонда {R}."
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "id": "qqf08-1",
+ "title": "Функцияның өсу және кему аралықтарын табу",
+ "source": "Grade 8 textbooks, QF08.1",
+ "params": {
+  "a": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "fa": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "m": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "n": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "way": {
+   "pick": [
+    {
+     "w": "өсу",
+     "s": 1
+    },
+    {
+     "w": "кему",
+     "s": -1
+    }
+   ]
+  }
+ },
+ "where": [
+  "a*m*m+n!=0",
+  "Math.abs(m)!=Math.abs(n)"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "K": "(c)=>c==1?'':c==-1?'−':Z(c)",
+  "Q": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "V": "(a,m,n)=>(m==0?K(a)+'x²':K(a)+'(x'+SG(-m)+')²')+SG(n)",
+  "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
+  "UP": "(n)=>'['+Z(n)+'; +∞)'",
+  "DN": "(n)=>'(−∞; '+Z(n)+']'",
+  "PAR": "(a,m,n,X,Y,from)=>{const lim=a>0?Y:-Y,w=Math.sqrt((lim-n)/a),lo=Math.max(-X,m-w,from===undefined?-X:from),hi=Math.min(X,m+w),xs=[];for(let i=0;i<=36;i++)xs.push(lo+(hi-lo)*i/36);if(m>lo&&m<hi)xs.push(m);xs.sort((p,q)=>p-q);return xs.map(x=>[Math.round(x*10000)/10000,Math.max(-Y,Math.min(Y,Math.round(a*(x-m)**2*10000+n*10000)/10000))])}",
+  "f": "V(a,m,n)",
+  "g": "Q(a,-2*a*m,a*m*m+n)",
+  "g2": "PAR(fa,m,n,6,7)",
+  "I": "(a,m)=>a*way.s>0?UP(m):DN(m)",
+  "r": "I(a,m)",
+  "rf": "I(fa,m)",
+  "B": "(u,d)=>'өседі: '+u+', кемиді: '+d",
+  "k0": "U(I(a,m),[I(-a,m),I(a,n),I(a,-m),I(-a,n)])",
+  "k1": "U(I(a,m),[I(-a,m),I(a,-m),I(a,n),I(-a,-m),I(a,2*m)])",
+  "k2": "U(a>0?B(UP(m),DN(m)):B(DN(m),UP(m)),[a>0?B(DN(m),UP(m)):B(UP(m),DN(m)),a>0?B(UP(-m),DN(-m)):B(DN(-m),UP(-m)),a>0?B(UP(n),DN(n)):B(DN(n),UP(n))])",
+  "k3": "U(I(fa,m),[I(-fa,m),I(fa,n),I(fa,-m),I(-fa,n)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {f} функциясының {way.w} аралығын табыңдар.",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аралықтың шекарасы төбесінің абсциссасы x = {m}. Жауабы: {r}."
+  },
+  {
+   "type": "text",
+   "text": "y = {g} функциясының {way.w} аралығын табыңдар.",
+   "options": [
+    "{k1.0}",
+    "{k1.1}",
+    "{k1.2}",
+    "{k1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x₀ = −b : (2a) = {m}. Тармақ бағытын ескеріп: {r}."
+  },
+  {
+   "type": "text",
+   "text": "y = {g} функциясы қай аралықта өседі және қай аралықта кемиді?",
+   "options": [
+    "{k2.0}",
+    "{k2.1}",
+    "{k2.2}",
+    "{k2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбесінің абсциссасы {m}. a таңбасы графиктің алдымен кемитінін не өсетінін көрсетеді."
+  },
+  {
+   "type": "text",
+   "text": "Суретте квадраттық функцияның графигі берілген. Оның {way.w} аралығын табыңдар.",
+   "options": [
+    "{k3.0}",
+    "{k3.1}",
+    "{k3.2}",
+    "{k3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Солдан оңға қарай графиктің {way.w} бөлігін табамыз: {rf}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g2"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,173 @@
+{
+ "id": "hiq02-1",
+ "title": "Теңсіздіктің екі жағына амал қолданып, тура теңсіздік жазу",
+ "source": "Grade 6 textbooks, IQ02.1",
+ "params": {
+  "a": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((p,H)=>{const a=p.a,b=a+p.g,c=p.k?-p.c:p.c,add=p.s===0;const n=add?c:-c;const x=a+n,y=b+n;const x2=a-n,y2=b-n;\n   return {t:`${H.S(a)} < ${H.S(b)} теңсіздігінің екі жақ бөлігі${add?'не '+H.S(c)+' санын қосқанда':'нен '+H.S(c)+' санын азайтқанда'} шығатын тура теңсіздікті таңда.`,o:[`${H.S(x)} < ${H.S(y)}`,`${H.S(x)} > ${H.S(y)}`,`${H.S(x2)} < ${H.S(y2)}`,`${H.S(x)} < ${H.S(b)}`],e:`Екі жаққа бірдей сан қосқанда не азайтқанда теңсіздік таңбасы өзгермейді: ${H.S(x)} < ${H.S(y)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,k,s},H)",
+  "V2": "((p,H)=>{const r=((p,H)=>{const a=p.a,b=a+p.g,m=p.k?-p.c:p.c;const s=m<0?'>':'<';\n   return {t:`${H.S(a)} < ${H.S(b)} теңсіздігінің екі жақ бөлігін ${H.S(m)} санына көбейткенде шығатын тура теңсіздікті таңда.`,o:[`${H.S(a*m)} ${s} ${H.S(b*m)}`,`${H.S(a*m)} ${H.FL[s]} ${H.S(b*m)}`,`${H.S(a+m)} < ${H.S(b+m)}`,`${H.S(a*m)} ${s} ${H.S(b)}`],e:m<0?'Теріс санға көбейткенде теңсіздік таңбасы қарама-қарсыға өзгереді.':'Оң санға көбейткенде теңсіздік таңбасы өзгермейді.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,k,s},H)",
+  "V3": "((p,H)=>{const r=((p,H)=>{const d=p.k?-p.c:p.c;const a=p.a*d,b=a+p.g*p.c;const s=d<0?'>':'<';\n   return {t:`${H.S(a)} < ${H.S(b)} теңсіздігінің екі жақ бөлігін ${H.S(d)} санына бөлгенде шығатын тура теңсіздікті таңда.`,o:[`${H.F(a,d)} ${s} ${H.F(b,d)}`,`${H.F(a,d)} ${H.FL[s]} ${H.F(b,d)}`,`${H.S(a*d)} ${s} ${H.S(b*d)}`,`${H.F(a,d)} ${s} ${H.S(b)}`],e:d<0?'Теріс санға бөлгенде теңсіздік таңбасы өзгереді.':'Оң санға бөлгенде таңба өзгермейді.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,k,s},H)",
+  "V4": "((p,H)=>{const r=((p,H)=>{const q=['a','b','m','n','x','y'];const x=H.rot(q,p.c),y=H.rot(q,p.c+1);const s=p.s?'<':'>';const op=p.g%4;const neg=op<2;\n   const L=(v)=>op===0?`−${p.c}${v}`:op===1?`${v} : (−${p.c})`:op===2?`${p.c}${v}`:`${v} − ${p.c}`;const r=neg?H.FL[s]:s;const i=r==='>'?0:1;\n   return {t:`${x} ${s} ${y} екені белгілі. Жұлдызшаның орнына тиісті белгіні қой: ${L(x)} * ${L(y)}.`,o:['>','<','='],i,e:neg?'Екі жақты теріс санға көбейткенде не бөлгенде таңба қарама-қарсыға өзгереді.':'Оң санға көбейткенде не санды азайтқанда таңба өзгермейді.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,g,c,k,s},H)",
+  "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
+  "X1": "((K,r)=>{const L=r.shuf(['a','b','c','d','m','n','k','p']).slice(0,3);const [x,y,z]=L;const up=r.bit();const s=up?'<':'>';\n return {t:`${x} ${s} ${y} және ${y} ${s} ${z} болса, ${x} мен ${z} сандарын салыстыр: ${x} * ${z}.`,o:['>','<','='],i:up?1:0,e:`Теңсіздіктің транзитивтік қасиеті бойынша ${x} ${s} ${z}.`}})(K,K.rng(seed*7919+514))",
+  "X2": "((K,r)=>{const [x,y]=r.shuf(['a','b','c','m','n','x','y']).slice(0,2);const k=r.int(2,9),s=r.bit()?'<':'>';const op=r.int(0,3);const neg=op<2;\n const F=v=>op===0?`−${k}${v}`:op===1?`${k} − ${v}`:op===2?`${k}${v}`:`${v} + ${k}`;const given=`${F(x)} ${s} ${F(y)}`;const res=neg?K.FL[s]:s;\n return {t:`${given} екені белгілі. ${x} мен ${y} сандарын салыстыр: ${x} * ${y}.`,o:['>','<','='],i:['>','<'].indexOf(res),e:neg?`Теріс санға көбейткенде не бөлгенде таңба өзгереді, сондықтан ${x} ${res} ${y}.`:`Бұл амалда таңба өзгермейді: ${x} ${res} ${y}.`}})(K,K.rng(seed*7919+105243))",
+  "X3": "((K,r)=>{const q=r.pick([3,4,5,7]),p=r.int(1,q-1);const g=K.g(p,q),P=p/g,Q=q/g;const neg=r.bit();const a=r.nz(-6,6)*P,b=a+r.int(1,5)*P;const d=(neg?'−':'')+`(${P}/${Q})`;const div=v=>K.F((neg?-v:v)*Q,P);const res=neg?'>':'<';\n const mul=v=>K.F((neg?-v:v)*P,Q);\n return {t:`${K.S(a)} < ${K.S(b)} теңсіздігінің екі жақ бөлігін ${d} санына бөлгенде шығатын тура теңсіздікті таңда.`,o:K.opts(`${div(a)} ${res} ${div(b)}`,[`${div(a)} ${K.FL[res]} ${div(b)}`,`${mul(a)} ${res} ${mul(b)}`,`${mul(a)} ${K.FL[res]} ${mul(b)}`,`${div(a)} ${res} ${K.S(b)}`,`${K.S(a)} ${res} ${div(b)}`]),e:`Бөлшекке бөлу үшін оған кері санға көбейтеміз. ${neg?'Сан теріс болғандықтан таңба өзгереді':'Сан оң болғандықтан таңба өзгермейді'}: ${div(a)} ${res} ${div(b)}.`}})(K,K.rng(seed*7919+209972))",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const a=I(2,6),b=I(1,9),c=I(1,9),k=I(2,7);const L=a+'x − '+b,R='x + '+c;return Q(L+' < '+R+' теңсіздігінің екі жағына да '+k+'x қосқанда шығатын тура теңсіздікті таңда.',[(a+k)+'x − '+b+' < '+(k+1)+'x + '+c,(a+k)+'x − '+b+' > '+(k+1)+'x + '+c,(a+k)+'x − '+b+' < x + '+c,a+'x − '+b+' < '+(k+1)+'x + '+c],'Екі жаққа бірдей өрнек қосқанда таңба өзгермейді, өрнек екі жаққа да қосылады.');})(zs)",
+  "Z2": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const d=P([8,9,12]),n=I(1,d-1),b=I(2,9),m=P([2,3,4,6]);const k=-m;const L=F(-n,d),R=S(b);const l=F(-n*k,d),r=S(b*k);return Q(L+' < '+R+' теңсіздігінің екі жақ бөлігін −'+m+' санына көбейткенде шығатын тура теңсіздікті таңда.',[l+' > '+r,l+' < '+r,F(n*k,d)+' > '+r,l+' > '+S(b)],'Теріс санға көбейткенде таңба қарама-қарсыға өзгереді: '+l+' > '+r+'.');})(zs)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}"
+   ],
+   "answerIndex": "V4.i",
+   "shuffle": false,
+   "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{X1.t}",
+   "options": [
+    "{X1.o.0}",
+    "{X1.o.1}",
+    "{X1.o.2}"
+   ],
+   "answerIndex": "X1.i",
+   "shuffle": false,
+   "explain": "{X1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{X2.t}",
+   "options": [
+    "{X2.o.0}",
+    "{X2.o.1}",
+    "{X2.o.2}"
+   ],
+   "answerIndex": "X2.i",
+   "shuffle": false,
+   "explain": "{X2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{X3.t}",
+   "options": [
+    "{X3.o.0}",
+    "{X3.o.1}",
+    "{X3.o.2}",
+    "{X3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{X3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z2.t}",
+   "options": [
+    "{Z2.o0}",
+    "{Z2.o1}",
+    "{Z2.o2}",
+    "{Z2.o3}"
+   ],
+   "answerIndex": "Z2.i",
+   "explain": "{Z2.e}"
+  }
+ ]
+}

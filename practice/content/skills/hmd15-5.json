@@ -1,0 +1,197 @@
+{
+ "id": "hmd15-5",
+ "title": "Қабырғалар, жылдамдық пен уақыт өзгергенде процент өзгерісін табу",
+ "source": "Grade 6 textbooks, MD15.5",
+ "params": {
+  "a": {
+   "int": [
+    5,
+    60
+   ],
+   "step": 5
+  },
+  "b": {
+   "int": [
+    5,
+    60
+   ],
+   "step": 5
+  },
+  "u": {
+   "pick": [
+    25,
+    60,
+    100,
+    150,
+    300,
+    400
+   ]
+  },
+  "v": {
+   "pick": [
+    20,
+    50,
+    60,
+    75,
+    80
+   ]
+  },
+  "ob": {
+   "pick": [
+    "Тіктөртбұрыштың",
+    "Тіктөртбұрыш пішінді бақтың",
+    "Тіктөртбұрыш пішінді алаңның",
+    "Тіктөртбұрыш пішінді кілемнің"
+   ]
+  },
+  "car": {
+   "pick": [
+    "Автобустың",
+    "Жүк көлігінің",
+    "Велосипедшінің",
+    "Пойыздың"
+   ]
+  },
+  "sp": {
+   "pick": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    100
+   ]
+  },
+  "bh": {
+   "pick": [
+    4,
+    5,
+    10
+   ]
+  },
+  "bs": {
+   "pick": [
+    12,
+    15,
+    18,
+    21,
+    24,
+    25,
+    30,
+    35
+   ]
+  },
+  "bp": {
+   "pick": [
+    20,
+    40,
+    60,
+    80
+   ]
+  }
+ },
+ "where": [
+  "(100+a)*(100-b)!==10000"
+ ],
+ "derive": {
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>10000%q[1]===0?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');const sum=(...a)=>a.reduce((x,y)=>add(x,y)),prod=(...a)=>a.reduce((x,y)=>mul(x,y));const Fp=q=>P(F(q)),Dp=q=>P(D(q)),Vp=q=>P(V(q)),val=q=>q[0]/q[1];return {sum,prod,Fp,Dp,Vp,val,G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "up": "100+a",
+  "dn": "100-b",
+  "nw": "(100+a)*(100-b)/100",
+  "diff": "(100+a)*(100-b)/100-100",
+  "d": "Math.abs(diff)",
+  "word": "diff>0?'артты':'кеміді'",
+  "o0": "String(d).replace('.',',')+'%-ке '+word",
+  "o1": "String(d).replace('.',',')+'%-ке '+(diff>0?'кеміді':'артты')",
+  "o2": "a===b?'өзгерген жоқ':Math.abs(a-b)+'%-ке '+(a>b?'артты':'кеміді')",
+  "o3": "(a+b)+'%-ке '+word",
+  "uu": "100+u",
+  "nl": "10000/(100+u)",
+  "dec": "u*100/(100+u)",
+  "sl": "100-v",
+  "tn": "10000/(100-v)",
+  "inc": "v*100/(100-v)",
+  "ds": "String(d).replace('.',',')",
+  "sg2": "(100+sp)*(100+sp)/100-100",
+  "bv": "bh*bs",
+  "bn": "bh*bs*(100+bp)/100",
+  "bns": "H.S(bh*bs*(100+bp)/100)",
+  "spu": "100+sp"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{ob} ұзындығын {a}%-ке арттырып, енін {b}%-ке кемітті. Оның ауданы қалай өзгерді?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жаңа аудан: {up}% · {dn}% = {nw}%. Яғни {ds}%-ке {word}."
+  },
+  {
+   "type": "number",
+   "text": "{ob} енін {u}%-ке арттырды. Ауданы өзгермеуі үшін ұзындығын неше процентке кеміту керек?",
+   "fields": [
+    {
+     "answer": "u*100/(100+u)"
+    }
+   ],
+   "explain": "Ен {uu}% болды. Ұзындық 100 · 100 : {uu} = {nl}% болуы керек, яғни {dec}%-ке кемиді.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "u",
+     "msg": "Кему процентi арту процентіне тең емес."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{car} жылдамдығы {v}%-ке кеміді. Сол жолды жүру уақыты неше процентке артты?",
+   "fields": [
+    {
+     "answer": "v*100/(100-v)"
+    }
+   ],
+   "explain": "Жылдамдық {sl}% болды. Уақыт 100 · 100 : {sl} = {tn}% болады, яғни {inc}%-ке артады.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v",
+     "msg": "Уақыт жылдамдыққа кері пропорционал, сондықтан проценттері тең емес."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Квадраттың қабырғасын {sp}%-ке ұзартты. Оның ауданы неше процентке артады?",
+   "fields": [
+    {
+     "answer": "sg2"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*sp",
+     "msg": "Проценттерді қосуға болмайды: жаңа қабырғаны жаңа қабырғаға көбейт."
+    }
+   ],
+   "explain": "Жаңа қабырға {spu}%. Аудан: {spu}% · {spu}%. Ол {sg2}%-ке артады."
+  },
+  {
+   "type": "number",
+   "text": "Тік бұрышты параллелепипедтің биіктігі {bh} см, көлемі {bv} см³. Табаны өзгермей, биіктігі {bp}%-ке ұзартылды. Жаңа көлемі неше куб сантиметр?",
+   "fields": [
+    {
+     "answer": "bn"
+    }
+   ],
+   "explain": "Табаны өзгермесе, көлем де биіктік сияқты {bp}%-ке артады. Жаңа көлем: {bns} см³."
+  }
+ ]
+}

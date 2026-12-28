@@ -1,0 +1,180 @@
+{
+ "id": "qrx01-2",
+ "title": "Бөлшектен және аралас саннан түбір табу",
+ "source": "Grade 8 textbooks, qrx01-2",
+ "params": {
+  "p": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    13
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    11
+   ]
+  },
+  "m": {
+   "pick": [
+    [
+     5,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     13,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     13,
+     9
+    ]
+   ]
+  },
+  "zm": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "zn": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "zk": {
+   "pick": [
+    2,
+    3,
+    5,
+    7,
+    0.01
+   ]
+  }
+ },
+ "where": [
+  "p !== q",
+  "[2, 3, 5, 7, 11, 13].every((i) => p % i || q % i)",
+  "r !== s",
+  "[2, 3, 5, 7, 11].every((i) => r % i || s % i)",
+  "zm !== zn"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => { const F = (x, y) => H.frac({ 1: x }, y); return { A: p * p, B: q * q, p, q, o: H.opts(F(p, q), [F(q, p), F(p * p, q * q), F(p, q * q), F(p * p, q), F(p + 1, q)]) }; })()",
+  "v2": "(() => {\n    const [x, y] = m, w = Math.floor(x * x / (y * y)), t = x * x - w * y * y;\n    const M = (u, v) => { const g = H.g(u, v); u /= g; v /= g; const z = Math.floor(u / v), o = u - z * v; return o === 0 ? String(z) : z ? z + \"(\" + o + \"/\" + v + \")\" : \"(\" + o + \"/\" + v + \")\"; };\n    return { w, t, B: y * y, A: x * x, x, y, o: H.opts(M(x, y), [M(x * x, y * y), M(x * x, y), M(x + y, y), M(y, x), M(x + 1, y), M(x - 1, y)]) };\n  })()",
+  "v3": "(() => { const F = (x, y) => H.frac({ 1: x }, y); return { A: p * p, B: q * q, C: r * r, D: s * s, o: H.opts(F(p * r, q * s), [F(p * p * r * r, q * q * s * s), F(p * s, q * r), F(p + r, q + s), F(q * s, p * r), F(p * r, q * q * s)]) }; })()",
+  "w1": "(() => { const g = H.g(zm, zn), p = zm / g, q = zn / g, f = (a, b) => (b === 1 ? '' + a : '(' + a + '/' + b + ')'); const L = H.n(zm * zm * zk) + '/' + H.n(zn * zn * zk); return { L, p, q, o: H.opts(f(p, q), [f(p * p, q * q), f(q, p), f(p, q * q), f(p * p, q), f(p + 1, q), f(p, q + 1)]) }; })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңдер: √({v1.A}/{v1.B}).",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлшектің түбірі: алымы мен бөлімінен жеке түбір аламыз. √{v1.A} = {v1.p}, √{v1.B} = {v1.q}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңдар: √({v2.w}({v2.t}/{v2.B})).",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен аралас санды бұрыс бөлшекке айналдырамыз: {v2.A}/{v2.B}. Сонда түбір {v2.x}/{v2.y} болады."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: √(({v3.A}/{v3.B}) · ({v3.C}/{v3.D})).",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр бөлшектен түбір алып, шыққан бөлшектерді көбейтеміз де, қысқартамыз."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: √({w1.L}).",
+   "options": [
+    "{w1.o.0}",
+    "{w1.o.1}",
+    "{w1.o.2}",
+    "{w1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен түбір астындағы бөлшекті қысқартамыз (немесе ондық үтірден құтыламыз), сонда толық квадраттар шығады: {w1.p} пен {w1.q} санының квадраттары."
+  }
+ ]
+}

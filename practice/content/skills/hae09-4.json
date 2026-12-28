@@ -1,0 +1,145 @@
+{
+ "id": "hae09-4",
+ "title": "Әріп орнына өрнек қойып ықшамдау",
+ "source": "Grade 6 textbooks, AE09.1",
+ "params": {
+  "p": {
+   "pick": [
+    1.1,
+    2.5,
+    3,
+    0.4,
+    1.5,
+    4
+   ]
+  },
+  "q": {
+   "pick": [
+    2.7,
+    1.2,
+    2,
+    0.6,
+    5
+   ]
+  },
+  "k": {
+   "pick": [
+    6,
+    4,
+    8,
+    10
+   ]
+  },
+  "l": {
+   "pick": [
+    20,
+    4,
+    2,
+    10,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p!==q",
+  "k!==l",
+  "c!==d"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "ps": "N(p)",
+  "qs": "N(q)",
+  "r0": "P([[p-q,'a'],[p+q,'b']])",
+  "r1": "P([[p-q,'a'],[p-q,'b']])",
+  "r2": "P([[p+q,'a'],[p-q,'b']])",
+  "r3": "P([[p-q,'a'],[-p-q,'b']])",
+  "u0": "P([[k/2-l/2,'m'],[-k/2-l/2,'n']])",
+  "u1": "P([[k/2-l/2,'m'],[-k/2+l/2,'n']])",
+  "u2": "P([[k/2+l/2,'m'],[l/2-k/2,'n']])",
+  "u3": "P([[k-l/2,'m'],[-k-l/2,'n']])",
+  "v0": "P([[2-j,'x'],[c+j*d,'']])",
+  "v1": "P([[2-j,'x'],[c-j*d,'']])",
+  "v2": "P([[2-j,'x'],[c-d,'']])",
+  "v3": "P([[2+j,'x'],[c-j*d,'']])",
+  "w0": "P([[3*j-2,'x'],[-j*d-2*c,'']])",
+  "w1": "P([[3*j-2,'x'],[-j*d+2*c,'']])",
+  "w2": "P([[3*j+2,'x'],[-j*d+2*c,'']])",
+  "w3": "P([[3*j-2,'x'],[-d-2*c,'']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "m = a + b және n = a − b болса, {ps}m − {qs}n өрнегін ықшамдаңыз.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{ps}(a + b) − {qs}(a − b) жақшаларын ашамыз: {r0}."
+  },
+  {
+   "type": "text",
+   "text": "a = 0,5(m − n) және b = 0,5(m + n) болса, {k}a − {l}b өрнегін ықшамдаңыз.",
+   "options": [
+    "{u0}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a мен b орнына өрнектерді жақшамен қойып, жақшаны ашамыз: {u0}."
+  },
+  {
+   "type": "text",
+   "text": "a = 2x + {c}, b = x − {d} болса, a − {j}b өрнегін ықшамдаңыз.",
+   "options": [
+    "{v0}",
+    "{v1}",
+    "{v2}",
+    "{v3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(2x + {c}) − {j}(x − {d}) = {v0}."
+  },
+  {
+   "type": "text",
+   "text": "a = 3x − {d}, b = x + {c} болса, {j}a − 2b өрнегін ықшамдаңыз.",
+   "options": [
+    "{w0}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{j}(3x − {d}) − 2(x + {c}) = {w0}."
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "id": "qrx12-2",
+ "title": "Түбірі бар өрнекті ықшамдап теңдеуді шешу",
+ "source": "Grade 8 textbooks, qrx12-2",
+ "params": {
+  "p": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "a": {
+   "pick": [
+    -7,
+    -5,
+    -4,
+    -3,
+    2,
+    3,
+    4,
+    6,
+    7
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "M": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "K": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "z": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "g": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "p * m - n > 1",
+  "m !== n",
+  "M * (t + 1) > k"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => ({ P: p === 1 ? \"\" : p, A: m * m, B: n * n, q: p * m - n, c: (p * m - n) * t, w: t, a: t * t }))()",
+  "v2": "(() => {\n    const b = r * j, two = (x, y) => \"x = \" + H.n(x) + \" немесе x = \" + H.n(y);\n    return { b, v: r * j * j, o: H.opts(two(a - b, a + b), [\"x = \" + H.n(a + b), two(-a - b, -a + b), two(a - r * r * j * j, a + r * r * j * j), \"x = \" + H.n(a - b)]) };\n  })()",
+  "v3": "(() => { const w = t + 1; const s = M * w - k; return { w, s, a: s * s }; })()",
+  "v4": "(() => {\n    const c = g * h, K2 = K;\n    const list = [\n      { eq: \"x · √(−\" + g + \"/x) + \" + c + \" = 0\", o: [\"x = −\" + g * h * h, \"x = \" + g * h * h, \"x = −\" + c, \"түбірі жоқ\"], ex: \"x < 0 болғанда x√(−\" + g + \"/x) = −√(−\" + g + \"x). Сонда −\" + g + \"x = \" + c * c + \".\" },\n      { eq: \"x · √(\" + K2 + \"/x) = √(x²)\", o: [\"x = \" + K2, \"x = −\" + K2, \"x = 0 немесе x = \" + K2, \"x = \" + K2 * K2], ex: \"Анықталу облысы x > 0. Сонда √(\" + K2 + \"x) = x, x = \" + K2 + \".\" },\n      { eq: \"√(x + \" + K2 + \") = √(\" + K2 + \" − x)\", o: [\"x = 0\", \"x = \" + K2, \"x = −\" + K2, \"түбірі жоқ\"], ex: \"Екі жағын квадраттаймыз: x + \" + K2 + \" = \" + K2 + \" − x, x = 0.\" },\n    ];\n    return list[z];\n  })()",
+  "z1": "({ X: H.lin('x', -(a)) })"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: {v1.P}√({v1.A}x) − √({v1.B}x) = {v1.c}.",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v1.a"
+    }
+   ],
+   "explain": "Әр түбірден көбейткіш шығарамыз: {v1.q}√x = {v1.c}. Сонда √x = {t}, x = {v1.a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v1.w",
+     "msg": "Бұл √x мәні. Енді екі жағын квадраттау керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: √(({z1.X})²) = √{r} · √{v2.v}.",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√{r} · √{v2.v} = {v2.b}. Сонда |{z1.X}| = {v2.b} теңдеуі шығады."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: (√x + {k}) : {M} = {v3.w}.",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v3.a"
+    }
+   ],
+   "explain": "√x = {M} · {v3.w} − {k} = {v3.s}. Сонда x = {v3.s}² = {v3.a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v3.s",
+     "msg": "Бұл √x мәні. x-ті табу үшін квадраттаңдар."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {v4.eq}.",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.ex} Айнымалының мүмкін мәндерін ескереміз."
+  }
+ ]
+}

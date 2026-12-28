@@ -1,0 +1,169 @@
+{
+ "id": "qqf11-1",
+ "title": "График бойынша a, b, c және D таңбаларын анықтау",
+ "source": "Grade 8 textbooks, QF11.1",
+ "params": {
+  "a": {
+   "pick": [
+    -1,
+    -0.5,
+    0.5,
+    1
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    -4,
+    4
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(a*m*m+n)>=1",
+  "Math.abs(a*m*m+n)<=7",
+  "a*(1-m)**2+n==0||Math.abs(a*(1-m)**2+n)>=1"
+ ],
+ "derive": {
+  "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
+  "PAR": "(a,m,n,X,Y,from)=>{const lim=a>0?Y:-Y,w=Math.sqrt((lim-n)/a),lo=Math.max(-X,m-w,from===undefined?-X:from),hi=Math.min(X,m+w),xs=[];for(let i=0;i<=36;i++)xs.push(lo+(hi-lo)*i/36);if(m>lo&&m<hi)xs.push(m);xs.sort((p,q)=>p-q);return xs.map(x=>[Math.round(x*10000)/10000,Math.max(-Y,Math.min(Y,Math.round(a*(x-m)**2*10000+n*10000)/10000))])}",
+  "g": "PAR(a,m,n,6,7)",
+  "b": "-2*a*m",
+  "c": "a*m*m+n",
+  "f1": "a*(1-m)**2+n",
+  "dS": "n==0?0:(a*n<0?1:-1)",
+  "sg": "(x)=>x>0?'> 0':(x<0?'< 0':'= 0')",
+  "T3": "(a,b,c)=>'a '+sg(a)+', b '+sg(b)+', c '+sg(c)",
+  "T2": "(a,d)=>'a '+sg(a)+', D '+sg(d)",
+  "sa": "sg(a)",
+  "sb": "sg(b)",
+  "sc": "sg(c)",
+  "sd": "sg(dS)",
+  "ab": "a*b>0?0:1",
+  "k0": "U(T3(a,b,c),[T3(a,-b,c),T3(-a,b,c),T3(a,b,-c),T3(-a,-b,c)])",
+  "k1": "U(T2(a,dS),[T2(-a,dS),T2(a,dS==1?-1:1),T2(a,dS==0?-1:0),T2(-a,-dS)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте y = ax² + bx + c функциясының графигі берілген. a, b, c коэффициенттерінің таңбаларын анықтаңдар.",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тармақтарынан a {sa}, Oy осімен қиылысуынан c {sc}. Төбесінің абсциссасы −b : (2a) болғандықтан, b {sb}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = ax² + bx + c функциясының графигі берілген. a мен D = b² − 4ac таңбаларын анықтаңдар.",
+   "options": [
+    "{k1.0}",
+    "{k1.1}",
+    "{k1.2}",
+    "{k1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тармақтары a таңбасын, ал Ox осімен ортақ нүктелердің саны D таңбасын көрсетеді: D {sd}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = ax² + bx + c функциясының графигі берілген. ab көбейтіндісінің таңбасын анықтаңдар.",
+   "options": [
+    "ab > 0",
+    "ab < 0",
+    "ab = 0"
+   ],
+   "answerIndex": "ab",
+   "explain": "Төбесінің абсциссасы −b : (2a). Ол оң болса, ab < 0, ал теріс болса, ab > 0.",
+   "shuffle": false,
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = ax² + bx + c функциясының графигі берілген. a + b + c өрнегінің таңбасын анықтаңдар.",
+   "options": [
+    "a + b + c > 0",
+    "a + b + c < 0",
+    "a + b + c = 0"
+   ],
+   "answerIndex": "f1>0?0:(f1<0?1:2)",
+   "explain": "a + b + c — функцияның x = 1 болғандағы мәні. Графиктен осы нүкте Ox осінен жоғары, төмен не осьтің үстінде екенін қараймыз.",
+   "shuffle": false,
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  }
+ ]
+}

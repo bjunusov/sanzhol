@@ -45,9 +45,9 @@ function numberOptions(a) {
 function toMC(q) {
   if (q.type === "choice") {
     const u = q.unit ? " " + q.unit : "";
-    return { text: q.text, opts: q.options.map((x) => E.fmt(x) + u), key: q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9) };
+    return { text: q.text, figure: q.figure, opts: q.options.map((x) => E.fmt(x) + u), key: q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9) };
   }
-  if (q.type === "text") return { text: q.text, opts: q.options.slice(), key: q.options.indexOf(q.answer) };
+  if (q.type === "text") return { text: q.text, figure: q.figure, opts: q.options.slice(), key: q.options.indexOf(q.answer) };
   if (q.type === "number" && q.fields.length === 1) {
     const f = q.fields[0], a = f.answer;
     const wrong = numberOptions(a);
@@ -55,7 +55,7 @@ function toMC(q) {
     const u = f.unit ? " " + f.unit : "";
     const label = f.label ? f.label.trim() + " " : "";
     const all = E.shuffle([a, ...wrong]);
-    return { text: q.text, opts: all.map((x) => label + E.fmt(x) + u), key: all.indexOf(a) };
+    return { text: q.text, figure: q.figure, opts: all.map((x) => label + E.fmt(x) + u), key: all.indexOf(a) };
   }
   return null;
 }
@@ -141,9 +141,10 @@ async function makeTest() {
     let got = 0;
     for (let tries = 0; tries < 40 && got < per; tries++) {
       const m = makeItem(skill);
-      if (!m || seen.has(m.text)) continue;
-      seen.add(m.text); got++;
-      items.push({ n: items.length + 1, skillId: c.dataset.sid, text: m.text, opts: m.opts, key: LET[m.key] });
+      const same = m && m.text + JSON.stringify(m.figure || ""); // same words, different picture = different question
+      if (!m || seen.has(same)) continue;
+      seen.add(same); got++;
+      items.push({ n: items.length + 1, skillId: c.dataset.sid, text: m.text, figure: m.figure, opts: m.opts, key: LET[m.key] });
     }
     if (got < per) skipped.push(code(c.dataset.sid));
   }
@@ -166,7 +167,7 @@ async function buildOne(list, name) {
     const skill = await loadJSON("content/" + sk.file);
     const m = makeItem(skill);
     if (!m) { skipped.push(code(sk.id)); continue; }
-    items.push({ n: items.length + 1, skillId: sk.id, text: m.text, opts: m.opts, key: LET[m.key] });
+    items.push({ n: items.length + 1, skillId: sk.id, text: m.text, figure: m.figure, opts: m.opts, key: LET[m.key] });
   }
   const made = [], parts = Math.ceil(items.length / MAX_Q);
   for (let p = 0; p < parts; p++) {
@@ -209,7 +210,7 @@ async function bulkMake(spec) {
   $("list").scrollIntoView();
 }
 function show(t) {
-  const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> <small class="sc">[${code(it.skillId)}]</small> ${rich(it.text)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
+  const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> <small class="sc">[${code(it.skillId)}]</small> ${rich(it.text)}${window.SanzholFigure.svg(it.figure)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
   const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Код</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td><td style="text-align:left">${esc((TT[it.skillId] || {}).title || "")}</td></tr>`).join("")}</table>`;
   $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn" id="close">✕ Жабу</button><button class="dbtn solid" id="ptest">Тестті PDF-ке сақтау</button><button class="dbtn" id="pkey">Кілтті PDF-ке сақтау</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button><label class="sub"><input type="checkbox" id="showcode" checked> Сұрақ жанында дағды кодын көрсету</label></div>
   <p class="sub noprint">PDF: ашылған терезеде «Принтер» орнына «PDF ретінде сақтау» (Save as PDF) таңдаңыз.</p>
@@ -240,7 +241,7 @@ function renderList() {
 // ---- online test link: the test (without answers) is packed into the link itself; no server needed
 const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 async function packTest(t) {
-  const o = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => [it.text, it.opts]) };
+  const o = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => (it.figure ? [it.text, it.opts, it.figure] : [it.text, it.opts])) };
   const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(o))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
   return b64u(new Uint8Array(await r.arrayBuffer()));
 }

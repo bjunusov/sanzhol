@@ -1,0 +1,206 @@
+{
+ "id": "qqf10-2",
+ "title": "График бойынша функцияның қасиеттерін анықтау",
+ "source": "Grade 8 textbooks, QF10.2",
+ "params": {
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sh": {
+   "pick": [
+    {
+     "h": 1,
+     "r": 1
+    },
+    {
+     "h": 1,
+     "r": 2
+    },
+    {
+     "h": 0.5,
+     "r": 2
+    }
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "way": {
+   "pick": [
+    {
+     "w": "өсу",
+     "s": 1
+    },
+    {
+     "w": "кему",
+     "s": -1
+    }
+   ]
+  },
+  "sg": {
+   "pick": [
+    {
+     "w": "f(x) < 0",
+     "s": -1
+    },
+    {
+     "w": "f(x) > 0",
+     "s": 1
+    }
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(m)!=sh.r"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
+  "UP": "(n)=>'['+Z(n)+'; +∞)'",
+  "DN": "(n)=>'(−∞; '+Z(n)+']'",
+  "UPo": "(n)=>'('+Z(n)+'; +∞)'",
+  "DNo": "(n)=>'(−∞; '+Z(n)+')'",
+  "SEG": "(p,q)=>'['+Z(p)+'; '+Z(q)+']'",
+  "SEGo": "(p,q)=>'('+Z(p)+'; '+Z(q)+')'",
+  "OUTo": "(p,q)=>DNo(p)+' ∪ '+UPo(q)",
+  "OUTc": "(p,q)=>DN(p)+' ∪ '+UP(q)",
+  "PAR": "(a,m,n,X,Y,from)=>{const lim=a>0?Y:-Y,w=Math.sqrt((lim-n)/a),lo=Math.max(-X,m-w,from===undefined?-X:from),hi=Math.min(X,m+w),xs=[];for(let i=0;i<=36;i++)xs.push(lo+(hi-lo)*i/36);if(m>lo&&m<hi)xs.push(m);xs.sort((p,q)=>p-q);return xs.map(x=>[Math.round(x*10000)/10000,Math.max(-Y,Math.min(Y,Math.round(a*(x-m)**2*10000+n*10000)/10000))])}",
+  "a": "s*sh.h",
+  "r": "sh.r",
+  "n": "-s*sh.h*sh.r*sh.r",
+  "g": "PAR(a,m,n,6,7)",
+  "out": "a*sg.s>0",
+  "S": "(out)=>out?OUTo(m-r,m+r):SEGo(m-r,m+r)",
+  "zs": "Z(m-r)+'; '+Z(m+r)",
+  "z1": "m-r",
+  "z2": "m+r",
+  "k0": "U(a>0?UP(n):DN(n),[a>0?DN(n):UP(n),a>0?UP(m):DN(m),a>0?UP(-n):DN(-n),'(−∞; +∞)'])",
+  "k1": "U(a*way.s>0?UP(m):DN(m),[a*way.s>0?DN(m):UP(m),a*way.s>0?UP(n):DN(n),a*way.s>0?UP(-m):DN(-m)])",
+  "k2": "U(S(out),[S(!out),out?OUTc(m-r,m+r):SEG(m-r,m+r),!out?OUTc(m-r,m+r):SEG(m-r,m+r),UPo(m+r)])",
+  "k3": "U(Z(m-r)+'; '+Z(m+r),[Z(-m-r)+'; '+Z(-m+r),Z(n),Z(m),Z(m-r)+'; '+Z(m)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша функцияның мәндер жиынын табыңдар.",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "График y = {n} деңгейінен бір жаққа ғана созылады.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша функцияның {way.w} аралығын табыңдар.",
+   "options": [
+    "{k1.0}",
+    "{k1.1}",
+    "{k1.2}",
+    "{k1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Солдан оңға қарай график қай бөлікте көтеріліп, қай бөлікте түсетінін қараймыз. Шекарасы x = {m}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша {sg.w} болатын x мәндерінің жиынын табыңдар.",
+   "options": [
+    "{k2.0}",
+    "{k2.1}",
+    "{k2.2}",
+    "{k2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "График Ox осін x = {z1} және x = {z2} нүктелерінде қияды. {sg.w} болатын бөлікті таңдаймыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша функцияның нөлдерін табыңдар.",
+   "options": [
+    "{k3.0}",
+    "{k3.1}",
+    "{k3.2}",
+    "{k3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нөлдер — графиктің Ox осімен қиылысу нүктелерінің абсциссалары: {zs}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  }
+ ]
+}

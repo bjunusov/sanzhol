@@ -1,0 +1,158 @@
+{
+ "id": "qrx12-5",
+ "title": "Иррационал коэффициентті сызықтық теңдеу мен теңсіздікті шешу",
+ "source": "Grade 8 textbooks, qrx12-5",
+ "params": {
+  "r": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "s": {
+   "pick": [
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     5,
+     24
+    ],
+    [
+     4,
+     15
+    ],
+    [
+     7,
+     48
+    ]
+   ]
+  },
+  "sg": {
+   "pick": [
+    "<",
+    ">"
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "ab": {
+   "pick": [
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     11,
+     7
+    ]
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => { const R = \"√\" + r, K = k === 1 ? \"\" : k; return { kr: k * r, o: [\"x = \" + K + R, \"x = \" + k * r, \"x = −\" + K + R, \"x = \" + K + R + \" + \" + k] }; })()",
+  "v2": "(() => {\n    const num = H.add(H.S(k, r), H.S(-c, 1)), den = H.add(H.S(1, r), H.S(-r, 1)); const f = (m) => \"x = \" + m;\n    return { o: H.opts(f(H.div(num, den)), [f(H.div(H.add(H.S(k, r), H.S(c, 1)), den)), f(H.div(num, H.add(H.S(1, r), H.S(r, 1)))), f(H.frac(H.mul(num, den), r * r - r)), f(H.div(H.sc(num, -1), den))]) };\n  })()",
+  "v3": "(() => {\n    const [a, b] = s; const op = sg, other = sg === \"<\" ? \">\" : \"<\", C = a * h; const f = (o, v) => \"x \" + o + \" \" + v;\n    return { a, b, C, o: H.opts(f(op, h), [f(other, h), f(op, C), f(op, \"−\" + h), f(other, C)]) };\n  })()",
+  "v4": "(() => {\n    const [a, b] = ab; const den = H.add(H.S(1, a), H.S(1, b)); const n = { 1: t };\n    return { a, b, o: H.opts(H.div(n, den), [H.str(H.mul(n, den)), H.frac(H.mul(n, H.add(H.S(1, a), H.S(-1, b))), a + b), H.frac(H.mul(n, den), a - b), H.frac(H.mul(n, H.add(H.S(1, b), H.S(-1, a))), a - b)]) };\n  })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: (x + {k})√{r} = x + {v1.kr}.",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x(√{r} − 1) = {v1.kr} − {k}√{r} = {k}√{r}(√{r} − 1). Екі жағын √{r} − 1 санына бөлеміз."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: (x − {k})√{r} = {r}x − {c}.",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x-і бар мүшелерді бір жаққа жинаймыз: x(√{r} − {r}) = {k}√{r} − {c}. Бөлшектің бөлімін түйіндесі арқылы рационалдаймыз."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: x : ({v3.a} − √{v3.b}) {sg} x√{v3.b} + {v3.C}.",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 : ({v3.a} − √{v3.b}) = {v3.a} + √{v3.b}. Сонда {v3.a}x {sg} {v3.C}. {v3.a} оң сан, теңсіздік таңбасы өзгермейді."
+  },
+  {
+   "type": "text",
+   "text": "x = √{v4.a} + √{v4.b} болғанда y = {t} болатын y = kx функциясының k коэффициентін табыңдар.",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "k = y : x = {t} : (√{v4.a} + √{v4.b}). Бөлімді түйіндесіне көбейтіп рационалдаймыз."
+  }
+ ]
+}

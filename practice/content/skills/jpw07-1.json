@@ -1,0 +1,134 @@
+{
+ "id": "jpw07-1",
+ "title": "Дәрежені дәрежеге шығару",
+ "source": "Grade 7 textbooks, PW07.1",
+ "params": {
+  "B": {
+   "pick": [
+    "a",
+    "b",
+    "x",
+    "y",
+    "c",
+    "m",
+    "p",
+    "5",
+    "2",
+    "(−2)",
+    "(3x)"
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "i": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "v": {
+   "pick": [
+    "a",
+    "b",
+    "x",
+    "y",
+    "c"
+   ]
+  }
+ },
+ "where": [
+  "m*n!=m+n",
+  "m!=n",
+  "Math.pow(b,i*j)<=1000",
+  "i*j!=i+j"
+ ],
+ "derive": {
+  "S": "(x)=>String(x).replace(/ /g,'').replace(/./g,c=>{const i='0123456789+-−()nmktcd'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿᵐᵏᵗᶜᵈ'[i]})",
+  "sm": "S(m)",
+  "sn": "S(n)",
+  "R": "B+S(m*n)",
+  "W1": "B+S(m+n)",
+  "W2": "B+S(Math.pow(m,n)<200?Math.pow(m,n):m*n+2)",
+  "W3": "B+S(m*n-1)",
+  "pr": "m*n",
+  "si": "S(i)",
+  "sj": "S(j)",
+  "val": "Math.pow(b,i*j)",
+  "ij": "i*j"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Дәреже түрінде жаз: ({B}{sm}){sn}",
+   "options": [
+    "{R}",
+    "{W1}",
+    "{W2}",
+    "{W3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Дәрежені дәрежеге шығарғанда көрсеткіштер көбейтіледі: {m} · {n} = {pr}."
+  },
+  {
+   "type": "number",
+   "text": "({v}{sm}){sn} өрнегі {v} негізді дәреже болса, оның көрсеткіші нешеге тең?",
+   "fields": [
+    {
+     "answer": "pr",
+     "label": "Көрсеткіш"
+    }
+   ],
+   "explain": "{m} · {n} = {pr}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m+n",
+     "msg": "Көрсеткіштер қосылмайды, көбейтіледі."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Есепте: ({b}{si}){sj}",
+   "answer": "val",
+   "distractors": [
+    "Math.pow(b,i+j)",
+    "b*i*j",
+    "Math.pow(b,i)*j",
+    "Math.pow(b,i*j-1)",
+    "Math.pow(b*i,j)"
+   ],
+   "explain": "({b}{si}){sj} = {b} дәрежесі {ij}, яғни {val}.",
+   "hints": [
+    "Көрсеткіштер көбейтіледі, қосылмайды.",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ ]
+}

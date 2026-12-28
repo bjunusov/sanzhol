@@ -1,0 +1,122 @@
+{
+ "id": "jfr05-4",
+ "title": "Әріпті өрнекті орнына қойып ықшамдау",
+ "source": "Grade 7 textbooks, FR05.4",
+ "params": {
+  "W": {
+   "pick": [
+    {
+     "v": "x",
+     "w": "y"
+    },
+    {
+     "v": "a",
+     "w": "b"
+    },
+    {
+     "v": "m",
+     "w": "n"
+    },
+    {
+     "v": "p",
+     "w": "q"
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "k!==m"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "x": "W.v",
+  "y": "W.w",
+  "a": "W.v",
+  "b": "W.w",
+  "t": "W.v==='x'?'t':'x'",
+  "xx": "H.Q(a+b, a+' + '+b)",
+  "xm": "H.Q(a+b, a+' − '+b)",
+  "x4": "H.Q(a+' − '+b, a+' + '+b)",
+  "o0": "H.Q(a+'²', b+'²')",
+  "o1": "H.Q(b+'²', a+'²')",
+  "o2": "H.Q(a, b)",
+  "o3": "'−'+H.w(H.Q(a+'²', b+'²'))",
+  "r0": "b",
+  "r1": "a",
+  "r2": "a+' + '+b",
+  "r3": "a+b",
+  "n": "W.v==='n'?'t':'n'",
+  "nv": "W.v==='m'?'t':W.v",
+  "s0": "H.Q('−'+m, nv)",
+  "s1": "H.Q(String(m), nv)",
+  "s2": "H.Q('−'+nv, String(m))",
+  "s3": "H.Q('−'+m, nv+' + '+m)",
+  "kv": "k+nv",
+  "u0": "H.Q(a, b)",
+  "u1": "H.Q(b, a)",
+  "u2": "H.Q(a+'²', b+'²')",
+  "u3": "'1'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{t} = {xx} болса, ({t} − {a}) : ({t} − {b}) өрнегін ықшамдаңдар.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{t} − {a} = −{a}² : ({a} + {b}), {t} − {b} = −{b}² : ({a} + {b}). Қатынасы: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "{t} = {xm} болса, {a}{t} : ({a} + {t}) өрнегін ықшамдаңдар.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a} + {t} = {a}² : ({a} − {b}), {a}{t} = {a}²{b} : ({a} − {b}). Бөлсек: {b}."
+  },
+  {
+   "type": "text",
+   "text": "{t} = ({kv}) : ({nv} + {m}) болса, ({t} − {k}) : {t} өрнегін ықшамдаңдар.",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "{s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{t} − {k} = −{k}·{m} : ({nv} + {m}). Оны {t} айнымалысына бөлсек: {s0}."
+  },
+  {
+   "type": "text",
+   "text": "{t} = {x4} болса, ({a} : {b} − {t}) : ({b} : {a} + {t}) өрнегін ықшамдаңдар.",
+   "options": [
+    "{u0}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы ({a}² + {b}²) : ({b}({a} + {b})), бөлімі ({a}² + {b}²) : ({a}({a} + {b})). Бөлсек: {u0}."
+  }
+ ]
+}

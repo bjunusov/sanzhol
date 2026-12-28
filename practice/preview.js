@@ -18,7 +18,7 @@
     const r = await fetch("content/skills/" + id + ".json?v=" + (window.SANZHOL_V || ""));
     if (!r.ok) throw new Error(id);
     const q = E.makeQuestion(await r.json());
-    let h = `<div class="qp-q">${rich(q.text)}</div>`;
+    let h = `<div class="qp-q">${rich(q.text)}</div>${window.SanzholFigure.svg(q.figure)}`;
     if (q.type === "choice") h += `<div class="qp-o">${q.options.map((o) => `<span>${esc(String(E.fmt(o)))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
     else if (q.type === "text") h += `<div class="qp-o">${q.options.map((o) => `<span>${rich(o)}</span>`).join("")}</div>`;
     else if (q.type === "number") h += `<div class="qp-n">${q.fields.map((f) => `${f.label ? rich(f.label) + " " : ""}<i>____</i> ${esc(f.unit || "")}`).join("<br>")}</div>`;

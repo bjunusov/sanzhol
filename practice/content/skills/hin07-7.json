@@ -1,0 +1,151 @@
+{
+ "id": "hin07-7",
+ "title": "Модулі не жақшасы бар өрнектерді салыстыру",
+ "source": "Grade 6 textbooks, IN07.7",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    100
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    100
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    11,
+    60
+   ]
+  },
+  "d": {
+   "int": [
+    11,
+    90
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "q": {
+   "pick": [
+    9,
+    11,
+    13
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "sg": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "n<q",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(n,q)===1"
+ ],
+ "derive": {
+  "S": "(x=>(x<0?'−':'')+String(Math.round(Math.abs(x)*1000)/1000).replace('.',','))",
+  "F": "((n,d)=>{let s=(n*d<0)?'−':'';n=Math.abs(n);d=Math.abs(d);let a=n,b=d;while(b){[a,b]=[b,a%b];}n/=a;d/=a;if(d===1)return s+n;const w=Math.floor(n/d),r=n-w*d;return s+(w?w:'')+'('+r+'/'+d+')';})",
+  "bb": "t===0?a:b",
+  "cs": "S(c/10)",
+  "ds": "S(d/10)",
+  "fr": "'('+n+'/'+q+')'",
+  "op": "sg?'+':'−'",
+  "right": "sg?c+d:Math.abs(c-d)",
+  "rf": "sg?w*q+n:Math.abs(w*q-n)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): −(−{a}) □ {bb}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(a)>(bb)?0:(a)<(bb)?1:2",
+   "explain": "−(−{a}) = {a}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): −(−{a}) □ −{bb}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(a)>(-bb)?0:(a)<(-bb)?1:2",
+   "explain": "−(−{a}) = {a} — оң сан, ал −{bb} — теріс сан.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): −{a} □ |−{bb}|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(-a)>(bb)?0:(-a)<(bb)?1:2",
+   "explain": "|−{bb}| = {bb} — оң сан, теріс сан одан кіші.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): −{a} □ −|−{bb}|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(-a)>(-bb)?0:(-a)<(-bb)?1:2",
+   "explain": "−|−{bb}| = −{bb}. Теріс сандардың модулі үлкені кіші болады.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |{cs}| + |{ds}| □ |{cs} {op} {ds}|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(c+d)>(right)?0:(c+d)<(right)?1:2",
+   "explain": "Сол жақ — модульдердің қосындысы. Оң жақта алдымен амалды орындап, содан кейін модуль аламыз.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |{w}| + |−{fr}| □ |{w} {op} {fr}|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(w*q+n)>(rf)?0:(w*q+n)<(rf)?1:2",
+   "explain": "Сол жақ — модульдердің қосындысы. Оң жақта алдымен амалды орындаймыз.",
+   "shuffle": false
+  }
+ ]
+}

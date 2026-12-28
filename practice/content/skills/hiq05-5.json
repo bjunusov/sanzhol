@@ -1,0 +1,114 @@
+{
+ "id": "hiq05-5",
+ "title": "Берілген шартқа сай аралықтар құрастыру",
+ "source": "Grade 6 textbooks, IQ05.5",
+ "params": {
+  "a": {
+   "int": [
+    -12,
+    6
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "zs": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w,I=Infinity;const f=(l,u)=>`${H.iv(l)} және ${H.iv(u)}`;\n   return {t:`Қай екі ашық сәуленің қиылысуы (${H.S(a)}; ${H.S(b)}) интервалы болады?`,o:[f(H.I(a,0,I,0),H.I(-I,0,b,0)),f(H.I(b,0,I,0),H.I(-I,0,a,0)),f(H.I(-I,0,a,0),H.I(-I,0,b,0)),f(H.I(a,0,I,0),H.I(b,0,I,0))],e:`x > ${H.S(a)} және x < ${H.S(b)} бір мезгілде орындалса, ${H.S(a)} < x < ${H.S(b)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,p,s,v},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w,I=Infinity;const f=(l,u)=>`${H.iv(l)} және ${H.iv(u)}`;const kind=q.v;const lc=kind<2,uc=kind%2===0;const t=H.I(a,lc,b,uc);\n   const nm=['кесінді','жартылай интервал','жартылай интервал','интервал'][kind];\n   return {t:`Қиылысуы ${H.iv(t)} болатын екі аралықты таңда.`,o:[f(H.I(a-q.p,0,b,uc),H.I(a,lc,b+q.s,0)),f(H.I(a-q.p,0,b,!uc),H.I(a,!lc,b+q.s,0)),f(H.I(a-q.p,0,a,lc),H.I(b,uc,b+q.s,0)),f(H.I(a,lc,b+q.s,0),H.I(a-q.p,0,b+q.s,1))],e:`Ортақ бөлік ${H.S(a)} мен ${H.S(b)} арасында болуы керек: ${H.iv(t)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,p,s,v},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w,c=b+q.p,d=c+q.s;const f=(l,u)=>`${H.iv(l)} және ${H.iv(u)}`;const uc=q.v%2===0;\n   return {t:`Қиылысуы бос жиын (∅) болатын екі аралықты таңда.`,o:[f(H.I(a,1,b,uc),H.I(c,q.v<2,d,1)),f(H.I(a,1,c,1),H.I(b,q.v<2,d,1)),f(H.I(a,1,b,1),H.I(b,1,d,uc)),f(H.I(a,0,d,0),H.I(b,1,c,uc))],e:'Ортақ нүктесі жоқ аралықтардың қиылысуы — бос жиын.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,p,s,v},H)",
+  "V4": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w,c=b+q.p,d=c+q.s;const f=(l,u)=>`${H.iv(l)} және ${H.iv(u)}`;\n   return {t:`Бірігуі [${H.S(a)}; ${H.S(d)}] кесіндісі болатын екі аралықты таңда.`,o:[f(H.I(a,1,c,q.v<2),H.I(b,q.v%2===0,d,1)),f(H.I(a,1,b,1),H.I(c,1,d,1)),f(H.I(a,0,c,1),H.I(b,1,d,1)),f(H.I(a,1,c,1),H.I(b,1,d,0))],e:`Екі аралық бірігіп ${H.S(a)} мен ${H.S(d)} арасын үзіліссіз толтыруы керек, екі шеті де кіруі керек.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,p,s,v},H)",
+  "Z1": "((zs)=>{let a_=(zs*2654435761)>>>0;const rn=()=>{a_=(a_+0x6D2B79F5)>>>0;let t=a_;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\nconst I=(l,h)=>l+Math.floor(rn()*(h-l+1));const P=a=>a[Math.floor(rn()*a.length)];\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst Q=(t,o,e,i)=>({t,o0:o[0],o1:o[1],o2:o[2],o3:o[3],e,i:i||0});const a=I(-9,4),b=a+I(2,8);const L=c=>'(−∞; '+S(b)+(c?']':')'),R=c=>(c?'[':'(')+S(a)+'; +∞)';return Q('Қиылысуы ['+S(a)+'; '+S(b)+'] кесіндісі болатын екі сәулені таңда.',[R(1)+' және '+L(1),R(0)+' және '+L(0),R(1)+' және '+L(0),'(−∞; '+S(a)+'] және ['+S(b)+'; +∞)'],'x ≥ '+S(a)+' және x ≤ '+S(b)+' бірге орындалуы керек.');})(zs)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{Z1.t}",
+   "options": [
+    "{Z1.o0}",
+    "{Z1.o1}",
+    "{Z1.o2}",
+    "{Z1.o3}"
+   ],
+   "answerIndex": "Z1.i",
+   "explain": "{Z1.e}"
+  }
+ ]
+}

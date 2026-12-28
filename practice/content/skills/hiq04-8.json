@@ -1,0 +1,93 @@
+{
+ "id": "hiq04-8",
+ "title": "Санның сан аралығына тиісті болуын анықтау",
+ "source": "Grade 6 textbooks, IQ04.8",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
+  "V1": "((K,r)=>{const br=(lc,a,b,uc)=>(lc?'[':'(')+a+'; '+b+(uc?']':')');\n const mk=()=>{const k=r.int(0,3);const l=r.int(-9,3),u=l+r.int(3,11);const lc=r.bit(),uc=r.bit();const dec=r.bit();\n  if(k===2)return K.I(-Infinity,false,u+(dec?0.5:0),uc);if(k===3)return K.I(l-(dec?0.5:0),lc,Infinity,false);return K.I(l,lc,u+(dec?0.5:0),uc)};const A=mk();const ends=[A.l,A.u].filter(v=>isFinite(v));const inside=[],out=[];const pool=[];\n ends.forEach(v=>pool.push(v,v-0.1,v+0.1,v-1,v+1,v-0.5,v+0.5));\n for(const v of pool){const x=Math.round(v*10)/10;const L=K.has(A,x)?inside:out;if(!L.includes(x))L.push(x)}\n for(let x=-14;x<=18;x+=1){const L=K.has(A,x)?inside:out;if(L.length<5&&!L.includes(x))L.push(x)}\n const cl=ends.filter(v=>K.has(A,v));const c=(cl.length&&r.bit())?r.pick(cl):r.pick(inside);\n const near=out.filter(x=>ends.some(v=>Math.abs(x-v)<=1));const bad=[];for(const x of r.shuf(near).concat(r.shuf(out)))if(bad.length<3&&!bad.includes(x))bad.push(x);\n return {t:`Сандардың қайсысы ${K.iv(A)} аралығына тиісті?`,o:K.opts(K.S(c),bad.map(K.S)),e:`Тік жақша шеткі санның кіретінін, дөңгелек жақша кірмейтінін білдіреді. ${K.S(c)} саны ${K.iv(A)} аралығында жатыр.`}})(K,K.rng(seed*7919+523))",
+  "V2": "((K,r)=>{const br=(lc,a,b,uc)=>(lc?'[':'(')+a+'; '+b+(uc?']':')');\n const mk=()=>{const k=r.int(0,3);const l=r.int(-9,3),u=l+r.int(3,11);const lc=r.bit(),uc=r.bit();const dec=r.bit();\n  if(k===2)return K.I(-Infinity,false,u+(dec?0.5:0),uc);if(k===3)return K.I(l-(dec?0.5:0),lc,Infinity,false);return K.I(l,lc,u+(dec?0.5:0),uc)};const A=mk();const ends=[A.l,A.u].filter(v=>isFinite(v));const e=r.pick(ends);const x=r.pick([e,e,e-0.1,e+0.1,e-1,e+1]);const v=Math.round(x*10)/10;const yes=K.has(A,v);\n return {t:`${K.S(v)} саны ${K.iv(A)} аралығына тиісті ме?`,o:['Иә, тиісті','Жоқ, тиісті емес'],i:yes?0:1,e:`${yes?'Тиісті':'Тиісті емес'}. Шеткі сан тік жақшада ғана аралыққа кіреді.`}})(K,K.rng(seed*7919+105252))",
+  "V3": "((K,r)=>{const br=(lc,a,b,uc)=>(lc?'[':'(')+a+'; '+b+(uc?']':')');\n const mk=()=>{const k=r.int(0,3);const l=r.int(-9,3),u=l+r.int(3,11);const lc=r.bit(),uc=r.bit();const dec=r.bit();\n  if(k===2)return K.I(-Infinity,false,u+(dec?0.5:0),uc);if(k===3)return K.I(l-(dec?0.5:0),lc,Infinity,false);return K.I(l,lc,u+(dec?0.5:0),uc)};const n=r.nz(-9,12);const mkA=()=>{const d=r.pick([0,0,1,2,4]),k=r.int(0,3);const a=n+(r.bit()?d:-d)-r.int(0,6);const b=a+r.int(2,8);const lc=r.bit(),uc=r.bit();\n  return k===2?K.I(-Infinity,false,n+r.int(-2,2),uc):k===3?K.I(n+r.int(-2,2),lc,Infinity,false):K.I(a,lc,b,uc)};\n let good=null;const bad=[];for(let j=0;j<200&&(!good||bad.length<3);j++){const A=mkA();const s=K.iv(A);if(K.has(A,n)){if(!good)good=s}else if(bad.length<3&&!bad.includes(s))bad.push(s)}\n return {t:`${K.S(n)} саны тиісті болатын сан аралығын көрсет.`,o:K.opts(good,bad),e:`${good} аралығында ${K.S(n)} саны бар. Шеткі санда жақшаның түріне қара.`}})(K,K.rng(seed*7919+209981))",
+  "V4": "((K,r)=>{const br=(lc,a,b,uc)=>(lc?'[':'(')+a+'; '+b+(uc?']':')');\n const mk=()=>{const k=r.int(0,3);const l=r.int(-9,3),u=l+r.int(3,11);const lc=r.bit(),uc=r.bit();const dec=r.bit();\n  if(k===2)return K.I(-Infinity,false,u+(dec?0.5:0),uc);if(k===3)return K.I(l-(dec?0.5:0),lc,Infinity,false);return K.I(l,lc,u+(dec?0.5:0),uc)};const A=mk();const ends=[A.l,A.u].filter(v=>isFinite(v));const set=[];ends.forEach(v=>set.push(v));\n while(set.length<7){const x=r.bit()?r.int(-14,18):r.int(-140,180)/10;if(!set.includes(x))set.push(x)}\n let list=r.shuf(set);let c=list.filter(x=>K.has(A,x)).length;if(!c){const x=isFinite(A.l)?A.l+1:A.u-1;list[list.findIndex(v=>!ends.includes(v))]=x;c=1}\n const closed=list.filter(x=>K.has(K.I(A.l,true,A.u,true),x)).length,open=list.filter(x=>K.has(K.I(A.l,false,A.u,false),x)).length;\n return {t:`Мына сандардың нешеуі ${K.iv(A)} аралығына тиісті: ${list.map(K.S).join('; ')}?`,a:[c],m:[closed,open],e:`Аралыққа тиісті сандар: ${list.filter(x=>K.has(A,x)).map(K.S).join('; ')}.`}})(K,K.rng(seed*7919+314710))",
+  "V5": "((K,r)=>{const br=(lc,a,b,uc)=>(lc?'[':'(')+a+'; '+b+(uc?']':')');\n const mk=()=>{const k=r.int(0,3);const l=r.int(-9,3),u=l+r.int(3,11);const lc=r.bit(),uc=r.bit();const dec=r.bit();\n  if(k===2)return K.I(-Infinity,false,u+(dec?0.5:0),uc);if(k===3)return K.I(l-(dec?0.5:0),lc,Infinity,false);return K.I(l,lc,u+(dec?0.5:0),uc)};const a=r.int(-8,6),b=a+r.int(2,6);const lc=r.bit(),uc=r.bit();const P=br(lc,K.S(a),K.S(b),uc);\n const good=br(r.bit(),K.S(a-r.int(1,4)),K.S(b+r.int(1,4)),r.bit());\n const bad=[br(r.bit(),K.S(a+1),K.S(b+r.int(1,4)),r.bit()),br(r.bit(),K.S(a-r.int(1,4)),K.S(b-1),r.bit()),lc?br(false,K.S(a),K.S(b+r.int(1,4)),true):br(r.bit(),K.S(b),K.S(b+r.int(2,5)),r.bit()),br(r.bit(),K.S(a-5),K.S(a),r.bit())];\n return {t:`${P} аралығын толық қамтитын сан аралығын көрсет.`,o:K.opts(good,r.shuf(bad)),e:`${good} аралығында ${P} аралығының барлық сандары бар.`}})(K,K.rng(seed*7919+419439))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}"
+   ],
+   "answerIndex": "V2.i",
+   "shuffle": false,
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "answer": "V4.a[0]"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V4.m[0]",
+     "msg": "Дөңгелек жақшадағы шеткі сан аралыққа кірмейді."
+    },
+    {
+     "field": 0,
+     "answer": "V4.m[1]",
+     "msg": "Тік жақшадағы шеткі сан аралыққа кіреді."
+    }
+   ],
+   "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V5.t}",
+   "options": [
+    "{V5.o.0}",
+    "{V5.o.1}",
+    "{V5.o.2}",
+    "{V5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V5.e}"
+  }
+ ]
+}

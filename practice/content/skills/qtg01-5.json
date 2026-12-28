@@ -1,0 +1,452 @@
+{
+ "id": "qtg01-5",
+ "title": "Теңбүйірлі үшбұрыш пен шаршыдағы бұрыш функциясын табу",
+ "source": "Grade 8 textbooks, TG01.5",
+ "params": {
+  "t": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     4,
+     3,
+     5
+    ],
+    [
+     6,
+     8,
+     10
+    ],
+    [
+     8,
+     6,
+     10
+    ],
+    [
+     5,
+     12,
+     13
+    ],
+    [
+     12,
+     5,
+     13
+    ],
+    [
+     8,
+     15,
+     17
+    ],
+    [
+     15,
+     8,
+     17
+    ],
+    [
+     7,
+     24,
+     25
+    ],
+    [
+     24,
+     7,
+     25
+    ],
+    [
+     9,
+     12,
+     15
+    ],
+    [
+     12,
+     9,
+     15
+    ],
+    [
+     20,
+     21,
+     29
+    ],
+    [
+     9,
+     40,
+     41
+    ]
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "d": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     4,
+     3,
+     5
+    ],
+    [
+     7,
+     24,
+     25
+    ],
+    [
+     24,
+     7,
+     25
+    ],
+    [
+     6,
+     8,
+     10
+    ],
+    [
+     8,
+     6,
+     10
+    ]
+   ]
+  },
+  "sd": {
+   "pick": [
+    4,
+    6,
+    8,
+    10,
+    12
+   ]
+  },
+  "r": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "pj": {
+   "pick": [
+    {
+     "len": 10,
+     "pr": 3
+    },
+    {
+     "len": 10,
+     "pr": 4
+    },
+    {
+     "len": 20,
+     "pr": 7
+    },
+    {
+     "len": 16,
+     "pr": 2
+    },
+    {
+     "len": 12,
+     "pr": 3
+    },
+    {
+     "len": 8,
+     "pr": 3
+    },
+    {
+     "len": 20,
+     "pr": 9
+    }
+   ]
+  }
+ },
+ "derive": {
+  "m": "t[0]",
+  "hh": "t[1]",
+  "c": "t[2]",
+  "base": "2*t[0]",
+  "v": "'A'",
+  "o": "v==='A'?hh:m",
+  "j": "v==='A'?m:hh",
+  "sn": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(o*o,c*c)",
+  "cs": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(j*j,c*c)",
+  "tn": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(o*o,j*j)",
+  "ct": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(j*j,o*o)",
+  "all": "[sn,cs,tn,ct]",
+  "k": "['sin','cos','tg','ctg'].indexOf(f)",
+  "r0": "all[k]",
+  "r1": "all[(k+1)%4]",
+  "r2": "all[(k+2)%4]",
+  "r3": "all[(k+3)%4]",
+  "db": "d[0]",
+  "db2": "2*d[0]",
+  "dc": "d[2]",
+  "cm": "sd*r[0]/r[1]",
+  "ys": "[((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(cm*cm,cm*cm+sd*sd),((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(sd*sd,cm*cm+sd*sd),((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(cm*cm,sd*sd),((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(sd*sd,cm*cm)]",
+  "y0": "ys[k]",
+  "y1": "ys[(k+1)%4]",
+  "y2": "ys[(k+2)%4]",
+  "y3": "ys[(k+3)%4]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңбүйірлі ABC үшбұрышында (AC = BC) табаны AB = {base}, бүйір қабырғасы {c}. {f} A мәнін табыңдар.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "CH биіктігі табанды қақ бөледі: AH = {m}, CH = {hh}. {f} A = {r0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "sides": [
+       "{base}",
+       "{c}",
+       ""
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Теңбүйірлі ABC үшбұрышында (AC = BC) бүйір қабырғасы {c}, табанына түсірілген биіктігі {hh}. {f} A мәнін табыңдар.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тікбұрышты AHC үшбұрышында AH = {m}. {f} A = {r0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "sides": [
+       "",
+       "{c}",
+       ""
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       3,
+       4
+      ],
+      "to": [
+       3,
+       0
+      ],
+      "dashed": true,
+      "label": "{hh}"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       3,
+       0
+      ],
+      "from": 90,
+      "to": 180,
+      "right": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Теңбүйірлі ABC үшбұрышында (AC = BC) табаны AB = {db2}, бүйір қабырғасы {dc}. A бұрышының косинусын ондық бөлшекпен жазыңдар.",
+   "fields": [
+    {
+     "answer": "db/dc"
+    }
+   ],
+   "explain": "Биіктік табанды қақ бөледі: AH = {db}. cos A = AH : AC.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ],
+      "sides": [
+       "{db2}",
+       "{dc}",
+       ""
+      ]
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "db2/dc",
+     "msg": "Табанның жартысын алу керек: биіктік оны қақ бөледі."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "ABCD шаршысының қабырғасы {sd}. M нүктесі CD қабырғасында жатыр, CM = {cm}. {f} ∠CBM мәнін табыңдар.",
+   "options": [
+    "{y0}",
+    "{y1}",
+    "{y2}",
+    "{y3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тікбұрышты BCM үшбұрышында BC = {sd}, CM = {cm}, ∠C = 90°. {f} ∠CBM = {y0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        4
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       4
+      ],
+      "to": [
+       4,
+       "4-4*cm/sd"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       4,
+       "4-4*cm/sd"
+      ],
+      "label": "M",
+      "dir": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "BAC сүйір бұрышының AB қабырғасынан AK = {pj.len} см кесіндісі алынған, M — оның ортасы. MK кесіндісінің AC түзуіндегі проекциясы {pj.pr} см. cos ∠BAC мәнін ондық бөлшекпен жазыңдар.",
+   "fields": [
+    {
+     "answer": "pj.pr/(pj.len/2)"
+    }
+   ],
+   "explain": "MK = AK : 2. Кесіндінің проекциясы = кесінді · cos ∠BAC, сондықтан cos ∠BAC = проекция : MK.",
+   "mistakes": [
+    {
+     "answer": "pj.pr/pj.len",
+     "msg": "Проекциясы берілген кесінді — AK емес, оның жартысы MK."
+    }
+   ]
+  }
+ ],
+ "where": [
+  "(sd*r[0])%r[1]===0"
+ ]
+}

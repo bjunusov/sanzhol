@@ -1,0 +1,184 @@
+{
+ "id": "jsf08-2",
+ "title": "Толымсыз квадратқа көбейтуді формуламен орындау",
+ "source": "Grade 7 textbooks, SF08.2",
+ "params": {
+  "v": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "m",
+    "x",
+    "y",
+    "k",
+    "t"
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    10
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "L": {
+   "pick": [
+    {
+     "x": "a",
+     "y": "b"
+    },
+    {
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "x": "p",
+     "y": "q"
+    },
+    {
+     "x": "c",
+     "y": "d"
+    }
+   ]
+  },
+  "i": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "f": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b)===1"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "br": "(x,y,t)=>'('+H.p([1,x],[t,y])+')'",
+  "L1": "'('+H.p([1,v],[s*k,''])+')('+H.p([1,v+'²'],[-s*k,v],[k*k,''])+')'",
+  "A": "H.p([1,v+'³'],[s*k*k*k,''])",
+  "B": "H.p([1,v+'³'],[-s*k*k*k,''])",
+  "Cc": "H.cube({c:[1,1],l:v,e:1},{c:[s*k,1],l:'',e:0},0,false)",
+  "D": "H.p([1,v+'³'],[s*k*k,''])",
+  "L2": "'('+H.p([a,L.x],[s*b,L.y])+')('+H.p([a*a,L.x+'²'],[-s*a*b,L.x+L.y],[b*b,L.y+'²'])+')'",
+  "A2": "H.p([a*a*a,L.x+'³'],[s*b*b*b,L.y+'³'])",
+  "B2": "H.p([a*a*a,L.x+'³'],[-s*b*b*b,L.y+'³'])",
+  "C2": "H.p([a,L.x+'³'],[s*b,L.y+'³'])",
+  "D2": "H.cube({c:[a,1],l:L.x,e:1},{c:[s*b,1],l:L.y,e:1},0,false)",
+  "u": "H.V(L.x,i)",
+  "w": "H.V(L.y,j)",
+  "L3": "'('+H.p([1,H.V(L.x,i)],[s*f,H.V(L.y,j)])+')('+H.p([1,H.V(L.x,2*i)],[-s*f,H.V(L.x,i)+H.V(L.y,j)],[f*f,H.V(L.y,2*j)])+')'",
+  "A3": "H.p([1,H.V(L.x,3*i)],[s*f*f*f,H.V(L.y,3*j)])",
+  "B3": "H.p([1,H.V(L.x,3*i)],[-s*f*f*f,H.V(L.y,3*j)])",
+  "C3": "H.p([1,H.V(L.x,i+2)],[s*f*f*f,H.V(L.y,j+2)])",
+  "D3": "H.p([1,H.V(L.x,3*i)],[s*3*f,H.V(L.y,3*j)])",
+  "k3": "k*k*k",
+  "Q": "'('+H.p([1,v+'²'],[-s*k,v],[k*k,''])+')'",
+  "W1": "H.p([1,v+'²'],[-s*k,v],[k*k,''])",
+  "W2": "H.p([1,v+'²'],[s*k,v],[k*k,''])",
+  "W3": "H.p([1,v+'²'],[-s*2*k,v],[k*k,''])",
+  "W4": "H.p([1,v+'²'],[k*k,''])",
+  "lead": "'('+H.p([1,v],[s*k,''])+')'",
+  "o1": "A",
+  "o2": "B",
+  "o3": "Cc",
+  "o4": "D",
+  "o5": "A2",
+  "o6": "B2",
+  "o7": "C2",
+  "o8": "D2",
+  "o9": "A3",
+  "o10": "B3",
+  "o11": "C3",
+  "o12": "D3",
+  "o13": "W1",
+  "o14": "W2",
+  "o15": "W3",
+  "o16": "W4",
+  "R1": "H.p([a,L.x])",
+  "R2": "H.p([b,L.y])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Көпмүше түрінде жаз: {L1}",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бұл кубтар қосындысы не айырымы формуласы: бірінші мүшенің кубы мен екінші мүшенің кубы."
+  },
+  {
+   "type": "text",
+   "text": "Ықшамда: {L2}",
+   "options": [
+    "{o5}",
+    "{o6}",
+    "{o7}",
+    "{o8}"
+   ],
+   "answerIndex": "0",
+   "explain": "(a ± b)(a² ∓ ab + b²) = a³ ± b³, мұндағы a = {R1}, b = {R2}."
+  },
+  {
+   "type": "text",
+   "text": "Көпмүше түрінде жаз: {L3}",
+   "options": [
+    "{o9}",
+    "{o10}",
+    "{o11}",
+    "{o12}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр мүшенің кубын аламыз: дәреже көрсеткіші 3-ке көбейтіледі."
+  },
+  {
+   "type": "text",
+   "text": "Теңдік орындалуы үшін ▢ орнына не қойылады: {lead} · ▢ = {A}?",
+   "options": [
+    "{o13}",
+    "{o14}",
+    "{o15}",
+    "{o16}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кубтардың жіктелуінде екінші жақша — толымсыз квадрат, ab таңбасы бірінші жақшаға қарама-қарсы."
+  }
+ ]
+}

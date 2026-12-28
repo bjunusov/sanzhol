@@ -1,0 +1,108 @@
+{
+ "id": "hiq09-9",
+ "title": "Модулі бар теңсіздіктер жүйесін шешу",
+ "source": "Grade 6 textbooks, IQ09.9",
+ "params": {
+  "c": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "c>=5"
+ ],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const c=q.c,a=(q.a%(c-1))+1;const cl=q.s<2,right=q.s%2===0;const x=H.I(-c,cl,c,cl);const b=q.v?-a:a;const y=right?H.I(b,0,Infinity,0):H.I(-Infinity,0,b,0);const r=H.and(x,y);\n   const eq=`|x| ${cl?'≤':'<'} ${c}, x ${right?'>':'<'} ${H.S(b)}`;const oth=H.and(x,right?H.I(-Infinity,0,b,0):H.I(b,0,Infinity,0));\n   return {t:`Теңсіздіктер жүйесін шеш: ${eq}.`,o:[H.iv(r),H.iv(oth),H.iv(y),H.iv(x),H.iv(H.I(Math.abs(b),0,c,cl))],e:`|x| ${cl?'≤':'<'} ${c} — бұл ${H.iv(x)}. Екінші теңсіздікпен ортақ бөлігі: ${H.iv(r)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({c,a,s,k,n,v},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const a=q.a,c=a+q.n+2;const cl=q.s<2,right=q.s%2===0;const p=q.v?-1:1;const b=right?(a+1+q.k%q.n)*1:-(a+1+q.k%q.n);\n   const y=right?H.I(-Infinity,0,c,cl):H.I(-c,cl,Infinity,0);const L=H.and(y,H.I(-Infinity,0,-a,0)),R=H.and(y,H.I(a,0,Infinity,0));const res=`${H.iv(L)} ∪ ${H.iv(R)}`;\n   return {t:`Теңсіздіктер жүйесін шеш: |x| > ${a}, x ${right?(cl?'≤':'<'):(cl?'≥':'>')} ${H.S(right?c:-c)}.`,o:[res,H.iv(L),H.iv(R),H.iv(H.I(-a,0,a,0)),H.iv(y)],e:`|x| > ${a} дегеніміз x < −${a} немесе x > ${a}. Екінші теңсіздікпен қиылыстырамыз: ${res}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({c,a,s,k,n,v},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const c=q.c,r=q.k,m=Math.min(q.a+2,c+r-1);let s=[];for(let x=1;x<=40;x++)if(Math.abs(x)<=c&&Math.abs(x-m)<r)s.push(x);const L=s.length?s:[0];const max=q.v===1;const ans=max?L[L.length-1]:L[0];\n   return {t:`|x| ≤ ${c} және |x − ${m}| < ${r} теңсіздіктері бір мезгілде тура болатын ең ${max?'үлкен':'кіші'} натурал санды тап.`,a:ans,m:[max?ans+1:ans-1],e:`Ортақ натурал шешімдер: ${H.list(s)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({c,a,s,k,n,v},H)",
+  "V4": "((p,H)=>{const r=((q,H)=>{const c=q.c,a=q.a%(c-2)+1,d=q.k;const low=-(a+d>c-1?c-2:a+d);const hi=c-q.n;const r=[];for(let x=-40;x<=40;x++)if(Math.abs(x)>=a&&Math.abs(x)<c&&x>low&&x<=hi)r.push(x);const sum=r.reduce((p,z)=>p+z,0);\n   return {t:`Жүйе тура болатын барлық бүтін сандардың қосындысын тап: ${a} ≤ |x| < ${c}, ${H.S(low)} < x ≤ ${H.S(hi)}.`,o:[H.S(sum),H.S(sum+low),H.S(sum+c),H.S(-sum),H.S(sum-hi),H.S(sum+1)].filter((v,i,z)=>z.indexOf(v)===i).slice(0,4),e:`Бүтін шешімдер: ${H.list(r)}. Қосындысы ${H.S(sum)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({c,a,s,k,n,v},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "answer": "V3.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V3.m[0]",
+     "msg": "Екі теңсіздікті де тексер, шеткі санға назар аудар."
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}

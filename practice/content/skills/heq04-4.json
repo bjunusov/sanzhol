@@ -1,0 +1,266 @@
+{
+ "id": "heq04-4",
+ "title": "Ондық сандары бар теңдеуді белгісіз компонентті бірнеше рет тауып шешу",
+ "source": "Grade 6 textbooks, EQ04.4",
+ "params": {
+  "X": {
+   "int": [
+    11,
+    150
+   ]
+  },
+  "A": {
+   "int": [
+    3,
+    95
+   ]
+  },
+  "b": {
+   "pick": [
+    0.2,
+    0.4,
+    0.5,
+    0.6,
+    0.8,
+    1.2,
+    1.5,
+    2,
+    2.5,
+    4
+   ]
+  },
+  "Y": {
+   "int": [
+    5,
+    90
+   ]
+  },
+  "C": {
+   "pick": [
+    2,
+    4,
+    5,
+    0.5,
+    2.5,
+    1.5,
+    0.4
+   ]
+  },
+  "W": {
+   "pick": [
+    0.5,
+    0.8,
+    1.2,
+    1.5,
+    2.5,
+    3.2,
+    4.4,
+    6.1
+   ]
+  },
+  "k": {
+   "pick": [
+    1.2,
+    1.5,
+    2.5,
+    3.4,
+    4,
+    5,
+    0.6
+   ]
+  },
+  "m": {
+   "pick": [
+    0.2,
+    0.4,
+    0.5,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "p": {
+   "int": [
+    5,
+    60
+   ]
+  },
+  "R": {
+   "int": [
+    2,
+    40
+   ]
+  },
+  "f": {
+   "pick": [
+    {
+     "a": 3,
+     "b": 2,
+     "n": 5,
+     "d": 6
+    },
+    {
+     "a": 2,
+     "b": 4,
+     "n": 3,
+     "d": 4
+    },
+    {
+     "a": 3,
+     "b": 6,
+     "n": 1,
+     "d": 2
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "n": 9,
+     "d": 20
+    },
+    {
+     "a": 2,
+     "b": 5,
+     "n": 7,
+     "d": 10
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "n": 7,
+     "d": 12
+    }
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    30
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(k*(m*R/10+n/10)*100-Math.round(k*(m*R/10+n/10)*100))<1e-9",
+  "Math.abs((X/10+A/10)/b*100-Math.round((X/10+A/10)/b*100))<1e-7",
+  "Math.abs(t*f.d*f.n*10/f.d-Math.round(t*f.d*f.n*10/f.d))<1e-7"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "x": "X/10",
+  "a": "A/10",
+  "c1": "Math.round((X+A)/10/b*100)/100",
+  "y": "Y/10",
+  "B": "Math.round((Y/10+W)*10)/10",
+  "Aq": "Math.round(C*W*100)/100",
+  "n1": "n/10",
+  "p1": "p/100",
+  "inner": "Math.round((m*R/10+n/10)*100)/100",
+  "q": "Math.round((k*(m*R/10+n/10)+p/100)*10000)/10000",
+  "r": "R/10",
+  "qp": "Math.round((q-p/100)*10000)/10000",
+  "xf": "t*f.d/10",
+  "d": "t*f.n/10",
+  "s1": "Z(x)",
+  "sa": "Z(a)",
+  "sb": "Z(b)",
+  "sc": "Z(c1)",
+  "sA": "Z(Aq)",
+  "sB": "Z(B)",
+  "sC": "Z(C)",
+  "sW": "Z(W)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n(x + {a}) : {b} = {c1}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x"
+    }
+   ],
+   "explain": "Бөлінгіш: {c1} · {b}, одан {a} санын азайтамыз: x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(c1*b*100)/100+a",
+     "msg": "Белгісіз қосылғышты табу үшін азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((c1-a)*b*100)/100",
+     "msg": "Алдымен соңғы амалдан (бөлуден) бастаңдар."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{Aq} : ({B} − y) = {C}",
+   "fields": [
+    {
+     "label": "y =",
+     "answer": "y"
+    }
+   ],
+   "explain": "{B} − y = {Aq} : {C} = {W}. Сонда y = {B} − {W} = {y}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "W",
+     "msg": "Бұл жақшаның мәні. Енді y азайтқышын табыңдар."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((B+W)*10)/10",
+     "msg": "Азайтқышты табу үшін азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{k} · ({m}x + {n1}) + {p1} = {q}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "r"
+    }
+   ],
+   "explain": "{k} · ({m}x + {n1}) = {q} − {p1}. Жақшаның мәні {inner}, сонда {m}x = {inner} − {n1}, x = {r}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "inner",
+     "msg": "Бұл жақшаның мәні, есепті соңына дейін шығарыңдар."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n((1/{f.a}) + (1/{f.b})) · x = {d}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "xf"
+    }
+   ],
+   "explain": "Жақшаның мәні ({f.n}/{f.d}). Белгісіз көбейткіш: x = {d} : ({f.n}/{f.d}) = {xf}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(d*f.n/f.d*100)/100",
+     "msg": "Белгісіз көбейткішті табу үшін бөлу керек."
+    }
+   ]
+  }
+ ]
+}

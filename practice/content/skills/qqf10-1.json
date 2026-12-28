@@ -1,0 +1,247 @@
+{
+ "id": "qqf10-1",
+ "title": "График бойынша мәндер мен сипаттамаларды оқу",
+ "source": "Grade 8 textbooks, QF10.1",
+ "params": {
+  "a": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "d": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "far": {
+   "pick": [
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(m+d)<=6",
+  "a*d*d+n!=0",
+  "Math.abs(m)!=Math.abs(n)"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "K": "(c)=>c==1?'':c==-1?'−':Z(c)",
+  "V": "(a,m,n)=>(m==0?K(a)+'x²':K(a)+'(x'+SG(-m)+')²')+SG(n)",
+  "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
+  "D": "(c,l)=>U(c,l.concat([c+1,c-1,c+2,c-2,c+3,c+4]))",
+  "PAR": "(a,m,n,X,Y,from)=>{const lim=a>0?Y:-Y,w=Math.sqrt((lim-n)/a),lo=Math.max(-X,m-w,from===undefined?-X:from),hi=Math.min(X,m+w),xs=[];for(let i=0;i<=36;i++)xs.push(lo+(hi-lo)*i/36);if(m>lo&&m<hi)xs.push(m);xs.sort((p,q)=>p-q);return xs.map(x=>[Math.round(x*10000)/10000,Math.max(-Y,Math.min(Y,Math.round(a*(x-m)**2*10000+n*10000)/10000))])}",
+  "g": "PAR(a,m,n,6,7)",
+  "x1": "m+d",
+  "y1": "a*d*d+n",
+  "d2": "Math.abs(d)",
+  "k": "a*d*d+n",
+  "xf": "m+far",
+  "yf": "a*far*far+n",
+  "fv": "V(a,m,n)",
+  "ex": "a>0?'ең кіші':'ең үлкен'",
+  "k0": "D(a*d*d+n,[-(a*d*d+n),n,a*d*d-n,m+d])",
+  "k1": "U(Z(m-Math.abs(d))+'; '+Z(m+Math.abs(d)),[Z(-m-Math.abs(d))+'; '+Z(-m+Math.abs(d)),Z(m+Math.abs(d)),Z(m-Math.abs(d)-1)+'; '+Z(m+Math.abs(d)+1),Z(-Math.abs(d))+'; '+Z(Math.abs(d))])",
+  "k2": "D(n,[m,-n,-m,a*m*m+n])",
+  "k3": "D(a*far*far+n,[a*far*far-n,-a*far*far+n,a*(m+far)**2+n,2*a*far+n])",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "k4": "U(PT(m,n),[PT(-m,n),PT(m,-n),PT(n,m),PT(-m,-n)])",
+  "k5": "U('x = '+Z(m),['x = '+Z(-m),'y = '+Z(n),'x = '+Z(n),'y = '+Z(m)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша x = {x1} болғандағы y мәнін табыңдар.",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ox осінен x = {x1} нүктесін тауып, графикке дейін барып, y = {y1} оқимыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша y = {k} болатын x мәндерін табыңдар.",
+   "options": [
+    "{k1.0}",
+    "{k1.1}",
+    "{k1.2}",
+    "{k1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = {k} деңгейінде горизонталь түзу жүргізіп, график нүктелерінің абсциссаларын оқимыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша функцияның {ex} мәнін табыңдар.",
+   "options": [
+    "{k2.0}",
+    "{k2.1}",
+    "{k2.2}",
+    "{k2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Функцияның {ex} мәні төбесінің ординатасына тең: {n}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = f(x) квадраттық функциясының графигі берілген. f({xf}) мәнін табыңдар.",
+   "options": [
+    "{k3.0}",
+    "{k3.1}",
+    "{k3.2}",
+    "{k3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Графиктен формуланы қалпына келтіреміз: y = {fv}. Сонда f({xf}) = {yf}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша параболаның төбесінің координаталарын табыңдар.",
+   "options": [
+    "{k4.0}",
+    "{k4.1}",
+    "{k4.2}",
+    "{k4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбе — параболаның бұрылу нүктесі: алдымен абсциссасын, содан кейін ординатасын оқимыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі график бойынша параболаның симметрия осінің теңдеуін жазыңдар.",
+   "options": [
+    "{k5.0}",
+    "{k5.1}",
+    "{k5.2}",
+    "{k5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Симметрия осі төбе арқылы өтетін тік түзу: x = {m}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  }
+ ]
+}

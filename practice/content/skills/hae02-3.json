@@ -1,0 +1,235 @@
+{
+ "id": "hae02-3",
+ "title": "Қосынды не көбейтінді арқылы өрнектің мәнін табу",
+ "source": "Grade 6 textbooks, AE02.3",
+ "params": {
+  "s": {
+   "pick": [
+    1.25,
+    2.5,
+    3.5,
+    4,
+    0.75,
+    -1.5,
+    6.2
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "cn": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "cf": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "dd": {
+   "pick": [
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    0.4,
+    0.6,
+    0.2,
+    1.5
+   ]
+  },
+  "h": {
+   "pick": [
+    9.8,
+    10,
+    4.5,
+    2.5
+   ]
+  },
+  "pn": {
+   "pick": [
+    1,
+    2,
+    3,
+    5,
+    3,
+    7
+   ]
+  },
+  "pd": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    8
+   ]
+  },
+  "u": {
+   "pick": [
+    4,
+    8,
+    16,
+    2.4,
+    6
+   ]
+  },
+  "v": {
+   "pick": [
+    5,
+    1.25,
+    2.5,
+    10
+   ]
+  },
+  "m": {
+   "pick": [
+    2.25,
+    1.8,
+    4.5,
+    2.7,
+    9
+   ]
+  },
+  "g1": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "t1": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "m2": {
+   "int": [
+    2,
+    6
+   ]
+  }
+ },
+ "where": [
+  "pn<pd",
+  "((a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;})(pn,pd)===1",
+  "Math.abs(c*s*m*100-Math.round(c*s*m*100))<1e-6",
+  "Math.abs(c*s*h*100-Math.round(c*s*h*100))<1e-6",
+  "(g1+t1)*m2%g1===0"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "ss": "Z(s)",
+  "mixn": "cn*5+cf",
+  "mix": "FR(cn*5+cf,5)",
+  "r1": "Z(k*s-mixn/5)",
+  "a1": "Z(k*s+mixn/5)",
+  "a2": "Z(s-mixn/5)",
+  "a3": "Z(2*k*s-mixn/5)",
+  "cs": "N(c)",
+  "hs": "N(h)",
+  "r2": "Z(R(c*s*h))",
+  "b1": "Z(R(s*h))",
+  "b2": "Z(R((s-c)*h))",
+  "b3": "Z(R(c*s+h))",
+  "xy": "FR(pn,pd)",
+  "us": "N(u)",
+  "vs": "N(v)",
+  "r3": "FR(Math.round(u*v*100)*pn,100*pd)",
+  "d1": "FR(Math.round((u+v)*100)*pn,100*pd)",
+  "d2": "FR(Math.round(u*v*100)*pd,100*pn)",
+  "d3": "FR(Math.round(u*100)*pn,100*pd)",
+  "ms": "N(m)",
+  "r4": "Z(R(c*s*m))",
+  "e1": "Z(R(s*m))",
+  "e2": "Z(R((c+s)*m))",
+  "e3": "Z(R(c*s+m))",
+  "pp": "g1+t1",
+  "j2": "(g1+t1)*m2/g1",
+  "z0": "Z(R(g1*s))",
+  "z1": "Z(R((g1+t1)*s))",
+  "z2": "Z(R((g1+2*t1)*s))",
+  "z3": "Z(s)",
+  "tx": "(t1===1?'':t1)+'x'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "x + y = {ss} екені белгілі. {k}x + {k}y − {mix} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r1}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}x + {k}y = {k}(x + y). Сонда {k}·(x + y) − {mix} = {r1}."
+  },
+  {
+   "type": "text",
+   "text": "x − y = {ss} екені белгілі. ({cs}x − {cs}y)·{hs} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r2}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ көбейткішті шығарамыз: {cs}(x − y)·{hs} = {r2}."
+  },
+  {
+   "type": "text",
+   "text": "x·y = {xy} екені белгілі. {us}x·{vs}y өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r3}",
+    "{d1}",
+    "{d2}",
+    "{d3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сандарды бөлек, әріптерді бөлек көбейтеміз: {us}·{vs}·xy = {r3}."
+  },
+  {
+   "type": "text",
+   "text": "x + y = {ss} екені белгілі. ({cs}x + {cs}y)·{ms} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r4}",
+    "{e1}",
+    "{e2}",
+    "{e3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{cs}x + {cs}y = {cs}(x + y). Жауабы: {r4}."
+  },
+  {
+   "type": "text",
+   "text": "x + {j2}y = {ss} екені белгілі. {pp}(x + {m2}y) − {tx} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{z0}",
+    "{z1}",
+    "{z2}",
+    "{z3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ықшамдаймыз: {g1}x + {pp}·{m2}y = {g1}(x + {j2}y). Сонда {g1}·(x + {j2}y) = {z0}."
+  }
+ ]
+}

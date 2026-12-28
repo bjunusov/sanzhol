@@ -1,0 +1,171 @@
+{
+ "id": "heq08-3",
+ "title": "|x ± a| = b теңдеуін шешу",
+ "source": "Grade 6 textbooks, EQ08.3",
+ "params": {
+  "q": {
+   "pick": [
+    "x",
+    "y",
+    "m"
+   ]
+  },
+  "a": {
+   "pick": [
+    -15,
+    -14,
+    -13,
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "d": {
+   "pick": [
+    1.5,
+    1.7,
+    2.5,
+    0.6,
+    3.4
+   ]
+  },
+  "e": {
+   "pick": [
+    1.5,
+    3,
+    4,
+    5,
+    2.5
+   ]
+  },
+  "f": {
+   "int": [
+    2,
+    20
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(a)!==b",
+  "d!==e"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "inn": "sm([[1,q],[a,'']])",
+  "R": "two(q,-a-b,-a+b)",
+  "w1": "two(q,a-b,a+b)",
+  "w2": "q+' = '+Z(b-a)",
+  "w3": "two(q,-b,b)",
+  "eq2": "'|'+Z(a)+' − '+q+'| = '+b",
+  "R2": "two(q,a-b,a+b)",
+  "v1": "two(q,-a-b,-a+b)",
+  "v2": "q+' = '+Z(a-b)",
+  "Zi": "q+' = '+Z(-a)",
+  "z1": "q+' = '+Z(a)",
+  "z2": "two(q,-a,a)",
+  "nr": "'түбірі жоқ'",
+  "inn3": "sm([[1,q],[-d,'']])",
+  "R3": "two(q,Math.round((d-e)*10)/10,Math.round((d+e)*10)/10)",
+  "u1": "two(q,Math.round((-d-e)*10)/10,Math.round((-d+e)*10)/10)",
+  "u2": "q+' = '+Z(Math.round((d+e)*10)/10)",
+  "u3": "two(q,-e,e)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n|{inn}| = {b}",
+   "options": [
+    "{R}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модулі {b} болатын екі сан бар: {inn} = {b} немесе {inn} = −{b}. Сонда {R}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq2}",
+   "options": [
+    "{R2}",
+    "{v1}",
+    "{v2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшадағы өрнек {b} не −{b} болады. Сонда {R2}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n|{inn3}| = {e}",
+   "options": [
+    "{R3}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{inn3} = {e} немесе {inn3} = −{e}. Сонда {R3}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n|{inn}| = 0",
+   "options": [
+    "{Zi}",
+    "{z1}",
+    "{z2}",
+    "{nr}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль тек 0 санында нөлге тең, сондықтан {inn} = 0, яғни {Zi}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n|{inn}| = −{f}",
+   "options": [
+    "{nr}",
+    "{R}",
+    "{Zi}",
+    "{w1}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль теріс болмайды, сондықтан түбірі жоқ."
+  }
+ ]
+}

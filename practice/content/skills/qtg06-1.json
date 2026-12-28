@@ -1,0 +1,149 @@
+{
+ "id": "qtg06-1",
+ "title": "sin пен cos-тың бірі бойынша екіншісін табу",
+ "source": "Grade 8 textbooks, TG06.1",
+ "params": {
+  "p": {
+   "pick": [
+    {
+     "a": "sin",
+     "b": "cos"
+    },
+    {
+     "a": "cos",
+     "b": "sin"
+    }
+   ]
+  },
+  "d": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     4,
+     3,
+     5
+    ],
+    [
+     7,
+     24,
+     25
+    ],
+    [
+     24,
+     7,
+     25
+    ]
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    11
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "v": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "x": {
+   "pick": [
+    "p",
+    "q",
+    "k",
+    "m"
+   ]
+  }
+ },
+ "where": [
+  "m<n",
+  "u<v",
+  "2*m!==n",
+  "2*u!==v",
+  "[2,3,5,7].every(k=>m%k||n%k)",
+  "[2,3,5,7].every(k=>u%k||v%k)"
+ ],
+ "derive": {
+  "val": "d[0]/d[2]",
+  "nm": "n-m",
+  "r0": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(n*n-m*m,n*n)",
+  "r2": "'('+(n*n-m*m)+'/'+(n*n)+')'",
+  "r3": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(n*n+m*m,n*n)",
+  "rt": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(u,v)",
+  "s0": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(v-u,v)",
+  "s1": "rt",
+  "s2": "'('+(v-u)+'/'+v+')'",
+  "s3": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(v+u,v)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "α — сүйір бұрыш, {p.a} α = {val}. {p.b} α мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "d[1]/d[2]"
+    }
+   ],
+   "explain": "sin² α + cos² α = 1, сондықтан {p.b} α = √(1 − {val}²).",
+   "mistakes": [
+    {
+     "answer": "1-d[0]/d[2]",
+     "msg": "Квадраттарының қосындысы 1-ге тең, өздерінің емес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "α — сүйір бұрыш, {p.a} α = ({m}/{n}). {p.b} α мәнін табыңдар.",
+   "options": [
+    "{r0}",
+    "({nm}/{n})",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{p.b} α = √(1 − ({m}/{n})²) = {r0}."
+  },
+  {
+   "type": "text",
+   "text": "α — сүйір бұрыш, {p.a} α = {rt}. {p.b} α мәнін табыңдар.",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "{s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{p.b}² α = 1 − ({s1})², сондықтан {p.b} α = {s0}."
+  },
+  {
+   "type": "text",
+   "text": "α — сүйір бұрыш, {p.a} α = {x}. {p.b} α өрнегін табыңдар.",
+   "options": [
+    "√(1 − {x}²)",
+    "1 − {x}",
+    "1 − {x}²",
+    "√(1 + {x}²)"
+   ],
+   "answerIndex": "0",
+   "explain": "{p.b}² α = 1 − {x}²."
+  }
+ ]
+}

@@ -1,0 +1,281 @@
+{
+ "id": "jpr04-2",
+ "title": "Параллель түзулердегі биссектрисалардың орналасуын анықтау",
+ "source": "Grade 7 textbooks, PR04.2",
+ "params": {
+  "tp": {
+   "pick": [
+    {
+     "t": "ішкі тұстас",
+     "i": 1,
+     "e": "Қосындысы 180°, жартыларының қосындысы 90°: биссектрисалар тік бұрышпен қиылысады."
+    },
+    {
+     "t": "ішкі айқыш",
+     "i": 0,
+     "e": "Бұрыштар тең, жартылары да тең ішкі айқыш бұрыштар: биссектрисалар параллель."
+    },
+    {
+     "t": "сәйкес",
+     "i": 0,
+     "e": "Бұрыштар тең, жартылары да тең сәйкес бұрыштар: биссектрисалар параллель."
+    }
+   ]
+  },
+  "a": {
+   "int": [
+    40,
+    140
+   ],
+   "step": 2
+  }
+ },
+ "where": [
+  "a!==90"
+ ],
+ "derive": {
+  "sup": "180-a",
+  "h1": "a/2",
+  "h2": "(180-a)/2"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Екі параллель түзуді қиюшымен қиғанда пайда болған {tp.t} бұрыштардың биссектрисалары жататын түзулер қалай орналасады?",
+   "options": [
+    "Параллель болады",
+    "Перпендикуляр болады",
+    "45° жасап қиылысады",
+    "Бір түзу болып беттеседі"
+   ],
+   "answerIndex": "tp.i",
+   "explain": "{tp.e}",
+   "shuffle": false
+  },
+  {
+   "type": "choice",
+   "text": "Параллель түзулерді қиюшымен қиғандағы ішкі тұстас бұрыштардың бірі {a}°. Осы бұрыштардың биссектрисалары неше градус жасап қиылысады?",
+   "answer": "90",
+   "distractors": [
+    "a/2",
+    "(180-a)/2",
+    "180-a",
+    "45",
+    "180"
+   ],
+   "hints": [
+    "Бұл бір бұрыштың жартысы ғана.",
+    "Бұл бір бұрыштың жартысы ғана.",
+    "Бұл екінші тұстас бұрыш.",
+    "",
+    "Екі бұрыштың жартыларының қосындысы 90°."
+   ],
+   "unit": "°",
+   "explain": "Екінші бұрыш {sup}°. Жартылары {h1}° және {h2}°, үшінші бұрыш 180 − {h1} − {h2} = 90°.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       4
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       2
+      ],
+      "angle": "a",
+      "length": "4/Math.sin(a*Math.PI/180)+3"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "-2/Math.tan(a*Math.PI/180)",
+       0
+      ],
+      "to": [
+       "-2/Math.tan(a*Math.PI/180)+4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.cos(a/2*Math.PI/180)",
+       "4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.sin(a/2*Math.PI/180)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "2/Math.tan(a*Math.PI/180)",
+       4
+      ],
+      "to": [
+       "-2/Math.tan(a*Math.PI/180)+4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.cos(a/2*Math.PI/180)",
+       "4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.sin(a/2*Math.PI/180)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "-2/Math.tan(a*Math.PI/180)",
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "size": 30
+     },
+     {
+      "kind": "text",
+      "at": [
+       "-2/Math.tan(a*Math.PI/180)+2.3*Math.cos(Math.max(12,a*0.2)*Math.PI/180)",
+       "2.3*Math.sin(Math.max(12,a*0.2)*Math.PI/180)"
+      ],
+      "text": "{a}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "a ∥ b. Ішкі тұстас бұрыштардың бірі {a}°, олардың биссектрисалары K нүктесінде қиылысады. Биссектрисалар мен қиюшы жасаған үшбұрыштың бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "answer": "a/2",
+     "unit": "°",
+     "label": "{a}° бұрыш жағында"
+    },
+    {
+     "answer": "(180-a)/2",
+     "unit": "°",
+     "label": "Екінші бұрыш жағында"
+    },
+    {
+     "answer": "90",
+     "unit": "°",
+     "label": "K төбесінде"
+    }
+   ],
+   "explain": "Қиюшыдағы бұрыштар: {a} : 2 = {h1}° және {sup} : 2 = {h2}°. K төбесіндегі бұрыш: 90°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a",
+     "msg": "Биссектриса бұрышты қақ бөледі."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       4
+      ],
+      "angle": 0,
+      "length": 14
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       2
+      ],
+      "angle": "a",
+      "length": "4/Math.sin(a*Math.PI/180)+3"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "-2/Math.tan(a*Math.PI/180)",
+       0
+      ],
+      "to": [
+       "-2/Math.tan(a*Math.PI/180)+4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.cos(a/2*Math.PI/180)",
+       "4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.sin(a/2*Math.PI/180)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "2/Math.tan(a*Math.PI/180)",
+       4
+      ],
+      "to": [
+       "-2/Math.tan(a*Math.PI/180)+4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.cos(a/2*Math.PI/180)",
+       "4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.sin(a/2*Math.PI/180)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "-2/Math.tan(a*Math.PI/180)",
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "size": 30
+     },
+     {
+      "kind": "text",
+      "at": [
+       "-2/Math.tan(a*Math.PI/180)+2.3*Math.cos(Math.max(12,a*0.2)*Math.PI/180)",
+       "2.3*Math.sin(Math.max(12,a*0.2)*Math.PI/180)"
+      ],
+      "text": "{a}°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "-2/Math.tan(a*Math.PI/180)+4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.cos(a/2*Math.PI/180)",
+       "4/Math.sin(a*Math.PI/180)*Math.cos(a/2*Math.PI/180)*Math.sin(a/2*Math.PI/180)"
+      ],
+      "label": "K",
+      "dir": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "a ∥ b. Ішкі айқыш бұрыштардың әрқайсысы {a}°. Олардың биссектрисаларының әрқайсысы қиюшымен неше градус жасайды?",
+   "fields": [
+    {
+     "answer": "a/2",
+     "unit": "°"
+    }
+   ],
+   "explain": "Биссектриса {a}° бұрышты қақ бөледі: {h1}°. Бұл бұрыштар тең болғандықтан биссектрисалар параллель.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(180-a)/2",
+     "msg": "Сыбайлас бұрышты емес, берілген бұрышты бөліңіз."
+    }
+   ]
+  }
+ ]
+}

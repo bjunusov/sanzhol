@@ -1,0 +1,165 @@
+{
+ "id": "hae08-2",
+ "title": "Бөлімдері әртүрлі екі қосылғышты біріктіру",
+ "source": "Grade 6 textbooks, AE08.2",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "y",
+    "m",
+    "a"
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    9,
+    12,
+    14,
+    7,
+    5,
+    15
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    9,
+    12,
+    14,
+    7,
+    5,
+    15
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "t": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "K": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "nn": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "jj": {
+   "int": [
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "a<b",
+  "c<d",
+  "b!==d",
+  "((a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;})(a,b)===1",
+  "((a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;})(c,d)===1"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "TM": "(n,d,v,first)=>(n<0?(first?'−':' − '):(first?'':' + '))+FR(Math.abs(n),d)+v",
+  "L": "(a,b)=>a*b/G(a,b)",
+  "m": "L(b,d)",
+  "x": "s*a*m/b",
+  "y": "t*c*m/d",
+  "e": "TM(s*a,b,v,true)+TM(t*c,d,v,false)",
+  "r0": "PF([[x+y,m,v]])",
+  "r1": "PF([[s*a+t*c,b+d,v]])",
+  "r2": "PF([[x-y,m,v]])",
+  "r3": "PF([[s*a+t*c,m,v]])",
+  "sum": "x+y",
+  "xs": "FR(x*1,1)",
+  "ys": "Z(y)",
+  "ms": "String(m)",
+  "Kt": "(K===1?'':String(K))+v",
+  "TV": "(t)=>(t==='1'?'':t==='−1'?'−':t)+v",
+  "w0": "TV(FR(K*b-a,b))",
+  "w1": "TV(FR(K===a?K+a:K-a,b))",
+  "w2": "TV(FR(K*b+a,b))",
+  "w3": "TV(FR(K*b-a,1))",
+  "e2": "TM(s*a,b,v,true)+' − ('+jj+'/'+nn+')'+TM(t*c,d,v,false)+' − ('+(nn-jj)+'/'+nn+')'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Ұқсас қосылғыштарды біріктіріңіз: {e}",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлім {ms}. Алымдарын қосамыз: {r0}."
+  },
+  {
+   "type": "text",
+   "text": "Ұқсас қосылғыштарды біріктіріңіз: {Kt} − ({a}/{b}){v}",
+   "options": [
+    "{w0}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүтін коэффициентті бөлімі {b} болатын бөлшекке айналдырып азайтамыз: {w0}."
+  },
+  {
+   "type": "text",
+   "text": "Ұқсас қосылғыштарды біріктіріңіз: {e2}",
+   "options": [
+    "{r0} − 1",
+    "{r0} + 1",
+    "{r1} − 1",
+    "{r2} − 1"
+   ],
+   "answerIndex": "0",
+   "explain": "Әрпі бар мүшелерді бөлек, сандарды бөлек біріктіреміз. Сандардың қосындысы −1-ге тең. Жауабы: {r0} − 1."
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "id": "hmd05-2",
+ "title": "Таңбалы ондық бөлшекті бөлу: 100, 0,01 және ұзын бөлінді",
+ "source": "Grade 6 textbooks, MD05.2",
+ "params": {
+  "a": {
+   "int": [
+    3,
+    4999
+   ]
+  },
+  "s": {
+   "pick": [
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ]
+   ]
+  },
+  "m": {
+   "pick": [
+    [
+     10,
+     1
+    ],
+    [
+     100,
+     1
+    ],
+    [
+     1000,
+     1
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     100
+    ],
+    [
+     1,
+     1000
+    ]
+   ]
+  },
+  "q": {
+   "int": [
+    5,
+    999
+   ]
+  },
+  "n": {
+   "pick": [
+    12,
+    15,
+    24,
+    35,
+    48,
+    75,
+    125,
+    250,
+    350,
+    480,
+    600
+   ]
+  }
+ },
+ "where": [
+  "a%10!==0",
+  "q%10!==0"
+ ],
+ "derive": {
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>10000%q[1]===0?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');const sum=(...a)=>a.reduce((x,y)=>add(x,y)),prod=(...a)=>a.reduce((x,y)=>mul(x,y));const Fp=q=>P(F(q)),Dp=q=>P(D(q)),Vp=q=>P(V(q)),val=q=>q[0]/q[1];return {sum,prod,Fp,Dp,Vp,val,G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "X": "H.r(s[0]*a,10)",
+  "Dd": "H.r(s[1]*m[0],m[1])",
+  "xs": "H.D(X)",
+  "ds": "H.Dp(Dd)",
+  "V": "H.div(X,Dd)",
+  "a": "H.D(V)",
+  "a1": "H.D(H.neg(V))",
+  "a2": "H.D(H.mul(X,Dd))",
+  "a3": "H.D(H.div(V,[10,1]))",
+  "move": "m[1]===1?m[0]+' санына бөлу үтірді '+(String(m[0]).length-1)+' орынға солға жылжытады.':ds.replace(/[()−]/g,'')+' санына бөлу '+m[1]+' санына көбейтумен бірдей.'",
+  "same": "V[0]>0?'бірдей, бөлінді оң':'әртүрлі, бөлінді теріс'",
+  "Bq": "[s[1]*n,1]",
+  "Q": "H.r(s[0]*s[1]*q,1000)",
+  "Y": "H.mul(Q,Bq)",
+  "ys": "H.D(Y)",
+  "bs": "H.Dp(Bq)",
+  "b1": "H.D(H.neg(Q))",
+  "b2": "H.D(H.mul(Q,[10,1]))",
+  "b3": "H.D(H.div(Q,[10,1]))",
+  "same2": "Q[0]>0?'бірдей, бөлінді оң':'әртүрлі, бөлінді теріс'",
+  "b": "H.D(Q)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Бөлуді орында: {xs} : {ds}",
+   "options": [
+    "{a}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{move} Таңбалары {same}. Жауабы: {a}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тап: {ys} : {bs}",
+   "options": [
+    "{b}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бұрыштап бөлеміз, үтірдің орнын мұқият белгілейміз. Таңбалары {same2}. Жауабы: {b}."
+  }
+ ]
+}

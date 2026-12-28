@@ -1,0 +1,135 @@
+{
+ "id": "jsf07-2",
+ "title": "Текшенің көлемін формуламен өрнектеу",
+ "source": "Grade 7 textbooks, SF07.2",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "e": {
+   "int": [
+    5,
+    10
+   ]
+  },
+  "a": {
+   "int": [
+    4,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "a>k"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "X1": "({c:[1,1],l:'a',e:1})",
+  "K": "({c:[s*k,1],l:'',e:0})",
+  "w": "s>0?'ұзартылды':'қысқартылды'",
+  "A": "H.cube(X1,K,0,false)",
+  "Bb": "H.p([1,'a³'],[s*k*k*k])",
+  "Cc": "H.cube(X1,K,1,false)",
+  "D": "H.p([1,'a³'],[s*3*k,'a'])",
+  "inc": "Math.pow(e+k,3)-e*e*e",
+  "ek": "e+k",
+  "e3": "e*e*e",
+  "ek3": "Math.pow(e+k,3)",
+  "V1": "'a³ + b³'",
+  "V2": "'(a + b)³'",
+  "V3": "'3a + 3b'",
+  "V4": "'(ab)³'",
+  "R": "H.p([6*b,'a²'],[2*b*b*b,''])",
+  "R2": "H.p([2*b*b*b,''])",
+  "R3": "H.p([6*b,'a²'],[6*b*b,'a'],[2*b*b*b,''])",
+  "R4": "H.p([3*b,'a²'],[b*b*b,''])",
+  "o1": "A",
+  "o2": "Bb",
+  "o3": "Cc",
+  "o4": "D",
+  "o5": "V1",
+  "o6": "V2",
+  "o7": "V3",
+  "o8": "V4",
+  "o9": "R",
+  "o10": "R2",
+  "o11": "R3",
+  "o12": "R4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қыры a см текшенің қыры {k} см-ге {w}. Жаңа текшенің көлемі қандай?",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жаңа қыры a және {k} арқылы жазылған екімүше, ал көлем — оның кубы."
+  },
+  {
+   "type": "number",
+   "text": "Қыры {e} см текшенің қыры {k} см-ге ұзартылды. Көлемі неше см³-ге артты?",
+   "fields": [
+    {
+     "answer": "inc",
+     "unit": "см³"
+    }
+   ],
+   "explain": "{ek}³ − {e}³ = {ek3} − {e3} = {inc}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k*k*k",
+     "msg": "Қырлардың кубтарының айырымын тап."
+    },
+    {
+     "field": 0,
+     "answer": "(e+k)*(e+k)*(e+k)",
+     "msg": "Көлемнің қаншаға артқаны сұралып тұр."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Бірінші текшенің қыры a см, екіншісінікі b см. Екі текшенің көлемдерінің қосындысы қалай жазылады?",
+   "options": [
+    "{o5}",
+    "{o6}",
+    "{o7}",
+    "{o8}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр текшенің көлемін бөлек тауып, қосамыз: a³ + b³."
+  },
+  {
+   "type": "text",
+   "text": "Қыры (a + {b}) см текше ағаштан қыры (a − {b}) см текше кесіп алынды (a > {b}). Қалған ағаштың көлемі (см³) қандай?",
+   "options": [
+    "{o9}",
+    "{o10}",
+    "{o11}",
+    "{o12}"
+   ],
+   "answerIndex": "0",
+   "explain": "(a + {b})³ − (a − {b})³ өрнегін ашып, ұқсас мүшелерді біріктіреміз."
+  }
+ ]
+}

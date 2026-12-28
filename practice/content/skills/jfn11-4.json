@@ -1,0 +1,190 @@
+{
+ "id": "jfn11-4",
+ "title": "Аралықтағы ең үлкен және ең кіші мәнді табу",
+ "source": "Grade 7 textbooks, FN11.4",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5,
+    -2,
+    -3,
+    0.5,
+    -0.5
+   ]
+  },
+  "l": {
+   "int": [
+    -5,
+    3
+   ]
+  },
+  "len": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "pick": [
+    1,
+    2,
+    -1,
+    -2
+   ]
+  },
+  "p": {
+   "pick": [
+    0.5,
+    1,
+    2,
+    4
+   ]
+  },
+  "mult": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    4,
+    6,
+    8,
+    12
+   ]
+  },
+  "ap": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "s": {
+   "pick": [
+    -1,
+    1
+   ]
+  }
+ },
+ "where": [
+  "l+len<=6",
+  "Math.abs(c/p*100-Math.round(c/p*100))<1e-9",
+  "Math.abs(c/p/mult*100-Math.round(c/p/mult*100))<1e-9"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "P": "(v)=>v<0?'('+Z(v)+')':Z(v)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "CT": "(c,s)=>c==1?s:c==-1?'−'+s:Z(c)+s",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "LN": "(k,b)=>'y = '+(k==0?Z(b):CT(k,'x')+SG(b))",
+  "FC": "(n,d,s)=>{const t=FR(n,d);return t=='1'?s:t=='−1'?'−'+s:t+s}",
+  "EQ": "(a,b,c)=>{let s=a==0?'':CT(a,'x');if(b!=0)s+=s?(b>0?' + ':' − ')+CT(Math.abs(b),'y'):CT(b,'y');return s+' = '+Z(c)}",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "r2": "l+len",
+  "seg": "'['+Z(l)+'; '+Z(l+len)+']'",
+  "f": "'y = '+CT(a,'x²')",
+  "u": "a*l*l",
+  "v": "a*(l+len)*(l+len)",
+  "has": "l<0&&l+len>0",
+  "mx": "has?Math.max(u,v,0):Math.max(u,v)",
+  "mn": "has?Math.min(u,v,0):Math.min(u,v)",
+  "W": "(x,y)=>'ең үлкені '+Z(x)+', ең кішісі '+Z(y)",
+  "o0": "W(mx,mn)",
+  "o1": "W(mn,mx)",
+  "o2": "has?W(Math.max(u,v),Math.min(u,v)):W(mx,0)",
+  "o3": "W(-mn,-mx)",
+  "g": "'y = '+CT(b,'x³')",
+  "gu": "b*l**3",
+  "gv": "b*(l+len)**3",
+  "G0": "W(Math.max(gu,gv),Math.min(gu,gv))",
+  "G1": "W(Math.min(gu,gv),Math.max(gu,gv))",
+  "G2": "W(Math.max(gu,gv),0)",
+  "G3": "W(-Math.min(gu,gv),-Math.max(gu,gv))",
+  "q": "p*mult",
+  "sg": "s>0?'['+Z(p)+'; '+Z(p*mult)+']':'['+Z(-p*mult)+'; '+Z(-p)+']'",
+  "h0": "W(c/p,c/(p*mult))",
+  "h1": "W(c/(p*mult),c/p)",
+  "h2": "W(-c/(p*mult),-c/p)",
+  "h3": "W(c*p*mult,c*p)",
+  "nm": "ap*r*r",
+  "sq": "'[−'+t+'; '+r+']'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{f} функциясының {seg} аралығындағы ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аралықтың ұштарындағы мәндерді есептейміз, ал аралықта x = 0 болса, y = 0 мәнін де ескереміз: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "{g} функциясының {seg} аралығындағы ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{G0}",
+    "{G1}",
+    "{G2}",
+    "{G3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = ax³ функциясы барлық аралықта тек өседі не тек кемиді, сондықтан ең үлкен және ең кіші мәндер аралықтың ұштарында болады: {G0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {c} : |x| функциясының {sg} аралығындағы ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{h0}",
+    "{h1}",
+    "{h2}",
+    "{h3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|x| ең кіші болғанда функция мәні ең үлкен болады: {h0}."
+  },
+  {
+   "type": "number",
+   "text": "y = {ap}x² функциясының {sq} аралығындағы ең үлкен мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "nm"
+    }
+   ],
+   "explain": "Модулі ең үлкен ұшы x = {r}: {ap} · {r}² = {nm}.",
+   "mistakes": [
+    {
+     "answer": "ap*t*t",
+     "msg": "Екі ұшын да тексеріп, үлкен мәнді таңда."
+    },
+    {
+     "answer": "2*ap*r",
+     "msg": "x-ті квадрат дәрежеге шығару керек."
+    }
+   ]
+  }
+ ]
+}

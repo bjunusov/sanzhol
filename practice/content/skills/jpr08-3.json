@@ -1,0 +1,359 @@
+{
+ "id": "jpr08-3",
+ "title": "Екі биссектрисаның арасындағы бұрышты табу",
+ "source": "Grade 7 textbooks, PR08.3",
+ "params": {
+  "a": {
+   "int": [
+    40,
+    90
+   ],
+   "step": 2
+  },
+  "b": {
+   "int": [
+    40,
+    90
+   ],
+   "step": 2
+  },
+  "c": {
+   "int": [
+    30,
+    100
+   ],
+   "step": 2
+  },
+  "s": {
+   "int": [
+    5,
+    15
+   ]
+  },
+  "d": {
+   "int": [
+    105,
+    140
+   ]
+  },
+  "k": {
+   "int": [
+    52,
+    82
+   ],
+   "step": 2
+  },
+  "j": {
+   "pick": [
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80
+   ]
+  },
+  "bk": {
+   "pick": [
+    {
+     "t": "сүйір",
+     "v": 45
+    },
+    {
+     "t": "доғал",
+     "v": 135
+    }
+   ]
+  }
+ },
+ "where": [
+  "180-a-b>=30",
+  "(180-c)/2-s>=25",
+  "k!=68"
+ ],
+ "derive": {
+  "r": "180-(a+b)/2",
+  "h": "(a+b)/2",
+  "w": "90+c/2",
+  "ab": "(180-c)/2",
+  "cc": "2*d-180",
+  "p": "2*k-90",
+  "q": "180-2*k",
+  "lo": "Math.min(2*k-90,180-2*k)",
+  "hi": "Math.max(2*k-90,180-2*k)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠A = {a}°, ∠B = {b}°. A және B бұрыштарының биссектрисалары N нүктесінде қиылысады. ∠ANB неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "r"
+    }
+   ],
+   "explain": "ABN үшбұрышында ∠NAB + ∠NBA = ({a}° + {b}°) : 2 = {h}°. ∠ANB = 180° − {h}° = {r}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "180-a-b",
+     "msg": "Биссектриса бұрышты екіге бөледі: жарты бұрыштарды ал."
+    },
+    {
+     "field": 0,
+     "answer": "h",
+     "msg": "Бұл екі жарты бұрыштың қосындысы. Оны 180°-тан азайт."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+        "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.sin((a)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "10*Math.sin((b/2)*Math.PI/180)/Math.sin(((a/2)+(b/2))*Math.PI/180)*Math.cos((a/2)*Math.PI/180)",
+       "10*Math.sin((b/2)*Math.PI/180)/Math.sin(((a/2)+(b/2))*Math.PI/180)*Math.sin((a/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       "10*Math.sin((b/2)*Math.PI/180)/Math.sin(((a/2)+(b/2))*Math.PI/180)*Math.cos((a/2)*Math.PI/180)",
+       "10*Math.sin((b/2)*Math.PI/180)/Math.sin(((a/2)+(b/2))*Math.PI/180)*Math.sin((a/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "10*Math.sin((b/2)*Math.PI/180)/Math.sin(((a/2)+(b/2))*Math.PI/180)*Math.cos((a/2)*Math.PI/180)",
+       "10*Math.sin((b/2)*Math.PI/180)/Math.sin(((a/2)+(b/2))*Math.PI/180)*Math.sin((a/2)*Math.PI/180)"
+      ],
+      "label": "N",
+      "dir": 90
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "label": "{a}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-(b)",
+      "to": 180,
+      "label": "{b}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "ABC үшбұрышында ∠C = {c}°. AD және BE биссектрисалары O нүктесінде қиылысады. ∠AOB неше градус?",
+   "answer": "w",
+   "distractors": [
+    "180-c",
+    "90-c/2",
+    "180-c/2",
+    "c/2+60",
+    "w+10"
+   ],
+   "unit": "°",
+   "explain": "∠OAB + ∠OBA = (180° − {c}°) : 2 = {ab}°. ∠AOB = 180° − {ab}° = {w}°.",
+   "hints": [
+    "Бұл ∠A + ∠B. Биссектрисалар жарты бұрыш береді.",
+    "Бұл биссектрисалар арасындағы сүйір бұрыш, ∠AOB доғал.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180)",
+        "10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "(10)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180))-(10))*(10/(10+Math.hypot(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))",
+       "(0)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))-(0))*(10/(10+Math.hypot(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       "(0)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180))-(0))*(10/(10+Math.hypot(10-(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180)),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))",
+       "(0)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))-(0))*(10/(10+Math.hypot(10-(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180)),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "(10)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180))-(10))*(10/(10+Math.hypot(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))",
+       "(0)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))-(0))*(10/(10+Math.hypot(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))"
+      ],
+      "label": "D",
+      "dir": 30
+     },
+     {
+      "kind": "point",
+      "at": [
+       "(0)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180))-(0))*(10/(10+Math.hypot(10-(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180)),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))",
+       "(0)+((10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))-(0))*(10/(10+Math.hypot(10-(10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180)),10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180))))"
+      ],
+      "label": "E",
+      "dir": 150
+     },
+     {
+      "kind": "point",
+      "at": [
+       "10*Math.sin((((180-c)/2-s)/2)*Math.PI/180)/Math.sin(((((180-c)/2+s)/2)+(((180-c)/2-s)/2))*Math.PI/180)*Math.cos((((180-c)/2+s)/2)*Math.PI/180)",
+       "10*Math.sin((((180-c)/2-s)/2)*Math.PI/180)/Math.sin(((((180-c)/2+s)/2)+(((180-c)/2-s)/2))*Math.PI/180)*Math.sin((((180-c)/2+s)/2)*Math.PI/180)"
+      ],
+      "label": "O",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.cos(((180-c)/2+s)*Math.PI/180)",
+       "10*Math.sin(((180-c)/2-s)*Math.PI/180)/Math.sin((((180-c)/2+s)+((180-c)/2-s))*Math.PI/180)*Math.sin(((180-c)/2+s)*Math.PI/180)"
+      ],
+      "from": "180+((180-c)/2+s)",
+      "to": "360-((180-c)/2-s)",
+      "label": "{c}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышының A және B бұрыштарының биссектрисалары O нүктесінде қиылысады, ∠AOB = {d}°. ∠C неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "cc"
+    }
+   ],
+   "explain": "∠AOB = 90° + ∠C : 2, сондықтан ∠C = 2 · ({d}° − 90°) = {cc}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "180-d",
+     "msg": "Бұл ∠OAB + ∠OBA. Екі еселеп, 180°-тан азайт."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Тік бұрышты үшбұрыштың екі биссектрисасы {k}° бұрыш жасап қиылысады (сүйір бұрыш). Үшбұрыштың сүйір бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "label": "Кішісі",
+     "unit": "°",
+     "answer": "lo"
+    },
+    {
+     "label": "Үлкені",
+     "unit": "°",
+     "answer": "hi"
+    }
+   ],
+   "explain": "Бұл — тік бұрыш пен бір сүйір бұрыштың биссектрисалары: 45° + ∠A : 2 = {k}°. Сонда сүйір бұрыштар {p}° және {q}°."
+  },
+  {
+   "type": "text",
+   "text": "Тік бұрышты үшбұрыштың екі биссектрисасы қиылысқанда пайда болатын сүйір бұрыш {j}° болуы мүмкін бе?",
+   "options": [
+    "Мүмкін емес",
+    "Мүмкін: бірі тік бұрыштың биссектрисасы",
+    "Мүмкін: екеуі де сүйір бұрыштың биссектрисасы"
+   ],
+   "answerIndex": "j<45?0:(j==45?2:1)",
+   "explain": "Екі сүйір бұрыштың биссектрисалары 45° жасайды. Тік бұрыш пен сүйір бұрыштың биссектрисалары 45°-тан үлкен, 90°-тан кіші бұрыш жасайды."
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрыштың сүйір бұрыштарының биссектрисалары қиылысады. Олардың арасындағы {bk.t} бұрыш неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "bk.v"
+    }
+   ],
+   "explain": "Сүйір бұрыштар жартыларының қосындысы 90° : 2 = 45°. Сондықтан биссектрисалар арасындағы доғал бұрыш 135°, сүйір бұрыш 45°."
+  }
+ ]
+}

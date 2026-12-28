@@ -1,0 +1,284 @@
+{
+ "id": "jpl06-7",
+ "title": "Жақшалы көпмүшелерден тұратын сызықтық теңдеуді шешу",
+ "source": "Grade 7 textbooks, PL06.7",
+ "params": {
+  "p": {
+   "int": [
+    11,
+    40
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "x": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    1.5,
+    2.5,
+    0.5,
+    12
+   ]
+  },
+  "C": {
+   "int": [
+    5,
+    80
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "a1": {
+   "int": [
+    4,
+    9
+   ]
+  },
+  "a2": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "b1": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "aa": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "bb": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "cc": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "e": {
+   "int": [
+    11,
+    25
+   ]
+  },
+  "ea": {
+   "int": [
+    21,
+    69
+   ]
+  },
+  "eb": {
+   "int": [
+    11,
+    59
+   ]
+  },
+  "ec": {
+   "int": [
+    21,
+    69
+   ]
+  },
+  "ed": {
+   "int": [
+    11,
+    59
+   ]
+  },
+  "ex": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    0.5,
+    1.5,
+    2.5
+   ]
+  }
+ },
+ "where": [
+  "p>q",
+  "r!==s",
+  "(r-s)*x+t>0",
+  "e+bb-aa>0",
+  "c+b1-b2!==0",
+  "c!==b1+b2",
+  "e!==aa+bb",
+  "ea>ec",
+  "eb!==ed",
+  "(ea-ec)%5===0",
+  "eb%10!==0"
+ ],
+ "derive": {
+  "N": "n=>(n<-1e-9?'−':'')+String(Math.round(Math.abs(n)*10000)/10000).replace('.',',')",
+  "Sp": "k=>k===1?'':String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "V": "(e,L)=>e.map((k,i)=>k>0?L[i]+Sp(k):'').join('')",
+  "T": "(c,e,L)=>{const v=V(e,L),a=Math.abs(c);return (c<-1e-9?'−':'')+((Math.abs(a-1)<1e-9&&v)?'':N(a))+v}",
+  "P": "(A,L)=>A.filter(t=>Math.abs(t[0])>1e-9).map(([c,e],i)=>i?(c<0?' − ':' + ')+T(Math.abs(c),e,L):T(c,e,L)).join('')||'0'",
+  "Nm": "A=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});const s=e=>e.reduce((a,b)=>a+b,0);return Object.values(m).filter(t=>Math.abs(t[0])>1e-9).sort((p,q)=>{if(s(p[1])!==s(q[1]))return s(q[1])-s(p[1]);for(let i=0;i<p[1].length;i++)if(p[1][i]!==q[1][i])return q[1][i]-p[1][i];return 0})}",
+  "F": "(A,L)=>P(Nm(A),L)",
+  "Sc": "(A,k)=>A.map(([c,e])=>[c*k,e])",
+  "Mul": "(A,B)=>A.flatMap(([c,e])=>B.map(([d,f])=>[c*d,e.map((k,i)=>k+f[i])]))",
+  "Br": "s=>s[0]==='−'?'('+s+')':s",
+  "G": "function G(a,b){return b?G(b,a%b):a}",
+  "Fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;n/=g;d/=g;const a=Math.abs(n),s=n<0?'−':'';if(d===1)return s+a;const w=Math.floor(a/d);return s+(w?w:'')+'('+(a%d)+'/'+d+')'}",
+  "FT": "(n,d,e,L)=>{const v=V(e,L);if(v&&Math.abs(n)===Math.abs(d))return (n*d<0?'−':'')+v;return Fr(n,d)+v}",
+  "Ev": "(A,x)=>Math.round(A.reduce((s,[c,e])=>s+c*e.reduce((a,k,i)=>a*Math.pow(x[i],k),1),0)*1e6)/1e6",
+  "B": "Math.round(((p+q)*x+C)*100)/100",
+  "eq1": "'('+N(B)+' − '+p+'a) − ('+q+'a + '+C+') = 0'",
+  "rhs": "Math.round(((r-s)*x+t)*100)/100",
+  "eq2": "'x² + '+r+'x + '+t+' = x² + '+s+'x + '+N(rhs)",
+  "eq3": "'('+a1+'x − '+b1+'m) − ('+T(a2,[1],['x'])+' + '+b2+'m) = '+c+'m'",
+  "n3": "c+b1+b2",
+  "d3": "a1-a2",
+  "eq4": "'(x + '+aa+'m) − ('+bb+'m − '+T(cc,[1],['x'])+') = '+e+'m'",
+  "n4": "e+bb-aa",
+  "d4": "1+cc",
+  "Fm": "(n,d)=>FT(n,d,[1],['m'])",
+  "o2_0": "'x = '+Fm(n3,d3)",
+  "o2_1": "'x = '+Fm(c+b1-b2,d3)",
+  "o2_2": "'x = '+Fm(n3,a1+a2)",
+  "o2_3": "'x = '+Fm(c-b1-b2,d3)",
+  "o3_0": "'x = '+Fm(n4,d4)",
+  "o3_1": "'x = '+Fm(e-bb-aa,d4)",
+  "o3_2": "'x = '+Fm(e+bb+aa,d4)",
+  "o3_3": "'x = '+Fm(n4,d4+1)",
+  "sum": "p+q",
+  "diff": "Math.round((B-C)*100)/100",
+  "R": "v=>Math.round(v*100)/100",
+  "eee": "R((ea-ec)/10*ex-(eb+ed)/10)",
+  "eq5": "'('+P([[ea/10,[1]],[-eb/10,[0]]],['x'])+') − ('+P([[ec/10,[1]],[ed/10,[0]]],['x'])+') = '+N(eee)",
+  "ek": "R((ea-ec)/10)",
+  "ef": "R((eb+ed)/10)",
+  "er": "R(eee+ef)",
+  "eks": "T(ek,[1],['x'])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "a айнымалысының қандай мәнінде өрнектің мәні нөлге тең болады? {eq1}",
+   "fields": [
+    {
+     "answer": "x",
+     "label": "a ="
+    }
+   ],
+   "explain": "Жақшаларды ашамыз: {B} − {p}a − {q}a − {C} = 0. Бұдан {sum}a = {diff}, a = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(B+C)/(p+q)",
+     "msg": "Екінші жақшаның алдында минус тұр: бос мүшенің таңбасы ауысады."
+    },
+    {
+     "field": 0,
+     "answer": "(B-C)/(p-q)",
+     "msg": "Екінші жақшадағы a-ның да таңбасы ауысады."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "x-тің қандай мәнінде өрнектердің мәндері тең болады? {eq2}",
+   "fields": [
+    {
+     "answer": "x",
+     "label": "x ="
+    }
+   ],
+   "explain": "Екі жақтағы x² жойылады. ({r} − {s})x = {rhs} − {t}, x = {x}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді x айнымалысына қатысты шешіңдер: {eq3}",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаларды ашамыз: {d3}x = {n3}m. {o2_0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді x айнымалысына қатысты шешіңдер: {eq4}",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаларды ашамыз: {d4}x = {n4}m. {o3_0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: {eq5}",
+   "fields": [
+    {
+     "answer": "ex"
+    }
+   ],
+   "explain": "Жақшаларды ашып, ұқсас мүшелерді біріктіреміз: {eks} − {ef} = {eee}. Бұдан {eks} = {er}, x = {ex}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "R((eee+(eb-ed)/10)/((ea-ec)/10))",
+     "msg": "Минус алдындағы жақшада бос мүшенің де таңбасы ауысады."
+    }
+   ]
+  }
+ ]
+}

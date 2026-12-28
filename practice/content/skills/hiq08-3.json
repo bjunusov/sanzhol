@@ -1,0 +1,49 @@
+{
+ "id": "hiq08-3",
+ "title": "Екі жағында жақшасы бар теңсіздіктер жүйесі",
+ "source": "Grade 6 textbooks, IQ08.3",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
+  "V1": "((K,r)=>{const whole=A=>{const r=[];for(let x=-60;x<=60;x++)if(K.has(A,x))r.push(x);return r};\n const nat=A=>whole(A).filter(x=>x>0);\n const sh=A=>A?K.iv(A):'шешімі жоқ';\n const meet=list=>list.reduce((a,b)=>K.and(a,b),K.I(-Infinity,false,Infinity,false));\n const cands=(C,list)=>{const out=[];const fl=a=>K.I(a.l,!a.lc,a.u,!a.uc);if(C){out.push('шешімі жоқ',K.iv(fl(C)))}\n  list.forEach(a=>out.push(K.iv(a)));list.forEach((a,i)=>{const x=meet(list.map((b,j)=>i===j?K.ray(b.l===-Infinity?'>':'<',b.l===-Infinity?b.u:b.l):b));if(x)out.push(K.iv(x))});\n  const e=[];list.forEach(a=>{const v=a.l===-Infinity?a.u:a.l;e.push(v)});const lo=Math.min(...e),hi=Math.max(...e);if(lo<hi)out.push(K.iv(K.I(lo,false,hi,false)),K.iv(K.I(lo,true,hi,true)));out.push('(−∞; +∞)','шешімі жоқ');return out};const mk=t=>{let k,m;do{k=r.int(2,9);m=r.int(2,9)*(r.bit()?1:1)}while(k===m);const a=r.nz(-6,6),d=k-m;const num=k*a+-m*0;const b=r.nz(-6,6);\n  // k(x+a) op m(x+b)+c\n  const c=d*t+k*a-m*b;const op=r.pick(K.SG);const res=d<0?K.FL[op]:op;const br=v=>v>0?`x + ${v}`:`x − ${-v}`;\n  return {s:`${k}(${br(a)}) ${op} ${m}(${br(b)})${K.J(c)}`,set:K.ray(res,t),sol:'x '+res+' '+K.S(t)}};\n const none=r.int(0,3)===0;let A,B,C;for(let j=0;j<200;j++){const t1=r.int(-9,9),t2=r.int(-9,9);if(t1===t2)continue;A=mk(t1);B=mk(t2);C=K.and(A.set,B.set);if(none?!C:(C&&isFinite(C.l)&&isFinite(C.u)))break}\n const good=sh(C);return {t:`Теңсіздіктер жүйесін шеш: ${A.s} және ${B.s}.`,o:K.opts(good,r.shuf(cands(C,[A.set,B.set]))),e:`Жақшаларды ашып, әр теңсіздікті шешеміз: ${A.sol}; ${B.sol}. Ортақ бөлігі: ${good}.`}})(K,K.rng(seed*7919+522))",
+  "V2": "((K,r)=>{const whole=A=>{const r=[];for(let x=-60;x<=60;x++)if(K.has(A,x))r.push(x);return r};\n const nat=A=>whole(A).filter(x=>x>0);\n const sh=A=>A?K.iv(A):'шешімі жоқ';\n const meet=list=>list.reduce((a,b)=>K.and(a,b),K.I(-Infinity,false,Infinity,false));\n const cands=(C,list)=>{const out=[];const fl=a=>K.I(a.l,!a.lc,a.u,!a.uc);if(C){out.push('шешімі жоқ',K.iv(fl(C)))}\n  list.forEach(a=>out.push(K.iv(a)));list.forEach((a,i)=>{const x=meet(list.map((b,j)=>i===j?K.ray(b.l===-Infinity?'>':'<',b.l===-Infinity?b.u:b.l):b));if(x)out.push(K.iv(x))});\n  const e=[];list.forEach(a=>{const v=a.l===-Infinity?a.u:a.l;e.push(v)});const lo=Math.min(...e),hi=Math.max(...e);if(lo<hi)out.push(K.iv(K.I(lo,false,hi,false)),K.iv(K.I(lo,true,hi,true)));out.push('(−∞; +∞)','шешімі жоқ');return out};const br=v=>v>0?`x + ${v}`:`x − ${-v}`;const br2=v=>v>0?`${v} + x`:`${-v} − x`;\n const a=r.int(2,6),p=r.nz(-6,6),b=r.int(1,5),q=r.nz(-6,6),lo=r.int(-9,3),hi=lo+r.int(3,9);\n // a(x+p) - b(x+q) = (a-b)x + ap - bq\n const b2=b===a?b+1:b;const d=a-b2;const c1=d*lo+a*p-b2*q;const o1=d>0?'>':'<';\n const e=r.int(2,5),g=r.nz(-5,5);const c2=e*(hi+g);const C=K.I(lo,false,hi,true);\n const s1=`${a}(${br(p)}) − ${b2}(${br(q)}) ${o1} ${K.S(c1)}`,s2=`${e}(${br(g)}) ≤ ${K.S(c2)}`;const good=K.iv(C);\n return {t:`Теңсіздіктер жүйесін шеш: ${s1} және ${s2}.`,o:K.opts(good,r.shuf(['шешімі жоқ',K.iv(K.ray('>',lo)),K.iv(K.ray('≤',hi)),K.iv(K.I(lo,true,hi,false))]).concat([K.iv(K.I(-hi,true,-lo,false)),'(−∞; +∞)'])),e:`Бірінші теңсіздіктен x > ${K.S(lo)}, екіншісінен x ≤ ${K.S(hi)}. Ортақ бөлігі: ${good}.`}})(K,K.rng(seed*7919+105251))",
+  "V1t": "V1.t.replace(/(^|[^\\d,])1\\(x/g,'$1(x')",
+  "V1e": "V1.e.replace(/(^|[^\\d,])1\\(x/g,'$1(x')",
+  "V2t": "V2.t.replace(/(^|[^\\d,])1\\(x/g,'$1(x')",
+  "V2e": "V2.e.replace(/(^|[^\\d,])1\\(x/g,'$1(x')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2e}"
+  }
+ ]
+}

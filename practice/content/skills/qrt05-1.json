@@ -1,0 +1,132 @@
+{
+ "id": "qrt05-1",
+ "title": "Натурал, ондық және жай бөлшек санның квадрат түбірін табу",
+ "source": "Grade 8 textbooks, RT05-1",
+ "params": {
+  "k": {
+   "int": [
+    11,
+    35
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    25
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "v": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const G=((a,b)=>{while(b){[a,b]=[b,a%b]}return a});const a=w*v+1;return G(u,v)===1})()",
+  "u!==v",
+  "(()=>{const vv=v*v;const a=w*v+1;const a2=a*a;const r=a2%vv;return a2%vv===r})()",
+  "(()=>{const G=((a,b)=>{while(b){[a,b]=[b,a%b]}return a});const vv=v*v;const a=w*v+1;const a2=a*a;const r=a2%vv;return G(r,vv)===1})()"
+ ],
+ "derive": {
+  "G": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})",
+  "k2": "k*k",
+  "dec": "String(t*t/100).replace('.',',')",
+  "ts": "String(t/10).replace('.',',')",
+  "uu": "u*u",
+  "vv": "v*v",
+  "a": "w*v+1",
+  "a2": "a*a",
+  "wn": "Math.floor(a2/vv)",
+  "r": "a2%vv"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "√{k2} мәнін тап.",
+   "answer": "k",
+   "distractors": [
+    "k+1",
+    "k-1",
+    "k+10",
+    "k-10",
+    "k2/2"
+   ],
+   "explain": "{k}² = {k2}.",
+   "hints": [
+    "",
+    "",
+    "",
+    "",
+    "Түбір шығару 2-ге бөлу емес."
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "√{dec} мәнін тап.",
+   "answer": "t/10",
+   "distractors": [
+    "t/100",
+    "t",
+    "t*t/200",
+    "(t+1)/10"
+   ],
+   "explain": "{ts}² = {dec}, сондықтан √{dec} = {ts}.",
+   "hints": [
+    "Үтірден кейінгі таңбалар санын тексер.",
+    "Үтірді ұмытпа.",
+    "Түбір шығару 2-ге бөлу емес.",
+    ""
+   ]
+  },
+  {
+   "type": "number",
+   "text": "√({uu}/{vv}) мәнін бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "u"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "v"
+    }
+   ],
+   "explain": "Алымы мен бөлімінен бөлек түбір шығарамыз: ({u}/{v}).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "uu",
+     "msg": "Алымынан түбір шығару керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "√({wn}({r}/{vv})) мәнін бұрыс бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "a"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "v"
+    }
+   ],
+   "explain": "Аралас санды бұрыс бөлшекке айналдырамыз: ({a2}/{vv}). Түбірі ({a}/{v})."
+  }
+ ]
+}

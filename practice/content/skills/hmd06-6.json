@@ -1,0 +1,282 @@
+{
+ "id": "hmd06-6",
+ "title": "Ондық бөлшектерге барлық амал қолданылатын өрнек",
+ "source": "Grade 6 textbooks, MD06.6",
+ "params": {
+  "R": {
+   "int": [
+    -150,
+    150
+   ]
+  },
+  "b": {
+   "int": [
+    12,
+    96
+   ]
+  },
+  "c": {
+   "int": [
+    12,
+    96
+   ]
+  },
+  "d": {
+   "pick": [
+    28,
+    4,
+    5,
+    8,
+    12,
+    25,
+    16,
+    6
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "u": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "v": {
+   "pick": [
+    25,
+    5,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    45
+   ]
+  },
+  "q": {
+   "pick": [
+    18,
+    16,
+    12,
+    24,
+    14,
+    15
+   ]
+  },
+  "r": {
+   "pick": [
+    8,
+    6,
+    9,
+    7
+   ]
+  },
+  "s2": {
+   "int": [
+    12,
+    45
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x": {
+   "int": [
+    11,
+    150
+   ]
+  },
+  "z": {
+   "pick": [
+    4,
+    5,
+    8,
+    25,
+    2
+   ]
+  },
+  "y": {
+   "int": [
+    2,
+    60
+   ]
+  },
+  "w": {
+   "pick": [
+    5,
+    16,
+    4,
+    12,
+    15,
+    25
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "dd": {
+   "pick": [
+    2,
+    4,
+    5,
+    8
+   ]
+  },
+  "mm": {
+   "pick": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    200
+   ]
+  }
+ },
+ "where": [
+  "R%10!=0",
+  "u%10!=0",
+  "b%10!=0",
+  "c%10!=0",
+  "n*dd*25%1==0"
+ ],
+ "derive": {
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>10000%q[1]===0?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');const sum=(...a)=>a.reduce((x,y)=>add(x,y)),prod=(...a)=>a.reduce((x,y)=>mul(x,y));const Fp=q=>P(F(q)),Dp=q=>P(D(q)),Vp=q=>P(V(q)),val=q=>q[0]/q[1];return {sum,prod,Fp,Dp,Vp,val,G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "Rq": "H.r(R,10)",
+  "dq": "H.r(sg*d,100)",
+  "bq": "H.r(b,10)",
+  "cq": "H.r(c,10)",
+  "bc": "H.mul(bq,H.neg(cq))",
+  "aq": "H.sub(H.mul(Rq,dq),bc)",
+  "a1s": "H.D(aq)",
+  "bs": "H.D(bq)",
+  "cs": "H.D(cq)",
+  "ds": "H.D(dq)",
+  "inner": "H.D(H.add(aq,bc))",
+  "a": "H.D(Rq)",
+  "a1": "H.D(H.neg(Rq))",
+  "a2": "H.D(H.div(H.add(aq,H.neg(bc)),dq))",
+  "a3": "H.D(H.mul(Rq,[10,1]))",
+  "uq": "H.r(u,10)",
+  "tq": "H.r(t,100)",
+  "us": "H.D(uq)",
+  "ts": "H.D(tq)",
+  "inn": "H.add(H.div(H.neg(uq),[v,1]),tq)",
+  "in2": "H.D(inn)",
+  "b1": "H.D(H.mul(inn,[-100,1]))",
+  "b2": "H.D(H.mul(inn,[100,1]))",
+  "b3": "H.D(H.mul(H.add(H.div(uq,[v,1]),tq),[-100,1]))",
+  "b4": "H.D(H.mul(inn,[-10,1]))",
+  "qq": "H.r(q,10)",
+  "mq": "H.r(m,10)",
+  "Pq": "H.mul(qq,mq)",
+  "rq": "H.r(r,10)",
+  "sq": "H.r(s2,10)",
+  "Ps": "H.D(Pq)",
+  "qs": "H.D(qq)",
+  "rs": "H.D(rq)",
+  "ss": "H.D(sq)",
+  "qt": "H.D(H.neg(mq))",
+  "pr2": "H.D(H.mul(rq,sq))",
+  "C": "H.sum(H.neg(mq),H.neg(H.mul(rq,sq)),[e,1])",
+  "c1": "H.D(C)",
+  "c2": "H.D(H.sum(mq,H.neg(H.mul(rq,sq)),[e,1]))",
+  "c3": "H.D(H.sum(H.neg(mq),H.mul(rq,sq),[e,1]))",
+  "c4": "H.D(H.sum(H.neg(mq),H.neg(H.mul(rq,sq)),[-e,1]))",
+  "xq": "H.r(x,10)",
+  "zq": "H.r(z,10)",
+  "yq": "H.mul(zq,H.r(y,1))",
+  "xs": "H.D(xq)",
+  "ys": "H.D(yq)",
+  "zs": "H.D(zq)",
+  "wq": "H.r(w,10)",
+  "ws": "H.D(wq)",
+  "yz": "H.D([-y,1])",
+  "I4": "H.add(H.neg(xq),[-y,1])",
+  "in4": "H.D(I4)",
+  "d1": "H.D(H.mul(I4,H.neg(wq)))",
+  "d2": "H.D(H.mul(I4,wq))",
+  "d3": "H.D(H.mul(H.add(H.neg(xq),[y,1]),H.neg(wq)))",
+  "d4": "H.D(H.add(H.neg(xq),H.mul([-y,1],H.neg(wq))))",
+  "Ks": "H.D(H.r(n*dd,4))",
+  "tts": "H.D(H.sub(H.r(mm*11,100),[dd,1]))",
+  "dsp": "H.Dp(dq)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есепте: ({a1s} + {bs} · (−{cs})) : {dsp}",
+   "options": [
+    "{a}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Реті: жақшадағы көбейту, сосын қосу, соңында бөлу. Жақша ішінде {inner} шығады. Жауабы: {a}."
+  },
+  {
+   "type": "text",
+   "text": "Амалдарды орында: (−{us} : {v} + {ts}) · (−100)",
+   "options": [
+    "{b1}",
+    "{b2}",
+    "{b3}",
+    "{b4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен бөлу, сосын қосу, соңында −100-ге көбейту. Жақша ішінде {in2}. Жауабы: {b1}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тап: {Ps} : (−{qs}) − {rs} · {ss} + {e}",
+   "options": [
+    "{c1}",
+    "{c2}",
+    "{c3}",
+    "{c4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлу мен көбейту бірінші орындалады: {qt} және {pr2}. Содан кейін солдан оңға қарай есептейміз. Жауабы: {c1}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: (−{xs} + {ys} : (−{zs})) · (−{ws})",
+   "options": [
+    "{d1}",
+    "{d2}",
+    "{d3}",
+    "{d4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақша ішінде алдымен бөлу: {ys} : (−{zs}) = {yz}. Жақшада {in4} шығады. Жауабы: {d1}."
+  },
+  {
+   "type": "number",
+   "text": "(−{Ks}) · (−4) : ({mm} · (−0,11) + {tts}) өрнегінің мәні бүтін теріс сан. Осы санның модулін жаз.",
+   "fields": [
+    {
+     "answer": "n"
+    }
+   ],
+   "explain": "Бөлгіш: {mm} · (−0,11) + {tts} = −{dd}. Бөлінгіш: (−{Ks}) · (−4) оң сан. Сондықтан бөлінді теріс, оның модулі {n}."
+  }
+ ]
+}

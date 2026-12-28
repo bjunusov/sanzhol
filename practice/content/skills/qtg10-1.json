@@ -1,0 +1,192 @@
+{
+ "id": "qtg10-1",
+ "title": "30°, 45°, 60° бұрышы бойынша қабырғаны табу",
+ "source": "Grade 8 textbooks, TG10.1",
+ "params": {
+  "al": {
+   "pick": [
+    30,
+    45,
+    60
+   ]
+  },
+  "g": {
+   "pick": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "w": {
+   "pick": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    1,
+    1,
+    2,
+    3
+   ]
+  },
+  "e": {
+   "int": [
+    3,
+    20
+   ]
+  },
+  "be": {
+   "pick": [
+    30,
+    60
+   ]
+  },
+  "dr": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "h": {
+   "int": [
+    3,
+    15
+   ]
+  }
+ },
+ "where": [
+  "g!=w"
+ ],
+ "derive": {
+  "S": "(c,r,d)=>{let k=2,m=r,o=c;while(k*k<=m){while(m%(k*k)===0){m/=k*k;o*=k}k++}let a=Math.abs(o),b=Math.abs(d),x=a,y=b;while(y){const t=x%y;x=y;y=t}a/=x;b/=x;const g=a&&(o<0)!==(d<0)?'−':'';if(m===1)return g+(b===1?String(a):'('+a+'/'+b+')');return g+(a===1?'':a)+'√'+m+(b===1?'':'/'+b)}",
+  "P": "(ans,list)=>[...new Set(list)].filter(x=>x!==ans).slice(0,3)",
+  "R": "({30:{a:[1,1],b:[1,3],c:[2,1]},45:{a:[1,1],b:[1,1],c:[1,2]},60:{a:[1,3],b:[1,1],c:[2,1]}})",
+  "nm": "({a:'BC',b:'AC',c:'AB'})",
+  "rg": "R[al][g]",
+  "rw": "R[al][w]",
+  "gn": "nm[g]",
+  "wn": "nm[w]",
+  "gv": "S(k,m,1)",
+  "ans": "S(k*rw[0],m*rw[1]*rg[1],rg[0]*rg[1])",
+  "d": "P(ans,[S(k*rg[0],m*rg[1]*rw[1],rw[0]*rw[1]),S(2*k,m,1),S(k,3*m,1),S(k,m,2),S(k,2*m,1),S(k,3*m,3),S(k,m,1),S(2*k,3*m,3)])",
+  "la": "g==='a'?gv+' см':w==='a'?'x':''",
+  "lb": "g==='b'?gv+' см':w==='b'?'x':''",
+  "lc": "g==='c'?gv+' см':w==='c'?'x':''",
+  "ratio": "al===30?'1 : √3 : 2':al===45?'1 : 1 : √2':'√3 : 1 : 2'",
+  "short": "be===30?'BC':'AC'",
+  "giv": "dr?short:'AB'",
+  "ask": "dr?'AB':short",
+  "gl": "dr?e:2*e",
+  "res": "dr?2*e:e",
+  "iso": "S(h,2,2)",
+  "iw": "P(iso,[S(h,2,1),S(h,1,2),S(h,3,2),String(h),S(2*h,1,1)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = {al}°, {gn} = {gv} см. {wn} қабырғасын табыңыз.",
+   "options": [
+    "{ans} см",
+    "{d.0} см",
+    "{d.1} см",
+    "{d.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "∠A = {al}° болғанда BC : AC : AB = {ratio}. Жауабы: {ans} см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(al*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "{lb}",
+       "{lc}",
+       "{la}"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*Math.tan(al*Math.PI/180))/(10))*180/Math.PI",
+      "to": 180,
+      "label": "{al}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = {be}°. {giv} = {gl} см. {ask} неше см?",
+   "fields": [
+    {
+     "answer": "res",
+     "unit": "см"
+    }
+   ],
+   "explain": "30° бұрышқа қарсы жатқан катет гипотенузаның жартысына тең.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "dr?res/4:res*4",
+     "msg": "Гипотенуза мен катеттің орнын шатастырма: 30° бұрышқа қарсы катет гипотенузадан 2 есе кіші."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңбүйірлі тікбұрышты үшбұрыштың гипотенузасы {h} см. Катетін табыңыз.",
+   "options": [
+    "{iso} см",
+    "{iw.0} см",
+    "{iw.1} см",
+    "{iw.2} см"
+   ],
+   "answerIndex": "0",
+   "explain": "Гипотенуза = катет · √2, сондықтан катет = {h} : √2 = {iso} см."
+  }
+ ]
+}

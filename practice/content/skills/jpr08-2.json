@@ -1,0 +1,463 @@
+{
+ "id": "jpr08-2",
+ "title": "Биіктік жасайтын бұрышты табу",
+ "source": "Grade 7 textbooks, PR08.2",
+ "params": {
+  "a": {
+   "int": [
+    35,
+    75
+   ]
+  },
+  "b": {
+   "int": [
+    35,
+    75
+   ]
+  },
+  "k": {
+   "int": [
+    20,
+    70
+   ]
+  },
+  "p": {
+   "int": [
+    20,
+    40
+   ]
+  },
+  "q": {
+   "int": [
+    15,
+    35
+   ]
+  },
+  "c": {
+   "int": [
+    30,
+    75
+   ]
+  },
+  "m": {
+   "int": [
+    20,
+    40
+   ]
+  },
+  "bb": {
+   "int": [
+    50,
+    85
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "180-a-b>=35",
+  "180-a-b<=100",
+  "k!=45",
+  "90-p-q>=20",
+  "c!=45",
+  "m!=30"
+ ],
+ "derive": {
+  "x": "90-a",
+  "y": "90-b",
+  "nk": "90-k",
+  "lo": "Math.min(k,90-k)",
+  "hi": "Math.max(k,90-k)",
+  "ach": "90-p",
+  "r": "90-p-q",
+  "abk": "90-c",
+  "top": "2*m",
+  "base": "90-m",
+  "apx": "180-2*bb",
+  "al": "2*bb-90"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠A = {a}°, ∠B = {b}°, CH — биіктік. ∠ACH және ∠BCH бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "label": "∠ACH",
+     "unit": "°",
+     "answer": "x"
+    },
+    {
+     "label": "∠BCH",
+     "unit": "°",
+     "answer": "y"
+    }
+   ],
+   "explain": "ACH және BCH — тік бұрышты үшбұрыштар: ∠ACH = 90° − {a}° = {x}°, ∠BCH = 90° − {b}° = {y}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "y",
+     "msg": "∠ACH A бұрышы бар үшбұрышта жатыр."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+        "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.sin((a)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+       "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.sin((a)*Math.PI/180)"
+      ],
+      "to": [
+       "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+       0
+      ],
+      "label": "H",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((b)*Math.PI/180)/Math.sin(((a)+(b))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "label": "{a}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-(b)",
+      "to": 180,
+      "label": "{b}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠B = {k}°, CK ⊥ AB. ∠ACK неше градус?",
+   "answer": "k",
+   "distractors": [
+    "90-k",
+    "180-k",
+    "90+k",
+    "Math.abs(45-k)",
+    "k+10"
+   ],
+   "unit": "°",
+   "explain": "∠A = 90° − {k}° = {nk}°. ACK тік бұрышты үшбұрышында ∠ACK = 90° − {nk}° = {k}°.",
+   "hints": [
+    "Бұл ∠BCK бұрышы немесе ∠A бұрышы.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.cos((90-k)*Math.PI/180)",
+        "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.sin((90-k)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.cos((90-k)*Math.PI/180)",
+       "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.sin((90-k)*Math.PI/180)"
+      ],
+      "to": [
+       "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.cos((90-k)*Math.PI/180)",
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.cos((90-k)*Math.PI/180)",
+       0
+      ],
+      "label": "K",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.cos((90-k)*Math.PI/180)",
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.cos((90-k)*Math.PI/180)",
+       "10*Math.sin((k)*Math.PI/180)/Math.sin(((90-k)+(k))*Math.PI/180)*Math.sin((90-k)*Math.PI/180)"
+      ],
+      "from": "180+(90-k)",
+      "to": "360-k",
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-(k)",
+      "to": 180,
+      "label": "{k}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Тік бұрышты үшбұрыштың тік бұрышынан түсірілген биіктігі бір катетпен {k}° бұрыш жасайды. Үшбұрыштың сүйір бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "label": "Кішісі",
+     "unit": "°",
+     "answer": "lo"
+    },
+    {
+     "label": "Үлкені",
+     "unit": "°",
+     "answer": "hi"
+    }
+   ],
+   "explain": "Бір сүйір бұрыш 90° − {k}° = {nk}°, екіншісі 90° − {nk}° = {k}°."
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында B бұрышы доғал, ∠A = {p}°, CH — биіктік (H нүктесі AB-ның созындысында), ∠BCH = {q}°. ∠ACB неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "r"
+    }
+   ],
+   "explain": "ACH тік бұрышты үшбұрышында ∠ACH = 90° − {p}° = {ach}°. ∠ACB = {ach}° − {q}° = {r}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "ach",
+     "msg": "Бұл ∠ACH бұрышы. Одан ∠BCH бұрышын азайт."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.cos((p)*Math.PI/180)",
+        "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.sin((p)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.cos((p)*Math.PI/180)",
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.cos((p)*Math.PI/180)",
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.sin((p)*Math.PI/180)"
+      ],
+      "to": [
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.cos((p)*Math.PI/180)",
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.cos((p)*Math.PI/180)",
+       0
+      ],
+      "label": "H",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.cos((p)*Math.PI/180)",
+       0
+      ],
+      "from": 90,
+      "to": 180,
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "p",
+      "label": "{p}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.cos((p)*Math.PI/180)",
+       "10*Math.sin((90+q)*Math.PI/180)/Math.sin(((p)+(90+q))*Math.PI/180)*Math.sin((p)*Math.PI/180)"
+      ],
+      "from": "270-q",
+      "to": 270,
+      "label": "{q}°",
+      "size": 36
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында BK — әрі биіктік, әрі медиана (AK = KC), ∠C = {c}°. ∠ABK неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "abk"
+    }
+   ],
+   "explain": "BK биіктік әрі медиана, сондықтан AB = BC, ∠A = ∠C = {c}°. ∠ABK = 90° − {c}° = {abk}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "180-2*c",
+     "msg": "Бұл бүкіл ∠ABC бұрышы. BK оны екіге бөледі."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында AC = BC, AD — биіктік, ∠BAD = {m}°. ∠C неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "top"
+    }
+   ],
+   "explain": "ABD тік бұрышты үшбұрышында ∠B = 90° − {m}° = {base}°. ∠C = 180° − 2 · {base}° = {top}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "base",
+     "msg": "Бұл табанындағы бұрыш. ∠C төбедегі бұрыш."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Теңбүйірлі үшбұрыштың табанындағы бұрышы {bb}°. Бүйір қабырғасына жүргізілген биіктік пен екінші бүйір қабырғаның арасындағы бұрыш неше градус?",
+   "answer": "al",
+   "distractors": [
+    "90-bb",
+    "bb",
+    "180-2*bb",
+    "180-bb"
+   ],
+   "hints": [
+    "Бұл биіктік пен табанның арасындағы бұрыш.",
+    "",
+    "Бұл төбесіндегі бұрыш, енді биіктік жасаған тікбұрышты үшбұрышты қараңыз.",
+    ""
+   ],
+   "unit": "°",
+   "explain": "Төбесіндегі бұрыш 180° − 2 · {bb}° = {apx}°. Тікбұрышты үшбұрышта ізделінді бұрыш 90° − {apx}° = {al}°."
+  }
+ ]
+}

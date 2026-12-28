@@ -1,0 +1,275 @@
+{
+ "id": "hmd01-2",
+ "title": "Таңбалы ондық бөлшекті 10, 100, 0,1, 0,01-ге көбейту",
+ "source": "Grade 6 textbooks, MD01.2",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    2999
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "m": {
+   "pick": [
+    [
+     10,
+     1,
+     "10"
+    ],
+    [
+     100,
+     1,
+     "100"
+    ],
+    [
+     1000,
+     1,
+     "1000"
+    ],
+    [
+     1,
+     10,
+     "0,1"
+    ],
+    [
+     1,
+     100,
+     "0,01"
+    ],
+    [
+     1,
+     1000,
+     "0,001"
+    ]
+   ]
+  },
+  "sg": {
+   "pick": [
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ]
+   ]
+  },
+  "u": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "v": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "w": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "z": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "s1": {
+   "pick": [
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "s2": {
+   "pick": [
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "gp": {
+   "int": [
+    11,
+    999
+   ]
+  },
+  "gq": {
+   "int": [
+    12,
+    99
+   ]
+  },
+  "gd": {
+   "pick": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     100,
+     10
+    ],
+    [
+     10,
+     100
+    ],
+    [
+     100,
+     1
+    ]
+   ]
+  },
+  "gs": {
+   "pick": [
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ]
+   ]
+  }
+ },
+ "where": [
+  "a%10!=0",
+  "gp%10!=0",
+  "gq%10!=0"
+ ],
+ "derive": {
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>10000%q[1]===0?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');const sum=(...a)=>a.reduce((x,y)=>add(x,y)),prod=(...a)=>a.reduce((x,y)=>mul(x,y));const Fp=q=>P(F(q)),Dp=q=>P(D(q)),Vp=q=>P(V(q)),val=q=>q[0]/q[1];return {sum,prod,Fp,Dp,Vp,val,G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "q": "H.r(sg[0]*a,Math.pow(10,k))",
+  "f": "H.r(m[0],m[1]*sg[1]*sg[1])",
+  "x": "H.D(q)",
+  "y": "H.Dp(H.r(sg[1]*m[0],m[1]))",
+  "p": "H.mul(q,H.r(sg[1]*m[0],m[1]))",
+  "ans": "H.D(p)",
+  "w1": "H.D(H.neg(p))",
+  "w2": "H.D(H.mul(p,[10,1]))",
+  "w3": "H.D(H.div(p,[10,1]))",
+  "rule": "p[0]>0?'бірдей таңбалы сандардың көбейтіндісі оң':'әртүрлі таңбалы сандардың көбейтіндісі теріс'",
+  "move": "m[1]===1?(String(m[0]).length-1)+' орынға оңға жылжытамыз':(String(m[1]).length-1)+' орынға солға жылжытамыз'",
+  "A": "H.r(s1[0]*u,10)",
+  "B": "H.r(s1[1]*v,100)",
+  "Cq": "H.r(s2[0]*w,100)",
+  "Dq": "H.r(s2[1]*z,10)",
+  "L": "H.D(A)+' · '+H.Dp(B)",
+  "R": "H.D(Cq)+' · '+H.Dp(Dq)",
+  "lv": "s1[0]*s1[1]*u*v",
+  "rv": "s2[0]*s2[1]*w*z",
+  "ls": "lv>0?'оң':'теріс'",
+  "rs": "rv>0?'оң':'теріс'",
+  "xp": "H.Dp(q)",
+  "gA": "H.r(gs[0]*gp,gd[0])",
+  "gB": "H.r(gs[1]*gq,gd[1])",
+  "gP": "H.mul(gA,gB)",
+  "gx": "H.D(gA)",
+  "gy": "H.Dp(gB)",
+  "g0": "H.D(gP)",
+  "g1": "H.D(H.neg(gP))",
+  "g2": "H.D(H.mul(gP,[10,1]))",
+  "g3": "H.D(H.div(gP,[10,1]))",
+  "gr": "gP[0]>0?'бірдей таңбалы сандардың көбейтіндісі оң':'әртүрлі таңбалы сандардың көбейтіндісі теріс'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есепте: {x} · {y}",
+   "options": [
+    "{ans}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Таңбасы: {rule}. Үтірді {move}. Жауабы: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Амалды орында: {y} · {xp}",
+   "options": [
+    "{ans}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көбейткіштердің орнын ауыстырудан көбейтінді өзгермейді. Үтірді {move}. Жауабы: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Жұлдызшаның орнына қандай таңба қойылады?\n{L} * {R}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "lv>rv?0:(lv<rv?1:2)",
+   "explain": "Сол жағы {ls}, оң жағы {rs}. Таңбалары бірдей болса, модульдерін салыстырамыз.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Көбейтуді орында: {gx} · {gy}",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульдерін көбейтіп, үтірді екі көбейткіштегі ондық таңбалар санына қарай қоямыз. Таңбасы: {gr}. Жауабы: {g0}."
+  }
+ ]
+}

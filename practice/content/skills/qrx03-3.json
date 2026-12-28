@@ -1,0 +1,144 @@
+{
+ "id": "qrx03-3",
+ "title": "√((a − √b)²) өрнегін модуль арқылы ықшамдау",
+ "source": "Grade 8 textbooks, qrx03-3",
+ "params": {
+  "b": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    10,
+    11,
+    13,
+    14,
+    15,
+    17,
+    19
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "j": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "za": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "zb": {
+   "pick": [
+    11,
+    13,
+    15,
+    21
+   ]
+  },
+  "zs": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "zn": {
+   "pick": [
+    3,
+    5
+   ]
+  }
+ },
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => { const x = a + \" − √\" + b, y = \"√\" + b + \" − \" + a; const pos = a * a > b; return { o: [pos ? x : y, pos ? y : x, a + \" + √\" + b, \"−\" + a + \" − √\" + b] }; })()",
+  "v2": "(() => { const c = Math.max(1, Math.floor(Math.sqrt(b)) - i), d = Math.ceil(Math.sqrt(b)) + j; return { c, d, o: H.opts(\"\" + (d - c), [\"2√\" + b + \" − \" + (c + d), \"\" + (c + d), (c + d) + \" − 2√\" + b, \"2√\" + b, \"\" + (c - d)]) }; })()",
+  "v3": "(() => { const c = Math.max(1, Math.floor(Math.sqrt(b)) - i), d = Math.ceil(Math.sqrt(b)) + j; return { c, d, o: H.opts(\"2√\" + b + \" − \" + (c + d), [\"\" + (d - c), (c + d) + \" − 2√\" + b, \"\" + (c - d), \"2√\" + b + \" + \" + (d - c)]) }; })()",
+  "v4": "(() => { const k = 2 * a, m = Math.ceil(k * Math.sqrt(b)) + e; return { k, m, a: a * a + b + m }; })()",
+  "w1": "(() => { const x = zs ? za : zb, y = zs ? zb : za, big = '(√' + zb + ' − √' + za + ')', small = '(√' + za + ' − √' + zb + ')', e = H.sup(zn); return { x, y, E: H.sup(2 * zn), e, big, o: [big + e, small + e, big + H.sup(2 * zn), (zb - za) + e] }; })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: √(({a} − √{b})²).",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(c²) = |c|. Алдымен {a} мен √{b} санын салыстырып, айырманың таңбасын анықтаймыз."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: √((√{b} − {v2.c})²) + √((√{b} − {v2.d})²).",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.c} < √{b} < {v2.d}. Сондықтан бірінші модуль √{b} − {v2.c}, екіншісі {v2.d} − √{b}. Түбірлер жойылады."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: √((√{b} − {v3.c})²) − √((√{b} − {v3.d})²).",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.c} < √{b} < {v3.d}. Сондықтан √{b} − {v3.c} − ({v3.d} − √{b}) болады."
+  },
+  {
+   "type": "number",
+   "text": "Өрнектің мәні бүтін сан. Оны табыңдар: ({a} + √{b})² + √(({v4.k}√{b} − {v4.m})²).",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v4.a"
+    }
+   ],
+   "explain": "({a} + √{b})² = {a}² + {b} + {v4.k}√{b}. Ал {v4.k}√{b} < {v4.m}, сондықтан модуль {v4.m} − {v4.k}√{b}. Түбірлер жойылады."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: √((√{w1.x} − √{w1.y}){w1.E}).",
+   "options": [
+    "{w1.o.0}",
+    "{w1.o.1}",
+    "{w1.o.2}",
+    "{w1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(c{w1.E}) = |c{w1.e}| = |c|{w1.e}. Түбір теріс болмайды, ал √{zb} > √{za}, сондықтан модульден {w1.big} шығады."
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "qrx01-3",
+ "title": "Көбейткіштерді қайта топтап үлкен саннан түбір табу",
+ "source": "Grade 8 textbooks, qrx01-3",
+ "params": {
+  "k": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "y": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "big": {
+   "pick": [
+    105,
+    210,
+    315,
+    420,
+    525,
+    576,
+    630,
+    675,
+    840,
+    945
+   ]
+  },
+  "u": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "w": {
+   "pick": [
+    3,
+    7,
+    11
+   ]
+  },
+  "z": {
+   "pick": [
+    5,
+    13,
+    17
+   ]
+  }
+ },
+ "where": [
+  "m !== n",
+  "x !== y"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => ({ a: k * m * n, A: k * m * m, B: k * n * n, d: [m * n, k * k * m * n, k * m * n * 10, Math.round((k * m * m + k * n * n) / 2), m * n + k] }))()",
+  "v2": "(() => ({ a: x * y, A: x * x * 10, B: y * y / 10, d: [x * y * 10, x * y / 10, x * x * y * y, x + y, x * y * y] }))()",
+  "v3": "(() => ({ a: big, A: big * big }))()",
+  "v4": "(() => ({ a: u * w * z, A: u * w, B: w * z, C: z * u, d: [u * w * z * u * w * z, u + w + z, u * w + w * z + z * u, u * u * w * z, u * w * w * z] }))()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Өрнектің мәнін табыңдар: √({v1.A} · {v1.B}).",
+   "answer": "v1.a",
+   "distractors": [
+    "v1.d[0]",
+    "v1.d[1]",
+    "v1.d[2]",
+    "v1.d[3]",
+    "v1.d[4]"
+   ],
+   "hints": [
+    "{k}² көбейткішінен {k} шығуы керек, ол ұмытылды.",
+    "√({k}²) = {k}, {k}² емес.",
+    "",
+    "",
+    ""
+   ],
+   "explain": "{v1.A} = {k} · {m}², {v1.B} = {k} · {n}². Сонда көбейтінді {k}² · {m}² · {n}² болады, түбірі {v1.a}."
+  },
+  {
+   "type": "choice",
+   "text": "Есептеңдер: √({v2.A} · {v2.B}).",
+   "answer": "v2.a",
+   "distractors": [
+    "v2.d[0]",
+    "v2.d[1]",
+    "v2.d[2]",
+    "v2.d[3]",
+    "v2.d[4]"
+   ],
+   "hints": [
+    "Ондық үтірдің орнын тексер.",
+    "Ондық үтірдің орнын тексер.",
+    "Түбір алу ұмытылды.",
+    "",
+    ""
+   ],
+   "explain": "Көбейткіштерді қайта топтаймыз: {v2.A} · {v2.B} = {x}² · {y}². Түбірі {v2.a}."
+  },
+  {
+   "type": "number",
+   "text": "Санды жай көбейткіштерге жіктеп есептеңдер: √{v3.A}.",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v3.a"
+    }
+   ],
+   "explain": "Санды жай көбейткіштерге жіктеп, әр дәреженің көрсеткішін екіге бөлеміз. Жауабы {v3.a}."
+  },
+  {
+   "type": "choice",
+   "text": "Өрнектің мәнін табыңдар: √({v4.A} · {v4.B} · {v4.C}).",
+   "answer": "v4.a",
+   "distractors": [
+    "v4.d[0]",
+    "v4.d[1]",
+    "v4.d[2]",
+    "v4.d[3]",
+    "v4.d[4]"
+   ],
+   "hints": [
+    "Түбір алу ұмытылды.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "{v4.A} = {u} · {w}, {v4.B} = {w} · {z}, {v4.C} = {z} · {u}. Әр жай көбейткіш екі реттен кездеседі, сондықтан түбір {v4.a}."
+  }
+ ]
+}

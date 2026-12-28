@@ -1,0 +1,259 @@
+{
+ "id": "jpl07-3",
+ "title": "Бірмүшеге көбейтуі бар өрнектің мәнін табу",
+ "source": "Grade 7 textbooks, PL07.3",
+ "params": {
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "a": {
+   "pick": [
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    -1
+   ]
+  },
+  "k": {
+   "int": [
+    5,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "x": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "kj": {
+   "pick": [
+    [
+     0.5,
+     0.6
+    ],
+    [
+     0.2,
+     1.5
+    ],
+    [
+     1.5,
+     0.4
+    ],
+    [
+     0.5,
+     0.8
+    ],
+    [
+     2,
+     0.3
+    ]
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "g": {
+   "pick": [
+    40,
+    50,
+    60,
+    70,
+    80
+   ]
+  },
+  "yk": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "ym": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "ya": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "yx": {
+   "pick": [
+    -0.1,
+    0.1,
+    -0.2,
+    0.5,
+    -0.5
+   ]
+  },
+  "yy": {
+   "pick": [
+    0.2,
+    -0.2,
+    0.1,
+    0.4,
+    -0.4
+   ]
+  }
+ },
+ "where": [
+  "c!==d",
+  "k*(m*x+u)-m*(x+w)>0",
+  "Math.abs(c*a*a*(a-p)-d*a*(a*a-q))<=2000"
+ ],
+ "derive": {
+  "N": "n=>(n<-1e-9?'−':'')+String(Math.round(Math.abs(n)*10000)/10000).replace('.',',')",
+  "Sp": "k=>k===1?'':String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "V": "(e,L)=>e.map((k,i)=>k>0?L[i]+Sp(k):'').join('')",
+  "T": "(c,e,L)=>{const v=V(e,L),a=Math.abs(c);return (c<-1e-9?'−':'')+((Math.abs(a-1)<1e-9&&v)?'':N(a))+v}",
+  "P": "(A,L)=>A.filter(t=>Math.abs(t[0])>1e-9).map(([c,e],i)=>i?(c<0?' − ':' + ')+T(Math.abs(c),e,L):T(c,e,L)).join('')||'0'",
+  "Nm": "A=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});const s=e=>e.reduce((a,b)=>a+b,0);return Object.values(m).filter(t=>Math.abs(t[0])>1e-9).sort((p,q)=>{if(s(p[1])!==s(q[1]))return s(q[1])-s(p[1]);for(let i=0;i<p[1].length;i++)if(p[1][i]!==q[1][i])return q[1][i]-p[1][i];return 0})}",
+  "F": "(A,L)=>P(Nm(A),L)",
+  "Sc": "(A,k)=>A.map(([c,e])=>[c*k,e])",
+  "Mul": "(A,B)=>A.flatMap(([c,e])=>B.map(([d,f])=>[c*d,e.map((k,i)=>k+f[i])]))",
+  "Br": "s=>s[0]==='−'?'('+s+')':s",
+  "G": "function G(a,b){return b?G(b,a%b):a}",
+  "Fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;n/=g;d/=g;const a=Math.abs(n),s=n<0?'−':'';if(d===1)return s+a;const w=Math.floor(a/d);return s+(w?w:'')+'('+(a%d)+'/'+d+')'}",
+  "FT": "(n,d,e,L)=>{const v=V(e,L);if(v&&Math.abs(n)===Math.abs(d))return (n*d<0?'−':'')+v;return Fr(n,d)+v}",
+  "Ev": "(A,x)=>Math.round(A.reduce((s,[c,e])=>s+c*e.reduce((a,k,i)=>a*Math.pow(x[i],k),1),0)*1e6)/1e6",
+  "as": "N(a)",
+  "e1": "c+'a²(a − '+p+') − '+d+'a(a² − '+q+')'",
+  "v1": "c*a*a*(a-p)-d*a*(a*a-q)",
+  "e2": "k+'('+m+'x + '+u+') − '+m+'(x + '+w+')'",
+  "v2": "k*(m*x+u)-m*(x+w)",
+  "e3": "N(kj[0])+'a²('+N(kj[1])+'a³ + '+g+') − '+N(Math.round(kj[0]*kj[1]*100)/100)+'a⁵'",
+  "v3": "Math.round(kj[0]*g*h*h*100)/100",
+  "o0_0": "N(v1)",
+  "o0_1": "N(c*a*a*(a-p)+d*a*(a*a-q))",
+  "o0_2": "N(c*a*a*(a-p)-d*a*(a*a+q))",
+  "o0_3": "N(c*a*a*a-p-d*a*a*a+q)",
+  "s1": "P([[c-d,[3]],[-c*p,[2]],[d*q,[1]]],['a'])",
+  "s2": "P([[k*m-m,[1]],[k*u-m*w,[0]]],['x'])",
+  "half": "Math.round(kj[0]*g*100)/100",
+  "yv": "Math.round((-yk*ya*yx*yx-(yk+3*ym)*yx*yy+2*ym*yy*yy)*100)/100",
+  "yxs": "N(yx)",
+  "yys": "N(yy)",
+  "ys": "P([[-yk*ya,[2,0]],[-yk-3*ym,[1,1]],[2*ym,[0,2]]],['x','y'])",
+  "y_0": "N(yv)",
+  "y_1": "N(Math.round((-yk*ya*yx*yx-(yk+3*ym)*yx*yy-2*ym*yy*yy)*100)/100)",
+  "y_2": "N(-yv)",
+  "y_3": "N(Math.round((-yk*ya*yx*yx-(yk-3*ym)*yx*yy+2*ym*yy*yy)*100)/100)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдап, a = {as} болғандағы мәнін табыңдар: {e1}",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ықшамдасақ: {s1}. a = {as} болғанда мәні {o0_0}."
+  },
+  {
+   "type": "number",
+   "text": "Өрнекті ықшамдап, x = {x} болғандағы мәнін табыңдар: {e2}",
+   "fields": [
+    {
+     "answer": "v2"
+    }
+   ],
+   "explain": "Ықшамдасақ: {s2}. x = {x} болғанда мәні {v2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k*(m*x+u)-m*x+w",
+     "msg": "Минустан кейінгі көбейткішті жақшаның екі мүшесіне де көбейтіңдер."
+    },
+    {
+     "field": 0,
+     "answer": "k*m*x+u-m*x-m*w",
+     "msg": "Санды жақшаның әр мүшесіне көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Кітапханаға бір аптада келген оқырмандар саны a = {h} болғандағы {e3} өрнегінің мәніне тең. Неше оқырман келген?",
+   "answer": "v3",
+   "distractors": [
+    "g*h*h",
+    "kj[0]*g*h",
+    "v3+kj[0]*kj[1]*Math.pow(h,5)",
+    "v3+10"
+   ],
+   "hints": [
+    "a² алдындағы көбейткішті ұмытпаңдар.",
+    "a квадратталады.",
+    "a⁵ бар мүшелер өзара жойылуы керек.",
+    ""
+   ],
+   "explain": "a⁵ бар мүшелер өзара жойылады, {half}a² қалады. Мәні: {v3}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдап, x = {yxs}, y = {yys} болғандағы мәнін табыңдар: −{yk}x({ya}x + y) − {ym}y(3x − 2y)",
+   "options": [
+    "{y_0}",
+    "{y_1}",
+    "{y_2}",
+    "{y_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ықшамдасақ: {ys}. Мәндерді қойсақ: {y_0}."
+  }
+ ]
+}

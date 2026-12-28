@@ -1,0 +1,459 @@
+{
+ "id": "qtg01-3",
+ "title": "Екі қабырғасы бойынша функция мәндерін табу",
+ "source": "Grade 8 textbooks, TG01.3",
+ "params": {
+  "t": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     4,
+     3,
+     5
+    ],
+    [
+     6,
+     8,
+     10
+    ],
+    [
+     8,
+     6,
+     10
+    ],
+    [
+     5,
+     12,
+     13
+    ],
+    [
+     12,
+     5,
+     13
+    ],
+    [
+     8,
+     15,
+     17
+    ],
+    [
+     15,
+     8,
+     17
+    ],
+    [
+     7,
+     24,
+     25
+    ],
+    [
+     24,
+     7,
+     25
+    ],
+    [
+     9,
+     12,
+     15
+    ],
+    [
+     12,
+     9,
+     15
+    ],
+    [
+     20,
+     21,
+     29
+    ],
+    [
+     9,
+     40,
+     41
+    ]
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "v": {
+   "pick": [
+    "A",
+    "B"
+   ]
+  },
+  "which": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "d": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     4,
+     3,
+     5
+    ],
+    [
+     7,
+     24,
+     25
+    ],
+    [
+     24,
+     7,
+     25
+    ],
+    [
+     6,
+     8,
+     10
+    ],
+    [
+     12,
+     16,
+     20
+    ],
+    [
+     15,
+     20,
+     25
+    ]
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "kr": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "er": {
+   "int": [
+    2,
+    40
+   ]
+  },
+  "md": {
+   "pick": [
+    {
+     "bc": 4,
+     "ac": 6,
+     "s": 0.6,
+     "c": 0.8
+    },
+    {
+     "bc": 3,
+     "ac": 8,
+     "s": 0.8,
+     "c": 0.6
+    },
+    {
+     "bc": 8,
+     "ac": 12,
+     "s": 0.6,
+     "c": 0.8
+    },
+    {
+     "bc": 6,
+     "ac": 16,
+     "s": 0.8,
+     "c": 0.6
+    },
+    {
+     "bc": 24,
+     "ac": 14,
+     "s": 0.28,
+     "c": 0.96
+    },
+    {
+     "bc": 7,
+     "ac": 48,
+     "s": 0.96,
+     "c": 0.28
+    }
+   ]
+  }
+ },
+ "where": [
+  "p<h",
+  "Math.sqrt(kr*kr+er)%1!==0",
+  "er!==kr*kr"
+ ],
+ "derive": {
+  "a": "t[0]",
+  "b": "t[1]",
+  "c": "t[2]",
+  "o": "v==='A'?a:b",
+  "j": "v==='A'?b:a",
+  "sn": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(o*o,c*c)",
+  "cs": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(j*j,c*c)",
+  "tn": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(o*o,j*j)",
+  "ct": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(j*j,o*o)",
+  "all": "[sn,cs,tn,ct]",
+  "k": "['sin','cos','tg','ctg'].indexOf(f)",
+  "r0": "all[k]",
+  "r1": "all[(k+1)%4]",
+  "r2": "all[(k+2)%4]",
+  "r3": "all[(k+3)%4]",
+  "lv": "which?'BC':'AC'",
+  "given": "which?a:b",
+  "other": "which?b:a",
+  "al": "which?a:'?'",
+  "bl": "which?'?':b",
+  "da": "d[0]",
+  "db": "d[1]",
+  "dc": "d[2]",
+  "x0": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(h*h-p*p,h*h)",
+  "x1": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(p*p,h*h)",
+  "x2": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(h*h-p*p,p*p)",
+  "x3": "((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(p*p,h*h-p*p)",
+  "gx": "Math.max(b,a/2)",
+  "gy": "Math.max(a,b/2)",
+  "mr": "kr*kr+er",
+  "rr": "[((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(er,mr),((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(kr*kr,mr),((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(er,kr*kr),((N,D)=>{const g=(a,b)=>b?g(b,a%b):a;let n=N*D,s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}let d=D;const h=g(s,d);s/=h;d/=h;if(n===1)return d===1?''+s:'('+s+'/'+d+')';const t=(s===1?'':s)+'√'+n;return d===1?t:'('+t+')/'+d})(kr*kr,er)]",
+  "q0": "rr[k]",
+  "q1": "rr[(k+1)%4]",
+  "q2": "rr[(k+2)%4]",
+  "q3": "rr[(k+3)%4]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, BC = {a}, AC = {b}. {f} {v} мәнін табыңдар.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен AB = {c} (Пифагор теоремасы). sin = қарсы катет : гипотенуза, cos = іргелес катет : гипотенуза, tg = қарсы : іргелес, ctg = іргелес : қарсы. {f} {v} = {r0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "gx",
+        0
+       ],
+       [
+        0,
+        "gy"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "{b}",
+       "?",
+       "{a}"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC үшбұрышында ∠C = 90°, {lv} = {given}, AB = {c}. {f} {v} мәнін табыңдар.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Пифагор теоремасы бойынша екінші катет: {other}. sin = қарсы катет : гипотенуза, cos = іргелес катет : гипотенуза, tg = қарсы : іргелес, ctg = іргелес : қарсы. {f} {v} = {r0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "gx",
+        0
+       ],
+       [
+        0,
+        "gy"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "{bl}",
+       "{c}",
+       "{al}"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, BC = {da}, AB = {dc}. sin A мен cos A мәндерін ондық бөлшекпен жазыңдар.",
+   "fields": [
+    {
+     "label": "sin A",
+     "answer": "da/dc"
+    },
+    {
+     "label": "cos A",
+     "answer": "db/dc"
+    }
+   ],
+   "explain": "AC = {db}. sin A = BC : AB, cos A = AC : AB.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "?",
+       "{dc}",
+       "{da}"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "db/dc",
+     "msg": "Бұл cos A: синус үшін қарсы катет BC алынады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Тікбұрышты үшбұрыштың бір катеті {p}, гипотенузасы {h}. Осы катетке қарсы жатқан бұрыштың косинусын табыңдар.",
+   "options": [
+    "{x0}",
+    "{x1}",
+    "{x2}",
+    "{x3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екінші (іргелес) катет √({h}² − {p}²), сондықтан косинус: {x0}."
+  },
+  {
+   "type": "text",
+   "text": "Тікбұрышты үшбұрышта α сүйір бұрышына іргелес катет {kr}, ал гипотенуза √{mr}. {f} α мәнін табыңдар.",
+   "options": [
+    "{q0}",
+    "{q1}",
+    "{q2}",
+    "{q3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Пифагор теоремасы бойынша қарсы катет √({mr} − {kr}²) = √{er}. Сонда {f} α = {q0}."
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, BC = {md.bc}, AC = {md.ac}, BM — медиана. sin ∠CBM мен cos ∠CBM мәндерін ондық бөлшекпен жазыңдар.",
+   "fields": [
+    {
+     "label": "sin ∠CBM",
+     "answer": "md.s"
+    },
+    {
+     "label": "cos ∠CBM",
+     "answer": "md.c"
+    }
+   ],
+   "explain": "CM = AC : 2. BCM тікбұрышты үшбұрышынан BM-ді тауып, sin ∠CBM = CM : BM, cos ∠CBM = BC : BM."
+  }
+ ]
+}

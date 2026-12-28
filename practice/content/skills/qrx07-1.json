@@ -1,0 +1,120 @@
+{
+ "id": "qrx07-1",
+ "title": "Ұқсас түбірлерді біріктіру",
+ "source": "Grade 8 textbooks, qrx07-1",
+ "params": {
+  "r": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "l": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "t": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "M": {
+   "pick": [
+    "m",
+    "a",
+    "x",
+    "y"
+   ]
+  }
+ },
+ "where": [
+  "k * a + l * b - c > 0",
+  "a !== b",
+  "b !== c"
+ ],
+ "derive": {
+  "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
+  "v1": "(() => {\n    const t1 = (j, m) => (j === 1 ? \"\" : j) + \"√\" + m * m * r; const e = t1(k, a) + (s > 0 ? \" + \" : \" − \") + t1(l, b) + (t > 0 ? \" + \" : \" − \") + \"√\" + c * c * r;\n    const f = (x) => H.str(H.S(x, r));\n    return { base: \"√\" + r, e, o: H.opts(f(k * a + s * l * b + t * c), [f(k + s * l + t), f(k * a - s * l * b + t * c), f(k * a * a + s * l * b * b + t * c * c), H.str(H.S(1, (a * a + s * b * b + t * c * c) * r > 0 ? (a * a + s * b * b + t * c * c) * r : r)), f(k * a + s * l * b - t * c)]) };\n  })()",
+  "v2": "(() => ({ A: a * a * r, B: b * b * r, C: c * c * r, a: k * a + l * b - c, w: k + l - 1 }))()",
+  "v3": "(() => {\n    const f = (x) => (x === 0 ? \"0\" : (x < 0 ? \"−\" : \"\") + (Math.abs(x) === 1 ? \"\" : Math.abs(x)) + \"√\" + M);\n    return { A: a * a, B: b * b, C: c * c, o: H.opts(f(a - b + c), [f(a + b + c), f(a - b - c), f(a * a - b * b + c * c), f(b - a + c), f(a + b - c)]) };\n  })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: {v1.e}.",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр түбірден толық квадрат көбейткішті шығарып, бәрін {v1.base} түріне келтіреміз, сосын коэффициенттерін қосамыз."
+  },
+  {
+   "type": "number",
+   "text": "{k}√{v2.A} + {l}√{v2.B} − √{v2.C} = m√{r} теңдігіндегі m санын табыңдар.",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v2.a"
+    }
+   ],
+   "explain": "√{v2.A} = {a}√{r}, √{v2.B} = {b}√{r}, √{v2.C} = {c}√{r}. Сонда m = {k} · {a} + {l} · {b} − {c} = {v2.a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v2.w",
+     "msg": "Түбірлерден көбейткішті шығармай, коэффициенттер ғана қосылған."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар ({M} ≥ 0): √({v3.A}{M}) − √({v3.B}{M}) + √({v3.C}{M}).",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√({v3.A}{M}) = {a}√{M}, √({v3.B}{M}) = {b}√{M}, √({v3.C}{M}) = {c}√{M}. Коэффициенттерді есептейміз."
+  }
+ ]
+}

@@ -1,0 +1,496 @@
+{
+ "id": "jpr09-1",
+ "title": "30° бұрышқа қарсы катет арқылы ұзындықты табу",
+ "source": "Grade 7 textbooks, PR09.1",
+ "params": {
+  "h": {
+   "int": [
+    8,
+    60
+   ],
+   "step": 2
+  },
+  "k": {
+   "int": [
+    3,
+    25
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    20
+   ]
+  },
+  "ba": {
+   "int": [
+    4,
+    30
+   ]
+  },
+  "ht": {
+   "int": [
+    3,
+    20
+   ]
+  },
+  "tl": {
+   "pick": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20
+   ]
+  },
+  "sd": {
+   "pick": [
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    24
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "half": "h/2",
+  "two": "2*k",
+  "q": "4*m",
+  "bc": "2*m",
+  "bh": "ba/2",
+  "hb": "2*ht",
+  "lg": "3*tl/2",
+  "ak": "tl/2",
+  "ch": "sd/2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = 60°, AB = {h} см. AC қабырғасының ұзындығын табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "half"
+    }
+   ],
+   "explain": "∠B = 90° − 60° = 30°. AC катеті 30° бұрышқа қарсы жатыр: AC = {h} : 2 = {half} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*h",
+     "msg": "Катет гипотенузадан қысқа: екіге бөл."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.cos((60)*Math.PI/180)",
+        "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.sin((60)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.cos((60)*Math.PI/180)",
+       "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.sin((60)*Math.PI/180)"
+      ],
+      "from": "180+(60)",
+      "to": "270+(60)",
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "60",
+      "label": "60°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ],
+      "label": "{h} см"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.cos((60)*Math.PI/180)",
+       "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.sin((60)*Math.PI/180)"
+      ],
+      "label": "?"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠B = 30°, AB = {h} см. A нүктесінен BC түзуіне дейінгі қашықтықты табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "half"
+    }
+   ],
+   "explain": "Қашықтық — AC перпендикуляры. Ол 30° бұрышқа қарсы жатыр: AC = {h} : 2 = {half} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "h",
+     "msg": "AB — көлбеу. Қашықтық перпендикуляр бойымен өлшенеді."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.cos((60)*Math.PI/180)",
+        "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.sin((60)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.cos((60)*Math.PI/180)",
+       "10*Math.sin((90-(60))*Math.PI/180)/Math.sin(((60)+(90-(60)))*Math.PI/180)*Math.sin((60)*Math.PI/180)"
+      ],
+      "from": "180+(60)",
+      "to": "270+(60)",
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-(90-(60))",
+      "to": 180,
+      "label": "30°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ],
+      "label": "{h} см"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠C = 90°, ∠A = 30°, BC = {k} см. AB гипотенузасын табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "two"
+    }
+   ],
+   "explain": "30° бұрышқа қарсы катет гипотенузаның жартысы: AB = 2 · {k} = {two} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k/2",
+     "msg": "Гипотенуза катеттен ұзын: екіге көбейт."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((90-(30))*Math.PI/180)/Math.sin(((30)+(90-(30)))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+        "10*Math.sin((90-(30))*Math.PI/180)/Math.sin(((30)+(90-(30)))*Math.PI/180)*Math.sin((30)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((90-(30))*Math.PI/180)/Math.sin(((30)+(90-(30)))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+       "10*Math.sin((90-(30))*Math.PI/180)/Math.sin(((30)+(90-(30)))*Math.PI/180)*Math.sin((30)*Math.PI/180)"
+      ],
+      "from": "180+(30)",
+      "to": "270+(30)",
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "30",
+      "label": "30°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       "10*Math.sin((90-(30))*Math.PI/180)/Math.sin(((30)+(90-(30)))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+       "10*Math.sin((90-(30))*Math.PI/180)/Math.sin(((30)+(90-(30)))*Math.PI/180)*Math.sin((30)*Math.PI/180)"
+      ],
+      "label": "{k} см"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ],
+      "label": "?"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Тік бұрышты ABC үшбұрышында ∠C = 90°, ∠A = 30°, AB = {q} см. BC катетінің AB гипотенузасына түсірілген проекциясын табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "m"
+    }
+   ],
+   "explain": "BC = {q} : 2 = {bc} см. CH биіктігін жүргіземіз: ∠BCH = 30°, сондықтан BH = {bc} : 2 = {m} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "bc",
+     "msg": "Бұл BC катеті. Оның проекциясы BH одан екі есе қысқа."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+        "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.sin((30)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+       "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.sin((30)*Math.PI/180)"
+      ],
+      "to": [
+       "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+       0
+      ],
+      "label": "H",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.cos((30)*Math.PI/180)",
+       "10*Math.sin((60)*Math.PI/180)/Math.sin(((30)+(60))*Math.PI/180)*Math.sin((30)*Math.PI/180)"
+      ],
+      "from": 210,
+      "to": 300,
+      "label": "",
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "30",
+      "label": "30°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Теңбүйірлі үшбұрыштың төбесіндегі бұрышы 120°, табаны {ba} см. Бүйір қабырғасына түсірілген биіктігін табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "bh"
+    }
+   ],
+   "explain": "Табанындағы бұрыш 30°. Биіктік гипотенузасы табан болатын тікбұрышты үшбұрышта 30° бұрышқа қарсы жатыр: {ba} : 2 = {bh} см."
+  },
+  {
+   "type": "number",
+   "text": "Теңбүйірлі үшбұрыштың бір сыртқы бұрышы 60°, бүйір қабырғасына түсірілген биіктігі {ht} см. Үшбұрыштың табанын табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "hb"
+    }
+   ],
+   "explain": "Сыртқы бұрыш 60° болса, төбесіндегі бұрыш 120°, табанындағы бұрыштар 30°. Биіктік табанның жартысына тең: табан 2 · {ht} = {hb} см."
+  },
+  {
+   "type": "number",
+   "text": "∠A = 90° болатын ABC үшбұрышында BK биссектрисасы жүргізілген, BK = KC = {tl} см. AC катетін табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "lg"
+    }
+   ],
+   "explain": "BK = KC болғандықтан ∠KBC = ∠C, онда ∠B = 2∠C, ∠C = 30°, ∠ABK = 30°. AK = BK : 2 = {ak} см, AC = {ak} + {tl} = {lg} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "tl/2",
+     "msg": "Бұл AK кесіндісі ғана, AC = AK + KC."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында AB = BC = {sd} см, ∠A = 15°. C төбесінен түсірілген биіктікті табыңдар.",
+   "fields": [
+    {
+     "unit": "см",
+     "answer": "ch"
+    }
+   ],
+   "explain": "∠B төбесіндегі сыртқы бұрыш 15° + 15° = 30°. Биіктік BC гипотенузалы тікбұрышты үшбұрышта 30° бұрышқа қарсы жатыр: {sd} : 2 = {ch} см."
+  },
+  {
+   "type": "text",
+   "text": "∠C = 90°, ∠A = 30° болатын үшбұрышта BC = AB : 2 екенін қалай дәлелдейміз?",
+   "options": [
+    "Үшбұрышты AC катеті бойымен симметриялы толықтырсақ, теңқабырғалы үшбұрыш шығады",
+    "Пифагор теоремасынсыз мұны тек өлшеп тексеруге болады",
+    "Екі катет тең болғандықтан, гипотенуза екі есе үлкен",
+    "30° бұрышқа қарсы катет гипотенузаға тең болғандықтан"
+   ],
+   "answerIndex": "0",
+   "explain": "Толықтырғанда барлық бұрышы 60° үшбұрыш шығады. Оның қабырғасы AB, ал BC — соның жартысы."
+  }
+ ]
+}

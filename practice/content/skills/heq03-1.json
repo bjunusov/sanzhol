@@ -1,0 +1,286 @@
+{
+ "id": "heq03-1",
+ "title": "Бір амалды теңдеуді шешу",
+ "source": "Grade 6 textbooks, EQ03.1",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  },
+  "x": {
+   "int": [
+    12,
+    900
+   ]
+  },
+  "a": {
+   "int": [
+    5,
+    900
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    99
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    90
+   ]
+  },
+  "xd": {
+   "int": [
+    6,
+    95
+   ]
+  },
+  "ad": {
+   "int": [
+    3,
+    79
+   ]
+  },
+  "fn": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "fd": {
+   "pick": [
+    8,
+    9,
+    10,
+    12,
+    15
+   ]
+  },
+  "gn": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "n": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "e": {
+   "pick": [
+    {
+     "s": "10²",
+     "v": 100
+    },
+    {
+     "s": "10³",
+     "v": 1000
+    },
+    {
+     "s": "2³ · 5²",
+     "v": 200
+    },
+    {
+     "s": "3³",
+     "v": 27
+    },
+    {
+     "s": "21²",
+     "v": 441
+    }
+   ]
+  },
+  "f": {
+   "int": [
+    3,
+    97
+   ]
+  }
+ },
+ "where": [
+  "x!==a",
+  "xd%10!==0&&ad%10!==0",
+  "gn>fn&&gn<fd"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "s": "x+a",
+  "big": "x+a",
+  "X": "xd/10",
+  "A": "ad/10",
+  "XA": "(xd+ad)/10",
+  "q": "F(gn,fd)",
+  "qa": "F(fn,fd)",
+  "fx": "F(gn-fn,fd)",
+  "o0": "v+' = '+fx",
+  "o1": "v+' = '+F(gn+fn,fd)",
+  "o2": "v+' = '+F(gn,fn)",
+  "o3": "v+' = '+F(gn*fn,fd*fd)",
+  "p": "k*m",
+  "pm": "m*k",
+  "val": "e.v",
+  "tot": "e.v+f",
+  "cx": "c*e.v"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{big} − {v} = {a}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "x"
+    }
+   ],
+   "explain": "Белгісіз азайтқыш = кемітілгіш − айырма: {big} − {a} = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "big+a",
+     "msg": "Азайтқышты табу үшін кемітілгіштен айырманы азайтыңдар."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{v} − {a} = {x}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "big"
+    }
+   ],
+   "explain": "Белгісіз кемітілгіш = айырма + азайтқыш: {x} + {a} = {big}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(x-a)",
+     "msg": "Кемітілгішті табу үшін қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{v} + {A} = {XA}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "X"
+    }
+   ],
+   "explain": "Белгісіз қосылғыш = қосынды − белгілі қосылғыш: {XA} − {A} = {X}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((XA+A)*10)/10",
+     "msg": "Белгісіз қосылғышты табу үшін азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{k}{v} = {p}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "m"
+    }
+   ],
+   "explain": "Белгісіз көбейткіш = көбейтінді : белгілі көбейткіш: {p} : {k} = {m}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p*k",
+     "msg": "Белгісіз көбейткішті табу үшін бөлу керек."
+    },
+    {
+     "field": 0,
+     "answer": "p-k",
+     "msg": "Мұнда көбейту амалы, сондықтан бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{p} : {v} = {m}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "k"
+    }
+   ],
+   "explain": "Белгісіз бөлгіш = бөлінгіш : бөлінді: {p} : {m} = {k}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p*m",
+     "msg": "Бөлгішті табу үшін бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{v} : {k} = {m}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "pm"
+    }
+   ],
+   "explain": "Белгісіз бөлінгіш = бөлінді · бөлгіш: {m} · {k} = {pm}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{v} − {e.s} = {f}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "tot"
+    }
+   ],
+   "explain": "{e.s} = {val}. Сонда түбірі: {f} + {val} = {tot}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер:\n{c}{v} = {c} · {e.s}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "val"
+    }
+   ],
+   "explain": "Екі жағын да {c} санына бөлеміз: түбірі {e.s} = {val}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{qa} + {v} = {q}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v} = {q} − {qa}, яғни {o0}."
+  }
+ ]
+}

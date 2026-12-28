@@ -286,6 +286,7 @@
       <select class="studio-sel" data-vtype="${i}">${Object.entries(types).map(([k, l]) => `<option value="${k}" ${v.type === k ? "selected" : ""}>${l}</option>`).join("")}</select>
       <button class="sm" data-act="dupvar" data-i="${i}">Duplicate</button><button class="sm danger" data-act="delvar" data-i="${i}">Delete</button></div>
       <label class="lab">Question text</label><textarea class="studio-ta" rows="3" data-bind="${P}text">${esc(v.text)}</textarea>`;
+    if (v.figure) h += `<p class="help">🖼 This variant has a picture (${esc(v.figure.type)}). The preview shows it; to change it use “Advanced (raw text)”.</p>`;
     if (v.type === "number") {
       h += `<label class="lab">Answer boxes (the student types a number in each)</label>
         <div class="help" style="margin:0 0 4px">label before the box · unit after it · answer formula</div>`;
@@ -335,7 +336,7 @@
       const sk = cleaned(S.cur);
       for (let i = 0; i < 5; i++) {
         const q = E.makeQuestion(sk);
-        html += `<div class="pq"><div class="tp">${q.type}</div><div class="qt">${esc(q.text)}</div>`;
+        html += `<div class="pq"><div class="tp">${q.type}</div><div class="qt">${esc(q.text)}</div>${window.SanzholFigure.svg(q.figure)}`;
         if (q.type === "number") html += q.fields.map((f) => `<div class="ans">${esc(f.label ? f.label + " " : "")}<b>${esc(E.fmt(f.answer))}</b> ${esc(f.unit)}</div>`).join("");
         else if (q.type === "choice") html += q.options.map((o) => `<span class="opt2 ${o === q.answer ? "right" : ""}">${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("");
         else if (q.type === "text") html += q.options.map((o) => `<span class="opt2 ${o === q.answer ? "right" : ""}">${esc(o)}</span>`).join("");
@@ -390,7 +391,7 @@
     else if (d.pkind) {
       S.cur.params[d.pkind] = t.value === "int" ? { int: [1, 10] } : { pick: [1, 2, 3] }; changed(); renderEditor();
     } else if (d.vtype != null) {
-      const v = S.cur.variants[d.vtype]; const keep = { text: v.text, explain: v.explain };
+      const v = S.cur.variants[d.vtype]; const keep = { text: v.text, explain: v.explain, ...(v.figure ? { figure: v.figure } : {}) };
       Object.keys(v).forEach((k) => delete v[k]); Object.assign(v, { type: t.value }, keep, clone(TEMPLATES[t.value])); changed(); renderEditor();
     }
   });

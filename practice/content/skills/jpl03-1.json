@@ -1,0 +1,314 @@
+{
+ "id": "jpl03-1",
+ "title": "Бірмүшені бірмүшеге бөлу",
+ "source": "Grade 7 textbooks, PL03.1",
+ "params": {
+  "L": {
+   "pick": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "x",
+     "y"
+    ],
+    [
+     "m",
+     "n"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "p",
+     "q"
+    ]
+   ]
+  },
+  "k": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    0.5,
+    1.5,
+    -0.5,
+    2.5,
+    -1.5
+   ]
+  },
+  "c2": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    -2,
+    -3,
+    -4,
+    -5,
+    -7,
+    0.3,
+    0.6,
+    0.4
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "t1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "t2": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "f": {
+   "pick": [
+    [
+     5,
+     6,
+     3,
+     5
+    ],
+    [
+     3,
+     4,
+     9,
+     8
+    ],
+    [
+     2,
+     3,
+     4,
+     9
+    ],
+    [
+     7,
+     8,
+     7,
+     4
+    ],
+    [
+     4,
+     5,
+     2,
+     15
+    ],
+    [
+     5,
+     9,
+     10,
+     3
+    ],
+    [
+     3,
+     7,
+     6,
+     7
+    ],
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    [
+     8,
+     9,
+     2,
+     3
+    ]
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "vk": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "vc": {
+   "pick": [
+    3,
+    4,
+    6,
+    8
+   ]
+  },
+  "vx": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "vy": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "Math.abs((k*c2)*100-Math.round((k*c2)*100))<1e-9",
+  "Math.abs(k*c2)!==1",
+  "m!==q",
+  "Math.abs(k*c2-c2-k)>0.01",
+  "q+sg*m!==0"
+ ],
+ "derive": {
+  "N": "n=>(n<-1e-9?'−':'')+String(Math.round(Math.abs(n)*10000)/10000).replace('.',',')",
+  "Sp": "k=>k===1?'':String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "V": "(e,L)=>e.map((k,i)=>k>0?L[i]+Sp(k):'').join('')",
+  "T": "(c,e,L)=>{const v=V(e,L),a=Math.abs(c);return (c<-1e-9?'−':'')+((Math.abs(a-1)<1e-9&&v)?'':N(a))+v}",
+  "P": "(A,L)=>A.filter(t=>Math.abs(t[0])>1e-9).map(([c,e],i)=>i?(c<0?' − ':' + ')+T(Math.abs(c),e,L):T(c,e,L)).join('')||'0'",
+  "Nm": "A=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});const s=e=>e.reduce((a,b)=>a+b,0);return Object.values(m).filter(t=>Math.abs(t[0])>1e-9).sort((p,q)=>{if(s(p[1])!==s(q[1]))return s(q[1])-s(p[1]);for(let i=0;i<p[1].length;i++)if(p[1][i]!==q[1][i])return q[1][i]-p[1][i];return 0})}",
+  "F": "(A,L)=>P(Nm(A),L)",
+  "Sc": "(A,k)=>A.map(([c,e])=>[c*k,e])",
+  "Mul": "(A,B)=>A.flatMap(([c,e])=>B.map(([d,f])=>[c*d,e.map((k,i)=>k+f[i])]))",
+  "Br": "s=>s[0]==='−'?'('+s+')':s",
+  "G": "function G(a,b){return b?G(b,a%b):a}",
+  "Fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;n/=g;d/=g;const a=Math.abs(n),s=n<0?'−':'';if(d===1)return s+a;const w=Math.floor(a/d);return s+(w?w:'')+'('+(a%d)+'/'+d+')'}",
+  "FT": "(n,d,e,L)=>{const v=V(e,L);if(v&&Math.abs(n)===Math.abs(d))return (n*d<0?'−':'')+v;return Fr(n,d)+v}",
+  "Ev": "(A,x)=>Math.round(A.reduce((s,[c,e])=>s+c*e.reduce((a,k,i)=>a*Math.pow(x[i],k),1),0)*1e6)/1e6",
+  "a": "T(Math.round(k*c2*100)/100,[r+t1,s+t2],L)",
+  "b": "Br(T(c2,[r,s],L))",
+  "E": "[t1,t2]",
+  "Ed": "[Math.round((r+t1)/r),s?Math.round((s+t2)/s):s+t2]",
+  "fa": "FT(f[0],f[1],[r+t1,s+t2],L)",
+  "fb": "FT(f[2],f[3],[r,s],L)",
+  "n": "f[0]*f[3]",
+  "dn": "f[1]*f[2]",
+  "ca": "T(q*d,[2,1],L)",
+  "cb": "T(d,[1,0],L)",
+  "cm": "T(m,[1,1],L)",
+  "op": "sg>0?' + ':' − '",
+  "o0_0": "T(k,E,L)",
+  "o0_1": "T(-k,E,L)",
+  "o0_2": "T(Math.round((k*c2-c2)*100)/100,E,L)",
+  "o0_3": "T(k,[r+t1+r,s+t2+s],L)",
+  "o1_0": "FT(n,dn,E,L)",
+  "o1_1": "FT(f[0]*f[2],f[1]*f[3],E,L)",
+  "o1_2": "FT(-n,dn,E,L)",
+  "o1_3": "FT(n,dn,[r+t1+r,s+t2+s],L)",
+  "o2_0": "T(q+sg*m,[1,1],L)",
+  "o2_1": "T(q-sg*m,[1,1],L)",
+  "o2_2": "T(q+sg*m,[2,2],L)",
+  "o2_3": "T(q*d-d+sg*m,[1,1],L)",
+  "o2_q": "T(q,[1,1],L)",
+  "va": "T(vk*vc,[9,8],['m','n'])",
+  "vb": "T(vc,[8,6],['m','n'])",
+  "vm": "T(vk,[1,2],['m','n'])",
+  "vv": "vk*vx*vy*vy"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Бөлуді орындаңдар: {a} : {b}",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициенттерді бөлеміз, бірдей негізді дәрежелердің көрсеткіштерін азайтамыз: {o0_0}."
+  },
+  {
+   "type": "text",
+   "text": "Бөлуді орындаңдар: {fa} : ({fb})",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлшекке бөлу үшін кері бөлшекке көбейтеміз, көрсеткіштерді азайтамыз: {o1_0}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: {ca} : ({cb}){op}{cm}",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен бөлеміз: {ca} : ({cb}) = {o2_q}. Содан кейін ұқсас мүшелерді біріктіреміз: {o2_0}."
+  },
+  {
+   "type": "number",
+   "text": "{va} : ({vb}) өрнегін ықшамдап, m = {vx}, n = −{vy} болғандағы мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "vv"
+    }
+   ],
+   "explain": "Ықшамдасақ {vm} шығады. {vk} · {vx} · (−{vy})² = {vv}."
+  }
+ ]
+}

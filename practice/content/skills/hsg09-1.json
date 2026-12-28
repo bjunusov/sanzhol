@@ -1,0 +1,270 @@
+{
+ "id": "hsg09-1",
+ "title": "Нүктелерден тұратын график пен кестені байланыстыру",
+ "source": "Grade 6 textbooks, SG09.1",
+ "params": {
+  "y1": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "y2": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "y3": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "y4": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "y5": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "s": {
+   "int": [
+    -4,
+    0
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    4
+   ]
+  }
+ },
+ "where": [
+  "new Set([y1,y2,y3,y4,y5]).size==5",
+  "y1!=0||y5!=0",
+  "[y1,y2,y3,y4,y5].join()!==[s,s+1,s+2,s+3,s+4].join()",
+  "[y1,y2,y3,y4,y5].some((v,j)=>v+[y1,y2,y3,y4,y5][4-j]!==0)"
+ ],
+ "derive": {
+  "xs": "[s,s+1,s+2,s+3,s+4].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "ys": "[y1,y2,y3,y4,y5].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "pts": "[y1,y2,y3,y4,y5].map((v,j)=>'('+String(s+j).replace('-','−')+'; '+String(v).replace('-','−')+')').join(', ')",
+  "r": "[y5,y4,y3,y2,y1].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "ng": "[-y1,-y2,-y3,-y4,-y5].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "sh": "[y2,y3,y4,y5,y1].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "x0": "String(s+i).replace('-','−')",
+  "v0": "[y1,y2,y3,y4,y5][i]",
+  "yv": "String(Math.round(([y1,y2,y3,y4,y5][i])*100)/100).replace('.',',').replace('-','−')",
+  "n1": "String(Math.round((-[y1,y2,y3,y4,y5][i])*100)/100).replace('.',',').replace('-','−')",
+  "n2": "String(Math.round((s+i)*100)/100).replace('.',',').replace('-','−')",
+  "n3": "String(Math.round(([y1,y2,y3,y4,y5][(i+1)%5])*100)/100).replace('.',',').replace('-','−')",
+  "a": "String(s+1).replace('-','−')",
+  "b": "String(s+3).replace('-','−')",
+  "in1": "[y2,y3,y4].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "in2": "[y1,y2,y3].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "in3": "[y3,y4,y5].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "in4": "[s+1,s+2,s+3].map(v=>String(v).replace('-','−').replace('.',',')).join('; ')",
+  "lim": "[y1,y2,y3,y4,y5].slice().sort((p,q)=>p-q)",
+  "lo": "String(Math.round(([y1,y2,y3,y4,y5].slice().sort((p,q)=>p-q)[0])*100)/100).replace('.',',').replace('-','−')",
+  "mid": "String(Math.round(([y1,y2,y3,y4,y5].slice().sort((p,q)=>p-q)[2])*100)/100).replace('.',',').replace('-','−')",
+  "good": "[y1,y2,y3,y4,y5].map((v,j)=>[v,s+j]).filter(p=>p[0]<=[y1,y2,y3,y4,y5].slice().sort((p,q)=>p-q)[2]).map(p=>String(p[1]).replace('-','−')).join('; ')",
+  "bad1": "[y1,y2,y3,y4,y5].map((v,j)=>[v,s+j]).filter(p=>p[0]>[y1,y2,y3,y4,y5].slice().sort((p,q)=>p-q)[2]).map(p=>String(p[1]).replace('-','−')).join('; ')",
+  "bad2": "[y1,y2,y3,y4,y5].map((v,j)=>[v,s+j]).filter(p=>p[0]<[y1,y2,y3,y4,y5].slice().sort((p,q)=>p-q)[2]).map(p=>String(p[1]).replace('-','−')).join('; ')",
+  "bad3": "[y1,y2,y3,y4,y5].slice().sort((p,q)=>p-q).slice(0,3).map(v=>String(v).replace('-','−')).join('; ')",
+  "P": "[y1,y2,y3,y4,y5]",
+  "X0": "s+0",
+  "X1": "s+1",
+  "X2": "s+2",
+  "X3": "s+3",
+  "X4": "s+4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте график нүктелермен берілген. Осы графикке қай кесте сәйкес келеді? Кестеде x: {xs}.",
+   "options": [
+    "y: {ys}",
+    "y: {r}",
+    "y: {ng}",
+    "y: {sh}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр нүктенің бірінші координатасы — x, екіншісі — y. Сондықтан y: {ys}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "points": [
+     {
+      "x": "X0",
+      "y": "y1"
+     },
+     {
+      "x": "X1",
+      "y": "y2"
+     },
+     {
+      "x": "X2",
+      "y": "y3"
+     },
+     {
+      "x": "X3",
+      "y": "y4"
+     },
+     {
+      "x": "X4",
+      "y": "y5"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте график нүктелермен берілген. x = {x0} болғанда y неге тең?",
+   "options": [
+    "{yv}",
+    "{n1}",
+    "{n2}",
+    "{n3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші координатасы {x0} болатын нүктенің екінші координатасы: {yv}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "points": [
+     {
+      "x": "X0",
+      "y": "y1"
+     },
+     {
+      "x": "X1",
+      "y": "y2"
+     },
+     {
+      "x": "X2",
+      "y": "y3"
+     },
+     {
+      "x": "X3",
+      "y": "y4"
+     },
+     {
+      "x": "X4",
+      "y": "y5"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте график нүктелермен берілген. {a} ≤ x ≤ {b} болғанда тәуелді айнымалы y қандай мәндер қабылдайды? (x өсу ретімен)",
+   "options": [
+    "{in1}",
+    "{in2}",
+    "{in3}",
+    "{in4}"
+   ],
+   "answerIndex": "0",
+   "explain": "x-тің осы аралықтағы мәндеріне сәйкес нүктелердің y координаталары: {in1}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "points": [
+     {
+      "x": "X0",
+      "y": "y1"
+     },
+     {
+      "x": "X1",
+      "y": "y2"
+     },
+     {
+      "x": "X2",
+      "y": "y3"
+     },
+     {
+      "x": "X3",
+      "y": "y4"
+     },
+     {
+      "x": "X4",
+      "y": "y5"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте график нүктелермен берілген. {lo} ≤ y ≤ {mid} болғанда x қандай мәндер қабылдайды?",
+   "options": [
+    "{good}",
+    "{bad1}",
+    "{bad2}",
+    "{bad3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y мәні осы аралықта жатқан нүктелерді таңдап, олардың x координаталарын жазамыз: {good}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "points": [
+     {
+      "x": "X0",
+      "y": "y1"
+     },
+     {
+      "x": "X1",
+      "y": "y2"
+     },
+     {
+      "x": "X2",
+      "y": "y3"
+     },
+     {
+      "x": "X3",
+      "y": "y4"
+     },
+     {
+      "x": "X4",
+      "y": "y5"
+     }
+    ]
+   }
+  }
+ ]
+}

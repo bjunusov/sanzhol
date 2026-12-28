@@ -1,0 +1,203 @@
+{
+ "id": "qpg03-3",
+ "title": "Диагональ не биіктіктер арқылы параллелограмм бұрыштарын табу",
+ "source": "Grade 8 textbooks, qpg03-3",
+ "params": {
+  "a": {
+   "int": [
+    20,
+    60
+   ]
+  },
+  "b": {
+   "int": [
+    20,
+    60
+   ]
+  },
+  "al": {
+   "int": [
+    45,
+    75
+   ]
+  },
+  "c": {
+   "int": [
+    20,
+    70
+   ]
+  }
+ },
+ "where": [
+  "a+b!=90",
+  "c!=45",
+  "a+b<=110"
+ ],
+ "derive": {
+  "s": "a+b",
+  "ac": "Math.min(a+b,180-a-b)",
+  "Z": "[[0,0],[5*Math.cos(al*Math.PI/180),5*Math.sin(al*Math.PI/180)],[5*Math.cos(al*Math.PI/180)+6,5*Math.sin(al*Math.PI/180)],[6,0]]",
+  "H": "[Z[1][0],0]",
+  "K": "[6+(5-6*Math.cos(al*Math.PI/180))*Math.cos(al*Math.PI/180),(5-6*Math.cos(al*Math.PI/180))*Math.sin(al*Math.PI/180)]",
+  "Y": "(()=>{const r=Math.PI/180,L=6*Math.sin(b*r)/Math.sin((a+b)*r),C=[6*Math.cos(b*r),6*Math.sin(b*r)],B=[L*Math.cos((a+b)*r),L*Math.sin((a+b)*r)];return [[0,0],B,C,[C[0]-B[0],C[1]-B[1]]]})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Параллелограмның диагоналі оның екі қабырғасымен {a}° және {b}° бұрыш жасайды. Параллелограмның сүйір және доғал бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "answer": "ac",
+     "unit": "°",
+     "label": "Сүйір"
+    },
+    {
+     "answer": "180-ac",
+     "unit": "°",
+     "label": "Доғал"
+    }
+   ],
+   "explain": "Бір бұрыш {a}° + {b}° = {s}°, көршілесі 180° − {s}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a",
+     "msg": "Параллелограмм бұрышы екі бұрыштың қосындысынан тұрады."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "Y",
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": "Y[0]",
+      "to": "Y[2]"
+     },
+     {
+      "kind": "angle",
+      "at": "Y[0]",
+      "from": "Math.atan2(Y[2][1]-Y[0][1],Y[2][0]-Y[0][0])*180/Math.PI",
+      "to": "Math.atan2(Y[1][1]-Y[0][1],Y[1][0]-Y[0][0])*180/Math.PI",
+      "label": "{a}°",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": "Y[0]",
+      "from": "Math.atan2(Y[3][1]-Y[0][1],Y[3][0]-Y[0][0])*180/Math.PI",
+      "to": "Math.atan2(Y[2][1]-Y[0][1],Y[2][0]-Y[0][0])*180/Math.PI",
+      "label": "{b}°",
+      "size": 42
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABCD параллелограмының B доғал бұрышынан AD және CD қабырғаларына BH және BK биіктіктері жүргізілген. ∠HBK = {al}°. Параллелограмның сүйір және доғал бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "answer": "al",
+     "unit": "°",
+     "label": "Сүйір"
+    },
+    {
+     "answer": "180-al",
+     "unit": "°",
+     "label": "Доғал"
+    }
+   ],
+   "explain": "BHDK төртбұрышында екі тік бұрыш бар, сондықтан ∠D = 180° − {al}°. Сүйір бұрыш ∠A = {al}°.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "Z",
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": "Z[1]",
+      "to": "H",
+      "ends": [
+       "",
+       "H"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": "Z[1]",
+      "to": "K",
+      "ends": [
+       "",
+       "K"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": "Z[1]",
+      "from": "-90",
+      "to": "Math.atan2(K[1]-Z[1][1],K[0]-Z[1][0])*180/Math.PI",
+      "label": "{al}°",
+      "size": 26
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "Параллелограмның сүйір бұрышы {al}°. Доғал бұрышының төбесінен жүргізілген екі биіктіктің арасындағы бұрышты табыңдар.",
+   "answer": "al",
+   "distractors": [
+    "180-al",
+    "90-al",
+    "2*al",
+    "al/2",
+    "90"
+   ],
+   "hints": [
+    "Бұл доғал бұрыш.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "unit": "°",
+   "explain": "Биіктіктер арасындағы бұрыш параллелограмның сүйір бұрышына тең: {al}°."
+  },
+  {
+   "type": "number",
+   "text": "ABCD параллелограмында AB = BC, ал диагональ AC қабырға AB-мен {c}° бұрыш жасайды. ∠B бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "180-2*c",
+     "unit": "°"
+    }
+   ],
+   "explain": "AB = BC болғандықтан ABC үшбұрышы теңбүйірлі: ∠B = 180° − 2 · {c}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*c",
+     "msg": "Бұл ∠A, ал ∠B оны 180°-қа толықтырады."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+{
+ "id": "jpr07-1",
+ "title": "Сыртқы бұрыш теоремасымен бұрышты табу",
+ "source": "Grade 7 textbooks, PR07.1",
+ "params": {
+  "a": {
+   "int": [
+    30,
+    80
+   ]
+  },
+  "c": {
+   "int": [
+    35,
+    85
+   ]
+  },
+  "e": {
+   "int": [
+    100,
+    145
+   ],
+   "step": 5
+  },
+  "p": {
+   "int": [
+    20,
+    80
+   ],
+   "step": 5
+  },
+  "r": {
+   "int": [
+    100,
+    160
+   ]
+  }
+ },
+ "where": [
+  "180-a-c>=30",
+  "e-c>=30",
+  "e-c<=90",
+  "e-p>=10",
+  "e-p!=180-e",
+  "r!=135"
+ ],
+ "derive": {
+  "s": "a+c",
+  "x": "e-c",
+  "b": "180-e",
+  "y": "e-p",
+  "lo": "Math.min(180-r,r-90)",
+  "hi": "Math.max(180-r,r-90)",
+  "bb": "180-r"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠A = {a}°, ∠C = {c}°. B төбесіндегі сыртқы бұрышы неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "s"
+    }
+   ],
+   "explain": "Сыртқы бұрыш онымен сыбайлас емес екі ішкі бұрыштың қосындысына тең: {a}° + {c}° = {s}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "180-a-c",
+     "msg": "Бұл B төбесіндегі ішкі бұрыш. Сыртқы бұрышты тап."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((180-a-c)*Math.PI/180)/Math.sin(((a)+(180-a-c))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+        "10*Math.sin((180-a-c)*Math.PI/180)/Math.sin(((a)+(180-a-c))*Math.PI/180)*Math.sin((a)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "label": "{a}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((180-a-c)*Math.PI/180)/Math.sin(((a)+(180-a-c))*Math.PI/180)*Math.cos((a)*Math.PI/180)",
+       "10*Math.sin((180-a-c)*Math.PI/180)/Math.sin(((a)+(180-a-c))*Math.PI/180)*Math.sin((a)*Math.PI/180)"
+      ],
+      "from": "180+(a)",
+      "to": "360-(180-a-c)",
+      "label": "{c}°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       14,
+       0
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": 0,
+      "to": "180-(180-a-c)",
+      "label": "?"
+     },
+     {
+      "kind": "point",
+      "at": [
+       14,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "ABC үшбұрышында B төбесіндегі сыртқы бұрышы {e}°, ∠C = {c}°. ∠A неше градус?",
+   "answer": "x",
+   "distractors": [
+    "180-e",
+    "180-c",
+    "e",
+    "e+c-180",
+    "180-e+c"
+   ],
+   "unit": "°",
+   "explain": "∠A + ∠C = {e}°, сондықтан ∠A = {e}° − {c}° = {x}°.",
+   "hints": [
+    "Бұл B төбесіндегі ішкі бұрыш.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "10*Math.sin((180-e)*Math.PI/180)/Math.sin(((e-c)+(180-e))*Math.PI/180)*Math.cos((e-c)*Math.PI/180)",
+        "10*Math.sin((180-e)*Math.PI/180)/Math.sin(((e-c)+(180-e))*Math.PI/180)*Math.sin((e-c)*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "e-c",
+      "label": "?"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "10*Math.sin((180-e)*Math.PI/180)/Math.sin(((e-c)+(180-e))*Math.PI/180)*Math.cos((e-c)*Math.PI/180)",
+       "10*Math.sin((180-e)*Math.PI/180)/Math.sin(((e-c)+(180-e))*Math.PI/180)*Math.sin((e-c)*Math.PI/180)"
+      ],
+      "from": "180+(e-c)",
+      "to": "360-(180-e)",
+      "label": "{c}°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       0
+      ],
+      "to": [
+       14,
+       0
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": 0,
+      "to": "180-(180-e)",
+      "label": "{e}°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       14,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында ∠A = {p}°, ал B төбесіндегі сыртқы бұрышы {e}°. ∠B мен ∠C бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "label": "∠B",
+     "unit": "°",
+     "answer": "b"
+    },
+    {
+     "label": "∠C",
+     "unit": "°",
+     "answer": "y"
+    }
+   ],
+   "explain": "∠B = 180° − {e}° = {b}°. ∠C = {e}° − {p}° = {y}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "e",
+     "msg": "Ішкі бұрыш сыртқы бұрышқа сыбайлас: 180°-тан азайт."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Тік бұрышты үшбұрыштың бір сыртқы бұрышы {r}°. Оның сүйір бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "label": "Кішісі",
+     "unit": "°",
+     "answer": "lo"
+    },
+    {
+     "label": "Үлкені",
+     "unit": "°",
+     "answer": "hi"
+    }
+   ],
+   "explain": "Бір сүйір бұрыш: 180° − {r}° = {bb}°. Екіншісі: {r}° − 90°. Жауабы: {lo}° және {hi}°."
+  }
+ ]
+}

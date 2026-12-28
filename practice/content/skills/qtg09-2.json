@@ -1,0 +1,155 @@
+{
+ "id": "qtg09-2",
+ "title": "Доғал бұрыштың функция мәнін келтіру формуласымен табу",
+ "source": "Grade 8 textbooks, TG09.2",
+ "params": {
+  "x": {
+   "pick": [
+    120,
+    135,
+    150
+   ]
+  },
+  "fn": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "y": {
+   "int": [
+    91,
+    179
+   ]
+  },
+  "z": {
+   "int": [
+    91,
+    179
+   ]
+  },
+  "e": {
+   "int": [
+    35,
+    80
+   ]
+  },
+  "g": {
+   "int": [
+    40,
+    75
+   ]
+  },
+  "u2": {
+   "pick": [
+    20,
+    25,
+    35,
+    40,
+    50,
+    55,
+    70
+   ]
+  },
+  "f2": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  }
+ },
+ "where": [
+  "e+g>=95 && e+g<=150 && e+g!=135",
+  "y!=135"
+ ],
+ "derive": {
+  "S": "(c,r,d)=>{let k=2,m=r,o=c;while(k*k<=m){while(m%(k*k)===0){m/=k*k;o*=k}k++}let a=Math.abs(o),b=Math.abs(d),x=a,y=b;while(y){const t=x%y;x=y;y=t}a/=x;b/=x;const g=a&&(o<0)!==(d<0)?'−':'';if(m===1)return g+(b===1?String(a):'('+a+'/'+b+')');return g+(a===1?'':a)+'√'+m+(b===1?'':'/'+b)}",
+  "P": "(ans,list)=>[...new Set(list)].filter(x=>x!==ans).slice(0,3)",
+  "t": "180-x",
+  "tab": "({sin:{30:[1,1,2],45:[1,2,2],60:[1,3,2]},cos:{30:[1,3,2],45:[1,2,2],60:[1,1,2]},tg:{30:[1,3,3],45:[1,1,1],60:[1,3,1]},ctg:{30:[1,3,1],45:[1,1,1],60:[1,3,3]}})",
+  "co": "({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[fn]",
+  "sg": "fn==='sin'?1:-1",
+  "ans": "S(sg*tab[fn][t][0],tab[fn][t][1],tab[fn][t][2])",
+  "d": "P(ans,[S(-sg*tab[fn][t][0],tab[fn][t][1],tab[fn][t][2]),S(sg*tab[co][t][0],tab[co][t][1],tab[co][t][2]),S(-sg*tab[co][t][0],tab[co][t][1],tab[co][t][2]),S(sg,3,2),S(-sg,1,2),S(sg,1,1),S(-sg,3,1)])",
+  "rule": "fn==='sin'?'sin(180° − α) = sin α':fn+'(180° − α) = −'+fn+' α'",
+  "u": "180-y",
+  "cofn": "({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[fn]",
+  "m": "(()=>{const p=[fn+' '+u+'°','−'+fn+' '+u+'°',cofn+' '+u+'°','−'+cofn+' '+u+'°'];return fn==='sin'?p:[p[1],p[0],p[2],p[3]]})()",
+  "s": "e+g",
+  "r": "s-90",
+  "vs": "Math.sin(u2*Math.PI/180).toFixed(2).replace('.',',')",
+  "vc": "Math.cos(u2*Math.PI/180).toFixed(2).replace('.',',')",
+  "y2": "180-u2",
+  "t2": "f2==='sin'?[vs,'−'+vs,vc,'−'+vc]:['−'+vc,vc,vs,'−'+vs]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{fn} {x}° неге тең?",
+   "options": [
+    "{ans}",
+    "{d.0}",
+    "{d.1}",
+    "{d.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x}° = 180° − {t}°. {rule}. Жауабы: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Келтіру формуласы бойынша {fn} {y}° неге тең?",
+   "options": [
+    "{m.0}",
+    "{m.1}",
+    "{m.2}",
+    "{m.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "180° − α: синус таңбасын сақтайды, ал cos, tg, ctg таңбасы ауысады. {y}° = 180° − {u}°."
+  },
+  {
+   "type": "number",
+   "text": "sin {z}° = sin x°, мұндағы x – сүйір бұрыш. x-ті табыңыз.",
+   "fields": [
+    {
+     "answer": "180-z",
+     "unit": "°"
+    }
+   ],
+   "explain": "sin(180° − α) = sin α, сондықтан x = 180 − {z}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "z-90",
+     "msg": "Бұрышты 180°-тан азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Үшбұрыштың екі бұрышы {e}° және {g}°. Үшінші бұрышының синусы неге тең?",
+   "options": [
+    "sin {s}°",
+    "−sin {s}°",
+    "cos {s}°",
+    "sin {r}°"
+   ],
+   "answerIndex": "0",
+   "explain": "Үшінші бұрыш 180° − {s}°, ал sin(180° − α) = sin α."
+  },
+  {
+   "type": "text",
+   "text": "sin {u2}° ≈ {vs}, cos {u2}° ≈ {vc}. {f2} {y2}° жуық мәні неге тең?",
+   "options": [
+    "{t2.0}",
+    "{t2.1}",
+    "{t2.2}",
+    "{t2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{y2}° = 180° − {u2}°. sin(180° − α) = sin α, cos(180° − α) = −cos α. Жауабы: {t2.0}."
+  }
+ ]
+}

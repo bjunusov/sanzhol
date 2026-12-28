@@ -1,0 +1,158 @@
+{
+ "id": "jsf02-2",
+ "title": "Дәрежесі жоғары екімүшені квадраттар айырымы ретінде жіктеу",
+ "source": "Grade 7 textbooks, SF02.2",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "i": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "L": {
+   "pick": [
+    {
+     "x": "a",
+     "y": "b"
+    },
+    {
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "x": "p",
+     "y": "q"
+    },
+    {
+     "x": "c",
+     "y": "d"
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "x": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "m",
+    "x",
+    "y",
+    "k",
+    "t"
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b)===1",
+  "i!==j"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "m1": "H.p([a,H.V(L.x,i)])",
+  "m2": "H.p([b,H.V(L.y,j)])",
+  "E": "H.p([a*a,H.V(L.x,2*i)],[-b*b,H.V(L.y,2*j)])",
+  "br": "(c,u,d,w)=>H.b([c,u],[-d,w])+H.b([c,u],[d,w])",
+  "u": "H.V(L.x,i)",
+  "w": "H.V(L.y,j)",
+  "u2": "H.V(L.x,2*i)",
+  "w2": "H.V(L.y,2*j)",
+  "k2": "k*k",
+  "k4": "k**4",
+  "hy": "H.n(b*b/100)",
+  "o1": "br(a,u,b,w)",
+  "o2": "H.b([a,u],[-b,w])+'²'",
+  "o3": "br(a*a,u,b*b,w)",
+  "o4": "br(a,u2,b,w2)",
+  "o5": "'('+x+' − '+k+')('+x+' + '+k+')('+x+'² + '+k*k+')'",
+  "o6": "'('+x+' − '+k+')²('+x+' + '+k+')²'",
+  "o7": "'('+x+'² − '+k*k+')²'",
+  "o8": "'('+x+' − '+k+')³('+x+' + '+k+')'",
+  "o9": "'('+u+' − '+H.n(b/10)+w+')('+u+' + '+H.n(b/10)+w+')'",
+  "o10": "'('+u+' − '+H.n(b/10)+w+')²'",
+  "o11": "'('+u+' − '+H.n(b*b/100)+w+')('+u+' + '+H.n(b*b/100)+w+')'",
+  "o12": "'('+u2+' − '+H.n(b/10)+w+')('+u2+' + '+H.n(b/10)+w+')'",
+  "o13": "'('+L.x+' − '+L.y+')('+L.x+' + '+L.y+')('+L.x+'² + '+L.y+'²)('+L.x+'⁴ + '+L.y+'⁴)'",
+  "o14": "'('+L.x+'² − '+L.y+'²)('+L.x+'² + '+L.y+'²)('+L.x+'⁴ − '+L.y+'⁴)'",
+  "o15": "'('+L.x+'⁴ − '+L.y+'⁴)²'",
+  "o16": "'('+L.x+' − '+L.y+')⁴('+L.x+' + '+L.y+')⁴'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жікте: {E}",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр мүшені квадрат түрінде жазамыз: ({m1})² − ({m2})²."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жікте: {x}⁴ − {k4}",
+   "options": [
+    "{o5}",
+    "{o6}",
+    "{o7}",
+    "{o8}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x}⁴ − {k4} = ({x}² − {k2})({x}² + {k2}), бірінші жақшаны тағы жіктейміз."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жікте: {u2} − {hy}{w2}",
+   "options": [
+    "{o9}",
+    "{o10}",
+    "{o11}",
+    "{o12}"
+   ],
+   "answerIndex": "0",
+   "explain": "{hy}{w2} өрнегі — бірмүшенің квадраты."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жікте: {L.x}⁸ − {L.y}⁸",
+   "options": [
+    "{o13}",
+    "{o14}",
+    "{o15}",
+    "{o16}"
+   ],
+   "answerIndex": "0",
+   "explain": "Квадраттар айырымы формуласын үш рет қолданамыз."
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+{
+ "id": "hae09-5",
+ "title": "Ұқсас қосылғыштарды біріктіріп, мәнін табу",
+ "source": "Grade 6 textbooks, AE09.3",
+ "params": {
+  "p": {
+   "pick": [
+    93.1,
+    813.7,
+    3.75,
+    179.8,
+    13.32,
+    45.6,
+    62.4
+   ]
+  },
+  "tot": {
+   "pick": [
+    10,
+    100,
+    1000
+   ]
+  },
+  "c": {
+   "pick": [
+    1.1,
+    1.9,
+    100,
+    50,
+    9010,
+    3000
+   ]
+  },
+  "v": {
+   "pick": [
+    0.01,
+    0.1,
+    10,
+    100
+   ]
+  },
+  "a2": {
+   "int": [
+    12,
+    30
+   ]
+  },
+  "b2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x1": {
+   "pick": [
+    -0.8,
+    -1.2,
+    0.4,
+    2,
+    -2
+   ]
+  },
+  "y1": {
+   "pick": [
+    2.5,
+    1.5,
+    -0.5,
+    -2
+   ]
+  },
+  "s": {
+   "int": [
+    9,
+    25
+   ]
+  },
+  "bb": {
+   "pick": [
+    10,
+    100
+   ]
+  },
+  "div": {
+   "pick": [
+    250,
+    25,
+    50,
+    125
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "p<tot",
+  "p*v>0.001",
+  "a2!==b2",
+  "Math.abs((tot*bb/div)*100-Math.round(tot*bb/div*100))<1e-9"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "q": "R(tot-p)",
+  "ps": "N(p)",
+  "qs": "N(q)",
+  "cs": "N(c)",
+  "vs": "N(v)",
+  "r0": "Z(R(tot*v-c))",
+  "r1": "Z(R(tot*v+c))",
+  "r2": "Z(R(tot-c))",
+  "r3": "Z(R(tot*v*10-c))",
+  "s0": "Z(R(tot*bb/div))",
+  "s1": "Z(R(tot*bb*div/10000))",
+  "s2": "Z(R(tot*bb-div))",
+  "s3": "Z(R(tot*bb/div*10))",
+  "Bs": "N(bb)",
+  "xs": "Z(x1)",
+  "ys": "Z(y1)",
+  "e0": "Z(R((a2+s)*x1+(b2-h)*y1))",
+  "e1": "Z(R((a2+s)*x1+(b2+h)*y1))",
+  "e2": "Z(R((a2-s)*x1+(b2-h)*y1))",
+  "e3": "Z(R((a2+s)*x1-(b2-h)*y1))",
+  "f0": "Z(40-2*s)",
+  "f1": "Z(40+2*s)",
+  "f2": "Z(40-38*s)",
+  "f3": "Z(38*s+40)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тиімді тәсілмен табыңыз: {ps}a + {qs}a − {cs}, мұндағы a = {vs}.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен біріктіреміз: ({ps} + {qs})a = {tot}a. Сосын мәнін қоямыз: {r0}."
+  },
+  {
+   "type": "text",
+   "text": "({ps}b + {qs}b) : {div} өрнегінің мәнін табыңыз, мұндағы b = {Bs}.",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "{s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаның ішін біріктіреміз: {tot}b. Сосын {div} санына бөлеміз: {s0}."
+  },
+  {
+   "type": "text",
+   "text": "{a2}x − {h}y + {s}x + {b2}y өрнегін ықшамдап, x = {xs}, y = {ys} болғандағы мәнін табыңыз.",
+   "options": [
+    "{e0}",
+    "{e1}",
+    "{e2}",
+    "{e3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен x пен y бойынша біріктіреміз, сосын мәндерін қоямыз: {e0}."
+  },
+  {
+   "type": "text",
+   "text": "−20a + 40 + 18a өрнегін ықшамдап, a = {s} болғандағы мәнін табыңыз.",
+   "options": [
+    "{f0}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ықшамдасақ: −2a + 40. a = {s} болғанда: {f0}."
+  }
+ ]
+}

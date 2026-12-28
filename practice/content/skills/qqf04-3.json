@@ -1,0 +1,146 @@
+{
+ "id": "qqf04-3",
+ "title": "Параболаны жылжыту арқылы салу",
+ "source": "Grade 8 textbooks, QF04.3",
+ "params": {
+  "a": {
+   "pick": [
+    -2,
+    -1,
+    -0.5,
+    0.5,
+    1,
+    2
+   ]
+  },
+  "m": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "n": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "t": {
+   "pick": [
+    -2,
+    2
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(m)!=Math.abs(n)"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "K": "(c)=>c==1?'':c==-1?'−':Z(c)",
+  "Q": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "V": "(a,m,n)=>(m==0?K(a)+'x²':K(a)+'(x'+SG(-m)+')²')+SG(n)",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
+  "SH": "(m,n)=>[m==0?'':Z(Math.abs(m))+' бірлік '+(m>0?'оңға':'солға'),n==0?'':Z(Math.abs(n))+' бірлік '+(n>0?'жоғары':'төмен')].filter(Boolean).join(' және ')",
+  "PAR": "(a,m,n,X,Y,from)=>{const lim=a>0?Y:-Y,w=Math.sqrt((lim-n)/a),lo=Math.max(-X,m-w,from===undefined?-X:from),hi=Math.min(X,m+w),xs=[];for(let i=0;i<=36;i++)xs.push(lo+(hi-lo)*i/36);if(m>lo&&m<hi)xs.push(m);xs.sort((p,q)=>p-q);return xs.map(x=>[Math.round(x*10000)/10000,Math.max(-Y,Math.min(Y,Math.round(a*(x-m)**2*10000+n*10000)/10000))])}",
+  "g": "PAR(a,m,n,6,7)",
+  "g0": "PAR(a,0,0,6,7)",
+  "base": "Q(a,0,0)",
+  "f": "V(a,m,n)",
+  "at2": "a*t*t",
+  "p0": "PT(t,a*t*t)",
+  "nx": "t+m",
+  "ny": "a*t*t+n",
+  "k0": "U('y = '+V(a,m,n),['y = '+V(a,-m,n),'y = '+V(a,m,-n),'y = '+V(a,-m,-n),'y = '+V(a,n,m)])",
+  "k1": "U(SH(m,n),[SH(-m,n),SH(m,-n),SH(-m,-n),SH(n,m)])",
+  "k2": "U(PT(t+m,a*t*t+n),[PT(t-m,a*t*t+n),PT(t+m,a*t*t-n),PT(t-m,a*t*t-n),PT(t+n,a*t*t+m)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте y = {base} параболасын жылжытып салынған график берілген. Оның формуласын табыңдар.",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбесінің координаталарын (m; n) оқып, y = a(x − m)² + n формуласына қоямыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте үзік сызықпен y = {base}, тұтас сызықпен одан алынған парабола берілген. Қандай жылжыту жасалған?",
+   "options": [
+    "{k1.0}",
+    "{k1.1}",
+    "{k1.2}",
+    "{k1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбе (0; 0) нүктесінен қай жаққа, неше бірлікке көшкенін санаймыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g0",
+      "dashed": true
+     },
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = {f} графигін салу үшін y = {base} графигін жылжытамыз. {p0} нүктесі қай нүктеге көшеді?",
+   "options": [
+    "{k2.0}",
+    "{k2.1}",
+    "{k2.2}",
+    "{k2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр нүкте төбемен бірдей жылжиды: абсциссасы {nx}, ординатасы {ny}."
+  }
+ ]
+}

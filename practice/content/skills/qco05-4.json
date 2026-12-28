@@ -1,0 +1,280 @@
+{
+ "id": "qco05-4",
+ "title": "Сызбадағы түзудің теңдеуін жазу",
+ "source": "Grade 8 textbooks, qco05-4",
+ "params": {
+  "kn": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "kd": {
+   "pick": [
+    1,
+    1,
+    2,
+    3
+   ]
+  },
+  "bb": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "i": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "s": {
+   "pick": [
+    {
+     "n": "AB",
+     "i": 0,
+     "j": 1
+    },
+    {
+     "n": "BC",
+     "i": 1,
+     "j": 2
+    },
+    {
+     "n": "AC",
+     "i": 0,
+     "j": 2
+    }
+   ]
+  },
+  "ax": {
+   "int": [
+    -7,
+    -2
+   ]
+  },
+  "ay": {
+   "int": [
+    -7,
+    0
+   ]
+  },
+  "bx": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "by": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "cx": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "cy": {
+   "int": [
+    -7,
+    1
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(kd*i)<=7",
+  "Math.abs(kd*j)<=7",
+  "Math.abs(kn*i+bb)<=7",
+  "Math.abs(kn*j+bb)<=7",
+  "Math.abs(i-j)*kd>=2",
+  "bb!==0",
+  "!(kd===2&&Math.abs(kn)===2)",
+  "!(kd===3&&Math.abs(kn)===3)",
+  "Math.abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax))>=20",
+  "ax!==bx",
+  "bx!==cx",
+  "ay!==by",
+  "by!==cy",
+  "ay!==cy"
+ ],
+ "derive": {
+  "f": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*100)/100).replace('.',',')",
+  "pt": "(x,y)=>'('+f(x)+'; '+f(y)+')'",
+  "gcd": "(m,n)=>{m=Math.abs(m);n=Math.abs(n);while(n){[m,n]=[n,m%n]}return m}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}",
+  "gen": "(a,b,c)=>{let d=gcd(gcd(a,b),c)||1;if(a<0||(a===0&&b<0))d=-d;a/=d;b/=d;c/=d;let s='';const t=(k,v)=>{if(!k)return;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':m)+v};t(a,'x');t(b,'y');t(c,'');return s+' = 0'}",
+  "ln": "(x1,y1,x2,y2)=>gen(y1-y2,x2-x1,x1*y2-x2*y1)",
+  "sf": "(kn,kd,bn,bd)=>{if(kd<0){kn=-kn;kd=-kd}if(bd<0){bn=-bn;bd=-bd}let s='';if(kn){const k=fr(Math.abs(kn),kd);s=(kn<0?'−':'')+(k==='1'?'':k)+'x'}if(bn){const b=fr(Math.abs(bn),bd);s+=s?(bn<0?' − ':' + ')+b:(bn<0?'−':'')+b}return 'y = '+(s||'0')}",
+  "root": "(n)=>{let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;const m=n/(k*k);return m===1?String(k):(k===1?'':k)+'√'+m}",
+  "x1": "kd*i",
+  "q1": "kn*i+bb",
+  "x2": "kd*j",
+  "q2": "kn*j+bb",
+  "o0": "sf(kn,kd,bb,1)",
+  "o1": "sf(-kn,kd,bb,1)",
+  "o2": "sf(kn,kd,-bb,1)",
+  "o3": "Math.abs(kn)===kd?sf(kn,kd,bb>0?bb+1:bb-1,1):sf(kd*(kn<0?-1:1),Math.abs(kn),bb,1)",
+  "g0": "gen(kn,-kd,kd*bb)",
+  "g1": "gen(kn,kd,kd*bb)",
+  "g2": "gen(kn,-kd,-kd*bb)",
+  "g3": "Math.abs(kn)===kd?gen(kn,-kd,kd*(bb>0?bb+1:bb-1)):gen(kd,-kn,kd*bb)",
+  "R": "[[ax,ay],[bx,by],[cx,cy]]",
+  "U": "R[s.i]",
+  "Z": "R[s.j]",
+  "la": "U[1]-Z[1]",
+  "lb": "Z[0]-U[0]",
+  "lc": "U[0]*Z[1]-Z[0]*U[1]",
+  "t0": "gen(la,lb,lc)",
+  "t1": "gen(la,-lb,lc)",
+  "t2": "gen(la,lb,-lc)",
+  "t3": "Math.abs(la)===Math.abs(lb)?gen(la,lb,lc+(lc>0?la:-la)):gen(lb,la,lc)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі AB түзуінің теңдеуі қандай?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "A және B координаталарын оқып, k мен b-ны табамыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "points": [
+     {
+      "x": "x1",
+      "y": "q1",
+      "label": "A"
+     },
+     {
+      "x": "x2",
+      "y": "q2",
+      "label": "B"
+     }
+    ],
+    "lines": [
+     {
+      "through": [
+       [
+        "x1",
+        "q1"
+       ],
+       [
+        "x2",
+        "q2"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі түзудің жалпы теңдеуін таңдаңыз.",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түзудің осьтермен не тор түйіндерімен қиылысатын екі нүктесін оқып, теңдеуге қоямыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "lines": [
+     {
+      "through": [
+       [
+        "x1",
+        "q1"
+       ],
+       [
+        "x2",
+        "q2"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі ABC үшбұрышының {s.n} қабырғасын қамтитын түзудің теңдеуін табыңыз.",
+   "options": [
+    "{t0}",
+    "{t1}",
+    "{t2}",
+    "{t3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қабырғаның екі төбесінің координаталарын оқып, түзу теңдеуін жазамыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "polygons": [
+     {
+      "points": [
+       [
+        "ax",
+        "ay"
+       ],
+       [
+        "bx",
+        "by"
+       ],
+       [
+        "cx",
+        "cy"
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

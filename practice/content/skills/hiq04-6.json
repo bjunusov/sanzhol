@@ -1,0 +1,98 @@
+{
+ "id": "hiq04-6",
+ "title": "Аралықтағы ең кіші не ең үлкен бүтін (натурал) санды табу",
+ "source": "Grade 6 textbooks, IQ04.6",
+ "params": {
+  "a": {
+   "int": [
+    -30,
+    10
+   ]
+  },
+  "w": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const a=q.a,b=a+q.w;const lc=q.k<2,uc=q.k%2===0,max=q.s===1;const x=H.I(a,lc,b,uc);const r=H.ints(x,a,b);const c=max?r[r.length-1]:r[0];const other=max?r[0]:r[r.length-1];const end=max?b:a;\n   return {t:`${H.iv(x)} аралығына тиісті ең ${max?'үлкен':'кіші'} бүтін санды тап.`,o:[H.S(c),H.S(c===end?(max?end-1:end+1):end),H.S(other),H.S(max?c+1:c-1)].map((v,j,arr)=>arr.indexOf(v)<j?H.S(c+(max?-2:2)):v),e:`${(max?uc:lc)?'Квадрат жақшадағы шеткі сан кіреді':'Дөңгелек жақшадағы шеткі сан кірмейді'}, сондықтан жауабы ${H.S(c)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,k,s,p,d},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const lo=q.p+q.d/10,hi=lo+q.w+0.3;const max=q.s===1;const h=Math.round(hi*10)/10;const c=max?Math.floor(h):Math.ceil(lo);\n   return {t:`${q.k%2?'[':'('}${H.S(lo)}; ${H.S(h)}${q.k<2?']':')'} аралығындағы ең ${max?'үлкен':'кіші'} натурал санды тап.`,a:c,m:[max?c+1:c-1],e:`Шеткі сандар ондық бөлшек. Аралықтың ішіндегі ең ${max?'үлкен':'кіші'} натурал сан: ${c}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,k,s,p,d},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const lo=q.p+q.d/10,h=Math.round((lo+q.w+2.5)*10)/10;const even=q.s===0;let r=[];for(let n=Math.ceil(lo);n<=h;n++)if(n%2===(even?0:1))r.push(n);const max=q.k%2===0;const c=max?r[r.length-1]:r[0];\n   return {t:`${H.S(lo)} < x ≤ ${H.S(h)} теңсіздігі тура болатын ең ${max?'үлкен':'кіші'} ${even?'жұп':'тақ'} натурал санды тап.`,a:c,m:[max?c+1:c-1],e:`Аралықтағы ${even?'жұп':'тақ'} сандар: ${r.join(', ')}. Жауабы ${c}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,w,k,s,p,d},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "answer": "V2.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.m[0]",
+     "msg": "Бұл сан аралыққа кірмейді."
+    }
+   ],
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "answer": "V3.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V3.m[0]",
+     "msg": "Жұп, тақ шартын тексер."
+    }
+   ],
+   "explain": "{V3.e}"
+  }
+ ]
+}

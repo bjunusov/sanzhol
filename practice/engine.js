@@ -10,19 +10,26 @@
     // Expressions come from our own reviewed skill files, never from students.
     return new Function(...keys, "Math", `"use strict"; return (${expr});`)(...keys.map((k) => vars[k]), Math);
   }
-  const round2 = (x) => Math.round(x * 100) / 100;
+  // Exact decimals up to 4 places are kept (46,4 · 0,001 = 0,0464); anything longer is rounded to 2.
+  const exact = (x, k) => Math.abs(x * k - Math.round(x * k)) < 1e-6;
+  const round2 = (x) => (exact(x, 1e4) ? Math.round(x * 1e4) / 1e4 : Math.round(x * 100) / 100);
+  // typed answers: a loose margin for rounded values, a strict one for exact 3-4 place decimals
+  const tol = (a) => (!exact(a, 100) && exact(a, 1e4) ? 0.00005 : 0.011);
   function fmt(x) {
     if (typeof x !== "number") return String(x);
     return String(round2(x)).replace(".", ",");
   }
   function fill(tpl, vars) {
-    return String(tpl).replace(/\{([\w.]+)\}/g, (m, path) => {
+    return tidy(String(tpl).replace(/\{([\w.]+)\}/g, (m, path) => {
       let v = vars;
       for (const p of path.split(".")) v = v == null ? undefined : v[p];
       if (v === undefined) throw new Error("Unknown {" + path + "} in: " + tpl);
+      // a negative number inside a sentence gets a real minus sign
       return fmt(v);
-    });
+    }));
   }
+  // real minus signs, and brackets around a negative number that follows an operation: "x + (−5)"
+  const tidy = (t) => t.replace(/(^|[ (;|])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?[a-z²³]*)/g, "$1 ($2)");
 
   function drawParams(skill) {
     const v = {};
@@ -35,6 +42,9 @@
     }
     return v;
   }
+
+  // pictures (see figure.js): loaded by the page, or required in Node
+  const figures = () => root.SanzholFigure || (typeof require === "function" ? require("./figure.js") : null);
 
   function makeQuestion(skill) {
     for (let guard = 0; guard < 10000; guard++) {
@@ -70,6 +80,7 @@
       } else if (variant.type === "order") {
         q.steps = variant.steps.map((s) => fill(s, v)); // correct order
       } else throw new Error("Unknown type " + variant.type);
+      if (variant.figure) q.figure = figures().resolve(variant.figure, v, evalExpr, fill); // plain data; drawn by figures().svg()
       return q;
     }
     throw new Error("Could not generate a valid question for skill " + skill.id + " (constraints too strict?)");
@@ -80,21 +91,21 @@
   function check(q, response) {
     if (q.type === "choice") return Math.abs(Number(response) - q.answer) < 1e-9;
     if (q.type === "text") return response === q.answer;
-    if (q.type === "number") return q.fields.every((f, i) => Math.abs(parse(response[i]) - f.answer) < 0.011);
+    if (q.type === "number") return q.fields.every((f, i) => Math.abs(parse(response[i]) - f.answer) < tol(f.answer));
     if (q.type === "order") return JSON.stringify(response) === JSON.stringify(q.steps);
     return false;
   }
   // a short message about the most likely mistake behind a wrong response, or ""
   function diagnose(q, response) {
     if (q.type === "choice") return (q.msgs && q.msgs[round2(Number(response))]) || "";
-    if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => Math.abs(parse(response[x.field]) - x.answer) < 0.011); return m ? m.msg : ""; }
+    if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => Math.abs(parse(response[x.field]) - x.answer) < tol(x.answer)); return m ? m.msg : ""; }
     return "";
   }
   function correctText(q) {
     if (q.type === "text") return q.answer;
-    if (q.type === "choice") return fmt(q.answer) + (q.unit ? " " + q.unit : "");
+    if (q.type === "choice") return fmt(q.answer) + (q.unit ? (q.unit === "°" ? "" : " ") + q.unit : "");
     if (q.type === "number") return q.fields.map((f) => {
-      const val = fmt(f.answer) + (f.unit ? " " + f.unit : "");
+      const val = fmt(f.answer) + (f.unit ? (f.unit === "°" ? "" : " ") + f.unit : "");
       const label = (f.label || "").trim();
       if (!label) return val;
       return /[\/=]$/.test(label) ? label + " " + val : label + ": " + val; // "1 /" + 30 -> "1 / 30"

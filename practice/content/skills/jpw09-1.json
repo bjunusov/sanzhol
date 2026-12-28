@@ -1,0 +1,293 @@
+{
+ "id": "jpw09-1",
+ "title": "Дәрежелі өрнекті ықшамдап, мәнін табу",
+ "source": "Grade 7 textbooks, PW09.1",
+ "params": {
+  "A": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "s": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "h": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "x": {
+   "pick": [
+    -3,
+    -2,
+    2,
+    3
+   ]
+  },
+  "u": {
+   "pick": [
+    {
+     "v": -0.5,
+     "s": "−0,5"
+    },
+    {
+     "v": 0.5,
+     "s": "0,5"
+    },
+    {
+     "v": -2,
+     "s": "−2"
+    },
+    {
+     "v": 3,
+     "s": "3"
+    },
+    {
+     "v": -3,
+     "s": "−3"
+    }
+   ]
+  },
+  "w": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "ex": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "ey": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "z": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    10
+   ]
+  },
+  "mm": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "kk": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "r+s-k-h>=11",
+  "(k+h)%1==0",
+  "(m*n+p*q-k-1)%t==0",
+  "(m*n+p*q-k-1)/t>=3",
+  "2*mm-kk>=1&&2*mm-kk<=3",
+  "ex*g+1>=2",
+  "z!==c",
+  "Math.abs(u.v)!==0.5||ex*g<=4"
+ ],
+ "derive": {
+  "S": "x=>String(x).split('').map(c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','−':'⁻','+':'⁺','n':'ⁿ','m':'ᵐ'})[c]||c).join('')",
+  "N": "x=>{x=Number(x.toPrecision(12));let s=Math.abs(x).toFixed(10).replace(/0+$/,'').replace(/\\.$/,'');let [i,f]=s.split('.');if(i.length>4)i=i.replace(/\\B(?=(\\d{3})+$)/g,' ');return (x<0&&s!=='0'?'−':'')+i+(f?','+f:'')}",
+  "G": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+  "F": "(a,b)=>{if(b<0){a=-a;b=-b}const k=G(a,b)||1;a/=k;b/=k;const s=a<0?'−':'';a=Math.abs(a);return b===1?s+a:s+'('+a+'/'+b+')'}",
+  "PW": "(b,e)=>String(b)+(e===1?'':S(e))",
+  "MO": "(c,vs)=>{let t=vs.filter(p=>p[1]!==0).map(p=>p[0]+(p[1]===1?'':S(p[1]))).join('');if(!t)return N(c);return (c===1?'':c===-1?'−':N(c))+t}",
+  "P1": "r+s-k-h",
+  "P2": "h",
+  "e1": "PW(\"a\",P1)",
+  "e2": "PW(\"a\",P2)",
+  "e3": "PW(\"a\",r)",
+  "e4": "PW(\"a\",s)",
+  "v": "Math.pow(A,k)",
+  "As": "N(A)",
+  "o1": "N(v)",
+  "o2": "N(-v)",
+  "o3": "N(A*k)",
+  "o4": "N(Math.pow(A,k+1))",
+  "ks": "S(k)",
+  "K": "k+1",
+  "R": "(m*n+p*q-K)/t",
+  "v2": "Math.pow(x,K)",
+  "xs": "N(x)",
+  "q1": "N(v2)",
+  "q2": "N(-v2)",
+  "q3": "N(x*K)",
+  "q4": "N(Math.pow(x,K-1))",
+  "Sm": "S(m)",
+  "Sn": "S(n)",
+  "Sp": "S(p)",
+  "Sq": "S(q)",
+  "St": "S(t)",
+  "SR": "S(R)",
+  "SK": "S(K)",
+  "px": "j+ex",
+  "py": "j+ey",
+  "qx": "g",
+  "qy": "g",
+  "ax": "px*g-qx*j",
+  "by": "py*g-qy*j",
+  "spx": "S(px)",
+  "spy": "S(py)",
+  "sqx": "S(qx)",
+  "sqy": "S(qy)",
+  "sg": "S(g)",
+  "sj": "S(j)",
+  "val": "Math.pow(u.v,ex)*Math.pow(w,ey)",
+  "expr": "MO(1,[[\"a\",ex],[\"b\",ey]])",
+  "ax2": "ex",
+  "v3": "Math.pow(u.v,px*g-g*j)*Math.pow(w,py*g-g*j)",
+  "m1": "N(Math.pow(u.v,ax)*Math.pow(w,by))",
+  "simple": "MO(1,[[\"a\",ax],[\"b\",by]])",
+  "m2": "N(-Math.pow(u.v,ax)*Math.pow(w,by))",
+  "m3": "N(Math.pow(u.v,by)*Math.pow(w,ax))",
+  "m4": "N(u.v*ax+w*by)",
+  "m5": "N(Math.pow(u.v,ax+1)*Math.pow(w,by))",
+  "e": "2*mm-kk",
+  "z2": "F(Math.pow(z,e),c)",
+  "z3": "F(Math.pow(z,e),c*c*c)",
+  "z4": "F(c*Math.pow(z,e),1)",
+  "z5": "F(Math.pow(z,e+2),c)",
+  "smm": "S(mm)",
+  "s2m": "S(2*mm)",
+  "skk": "S(kk)",
+  "se": "S(e)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a = {As} болғанда ({e3} · {e4}) : ({e1} · {e2}) өрнегінің мәнін тап.",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен көрсеткіштерді қосып, азайтамыз: {r} + {s} − {P1} − {P2} = {k}. Сонда өрнек a{ks} болады, мәні {o1}."
+  },
+  {
+   "type": "text",
+   "text": "a = {xs} болғанда (a{Sm}){Sn} · (a{Sp}){Sq} : (a{SR}){St} өрнегінің мәнін тап.",
+   "options": [
+    "{q1}",
+    "{q2}",
+    "{q3}",
+    "{q4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Дәрежені дәрежеге шығарғанда көрсеткіштер көбейтіледі: {m}·{n} + {p}·{q} − {R}·{t} = {K}. Өрнек a{SK} = {q1}."
+  },
+  {
+   "type": "text",
+   "text": "a = {u.s}, b = {w} болғанда (a{spx}b{spy}){sg} : (a{sqx}b{sqy}){sj} өрнегінің мәнін тап.",
+   "options": [
+    "{m1}",
+    "{m2}",
+    "{m3}",
+    "{m5}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ықшамдағанда {simple} шығады. a = {u.s}, b = {w} мәндерін қойсақ, {m1}."
+  },
+  {
+   "type": "text",
+   "text": "a = {z} болғанда {c} · ({c}a⁻{smm})⁻² · a⁻{skk} өрнегінің мәнін тап.",
+   "options": [
+    "{z2}",
+    "{z3}",
+    "{z4}",
+    "{z5}"
+   ],
+   "answerIndex": "0",
+   "explain": "({c}a⁻{smm})⁻² = {c}⁻² · a{s2m}. Сонда өрнек a{se} : {c} болады, мәні {z2}."
+  }
+ ]
+}

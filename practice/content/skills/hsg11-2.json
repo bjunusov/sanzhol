@@ -1,0 +1,230 @@
+{
+ "id": "hsg11-2",
+ "title": "y = kx формуласы бойынша мәндерді табу",
+ "source": "Grade 6 textbooks, SG11.2",
+ "params": {
+  "a": {
+   "pick": [
+    -35,
+    -25,
+    -8,
+    -4,
+    8,
+    15,
+    17,
+    25,
+    35
+   ]
+  },
+  "x": {
+   "pick": [
+    -8,
+    -6,
+    -4,
+    -2,
+    2,
+    4,
+    6,
+    8
+   ]
+  },
+  "t": {
+   "pick": [
+    -6,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "m": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "n": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "d": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "mw": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "md": {
+   "pick": [
+    3,
+    5,
+    7,
+    9
+   ]
+  },
+  "mn": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "mj": {
+   "pick": [
+    -9,
+    -7,
+    -5,
+    -3,
+    3,
+    5,
+    7,
+    9
+   ]
+  },
+  "dec": {
+   "pick": [
+    false,
+    true
+   ]
+  },
+  "j2": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "n<d",
+  "mn<md",
+  "(mn%3!=0||md%3!=0)",
+  "j!=j2"
+ ],
+ "derive": {
+  "ks": "String(Math.round((a/10)*100)/100).replace('.',',').replace('-','−')",
+  "xs": "String(Math.round((x)*100)/100).replace('.',',').replace('-','−')",
+  "y": "String(Math.round((a*x/10)*100)/100).replace('.',',').replace('-','−')",
+  "w1": "String(Math.round((-a*x/10)*100)/100).replace('.',',').replace('-','−')",
+  "w2": "String(Math.round((a/10+x)*100)/100).replace('.',',').replace('-','−')",
+  "w3": "String(Math.round((x/(a/10))*100)/100).replace('.',',').replace('-','−')",
+  "ms": "String(Math.round((m)*100)/100).replace('.',',').replace('-','−')",
+  "tx": "String(Math.round((t)*100)/100).replace('.',',').replace('-','−')",
+  "ty": "String(Math.round((m*t)*100)/100).replace('.',',').replace('-','−')",
+  "u1": "String(Math.round((-t)*100)/100).replace('.',',').replace('-','−')",
+  "u2": "String(Math.round((m*m*t)*100)/100).replace('.',',').replace('-','−')",
+  "u3": "String(Math.round((m*t-m)*100)/100).replace('.',',').replace('-','−')",
+  "pA": "'('+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((m*t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "pB": "'('+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((-m*t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "pC": "'('+String(Math.round((m*t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "pD": "'('+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((m+t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "xx": "d*j",
+  "yy": "n*j",
+  "f": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "mx": "dec?mj*md/10:mj*md",
+  "mxs": "f(mx)",
+  "my": "-(mw*md+mn)*mx/md",
+  "ys": "f(my)",
+  "z1": "f(-my)",
+  "z2": "f(-(mw+mn)*mx/md)",
+  "z3": "f(-mw*mx)",
+  "x2": "d*j2",
+  "y2": "n*j2"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {ks}x болса, x = {xs} болғандағы y мәнін табыңыз.",
+   "options": [
+    "{y}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = {ks} ∙ ({xs}) = {y}."
+  },
+  {
+   "type": "text",
+   "text": "y = {ms}x болса, y = {ty} болатын x мәнін табыңыз.",
+   "options": [
+    "{tx}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = y : k = {ty} : ({ms}) = {tx}."
+  },
+  {
+   "type": "text",
+   "text": "Қай нүкте y = {ms}x тура пропорционалдығының графигіне тиісті?",
+   "options": [
+    "{pA}",
+    "{pB}",
+    "{pC}",
+    "{pD}"
+   ],
+   "answerIndex": "0",
+   "explain": "x мәнін формулаға қойғанда y шығуы керек: {ms} ∙ ({tx}) = {ty}."
+  },
+  {
+   "type": "number",
+   "text": "y = ({n}/{d})x. x = {xx} болғандағы y-ті және y = {y2} болғандағы x-ті табыңыз.",
+   "fields": [
+    {
+     "label": "x = {xx} болғанда y",
+     "answer": "yy"
+    },
+    {
+     "label": "y = {y2} болғанда x",
+     "answer": "x2"
+    }
+   ],
+   "explain": "y = ({n}/{d}) ∙ {xx} = {yy}; x = {y2} : ({n}/{d}) = {x2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "xx*d/n",
+     "msg": "y табу үшін x-ті ({n}/{d}) бөлшегіне көбейт."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "y = −{mw}({mn}/{md})x болса, x = {mxs} болғандағы y мәнін табыңыз.",
+   "options": [
+    "{ys}",
+    "{z1}",
+    "{z2}",
+    "{z3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аралас санды бұрыс бөлшекке айналдырып, ({mxs}) санына көбейтеміз. Таңбасын ескереміз: y = {ys}."
+  }
+ ]
+}

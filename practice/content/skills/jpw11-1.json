@@ -1,0 +1,205 @@
+{
+ "id": "jpw11-1",
+ "title": "Бүтін көрсеткішті дәрежелері бар сандық өрнекті есептеу",
+ "source": "Grade 7 textbooks, PW11.1",
+ "params": {
+  "p": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "i": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    -3,
+    -1
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "x": {
+   "pick": [
+    7,
+    11,
+    13,
+    17,
+    19
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "w": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  }
+ },
+ "where": [
+  "i!==j",
+  "Math.pow(p,i)<=125",
+  "Math.pow(p,j)<=128",
+  "i*m+j*n>=-3&&i*m+j*n<=4",
+  "i*m+j*n!==0",
+  "a-b+c>=1&&a-b+c<=2",
+  "s*u+w-2*t>=1&&s*u+w-2*t<=3"
+ ],
+ "derive": {
+  "S": "x=>String(x).split('').map(c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','−':'⁻','+':'⁺','n':'ⁿ','m':'ᵐ'})[c]||c).join('')",
+  "N": "x=>{x=Number(x.toPrecision(12));let s=Math.abs(x).toFixed(10).replace(/0+$/,'').replace(/\\.$/,'');let [i,f]=s.split('.');if(i.length>4)i=i.replace(/\\B(?=(\\d{3})+$)/g,' ');return (x<0&&s!=='0'?'−':'')+i+(f?','+f:'')}",
+  "G": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+  "F": "(a,b)=>{if(b<0){a=-a;b=-b}const k=G(a,b)||1;a/=k;b/=k;const s=a<0?'−':'';a=Math.abs(a);return b===1?s+a:s+'('+a+'/'+b+')'}",
+  "M": "N(m)",
+  "E": "N(i*m+j*n)",
+  "A": "Math.pow(p,i)",
+  "B": "Math.pow(p,j)",
+  "e": "i*m+j*n",
+  "sm": "S(m)",
+  "sn": "S(n)",
+  "o1": "e>0?N(Math.pow(p,e)):F(1,Math.pow(p,-e))",
+  "o2": "e>0?F(1,Math.pow(p,e)):N(Math.pow(p,-e))",
+  "o3": "\"−\"+Math.pow(p,Math.abs(e))",
+  "o4": "e+1>0?N(Math.pow(p,e+1)):F(1,Math.pow(p,-e-1))",
+  "ex": "a-b+c",
+  "v2": "Math.pow(x,ex)",
+  "sa": "S(a)",
+  "sb": "S(b)",
+  "sc": "S(c)",
+  "P2": "p*p",
+  "su": "S(u)",
+  "ss": "S(s)",
+  "st": "S(t)",
+  "sw": "S(w)",
+  "ex3": "s*u+w-2*t",
+  "v3": "Math.pow(p,ex3)",
+  "ten": "N(Math.pow(10,-k))",
+  "sk": "S(k)",
+  "se": "S(e)",
+  "h": "k+1",
+  "sh": "S(h)",
+  "v4": "Math.pow(p,2*k-h)",
+  "v4s": "2*k-h>=0?N(Math.pow(p,2*k-h)):F(1,Math.pow(p,h-2*k))",
+  "q1": "F(1,p)",
+  "q2": "N(p)",
+  "q3": "F(1,p*p)",
+  "q4": "N(p*p)",
+  "q5": "N(Math.pow(p,3))",
+  "q6": "\"1\""
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есепте: {A}{sm} · {B}{sn}",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{A} = {p} санының {i}-дәрежесі, {B} — {j}-дәрежесі. Көрсеткіші: {i}·({M}) + {j}·{n} = {E}. Мәні {o1}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: ({x}{sa} · {x}⁻{sb}) : {x}⁻{sc}",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v2"
+    }
+   ],
+   "explain": "Көрсеткіштері: {a} − {b} − (−{c}) = {ex}. Мәні {v2}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: ({p}⁻{su})⁻{ss} · ({P2}⁻¹){st} · {p}{sw}",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "v3"
+    }
+   ],
+   "explain": "Негізі {p}: көрсеткіші {u}·{s} − 2·{t} + {w} = {ex3}. Мәні {v3}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: 10⁻{sk} : {ten} + {p}⁰",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "2"
+    }
+   ],
+   "explain": "10⁻{sk} = {ten}, сондықтан бөлінді 1, ал {p}⁰ = 1. Барлығы 2."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: {p}⁻{sh} · {P2}{sk}",
+   "options": [
+    "{v4s}",
+    "{q3}",
+    "{q4}",
+    "{q5}"
+   ],
+   "answerIndex": "0",
+   "explain": "{P2} = {p}². Көрсеткіші: −{h} + 2·{k}. Мәні {v4s}."
+  }
+ ]
+}

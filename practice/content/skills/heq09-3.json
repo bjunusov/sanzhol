@@ -1,0 +1,174 @@
+{
+ "id": "heq09-3",
+ "title": "Қабаттасқан модульді теңдеуді шешу",
+ "source": "Grade 6 textbooks, EQ09.3",
+ "params": {
+  "q": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "x0": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "d>c",
+  "Math.abs(b)%k!==0||k===2",
+  "k*m!==a",
+  "c!==d",
+  "e>c"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "R": "two(q,-a,a)",
+  "one": "q+' = '+Z(a)",
+  "nr": "'түбірі жоқ'",
+  "zero": "q+' = 0'",
+  "R2": "two(q,-m,m)",
+  "w1": "two(q,-k*m,k*m)",
+  "w2": "q+' = '+Z(m)",
+  "am": "k*m",
+  "inn": "sm([[k,q],[b,'']])",
+  "D": "c+d",
+  "R3": "q+' = '+F(Math.min(D-b,-D-b),k)+' және '+q+' = '+F(Math.max(D-b,-D-b),k)",
+  "u1": "q+' = '+F(D-b,k)",
+  "u2": "q+' = '+F(-D+b,k)+' және '+q+' = '+F(D+b,k)",
+  "u3": "q+' = '+F(Math.min(d-c-b,c-d-b),k)+' және '+q+' = '+F(Math.max(d-c-b,c-d-b),k)",
+  "E": "e-c",
+  "R4": "q+' = '+F(Math.min(E-b,-E-b),k)+' және '+q+' = '+F(Math.max(E-b,-E-b),k)",
+  "v1": "q+' = '+F(Math.min(e+c-b,-e-c-b),k)+' және '+q+' = '+F(Math.max(e+c-b,-e-c-b),k)",
+  "v2": "q+' = '+F(E-b,k)",
+  "v3": "'түбірі жоқ'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n||{q}| − {a}| = 0",
+   "options": [
+    "{R}",
+    "{one}",
+    "{zero}",
+    "{nr}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль нөлге тең болса, |{q}| − {a} = 0, яғни |{q}| = {a}. Сонда {R}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n||{q}| + {a}| = 0",
+   "options": [
+    "{nr}",
+    "{R}",
+    "{zero}",
+    "{one}"
+   ],
+   "answerIndex": "0",
+   "explain": "|{q}| + {a} өрнегі әрқашан оң, ол нөлге тең бола алмайды. Түбірі жоқ."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n|{k}|{q}| − {am}| = 0",
+   "options": [
+    "{R2}",
+    "{w1}",
+    "{w2}",
+    "{nr}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}|{q}| = {am}, |{q}| = {m}. Сонда {R2}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n||{inn}| − {c}| = {d}",
+   "options": [
+    "{R3}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|{inn}| = {c} + {d} = {D} (ал {c} − {d} теріс, сондықтан ол жарамайды). Одан {R3}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n|{c} + |{inn}|| = {e}",
+   "options": [
+    "{R4}",
+    "{v1}",
+    "{v2}",
+    "{v3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{c} + |{inn}| оң, сондықтан |{inn}| = {e} − {c} = {E}. Сонда {R4}."
+  }
+ ]
+}

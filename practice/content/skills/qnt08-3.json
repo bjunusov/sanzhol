@@ -1,0 +1,95 @@
+{
+ "id": "qnt08-3",
+ "title": "ЕҮОБ, ЕКОЕ және көбейтінді бойынша екі санды табу",
+ "source": "Grade 8 textbooks, NT08-3",
+ "params": {
+  "d": {
+   "pick": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+   ]
+  },
+  "k": {
+   "pick": [
+    6,
+    10,
+    12,
+    14,
+    15,
+    18,
+    20,
+    21,
+    30,
+    35,
+    42
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "L": "d*k",
+  "pr": "d*d*k",
+  "pairs": "Array.from({length:k},(_,i)=>i+1).filter(u=>k%u==0&&u<k/u&&G(u,k/u)==1).map(u=>[d*u,d*k/u])",
+  "J": "(l)=>l.map(p=>p[0]+' және '+p[1]).join('; ')",
+  "ans": "J(pairs)",
+  "all": "Array.from({length:k},(_,i)=>i+1).filter(u=>k%u==0&&u<=k/u).map(u=>[d*u,d*k/u])",
+  "wr": "[...new Set([J(pairs.slice(1)),J(pairs.slice(0,-1)),J(all.length>pairs.length?all:pairs.concat([[2*d,L]])),J(pairs.map(p=>[p[0]/d,p[1]/d])),J(pairs.map(p=>[p[0]+d,p[1]-d])),J([[d,L]])])].filter(s=>s&&s!==J(pairs))",
+  "np": "pairs.length"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ЕҮОБ(a; b) = {d}, ЕКОЕ(a; b) = {L} және a < b. Осындай барлық жұптарды табыңыз.",
+   "options": [
+    "{ans}",
+    "{wr.0}",
+    "{wr.1}",
+    "{wr.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "a = {d}x, b = {d}y, x · y = {k}, x пен y өзара жай. Жұптар: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "ЕҮОБ(a; b) = {d}, a · b = {pr} және a < b. Осындай барлық жұптарды табыңыз.",
+   "options": [
+    "{ans}",
+    "{wr.0}",
+    "{wr.1}",
+    "{wr.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "x · y = {pr} : ({d} · {d}) = {k}, x пен y өзара жай. Жұптар: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "ЕКОЕ(a; b) = {L}, a · b = {pr} және a < b. Осындай барлық жұптарды табыңыз.",
+   "options": [
+    "{ans}",
+    "{wr.0}",
+    "{wr.1}",
+    "{wr.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "ЕҮОБ = a · b : ЕКОЕ = {d}. Сонда x · y = {k}, x пен y өзара жай: {ans}."
+  },
+  {
+   "type": "number",
+   "text": "ЕҮОБ(a; b) = {d}, ЕКОЕ(a; b) = {L}. a < b болатын неше (a; b) жұбы бар?",
+   "fields": [
+    {
+     "answer": "np"
+    }
+   ],
+   "explain": "x · y = {k} болатын өзара жай жұптар саны {np}: {ans}."
+  }
+ ]
+}

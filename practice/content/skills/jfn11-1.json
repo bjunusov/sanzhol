@@ -1,0 +1,158 @@
+{
+ "id": "jfn11-1",
+ "title": "y = ax² және y = ax³ графиктерін салу",
+ "source": "Grade 7 textbooks, FN11.1",
+ "params": {
+  "c": {
+   "pick": [
+    {
+     "n": 1,
+     "d": 1
+    },
+    {
+     "n": 2,
+     "d": 1
+    },
+    {
+     "n": 1,
+     "d": 2
+    },
+    {
+     "n": -1,
+     "d": 1
+    },
+    {
+     "n": -2,
+     "d": 1
+    },
+    {
+     "n": -1,
+     "d": 2
+    }
+   ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "w": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "x": {
+   "pick": [
+    2,
+    3
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "P": "(v)=>v<0?'('+Z(v)+')':Z(v)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "CT": "(c,s)=>c==1?s:c==-1?'−'+s:Z(c)+s",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "LN": "(k,b)=>'y = '+(k==0?Z(b):CT(k,'x')+SG(b))",
+  "FC": "(n,d,s)=>{const t=FR(n,d);return t=='1'?s:t=='−1'?'−'+s:t+s}",
+  "EQ": "(a,b,c)=>{let s=a==0?'':CT(a,'x');if(b!=0)s+=s?(b>0?' + ':' − ')+CT(Math.abs(b),'y'):CT(b,'y');return s+' = '+Z(c)}",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "CURVE": "(a,p)=>{const m=Math.min(4,Math.pow(6/Math.abs(a),1/p));return Array.from({length:41},(_,i)=>{const x=(i-20)*m/20;return [x,Math.max(-6,Math.min(6,a*Math.pow(x,p)))]})}",
+  "a": "c.n/c.d",
+  "pts": "CURVE(a,p)",
+  "pw": "p==2?'x²':'x³'",
+  "opw": "p==2?'x³':'x²'",
+  "o0": "'y = '+FC(c.n,c.d,pw)",
+  "o1": "'y = '+FC(-c.n,c.d,pw)",
+  "o2": "'y = '+FC(Math.abs(c.n)==1&&c.d==1?2*c.n:c.d,Math.abs(c.n)==1&&c.d==1?1:c.n,pw)",
+  "o3": "'y = '+FC(c.n,c.d,opw)",
+  "kf": "'y = '+CT(s*w,'x²')",
+  "sm": "'y = '+FC(s,w,'x²')",
+  "row": "(m)=>'y: '+[-x,-1,0,1,x].map(t=>Z(m(t))).join('; ')",
+  "xs": "'x: −'+x+'; −1; 0; 1; '+x",
+  "r0": "row(t=>s*w*t*t)",
+  "r1": "row(t=>s*w*t*Math.abs(t))",
+  "r2": "row(t=>s*w*2*t)",
+  "r3": "row(t=>-s*w*t*t)",
+  "g0": "'y = '+CT(-s*w,'x²')",
+  "h1": "'y = '+CT(-s*w,'x³')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Графиктің пішіні мен тармақтарының бағытына қараймыз, содан соң x = 1 не x = 2 нүктесіндегі мәнді тексереміз: {o0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "graphs": [
+     {
+      "points": "pts"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{kf} функциясының графигін салу үшін кесте толтырылды. {xs}. Қай жол дұрыс?",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр x-ті квадраттап, коэффициентке көбейтеміз. {r0}."
+  },
+  {
+   "type": "text",
+   "text": "{kf} және {sm} параболаларының қайсысының тармақтары Oy өсіне жақынырақ орналасады?",
+   "options": [
+    "{kf}",
+    "{sm}",
+    "Екеуі бірдей орналасады"
+   ],
+   "answerIndex": "0",
+   "explain": "a-ның модулі үлкен болса, парабола тармақтары Oy өсіне жақын болады."
+  },
+  {
+   "type": "text",
+   "text": "{kf} функциясының графигін Ox өсіне қатысты симметриялы түрлендірсек, қай функцияның графигі шығады?",
+   "options": [
+    "{g0}",
+    "{kf}",
+    "{h1}",
+    "y = {w}x"
+   ],
+   "answerIndex": "0",
+   "explain": "Ox өсіне қатысты симметрияда y-тің таңбасы өзгереді: {g0}."
+  }
+ ]
+}

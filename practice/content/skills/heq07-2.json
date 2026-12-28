@@ -1,0 +1,221 @@
+{
+ "id": "heq07-2",
+ "title": "Берілген шарт бойынша параметрдің мәнін табу",
+ "source": "Grade 6 textbooks, EQ07.2",
+ "params": {
+  "a": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "r": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1.5,
+    -0.5,
+    -0.2,
+    0.2,
+    0.4,
+    0.5,
+    1.5,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "A": {
+   "pick": [
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "t": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "K": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "M": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "N0": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "kind": {
+   "pick": [
+    {
+     "s": "оң",
+     "i": 0
+    },
+    {
+     "s": "теріс",
+     "i": 1
+    }
+   ]
+  },
+  "form": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "a!==c",
+  "(a-c)*r-b!==0",
+  "t!==p",
+  "(k+A)*t-p*A!==0",
+  "k+A!==0"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "n": "Math.round(((a-c)*r-b)*10)/10",
+  "eq": "a+'x − '+b+' = '+c+'x + n'",
+  "rz": "Z(r)",
+  "tz": "Z(t)",
+  "o0": "'n = '+Z(n)",
+  "o1": "'n = '+Z(Math.round(((a+c)*r-b)*10)/10)",
+  "o2": "'n = '+Z(Math.round(((a-c)*r+b)*10)/10)",
+  "o3": "'n = '+Z(-n)",
+  "m": "(k+A)*t-p*A",
+  "rhs": "sm([[m,''],[p,'a']])",
+  "lhs": "'('+k+' + a)x'",
+  "p0": "'a = '+Z(A)",
+  "p1": "'a = '+F(m+k*t,t-p)",
+  "p2": "'a = '+Z(-A)",
+  "p3": "'a = '+F(m-k*t,t+p)",
+  "q0": "'a = '+Z(K)",
+  "q1": "'a = '+Z(-K)",
+  "q2": "'a = 0'",
+  "q3": "'a = '+F(M,K)",
+  "teq": "['b + y = '+N0, 'y − '+N0+' = b', 'x : b = −'+N0][form]",
+  "conds": "['b < '+N0, 'b > '+N0, 'b = '+N0, 'b > −'+N0, 'b < −'+N0, 'b < 0', 'b > 0']",
+  "good": "form===0?(kind.i===0?0:1):form===1?(kind.i===0?3:4):(kind.i===0?5:6)",
+  "g0": "conds[good]",
+  "g1": "form===0?conds[kind.i===0?1:0]:form===1?conds[kind.i===0?4:3]:conds[kind.i===0?6:5]",
+  "g2": "form===2?'b = '+N0:conds[form===0?2:6]",
+  "g3": "form===0?'b < 0':form===1?'b < 0':'b < '+N0",
+  "root": "['y = '+N0+' − b', 'y = b + '+N0, 'x = −'+N0+' · b'][form]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{eq} теңдеуінің түбірі {rz} болатындай етіп, n санын таңдаңдар.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x орнына {rz} қоямыз да, n санын табамыз: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "a-ның қандай мәнінде {lhs} = {rhs} теңдеуінің түбірі {tz} санына тең болады?",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x орнына {tz} қоямыз, шыққан теңдеуден a-ны табамыз: {p0}."
+  },
+  {
+   "type": "text",
+   "text": "a-ның қандай мәнінде (a − {K})x = {M} теңдеуінің түбірі болмайды?",
+   "options": [
+    "{q0}",
+    "{q1}",
+    "{q2}",
+    "{q3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x алдындағы көбейткіш 0 болса, 0 · x = {M} шығады, мұндай x жоқ. Демек, {q0}."
+  },
+  {
+   "type": "text",
+   "text": "b-ның қандай мәнінде {teq} теңдеуінің түбірі {kind.s} сан болады?",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбірді b арқылы өрнектейміз: {root}. Ол {kind.s} болуы үшін {g0}."
+  }
+ ]
+}

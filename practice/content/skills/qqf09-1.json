@@ -1,0 +1,124 @@
+{
+ "id": "qqf09-1",
+ "title": "y = ax² + bx + c графигін салу",
+ "source": "Grade 8 textbooks, QF09.1",
+ "params": {
+  "a": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "ca": {
+   "pick": [
+    -3,
+    -2,
+    2,
+    3
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "a*m*m+n!=0",
+  "Math.abs(m)!=Math.abs(n)",
+  "ca*m*m+n!=0",
+  "Math.abs(a*m*m+n)<=7"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "K": "(c)=>c==1?'':c==-1?'−':Z(c)",
+  "Q": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "V": "(a,m,n)=>(m==0?K(a)+'x²':K(a)+'(x'+SG(-m)+')²')+SG(n)",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
+  "PAR": "(a,m,n,X,Y,from)=>{const lim=a>0?Y:-Y,w=Math.sqrt((lim-n)/a),lo=Math.max(-X,m-w,from===undefined?-X:from),hi=Math.min(X,m+w),xs=[];for(let i=0;i<=36;i++)xs.push(lo+(hi-lo)*i/36);if(m>lo&&m<hi)xs.push(m);xs.sort((p,q)=>p-q);return xs.map(x=>[Math.round(x*10000)/10000,Math.max(-Y,Math.min(Y,Math.round(a*(x-m)**2*10000+n*10000)/10000))])}",
+  "g": "PAR(a,m,n,6,7)",
+  "c": "a*m*m+n",
+  "f": "Q(ca,-2*ca*m,ca*m*m+n)",
+  "fv": "V(ca,m,n)",
+  "sf": "Q(a,-2*a*m,a*m*m+n)",
+  "L": "(a,m,n)=>PT(m-1,a+n)+', '+PT(m,n)+', '+PT(m+1,a+n)",
+  "k0": "U('y = '+Q(a,-2*a*m,a*m*m+n),['y = '+Q(a,2*a*m,a*m*m+n),'y = '+Q(-a,2*a*m,a*m*m+n),'y = '+Q(a,-2*a*m,a*m*m-n),'y = '+Q(a,-2*a*m,n)])",
+  "k1": "U('y = '+V(ca,m,n),['y = '+V(ca,-m,n),'y = '+V(ca,m,ca*m*m+n),'y = '+V(ca,m,2*ca*m*m+n),'y = '+V(ca,m,-n),'y = '+V(ca,ca*m,n)])",
+  "k2": "U(L(a,m,n),[L(a,-m,n),L(-a,m,n),L(a,m,a*m*m+n),L(2*a,m,n)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбесін, тармақ бағытын және Oy осімен қиылысуын ({c}) тексереміз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = {f} функциясының графигін салу үшін толық квадратты айырыңдар.",
+   "options": [
+    "{k1.0}",
+    "{k1.1}",
+    "{k1.2}",
+    "{k1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a-ны x-і бар мүшелерден жақша сыртына шығарып, толық квадрат құрамыз: y = {fv}."
+  },
+  {
+   "type": "text",
+   "text": "y = {sf} параболасын салу үшін төбесін және оның екі жағынан бір бірлік қашықтықтағы нүктелерді белгілейміз. Қай үш нүкте дұрыс?",
+   "options": [
+    "{k2.0}",
+    "{k2.1}",
+    "{k2.2}",
+    "{k2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбесі ({m}; {n}). x-тің көрші мәндерін формулаға қоямыз."
+  }
+ ]
+}
