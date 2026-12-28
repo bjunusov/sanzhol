@@ -63,15 +63,19 @@
   td.n[data-open]{cursor:pointer}
   @media print{.noprint,header.top{display:none!important}body{background:#fff}.box{border:0}.stat{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pbar i,.hb i,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   .tag2{display:inline-block;background:#eef3f9;border-radius:8px;padding:2px 8px;font-size:13px;margin:2px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:#f4f7fb;padding:8px 0;margin:6px 0 10px}
+.tabs button{font:inherit;font-weight:700;font-size:15px;white-space:nowrap;padding:9px 14px;border-radius:10px;border:2px solid #dde5ee;background:#fff;color:#3a4a5c;cursor:pointer}
+.tabs button.on{background:#2f7de1;border-color:#2f7de1;color:#fff}
 </style>
 </head>
 <body>
 <header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">диагностика · нәтижелер</span> <a href="diag.html" style="margin-left:14px">Тест жасау</a></header>
 <main id="app">
   <h1>Нәтижелер</h1>
+  <nav id="tabs" class="tabs"><button data-t="prac">📈 Жаттығу белсенділігі</button><button data-t="tests">📝 Тесттер</button><button data-t="ros">👥 Топ тізімдері</button><button data-t="bk">💾 Көшірме</button></nav>
   <p class="sub">ZipGrade-тен CSV файлды жүктеңіз → нәтиже оқушы мен дағды бойынша көрсетіледі. Деректер осы браузерде сақталады.</p>
 
-  <section class="box"><h2 style="margin-top:0">1. ZipGrade нәтижесін жүктеу</h2>
+  <section data-tab="tests" class="box"><h2 style="margin-top:0">1. ZipGrade нәтижесін жүктеу</h2>
     <div class="row"><label>Тест <select id="test"></select></label>
       <label>Топ (мысалы 6А) <input type="text" id="grp" size="10"></label>
       <input type="file" id="file" accept=".csv,text/csv" multiple></div>
@@ -79,13 +83,13 @@
     <div class="row"><button class="dbtn solid" id="imp" disabled>Жүктеу</button><span id="imsg" class="sub"></span></div>
   </section>
 
-  <section class="box"><h2 style="margin-top:0">1б. Онлайн тест нәтижелері (оқушылардан келген кодтар)</h2>
+  <section data-tab="tests" class="box"><h2 style="margin-top:0">1б. Онлайн тест нәтижелері (оқушылардан келген кодтар)</h2>
     <p class="sub">Оқушылар жіберген кодтарды (SZ1.… деп басталады) осында қойыңыз — бірден көп болуы мүмкін, әрқайсысы жаңа жолдан. Мұғалімнің браузерінде сақталған тест кілтімен автоматты тексеріледі.</p>
     <textarea id="codes" style="width:100%;height:110px;font:13px monospace;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:8px" placeholder="SZ1.…"></textarea>
     <div class="row"><button class="dbtn solid" id="impc">Кодтарды жүктеу</button><span id="cmsg" class="sub"></span></div>
   </section>
 
-  <section class="box"><h2 style="margin-top:0">2. Талдау</h2>
+  <section data-tab="tests" class="box"><h2 style="margin-top:0">2. Талдау</h2>
     <div class="filters">
       <label>Топ <select id="gf"></select></label>
       <label>Тест <select id="tf"></select></label>
@@ -101,7 +105,7 @@
 </div>
     <div id="out"><p class="sub">Әзірге нәтиже жоқ.</p></div>
   </section>
-  <section class="box" id="prac"><h2 style="margin-top:0">3. Сайттағы жаттығу белсенділігі (оқушылардың есептері)</h2>
+  <section data-tab="prac" class="box" id="prac"><h2 style="margin-top:0">3. Сайттағы жаттығу белсенділігі (оқушылардың есептері)</h2>
     <p class="sub">Оқушы сайттағы «🏅 Менің жетістіктерім» бетінен код жасап жібереді (SP1.… деп басталады). Кодтарды осында қойыңыз — кім қанша жаттыққанын көресіз. Ай сайын жаңа код сұрап тұрсаңыз, өзгерісті де көресіз.</p>
     <textarea id="pcodes" style="width:100%;height:90px;font:13px monospace;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:8px" placeholder="SP1.…"></textarea>
     <div class="row"><button class="dbtn solid" id="pimp">Кодтарды жүктеу</button><span id="pmsg" class="sub"></span></div>
@@ -113,15 +117,15 @@
     <div class="box" style="margin-top:12px"><b>🏁 Сыныптық челлендж</b><p class="sub">Топқа ортақ мақсат (мысалы «осы аптада барлығы 500 дұрыс жауап»). Нәтиже оқушылардың жүктелген есептерінен есептеледі.</p><div class="row"><input id="cht" placeholder="Атауы" size="24"><label>Мақсат <input id="chg" type="number" value="500" style="width:90px"></label><label>Басы <input id="chs" type="date"></label><label>Соңы <input id="che" type="date"></label><button class="dbtn solid" id="chmk">Сілтеме жасау</button></div><div id="chout"></div></div>
   </section>
 
-  <section class="box"><b>Қағаз тест нәтижесін ZipGrade-сіз енгізу:</b> <a href="scan.html">жауап парағын басып шығарып, телефонмен сканерлеу →</a></section>
-  <section class="box" id="ros"><h2 style="margin-top:0">4. Топ тізімдері (бір рет сақтаңыз)</h2>
+  <section data-tab="tests" class="box"><b>Қағаз тест нәтижесін ZipGrade-сіз енгізу:</b> <a href="scan.html">жауап парағын басып шығарып, телефонмен сканерлеу →</a></section>
+  <section data-tab="ros" class="box" id="ros"><h2 style="margin-top:0">4. Топ тізімдері (бір рет сақтаңыз)</h2>
     <p class="sub">Топтың оқушыларын сақтаңыз. Сонда: (1) кім тест тапсырмағаны немесе есеп жібермегені көрінеді; (2) аттар әртүрлі жазылса да («Айгерім С.» және «Айгерім Сейтқызы») бір оқушы болып біріктіріледі.</p>
     <div class="row"><label>Топ <select id="rg"></select></label><input type="text" id="rgn" placeholder="Жаңа топ аты, мысалы 6А" size="22"></div>
     <textarea id="rn" style="width:100%;height:130px;font:15px sans-serif;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:8px" placeholder="Әр оқушы — жаңа жолдан (Excel-ден көшіріп қоюға болады)"></textarea>
     <div class="row"><button class="dbtn solid" id="rsave">Тізімді сақтау</button><button class="dbtn" id="rdel">Топты жою</button><span class="sub" id="rmsg"></span></div>
   </section>
 
-  <section class="box" id="bk"><h2 style="margin-top:0">5. Сақтық көшірме</h2>
+  <section data-tab="bk" class="box" id="bk"><h2 style="margin-top:0">5. Сақтық көшірме</h2>
     <p class="sub" id="bkinfo"></p>
     <div class="row"><button class="dbtn solid" id="exp">Барлық оқушыларды сақтау (көшірме)</button>
       <label class="dbtn">Көшірмеден қалпына келтіру <input type="file" id="imp2" accept=".json" hidden></label>
@@ -133,6 +137,16 @@
   <section id="student" class="box" hidden></section>
 </main>
 <script src="engine.js?v=__V__"></script>
+<script>
+(() => { // tabs: show one group of sections at a time
+  const tabs = document.getElementById("tabs"), secs = [...document.querySelectorAll("[data-tab]")];
+  const show = (t) => { secs.forEach((x) => (x.hidden = x.dataset.tab !== t)); [...tabs.children].forEach((b) => b.classList.toggle("on", b.dataset.t === t)); };
+  tabs.onclick = (e) => { const b = e.target.closest("button"); if (b) { show(b.dataset.t); try { localStorage.setItem("sanzhol.resTab", b.dataset.t); } catch (er) {} } };
+  let t = "prac"; try { t = localStorage.getItem("sanzhol.resTab") || (localStorage.getItem("sanzhol.practice") ? "prac" : "tests"); } catch (e) {}
+  show(t);
+  window.showResTab = show;
+})();
+</script>
 <script src="results.js?v=__V__"></script>
 </body>
 </html>
