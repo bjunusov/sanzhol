@@ -46,6 +46,7 @@ async function route() {
     if (page === "map") return mapPage(index);
     if (page === "placement") return placementPage(index);
     if (page === "duel") return duelPage(index, a);
+    if (page === "quiz") return quizPage(index, a);
     if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
@@ -137,7 +138,7 @@ function bindAutoHw(index) {
 function teacherPage(index) {
   const L = (href, t, sub) => `<a class="card" href="${href}"><b>${t}</b><span>${sub}</span></a>`;
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}${autoHwBox()}
-    <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
+    <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("quiz.html", "🎯 Сынып викторинасы (Kahoot сияқты)", "Тақырып таңдаңыз: оқушылар бірдей сұрақтарды уақытпен шешеді, жеңімпаздар тақтасы шығады")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
     <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("class-report.html", "Сынып есебі (әкімшілікке)", "Бір беттік есеп: белсенділік, минут, үй тапсырмасы, қиын дағдылар")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
     <h2>3. Қызықтыру</h2>${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
     <h2>Мазмұн</h2>${L("studio.html", "Контент студиясы", "Дағдыларды өңдеу")}`;
@@ -362,6 +363,46 @@ function bindRem() {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })); a.download = "sanzhol-eske-salu.ics"; document.body.appendChild(a); a.click(); a.remove();
     go.textContent = "Файл жүктелді ✓";
   };
+}
+// ---- Class quiz (Kahoot-style, no server): same questions for everybody, timed, speed + streak points; result code goes to the teacher
+function quizPage(index, codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.k || !d.k.length || !d.n) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  const prof = store.get("sanzhol.profile", {});
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 ${esc(d.t)}</h1>
+    <p class="sub">${d.n} сұрақ, әрқайсысына ${d.sec} секунд. Жылдам әрі дұрыс жауап көп ұпай береді, қатарынан дұрыс жауап қосымша ұпай. Кідіртуге болмайды!</p>
+    <label class="sub">Аты-жөнің<input id="qn" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 12px" value="${esc(prof.n || "")}"></label>
+    <button class="btn" id="qgo">Бастау</button>`;
+  document.getElementById("qgo").onclick = () => {
+    const me = document.getElementById("qn").value.trim(); if (!me) { document.getElementById("qn").focus(); return; }
+    store.set("sanzhol.profile", Object.assign(prof, { n: me }));
+    const queue = Array.from({ length: d.n }, (_, i) => d.k[i % d.k.length]);
+    reviewNext({ index, queue, i: -1, res: [], retried: new Set(), quiz: { d, me, pts: 0, streak: 0, ok: 0, t0: Date.now(), qt: 0, timer: null, cur: null } });
+  };
+}
+function quizStartTimer(s) {
+  const Q = s.review.quiz; Q.cur = s; Q.qt = Date.now(); clearTimeout(Q.timer);
+  app.insertAdjacentHTML("afterbegin", `<div class="qtimer" id="qtimer"><i style="width:100%"></i></div>`);
+  const bar = document.querySelector("#qtimer i"); requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${Q.d.sec}s linear`; bar.style.width = "0%"; }));
+  Q.timer = setTimeout(() => { if (!s.done && Q.cur === s && document.getElementById("qtimer")) answer(s, "__t", null); }, Q.d.sec * 1000);
+}
+function quizScore(s, right, timeout) { // returns the HTML note for this question
+  const Q = s.review.quiz; clearTimeout(Q.timer);
+  const el = Math.min(Q.d.sec * 1000, Date.now() - Q.qt); let gain = 0;
+  if (right) { Q.streak++; Q.ok++; gain = Math.round(1000 * (1 - el / (2 * Q.d.sec * 1000))) + Math.min(Q.streak - 1, 5) * 100; } else Q.streak = 0;
+  Q.pts += gain;
+  return `<div class="fb ${right ? "good" : "miss"}">${timeout ? "⏰ Уақыт бітті. " : ""}${right ? `+${gain} ұпай${Q.streak > 1 ? ` · 🔥 ${Q.streak} қатар` : ""}` : "0 ұпай"} <small style="float:right">${Q.pts}</small></div>`;
+}
+async function quizSummary(R) {
+  const Q = R.quiz, N = R.queue.length, tt = Math.round((Date.now() - Q.t0) / 1000);
+  const rep = { q: Q.d.id, n: Q.me, g: Q.d.g || "", sc: Q.pts, ok: Q.ok, N, tt };
+  const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const codeStr = "QZ1." + b64u(new TextEncoder().encode(JSON.stringify(rep))), msg = `Санжол викторинасы «${Q.d.t}»: ${Q.me} — ${Q.pts} ұпай (${Q.ok}/${N})\n${codeStr}`;
+  addXP(Math.min(60, Math.round(Q.pts / 200)));
+  app.innerHTML = `<div class="big">${Q.ok >= N * 0.8 ? "🏆" : "💪"}</div><div class="score">${Q.pts} ұпай</div><p class="sub" style="text-align:center">${Q.ok} / ${N} дұрыс · ${tt} секунд</p>
+    <p class="sub">Мына кодты мұғалімге жібер: ол жеңімпаздар тақтасын көрсетеді.</p><textarea id="qzc" readonly style="width:100%;height:80px;font:12px monospace;box-sizing:border-box">${esc(codeStr)}</textarea>
+    <a class="btn" target="_blank" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a><button class="btn alt" id="qzcp">Көшіру</button>
+    <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
+  document.getElementById("qzcp").onclick = async () => { try { await navigator.clipboard.writeText(codeStr); document.getElementById("qzcp").textContent = "Көшірілді ✓"; } catch (e) { document.getElementById("qzc").select(); } };
 }
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
@@ -812,6 +853,7 @@ async function reviewNext(R) {
 }
 function reviewSummary(R) {
   if (R.duel) return duelSummary(R);
+  if (R.quiz) return quizSummary(R);
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
   if (R.res.length) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
   const streak = reviewStreak();
@@ -822,14 +864,16 @@ function reviewSummary(R) {
 }
 
 function next(s) {
-  const du = s.review && s.review.duel;
-  if (du) { const orig = Math.random; Math.random = mulberry(du.d.s + s.review.i * 9973); try { s.q = E.makeQuestion(s.skill); } finally { Math.random = orig; } }
+  const R = s.review, seed = R && R.duel ? R.duel.d.s : R && R.quiz ? R.quiz.d.s : null;
+  if (seed !== null) { const orig = Math.random; Math.random = mulberry(seed + R.i * 9973); try { s.q = E.makeQuestion(s.skill); } finally { Math.random = orig; } }
   else s.q = E.makeQuestion(s.skill);
   s.done = false;
   draw(s);
+  if (R && R.quiz) quizStartTimer(s);
 }
 
 function meter(s) {
+  if (s.review && s.review.quiz) return `<a class="back" href="#/">← Шығу</a><p class="sub">🎯 ${s.review.i + 1} / ${s.review.queue.length} · ${s.review.quiz.pts} ұпай</p><div class="meter" hidden><i></i><span></span></div>`;
   if (s.review) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🔁 Қайталау: ${s.review.i + 1} / ${s.review.queue.length}</p>
     <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
@@ -900,14 +944,15 @@ function answer(s, response, el) {
   recordPractice(right); if (right) hwTick(s.meta.id);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
-  document.getElementById("msg").innerHTML = (right ? `<div class="fb good">✅ Дұрыс!</div>` : `<div class="fb miss"><small>Дұрыс жауап</small><b>${rich(E.correctText(q))}</b></div>`) +
+  const qnote = s.review && s.review.quiz ? quizScore(s, right, response === "__t") : "";
+  document.getElementById("msg").innerHTML = qnote + (right ? (qnote ? "" : `<div class="fb good">✅ Дұрыс!</div>`) : `<div class="fb miss"><small>Дұрыс жауап</small><b>${rich(E.correctText(q))}</b></div>`) +
     (!right && E.diagnose(q, response) ? `<div class="how wrongx" style="background:#fff3cd;border-color:#f0d27a"><b>💡 Ықтимал қате:</b> ${rich(E.diagnose(q, response))}</div>` : "") +
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
   if (s.review) {
     const R = s.review, id = s.meta.id;
     R.res.push({ id, right });
-    if (!right && !R.duel && !R.retried.has(id)) { R.retried.add(id); R.queue.push(id); } // a missed skill comes back once, later in the same session
+    if (!right && !R.duel && !R.quiz && !R.retried.has(id)) { R.retried.add(id); R.queue.push(id); } // a missed skill comes back once, later in the same session
     const lastQ = R.i >= R.queue.length - 1;
     app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${lastQ ? "Нәтижені көру" : "Келесі"}</button><button class="btn alt" id="stop">Аяқтау</button>`);
     document.getElementById("next").onclick = () => (lastQ ? reviewSummary(R) : reviewNext(R));
