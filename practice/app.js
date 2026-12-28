@@ -108,13 +108,39 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   return `<div class="today"><b>📋 Бүгін</b> <small class="sub">${rows.length} оқушы · деректер ${newest}</small>${items.length ? `<ul>${items.join("")}</ul>` : `<p class="sub">✅ Бәрі жақсы: шұғыл ештеңе жоқ.</p>`}</div>`;
 }
 
+// ---- Auto homework: next week's homework from the weakest skills of a group, one click
+function autoHwBox() {
+  const reps = store.get("sanzhol.practice", []); if (!reps.length) return "";
+  const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
+  return `<div class="today" style="border-color:#9bd3ac"><b>⚡ Келесі апта үшін үй тапсырмасы</b><p class="sub">Топтың ең әлсіз дағдыларынан тапсырманы өзі жасайды. Мерзімі — 7 күн.</p>
+    <select id="ahg" style="font-size:16px;padding:6px">${groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select>
+    <button class="btn" id="ahgo" style="margin-top:8px">Жасау</button><div id="ahout"></div></div>`;
+}
+function bindAutoHw(index) {
+  const go = document.getElementById("ahgo"); if (!go) return;
+  go.onclick = () => {
+    const g = document.getElementById("ahg").value, today = new Date().toISOString().slice(0, 10), latest = {};
+    for (const x of store.get("sanzhol.practice", [])) if ((x.group || "") === g && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
+    const cnt = {}; for (const r of Object.values(latest)) for (const y of r.s) if (!y[2] && y[1] < 60) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
+    let ids = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([id]) => id).filter((id) => findSkill(index, id)).slice(0, 5);
+    const out = document.getElementById("ahout");
+    if (ids.length < 3) { out.innerHTML = `<p class="sub">Әлсіз дағдылар аз (${ids.length}). «Үй тапсырмасы» бетінде өзіңіз таңдаңыз.</p><a class="btn alt" href="homework.html" style="display:block;text-align:center;text-decoration:none">Қолмен жасау</a>`; return; }
+    const A = store.get("sanzhol.assign", []), mt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45, due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    const d = { id: "h" + Date.now().toString(36), t: "Қайталау: " + ids.length + " дағды", g, d: due, m: "n", n: 5, mt, sk: ids };
+    A.push({ ...d, created: today, auto: true }); store.set("sanzhol.assign", A);
+    const link = new URL("./#/hw/" + packJ(d), location.href).href, msg = `Үй тапсырмасы (${due} дейін): ${link}`;
+    out.innerHTML = `<p class="sub">Дайын: ${ids.map((id) => esc(code(id))).join(", ")}. Сілтемені оқушыларға жіберіңіз.</p><textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea>
+      <a class="btn" target="_blank" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a>`;
+  };
+}
 function teacherPage(index) {
   const L = (href, t, sub) => `<a class="card" href="${href}"><b>${t}</b><span>${sub}</span></a>`;
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}${autoHwBox()}
     <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
     <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("class-report.html", "Сынып есебі (әкімшілікке)", "Бір беттік есеп: белсенділік, минут, үй тапсырмасы, қиын дағдылар")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
     <h2>3. Қызықтыру</h2>${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
     <h2>Мазмұн</h2>${L("studio.html", "Контент студиясы", "Дағдыларды өңдеу")}`;
+  bindAutoHw(index);
 }
 
 const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.skills.length;
