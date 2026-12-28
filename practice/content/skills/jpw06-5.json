@@ -1,0 +1,158 @@
+{
+ "id": "jpw06-5",
+ "title": "Квадраты немесе кубы бойынша санды тауып, есептеу",
+ "source": "Grade 7 textbooks, PW06.5",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "w": {
+   "pick": [
+    {
+     "n": 1,
+     "d": 2
+    },
+    {
+     "n": 1,
+     "d": 3
+    },
+    {
+     "n": 2,
+     "d": 3
+    },
+    {
+     "n": 3,
+     "d": 2
+    },
+    {
+     "n": 1,
+     "d": 4
+    },
+    {
+     "n": 3,
+     "d": 4
+    },
+    {
+     "n": 4,
+     "d": 3
+    }
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "t": {
+   "int": [
+    4,
+    12
+   ]
+  }
+ },
+ "where": [
+  "m*m*m+a*a*a-Math.pow(4,k)>0",
+  "m*m*m+a*a*a-Math.pow(4,k)<=1500"
+ ],
+ "derive": {
+  "S": "(x)=>String(x).replace(/ /g,'').replace(/./g,c=>{const i='0123456789+-−()nmktcd'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿᵐᵏᵗᶜᵈ'[i]})",
+  "F": "(n,d)=>{if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){[a,b]=[b,a%b]}n/=a;d/=a;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),m=n%d;return s+(w?w:'')+'('+m+'/'+d+')'}",
+  "P": "m*m*m+a*a*a-Math.pow(4,k)",
+  "sk": "S(2)",
+  "pw": "Math.pow(2,k)",
+  "cube": "F(s*w.n*w.n*w.n,w.d*w.d*w.d)",
+  "val": "F(s*w.n,w.d)",
+  "f5": "F(s*Math.pow(w.n,5),Math.pow(w.d,5))",
+  "f5a": "F(-s*Math.pow(w.n,5),Math.pow(w.d,5))",
+  "f5b": "F(s*w.n*5,w.d*3)",
+  "f5c": "F(s*Math.pow(w.d,5),Math.pow(w.n,5))",
+  "f6": "F(Math.pow(w.n,6),Math.pow(w.d,6))",
+  "f6a": "F(Math.pow(w.n,5),Math.pow(w.d,5))",
+  "f6b": "F(Math.pow(w.n,6)+Math.pow(w.d,6),Math.pow(w.d,6))",
+  "f6c": "F(Math.pow(w.n,9),Math.pow(w.d,9))",
+  "N": "t*t",
+  "m3": "t*t*t"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "m-нің қандай мәнінде {P} − {a}³ + (2{sk})² = m³ теңдігі ақиқат болады?",
+   "fields": [
+    {
+     "answer": "m",
+     "label": "m"
+    }
+   ],
+   "explain": "Сол жағын есептегенде {P} − {a}³ + {pw}² шығады, бұл {m}³ санына тең. Сондықтан m = {m}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m*m*m",
+     "msg": "Бұл m³ мәні. m санының өзін тап."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Кубы {cube} санына тең санның бесінші дәрежесін тап.",
+   "options": [
+    "{f5}",
+    "{f5a}",
+    "{f5b}",
+    "{f5c}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен санның өзін табамыз: {val}. Сосын бесінші дәрежеге шығарамыз: {f5}."
+  },
+  {
+   "type": "text",
+   "text": "Санның кубы {cube} санына тең болса, оның алтыншы дәрежесін тап.",
+   "options": [
+    "{f6}",
+    "{f6a}",
+    "{f6b}",
+    "{f6c}"
+   ],
+   "answerIndex": "0",
+   "explain": "a⁶ = (a³)², сондықтан {cube} санын квадраттасақ жеткілікті: {f6}."
+  },
+  {
+   "type": "number",
+   "text": "Оң m санының квадраты {N} санына тең болса, m³ неге тең?",
+   "fields": [
+    {
+     "answer": "m3"
+    }
+   ],
+   "explain": "m > 0 және m² = {N}, сондықтан m = {t}. m³ = {m3}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "N*2",
+     "msg": "Алдымен m-ді тап, содан кейін куб ал."
+    },
+    {
+     "field": 0,
+     "answer": "t",
+     "msg": "Бұл m-нің өзі. Кубын тап."
+    }
+   ]
+  }
+ ]
+}

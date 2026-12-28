@@ -74,12 +74,109 @@
     21,
     90
    ]
+  },
+  "e1": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "e2": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "e3": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "e4": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "e5": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "e6": {
+   "int": [
+    11,
+    29
+   ]
+  },
+  "sc": {
+   "pick": [
+    1,
+    10
+   ]
+  },
+  "fs": {
+   "pick": [
+    [
+     6,
+     17,
+     5,
+     12,
+     15
+    ],
+    [
+     10,
+     5,
+     15,
+     4,
+     16
+    ],
+    [
+     12,
+     8,
+     5,
+     14,
+     16
+    ],
+    [
+     2,
+     10,
+     5,
+     16,
+     12
+    ],
+    [
+     18,
+     4,
+     10,
+     15,
+     8
+    ],
+    [
+     6,
+     15,
+     16,
+     10,
+     5
+    ],
+    [
+     14,
+     4,
+     5,
+     8,
+     10
+    ]
+   ]
   }
  },
  "where": [
   "(()=>{const c={};[x1,x2,x3,x4,x5,x6,x7].forEach(v=>c[v]=(c[v]||0)+1);const s=Object.values(c).sort((p,q)=>q-p);return s[0]>1&&(s[1]===undefined||s[1]<s[0]);})()",
   "new Set([y1,y2,y3,y4,y5]).size==5",
-  "(y1+y2+y3+y4+y5)%5==0"
+  "(y1+y2+y3+y4+y5)%5==0",
+  "(()=>{const c={};[e1,e2,e3,e4,e5,e6].forEach(v=>c[v]=(c[v]||0)+1);const s=Object.values(c).sort((p,q)=>q-p);return s[0]>1&&s[1]<s[0];})()",
+  "new Set([e1,e2,e3,e4,e5,e6]).size>=4"
  ],
  "derive": {
   "so": "[x1,x2,x3,x4,x5,x6,x7].sort((p,q)=>p-q)",
@@ -102,7 +199,25 @@
   "z3": "y3/10",
   "z4": "y4/10",
   "z5": "y5/10",
-  "who": "[y1,y2,y3,y4,y5].indexOf(s5[2])"
+  "who": "[y1,y2,y3,y4,y5].indexOf(s5[2])",
+  "f": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "fr": "(n,d)=>{const g=(a,b)=>b?g(b,a%b):a;const k=g(Math.abs(n),d)||1;let p=Math.abs(n)/k,q=d/k;const s=n<0?'−':'';const w=Math.floor(p/q),r=p%q;return r==0?s+w:s+(w?w:'')+'('+r+'/'+q+')'}",
+  "ev": "[e1,e2,e3,e4,e5,e6].map(x=>x/sc)",
+  "es": "[...ev].sort((p,q)=>p-q)",
+  "el": "ev.map(f).join('; ')",
+  "et": "es.map(f).join('; ')",
+  "emo": "es.reduce((b,v)=>es.filter(t=>t==v).length>es.filter(t=>t==b).length?v:b,es[0])",
+  "emd": "(es[2]+es[3])/2",
+  "erg": "Math.round((es[5]-es[0])*10)/10",
+  "ea": "es[2]",
+  "eb": "es[3]",
+  "fl": "fs.map(x=>fr(x,20)).join('; ')",
+  "fo": "[...fs].sort((p,q)=>p-q)",
+  "ft": "fo.map(x=>fr(x,20)).join('; ')",
+  "fmn": "fs.reduce((p,q)=>p+q,0)/100",
+  "fmd": "fo[2]/20",
+  "frg": "(fo[4]-fo[0])/20",
+  "fsum": "fs.reduce((p,q)=>p+q,0)/20"
  },
  "variants": [
   {
@@ -170,6 +285,58 @@
    "answerIndex": "who",
    "explain": "Ұпайларды өсу ретімен жазамыз. Ортадағы ұпайды жинаған спортшы — медиана.",
    "shuffle": false
+  },
+  {
+   "type": "number",
+   "text": "Сандар қатарының модасын, медианасын және өзгеру құлашын табыңыз: {el}.",
+   "fields": [
+    {
+     "answer": "emo",
+     "label": "Мода"
+    },
+    {
+     "answer": "emd",
+     "label": "Медиана"
+    },
+    {
+     "answer": "erg",
+     "label": "Өзгеру құлашы"
+    }
+   ],
+   "explain": "Өсу ретімен: {et}. Мода: {emo}. Медиана: ({ea} + {eb}) : 2 = {emd}.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "(e3+e4)/2/sc",
+     "msg": "Алдымен сандарды өсу ретімен жазыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Қатардың арифметикалық ортасын, медианасын және өзгеру құлашын табыңыз: {fl}. Жауаптарын ондық бөлшекпен жазыңыз.",
+   "fields": [
+    {
+     "answer": "fmn",
+     "label": "Арифметикалық орта"
+    },
+    {
+     "answer": "fmd",
+     "label": "Медиана"
+    },
+    {
+     "answer": "frg",
+     "label": "Өзгеру құлашы"
+    }
+   ],
+   "explain": "Өсу ретімен: {ft}. Қосындысы {fsum}, орта {fmn}. Медиана {fmd}, құлашы {frg}.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "fs[2]/20",
+     "msg": "Алдымен бөлшектерді өсу ретімен жазыңыз."
+    }
+   ]
   }
  ]
 }

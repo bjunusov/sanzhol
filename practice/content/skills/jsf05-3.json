@@ -1,0 +1,171 @@
+{
+ "id": "jsf05-3",
+ "title": "Бөлшек коэффициентті үшмүшені толық квадратқа жинау",
+ "source": "Grade 7 textbooks, SF05.3",
+ "params": {
+  "v": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "m",
+    "x",
+    "y",
+    "k",
+    "t"
+   ]
+  },
+  "L": {
+   "pick": [
+    {
+     "x": "a",
+     "y": "b"
+    },
+    {
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "x": "p",
+     "y": "q"
+    },
+    {
+     "x": "c",
+     "y": "d"
+    }
+   ]
+  },
+  "h": {
+   "pick": [
+    0.3,
+    0.4,
+    0.6,
+    0.7,
+    0.8,
+    1.2,
+    1.3,
+    1.5,
+    1.6,
+    1.9
+   ]
+  },
+  "f": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     7,
+     8
+    ]
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(k,c)===1"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "hs": "H.n(h)",
+  "h2": "H.n(h*h)",
+  "sg": "s>0?'+':'−'",
+  "E1": "H.p([h*h],[s*2*h,v],[1,v+'²'])",
+  "br1": "(c,t)=>'('+H.n(c)+(t>0?' + ':' − ')+v+')²'",
+  "fs": "H.fr(f[0],f[1])",
+  "E2": "H.p([1,v+'²'],[[s*2*f[0],f[1]],v],[[f[0]*f[0],f[1]*f[1]],''])",
+  "br2": "(c,t)=>'('+v+(t>0?' + ':' − ')+c+')²'",
+  "E3": "H.p([[1,c*c],L.x+'²'],[[s*2*k,c],L.x+L.y],[k*k,L.y+'²'])",
+  "br3": "(q,m,t)=>'('+H.p([q,L.x],[t*m,L.y])+')²'",
+  "o1": "br1(h,s)",
+  "o2": "br1(h,-s)",
+  "o3": "br1(h*h,s)",
+  "o4": "br1(Math.round(2*h*100)/100,s)",
+  "o5": "br2(fs,s)",
+  "o6": "br2(fs,-s)",
+  "o7": "br2(H.fr(f[0]*f[0],f[1]*f[1]),s)",
+  "o8": "br2(H.fr(2*f[0],f[1]),s)",
+  "o9": "br3([1,c],k,s)",
+  "o10": "br3([1,c],k,-s)",
+  "o11": "br3([1,c*c],k,s)",
+  "o12": "br3([1,c],k*k,s)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Екімүшенің квадраты түрінде жаз: {E1}",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{h2} = {hs}², ортаңғы мүше 2 · {hs} · {v}."
+  },
+  {
+   "type": "text",
+   "text": "Екімүшенің квадраты түрінде жаз: {E2}",
+   "options": [
+    "{o5}",
+    "{o6}",
+    "{o7}",
+    "{o8}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бос мүше — {fs} санының квадраты."
+  },
+  {
+   "type": "text",
+   "text": "Екімүшенің квадраты түрінде жаз: {E3}",
+   "options": [
+    "{o9}",
+    "{o10}",
+    "{o11}",
+    "{o12}"
+   ],
+   "answerIndex": "0",
+   "explain": "Шеткі мүшелерді квадрат түрінде жазып, ортаңғы мүшені 2ab арқылы тексереміз."
+  }
+ ]
+}

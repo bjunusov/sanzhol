@@ -1,0 +1,145 @@
+{
+ "id": "jfr06-1",
+ "title": "Бөлімдері бірдей бөлшектерді қосу және азайту",
+ "source": "Grade 7 textbooks, FR06.1",
+ "params": {
+  "W": {
+   "pick": [
+    {
+     "v": "x",
+     "w": "y"
+    },
+    {
+     "v": "a",
+     "w": "b"
+    },
+    {
+     "v": "m",
+     "w": "n"
+    },
+    {
+     "v": "p",
+     "w": "q"
+    }
+   ]
+  },
+  "p": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    5,
+    19
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "p>r+1",
+  "q!==s",
+  "q>s",
+  "r>1"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "x": "W.v",
+  "y": "W.w",
+  "e2": "H.Q(x+' + '+y, String(d))+' − '+H.Q(x+' − '+y, String(d))",
+  "o0": "H.Q(2+y, String(d))",
+  "o1": "H.Q(2+x, String(d))",
+  "o2": "'0'",
+  "o3": "H.Q(2+y, String(2*d))",
+  "e3": "H.Q(H.L([[p,x],[q,'']]), y)+' − '+H.Q(H.L([[r,x],[-s,'']]), y)",
+  "r0": "H.Q(H.L([[p-r,x],[q+s,'']]), y)",
+  "r1": "H.Q(H.L([[p-r,x],[q-s,'']]), y)",
+  "r2": "H.Q(H.L([[p+r,x],[q-s,'']]), y)",
+  "r3": "H.Q(H.L([[p-r,x],[q+s,'']]), '2'+y)",
+  "e1": "H.Q(c+x+' − '+q, String(d))+' + '+H.Q(y+' + '+s, String(d))",
+  "t0": "H.Q(c+x+' + '+y+(s>q?' + '+(s-q):' − '+(q-s)), String(d))",
+  "t1": "H.Q(c+x+' + '+y+' + '+(q+s), String(d))",
+  "t2": "H.Q(c+x+' + '+y+(s>q?' + '+(s-q):' − '+(q-s)), String(2*d))",
+  "t3": "H.Q(c+x+y+(s>q?' + '+(s-q):' − '+(q-s)), String(d))",
+  "sum": "p+r"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қосуды орындаңдар: {e1}.",
+   "options": [
+    "{t0}",
+    "{t1}",
+    "{t2}",
+    "{t3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімі өзгермейді, алымдарын қосамыз: {t0}."
+  },
+  {
+   "type": "text",
+   "text": "Амалды орындаңдар: {e2}.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({x} + {y}) − ({x} − {y}) = 2{y}. Жауабы: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "Амалды орындаңдар: {e3}.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Азайтқанда екінші алымның бүкіл таңбалары өзгереді: {r0}."
+  },
+  {
+   "type": "number",
+   "text": "Бос орындағы санды табыңдар: ({p}{y}²) : ({c}{x}) + ({r}{y}²) : ({c}{x}) = (□·{y}²) : ({c}{x}).",
+   "fields": [
+    {
+     "answer": "sum"
+    }
+   ],
+   "explain": "Бөлімдері бірдей, алымдарын қосамыз: {p} + {r} = {sum}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p*r",
+     "msg": "Алымдарды көбейтпей, қосу керек."
+    }
+   ]
+  }
+ ]
+}

@@ -102,7 +102,10 @@
   "ok": "[s0,s0+1,s0+2].map(x=>[x*x,4*x,x*x*x][kind.k]).join('; ')",
   "w1": "[s0,s0+1,s0+2].map(x=>[2*x,x*x,3*x][kind.k]).join('; ')",
   "w2": "[s0,s0+1,s0+2].map(x=>[4*x,2*x,x*x][kind.k]).join('; ')",
-  "w3": "[s0,s0+1,s0+2].map(x=>[x*x+1,4+x,x*x*x+1][kind.k]).join('; ')"
+  "w3": "[s0,s0+1,s0+2].map(x=>[x*x+1,4+x,x*x*x+1][kind.k]).join('; ')",
+  "off": "kind.k==2?2.5:0",
+  "o1": "off",
+  "o2": "6+off"
  },
  "variants": [
   {
@@ -132,7 +135,28 @@
      "answer": "v*t1",
      "msg": "Бұл жүгірген жол. Мәреге дейін қалған жолды тап."
     }
-   ]
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ],
+      "label": "{S0} м",
+      "ends": [
+       "Старт",
+       "Мәре"
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -173,7 +197,92 @@
     "{w3}"
    ],
    "answerIndex": "0",
-   "explain": "Әр a мәнін {kind.f} формуласына қоямыз: {ok}."
+   "explain": "Әр a мәнін {kind.f} формуласына қоямыз: {ok}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        6,
+        6
+       ],
+       [
+        0,
+        6
+       ]
+      ],
+      "sides": [
+       "a"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "o1",
+        "o1"
+       ],
+       [
+        "o2",
+        "o1"
+       ],
+       [
+        "o2",
+        "o2"
+       ],
+       [
+        "o1",
+        "o2"
+       ]
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       6
+      ],
+      "to": [
+       "o1",
+       "o2"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       6,
+       6
+      ],
+      "to": [
+       "o2",
+       "o2"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       6,
+       0
+      ],
+      "to": [
+       "o2",
+       "o1"
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "number",

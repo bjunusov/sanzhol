@@ -1,0 +1,168 @@
+{
+ "id": "jpw02-1",
+ "title": "Дәрежесі бар қосынды мен айырманың мәнін табу",
+ "source": "Grade 7 textbooks, PW02.1",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    250
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "y": {
+   "int": [
+    11,
+    19
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    20
+   ]
+  }
+ },
+ "where": [
+  "Math.pow(a,n)<=800",
+  "Math.pow(a,n)!=b",
+  "Math.pow(c,m)<=130",
+  "(a*a+Math.pow(c,3))<300",
+  "b%7!=0",
+  "Math.pow(d,k)<=125",
+  "r<Math.pow(d,k)-1"
+ ],
+ "derive": {
+  "S": "(x)=>String(x).replace(/ /g,'').replace(/./g,c=>{const i='0123456789+-−()nmktcd'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿᵐᵏᵗᶜᵈ'[i]})",
+  "N": "(x)=>String(Math.round(x*1000000)/1000000).replace('.',',').replace('-','−')",
+  "F": "(n,d)=>{if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){[a,b]=[b,a%b]}n/=a;d/=a;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),m=n%d;return s+(w?w:'')+'('+m+'/'+d+')'}",
+  "sn": "S(n)",
+  "sm": "S(m)",
+  "av": "Math.pow(a,n)",
+  "v1": "av>b?av-b:b-av",
+  "e1": "av>b?a+sn+' − '+b:b+' − '+a+sn",
+  "v2": "a*a+Math.pow(c,3)",
+  "df": "(y-x)/10",
+  "v3": "Math.round((y-x)*(y-x))/100",
+  "cv": "Math.pow(c,m)",
+  "e4": "c+sm+' − '+a*a*a",
+  "v4": "N(cv-a*a*a)",
+  "w4a": "N(a*a*a-cv)",
+  "w4b": "N(c*m-a*a*a)",
+  "w4c": "N(cv+a*a*a)",
+  "dk": "Math.pow(d,k)",
+  "sk": "S(k)",
+  "fv": "F(1+r,dk)",
+  "f1": "F(1+r,2*dk)",
+  "f2": "F(k+r,dk)",
+  "f3": "F(1+r,d*k)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {e1}",
+   "fields": [
+    {
+     "answer": "v1"
+    }
+   ],
+   "explain": "Алдымен дәрежеге шығарамыз: {a}{sn} = {av}. Сосын азайтамыз: {v1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(a*n-b)",
+     "msg": "Негізді көрсеткішке көбейтіп жібердің: дәреже — негізді өзіне-өзі көбейту."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есепте: (−{a})² + {c}³",
+   "fields": [
+    {
+     "answer": "v2"
+    }
+   ],
+   "explain": "(−{a})² = {a} · {a} (оң сан), {c}³ = {c} · {c} · {c}. Қосындысы {v2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(Math.pow(c,3)-a*a)",
+     "msg": "(−{a})² оң сан болады."
+    },
+    {
+     "field": 0,
+     "answer": "2*a+3*c",
+     "msg": "Дәрежені көбейтумен шатастырма."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есепте: {e4}",
+   "options": [
+    "{v4}",
+    "{w4a}",
+    "{w4b}",
+    "{w4c}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен дәрежелерді есептейміз: {c}{sm} = {cv}, сосын {a}³ санын азайтамыз. Таңбаға назар аудар. Жауабы: {v4}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: ((1/{d})){sk} + ({r}/{dk})",
+   "options": [
+    "{fv}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "((1/{d})){sk} = (1/{dk}). Бөлімдері бірдей бөлшектерді қосамыз: алымдары 1 + {r}. Жауабы: {fv}."
+  }
+ ]
+}

@@ -1,0 +1,242 @@
+{
+ "id": "hae02-6",
+ "title": "Белгілі мәнді дайын күйінде қойып есептеу",
+ "source": "Grade 6 textbooks, AE02.3",
+ "params": {
+  "d": {
+   "pick": [
+    0.6,
+    0.4,
+    1.5,
+    -0.5,
+    2.4,
+    -1.2,
+    0.8,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "j": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "e": {
+   "pick": [
+    0.2,
+    0.4,
+    0.5,
+    0.25
+   ]
+  },
+  "cn": {
+   "pick": [
+    1.2,
+    1.5,
+    2.4,
+    3.6,
+    6,
+    12
+   ]
+  },
+  "V": {
+   "pick": [
+    5,
+    8,
+    -6,
+    4,
+    -3,
+    12
+   ]
+  },
+  "m": {
+   "pick": [
+    3,
+    -5,
+    2,
+    10,
+    -4,
+    -12,
+    0.1,
+    -0.1
+   ]
+  },
+  "pr": {
+   "pick": [
+    24.4,
+    12,
+    -8,
+    7.5,
+    -15,
+    30
+   ]
+  },
+  "df": {
+   "pick": [
+    -25,
+    -10,
+    -4,
+    -2,
+    2,
+    5,
+    10
+   ]
+  },
+  "co": {
+   "pick": [
+    -1.5,
+    -2.5,
+    0.4,
+    -0.6
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(cn/d*100-Math.round(cn/d*100))<1e-6",
+  "Math.abs(d/e*100-Math.round(d/e*100))<1e-6",
+  "Math.abs(k*d/j*100-Math.round(k*d/j*100))<1e-6",
+  "Math.abs(m)!==1"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "ds": "Z(d)",
+  "r1": "Z(k*d/j)",
+  "a1": "Z(-k*d/j)",
+  "a2": "Z(k*d)",
+  "a3": "Z(k*d+j)",
+  "es": "N(e)",
+  "r2": "Z(-d/e)",
+  "b1": "Z(d/e)",
+  "b2": "Z(-d*e)",
+  "b3": "Z(d*e)",
+  "cs": "N(cn)",
+  "r3": "Z(cn/d)",
+  "c1": "Z(-cn/d)",
+  "c2": "Z(cn*d)",
+  "c3": "Z(cn-d)",
+  "Vs": "Z(V)",
+  "cos": "Z(co)",
+  "mc": "Z(R(co*m))",
+  "ms": "Z(m)",
+  "r4": "Z(m*V)",
+  "g1": "Z(-m*V)",
+  "g2": "Z(V+m)",
+  "g3": "Z(V-m)",
+  "ps": "Z(pr)",
+  "fs": "Z(df)",
+  "h": "Z(pr+df)",
+  "h1": "Z(pr-df)",
+  "h2": "Z(pr*df)",
+  "h3": "Z(-pr-df)",
+  "i": "Z(pr-df)",
+  "i1": "Z(pr+df)",
+  "i2": "Z(df-pr)",
+  "i3": "Z(-pr-df)",
+  "j0": "Z(pr*df)",
+  "j1": "Z(-pr*df)",
+  "j2": "Z(pr+df)",
+  "j3": "Z(pr-df)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "m − n = {ds} екені белгілі. {k}(m − n) : {j} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r1}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаның орнына {ds} қоямыз: {r1}."
+  },
+  {
+   "type": "text",
+   "text": "m − n = {ds} екені белгілі. (n − m) : {es} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r2}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "n − m — (m − n) санына қарама-қарсы сан. Жауабы: {r2}."
+  },
+  {
+   "type": "text",
+   "text": "x − y = {ds} екені белгілі. {cs} : (x − y) өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r3}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{cs} санын x − y орнындағы санға бөлеміз: {r3}."
+  },
+  {
+   "type": "text",
+   "text": "a-ның бір мәнінде {cos}a өрнегінің мәні {Vs} санына тең. Сол мәнде {mc}a өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r4}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{mc}a өрнегі {cos}a өрнегінен {ms} есе: {ms}·{Vs} = {r4}."
+  },
+  {
+   "type": "text",
+   "text": "a·b = {ps}, a − b = {fs} болса, ab + (a − b) өрнегінің мәнін табыңыз.",
+   "options": [
+    "{h}",
+    "{h1}",
+    "{h2}",
+    "{h3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Белгілі мәндерді дайын күйінде қоямыз: {h}."
+  },
+  {
+   "type": "text",
+   "text": "a·b = {ps}, a − b = {fs} болса, b − a + ab өрнегінің мәнін табыңыз.",
+   "options": [
+    "{i}",
+    "{i1}",
+    "{i2}",
+    "{i3}"
+   ],
+   "answerIndex": "0",
+   "explain": "b − a — a − b санына қарама-қарсы. Жауабы: {i}."
+  },
+  {
+   "type": "text",
+   "text": "a·b = {ps}, a − b = {fs} болса, (a − b)·ab өрнегінің мәнін табыңыз.",
+   "options": [
+    "{j0}",
+    "{j1}",
+    "{j2}",
+    "{j3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі белгілі мәнді көбейтеміз: {j0}."
+  }
+ ]
+}

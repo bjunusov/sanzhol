@@ -1,0 +1,170 @@
+{
+ "id": "heq04-3",
+ "title": "Бірнеше бөлшек мүшелі теңдеуді ортақ бөлімге көбейтіп шешу",
+ "source": "Grade 6 textbooks, EQ04.3",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    15
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    15
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    12,
+    15,
+    20
+   ]
+  },
+  "n1": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "n2": {
+   "pick": [
+    1,
+    1,
+    2,
+    4
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "kn": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "kd": {
+   "pick": [
+    1,
+    1,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "a!==b&&b!==c&&a!==c",
+  "(()=>{const g=(x,y)=>y?g(y,x%y):Math.abs(x);const l=(x,y)=>x*y/g(x,y);const M=l(l(a,b),l(c,kd));const D=n1*M/a+s*n2*M/b-M/c;const num=kn*M/kd;return g(n1,a)===1&&g(n2,b)===1&&g(kn,kd)===1&&M<=60&&D!==0&&Math.abs(D)>1&&Math.abs(num/D)<=60&&Math.abs(D)/g(num,D)<=13})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);let k=0;while(b>0.5&&k<60){[a,b]=[b,a%b];k++}return a}",
+  "Z": "(n)=>{const r=Math.round(n*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "N": "(n)=>n<0?'('+Z(n)+')':Z(n)",
+  "F": "(n,d)=>{let k=0;while((Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7)&&k<6){n*=10;d*=10;k++}n=Math.round(n);d=Math.round(d);if(!d)d=1;if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);if(d===1)return s+a;const w=Math.floor(a/d),r=a-w*d;return s+(w?w:'')+'('+r+'/'+d+')'}",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(c===0)continue;const a=Math.abs(c);const b=e[2]!==undefined?e[2]+w:((a===1&&w!=='')?'':Z(a))+w;s+=s?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}return s||'0'}",
+  "Q1": "(n,d)=>Z(Math.round(n/(d||1)*10)/10)",
+  "two": "(v,a,b)=>a===b?v+' = '+Z(a):v+' = '+Z(Math.min(a,b))+' және '+v+' = '+Z(Math.max(a,b))",
+  "M": "(()=>{const g=(a,b)=>b?g(b,a%b):a;const l=(a,b)=>a*b/g(a,b);return l(l(a,b),l(c,kd))})()",
+  "A": "n1*M/a",
+  "B": "n2*M/b",
+  "C": "M/c",
+  "K": "kn*M/kd",
+  "D": "A+s*B-C",
+  "t1": "(n1===1?v:n1+v)+'/'+a",
+  "t2": "(n2===1?v:n2+v)+'/'+b",
+  "t3": "v+'/'+c",
+  "ks": "kd===1?String(Math.abs(kn)):'('+Math.abs(kn)+'/'+kd+')'",
+  "eq": "t1+(s>0?' + ':' − ')+t2+' = '+t3+(kn>0?' + ':' − ')+ks",
+  "int": "sm([[A,v],[s*B,v]])+' = '+sm([[C,v],[K,'']])",
+  "u0": "int",
+  "u1": "sm([[A,v],[s*B,v]])+' = '+sm([[C,v]])+(kn>0?' + ':' − ')+ks",
+  "u2": "sm([[n1,v],[s*n2,v]])+' = '+sm([[1,v],[K,'']])",
+  "u3": "sm([[A,v],[s*B,v]])+' = '+sm([[C,v],[-K,'']])",
+  "o0": "v+' = '+F(K,D)",
+  "o1": "v+' = '+F(kn/kd,D)",
+  "o2": "v+' = '+F(-K,D)",
+  "o3": "v+' = '+F(K,A+s*B+C)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер:\n{eq}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлық мүшені {M} санына көбейтеміз: {int}. Сонда {o0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің барлық мүшесін {M} санына көбейткенде қандай теңдеу шығады?\n{eq}",
+   "options": [
+    "{u0}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлшектерді де, бос санды да {M} санына көбейту керек: {int}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің түбірін табыңдар:\n{eq}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлім {M}. Көбейткеннен кейін: {int}, осыдан {o0}."
+  }
+ ]
+}

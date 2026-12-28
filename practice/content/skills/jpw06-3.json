@@ -1,0 +1,214 @@
+{
+ "id": "jpw06-3",
+ "title": "Дәрежелі өрнектер бойынша тұжырымдарды тексеру",
+ "source": "Grade 7 textbooks, PW06.3",
+ "params": {
+  "p": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "u": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    40
+   ]
+  },
+  "m": {
+   "int": [
+    5,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "l": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "o": {
+   "pick": [
+    0,
+    0,
+    0,
+    1,
+    -1,
+    2
+   ]
+  },
+  "f": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p>q",
+  "u*u>w",
+  "Math.pow(x,j)%g==0",
+  "Math.pow(x,j)>g",
+  "g!=x",
+  "p-q!=r+s"
+ ],
+ "derive": {
+  "S": "(x)=>String(x).replace(/ /g,'').replace(/./g,c=>{const i='0123456789+-−()nmktcd'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿᵐᵏᵗᶜᵈ'[i]})",
+  "A": "p-q",
+  "B": "r+s",
+  "Cv": "u*u-w",
+  "P1": "S(m+1)",
+  "P0": "S(m)",
+  "U1": "S(u+2)",
+  "s1": "'B > A'",
+  "st1": "B>A",
+  "st2": "Cv>A+B",
+  "st3": "B-A>Cv",
+  "st4": "A+Cv<B",
+  "st5": "A>Cv-B",
+  "opts": "(()=>{const L=[['B > A',B>A],['C > A + B',Cv>A+B],['B − A > C',B-A>Cv],['A + C < B',A+Cv<B],['A > C − B',A>Cv-B],['C < A',Cv<A],['A + B < C',A+B<Cv],['B < C − A',B<Cv-A],['A + B < 2C',A+B<2*Cv],['A = B',A===B]];const t=L.filter(x=>x[1]),f=L.filter(x=>!x[1]);if(!t.length||f.length<3)return null;const i=(p+r+w)%t.length,j=(q+s+u)%f.length;return [t[i][0],f[j%f.length][0],f[(j+1)%f.length][0],f[(j+2)%f.length][0]]})()",
+  "o1": "opts?opts[0]:''",
+  "o2": "opts?opts[1]:''",
+  "o3": "opts?opts[2]:''",
+  "o4": "opts?opts[3]:''",
+  "g1": "S(g)",
+  "a9": "S(9+j)",
+  "a0": "S(9)",
+  "base": "'A = '+p+S(m+1)+' : '+p+S(m)+' − '+q+' · 101⁰'",
+  "eqB": "'B = '+r+S(n+1)+' : '+r+S(n)+' + '+s+' · 99⁰'",
+  "eqC": "'C = '+u+S(n+3)+' : '+u+S(n+1)+' − '+w+' · 8⁰'",
+  "AB": "x*x",
+  "z": "x*x*x*x",
+  "E1": "'A = '+x+S(j+m)+' : '+x+S(m)",
+  "E2": "'B = ('+g+S(j+1)+')'+S(2)+' : '+g+S(2*j+1)",
+  "av": "Math.pow(x,j)",
+  "bv": "g",
+  "ratio": "Math.pow(x,j)/g",
+  "AA": "Math.pow(f,2)",
+  "Bk": "2*AA+o",
+  "X": "'A = ('+f+'⁵)'+S(2)+' : '+f+'⁸'",
+  "Y": "'B = ('+f+'²)³ : '+f+'⁴ + '+(AA+o)",
+  "iyn": "o==0?0:1",
+  "sq": "Math.pow(x*g,2)",
+  "XA": "'A = '+x+S(m+1)+' : '+x+S(m)",
+  "XB": "'B = '+g+S(n+1)+' : '+g+S(n)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{base}, {eqB}, {eqC}. Осы мәндер бойынша қай тұжырым ақиқат?",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен есептейміз: A = {A}, B = {B}, C = {Cv}. Сосын тұжырымдарды тексереміз."
+  },
+  {
+   "type": "number",
+   "text": "{XA}, {XB}. (A · B)² мәнін тап.",
+   "fields": [
+    {
+     "answer": "sq"
+    }
+   ],
+   "explain": "A = {x}, B = {g}. (A · B)² = ({x} · {g})² = {sq}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "x*g",
+     "msg": "Көбейтіндіні квадраттау қалды."
+    },
+    {
+     "field": 0,
+     "answer": "x*x+g*g",
+     "msg": "Алдымен көбейтіп, содан соң квадраттау керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{E1}, {E2}. A саны B санынан неше есе артық?",
+   "fields": [
+    {
+     "answer": "ratio"
+    }
+   ],
+   "explain": "A = {av}, B = {g}. A : B = {ratio}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "av-bv",
+     "msg": "«Неше есе» деген сұраққа бөлу арқылы жауап береміз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{X}, {Y} болса, 2A − B = 0 теңдігі ақиқат бола ма?",
+   "options": [
+    "Иә",
+    "Жоқ"
+   ],
+   "answerIndex": "iyn",
+   "shuffle": false,
+   "explain": "A = {AA}, B = {Bk}. 2A − B-ның мәнін тексереміз."
+  }
+ ]
+}

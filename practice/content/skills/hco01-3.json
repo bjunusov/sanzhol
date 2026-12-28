@@ -32,11 +32,26 @@
     100,
     160
    ]
+  },
+  "ks": {
+   "int": [
+    5,
+    70
+   ]
+  },
+  "kt": {
+   "int": [
+    150,
+    170
+   ]
   }
  },
  "where": [
   "m!=135",
-  "p!=w"
+  "p!=w",
+  "ks>180-kt",
+  "ks-(180-kt)<kt-90",
+  "ks-(180-kt)!=180-kt"
  ],
  "derive": {
   "cde": "m-90",
@@ -44,7 +59,9 @@
   "q": "p+w",
   "aoe": "90-p",
   "bof": "90-w",
-  "edf": "n+t-180"
+  "edf": "n+t-180",
+  "pom": "180-kt",
+  "lor": "ks-(180-kt)"
  },
  "variants": [
   {
@@ -69,7 +86,75 @@
      "answer": "180-m",
      "msg": "∠CDE үшін берілген бұрыштан тік бұрышты азайт."
     }
-   ]
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 10,
+      "ends": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 4.5,
+      "label": "C"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-m",
+      "length": 4.5,
+      "label": "E"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "180-m",
+      "to": 180,
+      "label": "{m}°",
+      "size": 30
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -98,7 +183,75 @@
      "answer": "90-q",
      "msg": "Алдымен ∠KOB бұрышын тап."
     }
-   ]
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 10,
+      "ends": [
+       "E",
+       "F"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 4.5,
+      "label": "K"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90+p",
+      "length": 4.5,
+      "label": "A"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-w",
+      "length": 4.5,
+      "label": "B"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 90,
+      "to": "90+p",
+      "label": "{p}°",
+      "size": 40
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
   },
   {
    "type": "choice",
@@ -113,7 +266,148 @@
     "Math.abs(n-t)"
    ],
    "explain": "∠ADF пен ∠EDB ∠EDF бөлігінде қабаттасады: {n}° + {t}° − 180° = {edf}°.",
-   "unit": "°"
+   "unit": "°",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 10,
+      "ends": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 4.5,
+      "label": "C"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "t",
+      "length": 4.5,
+      "label": "E"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-n",
+      "length": 4.5,
+      "label": "F"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "KM түзуі NL түзуіне O нүктесінде перпендикуляр. OP және OR сәулелері M мен L арасында орналасқан (OP — OM жағында). ∠POM + ∠LOR = {ks}°, ∠KOP = {kt}°. ∠POM және ∠LOR бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "answer": "180-kt",
+     "label": "∠POM",
+     "unit": "°"
+    },
+    {
+     "answer": "ks-(180-kt)",
+     "label": "∠LOR",
+     "unit": "°"
+    }
+   ],
+   "explain": "∠KOM жазыңқы: ∠POM = 180° − {kt}° = {pom}°. ∠LOR = {ks}° − {pom}° = {lor}°.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 10,
+      "ends": [
+       "K",
+       "M"
+      ]
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 10,
+      "ends": [
+       "N",
+       "L"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-kt",
+      "length": 4.5,
+      "label": "P"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-(ks-180+kt)",
+      "length": 4.5,
+      "label": "R"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 225
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "kt-90",
+     "msg": "∠KOP мен ∠POM бірге жазыңқы бұрыш жасайды."
+    }
+   ]
   }
  ]
 }

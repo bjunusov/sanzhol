@@ -1,0 +1,223 @@
+{
+ "id": "hae08-4",
+ "title": "Үш-төрт бір әріпті қосылғышты біріктіру",
+ "source": "Grade 6 textbooks, AE08.1",
+ "params": {
+  "v": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "t",
+    "x"
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    10,
+    100,
+    0.1
+   ]
+  },
+  "n": {
+   "pick": [
+    3,
+    3,
+    4
+   ]
+  },
+  "c1": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    13,
+    17,
+    19,
+    -2,
+    -3,
+    -4,
+    -5,
+    -7,
+    -8,
+    -13,
+    1,
+    -1
+   ]
+  },
+  "c2": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    13,
+    17,
+    19,
+    -2,
+    -3,
+    -4,
+    -5,
+    -7,
+    -8,
+    -13,
+    1,
+    -1
+   ]
+  },
+  "c3": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    13,
+    17,
+    19,
+    -2,
+    -3,
+    -4,
+    -5,
+    -7,
+    -8,
+    -13,
+    1,
+    -1
+   ]
+  },
+  "c4": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    13,
+    17,
+    19,
+    -2,
+    -3,
+    -4,
+    -5,
+    -7,
+    -8,
+    -13,
+    1,
+    -1
+   ]
+  },
+  "h": {
+   "pick": [
+    24,
+    209,
+    419,
+    500,
+    681,
+    722,
+    84,
+    73,
+    300,
+    17
+   ]
+  },
+  "h2": {
+   "pick": [
+    19,
+    67,
+    76,
+    102,
+    318,
+    45
+   ]
+  },
+  "h3": {
+   "pick": [
+    18,
+    53,
+    91,
+    207,
+    390
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(c1)+Math.abs(c2)+Math.abs(c3)>5"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "M2": "(c)=>(Math.abs(c)===1?'':N(c))+v",
+  "q": "k===100?0.1:k",
+  "e": "[c1,c2,c3].concat(n===4?[c4]:[]).map(c=>R(c*q)).map((c,i)=>i?(c<0?' − ':' + ')+M2(c):(c<0?'−':'')+M2(c)).join('')",
+  "tot": "R((c1+c2+c3+(n===4?c4:0))*q)",
+  "r0": "P([[tot,v]])",
+  "r2": "P([[-tot,v]])",
+  "r1": "P([[R((Math.abs(c1)+Math.abs(c2)+Math.abs(c3)+(n===4?Math.abs(c4):0))*q),v]])",
+  "r3": "P([[R(tot-2*c3*q),v]])",
+  "r4": "P([[R(tot-2*c2*q),v]])",
+  "big": "h-h2-h3",
+  "bigs": "Z(big)",
+  "z0": "P([[big,v]])",
+  "z1": "P([[h+h2-h3,v]])",
+  "z2": "P([[h-h2+h3,v]])",
+  "z3": "P([[-big,v]])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Ұқсас қосылғыштарды біріктіріңіз: {e}",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициенттерді таңбаларымен қосып, {v} әрпін жазамыз: {r0}."
+  },
+  {
+   "type": "text",
+   "text": "Ықшамдаңыз: {e}",
+   "options": [
+    "{r0}",
+    "{r2}",
+    "{r3}",
+    "{r4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр мүшенің алдындағы таңба сол мүшеге тиесілі. Жауабы: {r0}."
+  },
+  {
+   "type": "text",
+   "text": "Ықшамдаңыз: {h}{v} − {h2}{v} − {h3}{v}",
+   "options": [
+    "{z0}",
+    "{z1}",
+    "{z2}",
+    "{z3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{h} − {h2} − {h3} = {bigs}, жауабы {z0}."
+  }
+ ]
+}

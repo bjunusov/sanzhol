@@ -1,0 +1,134 @@
+{
+ "id": "jfr06-4",
+ "title": "Бөлімдері қарама-қарсы бөлшектерді қосу және азайту",
+ "source": "Grade 7 textbooks, FR06.4",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "a",
+    "y",
+    "m",
+    "b"
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "W": {
+   "pick": [
+    {
+     "v": "x",
+     "w": "y"
+    },
+    {
+     "v": "a",
+     "w": "b"
+    },
+    {
+     "v": "m",
+     "w": "n"
+    },
+    {
+     "v": "p",
+     "w": "q"
+    }
+   ]
+  }
+ },
+ "where": [
+  "a!==k",
+  "k!==r"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "x": "W.v",
+  "y": "W.w",
+  "mm": "k+r",
+  "s": "k*a",
+  "o0": "H.Q(v+' + '+a, v+' − '+a)",
+  "o1": "H.Q(v+' − '+a, v+' + '+a)",
+  "o2": "'1'",
+  "o3": "H.Q(v+'² + '+a*a, '('+v+' − '+a+')²')",
+  "sq": "a*a",
+  "dbl": "2*a",
+  "p0": "v+' − '+a",
+  "p1": "v+' + '+a",
+  "p2": "H.Q(v+'² + '+dbl+v+' + '+sq, v+' − '+a)",
+  "p3": "a+' − '+v",
+  "t0": "H.Q(String(k+r), x+' − '+y)",
+  "t1": "H.Q(H.s(k-r), x+' − '+y)",
+  "t2": "'0'",
+  "t3": "H.Q(String(k+r), y+' − '+x)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Өрнектің мәні қандай санға тең: ({mm}{v} − {s}) : ({v} − {a}) + {r}{v} : ({a} − {v})?",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "{a} − {v} = −({v} − {a}). Алымы: {mm}{v} − {s} − {r}{v} = {k}({v} − {a}). Жауабы: {k}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "mm+r",
+     "msg": "Бөлімнің таңбасын ауыстырғанда алымның алдына минус қойылады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: {v}² : ({v} − {a})² − {sq} : ({a} − {v})².",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({a} − {v})² = ({v} − {a})². Алымы ({v} − {a})({v} + {a}). Қысқартсақ: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: ({v}² + {sq}) : ({v} − {a}) + {dbl}{v} : ({a} − {v}).",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы: {v}² − {dbl}{v} + {sq} = ({v} − {a})². Қысқартсақ: {p0}."
+  },
+  {
+   "type": "text",
+   "text": "Амалды орындаңдар: {k} : ({x} − {y}) − {r} : ({y} − {x}).",
+   "options": [
+    "{t0}",
+    "{t1}",
+    "{t2}",
+    "{t3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{y} − {x} = −({x} − {y}), сондықтан азайту қосуға айналады: {t0}."
+  }
+ ]
+}

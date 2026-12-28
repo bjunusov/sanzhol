@@ -1,0 +1,311 @@
+{
+ "id": "hco01-6",
+ "title": "Биссектрисаны пайдаланып бұрыш табу",
+ "source": "Grade 6 textbooks, CO01.6",
+ "params": {
+  "t": {
+   "int": [
+    60,
+    140
+   ],
+   "step": 2
+  },
+  "p": {
+   "int": [
+    20,
+    70
+   ]
+  },
+  "q": {
+   "int": [
+    20,
+    110
+   ]
+  },
+  "x": {
+   "int": [
+    15,
+    75
+   ]
+  },
+  "a": {
+   "int": [
+    20,
+    70
+   ]
+  },
+  "b": {
+   "int": [
+    10,
+    50
+   ]
+  },
+  "f": {
+   "int": [
+    40,
+    150
+   ],
+   "step": 2
+  },
+  "sel": {
+   "int": [
+    0,
+    2
+   ]
+  }
+ },
+ "where": [
+  "p!=t/2",
+  "q!=t/2",
+  "p!=q",
+  "p<t",
+  "q<t",
+  "a+b<80",
+  "a!=b",
+  "90-a-b!=a",
+  "90-a-b!=b",
+  "90-a-b>=10",
+  "f!=90"
+ ],
+ "derive": {
+  "half": "t/2",
+  "m1": "sel==0?t/2:p",
+  "m2": "sel==1?t/2:q",
+  "x2": "2*x",
+  "c": "90-a-b",
+  "a2": "2*a",
+  "b2": "2*b",
+  "c2": "180-2*a-2*b",
+  "e": "180-f",
+  "cl": "(180-f)/2",
+  "ld": "f/2"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "∠ABC = {t}°. B төбесінен BD және BE сәулелері жүргізілген: ∠ABD = {m1}°, ∠ABE = {m2}°. Қай сәуле ∠ABC бұрышының симметрия осінде жатыр?",
+   "options": [
+    "BD",
+    "BE",
+    "екеуі де жатпайды"
+   ],
+   "answerIndex": "sel",
+   "explain": "Симметрия осі — биссектриса: ол {half}° жасайды.",
+   "shuffle": false
+  },
+  {
+   "type": "number",
+   "text": "O нүктесінде қиылысқан AB мен CD түзулерінің ∠COB, ∠AOD вертикаль бұрыштары k түзуіне қарағанда симметриялы. k түзуінен ∠COB ішінен E нүктесі алынды. ∠COE = {x}°. ∠AOD бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "2*x",
+     "unit": "°"
+    }
+   ],
+   "explain": "OE ∠COB-ны қақ бөледі: ∠COB = 2 · {x}° = {x2}°. ∠AOD = ∠COB (вертикаль).",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 10,
+      "ends": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": "2*x",
+      "length": 10,
+      "ends": [
+       "D",
+       "C"
+      ]
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": "x",
+      "length": 10,
+      "ends": [
+       "",
+       "k"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "3.3*Math.cos(x*Math.PI/180)",
+       "3.3*Math.sin(x*Math.PI/180)"
+      ],
+      "label": "E",
+      "dir": 100
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "x",
+      "to": "2*x",
+      "label": "{x}°",
+      "size": 34
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "x",
+     "msg": "Бұл бұрыштың жартысы, оны екі еселе."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Үшбұрыштың A, B, C бұрыштарының биссектрисалары әр бұрышты тең екі бөлікке бөледі: A бұрышында {a}°-тан, B бұрышында {b}°-тан, C бұрышында {c}°-тан. ∠A, ∠B, ∠C бұрыштарын және олардың қосындысын табыңдар.",
+   "fields": [
+    {
+     "answer": "2*a",
+     "label": "∠A",
+     "unit": "°"
+    },
+    {
+     "answer": "2*b",
+     "label": "∠B",
+     "unit": "°"
+    },
+    {
+     "answer": "2*c",
+     "label": "∠C",
+     "unit": "°"
+    },
+    {
+     "answer": "180",
+     "label": "Қосындысы",
+     "unit": "°"
+    }
+   ],
+   "explain": "Әр бұрыш жартысынан екі есе үлкен: {a2}°, {b2}°, {c2}°. Қосындысы 180°."
+  },
+  {
+   "type": "number",
+   "text": "EF және KL түзулері O нүктесінде қиылысады, ∠FOL = {f}°. OC — ∠EOL-дың, OD — ∠FOL-дың биссектрисасы. ∠COL, ∠LOD және ∠COD бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "answer": "(180-f)/2",
+     "label": "∠COL",
+     "unit": "°"
+    },
+    {
+     "answer": "f/2",
+     "label": "∠LOD",
+     "unit": "°"
+    },
+    {
+     "answer": "90",
+     "label": "∠COD",
+     "unit": "°"
+    }
+   ],
+   "explain": "∠EOL = 180° − {f}° = {e}°. ∠COL = {cl}°, ∠LOD = {ld}°, ∠COD = {cl}° + {ld}° = 90°.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 10,
+      "ends": [
+       "E",
+       "F"
+      ]
+     },
+     {
+      "kind": "line",
+      "through": [
+       0,
+       0
+      ],
+      "angle": "f",
+      "length": 10,
+      "ends": [
+       "K",
+       "L"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "(180+f)/2",
+      "length": 4.5,
+      "label": "C",
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "f/2",
+      "length": 4.5,
+      "label": "D",
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "f",
+      "label": "{f}°",
+      "size": 30
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
+  }
+ ]
+}

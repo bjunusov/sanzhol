@@ -1,0 +1,173 @@
+{
+ "id": "hrp07-4",
+ "title": "Белгісізі өрнек ішінде тұрған пропорцияны шешу",
+ "source": "Grade 6 textbooks, RP07.4",
+ "params": {
+  "x": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    1,
+    2,
+    5,
+    7,
+    1.6,
+    1.9,
+    4.2,
+    0.6,
+    5.6
+   ]
+  },
+  "m": {
+   "pick": [
+    1.2,
+    1.5,
+    2,
+    2.4,
+    2.5,
+    3,
+    4,
+    5,
+    6,
+    8
+   ]
+  },
+  "q": {
+   "pick": [
+    0.4,
+    0.5,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "y": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "n3": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    12
+   ]
+  }
+ },
+ "where": [
+  "a*x>b",
+  "Math.abs((q*(x+b)/m)*10-Math.round((q*(x+b)/m)*10))<1e-7",
+  "Math.abs((q*(a*x+b)/m)*10-Math.round((q*(a*x+b)/m)*10))<1e-7",
+  "Math.abs((q*(a*x-b)/m)*10-Math.round((q*(a*x-b)/m)*10))<1e-7",
+  "Math.abs((q*n3/m)*10-Math.round((q*n3/m)*10))<1e-7"
+ ],
+ "derive": {
+  "xa": "x",
+  "Sa": "Math.round((x+b)*100)/100",
+  "pa": "Math.round(q*(x+b)/m*100)/100",
+  "L1": "Math.round((a*x+b)*100)/100",
+  "p1": "Math.round(q*(a*x+b)/m*100)/100",
+  "L2": "Math.round((a*x-b)*100)/100",
+  "p2": "Math.round(q*(a*x-b)/m*100)/100",
+  "L3": "n3",
+  "p3": "Math.round(q*n3/m*100)/100",
+  "T": "n3+y"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "x-ті табыңдар: (x + {b}) : {m} = {pa} : {q}",
+   "fields": [
+    {
+     "answer": "xa"
+    }
+   ],
+   "explain": "x + {b} = {m} · {pa} : {q} = {Sa}. x = {Sa} − {b} = {xa}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Sa+b",
+     "msg": "Қосылғышты табу үшін азайтамыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "x-ті табыңдар: ({a}x + {b}) : {m} = {p1} : {q}",
+   "fields": [
+    {
+     "answer": "x"
+    }
+   ],
+   "explain": "{a}x + {b} = {m} · {p1} : {q} = {L1}. {a}x = {L1} − {b}, x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(L1+b)/a",
+     "msg": "{b} санын азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "x-ті табыңдар: {p2} : ({a}x − {b}) = {q} : {m}",
+   "fields": [
+    {
+     "answer": "x"
+    }
+   ],
+   "explain": "{q} · ({a}x − {b}) = {p2} · {m}. {a}x − {b} = {L2}, x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(L2-b)/a",
+     "msg": "Алынатын сан кері амалмен қосылады."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "y-ті табыңдар: {p3} : ({T} − y) = {q} : {m}",
+   "fields": [
+    {
+     "answer": "y"
+    }
+   ],
+   "explain": "{q} · ({T} − y) = {p3} · {m}. {T} − y = {L3}, y = {T} − {L3} = {y}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "T+L3",
+     "msg": "y азайтқыш: {T} санынан {L3} санын азайтыңыз."
+    }
+   ]
+  }
+ ]
+}

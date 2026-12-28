@@ -1,0 +1,196 @@
+{
+ "id": "hin07-9",
+ "title": "Екі модульді өрнектің мәнін салыстыру",
+ "source": "Grade 6 textbooks, IN07.7",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "same": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "g": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "d1": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "d2": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "pick": [
+    7,
+    8,
+    9,
+    11
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    20
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "c": {
+   "int": [
+    10,
+    40
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "f": {
+   "int": [
+    10,
+    40
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "c>e",
+  "f>h",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(n,q)===1",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(same===0?n:m,same===2?q+2:q)===1"
+ ],
+ "derive": {
+  "S": "(x=>(x<0?'−':'')+String(Math.round(Math.abs(x)*1000)/1000).replace('.',','))",
+  "F": "((n,d)=>{let s=(n*d<0)?'−':'';n=Math.abs(n);d=Math.abs(d);let a=n,b=d;while(b){[a,b]=[b,a%b];}n/=a;d/=a;if(d===1)return s+n;const w=Math.floor(n/d),r=n-w*d;return s+(w?w:'')+'('+r+'/'+d+')';})",
+  "bb": "same===0?a:b",
+  "dd": "same===0?d1:same===1?d1*10:d2",
+  "ds1": "S(-d1/10)",
+  "ds2": "S(dd/10)",
+  "mm": "same===0?n:m",
+  "q2": "same===2?q+2:q",
+  "xs": "S(g*x)",
+  "rt": "k===0?g*x:k===1?-g*x:x*(same%2?1:-1)",
+  "rs": "S(rt)",
+  "ce": "c-e",
+  "fh": "same===0?c-e:f-h",
+  "f2": "same===0?c+1:f",
+  "h2": "same===0?e+1:h"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |−{a}| □ |{bb}|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(a)>(bb)?0:(a)<(bb)?1:2",
+   "explain": "Модульдер: {a} және {bb}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |−{a}| □ −{bb}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(a)>(-bb)?0:(a)<(-bb)?1:2",
+   "explain": "|−{a}| = {a} — оң сан, ал −{bb} — теріс сан.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |{ds1}| □ |{ds2}|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(d1)>(dd)?0:(d1)<(dd)?1:2",
+   "explain": "Модульдерді ашып, ондық сандарды салыстырамыз.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |−({n}/{q})| □ |−({mm}/{q2})|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(n*q2)>(mm*q)?0:(n*q2)<(mm*q)?1:2",
+   "explain": "Модульдерді ашып, оң бөлшектерді салыстырамыз.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |−x| □ {rs}, мұндағы x = {xs}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(x)>(rt)?0:(x)<(rt)?1:2",
+   "explain": "|−x| = {x}. Енді {x} мен {rs} сандарын салыстырамыз.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстырыңдар (>, <, =): |{c} − {e}| □ |{h2} − {f2}|",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "(c-e)>(f2-h2)?0:(c-e)<(f2-h2)?1:2",
+   "explain": "Алдымен әр модульдің ішіндегі амалды орындаймыз.",
+   "shuffle": false
+  }
+ ]
+}

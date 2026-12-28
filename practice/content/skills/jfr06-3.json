@@ -1,0 +1,156 @@
+{
+ "id": "jfr06-3",
+ "title": "Бөлімдері бірдей бөлшектерді есептеп, қысқарту",
+ "source": "Grade 7 textbooks, FR06.3",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "a",
+    "y",
+    "m",
+    "b"
+   ]
+  },
+  "a": {
+   "int": [
+    5,
+    19
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    4,
+    8
+   ]
+  },
+  "W": {
+   "pick": [
+    {
+     "v": "x",
+     "w": "y"
+    },
+    {
+     "v": "a",
+     "w": "b"
+    },
+    {
+     "v": "m",
+     "w": "n"
+    },
+    {
+     "v": "p",
+     "w": "q"
+    }
+   ]
+  }
+ },
+ "where": [
+  "a-d>1",
+  "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(a-d,m)<m",
+  "k!==n"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "x": "W.v",
+  "y": "W.w",
+  "num": "(a-d)/H.g(a-d,m)",
+  "den": "m/H.g(a-d,m)",
+  "kn": "k*n+n",
+  "k1": "k",
+  "sq": "n*n",
+  "dbl": "2*n",
+  "o0": "H.Q(v+' − '+n, v+' + '+n)",
+  "o1": "H.Q(v+' + '+n, v+' − '+n)",
+  "o2": "H.Q('1', v+' + '+n)",
+  "o3": "H.Q(v+' − '+dbl, v+' + '+n)",
+  "c1": "c-1",
+  "cc": "2*c",
+  "r0": "y+'⁴'",
+  "r1": "y+'⁵'",
+  "r2": "H.Q('−6'+y+'⁴', '8')",
+  "r3": "H.Q(10+x+' − 6'+y+'⁵', '8'+y)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Амалды орындап, қысқартыңдар: ({a}{v} − {t}) : ({m}{v}) − ({d}{v} − {t}) : ({m}{v}). Жауабын бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "num"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "den"
+    }
+   ],
+   "explain": "Алымдарын азайтамыз: ({a} − {d}){v}. {v} бойынша қысқартып, санды қысқартсақ: {num} : {den}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: {v}² : ({v}² − {sq}) − ({dbl}{v} − {sq}) : ({v}² − {sq}).",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы: {v}² − {dbl}{v} + {sq} = ({v} − {n})². Қысқартсақ: {o0}."
+  },
+  {
+   "type": "number",
+   "text": "Өрнектің мәні қандай санға тең: ({k}{v} + {n}) : ({v} − {n}) − {kn} : ({v} − {n})?",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "Алымы: {k}{v} + {n} − {kn} = {k}({v} − {n}). Қысқартсақ: {k}."
+  },
+  {
+   "type": "text",
+   "text": "Амалды орындаңдар: (5{x} + {y}⁵) : (8{y}) − (5{x} − 7{y}⁵) : (8{y}).",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы: {y}⁵ + 7{y}⁵ = 8{y}⁵. 8{y} бойынша қысқартсақ: {y}⁴."
+  }
+ ]
+}

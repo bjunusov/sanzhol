@@ -73,10 +73,50 @@
     1,
     6
    ]
+  },
+  "mw": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "md": {
+   "pick": [
+    3,
+    5,
+    7,
+    9
+   ]
+  },
+  "mn": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "mj": {
+   "pick": [
+    -9,
+    -7,
+    -5,
+    -3,
+    3,
+    5,
+    7,
+    9
+   ]
+  },
+  "dec": {
+   "pick": [
+    false,
+    true
+   ]
   }
  },
  "where": [
-  "n<d"
+  "n<d",
+  "mn<md",
+  "(mn%3!=0||md%3!=0)"
  ],
  "derive": {
   "ks": "String(Math.round((a/10)*100)/100).replace('.',',').replace('-','−')",
@@ -96,7 +136,15 @@
   "pC": "'('+String(Math.round((m*t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+')'",
   "pD": "'('+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((m+t)*100)/100).replace('.',',').replace('-','−')+')'",
   "xx": "d*j",
-  "yy": "n*j"
+  "yy": "n*j",
+  "f": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "mx": "dec?mj*md/10:mj*md",
+  "mxs": "f(mx)",
+  "my": "-(mw*md+mn)*mx/md",
+  "ys": "f(my)",
+  "z1": "f(-my)",
+  "z2": "f(-(mw+mn)*mx/md)",
+  "z3": "f(-mw*mx)"
  },
  "variants": [
   {
@@ -156,6 +204,18 @@
      "msg": "y табу үшін x-ті ({n}/{d}) бөлшегіне көбейт."
     }
    ]
+  },
+  {
+   "type": "text",
+   "text": "y = −{mw}({mn}/{md})x болса, x = {mxs} болғандағы y мәнін табыңыз.",
+   "options": [
+    "{ys}",
+    "{z1}",
+    "{z2}",
+    "{z3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аралас санды бұрыс бөлшекке айналдырып, ({mxs}) санына көбейтеміз. Таңбасын ескереміз: y = {ys}."
   }
  ]
 }

@@ -1,0 +1,306 @@
+{
+ "id": "hae02-4",
+ "title": "Теріс, ондық не бөлшек мәнді өрнекке қою",
+ "source": "Grade 6 textbooks, AE02.1",
+ "params": {
+  "xv": {
+   "pick": [
+    {
+     "n": 17,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": -17,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": -8,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": -3,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": 5,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": 85,
+     "d": 10,
+     "dec": true
+    },
+    {
+     "n": -25,
+     "d": 10,
+     "dec": true
+    },
+    {
+     "n": 302,
+     "d": 10,
+     "dec": true
+    },
+    {
+     "n": -4,
+     "d": 9,
+     "dec": false
+    },
+    {
+     "n": 2,
+     "d": 7,
+     "dec": false
+    },
+    {
+     "n": -3,
+     "d": 5,
+     "dec": false
+    },
+    {
+     "n": -7,
+     "d": 4,
+     "dec": false
+    }
+   ]
+  },
+  "yv": {
+   "pick": [
+    {
+     "n": 3,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": -7,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": -4,
+     "d": 1,
+     "dec": false
+    },
+    {
+     "n": 25,
+     "d": 100,
+     "dec": true
+    },
+    {
+     "n": -15,
+     "d": 10,
+     "dec": true
+    },
+    {
+     "n": -4,
+     "d": 3,
+     "dec": false
+    },
+    {
+     "n": -1,
+     "d": 42,
+     "dec": false
+    },
+    {
+     "n": -2,
+     "d": 5,
+     "dec": false
+    },
+    {
+     "n": 5,
+     "d": 6,
+     "dec": false
+    }
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "f": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "w": {
+   "pick": [
+    -1,
+    -4,
+    -3,
+    -0.5,
+    -0.8,
+    0.5,
+    0.9,
+    1.5,
+    -2.5
+   ]
+  },
+  "aa": {
+   "pick": [
+    0.09,
+    0.4,
+    -0.3,
+    1.2,
+    -1.5,
+    0.7
+   ]
+  },
+  "bb": {
+   "pick": [
+    -0.25,
+    -0.5,
+    0.15,
+    -1.1,
+    0.2
+   ]
+  },
+  "pa": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "pb": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "g": {
+   "pick": [
+    "x",
+    "a",
+    "y"
+   ]
+  }
+ },
+ "where": [
+  "xv.n<0||xv.d>1||yv.n<0||yv.d>1"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "VS": "(n,d,dec)=>dec?Z(n/d):FR(n,d)",
+  "VP": "(o)=>{const s=VS(o.n,o.d,o.dec);return o.n<0?'('+s+')':s;}",
+  "xs": "VS(xv.n,xv.d,xv.dec)",
+  "ys": "VS(yv.n,yv.d,yv.dec)",
+  "xp": "VP(xv)",
+  "yp": "VP(yv)",
+  "r1": "VS(c*xv.d-xv.n,xv.d,xv.dec)",
+  "a1": "VS(c*xv.d+xv.n,xv.d,xv.dec)",
+  "a2": "VS(-c*xv.d+xv.n,xv.d,xv.dec)",
+  "a3": "VS(xv.n-c*xv.d-xv.d,xv.d,xv.dec)",
+  "op1": "xv.n<0?'+':'−'",
+  "r2": "VS(e*yv.d+f*yv.n,yv.d,yv.dec)",
+  "b1": "VS(e*yv.d-f*yv.n,yv.d,yv.dec)",
+  "b2": "VS((e+f)*yv.n,yv.d,yv.dec)",
+  "b3": "VS((e+f)*yv.d+yv.n,yv.d,yv.dec)",
+  "ws": "Z(w)",
+  "wp": "B(w)",
+  "r3": "Z(k*(w-2))",
+  "c1": "Z(k*(2-w))",
+  "c2": "Z(k*w-2)",
+  "c3": "Z(k*(w+2))",
+  "r4": "Z(k*(2-w))",
+  "d1": "Z(k*(w-2))",
+  "d2": "Z(k*2-w)",
+  "d3": "Z(-k*(2+w))",
+  "as": "Z(aa)",
+  "bs": "Z(bb)",
+  "ap": "B(aa)",
+  "bp": "B(bb)",
+  "r5": "Z(pa*aa-pb*bb+1)",
+  "m1": "Z(pa*aa+pb*bb+1)",
+  "m2": "Z(pa*aa-pb*bb-1)",
+  "m3": "Z(-pa*aa-pb*bb+1)",
+  "s1": "Z(pa*aa)",
+  "s2": "Z(pb*bb)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{g} = {xs} болғанда {c} − {g} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r1}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{c} − {xp} = {r1}. Теріс санды азайтқанда оның қарама-қарсы саны қосылады."
+  },
+  {
+   "type": "text",
+   "text": "{g} = {ys} болғанда {e} + {f}{g} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r2}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e} + {f}·{yp} = {r2}. Алдымен көбейтеміз, таңбасын сақтаймыз."
+  },
+  {
+   "type": "text",
+   "text": "x = {ws} болғанда {k}(x − 2) өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r3}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}·({wp} − 2) = {r3}."
+  },
+  {
+   "type": "text",
+   "text": "x = {ws} болғанда {k}(2 − x) өрнегінің мәнін табыңыз.",
+   "options": [
+    "{r4}",
+    "{d1}",
+    "{d2}",
+    "{d3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}·(2 − {wp}) = {r4}."
+  },
+  {
+   "type": "text",
+   "text": "{pa}a − {pb}b + 1 өрнегінің a = {as}, b = {bs} болғандағы мәнін табыңыз.",
+   "options": [
+    "{r5}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{pa}·{ap} − {pb}·{bp} + 1 = {r5}."
+  }
+ ]
+}

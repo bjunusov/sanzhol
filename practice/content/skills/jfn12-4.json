@@ -1,0 +1,136 @@
+{
+ "id": "jfn12-4",
+ "title": "y = k/x функциясының графигін салу",
+ "source": "Grade 7 textbooks, FN12.4",
+ "params": {
+  "n": {
+   "pick": [
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "s": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "m": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "x": {
+   "pick": [
+    1,
+    2
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "P": "(v)=>v<0?'('+Z(v)+')':Z(v)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "CT": "(c,s)=>c==1?s:c==-1?'−'+s:Z(c)+s",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "LN": "(k,b)=>'y = '+(k==0?Z(b):CT(k,'x')+SG(b))",
+  "FC": "(n,d,s)=>{const t=FR(n,d);return t=='1'?s:t=='−1'?'−'+s:t+s}",
+  "EQ": "(a,b,c)=>{let s=a==0?'':CT(a,'x');if(b!=0)s+=s?(b>0?' + ':' − ')+CT(Math.abs(b),'y'):CT(b,'y');return s+' = '+Z(c)}",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "HYP": "(k,sym)=>[-1,1].map(side=>{const lo=Math.abs(k)/6;return {points:Array.from({length:31},(_,i)=>{const t=lo*Math.pow(6/lo,i/30);const x=side*t;const y=Math.max(-6,Math.min(6,sym?k/t:k/x));return [x,y]})}})",
+  "k": "s*n",
+  "gr": "HYP(s*n,m==1)",
+  "br0": "gr[0].points",
+  "br1": "gr[1].points",
+  "f0": "'y = '+Z(s*n)+' : '+(m==1?'|x|':'x')",
+  "f1": "'y = '+Z(-s*n)+' : '+(m==1?'|x|':'x')",
+  "f2": "'y = '+Z(s*n)+' : '+(m==1?'x':'|x|')",
+  "f3": "'y = '+Z(-s*n)+' : '+(m==1?'x':'|x|')",
+  "h": "'y = '+Z(s*n)+' : x'",
+  "ha": "'y = '+Z(s*n)+' : |x|'",
+  "row": "(g)=>'y: '+[-2*n,-n,-1,1,n,2*n].map(t=>Z(g(t))).join('; ')",
+  "xs": "'x: '+[-2*n,-n,-1,1,n,2*n].map(t=>Z(t)).join('; ')",
+  "r0": "row(t=>s*n/t)",
+  "r1": "row(t=>-s*n/t)",
+  "r2": "row(t=>s*n/Math.abs(t))",
+  "r3": "row(t=>s*n*t)",
+  "qa": "s>0?0:1",
+  "qh": "s>0?2:3"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{f0}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тармақтардың қай ширектерде жатқанына және бір нүктенің координаталарына қараймыз: {f0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "graphs": [
+     {
+      "points": "br0"
+     },
+     {
+      "points": "br1"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{h} функциясының графигін салу үшін кесте толтырылды. {xs}. Қай жол дұрыс?",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр x үшін k санын x-ке бөлеміз. {r0}."
+  },
+  {
+   "type": "text",
+   "text": "{ha} функциясының графигі қай ширектерде орналасады?",
+   "options": [
+    "I және II ширектер",
+    "III және IV ширектер",
+    "I және III ширектер",
+    "II және IV ширектер"
+   ],
+   "answerIndex": "qa",
+   "explain": "|x| әрқашан оң, сондықтан y-тің таңбасы k-ның таңбасымен бірдей.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "{h} функциясының графигін салғанда тармақтарын қай ширектерге саламыз?",
+   "options": [
+    "I және II ширектерге",
+    "III және IV ширектерге",
+    "I және III ширектерге",
+    "II және IV ширектерге"
+   ],
+   "answerIndex": "qh",
+   "explain": "k > 0 болса I және III, k < 0 болса II және IV ширектер.",
+   "shuffle": false
+  }
+ ]
+}

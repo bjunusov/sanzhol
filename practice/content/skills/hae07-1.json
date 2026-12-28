@@ -1,0 +1,161 @@
+{
+ "id": "hae07-1",
+ "title": "Санды бірмүшеге көбейтіп, коэффициентін табу",
+ "source": "Grade 6 textbooks, AE07.1",
+ "params": {
+  "c": {
+   "pick": [
+    -2.3,
+    5.2,
+    -4.1,
+    2.5,
+    -1.2,
+    0.36,
+    1.6,
+    31,
+    -20,
+    0.7
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    -2,
+    -3,
+    -5,
+    -6
+   ]
+  },
+  "l": {
+   "pick": [
+    "a",
+    "b",
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "p<q",
+  "((a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;})(p,q)===1",
+  "Math.abs(c)!==Math.abs(k)"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "cs": "Z(c)",
+  "kp": "B(k)",
+  "kz": "Z(k)",
+  "r": "Z(R(c*k))",
+  "rm": "R(c*k)",
+  "w1": "P([[-c*k,l]])",
+  "w2": "P([[c+k,l]])",
+  "w3": "P([[c*k*10,l]])",
+  "res": "P([[rm,l]])",
+  "cf": "Z(R(c*k))",
+  "c1": "Z(R(-c*k))",
+  "c2": "Z(R(c+k))",
+  "c3": "Z(c)",
+  "n": "q*m*s",
+  "ns": "B(n)",
+  "fr": "FR(p,q)",
+  "f0": "PF([[p*n,q,l]])",
+  "f1": "PF([[-p*n,q,l]])",
+  "f2": "PF([[n,p*q,l]])",
+  "f3": "PF([[p+n*q,q,l]])",
+  "mm": "-m*q",
+  "bm": "B(mm)",
+  "g": "FR(-p,q)",
+  "h0": "Z(-p*mm/q)",
+  "h1": "Z(p*mm/q)",
+  "h2": "FR(-p+mm*q,q)",
+  "h3": "Z(mm)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Ықшамдаңыз: {cs}{l}·{kp}",
+   "options": [
+    "{res}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сандарды көбейтеміз: {cs}·{kp} = {r}. Жауабы: {res}."
+  },
+  {
+   "type": "text",
+   "text": "{cs}·({kz}{l}) өрнегінің коэффициентін табыңыз.",
+   "options": [
+    "{cf}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициент — сандардың көбейтіндісі: {cs}·{kp} = {cf}."
+  },
+  {
+   "type": "text",
+   "text": "Ықшамдаңыз: {fr}{l}·{ns}",
+   "options": [
+    "{f0}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{fr}·{ns} көбейтіндісін тауып, әріпті жанына жазамыз: {f0}."
+  },
+  {
+   "type": "text",
+   "text": "−{fr}·({bm}{l}) өрнегінің коэффициентін табыңыз.",
+   "options": [
+    "{h0}",
+    "{h1}",
+    "{h2}",
+    "{h3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі теріс санның көбейтіндісі оң: коэффициент {h0}."
+  }
+ ]
+}

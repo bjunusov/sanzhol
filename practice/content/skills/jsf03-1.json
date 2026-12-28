@@ -1,0 +1,143 @@
+{
+ "id": "jsf03-1",
+ "title": "Көбейтіндіні квадраттар айырымы арқылы ауызша есептеу",
+ "source": "Grade 7 textbooks, SF03.1",
+ "params": {
+  "R": {
+   "pick": [
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100,
+    200
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "R2": {
+   "pick": [
+    2,
+    4,
+    5,
+    10,
+    15,
+    20,
+    30
+   ]
+  },
+  "e": {
+   "pick": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ]
+  }
+ },
+ "where": [
+  "d<R"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "a": "R+d",
+  "b": "R-d",
+  "pr": "R*R-d*d",
+  "R2s": "R*R",
+  "d2": "d*d",
+  "w1": "R*R+d*d",
+  "w2": "R*R",
+  "w3": "R*R-2*d",
+  "w4": "R*R-d",
+  "u": "H.n(R2+e)",
+  "v": "H.n(R2-e)",
+  "es": "H.n(e)",
+  "es2": "H.n(e*e)",
+  "q": "R2*R2",
+  "dec": "Math.round((R2*R2-e*e)*100)/100",
+  "decs": "H.n(Math.round((R2*R2-e*e)*100)/100)",
+  "o1": "'('+R+' + '+d+')('+R+' − '+d+')'",
+  "o2": "'('+R+' + '+d+')²'",
+  "o3": "'('+R+' − '+d+')²'",
+  "o4": "'('+R+' + '+d+')('+R+' + '+d+')('+R+' − '+d+')'"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Квадраттар айырымы формуласымен ауызша есепте: {a} · {b}",
+   "fields": [
+    {
+     "answer": "pr"
+    }
+   ],
+   "explain": "{a} · {b} = ({R} + {d})({R} − {d}) = {R2s} − {d2} = {pr}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w1",
+     "msg": "Квадраттарды қоспай, азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "w2",
+     "msg": "{d}² мүшесін ұмытпа."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Ыңғайлы тәсілмен есепте: {u} · {v}",
+   "fields": [
+    {
+     "answer": "dec"
+    }
+   ],
+   "explain": "({R2} + {es})({R2} − {es}) = {q} − {es2} = {decs}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "R2*R2+e*e",
+     "msg": "Квадраттарды қоспай, азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "R2*R2",
+     "msg": "{es}² мүшесін ұмытпа."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{a} · {b} көбейтіндісін формуламен есептеу үшін қалай жазған дұрыс?",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a} = {R} + {d}, {b} = {R} − {d}. Көбейтінді {R}² − {d}² өрнегіне тең."
+  },
+  {
+   "type": "choice",
+   "text": "Есепте: {a} · {b}",
+   "answer": "pr",
+   "distractors": [
+    "w1",
+    "w2",
+    "w3",
+    "w4"
+   ],
+   "explain": "{R}² − {d}² = {pr}."
+  }
+ ]
+}

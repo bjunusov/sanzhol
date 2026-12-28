@@ -1,0 +1,541 @@
+{
+ "id": "hae04-9",
+ "title": "Сызба бойынша ауданның өрнегін жазу",
+ "source": "Grade 6 textbooks, AE04.5",
+ "params": {
+  "L": {
+   "pick": [
+    {
+     "a": "a",
+     "b": "b",
+     "h": "h"
+    },
+    {
+     "a": "m",
+     "b": "n",
+     "h": "h"
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "h": "k"
+    },
+    {
+     "a": "x",
+     "b": "y",
+     "h": "h"
+    }
+   ]
+  },
+  "pos": {
+   "pick": [
+    3,
+    4,
+    5
+   ]
+  },
+  "w": {
+   "pick": [
+    8,
+    9,
+    10
+   ]
+  },
+  "ht": {
+   "pick": [
+    5,
+    6
+   ]
+  },
+  "u": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "v": {
+   "int": [
+    4,
+    9
+   ]
+  },
+  "hh": {
+   "int": [
+    4,
+    10
+   ],
+   "step": 2
+  },
+  "sa": {
+   "pick": [
+    4,
+    5,
+    6,
+    8
+   ]
+  },
+  "sb": {
+   "pick": [
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "u!==v",
+  "sa>sb",
+  "(sa*(sa+sb))%2===0"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "s": "sa+sb",
+  "tri": "(u+v)*hh/2",
+  "quad": "sa*(sa+sb)/2",
+  "sq": "(sa+sb)*(sa+sb)",
+  "rt": "w*ht/2",
+  "ab": "u+v"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте қабырғалары {L.a} және {L.b} тіктөртбұрыштың ішінде боялған үшбұрыш бар. Оның бір қабырғасы тіктөртбұрыштың табаны, ал төбесі қарсы қабырғада жатыр. Үшбұрыштың ауданының өрнегі қандай?",
+   "options": [
+    "{L.a}{L.b} : 2",
+    "{L.a}{L.b}",
+    "({L.a} + {L.b}) : 2",
+    "2({L.a} + {L.b})"
+   ],
+   "answerIndex": "0",
+   "explain": "Үшбұрыштың ауданы тіктөртбұрыш ауданының жартысына тең: {L.a}{L.b} : 2.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "w",
+        0
+       ],
+       [
+        "w",
+        "ht"
+       ],
+       [
+        0,
+        "ht"
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "w",
+        0
+       ],
+       [
+        "pos",
+        "ht"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "w/2",
+       -0.7
+      ],
+      "text": "{L.a}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "w+0.6",
+       "ht/2"
+      ],
+      "text": "{L.b}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі EFK үшбұрышында F төбесінен {L.h} биіктігі түсірілген. Ол EK табанын {L.a} және {L.b} бөліктерге бөледі. Үшбұрыш ауданының өрнегі қандай?",
+   "options": [
+    "({L.a} + {L.b}){L.h} : 2",
+    "({L.a} + {L.b}){L.h}",
+    "{L.a}{L.b}{L.h} : 2",
+    "({L.a} + {L.b} + {L.h}) : 2"
+   ],
+   "answerIndex": "0",
+   "explain": "Табаны {L.a} + {L.b}, биіктігі {L.h}. Аудан: ({L.a} + {L.b}){L.h} : 2.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        "pos",
+        6
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "pos",
+       6
+      ],
+      "to": [
+       "pos",
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "pos/2",
+       0.6
+      ],
+      "text": "{L.a}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(pos+9)/2",
+       0.6
+      ],
+      "text": "{L.b}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "pos+0.5",
+       2.7
+      ],
+      "text": "{L.h}"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "E",
+      "dir": 200
+     },
+     {
+      "kind": "point",
+      "at": [
+       9,
+       0
+      ],
+      "label": "K",
+      "dir": 340
+     },
+     {
+      "kind": "point",
+      "at": [
+       "pos",
+       6
+      ],
+      "label": "F",
+      "dir": 90
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суреттегі EFK үшбұрышының ауданын табыңыз.",
+   "fields": [
+    {
+     "answer": "tri",
+     "unit": "см²"
+    }
+   ],
+   "explain": "Табаны {u} + {v} = {ab} см, биіктігі {hh} см. Аудан: {ab}·{hh} : 2 = {tri} см².",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(u+v)*hh",
+     "msg": "Үшбұрыштың ауданы үшін 2-ге бөлу керек."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "u+v",
+        0
+       ],
+       [
+        "u",
+        "hh"
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "u",
+       "hh"
+      ],
+      "to": [
+       "u",
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "u/2",
+       0.6
+      ],
+      "text": "{u} см"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "u+v/2",
+       0.6
+      ],
+      "text": "{v} см"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "u+0.9",
+       "hh*0.4"
+      ],
+      "text": "{hh} см"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "E",
+      "dir": 200
+     },
+     {
+      "kind": "point",
+      "at": [
+       "u+v",
+       0
+      ],
+      "label": "K",
+      "dir": 340
+     },
+     {
+      "kind": "point",
+      "at": [
+       "u",
+       "hh"
+      ],
+      "label": "F",
+      "dir": 90
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте қабырғасы a + b квадраттың ішінде боялған ABCD фигурасы бар. Оның ауданын табыңыз. Мұндағы a = {sa} см, b = {sb} см.",
+   "fields": [
+    {
+     "answer": "quad",
+     "unit": "см²"
+    }
+   ],
+   "explain": "Фигура ABC және ACD үшбұрыштарынан тұрады: a·b : 2 + a·a : 2 = {quad} см².",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "sq",
+     "msg": "Бұл — бүкіл квадраттың ауданы."
+    },
+    {
+     "field": 0,
+     "answer": "sa*(sa+sb)",
+     "msg": "Үшбұрыштың ауданы үшін 2-ге бөлуді ұмытпа."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "s",
+        0
+       ],
+       [
+        "s",
+        "s"
+       ],
+       [
+        0,
+        "s"
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        "s"
+       ],
+       [
+        "sa",
+        "sa"
+       ],
+       [
+        "sa",
+        0
+       ],
+       [
+        0,
+        "sa"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "sa"
+      ],
+      "to": [
+       "s",
+       "sa"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "sa",
+       0
+      ],
+      "to": [
+       "sa",
+       "s"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       "sa/2",
+       "s+0.5"
+      ],
+      "text": "a"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "sa+sb/2",
+       "s+0.5"
+      ],
+      "text": "b"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "s+0.5",
+       "sa+sb/2"
+      ],
+      "text": "b"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.5,
+       "sa/2"
+      ],
+      "text": "a"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       "s"
+      ],
+      "label": "B",
+      "dir": 135
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       "sa"
+      ],
+      "label": "A",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "sa",
+       "sa"
+      ],
+      "label": "C",
+      "dir": 315
+     },
+     {
+      "kind": "point",
+      "at": [
+       "sa",
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     }
+    ]
+   }
+  }
+ ]
+}

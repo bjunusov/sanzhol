@@ -1,0 +1,160 @@
+{
+ "id": "jsf07-1",
+ "title": "Екімүшенің кубын көпмүше түрінде жазу",
+ "source": "Grade 7 textbooks, SF07.1",
+ "params": {
+  "v": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "m",
+    "x",
+    "y",
+    "k",
+    "t"
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "L": {
+   "pick": [
+    {
+     "x": "a",
+     "y": "b"
+    },
+    {
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "x": "p",
+     "y": "q"
+    },
+    {
+     "x": "c",
+     "y": "d"
+    }
+   ]
+  }
+ },
+ "where": [
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(m,n)===1"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "X1": "({c:[1,1],l:v,e:1})",
+  "K": "({c:[k,1],l:'',e:0})",
+  "NK": "({c:[-k,1],l:'',e:0})",
+  "A0": "H.cube(X1,K,0,false)",
+  "A1": "H.cube(X1,K,1,false)",
+  "A4": "H.cube(X1,K,4,false)",
+  "A5": "H.p([1,v+'³'],[3*k,v+'²'],[3*k,v],[k*k*k])",
+  "B0": "H.cube(X1,NK,0,false)",
+  "B2": "H.cube(X1,NK,2,false)",
+  "B1": "H.cube(X1,NK,1,false)",
+  "B4": "H.cube(X1,NK,4,false)",
+  "M": "({c:[m,1],l:L.x,e:1})",
+  "Nn": "({c:[-n,1],l:L.y,e:1})",
+  "C0": "H.cube(M,Nn,0,false)",
+  "C2": "H.cube(M,Nn,2,false)",
+  "C3": "H.cube(M,Nn,3,false)",
+  "C1": "H.cube(M,Nn,1,false)",
+  "coef": "3*k*k",
+  "k3": "k*k*k",
+  "x": "L.x",
+  "y": "L.y",
+  "o1": "A0",
+  "o2": "A1",
+  "o3": "A4",
+  "o4": "A5",
+  "o5": "B0",
+  "o6": "B2",
+  "o7": "B1",
+  "o8": "B4",
+  "o9": "C0",
+  "o10": "C2",
+  "o11": "C3",
+  "o12": "C1"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Көпмүше түрінде жаз: ({v} + {k})³",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "(a + b)³ = a³ + 3a²b + 3ab² + b³."
+  },
+  {
+   "type": "text",
+   "text": "Көпмүше түрінде жаз: ({v} − {k})³",
+   "options": [
+    "{o5}",
+    "{o6}",
+    "{o7}",
+    "{o8}"
+   ],
+   "answerIndex": "0",
+   "explain": "(a − b)³ = a³ − 3a²b + 3ab² − b³."
+  },
+  {
+   "type": "text",
+   "text": "Көпмүше түрінде жаз: ({m}{x} − {n}{y})³",
+   "options": [
+    "{o9}",
+    "{o10}",
+    "{o11}",
+    "{o12}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициенттерді де дәрежеге шығарамыз, таңбалар кезектеседі."
+  },
+  {
+   "type": "number",
+   "text": "({v} + {k})³ көпмүшесінде {v} мүшесінің коэффициентін тап.",
+   "fields": [
+    {
+     "answer": "coef"
+    }
+   ],
+   "explain": "3 · {v} · {k}², коэффициенті 3 · {k}² = {coef}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "3*k",
+     "msg": "Екінші санды квадраттау керек."
+    },
+    {
+     "field": 0,
+     "answer": "k*k",
+     "msg": "3 көбейткішін ұмытпа."
+    }
+   ]
+  }
+ ]
+}

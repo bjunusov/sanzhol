@@ -1,0 +1,161 @@
+{
+ "id": "jpw02-3",
+ "title": "Айнымалының берілген мәнінде дәрежесі бар өрнектің мәнін табу",
+ "source": "Grade 7 textbooks, PW02.3",
+ "params": {
+  "x": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "f": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "a": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    2,
+    3
+   ]
+  },
+  "b": {
+   "pick": [
+    -3,
+    -2,
+    2,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(Math.pow(x,n))<=256",
+  "Math.abs(Math.pow(a,4))<=81"
+ ],
+ "derive": {
+  "S": "(x)=>String(x).replace(/ /g,'').replace(/./g,c=>{const i='0123456789+-−()nmktcd'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿᵐᵏᵗᶜᵈ'[i]})",
+  "N": "(x)=>String(Math.round(x*1000000)/1000000).replace('.',',').replace('-','−')",
+  "P": "(x)=>x<0?'('+String(x).replace('.',',').replace('-','−')+')':String(x).replace('.',',')",
+  "F": "(n,d)=>{if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){[a,b]=[b,a%b]}n/=a;d/=a;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),m=n%d;return s+(w?w:'')+'('+m+'/'+d+')'}",
+  "sn": "S(n)",
+  "sx": "P(x)",
+  "xs": "N(x)",
+  "as": "N(a)",
+  "bs": "N(b)",
+  "ex": "f==0?'x'+sn:f==1?'−x'+sn:'(−x)'+sn",
+  "val": "f==0?Math.pow(x,n):f==1?-Math.pow(x,n):Math.pow(-x,n)",
+  "A": "N(val)",
+  "B": "N(-val)",
+  "Cc": "N(x*n*(f==1?-1:1))",
+  "Dd": "N(-x*n*(f==1?-1:1))",
+  "y": "b",
+  "y1": "P(a)",
+  "y2": "P(b)",
+  "sm": "S(m)",
+  "s": "Math.pow(a,m)+Math.pow(b,m)",
+  "S1": "N(s)",
+  "S2": "N(-s)",
+  "S3": "N(Math.pow(Math.abs(a),m)-Math.pow(Math.abs(b),m))",
+  "S4": "N(Math.pow(Math.abs(b),m)-Math.pow(Math.abs(a),m))",
+  "t": "m*a*a-k*b*b*b",
+  "T1": "N(t)",
+  "T2": "N(m*a*a+k*b*b*b)",
+  "T3": "N(-m*a*a-k*b*b*b)",
+  "T4": "N(-m*a*a+k*b*b*b)",
+  "u": "F(k+m*(-d),d*d)",
+  "u1": "F(k+m*d,d*d)",
+  "u2": "F(-k+m*(-d),d*d)",
+  "u3": "F(-k+m*d,d*d)",
+  "u4": "F(k*d+m*(-d),d*d)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "x = {xs} болғанда {ex} өрнегінің мәнін тап.",
+   "options": [
+    "{A}",
+    "{B}",
+    "{Cc}",
+    "{Dd}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен x-тің орнына {sx} қоямыз, таңбаны дәрежеге дейін тексереміз. Жауабы: {A}."
+  },
+  {
+   "type": "text",
+   "text": "a = {as}, b = {bs} болғанда a{sm} + b{sm} өрнегінің мәнін тап.",
+   "options": [
+    "{S1}",
+    "{S2}",
+    "{S3}",
+    "{S4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Мәндерді орнына қоямыз, теріс санды жақшаға аламыз: {y1}{sm} + {y2}{sm} = {S1}."
+  },
+  {
+   "type": "text",
+   "text": "a = {as}, b = {bs} болғанда {m}a² − {k}b³ өрнегінің мәнін тап.",
+   "options": [
+    "{T1}",
+    "{T2}",
+    "{T3}",
+    "{T4}"
+   ],
+   "answerIndex": "0",
+   "explain": "a² = {y1}², b³ = {y2}³. Жұп дәреже оң, тақ дәрежеде таңба сақталады. Жауабы: {T1}."
+  },
+  {
+   "type": "text",
+   "text": "x = −(1/{d}) болғанда {k}x² + {m}x өрнегінің мәнін тап.",
+   "options": [
+    "{u}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x² = (1/{d}) · (1/{d}) (оң), ал {m}x теріс. Жауабы: {u}."
+  }
+ ]
+}

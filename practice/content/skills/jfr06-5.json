@@ -1,0 +1,135 @@
+{
+ "id": "jfr06-5",
+ "title": "Бөлшектерді қосып-азайтқаннан кейін мәнін табу",
+ "source": "Grade 7 textbooks, FR06.5",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "x": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "dd": {
+   "pick": [
+    0.1,
+    0.2,
+    0.4,
+    0.5,
+    2,
+    4,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "x!==a",
+  "b!==k",
+  "k*k!==b*b",
+  "m>a"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "s1": "a*a+c",
+  "ans": "x+a",
+  "sq": "a*a",
+  "yv": "Math.round((a+dd)*10)/10",
+  "ys": "H.s(yv)",
+  "ans2": "1/dd",
+  "ma": "m+a",
+  "p": "k+3",
+  "q": "3*k-1",
+  "bs": "H.s(-b)",
+  "ksq": "k*k",
+  "r": "2*k",
+  "pp": "k+r",
+  "qq": "1",
+  "u": "j+k",
+  "w": "k*k+1",
+  "z": "k*j",
+  "o0": "H.fr(k,-b-k)",
+  "o1": "H.fr(k,b-k||1)",
+  "o2": "H.fr(-k,-b-k)",
+  "o3": "H.fr(-b-k,k)",
+  "n1": "j*k+k*k",
+  "den": "H.L([[k+j,'b'],[-1,'']])",
+  "ww": "k*k",
+  "mm": "m-a"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "x = {x} болғанда өрнектің мәнін табыңдар: (x² + {c}) : (x − {a}) − {s1} : (x − {a}).",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "Алымы: x² − {sq} = (x − {a})(x + {a}). Өрнек x + {a} өрнегіне тең: {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "x-a",
+     "msg": "(x² − a²) : (x − a) = x + a болады."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "y = {ys} болғанда өрнектің мәнін табыңдар: (2y + {m}) : (y² − {sq}) − (y + {mm}) : (y² − {sq}).",
+   "fields": [
+    {
+     "answer": "ans2"
+    }
+   ],
+   "explain": "Алымы: y + {a}. Қысқартсақ 1 : (y − {a}) шығады, мәні {ans2}."
+  },
+  {
+   "type": "text",
+   "text": "b = {bs} болғанда өрнектің мәнін табыңдар: ({u}b − 1) : (b² − {ksq}) − ({j}b − {w}) : (b² − {ksq}).",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы: {k}b + {ww} = {k}(b + {k}). Қысқартсақ: {k} : (b − {k}), мәні {o0}."
+  }
+ ]
+}

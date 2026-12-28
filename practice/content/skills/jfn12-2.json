@@ -1,0 +1,136 @@
+{
+ "id": "jfn12-2",
+ "title": "Нүктенің гиперболаға тиісті екенін тексеру",
+ "source": "Grade 7 textbooks, FN12.2",
+ "params": {
+  "k": {
+   "pick": [
+    -12,
+    -10,
+    -8,
+    -6,
+    -5,
+    -4,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12
+   ]
+  },
+  "x1": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "x2": {
+   "pick": [
+    4,
+    5,
+    -4,
+    -5,
+    10
+   ]
+  },
+  "x3": {
+   "pick": [
+    -0.5,
+    0.5,
+    -0.2,
+    0.2
+   ]
+  },
+  "x": {
+   "pick": [
+    -10,
+    -4,
+    -2,
+    -0.5,
+    0.5,
+    2,
+    4,
+    5,
+    10
+   ]
+  },
+  "on": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(k/x*100-Math.round(k/x*100))<1e-9",
+  "Math.abs(k/x2*100-Math.round(k/x2*100))<1e-9",
+  "x!=x1",
+  "x!=x2",
+  "x!=x3",
+  "Math.abs(k/x)!=Math.abs(x)"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "P": "(v)=>v<0?'('+Z(v)+')':Z(v)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "CT": "(c,s)=>c==1?s:c==-1?'−'+s:Z(c)+s",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "LN": "(k,b)=>'y = '+(k==0?Z(b):CT(k,'x')+SG(b))",
+  "FC": "(n,d,s)=>{const t=FR(n,d);return t=='1'?s:t=='−1'?'−'+s:t+s}",
+  "EQ": "(a,b,c)=>{let s=a==0?'':CT(a,'x');if(b!=0)s+=s?(b>0?' + ':' − ')+CT(Math.abs(b),'y'):CT(b,'y');return s+' = '+Z(c)}",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "f": "'y = '+Z(k)+' : x'",
+  "g": "PT(x,k/x)",
+  "w1": "PT(x,-k/x)",
+  "w2": "PT(k/x,-x)",
+  "w3": "PT(x,k*x)",
+  "a": "PT(x1,k/x1)",
+  "b": "PT(x2,k/x2)",
+  "c": "PT(x3,k/x3)",
+  "bad": "PT(x,-k/x)",
+  "Q": "PT(x,on==1?k/x:-k/x)",
+  "pr": "Z(on==1?k:-k)",
+  "ks": "Z(k)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай нүкте {f} функциясының графигіне тиісті?",
+   "options": [
+    "{g}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Гиперболадағы нүкте үшін x · y = k болуы керек: x · y = {ks}."
+  },
+  {
+   "type": "text",
+   "text": "Қай нүкте {f} функциясының графигіне тиісті ЕМЕС?",
+   "options": [
+    "{bad}",
+    "{a}",
+    "{b}",
+    "{c}"
+   ],
+   "answerIndex": "0",
+   "explain": "{bad} нүктесінде x · y ≠ {ks}."
+  },
+  {
+   "type": "text",
+   "text": "{Q} нүктесі {f} функциясының графигіне тиісті ме?",
+   "options": [
+    "Иә, тиісті",
+    "Жоқ, тиісті емес"
+   ],
+   "answerIndex": "on==1?0:1",
+   "explain": "x · y = {pr}, ал k = {ks}. Тең болса ғана нүкте графикте жатады.",
+   "shuffle": false
+  }
+ ]
+}

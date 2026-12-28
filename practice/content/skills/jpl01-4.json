@@ -1,0 +1,162 @@
+{
+ "id": "jpl01-4",
+ "title": "Фигураның ауданы мен көлемін бірмүшемен өрнектеу",
+ "source": "Grade 7 textbooks, PL01.4",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "a*b!==2*(a+b)",
+  "a!==2",
+  "(m*k)%h===0",
+  "m*k/h!==1",
+  "m!==h"
+ ],
+ "derive": {
+  "N": "n=>(n<-1e-9?'−':'')+String(Math.round(Math.abs(n)*10000)/10000).replace('.',',')",
+  "Sp": "k=>k===1?'':String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "V": "(e,L)=>e.map((k,i)=>k>0?L[i]+Sp(k):'').join('')",
+  "T": "(c,e,L)=>{const v=V(e,L),a=Math.abs(c);return (c<-1e-9?'−':'')+((Math.abs(a-1)<1e-9&&v)?'':N(a))+v}",
+  "P": "(A,L)=>A.filter(t=>Math.abs(t[0])>1e-9).map(([c,e],i)=>i?(c<0?' − ':' + ')+T(Math.abs(c),e,L):T(c,e,L)).join('')||'0'",
+  "Nm": "A=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});const s=e=>e.reduce((a,b)=>a+b,0);return Object.values(m).filter(t=>Math.abs(t[0])>1e-9).sort((p,q)=>{if(s(p[1])!==s(q[1]))return s(q[1])-s(p[1]);for(let i=0;i<p[1].length;i++)if(p[1][i]!==q[1][i])return q[1][i]-p[1][i];return 0})}",
+  "F": "(A,L)=>P(Nm(A),L)",
+  "Sc": "(A,k)=>A.map(([c,e])=>[c*k,e])",
+  "Mul": "(A,B)=>A.flatMap(([c,e])=>B.map(([d,f])=>[c*d,e.map((k,i)=>k+f[i])]))",
+  "Br": "s=>s[0]==='−'?'('+s+')':s",
+  "G": "function G(a,b){return b?G(b,a%b):a}",
+  "Fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;n/=g;d/=g;const a=Math.abs(n),s=n<0?'−':'';if(d===1)return s+a;const w=Math.floor(a/d);return s+(w?w:'')+'('+(a%d)+'/'+d+')'}",
+  "FT": "(n,d,e,L)=>{const v=V(e,L);if(v&&Math.abs(n)===Math.abs(d))return (n*d<0?'−':'')+v;return Fr(n,d)+v}",
+  "Ev": "(A,x)=>Math.round(A.reduce((s,[c,e])=>s+c*e.reduce((a,k,i)=>a*Math.pow(x[i],k),1),0)*1e6)/1e6",
+  "L": "['x','y']",
+  "s1": "T(a,[p,q],L)",
+  "s2": "T(b,[r,s],L)",
+  "A": "T(a*b,[p+r,q+s],L)",
+  "deg": "p+q+r+s",
+  "sq": "T(a*a,[2*p,2*q],L)",
+  "len": "m*k",
+  "ht": "m*k/h",
+  "vol": "k*m*k*(m*k/h)",
+  "o0_0": "A",
+  "o0_1": "T(a+b,[p+r,q+s],L)",
+  "o0_2": "T(a*b,[p*r,q*s],L)",
+  "o0_3": "T(2*(a+b),[p+r,q+s],L)",
+  "o2_0": "sq",
+  "o2_1": "T(a,[2*p,2*q],L)",
+  "o2_2": "T(4*a,[p,q],L)",
+  "o2_3": "T(2*a,[2*p,2*q],L)",
+  "o3_0": "T(vol,[3],['n'])",
+  "o3_1": "T(k*len*len*h,[3],['n'])",
+  "o3_2": "T(k+len+ht,[1],['n'])",
+  "o3_3": "T(vol,[2],['n'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Тіктөртбұрыштың қабырғалары {s1} см және {s2} см. Ауданын беретін бірмүшені табыңдар.",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "S = a · b = {o0_0} (см²)."
+  },
+  {
+   "type": "number",
+   "text": "Тіктөртбұрыштың қабырғалары {s1} және {s2}. Ауданын беретін бірмүшенің дәрежесі нешеге тең?",
+   "fields": [
+    {
+     "answer": "deg"
+    }
+   ],
+   "explain": "S = {A}, дәрежесі: {deg}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p*r+q*s",
+     "msg": "Көбейткенде дәреже көрсеткіштері қосылады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Шаршының қабырғасы {s1} см. Шаршының ауданын беретін бірмүшені табыңдар.",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "S = ({s1})² = {o2_0} (см²). Коэффициент те квадратталады."
+  },
+  {
+   "type": "text",
+   "text": "Тік параллелепипедтің ені {k}n см (n — оң сан), ұзындығы енінен {m} есе үлкен, ал биіктігі ұзындығынан {h} есе кіші. Көлемі неге тең (см³)?",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ұзындығы {len}n, биіктігі {ht}n. V = {k}n · {len}n · {ht}n = {o3_0}."
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "id": "jfr04-7",
+ "title": "Квадрат үшмүшені жіктеп қысқарту",
+ "source": "Grade 7 textbooks, FR04.7",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "a",
+    "y",
+    "m",
+    "b"
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    7
+   ]
+  }
+ },
+ "where": [
+  "p!==q",
+  "p!==r",
+  "q!==r",
+  "p+q!==r",
+  "p>1",
+  "q>1"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "T": "(a,b)=>v+'² + '+(a+b)+v+' + '+a*b",
+  "M": "(a,b)=>v+'² − '+(a+b)+v+' + '+a*b",
+  "e1": "H.Q(T(p,q), T(p,r))",
+  "o0": "H.Q(v+' + '+q, v+' + '+r)",
+  "o1": "H.Q(v+' + '+r, v+' + '+q)",
+  "o2": "H.Q(v+' + '+p, v+' + '+r)",
+  "o3": "H.Q(String(q), String(r))",
+  "e2": "H.Q(M(p,q), M(p,p))",
+  "r0": "H.Q(v+' − '+q, v+' − '+p)",
+  "r1": "H.Q(v+' + '+q, v+' + '+p)",
+  "r2": "H.Q(v+' − '+p, v+' − '+q)",
+  "r3": "H.Q(String(q), String(p))",
+  "tr": "T(p,q)",
+  "s0": "'('+v+' + '+p+')('+v+' + '+q+')'",
+  "s1": "'('+v+' − '+p+')('+v+' − '+q+')'",
+  "s2": "'('+v+' + '+(p+q)+')('+v+' + 1)'",
+  "s3": "'('+v+' + '+p*q+')('+v+' + 1)'",
+  "S": "p+q",
+  "R": "p*q"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{tr} үшмүшесін көбейткіштерге жіктеңдер.",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "{s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қосындысы {S}, көбейтіндісі {R} болатын сандар: {p} және {q}. Жауабы: {s0}."
+  },
+  {
+   "type": "text",
+   "text": "{e1} бөлшегін қысқартыңдар.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы: ({v} + {p})({v} + {q}), бөлімі: ({v} + {p})({v} + {r}). Қысқартсақ: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "{e2} бөлшегін қысқартыңдар.",
+   "options": [
+    "{r0}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы: ({v} − {p})({v} − {q}), бөлімі: ({v} − {p})². Қысқартсақ: {r0}."
+  }
+ ]
+}

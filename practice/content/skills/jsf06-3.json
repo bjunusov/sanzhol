@@ -1,0 +1,228 @@
+{
+ "id": "jsf06-3",
+ "title": "Толық квадрат (куб) шығатын жетіспейтін мүшені табу",
+ "source": "Grade 7 textbooks, SF06.3",
+ "params": {
+  "v": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "m",
+    "x",
+    "y",
+    "k",
+    "t"
+   ]
+  },
+  "h": {
+   "pick": [
+    0.2,
+    0.3,
+    0.5,
+    0.6,
+    0.7,
+    0.9,
+    1.1
+   ]
+  },
+  "L": {
+   "pick": [
+    {
+     "x": "a",
+     "y": "b"
+    },
+    {
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "x": "p",
+     "y": "q"
+    },
+    {
+     "x": "c",
+     "y": "d"
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "a": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(p,q)===1",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(c,q)===1",
+  "a-m*t>0"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "h2": "H.n(h*h)",
+  "hs": "H.n(h)",
+  "A": "'±'+H.p([Math.round(2*h*100)/100,v])",
+  "B": "'±'+H.p([h,v])",
+  "Cc": "'±'+H.p([Math.round(4*h*100)/100,v])",
+  "D": "'±'+H.p([Math.round(h*h*100)/100,v])",
+  "x": "L.x",
+  "y": "L.y",
+  "Q": "H.p([k*k,L.y+'²'])",
+  "Q2": "H.p([k,L.y+'²'])",
+  "Q3": "H.p([2*k,L.y+'²'])",
+  "Q4": "H.p([k*k,L.y])",
+  "E2": "H.p([1,L.x+'²'],[-2*k,L.x+L.y])",
+  "p2": "p*p",
+  "q2": "q*q",
+  "mid": "2*p*q",
+  "E3": "H.cube({c:[c,1],l:'a',e:1},{c:[-q,1],l:'b',e:1},0,false)",
+  "first": "c*c*c",
+  "second": "3*c*c*q",
+  "third": "3*c*q*q",
+  "M1": "q+'b'",
+  "M2": "q*q+'b'",
+  "M3": "3*q+'b'",
+  "M4": "c*q+'b'",
+  "G": "H.p([c*m*m,'x²'],[2*c*m*a,'x'],[0,''])",
+  "lin": "m+'x'",
+  "c1": "c*m*m",
+  "c2": "2*c*m*a",
+  "val": "c*(a-m*t)*(a-m*t)",
+  "in1": "a-m*t",
+  "o1": "A",
+  "o2": "B",
+  "o3": "Cc",
+  "o4": "D",
+  "o5": "Q",
+  "o6": "Q2",
+  "o7": "Q3",
+  "o8": "Q4",
+  "o9": "M1",
+  "o10": "M2",
+  "o11": "M3",
+  "o12": "M4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "▢ орнына қандай бірмүшені қойса, {v}² + ▢ + {h2} өрнегі екімүшенің квадраты болады?",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{h2} = {hs}², ал ортаңғы мүше ±2 · {v} · {hs}."
+  },
+  {
+   "type": "text",
+   "text": "{E2} + ▢ өрнегі екімүшенің квадраты болуы үшін ▢ орнына не қою керек?",
+   "options": [
+    "{o5}",
+    "{o6}",
+    "{o7}",
+    "{o8}"
+   ],
+   "answerIndex": "0",
+   "explain": "{E2} + ▢ = ({x} − {k}{y})², сондықтан соңғы мүше ({k}{y})²."
+  },
+  {
+   "type": "number",
+   "text": "{p2}a² − ▢ab + {q2}b² өрнегі айырымның квадраты болуы үшін ▢ орнына қандай сан қойылады?",
+   "fields": [
+    {
+     "answer": "mid"
+    }
+   ],
+   "explain": "2 · {p} · {q} = {mid}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p*q",
+     "msg": "Ортаңғы мүшеде 2 көбейткіші бар."
+    },
+    {
+     "field": 0,
+     "answer": "p*p*q*q",
+     "msg": "Квадраттардан алдымен түбір алу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{c1}x² + {c2}x + {c}a² = {c}({lin} + a)² теңдігі кез келген x үшін орындалады. Осы өрнектің x = −{t} болғандағы мәнін тап.",
+   "fields": [
+    {
+     "answer": "val"
+    }
+   ],
+   "explain": "{c2} = 2 · {c} · {m} · a, сондықтан a = {a}. x = −{t} болғанда {c} · ({in1})² = {val}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "c*(a+m*t)*(a+m*t)",
+     "msg": "x теріс сан екенін ескер."
+    },
+    {
+     "field": 0,
+     "answer": "(a-m*t)*(a-m*t)",
+     "msg": "Жақшаның алдындағы көбейткішті ұмытпа."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдік орындалуы үшін ▢ орнына не қойылады: ({c}a − ▢)³ = {E3}?",
+   "options": [
+    "{o9}",
+    "{o10}",
+    "{o11}",
+    "{o12}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшадағы екінші мүшенің кубы көпмүшенің соңғы мүшесін береді. Сондықтан ▢ = {q}b."
+  }
+ ]
+}

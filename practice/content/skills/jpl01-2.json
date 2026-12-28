@@ -1,0 +1,202 @@
+{
+ "id": "jpl01-2",
+ "title": "Бірмүшелерді көбейтіп, стандарт түрге келтіру",
+ "source": "Grade 7 textbooks, PL01.2",
+ "params": {
+  "L": {
+   "pick": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "x",
+     "y"
+    ],
+    [
+     "m",
+     "n"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "p",
+     "q"
+    ]
+   ]
+  },
+  "c1": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    -0.5,
+    0.5,
+    1.5,
+    -1.5,
+    2.5,
+    -0.2,
+    0.4,
+    -0.6,
+    1.2,
+    -2.5
+   ]
+  },
+  "c2": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    -0.5,
+    0.5,
+    1.5,
+    -1.5,
+    2.5,
+    -0.2,
+    0.4,
+    -0.6,
+    1.2,
+    -2.5
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "c1+c2!==0",
+  "Math.abs(c1*c2*10-Math.round(c1*c2*10))<1e-9",
+  "Math.abs(c1*c2)!==1",
+  "Math.abs(c1*c2-c1-c2)>0.01"
+ ],
+ "derive": {
+  "N": "n=>(n<-1e-9?'−':'')+String(Math.round(Math.abs(n)*10000)/10000).replace('.',',')",
+  "Sp": "k=>k===1?'':String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "V": "(e,L)=>e.map((k,i)=>k>0?L[i]+Sp(k):'').join('')",
+  "T": "(c,e,L)=>{const v=V(e,L),a=Math.abs(c);return (c<-1e-9?'−':'')+((Math.abs(a-1)<1e-9&&v)?'':N(a))+v}",
+  "P": "(A,L)=>A.filter(t=>Math.abs(t[0])>1e-9).map(([c,e],i)=>i?(c<0?' − ':' + ')+T(Math.abs(c),e,L):T(c,e,L)).join('')||'0'",
+  "Nm": "A=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});const s=e=>e.reduce((a,b)=>a+b,0);return Object.values(m).filter(t=>Math.abs(t[0])>1e-9).sort((p,q)=>{if(s(p[1])!==s(q[1]))return s(q[1])-s(p[1]);for(let i=0;i<p[1].length;i++)if(p[1][i]!==q[1][i])return q[1][i]-p[1][i];return 0})}",
+  "F": "(A,L)=>P(Nm(A),L)",
+  "Sc": "(A,k)=>A.map(([c,e])=>[c*k,e])",
+  "Mul": "(A,B)=>A.flatMap(([c,e])=>B.map(([d,f])=>[c*d,e.map((k,i)=>k+f[i])]))",
+  "Br": "s=>s[0]==='−'?'('+s+')':s",
+  "G": "function G(a,b){return b?G(b,a%b):a}",
+  "Fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;n/=g;d/=g;const a=Math.abs(n),s=n<0?'−':'';if(d===1)return s+a;const w=Math.floor(a/d);return s+(w?w:'')+'('+(a%d)+'/'+d+')'}",
+  "FT": "(n,d,e,L)=>{const v=V(e,L);if(v&&Math.abs(n)===Math.abs(d))return (n*d<0?'−':'')+v;return Fr(n,d)+v}",
+  "Ev": "(A,x)=>Math.round(A.reduce((s,[c,e])=>s+c*e.reduce((a,k,i)=>a*Math.pow(x[i],k),1),0)*1e6)/1e6",
+  "e1": "[p,q]",
+  "e2": "[r,s]",
+  "a": "T(c1,e1,L)",
+  "b": "Br(T(c2,e2,L))",
+  "k": "Math.round(c1*c2*100)/100",
+  "E": "[p+r,q+s]",
+  "Em": "[p*r,q?q*s:s]",
+  "deg": "p+q+r+s",
+  "ks": "Math.round((c1+c2)*100)/100",
+  "o0_0": "T(k,E,L)",
+  "o0_1": "T(-k,E,L)",
+  "o0_2": "T(ks,E,L)",
+  "o0_3": "T(k,Em,L)",
+  "o2_0": "N(k)",
+  "o2_1": "N(-k)",
+  "o2_2": "N(ks)",
+  "o2_3": "N(Math.round(k*10)/100)===N(ks)?N(k*100):N(k*10)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Бірмүшелерді көбейтіп, стандарт түрге келтіріңдер: {a} · {b}",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициенттер көбейтіледі, бірдей негізді дәрежелердің көрсеткіштері қосылады: {o0_0}."
+  },
+  {
+   "type": "number",
+   "text": "{a} · {b} көбейтіндісін стандарт түрге келтірсек, шыққан бірмүшенің дәрежесі нешеге тең?",
+   "fields": [
+    {
+     "answer": "deg"
+    }
+   ],
+   "explain": "Көбейтінді {o0_0}. Дәрежесі — көрсеткіштердің қосындысы: {deg}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p*r+q*s",
+     "msg": "Дәрежелерді көбейткенде көрсеткіштер қосылады."
+    },
+    {
+     "field": 0,
+     "answer": "Math.max(p+r,q+s)",
+     "msg": "Барлық айнымалылардың көрсеткіштерін қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{a} · {b} көбейтіндісінің коэффициенті қандай?",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициент сандық көбейткіштердің көбейтіндісіне тең: {o2_0}."
+  }
+ ]
+}

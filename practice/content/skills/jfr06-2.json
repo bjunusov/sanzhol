@@ -1,0 +1,156 @@
+{
+ "id": "jfr06-2",
+ "title": "Бөлшекті қосылғыштарға жіктеу",
+ "source": "Grade 7 textbooks, FR06.2",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "a",
+    "y",
+    "m",
+    "b"
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    12
+   ]
+  },
+  "W": {
+   "pick": [
+    {
+     "v": "x",
+     "w": "y"
+    },
+    {
+     "v": "a",
+     "w": "b"
+    },
+    {
+     "v": "m",
+     "w": "n"
+    },
+    {
+     "v": "p",
+     "w": "q"
+    }
+   ]
+  },
+  "N": {
+   "pick": [
+    6,
+    8,
+    10,
+    12,
+    15,
+    16,
+    18,
+    20,
+    24,
+    28,
+    30,
+    36
+   ]
+  }
+ },
+ "where": [
+  "k!==m",
+  "p!==q",
+  "p!==r",
+  "q!==r"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "e1": "H.Q(v+'² + '+k+v+' − '+m, v)",
+  "o0": "v+' + '+k+' − '+H.Q(String(m),v)",
+  "o1": "v+' + '+k+' − '+m",
+  "o2": "v+'² + '+k+' − '+H.Q(String(m),v)",
+  "o3": "v+' + '+k+v+' − '+H.Q(String(m),v)",
+  "x": "W.v",
+  "y": "W.w",
+  "e2": "H.Q(p+x+'² + '+q+y+'²', r+x+y)",
+  "A": "H.Q((p/H.g(p,r)===1?'':p/H.g(p,r))+x, (r/H.g(p,r)===1?'':r/H.g(p,r))+y)",
+  "B": "H.Q((q/H.g(q,r)===1?'':q/H.g(q,r))+y, (r/H.g(q,r)===1?'':r/H.g(q,r))+x)",
+  "a0": "A+' + '+B",
+  "a1": "H.Q(p+x, r+y)+' + '+q+y+'²'",
+  "a2": "H.Q(p+x+'²', r+y)+' + '+H.Q(q+y+'²', r+x)",
+  "a3": "H.Q(p+q+x+y, String(r))",
+  "cnt": "Array.from({length:N},(_,i)=>i+1).filter(n=>N%n===0).length"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e1} бөлшегін қосынды түрінде жазыңдар.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымның әр мүшесін бөлімге бөлеміз: {o0}."
+  },
+  {
+   "type": "text",
+   "text": "{e2} бөлшегін екі бөлшектің қосындысы түрінде жазып, қысқартыңдар.",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр мүшені бөлімге бөліп қысқартамыз: {a0}."
+  },
+  {
+   "type": "number",
+   "text": "n натурал санының неше мәнінде (n + {N}) : n өрнегінің мәні натурал сан болады?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "(n + {N}) : n = 1 + {N} : n. Демек n саны {N} санының бөлгіші. Бөлгіштер саны: {cnt}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "cnt-1",
+     "msg": "1 және санның өзі де бөлгіш екенін тексер."
+    }
+   ]
+  }
+ ]
+}

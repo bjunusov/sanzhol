@@ -1,0 +1,180 @@
+{
+ "id": "hae07-3",
+ "title": "Бірмүшенің дайын коэффициентін атау",
+ "source": "Grade 6 textbooks, AE07.1",
+ "params": {
+  "c": {
+   "pick": [
+    3,
+    -2,
+    -9,
+    5,
+    -4,
+    -8,
+    1.6,
+    -0.8,
+    2.3,
+    -18.9,
+    -0.2,
+    0.19,
+    -7
+   ]
+  },
+  "l": {
+   "pick": [
+    "a",
+    "b",
+    "k",
+    "n",
+    "y",
+    "z",
+    "t"
+   ]
+  },
+  "lm": {
+   "pick": [
+    "ab",
+    "xy",
+    "mn",
+    "kl",
+    "mnk"
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "fn": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "fd": {
+   "pick": [
+    5,
+    7,
+    9,
+    11
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "fn<fd",
+  "((a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;})(fn,fd)===1"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "R": "(x)=>Math.round(x*1e6)/1e6",
+  "N": "(x)=>String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "Z": "(x)=>(Math.round(x*1e4)<0?'−':'')+N(x)",
+  "B": "(x)=>Math.round(x*1e4)<0?'(−'+N(x)+')':N(x)",
+  "P": "(ts)=>{let s='';for(const [c,l] of ts){const r=Math.round(c*1e4)/1e4;if(r===0)continue;const body=l===''?N(r):(Math.abs(r)===1?'':N(r))+l;s+=s===''?(r<0?'−':'')+body:(r<0?' − ':' + ')+body;}return s||'0';}",
+  "S": "(x)=>(x<0?' − ':' + ')+N(x)",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "cs": "Z(c)",
+  "ca": "N(c)",
+  "neg": "Z(-c)",
+  "u": "s<0?'−':''",
+  "U": "s<0?'−1':'1'",
+  "UO": "s<0?'1':'−1'",
+  "fr": "FR(s*fn,fd)",
+  "frn": "FR(-s*fn,fd)",
+  "qs": "String(q)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{cs}{l} өрнегінің коэффициентін атаңыз.",
+   "options": [
+    "{cs}",
+    "{neg}",
+    "1",
+    "{l}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициент — әріп алдындағы сандық көбейткіш, таңбасымен бірге: {cs}."
+  },
+  {
+   "type": "text",
+   "text": "{cs}{lm} өрнегінің коэффициентін атаңыз.",
+   "options": [
+    "{cs}",
+    "{neg}",
+    "1",
+    "{lm}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сандық көбейткіш {cs}."
+  },
+  {
+   "type": "text",
+   "text": "{u}{lm} өрнегінің коэффициентін атаңыз.",
+   "options": [
+    "{U}",
+    "{UO}",
+    "0",
+    "Коэффициенті жоқ"
+   ],
+   "answerIndex": "0",
+   "explain": "Сан жазылмаса, коэффициент 1 не −1 болады. Мұнда {U}."
+  },
+  {
+   "type": "text",
+   "text": "{u}{l} өрнегінің коэффициентін атаңыз.",
+   "options": [
+    "{U}",
+    "{UO}",
+    "0",
+    "{l}"
+   ],
+   "answerIndex": "0",
+   "explain": "{u}{l} = {U}·{l}, сондықтан коэффициент {U}."
+  },
+  {
+   "type": "text",
+   "text": "{fr}{l} өрнегінің коэффициентін атаңыз.",
+   "options": [
+    "{fr}",
+    "{frn}",
+    "{fd}",
+    "1"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлшек те коэффициент болады: {fr}."
+  },
+  {
+   "type": "text",
+   "text": "Қай өрнектің коэффициенті −1-ге тең?",
+   "options": [
+    "−{lm}",
+    "{lm}",
+    "{qs}{lm}",
+    "−{qs}{lm}"
+   ],
+   "answerIndex": "0",
+   "explain": "−{lm} = −1·{lm}."
+  },
+  {
+   "type": "text",
+   "text": "Қай өрнектің коэффициенті 1-ге тең?",
+   "options": [
+    "{lm}",
+    "−{lm}",
+    "{qs}{lm}",
+    "−{qs}{lm}"
+   ],
+   "answerIndex": "0",
+   "explain": "{lm} = 1·{lm}."
+  }
+ ]
+}

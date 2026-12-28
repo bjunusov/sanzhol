@@ -1,0 +1,142 @@
+{
+ "id": "hmd06-1",
+ "title": "Таңбалы бүтін сандармен амалдар ретін орындау",
+ "source": "Grade 6 textbooks, MD06.1",
+ "params": {
+  "n": {
+   "int": [
+    4,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    20
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const r=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;return [n/g,d/g]};const add=(a,b)=>r(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>r(a[0]*b[0],a[1]*b[1]),div=(a,b)=>r(a[0]*b[1],a[1]*b[0]),abs=a=>[Math.abs(a[0]),a[1]];const n=x=>r(Math.round(x*10000),10000);const sg=q=>q[0]<0?'−':'';const F=q=>{const a=Math.abs(q[0]),d=q[1];if(d==1)return sg(q)+a;const w=Math.floor(a/d),m=a-w*d;return sg(q)+(w?w:'')+'('+m+'/'+d+')'};const fin=d=>{while(d%2==0)d/=2;while(d%5==0)d/=5;return d==1};const D=q=>{const a=Math.abs(q[0]),d=q[1];let m=a%d,digs='',i=0;const seen={};while(m!==0&&seen[m]===undefined&&i<40){seen[m]=i;m*=10;digs+=Math.floor(m/d);m%=d;i++}const w=sg(q)+Math.floor(a/d);if(!digs)return w;if(m===0)return w+','+digs;const s=seen[m];return w+','+digs.slice(0,s)+'('+digs.slice(s)+')'};const V=q=>fin(q[1])&&String(q[1]).length<=5?D(q):F(q);const P=s=>String(s)[0]=='−'?'('+s+')':String(s);const S=x=>(x<0?'−':'')+String(Math.abs(Math.round(x*10000)/10000)).replace('.',',');const sum=(...a)=>a.reduce((x,y)=>add(x,y)),prod=(...a)=>a.reduce((x,y)=>mul(x,y));const Fp=q=>P(F(q)),Dp=q=>P(D(q)),Vp=q=>P(V(q)),val=q=>q[0]/q[1];return {sum,prod,Fp,Dp,Vp,val,G,r,add,sub,mul,div,neg,abs,n,F,D,V,P,S,fin}})()",
+  "sum": "Array.from({length:n},(_,i)=>(i+1)+' · (−'+k+')').join(' + ')",
+  "S": "n*(n+1)/2",
+  "a1": "H.D([-S*k,1])",
+  "a2": "H.D([S*k,1])",
+  "a3": "H.D([-(S-n)*k,1])",
+  "a4": "H.D([-n*k,1])",
+  "qsum": "Array.from({length:n},(_,i)=>(d*(i+2))+' : (−'+d+')').join(' + ')",
+  "T": "d*(n*(n+1)/2+n)",
+  "b1": "H.D([-T/d,1])",
+  "b2": "H.D([T/d,1])",
+  "b3": "H.D([-T,1])",
+  "b4": "H.D([-T/d+1,1])",
+  "cd": "c*m",
+  "ab": "H.D([-a*b,1])",
+  "C": "-a*b+m+e",
+  "c1": "H.D([C,1])",
+  "c2": "H.D([-a*b-m+e,1])",
+  "c3": "H.D([a*b+m+e,1])",
+  "c4": "H.D([-a*b+m-e,1])",
+  "far": "e+q",
+  "Dv": "q*a-m",
+  "d1": "H.D([Dv,1])",
+  "d2": "H.D([-q*a-m,1])",
+  "d3": "H.D([q*a+m,1])",
+  "d4": "H.D([-q*a+m,1])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Гаусс әдісін пайдаланып есепте: {sum}",
+   "options": [
+    "{a1}",
+    "{a2}",
+    "{a3}",
+    "{a4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлық қосылғышта (−{k}) көбейткіші бар. Жақшаның сыртына шығарамыз: (1 + 2 + … + {n}) · (−{k}) = {S} · (−{k}) = {a1}."
+  },
+  {
+   "type": "text",
+   "text": "Ыңғайлы тәсілмен есепте: {qsum}",
+   "options": [
+    "{b1}",
+    "{b2}",
+    "{b3}",
+    "{b4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлгіш бірдей: бөлінгіштерді қосып, бір рет бөлеміз: {T} : (−{d}) = {b1}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: (−{a}) · {b} − {cd} : (−{c}) + {e}",
+   "options": [
+    "{c1}",
+    "{c2}",
+    "{c3}",
+    "{c4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен көбейту мен бөлу: (−{a}) · {b} = {ab}, {cd} : (−{c}) = −{m}. Сосын солдан оңға қарай: {c1}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: ({e} − {far}) · (−{a}) + (−{cd}) : {c}",
+   "options": [
+    "{d1}",
+    "{d2}",
+    "{d3}",
+    "{d4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақша ішінде −{q}. Одан кейін көбейту мен бөлу, соңында қосу: {d1}."
+  }
+ ]
+}

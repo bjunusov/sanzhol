@@ -20,13 +20,16 @@
     return String(round2(x)).replace(".", ",");
   }
   function fill(tpl, vars) {
-    return String(tpl).replace(/\{([\w.]+)\}/g, (m, path) => {
+    return tidy(String(tpl).replace(/\{([\w.]+)\}/g, (m, path) => {
       let v = vars;
       for (const p of path.split(".")) v = v == null ? undefined : v[p];
       if (v === undefined) throw new Error("Unknown {" + path + "} in: " + tpl);
+      // a negative number inside a sentence gets a real minus sign
       return fmt(v);
-    });
+    }));
   }
+  // real minus signs, and brackets around a negative number that follows an operation: "x + (−5)"
+  const tidy = (t) => t.replace(/(^|[ (;|])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?[a-z²³]*)/g, "$1 ($2)");
 
   function drawParams(skill) {
     const v = {};

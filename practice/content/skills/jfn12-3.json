@@ -1,0 +1,206 @@
+{
+ "id": "jfn12-3",
+ "title": "Нүкте бойынша k коэффициентін табу",
+ "source": "Grade 7 textbooks, FN12.3",
+ "params": {
+  "x": {
+   "pick": [
+    -8,
+    -6,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    6,
+    8
+   ]
+  },
+  "y": {
+   "pick": [
+    -6,
+    -4.5,
+    -2,
+    -1.5,
+    -0.5,
+    0.5,
+    1.5,
+    2,
+    4.5,
+    6,
+    3,
+    -3
+   ]
+  },
+  "gx": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "gy": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "s": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "sg": {
+   "pick": [
+    -1,
+    1
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(x)!=Math.abs(y)",
+  "Math.abs(y*100/x-Math.round(y*100/x))<1e-9",
+  "gx*gy>=2",
+  "gx*gy<=6",
+  "gx!=gy"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "P": "(v)=>v<0?'('+Z(v)+')':Z(v)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "CT": "(c,s)=>c==1?s:c==-1?'−'+s:Z(c)+s",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "LN": "(k,b)=>'y = '+(k==0?Z(b):CT(k,'x')+SG(b))",
+  "FC": "(n,d,s)=>{const t=FR(n,d);return t=='1'?s:t=='−1'?'−'+s:t+s}",
+  "EQ": "(a,b,c)=>{let s=a==0?'':CT(a,'x');if(b!=0)s+=s?(b>0?' + ':' − ')+CT(Math.abs(b),'y'):CT(b,'y');return s+' = '+Z(c)}",
+  "PT": "(x,y)=>'('+Z(x)+'; '+Z(y)+')'",
+  "HYP": "(k,sym)=>[-1,1].map(side=>{const lo=Math.abs(k)/6;return {points:Array.from({length:31},(_,i)=>{const t=lo*Math.pow(6/lo,i/30);const x=side*t;const y=Math.max(-6,Math.min(6,sym?k/t:k/x));return [x,y]})}})",
+  "k": "x*y",
+  "A": "PT(x,y)",
+  "f0": "'y = '+Z(x*y)+' : x'",
+  "f1": "'y = '+Z(-x*y)+' : x'",
+  "f2": "'y = '+Z(y/x)+' : x'",
+  "f3": "'y = '+Z(x+y)+' : x'",
+  "k0": "Z(x*y)",
+  "k1": "Z(-x*y)",
+  "k2": "Z(y/x)",
+  "k3": "Z(x+y)",
+  "Bt": "PT(-x,-y)",
+  "B1": "PT(-x,y)",
+  "B2": "PT(x,-y)",
+  "B3": "PT(y*2,x*2)",
+  "gk": "sg*gx*gy",
+  "gr": "HYP(sg*gx*gy,false)",
+  "br0": "gr[0].points",
+  "br1": "gr[1].points",
+  "g0": "'y = '+Z(sg*gx*gy)+' : x'",
+  "g1": "'y = '+Z(-sg*gx*gy)+' : x'",
+  "g2": "'y = '+Z(sg*(gx+gy))+' : x'",
+  "g3": "'y = '+Z(sg*(gx*gy+2))+' : x'",
+  "M": "PT(gx,sg*gy)",
+  "kp": "gx*gy*2",
+  "px": "gx*2"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = k : x функциясының графигі A{A} нүктесі арқылы өтеді. k-ны табыңдар.",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "k = x · y = {k0}."
+  },
+  {
+   "type": "text",
+   "text": "Графигі A{A} нүктесі арқылы өтетін кері пропорционалдықты формуламен жазыңдар.",
+   "options": [
+    "{f0}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "k = x · y, сондықтан {f0}."
+  },
+  {
+   "type": "text",
+   "text": "Кері пропорционалдықтың графигі A{A} нүктесі арқылы өтеді. Ол тағы қай нүкте арқылы өтеді?",
+   "options": [
+    "{Bt}",
+    "{B1}",
+    "{B2}",
+    "{B3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x · y көбейтіндісі {k0} болатын нүктені іздейміз."
+  },
+  {
+   "type": "text",
+   "text": "Суретте кері пропорционалдықтың графигі және оның M нүктесі берілген. Формуласын табыңдар.",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "M нүктесінің координаталары {M}. k = x · y, сондықтан {g0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "graphs": [
+     {
+      "points": "br0"
+     },
+     {
+      "points": "br1"
+     }
+    ],
+    "points": [
+     {
+      "x": "gx",
+      "y": "sg*gy",
+      "label": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "y = k : x функциясында x = {px} болғанда y = {gy}. k-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "kp",
+     "label": "k ="
+    }
+   ],
+   "explain": "k = x · y = {px} · {gy} = {kp}.",
+   "mistakes": [
+    {
+     "answer": "px+gy",
+     "msg": "k = x · y: қосу емес, көбейту керек."
+    },
+    {
+     "answer": "px/gy",
+     "msg": "k = x · y: бөлу емес, көбейту керек."
+    }
+   ]
+  }
+ ]
+}

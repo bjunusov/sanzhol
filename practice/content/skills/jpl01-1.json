@@ -1,0 +1,181 @@
+{
+ "id": "jpl01-1",
+ "title": "Бірмүшені тану, коэффициенті мен дәрежесін анықтау",
+ "source": "Grade 7 textbooks, PL01.1",
+ "params": {
+  "L": {
+   "pick": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "x",
+     "y",
+     "z"
+    ],
+    [
+     "m",
+     "n",
+     "k"
+    ]
+   ]
+  },
+  "c": {
+   "pick": [
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "p+q+r>Math.max(p,q,r)",
+  "p>1||q>1"
+ ],
+ "derive": {
+  "N": "n=>(n<-1e-9?'−':'')+String(Math.round(Math.abs(n)*10000)/10000).replace('.',',')",
+  "Sp": "k=>k===1?'':String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "V": "(e,L)=>e.map((k,i)=>k>0?L[i]+Sp(k):'').join('')",
+  "T": "(c,e,L)=>{const v=V(e,L),a=Math.abs(c);return (c<-1e-9?'−':'')+((Math.abs(a-1)<1e-9&&v)?'':N(a))+v}",
+  "P": "(A,L)=>A.filter(t=>Math.abs(t[0])>1e-9).map(([c,e],i)=>i?(c<0?' − ':' + ')+T(Math.abs(c),e,L):T(c,e,L)).join('')||'0'",
+  "Nm": "A=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});const s=e=>e.reduce((a,b)=>a+b,0);return Object.values(m).filter(t=>Math.abs(t[0])>1e-9).sort((p,q)=>{if(s(p[1])!==s(q[1]))return s(q[1])-s(p[1]);for(let i=0;i<p[1].length;i++)if(p[1][i]!==q[1][i])return q[1][i]-p[1][i];return 0})}",
+  "F": "(A,L)=>P(Nm(A),L)",
+  "Sc": "(A,k)=>A.map(([c,e])=>[c*k,e])",
+  "Mul": "(A,B)=>A.flatMap(([c,e])=>B.map(([d,f])=>[c*d,e.map((k,i)=>k+f[i])]))",
+  "Br": "s=>s[0]==='−'?'('+s+')':s",
+  "G": "function G(a,b){return b?G(b,a%b):a}",
+  "Fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(Math.abs(n),d)||1;n/=g;d/=g;const a=Math.abs(n),s=n<0?'−':'';if(d===1)return s+a;const w=Math.floor(a/d);return s+(w?w:'')+'('+(a%d)+'/'+d+')'}",
+  "FT": "(n,d,e,L)=>{const v=V(e,L);if(v&&Math.abs(n)===Math.abs(d))return (n*d<0?'−':'')+v;return Fr(n,d)+v}",
+  "Ev": "(A,x)=>Math.round(A.reduce((s,[c,e])=>s+c*e.reduce((a,k,i)=>a*Math.pow(x[i],k),1),0)*1e6)/1e6",
+  "v": "L[0]",
+  "w": "L[1]",
+  "u": "L[2]",
+  "mono": "T(c,[p,q,r],L)",
+  "deg": "p+q+r",
+  "mx": "Math.max(p,q,r)",
+  "nl": "[p,q,r].filter(x=>x>0).length",
+  "o0_0": "mono",
+  "o0_1": "v+' − '+k",
+  "o0_2": "'('+w+' + '+k+') : '+u",
+  "o0_3": "m+' : '+v+' + '+w",
+  "o1_0": "mono",
+  "o1_1": "k+v+'·'+m+w",
+  "o1_2": "T(c,[p+1,q,0],L)+v",
+  "o1_3": "v+w+'·'+k",
+  "o3_0": "N(c)",
+  "o3_1": "N(-c)",
+  "o3_2": "N(deg===c?c+1:deg)",
+  "o3_3": "N(Math.abs(c)===mx?c+2:mx*(c<0?-1:1))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай өрнек бірмүше болады?",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірмүше — сандар мен айнымалылардың көбейтіндісі. Онда қосу, азайту және айнымалыға бөлу болмайды. Жауабы: {o0_0}."
+  },
+  {
+   "type": "text",
+   "text": "Қай бірмүше стандарт түрде жазылған?",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Стандарт түрде бір ғана сандық көбейткіш алда тұрады, әр айнымалы бір рет жазылады. Жауабы: {o1_0}."
+  },
+  {
+   "type": "number",
+   "text": "{mono} бірмүшесінің дәрежесі нешеге тең?",
+   "fields": [
+    {
+     "answer": "deg"
+    }
+   ],
+   "explain": "Бірмүшенің дәрежесі — барлық айнымалылардың дәреже көрсеткіштерінің қосындысы: {deg}. Көрсеткіші жазылмаған айнымалының дәрежесі 1.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "mx",
+     "msg": "Ең үлкен көрсеткіш емес, барлық көрсеткіштердің қосындысы керек."
+    },
+    {
+     "field": 0,
+     "answer": "nl",
+     "msg": "Әріптердің санын емес, дәреже көрсеткіштерін қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{mono} бірмүшесінің коэффициенті қандай?",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициент — бірмүшенің сандық көбейткіші, таңбасымен бірге: {o3_0}."
+  }
+ ]
+}

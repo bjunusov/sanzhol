@@ -1,0 +1,174 @@
+{
+ "id": "jsf08-3",
+ "title": "Дәрежелі мүшелерді кубқа келтіріп жіктеу",
+ "source": "Grade 7 textbooks, SF08.3",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "L": {
+   "pick": [
+    {
+     "x": "a",
+     "y": "b"
+    },
+    {
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "x": "p",
+     "y": "q"
+    },
+    {
+     "x": "c",
+     "y": "d"
+    }
+   ]
+  },
+  "i": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "e": {
+   "pick": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ]
+  }
+ },
+ "where": [
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b)===1",
+  "i+j>2"
+ ],
+ "derive": {
+  "H": "(()=>{const SU={\"0\":\"⁰\",\"1\":\"¹\",\"2\":\"²\",\"3\":\"³\",\"4\":\"⁴\",\"5\":\"⁵\",\"6\":\"⁶\",\"7\":\"⁷\",\"8\":\"⁸\",\"9\":\"⁹\",n:\"ⁿ\",k:\"ᵏ\",m:\"ᵐ\"}; const sup=(e)=>e===1?\"\":String(e).split(\"\").map((c)=>SU[c]).join(\"\"); const V=(l,e)=>(e===0||l===\"\")?\"\":l+sup(e); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}; const n=(x)=>String(Math.round(x*1e6)/1e6).replace(\".\",\",\").replace(\"-\",\"−\"); const fr=(a,b)=>{const g=G(a,b);a/=g;b/=g;return b===1?n(a):(a<0?\"−\":\"\")+\"(\"+Math.abs(a)+\"/\"+b+\")\"}; const val=(c)=>Array.isArray(c)?c[0]/c[1]:c; const ab=(c)=>Array.isArray(c)?fr(Math.abs(c[0]),c[1]):n(Math.abs(c)); const p=(...t)=>{let s=\"\";for(const [c,v] of t){const x=val(c);if(x===0)continue;const w=v||\"\";const body=(w&&Math.abs(x)===1?\"\":ab(c))+w;s+=s?(x<0?\" − \":\" + \")+body:(x<0?\"−\":\"\")+body}return s||\"0\"}; const b=(...t)=>\"(\"+p(...t)+\")\"; const cube=(x,y,mode,dec)=>{const mk=(k,cx,px,cy,py)=>{let N=k*Math.pow(x.c[0],px)*Math.pow(y.c[0],py),D=Math.pow(x.c[1],px)*Math.pow(y.c[1],py);return [dec?N/D:[N,D],V(x.l,cx*x.e)+V(y.l,cy*y.e)]}; let t=[mk(1,3,3,0,0),mk(3,2,2,1,1),mk(3,1,1,2,2),mk(1,0,0,3,3)]; if(mode===1)t=[t[0],mk(1,2,2,1,1),mk(1,1,1,2,2),t[3]]; if(mode===2)t=t.map((z)=>[Array.isArray(z[0])?[Math.abs(z[0][0]),z[0][1]]:Math.abs(z[0]),z[1]]); if(mode===3)t=[mk(1,3,1,0,0),mk(3,2,1,1,1),mk(3,1,1,2,1),mk(1,0,0,3,1)]; if(mode===4)t=[t[0],t[3]]; return p(...t)}; return {sup,V,G,n,fr,p,b,cube}})()",
+  "M": "H.p([s*a*a*a,H.V(L.x,3*i)+H.V(L.y,3*j)])",
+  "u": "H.V(L.x,i)+H.V(L.y,j)",
+  "br": "(c,w)=>'('+H.p([c,w])+')³'",
+  "A": "br(s*a,u)",
+  "B": "br(s*a*a*a,u)",
+  "Cc": "br(-s*a,u)",
+  "D": "br(s*a,H.V(L.x,3*i)+H.V(L.y,3*j))",
+  "p": "H.V(L.x,i+1)",
+  "q": "H.V(L.y,j)",
+  "E2": "H.p([1,H.V(L.x,3*i+3)],[s*k*k*k,H.V(L.y,3*j)])",
+  "f": "(g,t,c,x,y,x2,y2)=>'('+H.p([1,x],[g*c,y])+')('+H.p([1,x2],[t*c,x+y],[c*c,y2])+')'",
+  "A2": "f(s,-s,k,p,q,H.V(L.x,2*i+2),H.V(L.y,2*j))",
+  "B2": "f(s,s,k,p,q,H.V(L.x,2*i+2),H.V(L.y,2*j))",
+  "C2": "'('+H.p([1,p],[s*k,q])+')³'",
+  "D2": "f(s,-s,k,H.V(L.x,3*i+3),H.V(L.y,3*j),H.V(L.x,2*i+2),H.V(L.y,2*j))",
+  "E3": "H.p([-1,L.x+'³'],[-k*k*k,''])",
+  "R1": "'−('+L.x+' + '+k+')('+H.p([1,L.x+'²'],[-k,L.x],[k*k,''])+')'",
+  "R2": "'('+L.x+' − '+k+')('+H.p([1,L.x+'²'],[k,L.x],[k*k,''])+')'",
+  "R3": "'−('+L.x+' − '+k+')('+H.p([1,L.x+'²'],[k,L.x],[k*k,''])+')'",
+  "R4": "'−('+L.x+' + '+k+')('+H.p([1,L.x+'²'],[k,L.x],[k*k,''])+')'",
+  "n3": "H.V(L.x,'n')",
+  "E4": "L.x+'³ⁿ − '+L.y+'⁶ᵐ'",
+  "S1": "'('+L.x+'ⁿ − '+L.y+'²ᵐ)('+L.x+'²ⁿ + '+L.x+'ⁿ'+L.y+'²ᵐ + '+L.y+'⁴ᵐ)'",
+  "S2": "'('+L.x+'ⁿ − '+L.y+'²ᵐ)('+L.x+'²ⁿ − '+L.x+'ⁿ'+L.y+'²ᵐ + '+L.y+'⁴ᵐ)'",
+  "S3": "'('+L.x+'ⁿ − '+L.y+'³ᵐ)('+L.x+'²ⁿ + '+L.x+'ⁿ'+L.y+'³ᵐ + '+L.y+'⁶ᵐ)'",
+  "S4": "'('+L.x+'ⁿ − '+L.y+'²ᵐ)³'",
+  "o1": "A",
+  "o2": "B",
+  "o3": "Cc",
+  "o4": "D",
+  "o5": "A2",
+  "o6": "B2",
+  "o7": "C2",
+  "o8": "D2",
+  "o9": "R1",
+  "o10": "R2",
+  "o11": "R3",
+  "o12": "R4",
+  "o13": "S1",
+  "o14": "S2",
+  "o15": "S3",
+  "o16": "S4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Бірмүшенің кубы түрінде жаз: {M}",
+   "options": [
+    "{o1}",
+    "{o2}",
+    "{o3}",
+    "{o4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициенттен кубтық түбір аламыз, дәреже көрсеткішін 3-ке бөлеміз."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жікте: {E2}",
+   "options": [
+    "{o5}",
+    "{o6}",
+    "{o7}",
+    "{o8}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр мүшені бірмүшенің кубы түрінде жазамыз: ({p})³ және ({k}{q})³."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жікте: {E3}",
+   "options": [
+    "{o9}",
+    "{o10}",
+    "{o11}",
+    "{o12}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен −1-ді жақша сыртына шығарамыз: −({L.x}³ + {k}³)."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жікте: {E4}",
+   "options": [
+    "{o13}",
+    "{o14}",
+    "{o15}",
+    "{o16}"
+   ],
+   "answerIndex": "0",
+   "explain": "{L.x}³ⁿ = ({L.x}ⁿ)³, {L.y}⁶ᵐ = ({L.y}²ᵐ)³."
+  }
+ ]
+}

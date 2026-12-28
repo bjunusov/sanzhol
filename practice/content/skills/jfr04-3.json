@@ -1,0 +1,139 @@
+{
+ "id": "jfr04-3",
+ "title": "Қарама-қарсы көбейткіші бар бөлшекті қысқарту",
+ "source": "Grade 7 textbooks, FR04.3",
+ "params": {
+  "W": {
+   "pick": [
+    {
+     "v": "x",
+     "w": "y"
+    },
+    {
+     "v": "a",
+     "w": "b"
+    },
+    {
+     "v": "m",
+     "w": "n"
+    },
+    {
+     "v": "p",
+     "w": "q"
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "t": {
+   "int": [
+    10,
+    25
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(a,b)===1"
+ ],
+ "derive": {
+  "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
+  "x": "W.v",
+  "y": "W.w",
+  "e1": "H.Q(x+' − '+k+y, k+y+' − '+x)",
+  "o0": "'−1'",
+  "o1": "'1'",
+  "o2": "H.Q(x, k+y)",
+  "o3": "'−'+k",
+  "e2": "H.Q(j*k+'('+x+' − '+y+')²', k+y+' − '+k+x)",
+  "p0": "'−'+j+'('+x+' − '+y+')'",
+  "p1": "j+'('+x+' − '+y+')'",
+  "p2": "'−'+j",
+  "p3": "'−'+H.L([[j,x],[1,y]])",
+  "e3": "H.Q(a+'('+x+' − '+k+y+')', b+'('+k+y+' − '+x+')')",
+  "q0": "H.fr(-a,b)",
+  "q1": "H.fr(a,b)",
+  "q2": "H.fr(-b,a)",
+  "q3": "'−1'",
+  "xs": "H.s(-t)",
+  "ans": "t-a",
+  "sq": "a*a"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e1} бөлшегін қысқартыңдар.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}{y} − {x} = −({x} − {k}{y}). Сондықтан бөлшек −1-ге тең."
+  },
+  {
+   "type": "text",
+   "text": "{e2} бөлшегін қысқартыңдар.",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}{y} − {k}{x} = −{k}({x} − {y}). Қысқартсақ: {p0}."
+  },
+  {
+   "type": "text",
+   "text": "{e3} бөлшегін қысқартыңдар.",
+   "options": [
+    "{q0}",
+    "{q1}",
+    "{q2}",
+    "{q3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}{y} − {x} = −({x} − {k}{y}). Жақшаны қысқартсақ: {q0}."
+  },
+  {
+   "type": "number",
+   "text": "{x} = {xs} болғанда ({x}² − {sq}) : ({a} − {x}) өрнегін алдымен қысқартып, мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "({x} − {a})({x} + {a}) : ({a} − {x}) = −({x} + {a}). {x} = {xs} болса, мәні {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t+a",
+     "msg": "Жақша алдындағы минус таңбасын тексер."
+    }
+   ]
+  }
+ ]
+}

@@ -74,6 +74,108 @@
     2,
     -2
    ]
+  },
+  "dp": {
+   "pick": [
+    4.8,
+    2.4,
+    1.5,
+    3.5,
+    0.6
+   ]
+  },
+  "da": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "db": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "g": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "off": {
+   "pick": [
+    1,
+    -1,
+    2
+   ]
+  },
+  "c1": {
+   "pick": [
+    [
+     2.5,
+     0.4
+    ],
+    [
+     1.25,
+     0.8
+    ],
+    [
+     0.5,
+     2
+    ]
+   ]
+  },
+  "c2": {
+   "pick": [
+    [
+     0.016,
+     62.5
+    ],
+    [
+     12.5,
+     0.08
+    ],
+    [
+     0.04,
+     25
+    ],
+    [
+     0.02,
+     50
+    ]
+   ]
+  },
+  "K": {
+   "pick": [
+    700,
+    1100,
+    45,
+    90,
+    120
+   ]
+  },
+  "D": {
+   "pick": [
+    0.35,
+    0.5,
+    0.25,
+    0.2,
+    1.5
+   ]
+  },
+  "eq": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "miss": {
+   "pick": [
+    10,
+    -5,
+    5,
+    20
+   ]
   }
  },
  "where": [
@@ -81,7 +183,9 @@
   "m!==k",
   "k*q!==m*s",
   "k*q-m*s+d!==0",
-  "k*q+m*s+d!==0"
+  "k*q+m*s+d!==0",
+  "Math.abs(K/D*100-Math.round(K/D*100))<1e-6",
+  "K/D+miss>0"
  ],
  "derive": {
   "N": "(x)=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',')",
@@ -107,7 +211,22 @@
   "ax": "-k*p+m*r",
   "by": "k*q-m*s",
   "S3": "P([[ax,x],[by,y]])",
-  "R3": "f?S3:P([[ax,x],[by+d,y]])"
+  "R3": "f?S3:P([[ax,x],[by+d,y]])",
+  "G": "(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b];}return a;}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d;}const g=G(n,d)||1;n=Math.round(n)/g;d=Math.round(d)/g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "PF": "(ts)=>{let s='';for(const [n,d,l] of ts){if(n===0)continue;const neg=n*d<0;const a=FR(Math.abs(n),Math.abs(d));const body=l===''?a:(a==='1'?'':a)+l;s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body;}return s||'0';}",
+  "dps": "N(dp)",
+  "cxn": "N(Math.round(dp*da*100)/100)",
+  "ry": "g?-dp*db:-dp*db+off",
+  "rhs": "P([[ry,'y']])",
+  "lhs": "P([[-dp*db,'y']])",
+  "uf1": "N(c1[0])",
+  "uf2": "N(c1[1])",
+  "uf3": "N(c2[0])",
+  "uf4": "N(c2[1])",
+  "Ds": "N(D)",
+  "shown": "Z(eq?K/D:K/D+miss)",
+  "tr": "N(K/D)"
  },
  "variants": [
   {
@@ -155,6 +274,28 @@
    "answerIndex": "(f===1)?0:1",
    "shuffle": false,
    "explain": "Сол жағын ықшамдасақ: {S3}."
+  },
+  {
+   "type": "text",
+   "text": "{dps}({da}x − {db}y) − {cxn}x = {rhs} теңдігі тепе-теңдік пе?",
+   "options": [
+    "Иә, тепе-теңдік",
+    "Жоқ, тепе-теңдік емес"
+   ],
+   "answerIndex": "(g===1)?0:1",
+   "shuffle": false,
+   "explain": "Сол жағын ықшамдасақ: {lhs}."
+  },
+  {
+   "type": "text",
+   "text": "{uf1}·{uf3}·{uf2}·{uf4}·{K} : {Ds} = {shown} теңдігі дұрыс па?",
+   "options": [
+    "Иә, дұрыс",
+    "Жоқ, дұрыс емес"
+   ],
+   "answerIndex": "(eq===1)?0:1",
+   "shuffle": false,
+   "explain": "Ыңғайлы жұптап көбейтеміз: {uf1}·{uf2} = 1, {uf3}·{uf4} = 1. Сонда {K} : {Ds} = {tr}."
   }
  ]
 }

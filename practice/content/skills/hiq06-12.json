@@ -1,0 +1,71 @@
+{
+ "id": "hiq06-12",
+ "title": "Бөлшектен тыс мүшелері бар теңсіздікті шешу",
+ "source": "Grade 6 textbooks, IQ06.12",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function(){\nconst S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};\n n();n();const R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},bit:()=>n()<0.5,\n shuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\nconst lin=(a,b,v)=>{v=v||'x';if(!a)return S(b);return T(a,v)+J(b)};\nconst SG=['<','>','≤','≥'];\nconst FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\nconst ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\nconst I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\nconst iv=(a,f)=>{f=f||S;return a===null?'∅':(a.l===a.u?'{'.replace('{','')+'x = '+f(a.l):(a.lc?'[':'(')+(a.l===-Infinity?'−∞':f(a.l))+'; '+(a.u===Infinity?'+∞':f(a.u))+(a.uc?']':')'))};\nconst and=(a,b)=>{if(a===null||b===null)return null;const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\nconst merge=list=>{const s=list.filter(x=>x).slice().sort((a,b)=>a.l!==b.l?(a.l<b.l?-1:1):(b.lc?1:0)-(a.lc?1:0));const r=[];for(const x of s){const p=r[r.length-1];if(p&&(x.l<p.u||(x.l===p.u&&(p.uc||x.lc)))){if(x.u>p.u){p.u=x.u;p.uc=x.uc}else if(x.u===p.u)p.uc=p.uc||x.uc}else r.push({l:x.l,lc:x.lc,u:x.u,uc:x.uc})}return r};\nconst show=(list,f)=>{const m=merge(list);return m.length?m.map(x=>iv(x,f)).join(' ∪ '):'∅'};\nconst inter=(A,B)=>{const r=[];A.forEach(a=>B.forEach(b=>{const c=and(a,b);if(c)r.push(c)}));return r};\nconst has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\nconst hasL=(L,x)=>L.some(a=>has(a,x));\nconst ray=(op,v)=>op==='<'?I(-Infinity,false,v,false):op==='≤'?I(-Infinity,false,v,true):op==='>'?I(v,false,Infinity,false):I(v,true,Infinity,false);\nconst ineq=(a,v,f)=>{v=v||'x';f=f||S;if(a===null)return 'шешімі жоқ';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+f(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+f(a.l);return f(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+f(a.u)};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x)&&!/∪ x =|x = [^∪]*∪/.test(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nreturn {S,g,F,rng,J,T,lin,SG,FL,ST,I,iv,and,merge,show,inter,has,hasL,ray,ineq,opts};\n})()",
+  "V1": "((K,r)=>{const lcm=(a,b)=>a*b/K.g(a,b);const sol=(op,n,d)=>'x '+op+' '+K.F(n,d);\n const give=(n,d,op,wr)=>{const good=sol(op,n,d);return {good,o:K.opts(good,[...wr,sol(K.FL[op],n,d),sol(op,-n,d),sol(K.FL[op],-n,d),sol(K.ST[op],n,d),sol(op,n+d,d)])}};const a=r.int(2,9),b=r.pick([2,3,4,5,6]),c=r.pick([2,3,4,5,6]),op0=r.pick(K.SG);const L=lcm(lcm(a,b),c);\n // x/a + 1/b op x - 1/c\n const n=a*(b+c),d=(a-1)*b*c;const op=K.FL[op0];const k=L/a-L;const wn=-L/c-L/b,wk=L/a-1;\n const x=give(n,d,op,[wk?sol(wk<0?K.FL[op0]:op0,wn,wk):sol(op,n,d*L),sol(op,b+c,b*c)]);\n return {t:`Теңсіздікті шеш: x/${a} + (1/${b}) ${op0} x − (1/${c}).`,o:x.o,e:`Барлық мүшені, x пен бүтін мүшелерді де, ${L} санына көбейтеміз: ${K.T(L/a,'x')} + ${L/b} ${op0} ${K.T(L,'x')} − ${L/c}. Сонда ${K.T(k,'x')} ${op0} ${K.S(-L/c-L/b)}, яғни ${x.good}.`}})(K,K.rng(seed*7919+568))",
+  "V2": "((K,r)=>{const lcm=(a,b)=>a*b/K.g(a,b);const sol=(op,n,d)=>'x '+op+' '+K.F(n,d);\n const give=(n,d,op,wr)=>{const good=sol(op,n,d);return {good,o:K.opts(good,[...wr,sol(K.FL[op],n,d),sol(op,-n,d),sol(K.FL[op],-n,d),sol(K.ST[op],n,d),sol(op,n+d,d)])}};const d=r.int(2,6),a=r.int(1,7),b=r.nz(-9,9),e=r.int(2,12),f=r.nz(-9,9),op0=r.pick(K.SG);\n const n=d*e-d*f-b,m=a+d;const op=K.FL[op0];\n const x=give(n,m,op,[sol(op,e-d*f-b,m),sol(op,d*e-d*f+b,m),sol(op,d*e-f-b,m)]);const X=K.lin(a,b);\n return {t:`Теңсіздікті шеш: ${e} − (${X})/${d} ${op0} ${K.lin(1,f)}.`,o:x.o,e:`${d} санына көбейтеміз: ${d*e} − (${X}) ${op0} ${K.lin(d,d*f)}. Жақшаны ашып жинасақ: −${m}x ${op0} ${K.S(d*f-d*e+b)}, яғни ${x.good}.`}})(K,K.rng(seed*7919+105297))",
+  "V3": "((K,r)=>{const lcm=(a,b)=>a*b/K.g(a,b);const sol=(op,n,d)=>'x '+op+' '+K.F(n,d);\n const give=(n,d,op,wr)=>{const good=sol(op,n,d);return {good,o:K.opts(good,[...wr,sol(K.FL[op],n,d),sol(op,-n,d),sol(K.FL[op],-n,d),sol(K.ST[op],n,d),sol(op,n+d,d)])}};let p,q,a,b,c,d,k,A,C,L,op0;for(let j=0;j<50;j++){p=r.pick([2,3,4,6]);q=r.pick([2,3,4,6]);a=r.int(1,7);b=r.nz(-7,7);c=r.int(1,7);d=r.nz(-7,7);k=r.int(2,4);L=lcm(p,q);A=a*L/p-L-c*L/q+k*L;C=d*L/q-b*L/p;if(A&&C)break}\n if(!A){A=1}op0=r.pick(K.SG);const op=A<0?K.FL[op0]:op0;\n const A2=a*L/p-1-c*L/q+k;const x=give(C,A,op,[A2?sol(A2<0?K.FL[op0]:op0,C,A2):sol(op,C,A*L),sol(op,d-b,A)]);\n return {t:`Теңсіздікті шеш: (${K.lin(a,b)})/${p} − x ${op0} (${K.lin(c,d)})/${q} − ${k}x.`,o:x.o,e:`Екі жағын ${L} санына көбейтеміз (−x пен −${k}x мүшелерін де): ${L/p===1?'':L/p}(${K.lin(a,b)}) − ${L}x ${op0} ${L/q===1?'':L/q}(${K.lin(c,d)}) − ${k*L}x. Сонда ${K.T(A,'x')} ${op0} ${K.S(C)}, ${x.good}.`}})(K,K.rng(seed*7919+210026))",
+  "V4": "((K,r)=>{const lcm=(a,b)=>a*b/K.g(a,b);const sol=(op,n,d)=>'x '+op+' '+K.F(n,d);\n const give=(n,d,op,wr)=>{const good=sol(op,n,d);return {good,o:K.opts(good,[...wr,sol(K.FL[op],n,d),sol(op,-n,d),sol(K.FL[op],-n,d),sol(K.ST[op],n,d),sol(op,n+d,d)])}};const p=r.int(2,5);let q=r.int(p+1,8);const b=r.nz(-60,60),c=r.nz(-60,60),op0=r.pick(K.SG);const L=lcm(p,q);const A=L/p-L/q;const C=c*L/q-b*L/p;\n const W={'>':'үлкен','<':'кіші','≥':'кем болмайтын','≤':'артық болмайтын'};const X=K.lin(1,b/10),Y=K.lin(1,c/10);\n const x=give(C,10*A,op0,[sol(op0,c-b,10),sol(op0,b-c,10),sol(K.FL[op0],c*L/q+b*L/p,10*A)]);\n const cond=op0==='>'?'мәнінен үлкен болады':op0==='<'?'мәнінен кіші болады':op0==='≥'?'мәнінен кем болмайды':'мәнінен артық болмайды';\n return {t:`x-тің қандай мәндерінде (${X})/${p} өрнегінің мәні (${Y})/${q} өрнегінің ${cond}?`,o:x.o,e:`(${X})/${p} ${op0} (${Y})/${q}. ${L} санына көбейтеміз: ${L/p===1?'':L/p}(${X}) ${op0} ${L/q===1?'':L/q}(${Y}). Жауабы: ${x.good}.`}})(K,K.rng(seed*7919+314755))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}"
+  }
+ ]
+}
