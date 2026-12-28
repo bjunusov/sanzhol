@@ -125,6 +125,7 @@ const rich = (t) => String(esc(t))
 const TEAMS = [["🦅", "Қыран", "#e5534b"], ["🐎", "Тұлпар", "#2f7de1"], ["🐆", "Барыс", "#2fa35b"], ["🦅", "Сұңқар", "#e8a317"], ["🐺", "Бөрі", "#9aa7b5"], ["🦌", "Бұғы", "#d1701a"]];
 const LET = ["A", "B", "C", "D"];
 const drawNames = () => { const tug = ["tug", "football", "kokpar", "ttt"].includes($("gf").value), k = tug ? 2 : +$("bk").value; $("bk").disabled = tug; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
+{ const f = new URLSearchParams(location.search).get("f"); if (f && [...$("gf").options].some((o) => o.value === f)) $("gf").value = f; }
 $("bk").onchange = drawNames; $("gf").onchange = drawNames; drawNames();
 const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text questions from the picked skills
   const skills = []; for (const id of ids.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
