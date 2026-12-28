@@ -1,7 +1,7 @@
 // Shared header for all teacher pages: back to the teacher panel + the same tool links everywhere.
 (() => {
   const here = location.pathname.split("/").pop() || "index.html";
-  const items = [["homework.html", "📚 Үй тапсырмасы"], ["worksheet.html", "📝 Жұмыс парағы"], ["quiz.html", "🎯 Викторина"], ["diag.html", "✅ Тест"], ["results.html", "📈 Нәтижелер"], ["class-report.html", "🏫 Есеп"], ["scan.html", "📷 Сканер"], ["teams.html", "👥 Командалар"], ["class-settings.html", "🎮 Баптаулар"], ["certificate.html", "🏆 Сертификат"]];
+  const items = [["homework.html", "📚 Үй тапсырмасы"], ["worksheet.html", "📝 Жұмыс парағы"], ["quiz.html", "🎯 Викторина"], ["diag.html", "✅ Тест"], ["results.html", "📈 Нәтижелер"], ["class-report.html", "🏫 Есеп"], ["scan.html", "📷 Сканер"], ["teams.html", "👥 Командалар"], ["class-goal.html", "🌡 Мақсат"], ["class-settings.html", "🎮 Баптаулар"], ["certificate.html", "🏆 Сертификат"]];
   const css = document.createElement("style");
   css.textContent = ".tnav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #dde5ee;padding:8px 12px;display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap}" +
     ".tnav a{font:inherit;font-size:14px;font-weight:700;text-decoration:none;color:#3a4a5c;padding:7px 11px;border-radius:9px;border:2px solid transparent}" +
