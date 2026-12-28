@@ -1,0 +1,200 @@
+{
+ "id": "dd09-1",
+ "title": "Жай және ондық бөлшекке бір амал қолдану",
+ "source": "Grade 5 textbooks, DD09.1",
+ "params": {
+  "w": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "fd": {
+   "pick": [
+    2,
+    5,
+    10,
+    20,
+    4
+   ]
+  },
+  "fn": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "dc": {
+   "int": [
+    11,
+    69
+   ]
+  },
+  "aw": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "ad": {
+   "pick": [
+    2,
+    5,
+    10
+   ]
+  },
+  "an": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    11,
+    149
+   ]
+  },
+  "op": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "dn": {
+   "pick": [
+    5,
+    10,
+    20,
+    25,
+    4
+   ]
+  },
+  "dm": {
+   "int": [
+    1,
+    24
+   ]
+  },
+  "rr": {
+   "int": [
+    2,
+    60
+   ]
+  },
+  "k": {
+   "int": [
+    5,
+    95
+   ]
+  },
+  "den": {
+   "pick": [
+    3,
+    7,
+    9,
+    11
+   ]
+  },
+  "nm": {
+   "int": [
+    1,
+    10
+   ]
+  }
+ },
+ "where": [
+  "fn<fd",
+  "dc%10!==0",
+  "fn%2!==0||fd%2!==0",
+  "fn%5!==0||fd%5!==0",
+  "an<ad",
+  "b%10!==0",
+  "op>0||aw*10+an*10/ad>b",
+  "an%2!==0||ad%2!==0",
+  "an%5!==0||ad%5!==0",
+  "dm<dn",
+  "dm%2!==0||dn%2!==0",
+  "dm%5!==0||dn%5!==0",
+  "(rr*dm*10)%dn===0",
+  "k%10!==0",
+  "nm<den",
+  "nm%3!==0||den%3!==0"
+ ],
+ "derive": {
+  "F": "(n,p)=>{if(p<=0)return String(n)+'0'.repeat(-p);const s=String(n).padStart(p+1,'0');const f=s.slice(s.length-p).replace(/0+$/,'');return s.slice(0,s.length-p)+(f?','+f:'');}",
+  "Dc": "dc/10",
+  "fv": "F(w*100+fn*100/fd,2)",
+  "R": "F((w*100+fn*100/fd)*dc,3)",
+  "o1": "F((w*100+fn*100/fd)*dc,2)",
+  "o2": "F((w*100+fn*100/fd)*dc,4)",
+  "o3": "F(w*dc*100+fn*100/fd*10,3)",
+  "Bv": "b/10",
+  "s": "op>0?'+':'−'",
+  "av": "(aw*10+an*10/ad)/10",
+  "R_1": "(aw*10+an*10/ad+op*b)/10",
+  "A": "F(rr*dm*100/dn,2)",
+  "fdv": "F(dm*100/dn,2)",
+  "R_2": "rr",
+  "K": "k/10",
+  "mix": "(function(n,d){const g=(a,b)=>b?g(b,a%b):a;const c=g(n,d);n/=c;d/=c;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w+'('+r+'/'+d+')':'('+r+'/'+d+')');})",
+  "R_3": "mix(k*den+10*nm,10*den)",
+  "o1_3": "mix(k+nm,10+den)",
+  "o2_3": "mix(k*den+nm,10*den)",
+  "o3_3": "mix(k+10*nm,10*den)",
+  "fr": "mix(k,10)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жай бөлшекті ондық бөлшекке айналдырып есепте: {w}({fn}/{fd}) · {Dc}",
+   "options": [
+    "{R}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{w}({fn}/{fd}) = {fv}. {fv} · {Dc} = {R}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {aw}({an}/{ad}) {s} {Bv}",
+   "fields": [
+    {
+     "answer": "R_1"
+    }
+   ],
+   "explain": "{aw}({an}/{ad}) = {av}. {av} {s} {Bv} = {R_1}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {A} : ({dm}/{dn})",
+   "fields": [
+    {
+     "answer": "R_2"
+    }
+   ],
+   "explain": "({dm}/{dn}) = {fdv}. {A} : {fdv} = {R_2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(rr*dm*dm*100/dn/dn)/100",
+     "msg": "Бөлу керек, ал сен көбейткен сияқтысың."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есепте: {K} + ({nm}/{den})",
+   "options": [
+    "{R_3}",
+    "{o1_3}",
+    "{o2_3}",
+    "{o3_3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{K} = {fr}. Ортақ бөлімге келтіріп қосамыз: {R_3}."
+  }
+ ]
+}

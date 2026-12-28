@@ -283,8 +283,8 @@ async function parentAll() {
 
 // ---- lesson plan: the weakest skills of the shown group become a ready 45-minute lesson
 const richT = (t) => { const fr = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`; return esc(t)
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span class="mx">${w}</span>${fr(n, d)}`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => fr(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span class="mx">${w}</span>${fr(n, d)}`).replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => fr(n, d)); };
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${fr(n, d)}</span>`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => fr(n, d))
+  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${fr(n, d)}</span>`).replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => fr(n, d)); };
 const LETS = "ABCDE";
 async function lessonPlan() {
   if (!LAST || !LAST.weak.length) { alert("Бұл топта әлсіз дағды жоқ (барлығы 60%-дан жоғары) — сабақ жоспары керек емес."); return; }

@@ -1,0 +1,108 @@
+{
+ "id": "fc06-4",
+ "title": "Натурал санды бөлшек түрінде жазу және керісінше",
+ "source": "Grade 5 textbooks, FC06.4",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    20
+   ]
+  }
+ },
+ "where": [
+  "m!==d"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "F": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;return d===1?String(n):'('+n+'/'+d+')'}",
+  "R": "(n,d)=>'('+n+'/'+d+')'",
+  "M": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;const w=Math.floor(n/d),r=n-w*d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "a": "m*d",
+  "s": "m+d",
+  "W": "R(m,d)",
+  "ok": "R(m*d,d)",
+  "w1": "R(m+d,d)",
+  "w2": "R(d,m*d)",
+  "w3": "R(m*d,m*d)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{m} санын бөлімі {d} болатын бөлшек түрінде жаз. Алымы неге тең?",
+   "fields": [
+    {
+     "answer": "a"
+    }
+   ],
+   "explain": "{m} · {d} = {a}, бөлшек ({a}/{d}).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m",
+     "msg": "Алымын табу үшін санды бөлімге көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "s",
+     "msg": "Қосу емес, көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{m} саны қай бөлшекке тең?",
+   "options": [
+    "{ok}",
+    "{W}",
+    "{w1}",
+    "{w2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a} : {d} = {m}."
+  },
+  {
+   "type": "number",
+   "text": "Бос орынға қандай сан жазылады: {m} = {a}/□",
+   "fields": [
+    {
+     "answer": "d"
+    }
+   ],
+   "explain": "□ = {a} : {m} = {d}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a-m",
+     "msg": "Азайту емес, бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "({a}/{d}) бөлшегі қай натурал санға тең?",
+   "answer": "m",
+   "distractors": [
+    "a-d",
+    "m+1",
+    "d",
+    "m-1",
+    "a"
+   ],
+   "explain": "{a} : {d} = {m}.",
+   "hints": [
+    "Бөлшек сызығы азайту емес, бөлу.",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "id": "fc05-2",
+ "title": "Бөлшектің қысқаратынын анықтау",
+ "source": "Grade 5 textbooks, FC05.2",
+ "params": {
+  "s": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "c1": {
+   "pick": [
+    [
+     4,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     11,
+     15
+    ],
+    [
+     8,
+     15
+    ],
+    [
+     13,
+     20
+    ]
+   ]
+  },
+  "c2": {
+   "pick": [
+    [
+     3,
+     7
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     10,
+     21
+    ],
+    [
+     16,
+     25
+    ],
+    [
+     12,
+     17
+    ]
+   ]
+  },
+  "c3": {
+   "pick": [
+    [
+     2,
+     9
+    ],
+    [
+     15,
+     22
+    ],
+    [
+     17,
+     24
+    ],
+    [
+     19,
+     30
+    ],
+    [
+     23,
+     40
+    ]
+   ]
+  },
+  "d": {
+   "pick": [
+    8,
+    9,
+    10,
+    12,
+    14,
+    15,
+    16,
+    18,
+    20,
+    21,
+    24,
+    30
+   ]
+  }
+ },
+ "where": [
+  "a<b"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "F": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;return d===1?String(n):'('+n+'/'+d+')'}",
+  "R": "(n,d)=>'('+n+'/'+d+')'",
+  "M": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;const w=Math.floor(n/d),r=n-w*d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "cnt": "(()=>{let c=0;for(let x=1;x<d;x++)if(G(x,d)>1)c++;return c})()",
+  "list": "(()=>{const r=[];for(let x=1;x<d;x++)if(G(x,d)>1)r.push(x);return r.join(', ')})()",
+  "cop": "(()=>{const r=[];for(let x=1;x<d;x++)if(G(x,d)===1)r.push(x);return r.join(', ')})()",
+  "Y": "R(a*s*2+0,b*s*2+0)",
+  "O1": "R(c1[0],c1[1])",
+  "O2": "R(c2[0],c2[1])",
+  "O3": "R(c3[0],c3[1])",
+  "n2": "(()=>{let n=a,m=b;const g=G(n,m);n/=g;m/=g;return n})()",
+  "m2": "(()=>{const g=G(a,b);return b/g})()",
+  "I": "R(n2,m2)",
+  "K1": "R(n2*s,m2*s)",
+  "K2": "R(n2*2,m2*2)",
+  "K3": "R(n2*7,m2*7)",
+  "top": "s*(2*a+1)",
+  "bot": "s*(2*b+1)",
+  "divs": "(()=>{const r=[];for(let x=2;x<d;x++)if(d%x===0)r.push(x);return r.join(', ')})()",
+  "evens": "(()=>{const r=[];for(let x=2;x<d;x+=2)r.push(x);return r.join(', ')})()",
+  "nd": "(()=>{let c=0;for(let x=2;x<d;x++)if(d%x===0)c++;return c})()",
+  "tl": "[2,3,5,7,11,13].filter(p=>top%p!==0||bot%p!==0)",
+  "t1": "tl[0]",
+  "t2": "tl[1]",
+  "t3": "tl[2]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай бөлшек қысқарады?",
+   "options": [
+    "{Y}",
+    "{O1}",
+    "{O2}",
+    "{O3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{Y} бөлшегінің алымы мен бөлімінің 1-ден үлкен ортақ бөлгіші бар."
+  },
+  {
+   "type": "text",
+   "text": "Қай бөлшек қысқармайды?",
+   "options": [
+    "{I}",
+    "{K1}",
+    "{K2}",
+    "{K3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{I} бөлшегінің алымы мен бөлімі өзара жай сандар."
+  },
+  {
+   "type": "text",
+   "text": "x/{d} бөлшегі қысқаратындай, бөлімінен кіші натурал x сандарының бәрі қайсы?",
+   "options": [
+    "{list}",
+    "{cop}",
+    "{divs}",
+    "{evens}"
+   ],
+   "answerIndex": "0",
+   "explain": "x пен {d} санының 1-ден үлкен ортақ бөлгіші болуы керек: {list}."
+  },
+  {
+   "type": "choice",
+   "text": "x/{d} бөлшегі қысқаратындай, бөлімінен кіші неше натурал x саны бар?",
+   "answer": "cnt",
+   "distractors": [
+    "d-1-cnt",
+    "d-1",
+    "cnt+1",
+    "cnt-1",
+    "nd"
+   ],
+   "explain": "Мұндай x: {list}. Барлығы {cnt}."
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "id": "dv09-1",
+ "title": "3 және 9-ға бөлінетін сандарды теріп алу",
+ "source": "Grade 5 textbooks, DV09.1",
+ "params": {
+  "d": {
+   "pick": [
+    3,
+    9
+   ]
+  },
+  "dig": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    100000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "SH": "(a,s)=>a.map((x,i)=>[(Math.abs(Math.sin(s*12.9898+i*78.233))*43758.5453)%1,x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "ASC": "(a)=>[...a].sort((x,y)=>x-y)",
+  "J": "(a)=>a.length?a.join('; '):'ондай сан жоқ'",
+  "RG": "(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i)",
+  "DS": "(n)=>String(n).split('').reduce((s,c)=>s+Number(c),0)",
+  "P": "SH(RG(102,9999),s)",
+  "yes": "(d==3?[P.find(v=>v%9!=0&&v%3==0),...P.filter(v=>v%9==0).slice(0,1),...P.filter(v=>v%9!=0&&v%3==0).slice(1,2)]:P.filter(v=>v%9==0).slice(0,3))",
+  "trap": "P.find(v=>v%3!=0&&[3,6,9].includes(v%10))",
+  "half": "P.find(v=>v%3==0&&v%9!=0&&!yes.includes(v))",
+  "no": "d==9?[trap,half,P.filter(v=>v%3!=0&&v!=trap)[0]]:[trap,...P.filter(v=>v%3!=0&&v!=trap).slice(0,2)]",
+  "ls": "J(ASC([...yes,...no]))",
+  "ok": "J(ASC(yes))",
+  "w1": "J(ASC([...yes,no[1]]))",
+  "w2": "J(ASC([...yes.slice(1),trap]))",
+  "w3": "J(ASC(yes).slice(1))",
+  "c": "yes.length",
+  "y": "yes[0]",
+  "ys": "DS(y)",
+  "n1": "trap",
+  "n2": "no[1]",
+  "n3": "no[2]",
+  "r": "d==3?SH([4,5,7,8],s)[0]:SH([1,2,4,5,7,8],s)[0]",
+  "len": "d",
+  "rep": "Number(String(r).repeat(3*(d==9?3:1)))",
+  "m1": "Number(String(r).repeat(2))",
+  "m2": "Number(String(r).repeat(d==9?3:4))",
+  "m3": "Number(String(r).repeat(d==9?6:5))",
+  "sm": "DS(rep)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{ls} сандарынан {d} санына бөлінетіндерін теріп алыңыз.",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Цифрларының қосындысы {d} санына бөлінетін сандарды аламыз: {ok}."
+  },
+  {
+   "type": "number",
+   "text": "{ls} сандарының нешеуі {d} санына бөлінеді?",
+   "fields": [
+    {
+     "answer": "c"
+    }
+   ],
+   "explain": "Бөлінетіндері: {ok}. Барлығы: {c}."
+  },
+  {
+   "type": "choice",
+   "text": "Қай сан {d} санына бөлінеді?",
+   "answer": "y",
+   "distractors": [
+    "n1",
+    "n2",
+    "n3"
+   ],
+   "explain": "{y} санының цифрларының қосындысы {ys}, ол {d} санына бөлінеді.",
+   "hints": [
+    "Соңғы цифр емес, цифрлардың қосындысы тексеріледі.",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Бірдей цифрлардан жазылған сандардың қайсысы {d} санына бөлінеді?",
+   "answer": "rep",
+   "distractors": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "explain": "{rep} санының цифрларының қосындысы {sm}."
+  }
+ ]
+}

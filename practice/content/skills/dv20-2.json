@@ -1,0 +1,112 @@
+{
+ "id": "dv20-2",
+ "title": "Жіктелуі берілген сандардың ЕКОЕ-сін табу",
+ "source": "Grade 5 textbooks, DV20.2",
+ "params": {
+  "a": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "b": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "c": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "d": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "e": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "g": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "h": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "(a>0)+(b>0)+(c>0)+(d>0)>=2 && (e>0)+(f>0)+(g>0)+(h>0)>=2",
+  "a!=e || b!=f || c!=g || d!=h",
+  "Math.min(a,e)+Math.min(b,f)+Math.min(c,g)>=1",
+  "(a>e||b>f||c>g||d>h) && (e>a||f>b||g>c||h>d)",
+  "Math.pow(2,Math.max(a,e))*Math.pow(3,Math.max(b,f))*Math.pow(5,Math.max(c,g))*(d||h?7:1)<=2500"
+ ],
+ "derive": {
+  "FZ": "(n)=>{const o=[];for(let p=2;n>1;p++){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(p+(e>1?String(e).replace(/\\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]):''))}return o.join(' · ')}",
+  "x": "Math.pow(2,a)*Math.pow(3,b)*Math.pow(5,c)*Math.pow(7,d)",
+  "y": "Math.pow(2,e)*Math.pow(3,f)*Math.pow(5,g)*Math.pow(7,h)",
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "L": "x/G(x,y)*y",
+  "D": "G(x,y)",
+  "fx": "FZ(x)",
+  "fy": "FZ(y)",
+  "o0": "FZ(x/G(x,y)*y)",
+  "o1": "FZ(G(x,y))",
+  "o2": "FZ(x*y)",
+  "o3": "FZ(x/G(x,y)*y/(x%2==0||y%2==0?2:3))"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "a = {fx}, b = {fy}. ЕКОЕ(a; b) неге тең?",
+   "answer": "L",
+   "distractors": [
+    "D",
+    "x*y",
+    "x+y",
+    "Math.max(x,y)",
+    "L/2",
+    "L*2"
+   ],
+   "explain": "Әр жай көбейткішті ең үлкен дәрежесімен аламыз: {o0} = {L}.",
+   "hints": [
+    "Бұл ЕҮОБ.",
+    "Ортақ көбейткіштерді екі рет алма.",
+    "Қосу емес.",
+    "Үлкен сан екіншісіне бөлінбейді.",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "text",
+   "text": "m = {fx}, n = {fy}. ЕКОЕ(m; n) жіктелуі қандай?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жіктелудегі барлық жай көбейткішті ең үлкен дәрежесімен аламыз: {o0}."
+  }
+ ]
+}

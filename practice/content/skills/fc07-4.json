@@ -1,0 +1,111 @@
+{
+ "id": "fc07-4",
+ "title": "Аралас санды бұрыс бөлшекке айналдыру",
+ "source": "Grade 5 textbooks, FC07.4",
+ "params": {
+  "w": {
+   "int": [
+    2,
+    40
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    29
+   ]
+  }
+ },
+ "where": [
+  "r<d"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "F": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;return d===1?String(n):'('+n+'/'+d+')'}",
+  "R": "(n,d)=>'('+n+'/'+d+')'",
+  "M": "(n,d)=>{const g=G(n,d)||1;n=n/g;d=d/g;const w=Math.floor(n/d),r=n-w*d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "n": "w*d+r",
+  "g": "G(r,d)",
+  "X": "w+'('+r+'/'+d+')'",
+  "A": "R(n,d)",
+  "B": "R(w+r,d)",
+  "C": "R(w*r+d,d)",
+  "D": "R(w*d,d)",
+  "E": "R(n,w)",
+  "dw": "d"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{X} аралас санын бұрыс бөлшекке айналдыр.",
+   "options": [
+    "{A}",
+    "{B}",
+    "{C}",
+    "{D}"
+   ],
+   "answerIndex": "0",
+   "explain": "{w} · {d} + {r} = {n}, бөлімі өзгермейді: {A}."
+  },
+  {
+   "type": "number",
+   "text": "{X} = □/{d}. Бос орынға қандай сан жазылады?",
+   "fields": [
+    {
+     "answer": "n"
+    }
+   ],
+   "explain": "{w} · {d} + {r} = {n}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w+r",
+     "msg": "Бүтін бөлікті бөлімге көбейтіп, алымды қос."
+    },
+    {
+     "field": 0,
+     "answer": "w*d",
+     "msg": "Алымды қосуды ұмытпа."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "x санын {d} санына бөлгенде бөлінді {X} болды. x неге тең?",
+   "answer": "n",
+   "distractors": [
+    "w*d",
+    "w+r",
+    "w*r+d",
+    "n+d",
+    "d+r"
+   ],
+   "explain": "x = {w} · {d} + {r} = {n}.",
+   "hints": [
+    "Қалдықты да қос.",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{X} = {A}",
+    "{X} = {B}",
+    "{X} = {C}",
+    "{X} = {D}"
+   ],
+   "answerIndex": "0",
+   "explain": "{w} · {d} + {r} = {n}."
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "id": "dv04-2",
+ "title": "Берілген аралықтағы жай сандарды табу",
+ "source": "Grade 5 textbooks, DV04.2",
+ "params": {
+  "a": {
+   "int": [
+    5,
+    180
+   ]
+  },
+  "len": {
+   "pick": [
+    12,
+    14,
+    16,
+    18,
+    20,
+    24
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    100000
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const p=n=>{for(let i=2;i*i<=n;i++)if(n%i==0)return false;return n>1};let c=0,o=0;for(let v=a+1;v<a+len;v++){if(p(v))c++;else if(v%2)o++}return c>=2&&c<=6&&o>=1})()"
+ ],
+ "derive": {
+  "PR": "(n)=>n>1&&Array.from({length:Math.max(0,Math.floor(Math.sqrt(n))-1)},(_,i)=>i+2).every(i=>n%i!=0)",
+  "RG": "(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i)",
+  "SH": "(a,s)=>a.map((x,i)=>[(Math.abs(Math.sin(s*12.9898+i*78.233))*43758.5453)%1,x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "ASC": "(a)=>[...a].sort((x,y)=>x-y)",
+  "J": "(a)=>a.length?a.join('; '):'ондай сан жоқ'",
+  "b": "a+len",
+  "pr": "RG(a+1,b-1).filter(PR)",
+  "c": "pr.length",
+  "od": "RG(a+1,b-1).filter(v=>v%2==1&&!PR(v))",
+  "ok": "J(pr)",
+  "w1": "J(ASC([...pr,SH(od,s)[0]]))",
+  "w2": "J(pr.filter(v=>v!=SH(pr,s+1)[0]))",
+  "w3": "J(RG(a+1,b-1).filter(v=>v%2==1&&v%3!=0))",
+  "w4": "J(RG(a+1,b-1).filter(v=>v%2==1))",
+  "odd": "RG(a+1,b-1).filter(v=>v%2==1).length",
+  "big": "pr[c-1]",
+  "sm": "pr[0]",
+  "tw": "RG(3,190).filter(v=>PR(v)&&PR(v+2))",
+  "t": "SH(tw,s)[0]",
+  "t2": "t+2",
+  "nt": "SH(RG(3,190).filter(v=>v%2==1&&(!PR(v)||!PR(v+2))&&(PR(v)||PR(v+2))),s+2).slice(0,2)",
+  "x": "nt[0]",
+  "x2": "nt[0]+2",
+  "y": "nt[1]",
+  "y2": "nt[1]+2",
+  "z": "SH(RG(10,90).filter(v=>PR(v)&&PR(v+4)&&!PR(v+2)),s+3)[0]",
+  "z4": "z+4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{a} < x < {b} теңсіздігін қанағаттандыратын барлық жай сандарды таңдаңыз.",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a} мен {b} арасындағы жай сандар: {ok}."
+  },
+  {
+   "type": "number",
+   "text": "{a} мен {b} сандарының арасында неше жай сан бар?",
+   "fields": [
+    {
+     "answer": "c"
+    }
+   ],
+   "explain": "Жай сандар: {ok}. Барлығы: {c}.",
+   "mistakes": [
+    {
+     "answer": "odd",
+     "msg": "Тақ сандардың бәрі жай сан емес."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "{a} мен {b} сандарының арасындағы ең үлкен жай санды табыңыз.",
+   "answer": "big",
+   "distractors": [
+    "sm",
+    "b-1",
+    "b-2",
+    "SH(od,s)[0]",
+    "b"
+   ],
+   "explain": "Жай сандар: {ok}."
+  },
+  {
+   "type": "text",
+   "text": "Қай жұп егіз жай сандар болады?",
+   "options": [
+    "{t} және {t2}",
+    "{x} және {x2}",
+    "{y} және {y2}",
+    "{z} және {z4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Егіз сандар — айырмасы 2-ге тең екі жай сан: {t} және {t2}."
+  }
+ ]
+}
