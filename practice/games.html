@@ -243,7 +243,19 @@ function play(G) {
     const gq = g.querySelector(".gq"); (gq || g).appendChild(box);
     const hb = box.querySelector("#hwb"); if (hb) hb.onclick = () => { localStorage.setItem("sanzhol.hw.preselect", JSON.stringify(weak)); location.href = "homework.html"; };
   }
-  function fin() { finBase(); try { addReport(); } catch (e) { console.error(e); } }
+  const FN = { baige: "Бәйге", space: "Ғарыш жарысы", formula: "Формула жарысы", mountain: "Тауға шығу", tower: "Мұнара салу", tug: "Арқан тартыс", football: "Футбол", kokpar: "Көкпар", ttt: "Нөлдер мен крестиктер", boxes: "Жұмбақ қораптар", boss: "Бастық шайқасы" };
+  function addPrizes() {
+    const key = G.fmt === "boxes" ? "pts" : ["football", "kokpar", "ttt"].includes(G.fmt) ? "goals" : "pos", gid = "g" + Date.now().toString(36), day = new Date().toISOString().slice(0, 10);
+    const ord = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), top = ord[0][key] || 0;
+    const rows = G.teams.map((t) => { let rank = ord.indexOf(t); if ((t[key] || 0) === top && top > 0) rank = 0; let xp = [40, 25, 15][Math.min(rank, 2)], m = ["🥇", "🥈", "🥉"][Math.min(rank, 2)]; if (G.fmt === "boss") { const w = G.hp <= 0; xp = w ? 40 : 15; m = w ? "🏆" : "🛡"; }
+      const d = { i: gid, f: FN[G.fmt], t: t.n, xp, m, d: day }, link = new URL("./#/prize/" + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), location.href).href;
+      return { t, d, link }; });
+    const box = document.createElement("div"); box.style.cssText = "max-width:900px;margin:14px auto 0;background:#2b3160;border-radius:14px;padding:12px 18px;font-size:16px;text-align:left";
+    box.innerHTML = `<b>🎁 Командаларға сыйлық (XP және ойын медалі)</b><p style="opacity:.75;margin:4px 0 8px">Әр команда өз сілтемесін оқушыларына жібереді; оқушы ашып, сыйлығын алады (бір рет). Сыйлық үлгерім (игеру) балына әсер етпейді.</p>${rows.map((r, i) => `<div style="margin:6px 0">${r.d.m} ${r.t.e} <b>${esc(r.t.n)}</b> — +${r.d.xp} XP <button class="gb alt" style="font-size:15px;padding:6px 12px" data-i="${i}">Көшіру</button> <a class="gb alt" style="font-size:15px;padding:6px 12px;text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Санжол ойыны: " + r.d.f + " — " + r.t.n + " командасының сыйлығы! " + r.link)}">WhatsApp</a></div>`).join("")}`;
+    (g.querySelector(".gq") || g).appendChild(box);
+    box.querySelectorAll("button[data-i]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(rows[+b.dataset.i].link); b.textContent = "Көшірілді ✓"; } catch (e) { prompt("Сілтеме:", rows[+b.dataset.i].link); } }));
+  }
+  function fin() { finBase(); try { addReport(); } catch (e) { console.error(e); } try { addPrizes(); } catch (e) { console.error(e); } }
   function finBase() {
     if (G.fmt === "boss") { const win = G.hp <= 0; g.innerHTML = `<div class="gq"><div class="big">${win ? "🏆 Айдаһар жеңілді!" : "😈 Айдаһар жеңді..."}</div><p class="hint" style="font-size:24px">${win ? "Бүкіл сынып бірігіп жеңді! Ұжым — күш! 💪" : "Қайта көріңіздер: бірге жеңуге болады!"}</p><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`; document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; G.hp = G.hp0; G.hearts = 5; show(); }; document.getElementById("ex").onclick = quit; return; }
     const key = G.fmt === "boxes" ? "pts" : ["football", "kokpar", "ttt"].includes(G.fmt) ? "goals" : "pos", r = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && (r[0][key] || 0) === (r[1][key] || 0);
