@@ -44,6 +44,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
+    if (page === "duel") return duelPage(index, a);
     if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
@@ -69,6 +70,7 @@ function homePage(index) {
       ${tile("#/path", "🧭", "Менің жолым", "тараулар бойынша")}
       ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
       ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
+      ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
     </div>
     ${cfg().quests ? questBox() : ""}${rewardsBox()}
     <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a></div>
@@ -272,6 +274,49 @@ function bindUi(index) {
   document.querySelectorAll(".uibtn").forEach((b) => (b.onclick = () => { set({ big: +b.dataset.big }); mePage(index); }));
   document.getElementById("ui-calm").onchange = (e) => set({ calm: e.target.checked });
   document.getElementById("ui-hc").onchange = (e) => set({ hc: e.target.checked });
+}
+// ---- Study with a friend: both students get the same 5 questions (same seed); results compared by link, no server
+const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const packJ = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unpackJ = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
+function duelPage(index, codeStr) {
+  let d = null;
+  if (codeStr) { try { d = unpackJ(codeStr); if (!d.k || !d.k.length) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; } }
+  const myName = store.get("sanzhol.profile", {}).n || "";
+  if (!d) {
+    const started = Object.keys(progress).filter((id) => progress[id].last && findSkill(index, id));
+    const pool = allSkills(index).filter((x) => (x.difficulty || 3) <= 2 && !started.includes(x.id)).map((x) => x.id);
+    const ids = []; while (ids.length < 5 && (started.length || pool.length)) { const src = started.length && Math.random() < 0.7 ? started : pool.length ? pool : started; const id = src[Math.floor(Math.random() * src.length)]; if (!ids.includes(id) || ids.length >= started.length + pool.length) ids.push(id); if (ids.length >= started.length + pool.length) break; }
+    d = { v: 1, n: myName, s: Math.floor(Math.random() * 1e9), k: ids };
+  }
+  const friend = !!codeStr;
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🤝 Доспен жарыс</h1>
+    <p class="sub">${friend ? `<b>${esc(d.n || "Досың")}</b> сені жарысқа шақырады${d.r ? `: ол ${d.r[0]}/${d.k.length} дұрыс жауап берді, ${d.r[1]} секунд.` : "."} Екеуің де бірдей ${d.k.length} сұрақты шешесіңдер: жеңіскер — көбірек дұрыс жауап бергенің; тең болса — жылдамырағы.` : `Бірдей ${d.k.length} сұрақты екі оқушы әр телефонда шешеді. Алдымен өзің ойна, содан кейін сілтемені досыңа жібер: ол да ойнап, нәтижелер салыстырылады.`}</p>
+    <label class="sub">Атың<input id="dn" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 12px" value="${esc(friend ? myName : d.n)}"></label>
+    <button class="btn" id="dgo">Бастау</button>`;
+  document.getElementById("dgo").onclick = () => {
+    const nm = document.getElementById("dn").value.trim() || "Оқушы";
+    store.set("sanzhol.profile", Object.assign(store.get("sanzhol.profile", {}), { n: nm }));
+    reviewNext({ index, queue: d.k, i: -1, res: [], retried: new Set(), duel: { d, me: nm, friend, t0: Date.now() } });
+  };
+}
+function duelSummary(R) {
+  const { d, me, friend, t0 } = R.duel, right = R.res.filter((x) => x.right).length, secs = Math.round((Date.now() - t0) / 1000), n = d.k.length;
+  let head = "", share;
+  if (friend && d.r) {
+    const win = right > d.r[0] || (right === d.r[0] && secs < d.r[1]), tie = right === d.r[0] && secs === d.r[1];
+    head = `<div class="big">${tie ? "🤝" : win ? "🏆" : "💪"}</div><h2 style="text-align:center">${tie ? "Тең түсті!" : win ? "Сен жеңдің!" : "Бұл жолы " + esc(d.n || "дос") + " жеңді"}</h2>
+      <table class="g" style="margin:10px auto"><tr><th></th><th>Дұрыс</th><th>Секунд</th></tr><tr><td>${esc(me)}</td><td>${right}/${n}</td><td>${secs}</td></tr><tr><td>${esc(d.n || "Дос")}</td><td>${d.r[0]}/${n}</td><td>${d.r[1]}</td></tr></table>`;
+    share = `Санжол жарысы: ${me} ${right}/${n} (${secs} с) — ${d.n || "дос"} ${d.r[0]}/${n} (${d.r[1]} с)`;
+  } else {
+    const link = new URL("./#/duel/" + packJ({ v: 1, n: me, s: d.s, k: d.k, r: [right, secs] }), location.href).href;
+    head = `<div class="big">${right >= n * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${n}</div><p class="sub" style="text-align:center">${secs} секунд. Енді досыңа сілтеме жібер!</p>`;
+    share = `Санжолда жарысайық! Мен ${right}/${n} жинадым (${secs} с). Жеңіп көр: ${link}`;
+  }
+  app.innerHTML = `${head}<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" target="_blank" href="https://wa.me/?text=${encodeURIComponent(share)}">WhatsApp-қа жіберу</a>
+    <button class="btn alt" id="dcp">Көшіру</button><a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
+  document.getElementById("dcp").onclick = async () => { try { await navigator.clipboard.writeText(share); document.getElementById("dcp").textContent = "Көшірілді ✓"; } catch (e) { prompt("Көшіріңіз:", share); } };
+  addXP(10);
 }
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
@@ -703,6 +748,7 @@ async function reviewNext(R) {
   next(s);
 }
 function reviewSummary(R) {
+  if (R.duel) return duelSummary(R);
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
   if (R.res.length) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
   const streak = reviewStreak();
@@ -713,7 +759,9 @@ function reviewSummary(R) {
 }
 
 function next(s) {
-  s.q = E.makeQuestion(s.skill);
+  const du = s.review && s.review.duel;
+  if (du) { const orig = Math.random; Math.random = mulberry(du.d.s + s.review.i * 9973); try { s.q = E.makeQuestion(s.skill); } finally { Math.random = orig; } }
+  else s.q = E.makeQuestion(s.skill);
   s.done = false;
   draw(s);
 }
@@ -796,7 +844,7 @@ function answer(s, response, el) {
   if (s.review) {
     const R = s.review, id = s.meta.id;
     R.res.push({ id, right });
-    if (!right && !R.retried.has(id)) { R.retried.add(id); R.queue.push(id); } // a missed skill comes back once, later in the same session
+    if (!right && !R.duel && !R.retried.has(id)) { R.retried.add(id); R.queue.push(id); } // a missed skill comes back once, later in the same session
     const lastQ = R.i >= R.queue.length - 1;
     app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${lastQ ? "Нәтижені көру" : "Келесі"}</button><button class="btn alt" id="stop">Аяқтау</button>`);
     document.getElementById("next").onclick = () => (lastQ ? reviewSummary(R) : reviewNext(R));
