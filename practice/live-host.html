@@ -40,6 +40,8 @@
     <p class="sub">Сұрақтар проекторда, оқушылар телефонынан PIN арқылы кіріп жауап береді. Ұпай жылдамдыққа байланысты.</p>
     <div class="row"><label>Сұрақ саны <select id="bn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
       <label>Уақыт (сек) <select id="bs"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></label></div>
+    <div id="tk" class="row" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px"></div>
+    <div class="row"><label>Топ / сынып <input type="text" id="grp" list="grl" placeholder="мыс. 7А" style="width:120px"></label><datalist id="grl"></datalist></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
     <div class="row"><button class="dbtn solid" id="make">▶ Бөлме ашу</button><span id="count" class="sub"></span></div>
     <p id="msg" class="sub" style="color:#c0392b"></p>
@@ -94,8 +96,23 @@ const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text question
 };
 const isRight = (q, o) => (q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9);
 const LET = ["A", "B", "C", "D"];
+
+// teacher code: the first browser creates it; other computers type it in
+async function tkBox(onOk) {
+  const el = document.getElementById("tk"); if (!el) return;
+  const k = LiveAPI.tkey();
+  if (k) { try { if (await LiveAPI.check(k)) { el.innerHTML = `🔑 Мұғалім коды қосулы. <button class="dbtn" id="tkshow" type="button">Кодты көрсету</button> <span id="tkv" class="sub"></span>`; document.getElementById("tkshow").onclick = () => (document.getElementById("tkv").textContent = k); onOk && onOk(); return; } } catch (e) { el.textContent = "Желі қатесі, қайта жүктеңіз."; return; } }
+  el.innerHTML = `🔑 Нәтижелерді сақтау үшін мұғалім коды керек. <button class="dbtn solid" id="tknew" type="button">Код жасау (бірінші рет)</button> <span class="sub">немесе бар кодты енгізіңіз:</span> <input type="text" id="tkin" placeholder="код" style="width:190px"> <button class="dbtn" id="tkset" type="button">OK</button> <span id="tkm" class="sub" style="color:#c0392b"></span>`;
+  document.getElementById("tknew").onclick = async () => {
+    const nk = "sz" + crypto.randomUUID().replace(/-/g, "");
+    try { const r = await LiveAPI.claim(nk); if (r === "new") { LiveAPI.setTkey(nk); alert("Мұғалім коды жасалды. Оны міндетті түрде жазып алыңыз (басқа компьютерде керек болады):\n\n" + nk); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код бұрын жасалған — оны енгізіңіз."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; }
+  };
+  document.getElementById("tkset").onclick = async () => { const v = document.getElementById("tkin").value.trim(); try { if (await LiveAPI.check(v)) { LiveAPI.setTkey(v); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код дұрыс емес."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; } };
+}
+try { document.getElementById("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
+tkBox();
 const R = $("room");
-let PIN = "", KEY = "", QS = [], SEC = 30, I = -1, SCORES = {}, STREAK = {}, poll = null, tick = null, endAt = 0, revealed = true;
+let PER = {}, PIN = "", KEY = "", QS = [], SEC = 30, I = -1, SCORES = {}, STREAK = {}, poll = null, tick = null, endAt = 0, revealed = true;
 const joinUrl = () => location.href.replace(/live-host\.html.*$/, "live.html");
 async function setState(st) { await LiveAPI.setState(PIN, KEY, st); }
 const view = (h) => (R.innerHTML = h);
@@ -109,7 +126,7 @@ $("make").onclick = async () => {
     await new Promise((ok) => { if (window.SanzholEngine) ok(); else { const t = setInterval(() => window.SanzholEngine && (clearInterval(t), ok()), 100); } });
     QS = await mkQ(ids, +$("bn").value); SEC = +$("bs").value;
     if (QS.length < 3) throw new Error("Бұл дағдылардан тестке жарайтын сұрақ жеткіліксіз. Басқа дағдыларды қосыңыз.");
-    const r = await LiveAPI.create(); PIN = r.pin; KEY = r.host_key; I = -1; SCORES = {}; STREAK = {};
+    const r = await LiveAPI.create(); PIN = r.pin; KEY = r.host_key; I = -1; SCORES = {}; STREAK = {}; PER = {};
     localStorage.setItem("sanzhol.live.host", JSON.stringify({ pin: PIN, t: Date.now() }));
     R.classList.add("open"); lobby(); $("msg").textContent = "";
   } catch (e) { $("msg").textContent = "Қате: " + e.message; }
@@ -149,8 +166,9 @@ async function reveal() {
   try { ans = await LiveAPI.answers(PIN, I); pl = await LiveAPI.players(PIN); } catch (e) {}
   const counts = [0, 0, 0, 0];
   pl.forEach((p) => (SCORES[p.id] = SCORES[p.id] || p.score || 0));
+  pl.forEach((p) => { const e = (PER[p.id] ||= { name: p.name, right: 0, total: 0, skills: {} }); e.name = p.name; e.total++; const s = (e.skills[q.sid] ||= [0, 0]); s[1]++; });
   ans.forEach((a) => {
-    counts[a.choice]++;
+    counts[a.choice]++; if (a.choice === q._ok && PER[a.player_id]) { PER[a.player_id].right++; PER[a.player_id].skills[q.sid][0]++; }
     if (a.choice === q._ok) { const f = Math.max(0, 1 - a.ms / (SEC * 1000)); STREAK[a.player_id] = (STREAK[a.player_id] || 0) + 1; SCORES[a.player_id] = (SCORES[a.player_id] || 0) + 500 + Math.round(500 * f) + Math.min(5, STREAK[a.player_id] - 1) * 50; }
     else STREAK[a.player_id] = 0;
   });
@@ -168,10 +186,14 @@ async function finish() {
   let pl = []; try { pl = await LiveAPI.players(PIN); } catch (e) {}
   try { await setState({ phase: "end", n: QS.length }); } catch (e) {}
   const med = ["🥇", "🥈", "🥉"];
+  let saved = "";
+  try { const rows = pl.map((p, i) => ({ name: p.name, score: p.score, rank: i + 1, right: (PER[p.id] || {}).right || 0, total: (PER[p.id] || {}).total || 0, skills: (PER[p.id] || {}).skills || {} }));
+    await LiveAPI.save(LiveAPI.tkey(), ($("grp").value || "").trim(), QS.length, [...new Set(QS.map((q) => q.sid))], rows); saved = "✅ Нәтиже сақталды"; }
+  catch (e) { saved = "⚠️ Нәтиже сақталмады (мұғалім коды?): " + e.message; }
   const sk = {}; QS.forEach((q) => (sk[q.sid] = 1));
   try { const log = JSON.parse(localStorage.getItem("sanzhol.livelog") || "[]"); log.push({ t: Date.now(), n: pl.length, q: QS.length, skills: Object.keys(sk) }); localStorage.setItem("sanzhol.livelog", JSON.stringify(log.slice(-30))); } catch (e) {}
   view(`<h1>🏁 Ойын аяқталды!</h1><div class="lbw">${pl.slice(0, 10).map((p, i) => `<div><span>${med[i] || i + 1 + "."} ${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
-    <p style="color:#b8c0e0">Қатысушы: ${pl.length}</p><button class="hb" id="cl">Жабу</button>`);
+    <p style="color:#b8c0e0">Қатысушы: ${pl.length} · ${saved}</p><button class="hb" id="cl">Жабу</button>`);
   $("cl").onclick = closeRoom;
 }
 </script>
