@@ -71,6 +71,7 @@
  ],
  "derive": {
   "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "PR": "(u,v)=>Z(Math.min(u,v))+'; '+Z(Math.max(u,v))",
   "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
   "K": "(c)=>c==1?'':c==-1?'−':Z(c)",
   "V": "(a,m,n)=>(m==0?K(a)+'x²':K(a)+'(x'+SG(-m)+')²')+SG(n)",
@@ -87,14 +88,16 @@
   "n": "-a*r*r",
   "z1": "m-r",
   "z2": "m+r",
-  "zs": "Z(m-r)+'; '+Z(m+r)",
-  "S": "(out,c)=>out?(c?OUTc(m-r,m+r):OUTo(m-r,m+r)):(c?SEG(m-r,m+r):SEGo(m-r,m+r))",
+  "zs": "PR(m-r,m+r)",
   "out": "a*sg.s>0",
+  "S": "(out,c)=>out?(c?OUTc(m-r,m+r):OUTo(m-r,m+r)):(c?SEG(m-r,m+r):SEGo(m-r,m+r))",
   "ans": "S(out,sg.c)",
   "k0": "U(S(out,sg.c),[S(!out,sg.c),S(out,1-sg.c),S(!out,1-sg.c)])",
   "k1": "U(a>0?UP(-a*r*r):DN(-a*r*r),[a>0?DN(-a*r*r):UP(-a*r*r),a>0?UP(m):DN(m),a>0?UP(a*r*r):DN(a*r*r),'(−∞; +∞)'])",
   "k2": "U(a*way.s>0?UP(m):DN(m),[a*way.s>0?DN(m):UP(m),a*way.s>0?UP(-m):DN(-m),a*way.s>0?UP(-a*r*r):DN(-a*r*r),a*way.s>0?UPo(m+r):DNo(m-r),a*way.s>0?UP(m+r):DN(m-r)])",
-  "k3": "U(Z(m-r)+'; '+Z(m+r),[Z(-m-r)+'; '+Z(-m+r),Z(m-a*r*r)+'; '+Z(m+a*r*r),Z(m-r*r)+'; '+Z(m+r*r),Z(-r)+'; '+Z(r),Z(m-r-1)+'; '+Z(m+r+1),Z(m)])"
+  "k3": "U(PR(m-r,m+r),[PR(-m-r,-m+r),PR(m-Math.abs(a)*r*r,m+Math.abs(a)*r*r),PR(m-r*r,m+r*r),PR(-r,r),PR(m-r-1,m+r+1),Z(m)])",
+  "Q": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "gs": "Q(a,-2*a*m,a*m*m-a*r*r)"
  },
  "variants": [
   {
@@ -144,6 +147,18 @@
    ],
    "answerIndex": "0",
    "explain": "(x − m)² = r² түріне келтіріп шешеміз: {zs}."
+  },
+  {
+   "type": "text",
+   "text": "y = {gs} функциясының графигін салып, {sg.w} болатын x-тің барлық мәндерін табыңдар.",
+   "options": [
+    "{k0.0}",
+    "{k0.1}",
+    "{k0.2}",
+    "{k0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нөлдері: {zs}. Тармақ бағытына қарап, {sg.w} болатын аралық: {ans}."
   }
  ]
 }

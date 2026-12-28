@@ -73,6 +73,25 @@
     2,
     9
    ]
+  },
+  "zr": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "zm": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "zi": {
+   "int": [
+    0,
+    1
+   ]
   }
  },
  "where": [
@@ -83,7 +102,8 @@
   "v1": "(() => {\n    const f = (c0, c1) => H.str(H.add(H.S(c0, 1), H.S(c1, a * b))); const A = p * p * a + q * q * b;\n    return { L: p === 1 ? \"\" : p, M: q === 1 ? \"\" : q, s: sg > 0 ? \"+\" : \"−\", o: H.opts(f(A, 2 * sg * p * q), [f(A, sg * p * q), f(p * p * a + sg * q * q * b, 0), f(A, -2 * sg * p * q), f(p * a + q * b, 2 * sg * p * q)]) };\n  })()",
   "v2": "(() => ({ A: k * k * r, B: m * m * r, a: (k - m) * (k - m) * r, w: (k * k - m * m) * r }))()",
   "v3": "(() => {\n    const s = sg > 0 ? \" + \" : \" − \", n = sg > 0 ? \" − \" : \" + \";\n    return { s: sg > 0 ? \"+\" : \"−\", o: [x + s + \"2\" + x + \"√\" + y + \" + \" + x + y, x + s + x + \"√\" + y + \" + \" + x + y, x + \" + \" + x + y, x + n + \"2\" + x + \"√\" + y + \" + \" + x + y] };\n  })()",
-  "v4": "(() => {\n    const u = (c0, c1) => H.str(H.add(H.S(c0, 1), H.S(c1, a * b))) + \" см²\";\n    return { A: a, o: H.opts(u(a + b, 2), [u(a + b, 0), u(a + b, 1), H.str(H.add(H.S(4, a), H.S(4, b))) + \" см²\", u(a * b, 2)]) };\n  })()"
+  "v4": "(() => {\n    const u = (c0, c1) => H.str(H.add(H.S(c0, 1), H.S(c1, a * b))) + \" см²\";\n    return { A: a, o: H.opts(u(a + b, 2), [u(a + b, 0), u(a + b, 1), H.str(H.add(H.S(4, a), H.S(4, b))) + \" см²\", u(a * b, 2)]) };\n  })()",
+  "w1": "(() => { const big = zr * zm * zm, A = zi ? big : zr, B = zi ? zr : big, t = (zi ? 1 : -1) * (zm - 1), r = '√' + zr, f = (c) => (c < 0 ? '−' : '') + (Math.abs(c) === 1 ? '' : Math.abs(c)) + r; const v = t * t * t * zr; return { A, B, t: (t < 0 ? '−' : '') + (Math.abs(t) === 1 ? '' : Math.abs(t)) + r, o: H.opts(f(v), [f(-v), f(t * t * t), f((zi ? 1 : -1) * (zm * zm * zm - 1) * zr), f(t), f(v * zr)]) }; })()"
  },
  "variants": [
   {
@@ -139,6 +159,18 @@
    ],
    "answerIndex": "0",
    "explain": "Шаршының ауданы — қабырғасының квадраты."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: (√{w1.A} − √{w1.B})³.",
+   "options": [
+    "{w1.o.0}",
+    "{w1.o.1}",
+    "{w1.o.2}",
+    "{w1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен жақша ішін ықшамдаймыз: ол {w1.t} болады. Содан соң кубтаймыз: (√{zr})³ = {zr}√{zr}."
   }
  ]
 }

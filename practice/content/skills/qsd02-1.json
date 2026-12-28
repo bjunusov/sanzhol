@@ -134,6 +134,48 @@
     0,
     9
    ]
+  },
+  "zz1": {
+   "int": [
+    15,
+    40
+   ]
+  },
+  "zz2": {
+   "int": [
+    15,
+    40
+   ]
+  },
+  "zz3": {
+   "int": [
+    15,
+    40
+   ]
+  },
+  "zz4": {
+   "int": [
+    15,
+    40
+   ]
+  },
+  "zz5": {
+   "int": [
+    15,
+    40
+   ]
+  },
+  "zz6": {
+   "int": [
+    15,
+    40
+   ]
+  },
+  "zz7": {
+   "int": [
+    15,
+    40
+   ]
   }
  },
  "where": [
@@ -144,7 +186,9 @@
   "JSON.stringify([u1,u2,u3,u4,u5])!=JSON.stringify([u1,u2,u3,u4,u5].slice().sort((p,q)=>p-q))",
   "new Set([o1,o2,o3,o4]).size>=3",
   "e1!=e2",
-  "e2!=e3"
+  "e2!=e3",
+  "new Set([zz1,zz2,zz3,zz4,zz5,zz6,zz7,zz2]).size>=5",
+  "zz1>zz2||zz3>zz4"
  ],
  "derive": {
   "N": "[t1,t2,t3,t4,t5,t6,t7,t8].map(x=>-x)",
@@ -170,7 +214,12 @@
   "V": "[...R1.map(x=>10*(s-1)+x),...R2.map(x=>10*s+x),...R3.map(x=>10*(s+1)+x)]",
   "val": "V[k-1]",
   "lim": "10*s+4",
-  "more": "V.filter(t=>t>10*s+4).length"
+  "more": "V.filter(t=>t>10*s+4).length",
+  "rl": "[zz1,zz2,zz3,zz4,zz5,zz6,zz7,zz2].map(x=>String(x/10).replace('.',',')).join('; ')",
+  "rs": "[zz1,zz2,zz3,zz4,zz5,zz6,zz7,zz2].slice().sort((p,q)=>p-q).map(x=>String(x/10).replace('.',',')).join('; ')",
+  "rd": "[zz1,zz2,zz3,zz4,zz5,zz6,zz7,zz2].slice().sort((p,q)=>q-p).map(x=>String(x/10).replace('.',',')).join('; ')",
+  "ru": "[...new Set([zz1,zz2,zz3,zz4,zz5,zz6,zz7,zz2])].sort((p,q)=>p-q).map(x=>String(x/10).replace('.',',')).join('; ')",
+  "rw": "(a=>{const i=a.findIndex((x,k)=>k&&x!=a[k-1]);const t=a[i];a[i]=a[i-1];a[i-1]=t;return a})([zz1,zz2,zz3,zz4,zz5,zz6,zz7,zz2].slice().sort((p,q)=>p-q)).map(x=>String(x/10).replace('.',',')).join('; ')"
  },
  "variants": [
   {
@@ -216,6 +265,18 @@
     }
    ],
    "explain": "{lim} санынан үлкен мәндерді санаймыз: {more}."
+  },
+  {
+   "type": "text",
+   "text": "8 оқушының үй тапсырмасына жұмсаған уақыты (сағ): {rl}. Вариациялық қатарды таңдаңыз.",
+   "options": [
+    "{rs}",
+    "{rd}",
+    "{ru}",
+    "{rw}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлық мән қайталануымен бірге өсу ретімен жазылады: {rs}."
   }
  ]
 }

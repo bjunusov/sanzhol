@@ -42,6 +42,34 @@
     1,
     6
    ]
+  },
+  "za": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "zb": {
+   "pick": [
+    11,
+    13,
+    15,
+    21
+   ]
+  },
+  "zs": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "zn": {
+   "pick": [
+    3,
+    5
+   ]
   }
  },
  "derive": {
@@ -49,7 +77,8 @@
   "v1": "(() => { const x = a + \" − √\" + b, y = \"√\" + b + \" − \" + a; const pos = a * a > b; return { o: [pos ? x : y, pos ? y : x, a + \" + √\" + b, \"−\" + a + \" − √\" + b] }; })()",
   "v2": "(() => { const c = Math.max(1, Math.floor(Math.sqrt(b)) - i), d = Math.ceil(Math.sqrt(b)) + j; return { c, d, o: H.opts(\"\" + (d - c), [\"2√\" + b + \" − \" + (c + d), \"\" + (c + d), (c + d) + \" − 2√\" + b, \"2√\" + b, \"\" + (c - d)]) }; })()",
   "v3": "(() => { const c = Math.max(1, Math.floor(Math.sqrt(b)) - i), d = Math.ceil(Math.sqrt(b)) + j; return { c, d, o: H.opts(\"2√\" + b + \" − \" + (c + d), [\"\" + (d - c), (c + d) + \" − 2√\" + b, \"\" + (c - d), \"2√\" + b + \" + \" + (d - c)]) }; })()",
-  "v4": "(() => { const k = 2 * a, m = Math.ceil(k * Math.sqrt(b)) + e; return { k, m, a: a * a + b + m }; })()"
+  "v4": "(() => { const k = 2 * a, m = Math.ceil(k * Math.sqrt(b)) + e; return { k, m, a: a * a + b + m }; })()",
+  "w1": "(() => { const x = zs ? za : zb, y = zs ? zb : za, big = '(√' + zb + ' − √' + za + ')', small = '(√' + za + ' − √' + zb + ')', e = H.sup(zn); return { x, y, E: H.sup(2 * zn), e, big, o: [big + e, small + e, big + H.sup(2 * zn), (zb - za) + e] }; })()"
  },
  "variants": [
   {
@@ -98,6 +127,18 @@
     }
    ],
    "explain": "({a} + √{b})² = {a}² + {b} + {v4.k}√{b}. Ал {v4.k}√{b} < {v4.m}, сондықтан модуль {v4.m} − {v4.k}√{b}. Түбірлер жойылады."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: √((√{w1.x} − √{w1.y}){w1.E}).",
+   "options": [
+    "{w1.o.0}",
+    "{w1.o.1}",
+    "{w1.o.2}",
+    "{w1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(c{w1.E}) = |c{w1.e}| = |c|{w1.e}. Түбір теріс болмайды, ал √{zb} > √{za}, сондықтан модульден {w1.big} шығады."
   }
  ]
 }

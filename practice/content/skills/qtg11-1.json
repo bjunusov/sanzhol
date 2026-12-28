@@ -178,6 +178,12 @@
     1,
     4
    ]
+  },
+  "x": {
+   "int": [
+    20,
+    65
+   ]
   }
  },
  "where": [
@@ -194,7 +200,10 @@
   "tb": "t.b*m",
   "al": "Math.round(Math.atan(t.a/t.b)*180/Math.PI)",
   "tv": "Math.round(t.a/t.b*100)/100",
-  "table": "[...new Set([al,90-al,al+9,al>12?al-9:al+17])].sort((x,y)=>x-y).map(x=>'tg '+x+'° ≈ '+String(Math.round(Math.tan(x*Math.PI/180)*100)/100).replace('.',',')).join('; ')"
+  "table": "[...new Set([al,90-al,al+9,al>12?al-9:al+17])].sort((x,y)=>x-y).map(x=>'tg '+x+'° ≈ '+String(Math.round(Math.tan(x*Math.PI/180)*100)/100).replace('.',',')).join('; ')",
+  "leg": "Math.round(100*Math.sin(x*Math.PI/180))",
+  "ls": "(leg/100).toFixed(2).replace('.',',')",
+  "st": "[x-8,x,x+8,x+16].map(v=>'sin '+v+'° ≈ '+Math.sin(v*Math.PI/180).toFixed(2).replace('.',',')).join('; ')"
  },
  "variants": [
   {
@@ -276,11 +285,11 @@
      {
       "kind": "angle",
       "at": [
-       10,
-       0
+       0,
+       "10*Math.tan(s.ang*Math.PI/180)"
       ],
-      "from": "180-Math.atan((10*Math.tan(s.ang*Math.PI/180))/(10))*180/Math.PI",
-      "to": 180,
+      "from": 270,
+      "to": "360-s.ang",
       "label": "?",
       "size": 30
      }
@@ -317,6 +326,19 @@
    ],
    "answerIndex": "0",
    "explain": "Екі катет берілсе, тангенс қолданылады: tg α = қарсы катет : іргелес катет."
+  },
+  {
+   "type": "choice",
+   "text": "Тікбұрышты үшбұрыштың гипотенузасы 100 см, бір катеті {leg} см. Осы катетке қарсы бұрыш шамамен қандай? Кесте: {st}.",
+   "answer": "x",
+   "distractors": [
+    "x-8",
+    "x+8",
+    "x+16",
+    "90-x"
+   ],
+   "explain": "sin α = {leg} : 100 = {ls}, кесте бойынша α ≈ {x}°.",
+   "unit": "°"
   }
  ]
 }

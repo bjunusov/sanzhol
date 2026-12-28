@@ -60,12 +60,48 @@
     2,
     9
    ]
+  },
+  "z1": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "z2": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "z3": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "st": {
+   "pick": [
+    14,
+    10,
+    20,
+    50
+   ]
+  },
+  "ln": {
+   "pick": [
+    2,
+    3,
+    4,
+    10
+   ]
   }
  },
  "where": [
   "[f1,f2,f3,f4,f5].filter(t=>t==Math.max(...[f1,f2,f3,f4,f5])).length==1",
   "([f1,f2,f3,f4,f5].reduce((p,q)=>p+q,0))%5==0||([f1,f2,f3,f4,f5].reduce((p,q)=>p+q,0))==32||([f1,f2,f3,f4,f5].reduce((p,q)=>p+q,0))==40",
-  "a>0||h==10"
+  "a>0||h==10",
+  "20-z1-z2-z3>=2",
+  "20-z1-z2-z3<=8"
  ],
  "derive": {
   "F": "[f1,f2,f3,f4,f5]",
@@ -89,7 +125,13 @@
   "m2": "Math.round(s2*100/n2)/100",
   "cum": "F.map((x,i)=>F.slice(0,i+1).reduce((p,q)=>p+q,0))",
   "mei": "cum.findIndex(v=>v>=N/2)",
-  "med": "I[mei]"
+  "med": "I[mei]",
+  "Z": "[z1,z2,z3,20-z1-z2-z3]",
+  "zi": "Z.map((x,i)=>(st+i*ln)+'–'+(st+(i+1)*ln)).join('; ')",
+  "zw": "Z.map(x=>String(x*5/100).replace('.',',')).join('; ')",
+  "zc": "Z.map((x,i)=>st+i*ln+ln/2)",
+  "zcs": "zc.map(x=>String(x).replace('.',',')).join('; ')",
+  "zm": "Math.round(zc.reduce((p,x,i)=>p+x*Z[i],0)*5)/100"
  },
  "variants": [
   {
@@ -151,6 +193,16 @@
    "answerIndex": "mei",
    "explain": "Көлемі {N}. Жинақталған жиілік көлемнің жартысына алғаш {med} аралығында жетеді.",
    "shuffle": false
+  },
+  {
+   "type": "number",
+   "text": "Интервалдық салыстырмалы жиіліктер кестесі:\nаралық: {zi}\nW: {zw}\nАралық орталарын алып, орта мәнді табыңыз.",
+   "fields": [
+    {
+     "answer": "zm"
+    }
+   ],
+   "explain": "Орталары: {zcs}. Әр ортаны өз салыстырмалы жиілігіне көбейтіп қосамыз: {zm}."
   }
  ]
 }

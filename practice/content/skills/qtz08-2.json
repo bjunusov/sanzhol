@@ -44,6 +44,18 @@
     2,
     10
    ]
+  },
+  "md": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    9
+   ]
   }
  },
  "derive": {
@@ -56,7 +68,9 @@
   "f3": "((u+v)/(function g(a,b){return b?g(b,a%b):a})(u+v,u)+' : '+(u)/(function g(a,b){return b?g(b,a%b):a})(u+v,u))",
   "f4": "((u)/(function g(a,b){return b?g(b,a%b):a})(u,2*u+v)+' : '+(2*u+v)/(function g(a,b){return b?g(b,a%b):a})(u,2*u+v))",
   "ac": "3*e",
-  "bc": "3*m"
+  "bc": "3*m",
+  "ml": "3*md",
+  "ac2": "3*g"
  },
  "variants": [
   {
@@ -354,6 +368,62 @@
      }
     ]
    }
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышының AA₁ медианасы {ml} см. Оны BB₁ медианасы O нүктесінде қияды. AO мен OA₁-ді табыңдар.",
+   "fields": [
+    {
+     "answer": "2*md",
+     "label": "AO",
+     "unit": "см"
+    },
+    {
+     "answer": "md",
+     "label": "OA₁",
+     "unit": "см"
+    }
+   ],
+   "explain": "Медианалар қиылысу нүктесінде төбесінен бастап 2 : 1 қатынасында бөлінеді.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "ml/2",
+     "msg": "O – медиананың ортасы емес, қатынас 2 : 1."
+    },
+    {
+     "field": 0,
+     "answer": "md",
+     "msg": "Төбеге жақын бөлік ұзынырақ."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "ABC үшбұрышында AB қабырғасы B-дан әрі созылып, BD = AB болатындай D алынған. D мен BC-ның ортасы E арқылы жүргізілген түзу AC-ны F нүктесінде қияды. AC = {ac2} см болса, AF мен FC-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "2*g",
+     "label": "AF",
+     "unit": "см"
+    },
+    {
+     "answer": "g",
+     "label": "FC",
+     "unit": "см"
+    }
+   ],
+   "explain": "B арқылы DF-ке параллель BT жүргіземіз (T ∈ AC). AB = BD болғандықтан AT = TF, ал BE = EC болғандықтан TF = FC. Сонда AF : FC = 2 : 1.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "g",
+     "msg": "AF кесіндісі FC-дан ұзын."
+    }
+   ]
   }
+ ],
+ "where": [
+  "(function g(a,b){return b?g(b,a%b):a})(u,v)===1"
  ]
 }

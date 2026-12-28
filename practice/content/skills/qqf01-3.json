@@ -136,13 +136,14 @@
  ],
  "derive": {
   "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "S": "(u,v)=>Z(Math.min(u,v))+'; '+Z(Math.max(u,v))",
   "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
   "K": "(c)=>c==1?'':c==-1?'−':Z(c)",
   "Q": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
   "U": "(c,l)=>{const o=[c];for(const v of l){if(o.length<4&&!o.includes(v))o.push(v)}return o}",
   "D": "(c,l)=>U(c,l.concat([c+1,c-1,c+2,c-2,c+3,c+4]))",
   "f": "Q(a,-a*(r1+r2),a*r1*r2+k)",
-  "pair": "Z(r1)+'; '+Z(r2)",
+  "pair": "S(r1,r2)",
   "g": "Q(qa,-2*qa*m,qa*m*m+n)",
   "gk": "n+dd",
   "ans": "dd==0?1:(dd/qa>0?0:2)",
@@ -150,7 +151,7 @@
   "v": "lp*t+lq",
   "up": "SG(fp)",
   "mfp": "-fp",
-  "k0": "U(Z(r1)+'; '+Z(r2),[Z(-r2)+'; '+Z(-r1),Z(r1)+'; '+Z(-r2),Z(r1-1)+'; '+Z(r2+1),Z(r2)])",
+  "k0": "U(S(r1,r2),[S(-r2,-r1),S(r1,-r2),S(r1-1,r2+1),Z(r2),Z(r1),S(r1+1,r2+1)])",
   "k1": "D(-fp,[fp,fq,-fq])"
  },
  "variants": [

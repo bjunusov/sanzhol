@@ -127,11 +127,11 @@
   "o0": "sf(kn,kd,bb,1)",
   "o1": "sf(-kn,kd,bb,1)",
   "o2": "sf(kn,kd,-bb,1)",
-  "o3": "sf(kd*(kn<0?-1:1),Math.abs(kn),bb,1)",
+  "o3": "Math.abs(kn)===kd?sf(kn,kd,bb>0?bb+1:bb-1,1):sf(kd*(kn<0?-1:1),Math.abs(kn),bb,1)",
   "g0": "gen(kn,-kd,kd*bb)",
   "g1": "gen(kn,kd,kd*bb)",
   "g2": "gen(kn,-kd,-kd*bb)",
-  "g3": "gen(kd,-kn,kd*bb)",
+  "g3": "Math.abs(kn)===kd?gen(kn,-kd,kd*(bb>0?bb+1:bb-1)):gen(kd,-kn,kd*bb)",
   "R": "[[ax,ay],[bx,by],[cx,cy]]",
   "U": "R[s.i]",
   "Z": "R[s.j]",
@@ -141,7 +141,7 @@
   "t0": "gen(la,lb,lc)",
   "t1": "gen(la,-lb,lc)",
   "t2": "gen(la,lb,-lc)",
-  "t3": "gen(lb,la,lc)"
+  "t3": "Math.abs(la)===Math.abs(lb)?gen(la,lb,lc+(lc>0?la:-la)):gen(lb,la,lc)"
  },
  "variants": [
   {

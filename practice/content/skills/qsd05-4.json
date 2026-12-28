@@ -63,7 +63,9 @@
   "tot": "V.reduce((p,q)=>p+q,0)",
   "mxi": "V.indexOf(Math.max(...V))",
   "mx": "Math.max(...V)",
-  "pc": "Math.round(V[k]*1000/V[j])/10"
+  "pc": "Math.round(V[k]*1000/V[j])/10",
+  "mni": "V.indexOf(Math.min(...V))",
+  "mn": "Math.min(...V)"
  },
  "variants": [
   {
@@ -194,6 +196,48 @@
     }
    ],
    "explain": "{d2} күнгі санды {d1} күнгі санға бөліп, 100-ге көбейтеміз: {pc}%.",
+   "figure": {
+    "type": "bar",
+    "yStep": 10,
+    "yName": "кітап",
+    "values": false,
+    "bars": [
+     {
+      "label": "Дс",
+      "value": "10*v1"
+     },
+     {
+      "label": "Сс",
+      "value": "10*v2"
+     },
+     {
+      "label": "Ср",
+      "value": "10*v3"
+     },
+     {
+      "label": "Бс",
+      "value": "10*v4"
+     },
+     {
+      "label": "Жм",
+      "value": "10*v5"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Диаграмма бойынша қай күні кітап ең аз берілген?",
+   "options": [
+    "Дүйсенбі",
+    "Сейсенбі",
+    "Сәрсенбі",
+    "Бейсенбі",
+    "Жұма"
+   ],
+   "answerIndex": "mni",
+   "explain": "Ең төмен баған: {mn} кітап.",
+   "shuffle": false,
    "figure": {
     "type": "bar",
     "yStep": 10,

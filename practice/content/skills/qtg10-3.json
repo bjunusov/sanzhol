@@ -44,7 +44,9 @@
   "sv": "s",
   "cv": "co",
   "tv": "tn",
-  "leg": "Math.round(n*s*100)/100"
+  "leg": "Math.round(n*s*100)/100",
+  "lc": "Math.round(n*co*100)/100",
+  "lt": "Math.round(n*tn*100)/100"
  },
  "variants": [
   {
@@ -334,6 +336,150 @@
      }
     ]
    }
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрышта {a}° бұрышқа іргелес катет {lc} см. cos {a}° ≈ {cv} деп, гипотенузаны табыңыз.",
+   "fields": [
+    {
+     "answer": "n",
+     "unit": "см"
+    }
+   ],
+   "explain": "c = b : cos α = {lc} : {cv} = {n}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "{lc} см",
+       "x",
+       ""
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180))/10)*180/Math.PI",
+      "to": 180,
+      "label": "{a}°",
+      "size": 30
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "lc*co",
+     "msg": "Катетті косинусқа бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрышта {a}° бұрышқа қарсы катет {lt} см. tg {a}° ≈ {tv} деп, іргелес катетті табыңыз.",
+   "fields": [
+    {
+     "answer": "n",
+     "unit": "см"
+    }
+   ],
+   "explain": "b = a : tg α = {lt} : {tv} = {n}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180)"
+       ]
+      ],
+      "vertices": [
+       "C",
+       "A",
+       "B"
+      ],
+      "sides": [
+       "x",
+       "",
+       "{lt}"
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-Math.atan((10*Math.tan(Math.min(65,Math.max(28,a))*Math.PI/180))/10)*180/Math.PI",
+      "to": 180,
+      "label": "{a}°",
+      "size": 30
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "lt*tn",
+     "msg": "Қарсы катетті тангенске бөлу керек."
+    }
+   ]
   }
  ]
 }

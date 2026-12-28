@@ -87,6 +87,152 @@
     11,
     13
    ]
+  },
+  "g1": {
+   "pick": [
+    100,
+    120,
+    140,
+    160
+   ]
+  },
+  "r": {
+   "pick": [
+    {
+     "a": 1,
+     "b": 2,
+     "c": 3
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "c": 5
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "c": 5
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "c": 4
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "c": 4
+    }
+   ]
+  },
+  "t": {
+   "pick": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ]
+  },
+  "q": {
+   "pick": [
+    {
+     "v": 1.5,
+     "s": "1,5"
+    },
+    {
+     "v": 1.4,
+     "s": "1,4"
+    },
+    {
+     "v": 2,
+     "s": "2"
+    },
+    {
+     "v": 3,
+     "s": "3"
+    }
+   ]
+  },
+  "pr": {
+   "pick": [
+    [
+     2,
+     2,
+     4,
+     5,
+     5
+    ],
+    [
+     3,
+     3,
+     4,
+     4,
+     4
+    ],
+    [
+     2,
+     3,
+     3,
+     3,
+     4
+    ],
+    [
+     5,
+     5,
+     6,
+     7,
+     7
+    ],
+    [
+     4,
+     5,
+     5,
+     6,
+     7
+    ],
+    [
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   ]
+  },
+  "er": {
+   "pick": [
+    [
+     3,
+     4,
+     5,
+     6
+    ],
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    [
+     2,
+     3,
+     6,
+     7
+    ],
+    [
+     2,
+     4,
+     5,
+     7
+    ],
+    [
+     4,
+     5,
+     6,
+     9
+    ]
+   ]
   }
  },
  "where": [
@@ -98,7 +244,12 @@
   "360%(k1+k2+k3+k4)==0",
   "k4*360/(k1+k2+k3+k4)<180",
   "m1<m2",
-  "180%(m1+m2)==0"
+  "180%(m1+m2)==0",
+  "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(m1,m2)==1",
+  "(360-g1)%(r.a+r.b+r.c)==0",
+  "r.c*(360-g1)/(r.a+r.b+r.c)<180",
+  "Math.abs((360-2*t)/(1+q.v)-Math.round((360-2*t)/(1+q.v)))<1e-9",
+  "(360-2*t)*q.v/(1+q.v)<180"
  ],
  "derive": {
   "x": "360-a-b-c",
@@ -109,7 +260,28 @@
   "u": "360/(k1+k2+k3+k4)",
   "Q": "(A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([a,b,c,x])",
   "R": "(A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([a,b,c2,p5,y])",
-  "H": "(A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([z,be,z,be,z,be])"
+  "H": "(A=>{const n=A.length;let d=0;const u=[];for(let i=0;i<n;i++){u.push([Math.cos(d),Math.sin(d)]);d+=(180-A[(i+1)%n])*Math.PI/180}let sx=0,sy=0,a=0,b=0,c=0;for(const [x,y] of u){sx+=x;sy+=y;a+=x*x;b+=x*y;c+=y*y}const t=a*c-b*b,p=(c*sx-b*sy)/t,q=(a*sy-b*sx)/t;let X=0,Y=0;return u.map(([x,y])=>{const r=[X,Y],l=1-x*p-y*q;X+=x*l*5;Y+=y*l*5;return l>0.45?r:null})})([z,be,z,be,z,be])",
+  "ru": "(360-g1)/(r.a+r.b+r.c)",
+  "rs": "r.a*(360-g1)/(r.a+r.b+r.c)",
+  "rest": "360-g1",
+  "dd": "Math.round((360-2*t)/(1+q.v))",
+  "bb": "360-2*t-Math.round((360-2*t)/(1+q.v))",
+  "bd": "360-2*t",
+  "p0": "pr[0]",
+  "p1": "pr[1]",
+  "p2": "pr[2]",
+  "p3": "pr[3]",
+  "p4x": "pr[4]",
+  "ps": "pr.reduce((x,y)=>x+y,0)",
+  "pu": "540/pr.reduce((x,y)=>x+y,0)",
+  "pmax": "540*Math.max(...pr)/pr.reduce((x,y)=>x+y,0)",
+  "e0": "er[0]",
+  "e1": "er[1]",
+  "e2x": "er[2]",
+  "e3": "er[3]",
+  "es": "er.reduce((x,y)=>x+y,0)",
+  "eu": "360/er.reduce((x,y)=>x+y,0)",
+  "emax": "180-360*er[0]/er.reduce((x,y)=>x+y,0)"
  },
  "variants": [
   {
@@ -234,7 +406,8 @@
    "text": "Алтыбұрыштың бұрыштары кезектесіп x° және {be}°. x-ті табыңдар.",
    "fields": [
     {
-     "answer": "z"
+     "answer": "z",
+     "unit": "°"
     }
    ],
    "explain": "Алтыбұрыштың бұрыштар қосындысы 720°: 3x + 3 · {be} = 720, x = {z}.",
@@ -332,6 +505,56 @@
    ],
    "unit": "°",
    "explain": "Қарастырылып отырған екі бұрыштың қосындысы да 180°. Бір бөлік: 180° : ({m1} + {m2}), кіші бұрыш: {m1} бөлік = {w5}°."
+  },
+  {
+   "type": "number",
+   "text": "Төртбұрыштың бір бұрышы {g1}°, ал қалған үш бұрышы {r.a} : {r.b} : {r.c} қатынасындай. Осы үш бұрыштың ең кішісін табыңдар.",
+   "fields": [
+    {
+     "answer": "rs",
+     "unit": "°"
+    }
+   ],
+   "explain": "Қалған үш бұрыштың қосындысы 360° − {g1}° = {rest}°. Бір бөлік {ru}°, ең кіші бұрыш {rs}°."
+  },
+  {
+   "type": "number",
+   "text": "ABCD дөңес төртбұрышында ∠A = ∠C = {t}°, ал ∠B = {q.s} · ∠D. B және D бұрыштарын табыңдар.",
+   "fields": [
+    {
+     "label": "∠B",
+     "answer": "bb",
+     "unit": "°"
+    },
+    {
+     "label": "∠D",
+     "answer": "dd",
+     "unit": "°"
+    }
+   ],
+   "explain": "∠B + ∠D = 360° − 2 · {t}° = {bd}°. {q.s}x + x = {bd}, ∠D = {dd}°, ∠B = {bb}°."
+  },
+  {
+   "type": "number",
+   "text": "Дөңес бесбұрыштың бұрыштары {p0}, {p1}, {p2}, {p3}, {p4x} сандарына пропорционал. Оның ең үлкен бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "pmax",
+     "unit": "°"
+    }
+   ],
+   "explain": "Бесбұрыштың бұрыштар қосындысы 540°. Бір бөлік: 540° : {ps} = {pu}°. Ең үлкен бұрыш {pmax}°."
+  },
+  {
+   "type": "number",
+   "text": "Дөңес төртбұрыштың сыртқы бұрыштары (әр төбеден бір-бірден) {e0} : {e1} : {e2x} : {e3} қатынасындай. Оның ең үлкен ішкі бұрышын табыңдар.",
+   "fields": [
+    {
+     "answer": "emax",
+     "unit": "°"
+    }
+   ],
+   "explain": "Сыртқы бұрыштардың қосындысы 360°. Бір бөлік: 360° : {es} = {eu}°. Ең кіші сыртқы бұрышқа ең үлкен ішкі бұрыш сәйкес: {emax}°."
   }
  ]
 }

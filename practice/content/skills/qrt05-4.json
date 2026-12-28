@@ -44,6 +44,15 @@
     2,
     6
    ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
   }
  },
  "where": [
@@ -63,7 +72,12 @@
   "r0": "S(a-n*u)",
   "r1": "S(n*u-a)",
   "r2": "S((a-n)*u)",
-  "r3": "S(-a-n*u)"
+  "r3": "S(-a-n*u)",
+  "pa": "p*a*a",
+  "pb": "p*b*b",
+  "pab": "p*a*b",
+  "qb": "p*k*k",
+  "qs": "p"
  },
  "variants": [
   {
@@ -142,6 +156,35 @@
     }
    ],
    "explain": "Жақша ішін есептеп, {u} − {a} санын {b} санына бөлеміз."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: √{pa} · √{pb}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "p*a*b"
+    }
+   ],
+   "explain": "√{pa} · √{pb} = √({pa} · {pb}) = {pab}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: √{qb} : √{qs}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "k"
+    }
+   ],
+   "explain": "√{qb} : √{qs} = √({qb} : {qs}) = √{k2} = {k}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k*k",
+     "msg": "Бөліндіден түбір шығаруды ұмытпа."
+    }
+   ]
   }
  ]
 }

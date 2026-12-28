@@ -41,6 +41,23 @@
     40,
     75
    ]
+  },
+  "u2": {
+   "pick": [
+    20,
+    25,
+    35,
+    40,
+    50,
+    55,
+    70
+   ]
+  },
+  "f2": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
   }
  },
  "where": [
@@ -61,7 +78,11 @@
   "cofn": "({sin:'cos',cos:'sin',tg:'ctg',ctg:'tg'})[fn]",
   "m": "(()=>{const p=[fn+' '+u+'°','−'+fn+' '+u+'°',cofn+' '+u+'°','−'+cofn+' '+u+'°'];return fn==='sin'?p:[p[1],p[0],p[2],p[3]]})()",
   "s": "e+g",
-  "r": "s-90"
+  "r": "s-90",
+  "vs": "Math.sin(u2*Math.PI/180).toFixed(2).replace('.',',')",
+  "vc": "Math.cos(u2*Math.PI/180).toFixed(2).replace('.',',')",
+  "y2": "180-u2",
+  "t2": "f2==='sin'?[vs,'−'+vs,vc,'−'+vc]:['−'+vc,vc,vs,'−'+vs]"
  },
  "variants": [
   {
@@ -117,6 +138,18 @@
    ],
    "answerIndex": "0",
    "explain": "Үшінші бұрыш 180° − {s}°, ал sin(180° − α) = sin α."
+  },
+  {
+   "type": "text",
+   "text": "sin {u2}° ≈ {vs}, cos {u2}° ≈ {vc}. {f2} {y2}° жуық мәні неге тең?",
+   "options": [
+    "{t2.0}",
+    "{t2.1}",
+    "{t2.2}",
+    "{t2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{y2}° = 180° − {u2}°. sin(180° − α) = sin α, cos(180° − α) = −cos α. Жауабы: {t2.0}."
   }
  ]
 }

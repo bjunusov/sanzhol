@@ -97,7 +97,7 @@
   "val": "sg*Math.sqrt(n)",
   "name": "(sg<0?'−':'')+'√'+n",
   "ap": "(sg<0?'−':'')+Math.sqrt(n).toFixed(1).replace('.',',')",
-  "pts": "(()=>{const c=[x,-x,x>0?x+1.4:x-1.4,x>0?x-1.4:x+1.4];return c.sort((p,q)=>p-q)})()",
+  "pts": "[0,1,2,3].map(i=>x+(i-o)*1.3)",
   "pos": "pts.indexOf(x)",
   "letter": "'ABCD'[pos]",
   "g0": "name",
@@ -118,8 +118,7 @@
   "h2": "l1*l1+l2*l2",
   "w1": "l2+1",
   "w2": "l1+1",
-  "w3": "l1+2",
-  "w4": "l2+1"
+  "w0": "l2-1"
  },
  "variants": [
   {
@@ -136,8 +135,8 @@
    "shuffle": false,
    "figure": {
     "type": "numberline",
-    "from": -7,
-    "to": 7,
+    "from": -10,
+    "to": 10,
     "points": [
      {
       "x": "pts[0]",
@@ -200,7 +199,7 @@
     "{l1} және {l2}",
     "{l1} және {w1}",
     "{w2} және {l2}",
-    "{w3} және {w4}"
+    "{l1} және {w0}"
    ],
    "answerIndex": "0",
    "explain": "Пифагор теоремасы бойынша гипотенуза² = {l1}² + {l2}² = {h2}."

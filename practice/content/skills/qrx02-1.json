@@ -51,17 +51,51 @@
     8,
     10
    ]
+  },
+  "zk": {
+   "pick": [
+    2,
+    3,
+    5,
+    7,
+    11
+   ]
+  },
+  "zq": {
+   "pick": [
+    3,
+    5,
+    7,
+    11,
+    13
+   ]
+  },
+  "zm": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "zn": {
+   "pick": [
+    2,
+    4,
+    5,
+    10
+   ]
   }
  },
  "where": [
-  "m !== n"
+  "m !== n",
+  "zk !== zq"
  ],
  "derive": {
   "H": "(() => {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const S = (k, n) => { let c = k, r = n; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return c ? { [r]: c } : {}; };\n  const add = (...a) => { const o = {}; for (const m of a) for (const r in m) { o[r] = (o[r] || 0) + m[r]; if (!o[r]) delete o[r]; } return o; };\n  const sc = (m, k) => { const o = {}; for (const r in m) if (k) o[r] = m[r] * k; return o; };\n  const sub = (a, b) => add(a, sc(b, -1));\n  const mul = (a, b) => { const list = []; for (const r in a) for (const q in b) list.push(S(a[r] * b[q], r * q)); return add({}, ...list); };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const str = (m) => {\n    const keys = Object.keys(m).map(Number).sort((x, y) => (m[y] > 0) - (m[x] > 0) || x - y);\n    if (!keys.length) return \"0\";\n    return keys.map((r, i) => { const c = m[r], a = Math.abs(c); const t = r === 1 ? n(a) : (a === 1 ? \"\" : n(a)) + \"√\" + r; return (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + t; }).join(\"\");\n  };\n  const frac = (m, d) => {\n    if (d < 0) { m = sc(m, -1); d = -d; }\n    const keys = Object.keys(m);\n    if (!keys.length) return \"0\";\n    let q = d; for (const r of keys) q = g(q, m[r]);\n    const o = {}; for (const r of keys) o[r] = m[r] / q; d /= q;\n    if (d === 1) return str(o);\n    const ks = Object.keys(o);\n    if (ks.length === 1) { const c = o[ks[0]], sign = c < 0 ? \"−\" : \"\"; const t = str({ [ks[0]]: Math.abs(c) }); return ks[0] === \"1\" ? sign + \"(\" + t + \"/\" + d + \")\" : sign + \"(\" + t + \") : \" + d; }\n    return \"(\" + str(o) + \") : \" + d;\n  };\n  const div = (num, den) => {\n    const ks = Object.keys(den);\n    const conj = ks.length === 1 ? { [ks[0]]: 1 } : { [ks[0]]: den[ks[0]], [ks[1]]: -den[ks[1]] };\n    const D = mul(den, conj)[1];\n    return frac(mul(num, conj), D);\n  };\n  const val = (m) => Object.keys(m).reduce((s, r) => s + m[r] * Math.sqrt(r), 0);\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  const sup = (k) => (k === 1 ? \"\" : String(k).split(\"\").map((c) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[c]).join(\"\"));\n  const sq = (r) => Number.isInteger(Math.sqrt(r));\n  const lin = (v, c) => (c === 0 ? v : v + (c < 0 ? \" − \" : \" + \") + n(Math.abs(c)));\n  return { g, S, add, sub, sc, mul, n, str, frac, div, val, opts, sup, sq, lin };\n})()",
   "v1": "(() => ({ x: k * m * m, y: k * n * n, a: k * m * n }))()",
   "v2": "(() => ({ x: a * b, y: b * c, z: c * a, a: a * b * c, d: [a * b * c * a * b * c, a * b + b * c + c * a, a + b + c, a * a * b * c, a * b * b * c] }))()",
   "v3": "(() => ({ x: k * m * m / 10, y: k * n * n * 10, a: k * m * n, d: [k * m * n * 10, k * m * n / 10, k * k * m * m * n * n, m * n, k * m * n + k] }))()",
-  "v4": "(() => {\n    const sq = N * N, p = [2, 3, 5].find((q) => sq % q === 0), r = sq / p;\n    const pr = (x, y) => \"√\" + x + \" және √\" + y;\n    return { sq, o: H.opts(pr(p, r), [\"2 және \" + (N / 2), pr(2, N / 2), pr(3, N * 3), pr(5, N - 5 > 1 ? N - 5 : 7), pr(p, r + p)]) };\n  })()"
+  "v4": "(() => {\n    const sq = N * N, p = [2, 3, 5].find((q) => sq % q === 0), r = sq / p;\n    const pr = (x, y) => \"√\" + x + \" және √\" + y;\n    return { sq, o: H.opts(pr(p, r), [\"2 және \" + (N / 2), pr(2, N / 2), pr(3, N * 3), pr(5, N - 5 > 1 ? N - 5 : 7), pr(p, r + p)]) };\n  })()",
+  "w1": "(() => { const g = H.g(zk, zm * zm * zq), h = H.g(zm * zm * zq, zk * zn * zn); return { p: zm * zm * zq / h, q: zk * zn * zn / h, a: zm / zn }; })()"
  },
  "variants": [
   {
@@ -133,6 +167,17 @@
    ],
    "answerIndex": "0",
    "explain": "√x · √y = √(xy) = {N} болу үшін xy = {v4.sq} болуы керек. Ал x пен y толық квадрат болмауы тиіс."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңдер: √({zk}/{zq}) · √({w1.p}/{w1.q}).",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "w1.a"
+    }
+   ],
+   "explain": "√a · √b = √(ab). Бөлшектерді көбейтіп, қысқартқаннан кейін толық квадраттар шығады."
   }
  ]
 }

@@ -80,6 +80,30 @@
     4,
     7
    ]
+  },
+  "qa": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "qb": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "qc": {
+   "int": [
+    3,
+    10
+   ]
+  },
+  "qd": {
+   "int": [
+    3,
+    10
+   ]
   }
  },
  "where": [
@@ -92,14 +116,18 @@
   "e<f+x",
   "f<e+x",
   "g2<g3+x",
-  "g3<g2+x"
+  "g3<g2+x",
+  "Math.min(qa+qb,qc+qd)-Math.max(Math.abs(qa-qb),Math.abs(qc-qd))>2"
  ],
  "derive": {
   "Pg": "2*(a+b)",
   "p": "e+f+x",
   "q": "g2+g3+x",
   "R": "e+f+g2+g3",
-  "S": "4*y-k-l-h"
+  "S": "4*y-k-l-h",
+  "lo": "Math.max(Math.abs(qa-qb),Math.abs(qc-qd))",
+  "hi": "Math.min(qa+qb,qc+qd)",
+  "cnt": "hi-lo-1"
  },
  "variants": [
   {
@@ -429,6 +457,19 @@
    ],
    "unit": "см",
    "explain": "Ұзын қабырға {y} см, ең қысқасы {y} − {h}."
+  },
+  {
+   "type": "choice",
+   "text": "ABCD төртбұрышында AB = {qa} см, BC = {qb} см, CD = {qc} см, DA = {qd} см. AC диагоналінің ұзындығы неше түрлі бүтін мән қабылдай алады?",
+   "answer": "cnt",
+   "distractors": [
+    "cnt+1",
+    "cnt+2",
+    "hi",
+    "cnt-1",
+    "hi-lo+3"
+   ],
+   "explain": "ABC және ADC үшбұрыштарының теңсіздігі бойынша {lo} < AC < {hi}. Бүтін мәндер саны: {cnt}."
   }
  ]
 }

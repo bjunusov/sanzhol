@@ -16,7 +16,8 @@
   "V1": "((K,r)=>{const [a,b,c]=r.shuf([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]).slice(0,3);const op=r.pick(K.SG);\nconst roots=[K.RT(a,1,2),K.R(b),K.R(c)];const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: (${K.lin(1,-a)})²(${K.lin(1,-b)})(${K.lin(1,-c)}) ${op} 0.`,ans,K.wrong(r,roots,1,op),`x = ${K.S(a)} нүктесінде дәреже жұп, сондықтан таңба өзгермейді. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+121128))",
   "V2": "((K,r)=>{const [a,b]=r.shuf([-8,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,8]).slice(0,2);const op=r.pick(K.SG);const n=r.pick([3,5]),m=r.pick([2,4]);\nconst roots=[K.RT(a,1,n),K.RT(b,1,m)];const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: (${K.lin(1,-a)})${K.SUP[n]}(${K.lin(1,-b)})${K.SUP[m]} ${op} 0.`,ans,K.wrong(r,roots,1,op),`Тақ дәрежеде таңба өзгереді, жұп дәрежеде өзгермейді; x = ${K.S(b)} нүктесін бөлек тексереміз. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+225857))",
   "V3": "((K,r)=>{const [a,b,c]=r.shuf([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]).slice(0,3);const op=r.pick(K.SG);\nconst roots=[K.RT(a,1,2),K.R(b),K.R(c)];const sq=K.poly([1,-2*a,a*a]);const rest=K.poly([1,-b-c,b*c]);const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: (${sq})(${rest}) ${op} 0.`,ans,K.wrong(r,roots,1,op),`${sq} = (${K.lin(1,-a)})², ${rest} = (${K.lin(1,-b)})(${K.lin(1,-c)}). Жауабы: ${ans}.`);})(K,K.rng(seed*7919+330586))",
-  "V4": "((K,r)=>{let a,b,c;do{b=r.int(-8,2);c=b+r.int(2,8);a=r.int(-12,12)}while(a===b||a===c);\nconst roots=[K.RT(a,1,2),K.R(b),K.R(c)];const list=K.ints(roots,1,'≤');\nreturn {t:`(${K.lin(1,-a)})²(${K.lin(1,-b)})(${K.lin(1,-c)}) ≤ 0 теңсіздігінің неше бүтін шешімі бар?`,a:list.length,w:c-b+1,m:'Жұп еселі көбейткіштің нөлі де шешім болатынын ескеріңдер.',e:`Шешімі: ${K.solve(roots,1,'≤')}. Бүтін шешімдер саны: ${list.length}.`};})(K,K.rng(seed*7919+435315))"
+  "V4": "((K,r)=>{let a,b,c;do{b=r.int(-8,2);c=b+r.int(2,8);a=r.int(-12,12)}while(a===b||a===c);\nconst roots=[K.RT(a,1,2),K.R(b),K.R(c)];const list=K.ints(roots,1,'≤');\nreturn {t:`(${K.lin(1,-a)})²(${K.lin(1,-b)})(${K.lin(1,-c)}) ≤ 0 теңсіздігінің неше бүтін шешімі бар?`,a:list.length,w:c-b+1,m:'Жұп еселі көбейткіштің нөлі де шешім болатынын ескеріңдер.',e:`Шешімі: ${K.solve(roots,1,'≤')}. Бүтін шешімдер саны: ${list.length}.`};})(K,K.rng(seed*7919+435315))",
+  "V5": "((K,r)=>{const [a,b]=r.shuf([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]).slice(0,2);const op=r.pick(K.SG);\nconst roots=[K.RT(a,1,2),K.R(b)];const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: |${K.lin(1,-a)}|(${K.lin(1,-b)}) ${op} 0.`,ans,K.wrong(r,roots,1,op),`Модуль теріс болмайды және тек x = ${K.S(a)} болғанда нөлге тең. Қалған жерде таңбаны ${K.lin(1,-b)} көбейткіші анықтайды. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+540066))"
  },
  "variants": [
   {
@@ -71,6 +72,18 @@
      "msg": "{V4.m}"
     }
    ]
+  },
+  {
+   "type": "text",
+   "text": "{V5.t}",
+   "options": [
+    "{V5.o.0}",
+    "{V5.o.1}",
+    "{V5.o.2}",
+    "{V5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V5.e}"
   }
  ]
 }

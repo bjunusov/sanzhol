@@ -330,13 +330,32 @@
      "r": 29
     }
    ]
+  },
+  "A": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "B": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    6
+   ]
   }
  },
  "where": [
   "m!==n",
   "Number.isInteger(u.c*10/u.k)",
   "Number.isInteger((u.s*u.s+u.c)*10/u.k)",
-  "w.r!==2*w.t-1"
+  "w.r!==2*w.t-1",
+  "B!==A*r"
  ],
  "derive": {
   "F": "x=>String(Math.round(x*100)/100).replace('-','−').replace('.',',')",
@@ -356,7 +375,12 @@
   "r2": "F((u.s*u.s+u.c)/u.k)",
   "wa": "w.t*w.t-w.r",
   "wb": "w.r-w.t",
-  "F2": "F(w.r-2*w.t+1)"
+  "F2": "F(w.r-2*w.t+1)",
+  "dt": "d===1?'':String(d)",
+  "mid": "T(B-A*r,'√x')",
+  "Br": "B*r",
+  "xr": "r*r",
+  "midy": "T(B-A*r,'y')"
  },
  "variants": [
   {
@@ -411,14 +435,14 @@
   },
   {
    "type": "number",
-   "text": "Теңдеуді шеш: x − {h} + {d}√(x − {h}) = {P3}",
+   "text": "Теңдеуді шеш: x − {h} + {dt}√(x − {h}) = {P3}",
    "fields": [
     {
      "label": "x =",
      "answer": "m*m+h"
     }
    ],
-   "explain": "y = √(x − {h}) ≥ 0 деп белгілесек: y² + {d}y − {P3} = 0, y = {m}. Онда x − {h} = {x1}, x = {x3}.",
+   "explain": "y = √(x − {h}) ≥ 0 деп белгілесек: y² + {dt}y − {P3} = 0, y = {m}. Онда x − {h} = {x1}, x = {x3}.",
    "mistakes": [
     {
      "field": 0,
@@ -470,6 +494,24 @@
    ],
    "answerIndex": "0",
    "explain": "√x ≥ 0 болғандықтан x + {s}√x + {p} өрнегі әрқашан оң. Ондай x жоқ."
+  },
+  {
+   "type": "number",
+   "text": "Жаңа айнымалы енгізіп, теңдеуді шеш: {A}x{mid} − {Br} = 0",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "r*r"
+    }
+   ],
+   "explain": "y = √x ≥ 0 деп белгілесек: {A}y²{midy} − {Br} = 0. Оң түбірі y = {r}, ал теріс түбір жарамайды. x = y² = {xr}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "r",
+     "msg": "Бұл y = √x мәні. x-ті табу үшін y-ті квадратта."
+    }
+   ]
   }
  ]
 }

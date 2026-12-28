@@ -16,7 +16,8 @@
   "V1": "((K,r)=>{const k=r.int(2,12),c=r.pick([1,1,2,3,-1,-2]);const t=r.int(0,3);const op=['≥','≤','>','<'][t];const word=['теріс емес','оң емес','оң','теріс'][t];\nconst ex=K.poly([c,0,-c*k*k]);const roots=[K.R(-k),K.R(k)];const ans=K.solve(roots,c,op);\nreturn K.q(`y = ${ex} функциясы ${word} мәндерді қабылдайтын x мәндерінің жиынын табыңдар.`,ans,K.wrong(r,roots,c,op),`Нөлдері: x = −${k} және x = ${k}. Тармақтары ${c>0?'жоғары':'төмен'} қараған параболадан: ${ans}.`);})(K,K.rng(seed*7919+121004))",
   "V2": "((K,r)=>{const a=r.pick([1,2,3,4,-1,-2,-3]),x=r.nz(-9,9);const b=-a*x;const t=r.int(0,3);const op=['≥','≤','>','<'][t];const word=['теріс емес','оң емес','оң','теріс'][t];\nconst ex=K.poly([a,b,0]);const roots=[K.R(0),K.R(x)];const ans=K.solve(roots,a,op);\nreturn K.q(`x-тің қандай мәндерінде y = ${ex} функциясы ${word} мәндерді қабылдайды?`,ans,K.wrong(r,roots,a,op),`${ex} = 0: x = 0 немесе x = ${K.S(x)}. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+225733))",
   "V3": "((K,r)=>{const p=r.int(-4,4),q_=r.pick([2,3,5,6,7,10,11]);const s=r.bit()?1:-1;const op=r.pick(K.SG);\nconst sq=`√${q_}`;const l={v:p-Math.sqrt(q_),s:p?`${K.S(p)} − ${sq}`:`−${sq}`,m:1},u={v:p+Math.sqrt(q_),s:p?`${K.S(p)} + ${sq}`:sq,m:1};\nconst roots=[l,u];const ans=K.solve(roots,s,op);const ex=K.poly([s,-2*p*s,s*(p*p-q_)]);\nreturn K.q(`y = ${ex} болсын. y ${op} 0 болатын x мәндерінің жиынын табыңдар.`,ans,[K.solve(roots,s,K.FL[op]),K.solve(roots,s,K.ST[op]),K.solve(roots,s,K.FL[K.ST[op]]),'∅',K.ALL],`Функцияның нөлдері: x = ${l.s} және x = ${u.s}. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+330462))",
-  "V4": "((K,r)=>{const m=r.int(-4,2),n=m+r.int(2,4);const s=r.bit()?1:-1;const pos=r.bit();const d=(n-m)/2;const roots=[K.R(m),K.R(n)];const op=pos?'>':'<';const ans=K.solve(roots,s,op);\nconst o=K.q(`Суретте функцияның графигі берілген. Функция қай жиында ${pos?'оң':'теріс'} мәндер қабылдайды?`,ans,K.wrong(r,roots,s,op),`${pos?'График Ox осінен жоғары':'График Ox осінен төмен'} жатқан аралықты аламыз: ${ans}.`);\no.pts=K.para((m+n)/2,-s*4,s*4/(d*d));return o;})(K,K.rng(seed*7919+435191))"
+  "V4": "((K,r)=>{const m=r.int(-4,1),n=m+r.int(2,4);const s=r.bit()?1:-1;const pos=r.bit();const d=(n-m)/2;const roots=[K.R(m),K.R(n)];const op=pos?'>':'<';const ans=K.solve(roots,s,op);\nconst o=K.q(`Суретте функцияның графигі берілген. Функция қай жиында ${pos?'оң':'теріс'} мәндер қабылдайды?`,ans,K.wrong(r,roots,s,op),`${pos?'График Ox осінен жоғары':'График Ox осінен төмен'} жатқан аралықты аламыз: ${ans}.`);\no.pts=K.para((m+n)/2,-s*4,s*4/(d*d));return o;})(K,K.rng(seed*7919+435191))",
+  "V5": "((K,r)=>{const m=r.nz(-7,6),sq=r.int(0,2)===0;const n=sq?m:m+r.int(1,8);const a=r.pick([1,2,3,-1,-2]);const t=r.int(0,3);const op=['≥','≤','>','<'][t];const word=['теріс емес','оң емес','оң','теріс'][t];\nconst ex=K.poly([a,-a*(m+n),a*m*n]);const roots=sq?[K.RT(m,1,2)]:[K.R(m),K.R(n)];const ans=K.solve(roots,a,op);\nreturn K.q(`y = ${ex} функциясы ${word} мәндерді қабылдайтын x мәндерінің жиынын табыңдар.`,ans,K.wrong(r,roots,a,op),`${sq?'Жалғыз нөлі: x = '+K.S(m):'Нөлдері: x = '+K.S(m)+' және x = '+K.S(n)}. Тармақтары ${a>0?'жоғары':'төмен'} қараған параболадан: ${ans}.`);})(K,K.rng(seed*7919+540055))"
  },
  "variants": [
   {
@@ -82,6 +83,18 @@
      }
     ]
    }
+  },
+  {
+   "type": "text",
+   "text": "{V5.t}",
+   "options": [
+    "{V5.o.0}",
+    "{V5.o.1}",
+    "{V5.o.2}",
+    "{V5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V5.e}"
   }
  ]
 }

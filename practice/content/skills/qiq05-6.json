@@ -16,7 +16,8 @@
   "V1": "((K,r)=>{const k=r.int(2,12),c=r.pick([1,1,2,3,5]),op=r.pick(K.SG);const roots=[K.R(-k),K.R(0),K.R(k)];const ans=K.solve(roots,1,op);const ex=K.poly([c,0,-c*k*k,0]);\nreturn K.q(`Теңсіздікті шешіңдер: ${ex} ${op} 0.`,ans,K.wrong(r,roots,1,op),`${c>1?c:''}x(x − ${k})(x + ${k}) ${op} 0. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+121190))",
   "V2": "((K,r)=>{let m,n;do{m=r.int(-7,7);n=r.int(-7,7)}while(m===n||m===0||n===0||m+n===0);const s=r.pick([1,1,-1]),op=r.pick(K.SG),pw=r.pick([2,2,4]);\nconst roots=[K.RT(0,1,pw),K.R(m),K.R(n)];const cs=[s,-s*(m+n),s*m*n];for(let i=0;i<pw;i++)cs.push(0);const ex=K.poly(cs);const ans=K.solve(roots,s,op);\nreturn K.q(`Теңсіздікті шешіңдер: ${ex} ${op} 0.`,ans,K.wrong(r,roots,s,op),`x${K.SUP[pw]} көбейткішін жақша сыртына шығарамыз: ${s<0?'−':''}x${K.SUP[pw]}(${K.lin(1,-m)})(${K.lin(1,-n)}). x = 0 нүктесінде таңба өзгермейді. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+225919))",
   "V3": "((K,r)=>{let m,k;do{m=r.nz(-9,9);k=r.int(2,7)}while(Math.abs(m)===k);const op=r.pick(K.SG);\nconst roots=[K.R(m),K.R(-k),K.R(k)];const ex=K.poly([1,-m,-k*k,m*k*k]);const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: ${ex} ${op} 0.`,ans,K.wrong(r,roots,1,op),`Топтап жіктейміз: x²(${K.lin(1,-m)}) − ${k*k}(${K.lin(1,-m)}) = (${K.lin(1,-m)})(x − ${k})(x + ${k}). Жауабы: ${ans}.`);})(K,K.rng(seed*7919+330648))",
-  "V4": "((K,r)=>{const k=r.int(2,5),op=r.pick(K.SG);const roots=[K.R(k)];const ex=`x³ − ${k*k*k}`;const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: ${ex} ${op} 0.`,ans,[K.solve(roots,1,K.FL[op]),K.solve([K.R(-k),K.R(k)],1,op),K.solve(roots,1,K.ST[op]),K.solve([K.R(-k)],1,op),K.solve([K.R(k*k*k)],1,op)],`x³ − ${k*k*k} = (x − ${k})(x² + ${k}x + ${k*k}). Екінші жақша әрқашан оң. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+435377))"
+  "V4": "((K,r)=>{const k=r.int(2,5),op=r.pick(K.SG);const roots=[K.R(k)];const ex=`x³ − ${k*k*k}`;const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: ${ex} ${op} 0.`,ans,[K.solve(roots,1,K.FL[op]),K.solve([K.R(-k),K.R(k)],1,op),K.solve(roots,1,K.ST[op]),K.solve([K.R(-k)],1,op),K.solve([K.R(k*k*k)],1,op)],`x³ − ${k*k*k} = (x − ${k})(x² + ${k}x + ${k*k}). Екінші жақша әрқашан оң. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+435377))",
+  "V5": "((K,r)=>{let m,k,c;do{m=r.nz(-9,9);k=r.int(2,7);c=r.nz(-9,9)}while(Math.abs(m)===k||c===m||Math.abs(c)===k);const op=r.pick(K.SG);\nconst roots=[K.R(m),K.R(-k),K.R(k),K.RT(c,1,1,true)];const ex=K.poly([1,-m,-k*k,m*k*k]);const ans=K.solve(roots,1,op);\nreturn K.q(`Теңсіздікті шешіңдер: ((${ex})/(${K.lin(1,-c)})) ${op} 0.`,ans,[K.solve([K.R(m),K.R(-k),K.R(k),K.R(c)],1,op),...K.wrong(r,roots,1,op),K.solve(roots,1,K.FL[op])],`Алымы: (${K.lin(1,-m)})(x − ${k})(x + ${k}). Бөлгіштің нөлі x = ${K.S(c)} шешімге кірмейді. Жауабы: ${ans}.`);})(K,K.rng(seed*7919+540077))"
  },
  "variants": [
   {
@@ -66,6 +67,18 @@
    ],
    "answerIndex": "0",
    "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V5.t}",
+   "options": [
+    "{V5.o.0}",
+    "{V5.o.1}",
+    "{V5.o.2}",
+    "{V5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V5.e}"
   }
  ]
 }
