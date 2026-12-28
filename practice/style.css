@@ -125,3 +125,15 @@ details.how summary{cursor:pointer;color:#2f7de1;font-size:14px}
 .tcard{background:#f4f7fb;border-style:dashed}
 @media (max-width:360px){.tiles{grid-template-columns:1fr 1fr}}
 .xpl{flex-wrap:wrap;gap:0 8px}.xpl b{font-size:15px}
+
+/* Skill page: readable feedback, thumb-friendly next button */
+.opt:disabled{opacity:1;color:#1d2b3a}
+.opts .opt:disabled:not(.ok):not(.bad){opacity:.5}
+.opt.ok{background:#e6f7ec!important;border-color:#2fa35b!important;animation:pop .25s}
+.opt.ok::after{content:" ✓";color:#1e8449}.opt.bad::after{content:" ✗";color:#c0392b}
+@keyframes pop{50%{transform:scale(1.04)}}
+.fb{margin:12px 0 8px;border-radius:12px;padding:10px 14px}
+.fb.good{background:#e6f7ec;color:#1e6b3c;font-weight:800;font-size:19px}
+.fb.miss{background:#f1f5f9;border:2px solid #dde5ee}.fb.miss small{display:block;color:#5b6b7c;font-size:12px;text-transform:uppercase;letter-spacing:.4px}.fb.miss b{font-size:20px}
+#next{position:sticky;bottom:12px;z-index:4;box-shadow:0 6px 18px rgba(31,95,184,.35)}
+@media (prefers-reduced-motion:reduce){.opt.ok{animation:none}}

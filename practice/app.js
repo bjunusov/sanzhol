@@ -723,7 +723,7 @@ function answer(s, response, el) {
   recordPractice(right); if (right) hwTick(s.meta.id);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
-  document.getElementById("msg").innerHTML = (right ? "✅ Дұрыс!" : `❌ Дұрыс жауап: ${rich(E.correctText(q))}`) +
+  document.getElementById("msg").innerHTML = (right ? `<div class="fb good">✅ Дұрыс!</div>` : `<div class="fb miss"><small>Дұрыс жауап</small><b>${rich(E.correctText(q))}</b></div>`) +
     (!right && E.diagnose(q, response) ? `<div class="how wrongx" style="background:#fff3cd;border-color:#f0d27a"><b>💡 Ықтимал қате:</b> ${rich(E.diagnose(q, response))}</div>` : "") +
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
