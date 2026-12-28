@@ -56,6 +56,8 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
 .bossbox{text-align:center;margin:6px 0}.bossbox .bi{font-size:clamp(60px,12vh,120px);display:inline-block;transition:transform .2s}.bossbox .bi.hit{animation:shk .5s}.bossbox .hpb{height:22px;background:#2b3160;border-radius:11px;overflow:hidden;max-width:700px;margin:6px auto}.bossbox .hpb i{display:block;height:100%;background:linear-gradient(90deg,#e5534b,#e8a317);transition:width .8s}.bossbox .hr{font-size:clamp(22px,3.5vh,36px);letter-spacing:4px}
 @keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-18px) rotate(-6deg)}40%{transform:translateX(18px) rotate(6deg)}60%{transform:translateX(-12px)}80%{transform:translateX(12px)}}
 .pitch{position:relative;height:clamp(80px,14vh,130px);margin:12px 0;border-radius:14px;background:repeating-linear-gradient(90deg,#3a7d44 0 60px,#357540 60px 120px);border:3px solid #fff}.pitch .mid{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff8}.pitch .gl{position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(34px,7vh,64px)}.pitch .gl.l{left:6px}.pitch .gl.r{right:6px}.pitch .ball{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:clamp(34px,7vh,64px);transition:left .7s cubic-bezier(.3,1.4,.5,1)}.pitch .pos{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-weight:800;font-size:18px;text-shadow:0 0 4px #000}
+.twr{display:flex;gap:16px;justify-content:center;align-items:flex-end;height:clamp(150px,28vh,260px);margin:10px 0}.tcol{flex:1;max-width:160px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.tcol .stk{display:flex;flex-direction:column-reverse;gap:2px;flex:1;justify-content:flex-start}.tcol .stk i{display:block;height:calc(100% / 10 - 2px);min-height:8px;border-radius:4px;font-style:normal;font-size:14px;line-height:1;text-align:center;flex:none}.tcol b{font-size:15px;margin-top:4px}
+.ttt{display:grid;grid-template-columns:repeat(3,clamp(60px,11vh,100px));gap:6px;justify-content:center;margin:10px auto}.ttt span,.tb3{background:#2b3160;border-radius:10px;height:clamp(60px,11vh,100px);display:flex;align-items:center;justify-content:center;font-size:clamp(30px,6vh,54px)}.tb3{border:0;cursor:pointer;color:#fff}.tb3:hover{background:#4160e0}
 .bxg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:760px;margin:14px auto}.bx{font:inherit;font-size:clamp(34px,7vh,64px);background:#2f4cc0;border:0;border-radius:14px;padding:14px 0;cursor:pointer;color:#fff}.bx:hover{background:#4160e0}.bx.open{background:#fff;color:#111;font-size:clamp(18px,3vh,30px);font-weight:800;cursor:default}
 </style>
 </head>
@@ -64,8 +66,8 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
 <main id="app">
   <section id="controls">
     <h1>🎮 Сынып ойындары (проекторға)</h1>
-    <p class="sub">Бір сұрақтар қоры — әртүрлі ойындар. Таңдаңыз: <b>Бәйге</b> (жылқы жарысы), <b>Арқан тартыс</b> (екі команда), <b>Футбол</b> мен <b>Көкпар</b> (екі команда, гол соғу), <b>Жұмбақ қораптар</b> (дұрыс жауап — қорап ашу) немесе <b>Бастық шайқасы</b> (бүкіл сынып бірігіп айдаһарды жеңеді). Телефон керек емес: команда талқылайды, сіз дұрыс жауап берген команданы басасыз.</p>
-    <div class="row"><label>Ойын <select id="gf"><option value="baige">🏇 Бәйге</option><option value="tug">🪢 Арқан тартыс (2 команда)</option><option value="football">⚽ Футбол (2 команда)</option><option value="kokpar">🐐 Көкпар (2 команда)</option><option value="boxes">🎁 Жұмбақ қораптар</option><option value="boss">👹 Бастық шайқасы (бүкіл сынып бірге)</option></select></label>
+    <p class="sub">Бір сұрақтар қоры — әртүрлі ойындар. Таңдаңыз: <b>Бәйге</b>, <b>Ғарыш</b>, <b>Формула</b>, <b>Тау</b> жарыстары, <b>Мұнара салу</b>, <b>Нөлдер мен крестиктер</b>, <b>Арқан тартыс</b> (екі команда), <b>Футбол</b> мен <b>Көкпар</b> (екі команда, гол соғу), <b>Жұмбақ қораптар</b> (дұрыс жауап — қорап ашу) немесе <b>Бастық шайқасы</b> (бүкіл сынып бірігіп айдаһарды жеңеді). Телефон керек емес: команда талқылайды, сіз дұрыс жауап берген команданы басасыз.</p>
+    <div class="row"><label>Ойын <select id="gf"><option value="baige">🏇 Бәйге</option><option value="tug">🪢 Арқан тартыс (2 команда)</option><option value="space">🚀 Ғарыш жарысы</option><option value="formula">🏎 Формула жарысы</option><option value="mountain">🏔 Тауға шығу</option><option value="tower">🏗 Мұнара салу</option><option value="ttt">⭕ Нөлдер мен крестиктер (2 команда)</option><option value="football">⚽ Футбол (2 команда)</option><option value="kokpar">🐐 Көкпар (2 команда)</option><option value="boxes">🎁 Жұмбақ қораптар</option><option value="boss">👹 Бастық шайқасы (бүкіл сынып бірге)</option></select></label>
       <label>Команда саны <select id="bk"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
       <label>Сұрақ саны <select id="bn"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
       <label>Уақыт (сек) <select id="bs"><option value="0">Таймерсіз</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select></label>
@@ -122,7 +124,7 @@ const rich = (t) => String(esc(t))
   .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
 const TEAMS = [["🦅", "Қыран", "#e5534b"], ["🐎", "Тұлпар", "#2f7de1"], ["🐆", "Барыс", "#2fa35b"], ["🦅", "Сұңқар", "#e8a317"], ["🐺", "Бөрі", "#9aa7b5"], ["🦌", "Бұғы", "#d1701a"]];
 const LET = ["A", "B", "C", "D"];
-const drawNames = () => { const tug = ["tug", "football", "kokpar"].includes($("gf").value), k = tug ? 2 : +$("bk").value; $("bk").disabled = tug; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
+const drawNames = () => { const tug = ["tug", "football", "kokpar", "ttt"].includes($("gf").value), k = tug ? 2 : +$("bk").value; $("bk").disabled = tug; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
 $("bk").onchange = drawNames; $("gf").onchange = drawNames; drawNames();
 const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text questions from the picked skills
   const skills = []; for (const id of ids.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
@@ -143,7 +145,7 @@ $("make").onclick = async () => {
 };
 function play(G) {
   const g = $("game"); g.hidden = false; document.body.style.overflow = "hidden"; try { g.requestFullscreen && g.requestFullscreen(); } catch (e) {}
-  G.hp = G.hp0; const TUGLIKE = ["tug", "football", "kokpar"].includes(G.fmt); if (G.poss === undefined) { G.poss = -1; } const L = G.fmt === "football" || G.fmt === "kokpar" ? 4 : G.fmt === "tug" ? Math.min(6, Math.max(3, Math.ceil(G.qs.length / 2))) : G.qs.length; // finish distance
+  G.hp = G.hp0; const TUGLIKE = ["tug", "football", "kokpar", "ttt"].includes(G.fmt); const RACE = { baige: ["🐎", "🏁", true, "repeating-linear-gradient(90deg,#3a7d44 0 40px,#357540 40px 80px)"], space: ["🚀", "🪐", false, "linear-gradient(90deg,#10153a,#2a1d5e)"], formula: ["🏎", "🏁", true, "repeating-linear-gradient(90deg,#444 0 40px,#3b3b3b 40px 80px)"], mountain: ["🧗", "🏔", false, "linear-gradient(90deg,#9fd3f2,#e8f4fb)"] }; if (!G.board) G.board = Array(9).fill(-1); if (G.poss === undefined) { G.poss = -1; } const L = G.fmt === "tower" ? 10 : G.fmt === "football" || G.fmt === "kokpar" ? 4 : G.fmt === "tug" ? Math.min(6, Math.max(3, Math.ceil(G.qs.length / 2))) : G.qs.length; // finish distance
   let timer = null, rev = false, awarded = [];
   const quit = () => { clearTimeout(timer); g.hidden = true; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen(); };
   // ---- format visuals
@@ -153,7 +155,10 @@ function play(G) {
     if (G.fmt === "football" || G.fmt === "kokpar") { const ball = G.fmt === "football" ? "⚽" : "🐐", pct = 50 + (G.pos / L) * 44; return `<div class="sb"><div class="tmc" style="--c:${G.teams[0].c}"><b>${G.teams[0].e} ${esc(G.teams[0].n)}</b><em>${G.teams[0].goals || 0}</em></div><div style="font-size:42px;align-self:center">:</div><div class="tmc" style="--c:${G.teams[1].c}"><b>${G.teams[1].e} ${esc(G.teams[1].n)}</b><em>${G.teams[1].goals || 0}</em></div></div><div class="pitch"><span class="gl l">🥅</span><span class="gl r">🥅</span><div class="mid"></div><span class="ball" style="left:${pct}%">${ball}</span>${G.fmt === "kokpar" && G.poss >= 0 ? `<span class="pos" style="color:${G.teams[G.poss].c}">${G.teams[G.poss].e} иелік</span>` : ""}</div>`; }
     if (G.fmt === "boxes") return `<div class="sb">${G.teams.map((t) => `<div class="tmc" style="--c:${t.c}"><b>${t.e} ${esc(t.n)}</b><em>${t.pts}</em></div>`).join("")}</div>`;
     if (G.fmt === "boss") return `<div class="bossbox"><span class="bi" id="bi">${G.hp <= 0 ? "💀" : "🐲"}</span><div class="hpb"><i style="width:${Math.max(0, (G.hp / G.hp0) * 100)}%"></i></div><div class="hr">${"❤️".repeat(G.hearts)}${"🖤".repeat(5 - G.hearts)}</div></div>`;
-    return G.teams.map((t) => `<div class="lane" style="--c:${t.c}"><span class="ln">${t.e} ${esc(t.n)}</span><div class="tr"><span class="fl">🏁</span><span class="hs" style="left:calc(${Math.min(100, (t.pos / L) * 100)}% * 0.93 + 4px)">🐎</span></div><span class="pt">${t.pos}/${L}</span></div>`).join("");
+    if (G.fmt === "tower") return `<div class="twr">${G.teams.map((t) => `<div class="tcol" style="--c:${t.c}"><div class="stk">${Array.from({ length: t.pos }, (_, k) => `<i style="background:${t.c}">${k + 1 === t.pos ? "🏗" : ""}</i>`).join("")}</div><b>${t.e} ${esc(t.n)} · ${t.pos}</b></div>`).join("")}</div>`;
+    if (G.fmt === "ttt") return `<div class="sb"><div class="tmc" style="--c:${G.teams[0].c}"><b>${G.teams[0].e} ${esc(G.teams[0].n)} ❌</b><em>${G.teams[0].goals || 0}</em></div><div class="tmc" style="--c:${G.teams[1].c}"><b>${G.teams[1].e} ${esc(G.teams[1].n)} ⭕</b><em>${G.teams[1].goals || 0}</em></div></div><div class="ttt">${G.board.map((c) => `<span>${c < 0 ? "" : c === 0 ? "❌" : "⭕"}</span>`).join("")}</div>`;
+    const R = RACE[G.fmt] || RACE.baige;
+    return G.teams.map((t) => `<div class="lane" style="--c:${t.c}"><span class="ln">${t.e} ${esc(t.n)}</span><div class="tr" style="background:${R[3]}"><span class="fl">${R[1]}</span><span class="hs" style="${R[2] ? "" : "transform:translateY(-50%)!important;"}left:calc(${Math.min(100, (t.pos / L) * 100)}% * 0.93 + 4px)">${R[0]}</span></div><span class="pt">${t.pos}/${L}</span></div>`).join("");
   };
   const pw = () => (!G.pu ? "" : `<div class="pw">${G.teams.map((t, i) => `<span style="color:${t.c};font-weight:800">${t.e}</span><button data-i="${i}" data-k="x2" style="--c:${t.c}" class="${t.x2 ? "on" : ""}" ${t.used.x2 && !t.x2 ? "disabled" : ""}>⚡ ×2</button><button data-i="${i}" data-k="half" style="--c:${t.c}" ${t.used.half ? "disabled" : ""}>🔍 50/50</button>`).join("")}</div>`);
   function show() {
@@ -189,8 +194,18 @@ function play(G) {
       g.querySelector("#trk").innerHTML = track(); setTimeout(() => boxTurn(queue.slice(1), then), 1600);
     }));
   }
+  function nextTtt() { if (G.i + 1 >= G.qs.length) return fin(); G.i++; show(); }
   function apply() {
     const msgs = [];
+    if (G.fmt === "ttt") {
+      const w = awarded[0]; G.teams.forEach((t) => (t.x2 = false)); if (w === undefined) return nextTtt();
+      const t = G.teams[w], LN = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      g.innerHTML = `<div id="trk">${track()}</div><div class="gq"><div class="big" style="font-size:clamp(26px,4vw,46px)">${t.e} ${esc(t.n)}: ${w === 0 ? "❌" : "⭕"} қой!</div><div class="ttt" style="grid-template-columns:repeat(3,clamp(80px,16vh,140px))">${G.board.map((c, k) => c < 0 ? `<button class="tb3" data-k="${k}"></button>` : `<span>${c === 0 ? "❌" : "⭕"}</span>`).join("")}</div></div>`;
+      g.querySelectorAll(".tb3").forEach((b) => (b.onclick = () => { G.board[+b.dataset.k] = w; const win = LN.some((l) => l.every((k) => G.board[k] === w)); const full = G.board.every((c) => c >= 0);
+        g.innerHTML = `<div id="trk">${track()}</div>`; if (win) { t.goals = (t.goals || 0) + 1; const gg = document.createElement("div"); gg.className = "big"; gg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;z-index:9"; gg.textContent = "🎉 " + t.e + " " + t.n + " жеңді!"; g.appendChild(gg); setTimeout(() => { gg.remove(); G.board = Array(9).fill(-1); nextTtt(); }, 1800); } else { if (full) G.board = Array(9).fill(-1); setTimeout(nextTtt, 600); } }));
+      return;
+    }
+    if (G.fmt === "tower") { G.teams.forEach((t, i) => { if (awarded.includes(i)) { t.streak++; t.pos += t.x2 ? 2 : 1; if (t.streak % 3 === 0) { t.pos++; msgs.push("🏗"); } } else t.streak = 0; t.x2 = false; }); return advance(G.teams.some((t) => t.pos >= L), msgs); }
     if (G.fmt === "football" || G.fmt === "kokpar") {
       const w = awarded[0]; let goal = null;
       if (w !== undefined) {
@@ -211,14 +226,14 @@ function play(G) {
       if (over || G.i + 1 >= G.qs.length) { setTimeout(fin, 1500); return; } G.i++; setTimeout(show, 1400); return;
     }
     if (G.fmt === "boxes") { G.teams.forEach((t, i) => { if (awarded.includes(i)) { t.streak++; t.pts += t.x2 ? 2 : 1; } else t.streak = 0; t.x2 = false; }); const q = awarded.slice(); return boxTurn(q, () => { g.innerHTML = '<div id="trk"></div>'; if (G.i + 1 >= G.qs.length) { fin(); } else { G.i++; show(); } }); }
-    G.teams.forEach((t, i) => { if (awarded.includes(i)) { t.streak++; let st = 1 * (t.x2 ? 2 : 1); if (G.fmt === "baige" && t.streak % 3 === 0) { st += 1; msgs.push(`🚀 ${t.n}: жылдамдату!`); } t.pos += st; } else t.streak = 0; t.x2 = false; });
+    G.teams.forEach((t, i) => { if (awarded.includes(i)) { t.streak++; let st = 1 * (t.x2 ? 2 : 1); if (t.streak % 3 === 0) { st += 1; msgs.push(`🚀 ${t.n}: жылдамдату!`); } t.pos += st; } else t.streak = 0; t.x2 = false; });
     advance(G.fmt === "tug" ? Math.abs(G.teams[0].pos - G.teams[1].pos) >= L : G.teams.some((t) => t.pos >= L), msgs);
   }
   function fin() {
     if (G.fmt === "boss") { const win = G.hp <= 0; g.innerHTML = `<div class="gq"><div class="big">${win ? "🏆 Айдаһар жеңілді!" : "😈 Айдаһар жеңді..."}</div><p class="hint" style="font-size:24px">${win ? "Бүкіл сынып бірігіп жеңді! Ұжым — күш! 💪" : "Қайта көріңіздер: бірге жеңуге болады!"}</p><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`; document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; G.hp = G.hp0; G.hearts = 5; show(); }; document.getElementById("ex").onclick = quit; return; }
-    const key = G.fmt === "boxes" ? "pts" : G.fmt === "football" || G.fmt === "kokpar" ? "goals" : "pos", r = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && (r[0][key] || 0) === (r[1][key] || 0);
+    const key = G.fmt === "boxes" ? "pts" : ["football", "kokpar", "ttt"].includes(G.fmt) ? "goals" : "pos", r = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && (r[0][key] || 0) === (r[1][key] || 0);
     g.innerHTML = `<div class="gq"><div class="big">${tie ? "🤝 Тең!" : "🏆 " + esc(r[0].n) + " жеңді!"}</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 && !tie ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t[key] || 0}</em></div>`).join("")}</div><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`;
-    document.getElementById("again").onclick = () => { G.pos = 0; G.poss = -1; G.teams.forEach((t) => (t.goals = 0)); G.teams.forEach((t) => Object.assign(t, { pos: 0, pts: 0, streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; show(); }; document.getElementById("ex").onclick = quit;
+    document.getElementById("again").onclick = () => { G.pos = 0; G.poss = -1; G.board = Array(9).fill(-1); G.teams.forEach((t) => (t.goals = 0)); G.teams.forEach((t) => Object.assign(t, { pos: 0, pts: 0, streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; show(); }; document.getElementById("ex").onclick = quit;
   }
   document.onkeydown = (e) => { if (g.hidden || e.code !== "Space") return; e.preventDefault(); const nx = document.getElementById("nx"), rv = document.getElementById("rv"); (nx || rv) && (nx || rv).click(); };
   show();
