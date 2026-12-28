@@ -58,6 +58,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Bottom menu:** fixed bar on the main site (Басты, Жолым, Жетістіктер, Мұғалім) with the current page highlighted; hidden when printing. The sticky "Next" button sits above it.
 - **Teacher header:** all teacher pages (homework, worksheet, test, results, scanner, class settings, certificate) share one sticky top bar (`practice/teachernav.js`): a "👩‍🏫 Панель" link back to the teacher panel plus the same tool links on every page, current page highlighted, hidden when printing.
 - **Teacher "Today" box:** top of the teacher panel (`#/teacher`): who has not practised for 7+ days, who has not sent a report (from class lists), homework due soon or overdue with how many finished, skills many students missed, backup older than 14 days, stale data. Each line has a button to the right page; empty state explains the 3 first steps. Uses only data saved in this browser.
+- **First-time tour:** a new student (no progress, tour not seen) gets a 3-step welcome on the home page (what to press, XP and quests, 10-15 minutes a day), skippable; shown once (`sanzhol.tour`). Kazakh text needs a native check.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
