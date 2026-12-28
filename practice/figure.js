@@ -158,7 +158,9 @@
     const [x0, x1] = f.x, [y0, y1] = f.y, sx = f.xStep || f.step || 1, sy = f.yStep || f.step || 1;
     const nx = (x1 - x0) / sx, ny = (y1 - y0) / sy, whole = (v) => Math.abs(v - Math.round(v)) < 1e-6;
     if (!(nx >= 1 && ny >= 1 && sx > 0 && sy > 0) || nx > 40 || ny > 40 || !whole(nx) || !whole(ny)) bad("plane: x and y are [min, max], a whole number of steps, 40 cells at most");
-    const c = Math.min(270 / nx, 290 / ny, 40), pw = nx * c, ph = ny * c, L = 28, T = 20, W = Math.max(pw + L + 30, 150), H = ph + T + 26;
+    const c = Math.min(270 / nx, 290 / ny, 40), pw = nx * c, ph = ny * c, T = 20,
+      // the left margin grows so that long numbers on the y axis are not cut off
+      L = Math.max(28, Math.max(textW(show(y0)), textW(show(y1))) + 10 - ((Math.min(Math.max(0, x0), x1) - x0) / sx) * c), W = Math.max(pw + L + 30, 150), H = ph + T + 26;
     const X = (v) => L + ((v - x0) / sx) * c, Y = (v) => T + ((y1 - v) / sy) * c;
     const check = (p) => (p[0] >= x0 - 1e-9 && p[0] <= x1 + 1e-9 && p[1] >= y0 - 1e-9 && p[1] <= y1 + 1e-9 ? p : bad("plane: point (" + p + ") is outside the grid"));
     const P = (p) => [X(p[0]), Y(p[1])];
