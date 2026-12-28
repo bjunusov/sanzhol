@@ -55,6 +55,7 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
 #game .gopt.gone{visibility:hidden}
 .bossbox{text-align:center;margin:6px 0}.bossbox .bi{font-size:clamp(60px,12vh,120px);display:inline-block;transition:transform .2s}.bossbox .bi.hit{animation:shk .5s}.bossbox .hpb{height:22px;background:#2b3160;border-radius:11px;overflow:hidden;max-width:700px;margin:6px auto}.bossbox .hpb i{display:block;height:100%;background:linear-gradient(90deg,#e5534b,#e8a317);transition:width .8s}.bossbox .hr{font-size:clamp(22px,3.5vh,36px);letter-spacing:4px}
 @keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-18px) rotate(-6deg)}40%{transform:translateX(18px) rotate(6deg)}60%{transform:translateX(-12px)}80%{transform:translateX(12px)}}
+.pitch{position:relative;height:clamp(80px,14vh,130px);margin:12px 0;border-radius:14px;background:repeating-linear-gradient(90deg,#3a7d44 0 60px,#357540 60px 120px);border:3px solid #fff}.pitch .mid{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff8}.pitch .gl{position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(34px,7vh,64px)}.pitch .gl.l{left:6px}.pitch .gl.r{right:6px}.pitch .ball{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:clamp(34px,7vh,64px);transition:left .7s cubic-bezier(.3,1.4,.5,1)}.pitch .pos{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-weight:800;font-size:18px;text-shadow:0 0 4px #000}
 .bxg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:760px;margin:14px auto}.bx{font:inherit;font-size:clamp(34px,7vh,64px);background:#2f4cc0;border:0;border-radius:14px;padding:14px 0;cursor:pointer;color:#fff}.bx:hover{background:#4160e0}.bx.open{background:#fff;color:#111;font-size:clamp(18px,3vh,30px);font-weight:800;cursor:default}
 </style>
 </head>
@@ -63,8 +64,8 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
 <main id="app">
   <section id="controls">
     <h1>🎮 Сынып ойындары (проекторға)</h1>
-    <p class="sub">Бір сұрақтар қоры — әртүрлі ойындар. Таңдаңыз: <b>Бәйге</b> (жылқы жарысы), <b>Арқан тартыс</b> (екі команда), <b>Жұмбақ қораптар</b> (дұрыс жауап — қорап ашу) немесе <b>Бастық шайқасы</b> (бүкіл сынып бірігіп айдаһарды жеңеді). Телефон керек емес: команда талқылайды, сіз дұрыс жауап берген команданы басасыз.</p>
-    <div class="row"><label>Ойын <select id="gf"><option value="baige">🏇 Бәйге</option><option value="tug">🪢 Арқан тартыс (2 команда)</option><option value="boxes">🎁 Жұмбақ қораптар</option><option value="boss">👹 Бастық шайқасы (бүкіл сынып бірге)</option></select></label>
+    <p class="sub">Бір сұрақтар қоры — әртүрлі ойындар. Таңдаңыз: <b>Бәйге</b> (жылқы жарысы), <b>Арқан тартыс</b> (екі команда), <b>Футбол</b> мен <b>Көкпар</b> (екі команда, гол соғу), <b>Жұмбақ қораптар</b> (дұрыс жауап — қорап ашу) немесе <b>Бастық шайқасы</b> (бүкіл сынып бірігіп айдаһарды жеңеді). Телефон керек емес: команда талқылайды, сіз дұрыс жауап берген команданы басасыз.</p>
+    <div class="row"><label>Ойын <select id="gf"><option value="baige">🏇 Бәйге</option><option value="tug">🪢 Арқан тартыс (2 команда)</option><option value="football">⚽ Футбол (2 команда)</option><option value="kokpar">🐐 Көкпар (2 команда)</option><option value="boxes">🎁 Жұмбақ қораптар</option><option value="boss">👹 Бастық шайқасы (бүкіл сынып бірге)</option></select></label>
       <label>Команда саны <select id="bk"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
       <label>Сұрақ саны <select id="bn"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
       <label>Уақыт (сек) <select id="bs"><option value="0">Таймерсіз</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select></label>
@@ -121,7 +122,7 @@ const rich = (t) => String(esc(t))
   .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
 const TEAMS = [["🦅", "Қыран", "#e5534b"], ["🐎", "Тұлпар", "#2f7de1"], ["🐆", "Барыс", "#2fa35b"], ["🦅", "Сұңқар", "#e8a317"], ["🐺", "Бөрі", "#9aa7b5"], ["🦌", "Бұғы", "#d1701a"]];
 const LET = ["A", "B", "C", "D"];
-const drawNames = () => { const tug = $("gf").value === "tug", k = tug ? 2 : +$("bk").value; $("bk").disabled = tug; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
+const drawNames = () => { const tug = ["tug", "football", "kokpar"].includes($("gf").value), k = tug ? 2 : +$("bk").value; $("bk").disabled = tug; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
 $("bk").onchange = drawNames; $("gf").onchange = drawNames; drawNames();
 const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text questions from the picked skills
   const skills = []; for (const id of ids.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
@@ -138,17 +139,18 @@ $("make").onclick = async () => {
   if (qs.length < 3) { $("msg").textContent = "Бұл дағдылардан таңдау сұрақтары жеткіліксіз. Басқа дағдыларды таңдаңыз."; return; }
   $("msg").textContent = qs.length < N ? `Тек ${qs.length} сұрақ дайындалды.` : "";
   const teams = [...document.querySelectorAll(".tn")].map((x, i) => ({ e: TEAMS[i][0], n: x.value.trim() || TEAMS[i][1], c: TEAMS[i][2], pos: 0, streak: 0, x2: false, used: { x2: false, half: false }, pts: 0 }));
-  play({ fmt, qs, teams, sec: +$("bs").value, pu: $("pu").checked, i: 0, hp0: Math.ceil(qs.length * teams.length * 0.6), hp: 0, hearts: 5, bag: [] });
+  play({ fmt, qs, teams, sec: +$("bs").value, pu: $("pu").checked, i: 0, hp0: Math.ceil(qs.length * teams.length * 0.6), hp: 0, hearts: 5, bag: [], pos: 0, poss: -1 });
 };
 function play(G) {
   const g = $("game"); g.hidden = false; document.body.style.overflow = "hidden"; try { g.requestFullscreen && g.requestFullscreen(); } catch (e) {}
-  G.hp = G.hp0; const L = G.fmt === "tug" ? Math.min(6, Math.max(3, Math.ceil(G.qs.length / 2))) : G.qs.length; // finish distance
+  G.hp = G.hp0; const TUGLIKE = ["tug", "football", "kokpar"].includes(G.fmt); if (G.poss === undefined) { G.poss = -1; } const L = G.fmt === "football" || G.fmt === "kokpar" ? 4 : G.fmt === "tug" ? Math.min(6, Math.max(3, Math.ceil(G.qs.length / 2))) : G.qs.length; // finish distance
   let timer = null, rev = false, awarded = [];
   const quit = () => { clearTimeout(timer); g.hidden = true; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen(); };
   // ---- format visuals
   const track = () => {
     if (G.fmt === "tug") { const p = G.teams[0].pos - G.teams[1].pos, pct = 50 - (p / L) * 45; // team A pulls left
       return `<div class="rope" style="--ca:${G.teams[0].c};--cb:${G.teams[1].c}"><span class="L">${G.teams[0].e}</span><span class="R">${G.teams[1].e}</span><div class="mid"></div><div class="flag" style="left:${pct}%">🚩</div></div><div class="sb">${G.teams.map((t) => `<div class="tmc" style="--c:${t.c}"><b>${t.e} ${esc(t.n)}</b><em>${t.pos}</em></div>`).join("")}</div>`; }
+    if (G.fmt === "football" || G.fmt === "kokpar") { const ball = G.fmt === "football" ? "⚽" : "🐐", pct = 50 + (G.pos / L) * 44; return `<div class="sb"><div class="tmc" style="--c:${G.teams[0].c}"><b>${G.teams[0].e} ${esc(G.teams[0].n)}</b><em>${G.teams[0].goals || 0}</em></div><div style="font-size:42px;align-self:center">:</div><div class="tmc" style="--c:${G.teams[1].c}"><b>${G.teams[1].e} ${esc(G.teams[1].n)}</b><em>${G.teams[1].goals || 0}</em></div></div><div class="pitch"><span class="gl l">🥅</span><span class="gl r">🥅</span><div class="mid"></div><span class="ball" style="left:${pct}%">${ball}</span>${G.fmt === "kokpar" && G.poss >= 0 ? `<span class="pos" style="color:${G.teams[G.poss].c}">${G.teams[G.poss].e} иелік</span>` : ""}</div>`; }
     if (G.fmt === "boxes") return `<div class="sb">${G.teams.map((t) => `<div class="tmc" style="--c:${t.c}"><b>${t.e} ${esc(t.n)}</b><em>${t.pts}</em></div>`).join("")}</div>`;
     if (G.fmt === "boss") return `<div class="bossbox"><span class="bi" id="bi">${G.hp <= 0 ? "💀" : "🐲"}</span><div class="hpb"><i style="width:${Math.max(0, (G.hp / G.hp0) * 100)}%"></i></div><div class="hr">${"❤️".repeat(G.hearts)}${"🖤".repeat(5 - G.hearts)}</div></div>`;
     return G.teams.map((t) => `<div class="lane" style="--c:${t.c}"><span class="ln">${t.e} ${esc(t.n)}</span><div class="tr"><span class="fl">🏁</span><span class="hs" style="left:calc(${Math.min(100, (t.pos / L) * 100)}% * 0.93 + 4px)">🐎</span></div><span class="pt">${t.pos}/${L}</span></div>`).join("");
@@ -169,8 +171,8 @@ function play(G) {
     if (rev) return; rev = true; clearTimeout(timer); const q = G.qs[G.i];
     g.querySelectorAll(".gopt").forEach((el) => el.classList.add(isRight(q, q.options[+el.dataset.i]) ? "right" : "dim")); const pww = g.querySelector(".pw"); if (pww) pww.remove();
     const ctl = g.querySelector(".ctl");
-    ctl.innerHTML = `<span class="hint" style="width:100%">${G.fmt === "tug" ? "Дұрыс жауапты бірінші берген команданы басыңыз (екеуі де бірдей болса — ешкімді баспаңыз):" : "Дұрыс жауап берген командаларды басыңыз:"}</span>${G.teams.map((t, i) => `<button class="aw" data-i="${i}" style="--c:${t.c}">${t.e} ${esc(t.n)}${t.x2 ? " ⚡×2" : ""}</button>`).join("")}<button class="gb" id="nx">Келесі (Бос орын)</button>`;
-    ctl.querySelectorAll(".aw").forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (G.fmt === "tug") { awarded = awarded[0] === i ? [] : [i]; ctl.querySelectorAll(".aw").forEach((x) => x.classList.toggle("on", awarded[0] === +x.dataset.i)); } else { awarded = awarded.includes(i) ? awarded.filter((x) => x !== i) : [...awarded, i]; b.classList.toggle("on"); } }));
+    ctl.innerHTML = `<span class="hint" style="width:100%">${TUGLIKE ? "Дұрыс жауапты бірінші берген команданы басыңыз (екеуі де бірдей болса — ешкімді баспаңыз):" : "Дұрыс жауап берген командаларды басыңыз:"}</span>${G.teams.map((t, i) => `<button class="aw" data-i="${i}" style="--c:${t.c}">${t.e} ${esc(t.n)}${t.x2 ? " ⚡×2" : ""}</button>`).join("")}<button class="gb" id="nx">Келесі (Бос орын)</button>`;
+    ctl.querySelectorAll(".aw").forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (TUGLIKE) { awarded = awarded[0] === i ? [] : [i]; ctl.querySelectorAll(".aw").forEach((x) => x.classList.toggle("on", awarded[0] === +x.dataset.i)); } else { awarded = awarded.includes(i) ? awarded.filter((x) => x !== i) : [...awarded, i]; b.classList.toggle("on"); } }));
     document.getElementById("nx").onclick = apply;
   }
   const REW = [["+1", 1], ["+1", 1], ["+1", 1], ["+3", 3], ["+3", 3], ["+3", 3], ["+5", 5], ["🎯 ұрлау", "steal"], ["🎯 ұрлау", "steal"], ["💣 −2", -2], ["💣 −2", -2], ["⭐ +2", 2]];
@@ -189,6 +191,17 @@ function play(G) {
   }
   function apply() {
     const msgs = [];
+    if (G.fmt === "football" || G.fmt === "kokpar") {
+      const w = awarded[0]; let goal = null;
+      if (w !== undefined) {
+        const t = G.teams[w], dir = w === 0 ? 1 : -1; let st = t.x2 ? 2 : 1;
+        if (G.fmt === "kokpar") { if (G.poss === w) { st += 1; msgs.push(`🐐 ${t.n}: иелік бар — қосымша қадам!`); } G.poss = w; }
+        G.pos += dir * st; t.streak++; if (Math.abs(G.pos) >= L) { goal = t; t.goals = (t.goals || 0) + 1; }
+      } else { G.teams.forEach((t) => (t.streak = 0)); }
+      G.teams.forEach((t) => (t.x2 = false)); g.querySelector("#trk").innerHTML = track();
+      if (goal) { const gg = document.createElement("div"); gg.className = "big"; gg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;z-index:9"; gg.textContent = "⚽ ГОЛ! " + goal.e + " " + goal.n; g.appendChild(gg); G.pos = 0; G.poss = -1; setTimeout(() => { gg.remove(); advance(false, []); }, 1700); return; }
+      return advance(false, msgs);
+    }
     if (G.fmt === "boss") {
       const dmg = awarded.reduce((a, i) => a + (G.teams[i].x2 ? 2 : 1), 0); G.hp -= dmg; let hurt = false;
       if (awarded.length * 2 < G.teams.length) { G.hearts--; hurt = true; }
@@ -203,9 +216,9 @@ function play(G) {
   }
   function fin() {
     if (G.fmt === "boss") { const win = G.hp <= 0; g.innerHTML = `<div class="gq"><div class="big">${win ? "🏆 Айдаһар жеңілді!" : "😈 Айдаһар жеңді..."}</div><p class="hint" style="font-size:24px">${win ? "Бүкіл сынып бірігіп жеңді! Ұжым — күш! 💪" : "Қайта көріңіздер: бірге жеңуге болады!"}</p><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`; document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; G.hp = G.hp0; G.hearts = 5; show(); }; document.getElementById("ex").onclick = quit; return; }
-    const key = G.fmt === "boxes" ? "pts" : "pos", r = [...G.teams].sort((a, b) => b[key] - a[key]), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && r[0][key] === r[1][key];
-    g.innerHTML = `<div class="gq"><div class="big">${tie ? "🤝 Тең!" : "🏆 " + esc(r[0].n) + " жеңді!"}</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 && !tie ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t[key]}</em></div>`).join("")}</div><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`;
-    document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { pos: 0, pts: 0, streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; show(); }; document.getElementById("ex").onclick = quit;
+    const key = G.fmt === "boxes" ? "pts" : G.fmt === "football" || G.fmt === "kokpar" ? "goals" : "pos", r = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && (r[0][key] || 0) === (r[1][key] || 0);
+    g.innerHTML = `<div class="gq"><div class="big">${tie ? "🤝 Тең!" : "🏆 " + esc(r[0].n) + " жеңді!"}</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 && !tie ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t[key] || 0}</em></div>`).join("")}</div><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`;
+    document.getElementById("again").onclick = () => { G.pos = 0; G.poss = -1; G.teams.forEach((t) => (t.goals = 0)); G.teams.forEach((t) => Object.assign(t, { pos: 0, pts: 0, streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; show(); }; document.getElementById("ex").onclick = quit;
   }
   document.onkeydown = (e) => { if (g.hidden || e.code !== "Space") return; e.preventDefault(); const nx = document.getElementById("nx"), rv = document.getElementById("rv"); (nx || rv) && (nx || rv).click(); };
   show();
