@@ -101,6 +101,11 @@ try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.
 const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
 function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
 
+// ---------------- sounds (WebAudio, no files) and confetti ----------------
+let AC = null, muted = localStorage.getItem("sanzhol.mute") === "1";
+function tone(f, d, t0 = 0, type = "sine", v = 0.15) { if (muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), gn = AC.createGain(), t = AC.currentTime + t0; o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
+const SFX = { tick: () => tone(880, 0.08, 0, "square", 0.08), ding: () => { tone(660, 0.25); tone(990, 0.4, 0.12); }, pop: () => tone(520, 0.12, 0, "triangle", 0.2), boom: () => { tone(90, 0.5, 0, "sawtooth", 0.25); tone(60, 0.6, 0.05, "square", 0.2); }, fan: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.22, i * 0.14, "triangle", 0.2)), sad: () => [392, 349, 311, 262].forEach((f, i) => tone(f, 0.3, i * 0.2, "sine", 0.18)) };
+function confetti() { if (!document.getElementById("cfs")) { const st = document.createElement("style"); st.id = "cfs"; st.textContent = "@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}.cf{position:fixed;top:-40px;z-index:99;font-size:28px;pointer-events:none;animation:cfall 3.2s linear forwards}"; document.head.appendChild(st); } for (let i = 0; i < 45; i++) { const e = document.createElement("span"); e.className = "cf"; e.textContent = ["🎉", "🎊", "⭐", "✨", "🏆"][i % 5]; e.style.left = Math.random() * 100 + "vw"; e.style.animationDelay = Math.random() * 1.2 + "s"; document.body.appendChild(e); setTimeout(() => e.remove(), 5000); } }
 // ---------------- board game ----------------
 const E = new Proxy({}, { get: (_, k) => window.SanzholEngine[k] });
 const rich = (t) => String(esc(t))
@@ -124,29 +129,32 @@ $("make").onclick = async () => {
 };
 function play(G) {
   const g = $("game"); g.hidden = false; document.body.style.overflow = "hidden"; try { g.requestFullscreen && g.requestFullscreen(); } catch (e) {}
-  let timer = null, rev = false;
+  let timer = null, rev = false, tickT = [];
+  const mb = document.createElement("button"); mb.id = "mute"; mb.style.cssText = "position:fixed;top:8px;right:10px;z-index:60;font-size:22px;background:#2b3160;color:#fff;border:2px solid #fff4;border-radius:10px;padding:4px 10px;cursor:pointer"; const mset = () => (mb.textContent = muted ? "🔇" : "🔊"); mset(); mb.onclick = () => { muted = !muted; localStorage.setItem("sanzhol.mute", muted ? "1" : "0"); mset(); if (!muted) SFX.pop(); }; document.body.appendChild(mb);
+  const clrTicks = () => { tickT.forEach(clearTimeout); tickT = []; };
   const sb = () => `<div class="sb">${G.teams.map((t) => `<div class="tmc" style="--c:${t.c}"><b>${t.e} ${esc(t.n)}</b><em>${t.sc}</em></div>`).join("")}</div>`;
   const dbl = (i) => (i + 1) % 5 === 0; // every 5th question is worth double
-  const quit = () => { clearTimeout(timer); g.hidden = true; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen(); };
+  const quit = () => { clearTimeout(timer); clrTicks(); mb.remove(); g.hidden = true; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen(); };
   function show() {
     clearTimeout(timer); rev = false; const q = G.qs[G.i], pts = dbl(G.i) ? 200 : 100;
     const opts = q.options.map((o, i) => `<div class="gopt o${i}" data-i="${i}"><i>${LET[i]}</i><span>${q.type === "text" ? rich(o) : esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")}</span></div>`).join("");
     g.innerHTML = `${sb()}<div class="gq"><div class="hint">Сұрақ ${G.i + 1} / ${G.qs.length} · ${pts} ұпай${pts === 200 ? " ⭐ ЕСЕЛЕНГЕН!" : ""}</div><div class="qt">${rich(q.text)}</div>${G.sec ? '<div class="tbar"><i id="tb"></i></div>' : ""}<div class="go">${opts}</div>
       <div class="ctl"><button class="gb" id="rv">Жауапты көрсету (Бос орын)</button><button class="gb alt" id="qt2">✕ Шығу</button></div></div>`;
     document.getElementById("rv").onclick = reveal; document.getElementById("qt2").onclick = () => { if (confirm("Ойыннан шығасыз ба?")) quit(); };
-    if (G.sec) { const b = document.getElementById("tb"); requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = `width ${G.sec}s linear`; b.style.width = "0%"; })); timer = setTimeout(reveal, G.sec * 1000); }
+    if (G.sec) { const b = document.getElementById("tb"); requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = `width ${G.sec}s linear`; b.style.width = "0%"; })); timer = setTimeout(reveal, G.sec * 1000); clrTicks(); for (let k = 5; k >= 1; k--) if (G.sec > k) tickT.push(setTimeout(SFX.tick, (G.sec - k) * 1000)); }
   }
   function reveal() {
-    if (rev) return; rev = true; clearTimeout(timer); const q = G.qs[G.i], pts = dbl(G.i) ? 200 : 100, got = new Set();
+    if (rev) return; rev = true; clearTimeout(timer); clrTicks(); SFX.ding(); const q = G.qs[G.i], pts = dbl(G.i) ? 200 : 100, got = new Set();
     g.querySelectorAll(".gopt").forEach((el) => { const o = q.options[+el.dataset.i]; const ok = q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9; el.classList.add(ok ? "right" : "dim"); });
     const tb = document.getElementById("tb"); if (tb) { tb.style.transition = "none"; }
     const ctl = g.querySelector(".ctl");
     ctl.innerHTML = `<span class="hint" style="width:100%">Дұрыс жауап берген командаларды басыңыз:</span>${G.teams.map((t, i) => `<button class="aw" data-i="${i}" style="--c:${t.c}">${t.e} ${esc(t.n)} +${pts}</button>`).join("")}<button class="gb" id="nx">${G.i + 1 < G.qs.length ? "Келесі сұрақ →" : "🏆 Нәтиже"} (Бос орын)</button>`;
-    ctl.querySelectorAll(".aw").forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (got.has(i)) { got.delete(i); G.teams[i].sc -= pts; b.classList.remove("on"); } else { got.add(i); G.teams[i].sc += pts; b.classList.add("on"); } g.querySelector(".sb").outerHTML = sb(); }));
+    ctl.querySelectorAll(".aw").forEach((b) => (b.onclick = () => { SFX.pop(); const i = +b.dataset.i; if (got.has(i)) { got.delete(i); G.teams[i].sc -= pts; b.classList.remove("on"); } else { got.add(i); G.teams[i].sc += pts; b.classList.add("on"); } g.querySelector(".sb").outerHTML = sb(); }));
     document.getElementById("nx").onclick = nextQ;
   }
   function nextQ() { G.i++; if (G.i >= G.qs.length) return fin(); show(); }
-  function fin() {
+  function fin() { SFX.fan(); confetti(); fin0(); }
+  function fin0() {
     const r = [...G.teams].sort((a, b) => b.sc - a.sc), med = ["🥇", "🥈", "🥉"];
     g.innerHTML = `<div class="gq"><div class="big">🏆 Жеңімпаздар!</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t.sc}</em></div>`).join("")}</div>
       <div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`;
