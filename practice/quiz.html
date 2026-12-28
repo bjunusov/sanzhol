@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — сынып викторинасы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:700}
+  .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
+  .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn.solid{background:#2f7de1;color:#fff}
+  #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 24px;z-index:50}
+  #sheet.open{display:block}
+  .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d2733;padding-bottom:6px;margin-bottom:12px;font-size:15px;gap:12px}
+  .qs{column-gap:28px}.qs.c2{columns:2}
+  .qi{break-inside:avoid;margin:0 0 16px;font-size:16px;line-height:1.5}
+  .qi b.n{margin-right:4px}.qi .sc{color:#7a8794;font-size:11px;margin-right:4px}.nocode .sc{display:none}
+  .qi .o{display:inline-block;margin:2px 14px 0 22px}
+  .qi .ans{display:block;margin:6px 0 0 22px}.qi .ans i{display:inline-block;border-bottom:1px solid #333;min-width:110px;margin:0 4px}
+  table.key{border-collapse:collapse;font-size:15px}table.key td,table.key th{border:1px solid #9aa7b5;padding:3px 10px;text-align:left}
+  body[data-mode="test"] #keyView, body[data-mode="key"] #testView{display:none}
+  @media print{.top,#controls,.noprint{display:none!important}body{background:#fff}#app{max-width:none;padding:0}#sheet.open{position:static;overflow:visible;padding:0}}
+.podium{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:14px 0}.pd{background:#fff9ea;border:2px solid #f0c36d;border-radius:14px;padding:10px 16px;text-align:center;min-width:100px}
+.pd span{font-size:36px;display:block}.pd b{display:block}.pd em{font-style:normal;font-weight:800;color:#1f5fb8;font-size:20px}.pd.p1{padding-top:26px;order:2}.pd.p2{order:1}.pd.p3{order:3}
+body.proj #app{max-width:none;font-size:22px}body.proj .tnav,body.proj #controls{display:none}body.proj .pd b{font-size:28px}body.proj .pd em{font-size:34px}
+table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g td{border:1px solid #dde5ee;padding:6px 10px;text-align:center;background:#fff}table.g th{background:#eef2f7}
+</style>
+</head>
+<body data-mode="test">
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">үй тапсырмасы</span> <a href="diag.html" style="margin-left:14px">Тест жасау</a></header>
+<main id="app">
+  <section id="controls">
+    <h1>Сынып викторинасы</h1>
+    <p class="sub">Тақырыпты таңдаңыз, сілтеме жасаңыз. Барлық оқушы бірдей сұрақтарды уақытпен шешеді: жылдам және дұрыс жауап көп ұпай береді, қатарынан дұрыс жауап қосымша ұпай. Нәтиже кодтарын осы беттің төменгі жағына қойсаңыз, жеңімпаздар тақтасы шығады.</p>
+    <div class="row"><label>Атауы <input type="text" id="qt" placeholder="Мысалы: Бөлшектер викторинасы" size="28"></label><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist></div>
+    <div class="row"><label>Сұрақ саны <select id="qn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+      <label>Бір сұраққа секунд <select id="qs"><option>10</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></label></div>
+    <div id="tree"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="dbtn solid" id="make">Сілтеме жасау</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <div id="out"></div>
+  </section>
+  <section class="box" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 18px;margin-top:16px">
+    <h2 style="margin-top:0">Нәтижелер (жеңімпаздар тақтасы)</h2>
+    <p class="sub">Оқушылар викторинаның соңында код жібереді (QZ1.…). Кодтарды мына жерге қойыңыз.</p>
+    <input type="hidden" id="qid"><div class="row"><label>Викторина <select id="qsel"></select></label></div>
+    <textarea id="qcodes" style="width:100%;height:90px;font:13px monospace;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:8px" placeholder="QZ1.…"></textarea>
+    <div class="row"><button class="dbtn solid" id="qimp">Кодтарды жүктеу</button><span id="qmsg" class="sub"></span></div><div id="qboard"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const code = (id) => id.replace("-", ".").toUpperCase();
+const V = Math.floor(Date.now() / 3600000);
+const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+let CUR, BYSEC = {}, TT = {};
+(async () => {
+  addScript("preview.js");
+  const index = await loadJSON("content/index.json"); CUR = await loadJSON("content/curriculum.json");
+  const map = (await loadJSON("content/curriculum-map.json")).map;
+  for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+  for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
+  for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
+  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+  const out = [];
+  for (const g of CUR.grades) {
+    out.push(`<h2>${g.grade}-сынып</h2>`);
+    for (const c of g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length))) {
+      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
+      out.push(`<details><summary>${esc(c.title)} <small>(${n})</small></summary>${c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
+        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("")}</details>`);
+    }
+  }
+  $("tree").innerHTML = out.join("");
+  $("tree").addEventListener("change", upd);
+  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
+  let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
+  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); $("qt").value = "Қайталау: әлсіз дағдылар"; }
+  upd();
+})();
+try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
+const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
+function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
+$("make").onclick = () => {
+  const sk = picked(); if (!sk.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
+  if (sk.length > 40) { $("msg").textContent = "40 дағдыдан артық қоспаңыз."; return; }
+  $("msg").textContent = "";
+  const d = { id: "q" + Date.now().toString(36), t: $("qt").value.trim() || "Викторина", g: $("hg").value.trim(), n: +$("qn").value, sec: +$("qs").value, s: Math.floor(Math.random() * 1e9), k: sk };
+  let list = []; try { list = JSON.parse(localStorage.getItem("sanzhol.quizzes")) || []; } catch (e) {}
+  list.push({ ...d, created: new Date().toISOString().slice(0, 10) }); localStorage.setItem("sanzhol.quizzes", JSON.stringify(list));
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), link = new URL("./#/quiz/" + b64, location.href).href;
+  const msg = `Санжол викторинасы: ${d.t}\n${d.n} сұрақ, әрқайсысына ${d.sec} секунд. Жылдам әрі дұрыс жауап бер!\n${link}`;
+  $("out").innerHTML = `<div class="box" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 16px;margin-top:12px"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="dbtn" id="cp">Көшіру</button></div>`;
+  $("cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("cp").textContent = "Көшірілді ✓"; } catch (e) {} };
+  $("qid").value = d.id; $("qsel").innerHTML = optsQuizzes(); $("qsel").value = d.id;
+};
+// ---- results: paste result codes (QZ1.…) -> podium and table
+const unb = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const optsQuizzes = () => { let l = []; try { l = JSON.parse(localStorage.getItem("sanzhol.quizzes")) || []; } catch (e) {} return l.map((q) => `<option value="${q.id}">${esc(q.t)} · ${esc(q.g || "")} · ${q.created}</option>`).reverse().join(""); };
+$("qsel").innerHTML = optsQuizzes();
+const resList = () => { try { return JSON.parse(localStorage.getItem("sanzhol.quizres")) || []; } catch (e) { return []; } };
+$("qimp").onclick = () => {
+  const lines = $("qcodes").value.split(/\s+/).filter((x) => x.startsWith("QZ1.")); let ok = 0, bad = 0; const all = resList();
+  for (const c of lines) { try { const o = JSON.parse(new TextDecoder().decode(unb(c.slice(4)))); if (!o.q || !o.n) throw 0; const k = all.findIndex((x) => x.q === o.q && x.n.toLowerCase() === o.n.toLowerCase()); if (k >= 0) all[k] = o; else all.push(o); ok++; } catch (e) { bad++; } }
+  localStorage.setItem("sanzhol.quizres", JSON.stringify(all)); $("qmsg").textContent = `Жүктелді: ${ok}` + (bad ? `, оқылмаған: ${bad}` : ""); $("qcodes").value = ""; board();
+};
+$("qsel").onchange = board;
+function board() {
+  const id = $("qsel").value, rows = resList().filter((x) => x.q === id).sort((a, b) => b.sc - a.sc || a.tt - b.tt);
+  if (!rows.length) { $("qboard").innerHTML = '<p class="sub">Бұл викторина бойынша нәтиже әлі жоқ.</p>'; return; }
+  const med = ["🥇", "🥈", "🥉"];
+  $("qboard").innerHTML = `<div class="podium">${rows.slice(0, 3).map((r, i) => `<div class="pd p${i + 1}"><span>${med[i]}</span><b>${esc(r.n)}</b><em>${r.sc}</em></div>`).join("")}</div>
+    <table class="g"><tr><th>#</th><th>Оқушы</th><th>Топ</th><th>Ұпай</th><th>Дұрыс</th><th>Секунд</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(r.n)}</td><td>${esc(r.g || "")}</td><td><b>${r.sc}</b></td><td>${r.ok}/${r.N}</td><td>${r.tt}</td></tr>`).join("")}</table>
+    <div class="row noprint"><button class="dbtn" onclick="document.body.classList.toggle('proj')">📽 Проектор режимі</button></div>`;
+}
+board();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
