@@ -101,6 +101,11 @@ try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.
 const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
 function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
 
+// ---------------- sounds (WebAudio, no files) and confetti ----------------
+let AC = null, muted = localStorage.getItem("sanzhol.mute") === "1";
+function tone(f, d, t0 = 0, type = "sine", v = 0.15) { if (muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), gn = AC.createGain(), t = AC.currentTime + t0; o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
+const SFX = { tick: () => tone(880, 0.08, 0, "square", 0.08), ding: () => { tone(660, 0.25); tone(990, 0.4, 0.12); }, pop: () => tone(520, 0.12, 0, "triangle", 0.2), boom: () => { tone(90, 0.5, 0, "sawtooth", 0.25); tone(60, 0.6, 0.05, "square", 0.2); }, fan: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.22, i * 0.14, "triangle", 0.2)), sad: () => [392, 349, 311, 262].forEach((f, i) => tone(f, 0.3, i * 0.2, "sine", 0.18)) };
+function confetti() { if (!document.getElementById("cfs")) { const st = document.createElement("style"); st.id = "cfs"; st.textContent = "@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}.cf{position:fixed;top:-40px;z-index:99;font-size:28px;pointer-events:none;animation:cfall 3.2s linear forwards}"; document.head.appendChild(st); } for (let i = 0; i < 45; i++) { const e = document.createElement("span"); e.className = "cf"; e.textContent = ["🎉", "🎊", "⭐", "✨", "🏆"][i % 5]; e.style.left = Math.random() * 100 + "vw"; e.style.animationDelay = Math.random() * 1.2 + "s"; document.body.appendChild(e); setTimeout(() => e.remove(), 5000); } }
 // ---------------- jeopardy board ----------------
 const E = new Proxy({}, { get: (_, k) => window.SanzholEngine[k] });
 const rich = (t) => String(esc(t))
@@ -136,7 +141,8 @@ $("make").onclick = async () => {
 };
 function play(G) {
   const g = $("game"); g.hidden = false; document.body.style.overflow = "hidden"; try { g.requestFullscreen && g.requestFullscreen(); } catch (e) {}
-  const quit = () => { g.hidden = true; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen(); };
+  const mb = document.createElement("button"); mb.id = "mute"; mb.style.cssText = "position:fixed;top:8px;right:10px;z-index:60;font-size:22px;background:#2b3160;color:#fff;border:2px solid #fff4;border-radius:10px;padding:4px 10px;cursor:pointer"; const mset = () => (mb.textContent = muted ? "🔇" : "🔊"); mset(); mb.onclick = () => { muted = !muted; localStorage.setItem("sanzhol.mute", muted ? "1" : "0"); mset(); if (!muted) SFX.pop(); }; document.body.appendChild(mb);
+  const quit = () => { mb.remove(); g.hidden = true; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen(); };
   const sb = () => `<div class="sb">${G.teams.map((t, i) => `<div class="tmc" style="--c:${t.c};${i === G.turn ? "box-shadow:0 0 0 4px #fff" : ""}"><b>${t.e} ${esc(t.n)}${i === G.turn ? " 👈" : ""}</b><em>${t.sc}</em></div>`).join("")}</div>`;
   function grid() {
     const left = G.cols.reduce((a, c) => a + c.cells.filter((x) => x.q && !x.used).length, 0);
@@ -148,19 +154,20 @@ function play(G) {
     document.getElementById("qt2").onclick = () => { if (confirm("Ойыннан шығасыз ба?")) quit(); };
   }
   function ask(ci, r) {
-    const x = G.cols[ci].cells[r], q = x.q, pts = PTS[r]; x.used = true;
+    const x = G.cols[ci].cells[r], q = x.q, pts = PTS[r]; x.used = true; SFX.pop();
     const opts = q.options.map((o, i) => `<div class="gopt o${i}" data-i="${i}"><i>${LET[i]}</i><span>${q.type === "text" ? rich(o) : esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")}</span></div>`).join("");
     g.innerHTML = `${sb()}<div class="gq"><div class="hint">${esc(G.cols[ci].t)} · ${pts} ұпай · жауап беретін команда: ${G.teams[G.turn].e} ${esc(G.teams[G.turn].n)}</div><div class="qt">${rich(q.text)}</div><div class="go">${opts}</div>
       <div class="ctl"><button class="gb" id="rv">Жауапты көрсету (Бос орын)</button></div></div>`;
-    document.getElementById("rv").onclick = () => {
+    document.getElementById("rv").onclick = () => { SFX.ding();
       g.querySelectorAll(".gopt").forEach((el) => { const o = q.options[+el.dataset.i]; const ok = q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9; el.classList.add(ok ? "right" : "dim"); });
       const ctl = g.querySelector(".ctl");
       ctl.innerHTML = `<span class="hint" style="width:100%">Команда дұрыс жауап бердіңіз бе?</span><button class="gb" id="yes" style="background:#2fa35b;color:#fff">✓ Дұрыс +${pts}</button><button class="gb" id="no" style="background:#e5534b;color:#fff">✗ Қате −${pts / 2}</button>`;
-      const done = (d) => { G.teams[G.turn].sc += d; G.turn = (G.turn + 1) % G.teams.length; grid(); };
+      const done = (d) => { if (d > 0) SFX.pop(); else SFX.boom(); G.teams[G.turn].sc += d; G.turn = (G.turn + 1) % G.teams.length; grid(); };
       document.getElementById("yes").onclick = () => done(pts); document.getElementById("no").onclick = () => done(-pts / 2);
     };
   }
-  function fin() {
+  function fin() { SFX.fan(); confetti(); fin0(); }
+  function fin0() {
     const r = [...G.teams].sort((a, b) => b.sc - a.sc), med = ["🥇", "🥈", "🥉"];
     g.innerHTML = `<div class="gq"><div class="big">🏆 Жеңімпаздар!</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t.sc}</em></div>`).join("")}</div><div class="ctl"><button class="gb" id="ex">Жабу</button></div></div>`;
     document.getElementById("ex").onclick = quit;
