@@ -43,7 +43,7 @@ async function route() {
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
     if (page === "placement") return placementPage(index);
-    if (page === "teacher") return teacherPage();
+    if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
     if (page === "cfg") return cfgPage(a);
@@ -76,9 +76,38 @@ function homePage(index) {
   bindChest(); nextCard(index).catch(() => {});
 }
 
-function teacherPage() {
+function todayBox(index) { // "Бүгін": what needs the teacher's attention, from data saved in this browser
+  const today = new Date().toISOString().slice(0, 10), dd = (d) => Math.floor((new Date(today) - new Date(d)) / 864e5);
+  const reps = store.get("sanzhol.practice", []), latest = {};
+  for (const x of reps) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
+  const L = Object.values(latest), R = store.get("sanzhol.roster", {}), A = store.get("sanzhol.assign", []);
+  const items = [], link = (h, t) => `<a class="btn alt tl" href="${h}">${t}</a>`;
+  if (!L.length) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Әзірге оқушылардың есебі жоқ. Бастау үшін: 1) оқушыларға үй тапсырмасының сілтемесін жіберіңіз; 2) олар «Жетістіктер» бетінен есеп кодын жібереді; 3) кодтарды «Нәтижелер» бетіне қойыңыз.</p>${link("homework.html", "Үй тапсырмасын жасау")} ${link("results.html", "Нәтижелер")}</div>`;
+  const rows = L.map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { ...x, idle: last ? dd(last) : 999, weak: x.s.filter((y) => !y[2] && y[1] < 60) }; });
+  const quiet = rows.filter((r) => r.idle > 7);
+  if (quiet.length) items.push(`<li>😴 <b>${quiet.length}</b> оқушы 7 күннен артық жаттықпады: ${quiet.slice(0, 4).map((r) => esc(r.name)).join(", ")}${quiet.length > 4 ? "…" : ""} ${link("results.html", "Қарау")}</li>`);
+  const toks = (n) => String(n).toLowerCase().split(/\s+/).filter(Boolean), loose = (a, b) => { const A = toks(a), B = toks(b), [m, g] = A.length <= B.length ? [A, B] : [B, A]; return m.length && m.every((t) => g.includes(t)); };
+  let noRep = 0; for (const g of Object.keys(R)) noRep += R[g].filter((n) => !L.some((x) => x.group === g && loose(n, x.name))).length;
+  if (noRep) items.push(`<li>📭 <b>${noRep}</b> оқушы әлі есеп жібермеген. Сынып чатына еске салу жіберіңіз. ${link("results.html", "Тізім")}</li>`);
+  for (const d of A.slice(-4)) {
+    const grp = L.filter((x) => !d.g || x.group === d.g); if (!grp.length || !d.d) continue;
+    const done = grp.filter((x) => x.hw && x.hw[d.id] && d.sk.every((k) => x.hw[d.id][k] && x.hw[d.id][k][1])).length, left = -dd(d.d);
+    const when = left < 0 ? `<span style="color:#c0392b">мерзімі өтті (${-left} күн)</span>` : left <= 3 ? `мерзімі ${left} күннен кейін` : "";
+    if (when) items.push(`<li>📚 «${esc(d.t)}»: <b>${done}/${grp.length}</b> оқушы орындады, ${when} ${link("results.html", "Қарау")}</li>`);
+  }
+  const cnt = {}; for (const r of rows) for (const y of r.weak) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
+  const top = Object.entries(cnt).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 3), sk = Object.fromEntries(allSkills(index).map((x) => [x.id, x]));
+  if (top.length) items.push(`<li>🚨 Көп оқушы қателескен дағдылар: ${top.map(([id, n]) => `${esc(code(id))} ${esc((sk[id] || { title: "" }).title)} (${n})`).join("; ")} ${link("results.html", "Көмектесу")}</li>`);
+  const lb = store.get("sanzhol.diag.lastBackup", null), bd = lb ? dd(lb) : null;
+  if (bd === null || bd > 14) items.push(`<li>💾 Сақтық көшірме ${bd === null ? "әлі жасалмаған" : bd + " күн бұрын жасалды"}. ${link("results.html", "Көшірме жасау")}</li>`);
+  const newest = rows.reduce((m, r) => (r.date > m ? r.date : m), ""), age = dd(newest);
+  if (age > 6) items.push(`<li>🔄 Соңғы есеп ${age} күн бұрын жүктелді. Жаңа кодтарды сұраңыз. ${link("results.html", "Жүктеу")}</li>`);
+  return `<div class="today"><b>📋 Бүгін</b> <small class="sub">${rows.length} оқушы · деректер ${newest}</small>${items.length ? `<ul>${items.join("")}</ul>` : `<p class="sub">✅ Бәрі жақсы: шұғыл ештеңе жоқ.</p>`}</div>`;
+}
+
+function teacherPage(index) {
   const L = (href, t, sub) => `<a class="card" href="${href}"><b>${t}</b><span>${sub}</span></a>`;
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}
     <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
     <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
     <h2>3. Қызықтыру</h2>${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
