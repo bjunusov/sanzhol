@@ -50,6 +50,19 @@
     0,
     5
    ]
+  },
+  "ra": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "rd": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
   }
  },
  "where": [
@@ -65,7 +78,14 @@
   "mx": "Math.max(...C)",
   "mo": "Z[C.indexOf(mx)]",
   "least": "Z[C.indexOf(Math.min(...C))]",
-  "top": "mx+1"
+  "top": "mx+1",
+  "RX": "[ra,ra+rd,ra+2*rd,ra+3*rd,ra+4*rd]",
+  "RC": "[c1,c2,c3,c4,c5]",
+  "rmin": "ra",
+  "rmax": "ra+4*rd",
+  "rng": "4*rd",
+  "rr": "ra+4*rd+1",
+  "rtop": "Math.max(c1,c2,c3,c4,c5)+1"
  },
  "variants": [
   {
@@ -231,6 +251,48 @@
      }
     ],
     "alt": "Жиіліктер полигоны"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте таңдаманың жиіліктер полигоны берілген. Таңдаманың құлашын табыңыз.",
+   "fields": [
+    {
+     "answer": "rng"
+    }
+   ],
+   "explain": "Құлаш = ең үлкен мән − ең кіші мән = {rmax} − {rmin} = {rng}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "rmax",
+     "msg": "Ең кіші мәнді азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "5",
+     "msg": "Нүктелер санын емес, мәндердің айырымын табыңыз."
+    }
+   ],
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     "rr"
+    ],
+    "y": [
+     0,
+     "rtop"
+    ],
+    "xName": "x",
+    "yName": "n",
+    "graphs": [
+     {
+      "points": "RX.map((x,i)=>[x,RC[i]])"
+     }
+    ],
+    "alt": "Жиіліктер полигоны",
+    "xStep": 1
    }
   }
  ]

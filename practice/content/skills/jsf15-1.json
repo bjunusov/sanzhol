@@ -79,6 +79,27 @@
     2,
     15
    ]
+  },
+  "tb": {
+   "int": [
+    20,
+    40
+   ]
+  },
+  "td": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "tp": {
+   "pick": [
+    20,
+    25,
+    30,
+    40,
+    50
+   ]
   }
  },
  "where": [
@@ -88,7 +109,12 @@
   "u>pl",
   "(u-pl)%2===0",
   "times*son+(times-1)*t<=70",
-  "times*son+(times-1)*t>=25"
+  "times*son+(times-1)*t>=25",
+  "Math.abs(boys*kk-Math.round(boys*kk))<1e-9",
+  "(times-1)*(son+t)>=20",
+  "((2*tb-td)*tp)%100===0",
+  "td<tb",
+  "(times-1)*(son+t)<=45"
  ],
  "derive": {
   "Z": "(x)=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
@@ -102,7 +128,10 @@
   "put": "u-pl",
   "first": "3*u",
   "father": "times*son+(times-1)*t",
-  "km": "Z(Math.round((kk-1)*10)/10)"
+  "km": "Z(Math.round((kk-1)*10)/10)",
+  "ta": "tb-td",
+  "tc": "(2*tb-td)*tp/100",
+  "tsum": "2*tb-td+(2*tb-td)*tp/100"
  },
  "variants": [
   {
@@ -162,6 +191,28 @@
     }
    ],
    "explain": "{father} + t = {times}({son} + t), бұдан t = {t}."
+  },
+  {
+   "type": "number",
+   "text": "Үш комбайншы барлығы {tsum} га егін орды. Бірінші комбайншы екіншісінен {td} га кем орды, ал үшіншісі алғашқы екеуі бірге орған жердің {tp}%-ын орды. Әрқайсысы неше гектар егін орды?",
+   "fields": [
+    {
+     "label": "Бірінші",
+     "unit": "га",
+     "answer": "ta"
+    },
+    {
+     "label": "Екінші",
+     "unit": "га",
+     "answer": "tb"
+    },
+    {
+     "label": "Үшінші",
+     "unit": "га",
+     "answer": "tc"
+    }
+   ],
+   "explain": "Екіншісі x га орсын: ((x − {td}) + x) · (1 + {tp} : 100) = {tsum}, бұдан x = {tb}."
   }
  ]
 }

@@ -65,6 +65,24 @@
     0,
     3
    ]
+  },
+  "e_n": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "e_c": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "e_d": {
+   "int": [
+    1,
+    6
+   ]
   }
  },
  "where": [
@@ -76,7 +94,12 @@
   "-n!==d",
   "n!==c",
   "n!==d",
-  "d!==u"
+  "d!==u",
+  "e_n!==0",
+  "e_n!==e_d",
+  "2*e_n!==e_d",
+  "(e_n+e_c)*(e_n-e_d)+e_n*e_n!==0",
+  "e_n+e_c!==0"
  ],
  "derive": {
   "H": "(()=>{const dec=x=>String(Math.round(Math.abs(x)*1000)/1000).replace('.',',');const s=x=>(x<0&&Math.round(x*1000)!==0?'−':'')+dec(x);const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);return d===1?sg+n:sg+'('+n+'/'+d+')'};const L=t=>{let o='';for(const [c,l] of t){if(!c)continue;const a=Math.abs(c);const body=(l!==''&&a===1)?l:dec(a)+l;o+=o===''?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return o||'0'};const w=x=>/^(\\d+(,\\d+)?|[a-z][²³⁴⁵]?|\\([^()]*\\)[²³⁴]?)$/.test(x)?x:'('+x+')';const Q=(n,d)=>w(n)+' : '+w(d);return {dec,s,fr,g,L,w,Q}})()",
@@ -95,7 +118,16 @@
   "o0": "String(d)",
   "o1": "H.s(-c)",
   "o2": "String(d+u)",
-  "o3": "'0'"
+  "o3": "'0'",
+  "e_x": "H.s(e_n)",
+  "e_num": "(e_n+e_c)*(e_n-e_d)+e_n*e_n",
+  "e_den": "e_n*(e_n-e_d)",
+  "e_o0": "H.fr(e_num,e_den||1)",
+  "e_o1": "H.fr(2*e_n+e_c,(2*e_n-e_d)||1)",
+  "e_o2": "H.fr((e_n+e_c)*(e_n-e_d)-e_n*e_n,e_den||1)",
+  "e_o3": "H.fr(-e_num,e_den||1)",
+  "e_p": "H.fr(e_n+e_c,e_n||1)",
+  "e_q": "H.fr(e_n,(e_n-e_d)||1)"
  },
  "variants": [
   {
@@ -138,6 +170,18 @@
    ],
    "answerIndex": "0",
    "explain": "Бөлім нөлге тең болса, бөлшектің мәні болмайды: {v} − {d} = 0, {v} = {d}."
+  },
+  {
+   "type": "text",
+   "text": "{v} = {e_x} болғанда ({v} + {e_c}) : {v} + {v} : ({v} − {e_d}) өрнегінің мәнін табыңдар.",
+   "options": [
+    "{e_o0}",
+    "{e_o1}",
+    "{e_o2}",
+    "{e_o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр бөлшектің мәнін бөлек табамыз: бірінші бөлшек {e_p}, екіншісі {e_q}. Қосындысы: {e_o0}."
   }
  ]
 }

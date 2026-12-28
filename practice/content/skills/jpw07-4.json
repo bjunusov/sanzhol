@@ -101,6 +101,30 @@
     1,
     3
    ]
+  },
+  "fb": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "fm": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "fn": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "ft": {
+   "int": [
+    2,
+    9
+   ]
   }
  },
  "where": [
@@ -109,7 +133,8 @@
   "m*n+h-g*f>=1",
   "Math.pow(b,m*n+h-g*f)<=3000",
   "2+e*s-2*s>=1",
-  "Math.pow(3,2+e*s-2*s)<=800"
+  "Math.pow(3,2+e*s-2*s)<=800",
+  "Math.pow(fb,fm*fn)<=729"
  ],
  "derive": {
   "S": "(x)=>String(x).replace(/ /g,'').replace(/./g,c=>{const i='0123456789+-−()nmktcd'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿᵐᵏᵗᶜᵈ'[i]})",
@@ -142,7 +167,13 @@
   "Ra": "M(1,[['m',3*p],['n',4*q]])",
   "Rb": "M(1,[['m',p],['n',q]])",
   "Rc": "M(1,[['m',3+p],['n',4+q]])",
-  "Rd": "M(1,[['m',3*p],['n',q]])"
+  "Rd": "M(1,[['m',3*p],['n',q]])",
+  "fK": "ft*Math.pow(fb,fm*fn)",
+  "sfm": "S(fm)",
+  "sfn": "S(fn)",
+  "fe": "fm*fn",
+  "fpw": "Math.pow(fb,fm*fn)",
+  "sfe": "S(fm*fn)"
  },
  "variants": [
   {
@@ -207,6 +238,16 @@
    ],
    "answerIndex": "0",
    "explain": "Негіздері бірдей: m³ үшін {p} дәреже, n⁴ үшін {q} дәреже қалады. Дәрежені дәрежеге шығарсақ: {Ra}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: (((1/{fb})){sfm}){sfn} · {fK}",
+   "fields": [
+    {
+     "answer": "ft"
+    }
+   ],
+   "explain": "Көрсеткіштер көбейтіледі: ((1/{fb})){sfe} = (1/{fpw}). {fK} : {fpw} = {ft}."
   }
  ]
 }
