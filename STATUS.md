@@ -226,7 +226,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Teacher decided: drawing/measuring tasks become multiple-choice questions; decimal word problems stay separate skills from fraction/whole-number ones.
 - Open: mistakes found in the books, native Kazakh check of titles.
 
-## New grade 5 textbook skills built (on the session branch, not merged; 2026-12-28)
+## New grade 5 textbook skills built (merged in PR #150; 2026-12-28)
 - 313 generators for the skills marked new or partly new in the deep sort: topics `g5-nt, g5-dv, g5-fc, g5-fd, g5-dc, g5-dd, g5-st, g5-pt, g5-gn, g5-dg, g5-mx` (ids `dv11-1` etc.), placed in the textbook chapters via `curriculum-map.json` (confidence "m"). Difficulty is the sorter's proposal.
 - Checked: check-skills ok, check-coverage STALE 0, all 313 opened on screen without errors. The teacher has not reviewed questions or the sorting boards; Kazakh wording needs a native check.
 - The site has no pictures: drawing, measuring and figure tasks were turned into word descriptions or multiple choice, or left out of the skill.
