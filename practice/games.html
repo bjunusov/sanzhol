@@ -74,6 +74,7 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
       <label>Команда саны <select id="bk"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
       <label>Сұрақ саны <select id="bn"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
       <label>Уақыт (сек) <select id="bs"><option value="0">Таймерсіз</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select></label>
+      <label>Кубок үшін топ <select id="tg"><option value="">(кубоксыз)</option></select></label>
       <label><input type="checkbox" id="pu" checked> Күшейткіштер (⚡ ×2, 🔍 50/50)</label></div>
     <div class="row" id="bnames"></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
@@ -134,6 +135,7 @@ const TEAMS = [["🦅", "Қыран", "#e5534b"], ["🐎", "Тұлпар", "#2f7
 const LET = ["A", "B", "C", "D"];
 const drawNames = () => { const tug = ["tug", "football", "kokpar", "ttt"].includes($("gf").value), k = tug ? 2 : +$("bk").value; $("bk").disabled = tug; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
 { const f = new URLSearchParams(location.search).get("f"); if (f && [...$("gf").options].some((o) => o.value === f)) $("gf").value = f; }
+try { const rs = JSON.parse(localStorage.getItem("sanzhol.roster")) || {}; Object.keys(rs).forEach((k) => $("tg").insertAdjacentHTML("beforeend", `<option>${esc(k)}</option>`)); } catch (e) {}
 $("bk").onchange = drawNames; $("gf").onchange = drawNames; drawNames();
 const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text questions from the picked skills
   const skills = []; for (const id of ids.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
@@ -150,7 +152,7 @@ $("make").onclick = async () => {
   if (qs.length < 3) { $("msg").textContent = "Бұл дағдылардан таңдау сұрақтары жеткіліксіз. Басқа дағдыларды таңдаңыз."; return; }
   $("msg").textContent = qs.length < N ? `Тек ${qs.length} сұрақ дайындалды.` : "";
   const teams = [...document.querySelectorAll(".tn")].map((x, i) => ({ e: TEAMS[i][0], n: x.value.trim() || TEAMS[i][1], c: TEAMS[i][2], pos: 0, streak: 0, x2: false, used: { x2: false, half: false }, pts: fmt === "auction" ? 10 : 0 }));
-  play({ fmt, qs, teams, sec: +$("bs").value, pu: $("pu").checked, i: 0, hp0: Math.ceil(qs.length * teams.length * 0.6), hp: 0, hearts: 5, bag: [], pos: 0, poss: -1, log: [] });
+  play({ fmt, qs, teams, sec: +$("bs").value, pu: $("pu").checked, tg: $("tg").value, i: 0, hp0: Math.ceil(qs.length * teams.length * 0.6), hp: 0, hearts: 5, bag: [], pos: 0, poss: -1, log: [] });
 };
 function play(G) {
   const g = $("game"); g.hidden = false; document.body.style.overflow = "hidden"; try { g.requestFullscreen && g.requestFullscreen(); } catch (e) {}
@@ -287,7 +289,13 @@ function play(G) {
     (g.querySelector(".gq") || g).appendChild(box);
     box.querySelectorAll("button[data-i]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(rows[+b.dataset.i].link); b.textContent = "Көшірілді ✓"; } catch (e) { prompt("Сілтеме:", rows[+b.dataset.i].link); } }));
   }
-  function fin() { finBase(); { const lost = G.fmt === "boss" && G.hp > 0; if (lost) SFX.sad(); else { SFX.fan(); confetti(); } } try { addReport(); } catch (e) { console.error(e); } try { addPrizes(); } catch (e) { console.error(e); } }
+  function addTrophy() {
+    if (!G.tg) return; const key = ["boxes", "wheel", "auction"].includes(G.fmt) ? "pts" : ["football", "kokpar", "ttt"].includes(G.fmt) ? "goals" : "pos", ord = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0));
+    let n; if (G.fmt === "boss") { if (G.hp > 0) return; n = `Бастықты бірге жеңдік (${FN[G.fmt]})`; } else { if ((ord[0][key] || 0) === 0 || (ord[1] && (ord[1][key] || 0) === (ord[0][key] || 0))) return; n = `${FN[G.fmt]}: ${ord[0].n}`; }
+    let a = []; try { a = JSON.parse(localStorage.getItem("sanzhol.trophies")) || []; } catch (e) {} a.push({ id: "g" + Date.now(), g: G.tg, i: G.fmt === "boss" ? "🐲" : "🏆", n, d: new Date().toISOString().slice(0, 10) }); localStorage.setItem("sanzhol.trophies", JSON.stringify(a));
+    const m = document.createElement("div"); m.style.cssText = "text-align:center;margin-top:10px;font-size:18px;opacity:.85"; m.textContent = "🏆 Кубок «" + n + "» " + G.tg + " тобының сөресіне қосылды"; (g.querySelector(".gq") || g).appendChild(m);
+  }
+  function fin() { finBase(); try { addTrophy(); } catch (e) { console.error(e); } { const lost = G.fmt === "boss" && G.hp > 0; if (lost) SFX.sad(); else { SFX.fan(); confetti(); } } try { addReport(); } catch (e) { console.error(e); } try { addPrizes(); } catch (e) { console.error(e); } }
   function finBase() {
     if (G.fmt === "boss") { const win = G.hp <= 0; g.innerHTML = `<div class="gq"><div class="big">${win ? "🏆 Айдаһар жеңілді!" : "😈 Айдаһар жеңді..."}</div><p class="hint" style="font-size:24px">${win ? "Бүкіл сынып бірігіп жеңді! Ұжым — күш! 💪" : "Қайта көріңіздер: бірге жеңуге болады!"}</p><div class="ctl"><button class="gb" id="again">Қайта ойнау</button><button class="gb alt" id="ex">Жабу</button></div></div>`; document.getElementById("again").onclick = () => { G.teams.forEach((t) => Object.assign(t, { streak: 0, x2: false, used: { x2: false, half: false } })); G.i = 0; G.hp = G.hp0; G.hearts = 5; show(); }; document.getElementById("ex").onclick = quit; return; }
     const key = ["boxes", "wheel", "auction"].includes(G.fmt) ? "pts" : ["football", "kokpar", "ttt"].includes(G.fmt) ? "goals" : "pos", r = [...G.teams].sort((a, b) => (b[key] || 0) - (a[key] || 0)), med = ["🥇", "🥈", "🥉"], tie = r.length > 1 && (r[0][key] || 0) === (r[1][key] || 0);
