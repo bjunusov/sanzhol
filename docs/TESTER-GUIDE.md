@@ -47,6 +47,16 @@ Write **OK**, **Problem** (something broke or is wrong) or **Confusing** (works,
 
 **A12. Wrong turns.** Press the browser's Back button in the middle of a skill. Close the tab and reopen the site: is your progress still there?
 
+**A13. Mini-games.** On the home page press "🎮 Мини-ойын". Play "❤️ Тірі қал" until you lose 3 lives, then "⏱ Уақытқа қарсы" (10 questions). Do the records appear on the menu? Is it fun? Does it feel too hard or too easy?
+
+**A14. Cards, seasons and medals.** Open "🏅 Жетістіктер". Press "🃏 Карточкаларым": locked chapters show "?", chapters with mastered skills show an animal in bronze, silver or gold; a red "ЖАҢА!" tag shows once. Press the season button: the page shows a theme, days left and a medal that depends on active days (not on talent). Is it clear how to get the next medal?
+
+**A15. Links from the teacher (team, class goal, trophies, prize).** Ask the teacher part (B13-B16) to make the links, then open each one on the phone: the team link (pick your name; the home page shows your team), the class goal link (a thermometer card), the trophy shelf link (a shelf card) and a prize link (XP and a game medal; open it twice: the second time it must say it was already taken). Do the cards look right and is the text understandable for a child?
+
+**A16. Study with a friend and the first-time tour.** Open "🤝 Доспен", make a duel link and play it in a private window: both players must get the same questions. In a private window also check the short first-time tour: can you skip it? Is it clear?
+
+**A17. Display settings.** On the achievements page change the text size, "calm" mode and high contrast. Do all pages stay readable?
+
 ---
 
 ## Part B: Teacher side (on the computer)
@@ -79,6 +89,20 @@ Write **OK**, **Problem** (something broke or is wrong) or **Confusing** (works,
 **B9. Class challenge.** On the results page find the class challenge box. Create one, send the link to the phone, play it, and see whether the result code can be returned.
 
 **B10. Backup.** On the results page save a backup file, then (optional) restore it in a private window. Is your data back?
+
+**B11. Classroom games hub.** Open the teacher panel, then "🎮 Сынып ойындары" (`game-hub.html`). Check that every card opens a game page. Then play at least **six different games** with 3 teams and 8 questions, with someone watching the "projector" screen: a race (Бәйге), tug of war, football, Mystery boxes, Boss battle, Millionaire, Auction, Treasure hunt, Territory wars or Escape room. For each game note: is the rule understandable without explanation, is the screen readable from the back of a class, are the buttons easy to press during a lesson, any wrong score or stuck screen?
+
+**B12. Game helpers.** In a game check: the Space key (reveal / next), the timer and the last-5-seconds ticks, the power-ups (⚡ ×2, 🔍 50/50, ⏳ +15 s, 🛡 shield), the 🔊/🔇 button, the winners screen with confetti, and the exit button. After the game read the teacher report: weak skills and hardest questions. Press "📚 Әлсіз дағдылардан үй тапсырмасы": the homework page must open with those skills ticked.
+
+**B13. Teams.** Save a class list on the results page first (at least 4 names). Open `teams.html`, make 3 teams, reshuffle, check the team board, send the link and open it on the phone (A15).
+
+**B14. Class quiz (Kahoot style) and team quiz show.** Make a class quiz link (`quiz.html`), open it on two devices, play with different speed, copy both result codes and paste them on the quiz page: podium and table should appear. Then open `board.html` (team quiz) and `jeopardy.html` (topic grid) and play a short game.
+
+**B15. Class goal.** Open `class-goal.html`, choose the group, a goal and a reward. Does the thermometer show a sensible number from the uploaded reports? Send the link and check the phone card (A15).
+
+**B16. Trophies and prizes.** In a game choose "Кубок үшін топ", finish with a clear winner and open `trophies.html`: a trophy should be on the shelf. Add one trophy by hand. At the end of a game copy a team's prize link and test it on the phone (A15).
+
+**B17. Today box, auto homework, class report.** On the teacher panel read the "Today" box (is it useful?), try the one-click weekly homework, and open the printable class report (`class-report.html`) with the "hide names" switch.
 
 ---
 

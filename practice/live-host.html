@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — тікелей сабақ (мұғалім)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:700}
+  .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
+  .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn.solid{background:#2f7de1;color:#fff}
+  #room{display:none;position:fixed;inset:0;overflow:auto;background:#1b1f3b;color:#fff;padding:20px 28px;z-index:50;text-align:center}
+  #room.open{display:block}
+  .pin{font-size:clamp(60px,16vh,150px);font-weight:900;letter-spacing:.12em;color:#ffe066;margin:6px 0}
+  .url{font-size:clamp(18px,3vh,30px);background:#0003;border-radius:12px;padding:8px 16px;display:inline-block}
+  .names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}.names span{background:#2b3160;border-radius:20px;padding:6px 14px;font-weight:700}
+  .rq{font-size:clamp(26px,5vh,52px);font-weight:800;margin:10px 0 18px;line-height:1.3}
+  .ro{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1000px;margin:0 auto}
+  .ro div{border-radius:14px;padding:16px;font-size:clamp(22px,4vh,40px);font-weight:800;text-align:left;position:relative;overflow:hidden}
+  .ro i{font-style:normal;background:#0003;border-radius:8px;padding:2px 12px;margin-right:10px}
+  .ro .c0{background:#e5534b}.ro .c1{background:#2f7de1}.ro .c2{background:#d1991a}.ro .c3{background:#2fa35b}
+  .ro .dim{opacity:.3}.ro .right{outline:6px solid #fff}.ro em{position:absolute;right:14px;top:10px;font-style:normal;font-size:.8em}
+  #room h1,#room h2{color:#fff}
+  .tm{font-size:clamp(30px,6vh,60px);font-weight:900;color:#ffe066}
+  .lbw{max-width:620px;margin:10px auto;text-align:left}.lbw div{display:flex;justify-content:space-between;background:#2b3160;border-radius:12px;padding:10px 18px;margin:6px 0;font-size:clamp(18px,3.4vh,32px);font-weight:700}
+  .hb{font:inherit;font-size:20px;font-weight:800;padding:12px 26px;border-radius:12px;border:0;background:#2fa35b;color:#fff;cursor:pointer;margin:12px 6px 0}.hb.gray{background:#4a5190}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">тікелей сабақ</span></header>
+<main id="app">
+  <section id="controls">
+    <h1>📱 Тікелей сабақ (телефондармен)</h1>
+    <p class="sub">Сұрақтар проекторда, оқушылар телефонынан PIN арқылы кіріп жауап береді. Ұпай жылдамдыққа байланысты.</p>
+    <div class="row"><label>Сұрақ саны <select id="bn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+      <label>Уақыт (сек) <select id="bs"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></label></div>
+    <div id="tk" class="row" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px"></div>
+    <div class="row"><label>Топ / сынып <input type="text" id="grp" list="grl" placeholder="мыс. 7А" style="width:120px"></label><datalist id="grl"></datalist></div>
+    <div id="tree"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="dbtn solid" id="make">▶ Бөлме ашу</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub" style="color:#c0392b"></p>
+  </section>
+</main>
+<div id="room"></div>
+<script src="cloud-config.js"></script>
+<script src="live-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const code = (id) => id.replace("-", ".").toUpperCase();
+const V = Math.floor(Date.now() / 3600000);
+const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+let CUR, BYSEC = {}, TT = {};
+(async () => {
+  addScript("preview.js");
+  const index = await loadJSON("content/index.json"); CUR = await loadJSON("content/curriculum.json");
+  const map = (await loadJSON("content/curriculum-map.json")).map;
+  for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+  for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
+  for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
+  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+  const out = [];
+  for (const g of CUR.grades) {
+    out.push(`<h2>${g.grade}-сынып</h2>`);
+    for (const c of g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length))) {
+      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
+      out.push(`<details><summary>${esc(c.title)} <small>(${n})</small></summary>${c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
+        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("")}</details>`);
+    }
+  }
+  $("tree").innerHTML = out.join("");
+  $("tree").addEventListener("change", upd);
+  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
+  let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
+  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); }
+  upd();
+})();
+const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
+function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
+const E = new Proxy({}, { get: (_, k) => window.SanzholEngine[k] });
+const rich = (t) => String(esc(t))
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap">${w}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`)
+  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text questions from the picked skills
+  const skills = []; for (const id of ids.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
+  const qs = []; let tries = 0;
+  while (qs.length < N && tries++ < N * 40 && skills.length) { let q = null; const sk0 = skills[Math.floor(Math.random() * skills.length)]; try { q = E.makeQuestion(sk0); if (q) q.sid = sk0.id; } catch (e) {} if (q && (q.type === "choice" || q.type === "text") && q.options && q.options.length >= 3 && !qs.some((x) => x.text === q.text)) qs.push(q); }
+  return qs;
+};
+const isRight = (q, o) => (q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9);
+const LET = ["A", "B", "C", "D"];
+
+// teacher code: the first browser creates it; other computers type it in
+async function tkBox(onOk) {
+  const el = document.getElementById("tk"); if (!el) return;
+  const k = LiveAPI.tkey();
+  if (k) { try { if (await LiveAPI.check(k)) { el.innerHTML = `🔑 Мұғалім коды қосулы. <button class="dbtn" id="tkshow" type="button">Кодты көрсету</button> <span id="tkv" class="sub"></span>`; document.getElementById("tkshow").onclick = () => (document.getElementById("tkv").textContent = k); onOk && onOk(); return; } } catch (e) { el.textContent = "Желі қатесі, қайта жүктеңіз."; return; } }
+  el.innerHTML = `🔑 Нәтижелерді сақтау үшін мұғалім коды керек. <button class="dbtn solid" id="tknew" type="button">Код жасау (бірінші рет)</button> <span class="sub">немесе бар кодты енгізіңіз:</span> <input type="text" id="tkin" placeholder="код" style="width:190px"> <button class="dbtn" id="tkset" type="button">OK</button> <span id="tkm" class="sub" style="color:#c0392b"></span>`;
+  document.getElementById("tknew").onclick = async () => {
+    const nk = "sz" + crypto.randomUUID().replace(/-/g, "");
+    try { const r = await LiveAPI.claim(nk); if (r === "new") { LiveAPI.setTkey(nk); alert("Мұғалім коды жасалды. Оны міндетті түрде жазып алыңыз (басқа компьютерде керек болады):\n\n" + nk); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код бұрын жасалған — оны енгізіңіз."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; }
+  };
+  document.getElementById("tkset").onclick = async () => { const v = document.getElementById("tkin").value.trim(); try { if (await LiveAPI.check(v)) { LiveAPI.setTkey(v); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код дұрыс емес."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; } };
+}
+try { document.getElementById("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
+tkBox();
+const R = $("room");
+let PER = {}, PIN = "", KEY = "", QS = [], SEC = 30, I = -1, SCORES = {}, STREAK = {}, poll = null, tick = null, endAt = 0, revealed = true;
+const joinUrl = () => location.href.replace(/live-host\.html.*$/, "live.html");
+async function setState(st) { await LiveAPI.setState(PIN, KEY, st); }
+const view = (h) => (R.innerHTML = h);
+
+$("make").onclick = async () => {
+  $("msg").textContent = "";
+  if (!LiveAPI.ok) return ($("msg").textContent = "Бұлт баптауы жоқ (cloud-config.js).");
+  const ids = picked(); if (!ids.length) return ($("msg").textContent = "Алдымен дағдыларды белгілеңіз.");
+  $("make").disabled = true; $("msg").textContent = "Сұрақтар дайындалуда…";
+  try {
+    await new Promise((ok) => { if (window.SanzholEngine) ok(); else { const t = setInterval(() => window.SanzholEngine && (clearInterval(t), ok()), 100); } });
+    QS = await mkQ(ids, +$("bn").value); SEC = +$("bs").value;
+    if (QS.length < 3) throw new Error("Бұл дағдылардан тестке жарайтын сұрақ жеткіліксіз. Басқа дағдыларды қосыңыз.");
+    const r = await LiveAPI.create(); PIN = r.pin; KEY = r.host_key; I = -1; SCORES = {}; STREAK = {}; PER = {};
+    localStorage.setItem("sanzhol.live.host", JSON.stringify({ pin: PIN, t: Date.now() }));
+    R.classList.add("open"); lobby(); $("msg").textContent = "";
+  } catch (e) { $("msg").textContent = "Қате: " + e.message; }
+  $("make").disabled = false;
+};
+
+async function names() { try { return await LiveAPI.players(PIN); } catch (e) { return null; } }
+function lobby() {
+  view(`<h1>📱 Кіру: <span class="url">${esc(joinUrl())}</span></h1><div class="pin">${PIN}</div><p class="sub" style="color:#b8c0e0;font-size:20px">Телефоннан сілтемені ашып PIN мен атыңызды енгізіңіз</p>
+    <div class="names" id="nm"></div><button class="hb" id="st">▶ Бастау (<span id="cn">0</span>)</button><button class="hb gray" id="cl">Жабу</button>`);
+  $("cl").onclick = closeRoom; $("st").onclick = () => nextQ();
+  clearInterval(poll); poll = setInterval(async () => { const p = await names(); if (!p || !$("nm")) return; $("nm").innerHTML = p.map((x) => `<span>${esc(x.name)}</span>`).join(""); $("cn").textContent = p.length; }, 1500);
+}
+function closeRoom() { clearInterval(poll); clearInterval(tick); R.classList.remove("open"); }
+
+async function nextQ() {
+  clearInterval(poll); I++;
+  if (I >= QS.length) return finish();
+  const q = QS[I], o = q.options.map((x) => (q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : "")));
+  q._ok = q.options.findIndex((x) => isRight(q, x)); revealed = false;
+  await setState({ phase: "q", i: I, n: QS.length, t: q.text, o, sec: SEC });
+  endAt = Date.now() + SEC * 1000;
+  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length} · PIN ${PIN}</p><div class="tm" id="tm">${SEC}</div><div class="rq">${rich(q.text)}</div>
+    <div class="ro">${o.map((t, i) => `<div class="c${i}"><i>${LET[i]}</i>${rich(t)}</div>`).join("")}</div>
+    <p id="ac" style="color:#b8c0e0;font-size:22px">Жауап берген: 0</p><button class="hb" id="rv">Жауапты көрсету</button>`);
+  $("rv").onclick = reveal;
+  clearInterval(tick); tick = setInterval(async () => {
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); if ($("tm")) $("tm").textContent = left;
+    if (left % 2 === 0 || left === 0) { try { const a = await LiveAPI.answers(PIN, I); if ($("ac")) $("ac").textContent = "Жауап берген: " + a.length; } catch (e) {} }
+    if (Date.now() >= endAt) reveal();
+  }, 1000);
+}
+
+async function reveal() {
+  if (revealed) return; revealed = true; clearInterval(tick);
+  const q = QS[I]; let ans = [], pl = [];
+  try { ans = await LiveAPI.answers(PIN, I); pl = await LiveAPI.players(PIN); } catch (e) {}
+  const counts = [0, 0, 0, 0];
+  pl.forEach((p) => (SCORES[p.id] = SCORES[p.id] || p.score || 0));
+  pl.forEach((p) => { const e = (PER[p.id] ||= { name: p.name, right: 0, total: 0, skills: {} }); e.name = p.name; e.total++; const s = (e.skills[q.sid] ||= [0, 0]); s[1]++; });
+  ans.forEach((a) => {
+    counts[a.choice]++; if (a.choice === q._ok && PER[a.player_id]) { PER[a.player_id].right++; PER[a.player_id].skills[q.sid][0]++; }
+    if (a.choice === q._ok) { const f = Math.max(0, 1 - a.ms / (SEC * 1000)); STREAK[a.player_id] = (STREAK[a.player_id] || 0) + 1; SCORES[a.player_id] = (SCORES[a.player_id] || 0) + 500 + Math.round(500 * f) + Math.min(5, STREAK[a.player_id] - 1) * 50; }
+    else STREAK[a.player_id] = 0;
+  });
+  pl.forEach((p) => { if (!ans.some((a) => a.player_id === p.id)) STREAK[p.id] = 0; });
+  try { await LiveAPI.setScores(PIN, KEY, SCORES); await setState({ phase: "reveal", i: I, n: QS.length, correct: q._ok }); } catch (e) {}
+  const top = Object.entries(SCORES).map(([id, s]) => [(pl.find((p) => p.id === id) || {}).name || "?", s]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length}</p><div class="rq">${rich(q.text)}</div>
+    <div class="ro">${q.options.map((x, i) => `<div class="c${i} ${i === q._ok ? "right" : "dim"}"><i>${LET[i]}</i>${rich(q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : ""))}<em>${counts[i]}</em></div>`).join("")}</div>
+    <h2>🏆 Үздік бесеу</h2><div class="lbw">${top.map((t, i) => `<div><span>${i + 1}. ${esc(t[0])}</span><b>${t[1]}</b></div>`).join("")}</div>
+    <button class="hb" id="nx">${I + 1 >= QS.length ? "🏁 Аяқтау" : "Келесі сұрақ ▶"}</button>`);
+  $("nx").onclick = nextQ;
+}
+
+async function finish() {
+  let pl = []; try { pl = await LiveAPI.players(PIN); } catch (e) {}
+  try { await setState({ phase: "end", n: QS.length }); } catch (e) {}
+  const med = ["🥇", "🥈", "🥉"];
+  let saved = "";
+  try { const rows = pl.map((p, i) => ({ name: p.name, score: p.score, rank: i + 1, right: (PER[p.id] || {}).right || 0, total: (PER[p.id] || {}).total || 0, skills: (PER[p.id] || {}).skills || {} }));
+    await LiveAPI.save(LiveAPI.tkey(), ($("grp").value || "").trim(), QS.length, [...new Set(QS.map((q) => q.sid))], rows); saved = "✅ Нәтиже сақталды"; }
+  catch (e) { saved = "⚠️ Нәтиже сақталмады (мұғалім коды?): " + e.message; }
+  const sk = {}; QS.forEach((q) => (sk[q.sid] = 1));
+  try { const log = JSON.parse(localStorage.getItem("sanzhol.livelog") || "[]"); log.push({ t: Date.now(), n: pl.length, q: QS.length, skills: Object.keys(sk) }); localStorage.setItem("sanzhol.livelog", JSON.stringify(log.slice(-30))); } catch (e) {}
+  view(`<h1>🏁 Ойын аяқталды!</h1><div class="lbw">${pl.slice(0, 10).map((p, i) => `<div><span>${med[i] || i + 1 + "."} ${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
+    <p style="color:#b8c0e0">Қатысушы: ${pl.length} · ${saved}</p><button class="hb" id="cl">Жабу</button>`);
+  $("cl").onclick = closeRoom;
+}
+</script>
+<script src="engine.js"></script>
+<script src="teachernav.js"></script>
+</body>
+</html>

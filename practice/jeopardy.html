@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — тақырыптар торы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:700}
+  .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
+  .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn.solid{background:#2f7de1;color:#fff}
+  #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 24px;z-index:50}
+  #sheet.open{display:block}
+  .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d2733;padding-bottom:6px;margin-bottom:12px;font-size:15px;gap:12px}
+  .qs{column-gap:28px}.qs.c2{columns:2}
+  .qi{break-inside:avoid;margin:0 0 16px;font-size:16px;line-height:1.5}
+  .qi b.n{margin-right:4px}.qi .sc{color:#7a8794;font-size:11px;margin-right:4px}.nocode .sc{display:none}
+  .qi .o{display:inline-block;margin:2px 14px 0 22px}
+  .qi .ans{display:block;margin:6px 0 0 22px}.qi .ans i{display:inline-block;border-bottom:1px solid #333;min-width:110px;margin:0 4px}
+  table.key{border-collapse:collapse;font-size:15px}table.key td,table.key th{border:1px solid #9aa7b5;padding:3px 10px;text-align:left}
+  body[data-mode="test"] #keyView, body[data-mode="key"] #testView{display:none}
+  @media print{.top,#controls,.noprint{display:none!important}body{background:#fff}#app{max-width:none;padding:0}#sheet.open{position:static;overflow:visible;padding:0}}
+.podium{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:14px 0}.pd{background:#fff9ea;border:2px solid #f0c36d;border-radius:14px;padding:10px 16px;text-align:center;min-width:100px}
+.pd span{font-size:36px;display:block}.pd b{display:block}.pd em{font-style:normal;font-weight:800;color:#1f5fb8;font-size:20px}.pd.p1{padding-top:26px;order:2}.pd.p2{order:1}.pd.p3{order:3}
+body.proj #app{max-width:none;font-size:22px}body.proj .tnav,body.proj #controls{display:none}body.proj .pd b{font-size:28px}body.proj .pd em{font-size:34px}
+table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g td{border:1px solid #dde5ee;padding:6px 10px;text-align:center;background:#fff}table.g th{background:#eef2f7}
+
+#game[hidden]{display:none}
+#game{position:fixed;inset:0;background:#1b1f3b;color:#fff;z-index:50;display:flex;flex-direction:column;padding:14px 22px;font-family:inherit;overflow:auto}
+#game .sb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#game .tmc{background:#2b3160;border:3px solid var(--c);border-radius:14px;padding:6px 16px;text-align:center;min-width:130px}#game .tmc b{display:block;font-size:22px}#game .tmc em{font-style:normal;font-size:34px;font-weight:800}
+#game .gq{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1200px;width:100%;margin:0 auto}#game .qt{font-size:clamp(28px,4.2vw,58px);font-weight:800;text-align:center;margin:14px 0 22px;line-height:1.25}
+#game .go{display:grid;grid-template-columns:1fr 1fr;gap:14px}#game .gopt{border-radius:16px;padding:18px 20px;font-size:clamp(22px,3.2vw,44px);font-weight:700;display:flex;gap:16px;align-items:center;min-height:90px}
+#game .gopt i{font-style:normal;background:rgba(0,0,0,.25);border-radius:10px;width:1.5em;height:1.5em;display:flex;align-items:center;justify-content:center;flex:none}
+#game .o0{background:#e5534b}#game .o1{background:#2f7de1}#game .o2{background:#e8a317;color:#222}#game .o3{background:#2fa35b}
+#game .gopt.dim{opacity:.25}#game .gopt.right{outline:8px solid #fff;transform:scale(1.03)}
+#game .tbar{height:12px;background:#2b3160;border-radius:6px;overflow:hidden;margin:0 auto 6px;width:100%;max-width:1200px}#game .tbar i{display:block;height:100%;background:#e8a317;width:100%}
+#game .ctl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;align-items:center}
+#game .gb{font:inherit;font-weight:800;font-size:22px;padding:12px 26px;border-radius:14px;border:0;cursor:pointer;background:#fff;color:#1b1f3b}#game .gb.alt{background:#2b3160;color:#fff;border:2px solid #fff4}
+#game .aw{border:3px solid var(--c);background:#2b3160;color:#fff;border-radius:14px;padding:10px 18px;font:inherit;font-size:20px;font-weight:800;cursor:pointer}#game .aw.on{background:var(--c);color:#111}
+#game .hint{text-align:center;opacity:.7;font-size:16px}#game .big{font-size:clamp(40px,7vw,90px);text-align:center;font-weight:800}
+.fr{font-size:.9em}
+.jg{display:grid;gap:10px;margin:10px 0}.jh{background:#2b3160;border-radius:12px;padding:12px 8px;text-align:center;font-weight:800;font-size:clamp(14px,1.8vw,24px);display:flex;align-items:center;justify-content:center;min-height:70px}
+.jc{font:inherit;font-weight:800;font-size:clamp(24px,3.4vw,48px);color:#ffd84a;background:#2f4cc0;border:0;border-radius:12px;padding:clamp(8px,1.8vh,22px) 0;cursor:pointer}.jc:disabled{background:#232852;color:transparent;cursor:default}.jc:not(:disabled):hover{background:#4160e0}
+</style>
+</head>
+<body data-mode="test">
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">үй тапсырмасы</span> <a href="diag.html" style="margin-left:14px">Тест жасау</a></header>
+<main id="app">
+  <section id="controls">
+    <h1>🔲 Тақырыптар торы (Jeopardy)</h1>
+    <p class="sub">Дағдыларды таңдаңыз: әр бөлім — бір баған (ең көбі 5), әр бағанда 100–500 ұпайлық 5 ұяшық (жеңілден күрделіге). Командалар кезекпен ұяшық таңдайды, сұрақ толық экранда шығады. Проекторға арналған.</p>
+    <div class="row"><label>Команда саны <select id="bk"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
+    <div class="row" id="bnames"></div>
+    <div id="tree"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="dbtn solid" id="make">▶ Ойынды бастау</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <div id="out"></div>
+  </section>
+  
+</main>
+<div id="game" hidden></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const code = (id) => id.replace("-", ".").toUpperCase();
+const V = Math.floor(Date.now() / 3600000);
+const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+let CUR, BYSEC = {}, TT = {};
+(async () => {
+  addScript("preview.js");
+  const index = await loadJSON("content/index.json"); CUR = await loadJSON("content/curriculum.json");
+  const map = (await loadJSON("content/curriculum-map.json")).map;
+  for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+  for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
+  for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
+  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+  const out = [];
+  for (const g of CUR.grades) {
+    out.push(`<h2>${g.grade}-сынып</h2>`);
+    for (const c of g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length))) {
+      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
+      out.push(`<details><summary>${esc(c.title)} <small>(${n})</small></summary>${c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
+        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("")}</details>`);
+    }
+  }
+  $("tree").innerHTML = out.join("");
+  $("tree").addEventListener("change", upd);
+  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
+  let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
+  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); }
+  upd();
+})();
+try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
+const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
+function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
+
+// ---------------- sounds (WebAudio, no files) and confetti ----------------
+let AC = null, muted = localStorage.getItem("sanzhol.mute") === "1";
+function tone(f, d, t0 = 0, type = "sine", v = 0.15) { if (muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), gn = AC.createGain(), t = AC.currentTime + t0; o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
+const SFX = { tick: () => tone(880, 0.08, 0, "square", 0.08), ding: () => { tone(660, 0.25); tone(990, 0.4, 0.12); }, pop: () => tone(520, 0.12, 0, "triangle", 0.2), boom: () => { tone(90, 0.5, 0, "sawtooth", 0.25); tone(60, 0.6, 0.05, "square", 0.2); }, fan: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.22, i * 0.14, "triangle", 0.2)), sad: () => [392, 349, 311, 262].forEach((f, i) => tone(f, 0.3, i * 0.2, "sine", 0.18)) };
+function confetti() { if (!document.getElementById("cfs")) { const st = document.createElement("style"); st.id = "cfs"; st.textContent = "@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}.cf{position:fixed;top:-40px;z-index:99;font-size:28px;pointer-events:none;animation:cfall 3.2s linear forwards}"; document.head.appendChild(st); } for (let i = 0; i < 45; i++) { const e = document.createElement("span"); e.className = "cf"; e.textContent = ["🎉", "🎊", "⭐", "✨", "🏆"][i % 5]; e.style.left = Math.random() * 100 + "vw"; e.style.animationDelay = Math.random() * 1.2 + "s"; document.body.appendChild(e); setTimeout(() => e.remove(), 5000); } }
+// ---------------- jeopardy board ----------------
+const E = new Proxy({}, { get: (_, k) => window.SanzholEngine[k] });
+const rich = (t) => String(esc(t))
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap">${w}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`)
+  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const TEAMS = [["🦁", "Арыстандар", "#e8a317"], ["🐯", "Жолбарыстар", "#e5534b"], ["🐺", "Қасқырлар", "#9aa7b5"], ["🦅", "Қырандар", "#2f7de1"], ["🐼", "Панда", "#2fa35b"], ["🦊", "Түлкілер", "#d1701a"]];
+const drawNames = () => { const k = +$("bk").value; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
+$("bk").onchange = drawNames; drawNames();
+const LET = ["A", "B", "C", "D"], PTS = [100, 200, 300, 400, 500];
+const secOf = {}; // skill id -> [section id, section title]
+function buildCols(ids) {
+  const sel = new Set(ids), cols = [];
+  for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) {
+    const sk = (BYSEC[x[0]] || []).filter((k) => sel.has(k.id));
+    if (sk.length) cols.push({ t: x[1], sk: sk.sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0)) });
+  }
+  return cols.sort((a, b) => b.sk.length - a.sk.length).slice(0, 5);
+}
+$("make").onclick = async () => {
+  const sk = picked(); if (!sk.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
+  const cols = buildCols(sk); if (!cols.length) { $("msg").textContent = "Бөлім табылмады."; return; }
+  const teams = [...document.querySelectorAll(".tn")].map((x, i) => ({ e: TEAMS[i][0], n: x.value.trim() || TEAMS[i][1], c: TEAMS[i][2], sc: 0 }));
+  $("msg").textContent = "Дайындалуда…"; $("make").disabled = true;
+  for (const col of cols) { col.cells = []; for (let r = 0; r < 5; r++) {
+    // cell r uses the skill at relative difficulty rank r (cycling when the column has few skills); only choice/text questions
+    const pool = col.sk.length >= 5 ? [col.sk[Math.min(col.sk.length - 1, Math.round((r * (col.sk.length - 1)) / 4))]] : [col.sk[r % col.sk.length]]; let q = null;
+    for (const m of pool) { let skill; try { skill = await loadJSON("content/" + m.file); } catch (e) { continue; } for (let t = 0; t < 40 && !q; t++) { try { const c = E.makeQuestion(skill); if ((c.type === "choice" || c.type === "text") && c.options && c.options.length >= 2) q = c; } catch (e) {} } }
+    if (!q) for (const m of col.sk) { if (q) break; let skill; try { skill = await loadJSON("content/" + m.file); } catch (e) { continue; } for (let t = 0; t < 40 && !q; t++) { try { const c = E.makeQuestion(skill); if ((c.type === "choice" || c.type === "text") && c.options && c.options.length >= 2) q = c; } catch (e) {} } }
+    col.cells.push({ q, used: false }); } }
+  $("make").disabled = false; const ok = cols.filter((c) => c.cells.some((x) => x.q));
+  if (!ok.length) { $("msg").textContent = "Бұл дағдылардан таңдау сұрақтары шықпады. Басқа дағдыларды таңдаңыз."; return; }
+  $("msg").textContent = ""; play({ cols: ok, teams, turn: 0 });
+};
+function play(G) {
+  const g = $("game"); g.hidden = false; document.body.style.overflow = "hidden"; try { g.requestFullscreen && g.requestFullscreen(); } catch (e) {}
+  const mb = document.createElement("button"); mb.id = "mute"; mb.style.cssText = "position:fixed;top:8px;right:10px;z-index:60;font-size:22px;background:#2b3160;color:#fff;border:2px solid #fff4;border-radius:10px;padding:4px 10px;cursor:pointer"; const mset = () => (mb.textContent = muted ? "🔇" : "🔊"); mset(); mb.onclick = () => { muted = !muted; localStorage.setItem("sanzhol.mute", muted ? "1" : "0"); mset(); if (!muted) SFX.pop(); }; document.body.appendChild(mb);
+  const quit = () => { mb.remove(); g.hidden = true; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen(); };
+  const sb = () => `<div class="sb">${G.teams.map((t, i) => `<div class="tmc" style="--c:${t.c};${i === G.turn ? "box-shadow:0 0 0 4px #fff" : ""}"><b>${t.e} ${esc(t.n)}${i === G.turn ? " 👈" : ""}</b><em>${t.sc}</em></div>`).join("")}</div>`;
+  function grid() {
+    const left = G.cols.reduce((a, c) => a + c.cells.filter((x) => x.q && !x.used).length, 0);
+    if (!left) return fin();
+    g.innerHTML = `${sb()}<div class="gq"><div class="hint">Кезек: ${G.teams[G.turn].e} ${esc(G.teams[G.turn].n)} — ұяшық таңда</div>
+      <div class="jg" style="grid-template-columns:repeat(${G.cols.length},1fr)">${G.cols.map((c) => `<div class="jh">${esc(c.t)}</div>`).join("")}${PTS.map((p, r) => G.cols.map((c, ci) => { const x = c.cells[r]; return `<button class="jc" data-c="${ci}" data-r="${r}" ${!x.q || x.used ? "disabled" : ""}>${x.q && !x.used ? p : ""}</button>`; }).join("")).join("")}</div>
+      <div class="ctl"><button class="gb alt" id="qt2">✕ Шығу</button></div></div>`;
+    g.querySelectorAll(".jc").forEach((b) => (b.onclick = () => ask(+b.dataset.c, +b.dataset.r)));
+    document.getElementById("qt2").onclick = () => { if (confirm("Ойыннан шығасыз ба?")) quit(); };
+  }
+  function ask(ci, r) {
+    const x = G.cols[ci].cells[r], q = x.q, pts = PTS[r]; x.used = true; SFX.pop();
+    const opts = q.options.map((o, i) => `<div class="gopt o${i}" data-i="${i}"><i>${LET[i]}</i><span>${q.type === "text" ? rich(o) : esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")}</span></div>`).join("");
+    g.innerHTML = `${sb()}<div class="gq"><div class="hint">${esc(G.cols[ci].t)} · ${pts} ұпай · жауап беретін команда: ${G.teams[G.turn].e} ${esc(G.teams[G.turn].n)}</div><div class="qt">${rich(q.text)}</div><div class="go">${opts}</div>
+      <div class="ctl"><button class="gb" id="rv">Жауапты көрсету (Бос орын)</button></div></div>`;
+    document.getElementById("rv").onclick = () => { SFX.ding();
+      g.querySelectorAll(".gopt").forEach((el) => { const o = q.options[+el.dataset.i]; const ok = q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9; el.classList.add(ok ? "right" : "dim"); });
+      const ctl = g.querySelector(".ctl");
+      ctl.innerHTML = `<span class="hint" style="width:100%">Команда дұрыс жауап бердіңіз бе?</span><button class="gb" id="yes" style="background:#2fa35b;color:#fff">✓ Дұрыс +${pts}</button><button class="gb" id="no" style="background:#e5534b;color:#fff">✗ Қате −${pts / 2}</button>`;
+      const done = (d) => { if (d > 0) SFX.pop(); else SFX.boom(); G.teams[G.turn].sc += d; G.turn = (G.turn + 1) % G.teams.length; grid(); };
+      document.getElementById("yes").onclick = () => done(pts); document.getElementById("no").onclick = () => done(-pts / 2);
+    };
+  }
+  function fin() { SFX.fan(); confetti(); fin0(); }
+  function fin0() {
+    const r = [...G.teams].sort((a, b) => b.sc - a.sc), med = ["🥇", "🥈", "🥉"];
+    g.innerHTML = `<div class="gq"><div class="big">🏆 Жеңімпаздар!</div><div class="sb" style="margin:24px 0">${r.map((t, i) => `<div class="tmc" style="--c:${t.c};min-width:200px;${i === 0 ? "transform:scale(1.2);margin:0 14px" : ""}"><span style="font-size:48px">${med[i] || ""}</span><b>${t.e} ${esc(t.n)}</b><em>${t.sc}</em></div>`).join("")}</div><div class="ctl"><button class="gb" id="ex">Жабу</button></div></div>`;
+    document.getElementById("ex").onclick = quit;
+  }
+  document.onkeydown = (e) => { if (g.hidden || e.code !== "Space") return; const rv = document.getElementById("rv"); if (rv) { e.preventDefault(); rv.click(); } };
+  grid();
+}
+</script>
+<script src="engine.js"></script>
+<script src="teachernav.js"></script>
+</body>
+</html>

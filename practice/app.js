@@ -30,6 +30,7 @@ async function load(path) {
 }
 
 async function route() {
+  try { seasonRoll(); } catch (e) {}
   applyUi();
   const [, page, a] = location.hash.split("/");
   window.scrollTo(0, 0);
@@ -44,8 +45,17 @@ async function route() {
     if (page === "review") return reviewPage(index);
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
+    if (page === "map") return mapPage(index);
+    if (page === "cards") return cardsPage(index);
+    if (page === "season") return seasonPage();
     if (page === "placement") return placementPage(index);
     if (page === "duel") return duelPage(index, a);
+    if (page === "quiz") return quizPage(index, a);
+    if (page === "team") return teamPage(a);
+    if (page === "goal") return goalPage(a);
+    if (page === "prize") return prizePage(a);
+    if (page === "shelf") return shelfPage(a);
+    if (page === "mini") return a ? miniPlay(index, a) : miniHome(index);
     if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
@@ -63,15 +73,16 @@ async function route() {
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
-  app.innerHTML = `<div id="nextcard"></div>${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `<div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
       ${cfg().drill === false ? "" : tile("#/drill", "⚡", "Жылдам", "60 секунд")}
-      ${tile("#/path", "🧭", "Менің жолым", "тараулар бойынша")}
+      ${tile("#/map", "🗺", "Карта", "тараулар жолы")}
       ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
       ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
       ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
+      ${tile("#/mini", "🎮", "Мини-ойын", "тірі қал, уақытқа қарсы")}
     </div>
     ${cfg().quests ? questBox() : ""}${rewardsBox()}
     <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a></div>
@@ -109,13 +120,39 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   return `<div class="today"><b>📋 Бүгін</b> <small class="sub">${rows.length} оқушы · деректер ${newest}</small>${items.length ? `<ul>${items.join("")}</ul>` : `<p class="sub">✅ Бәрі жақсы: шұғыл ештеңе жоқ.</p>`}</div>`;
 }
 
+// ---- Auto homework: next week's homework from the weakest skills of a group, one click
+function autoHwBox() {
+  const reps = store.get("sanzhol.practice", []); if (!reps.length) return "";
+  const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
+  return `<div class="today" style="border-color:#9bd3ac"><b>⚡ Келесі апта үшін үй тапсырмасы</b><p class="sub">Топтың ең әлсіз дағдыларынан тапсырманы өзі жасайды. Мерзімі — 7 күн.</p>
+    <select id="ahg" style="font-size:16px;padding:6px">${groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select>
+    <button class="btn" id="ahgo" style="margin-top:8px">Жасау</button><div id="ahout"></div></div>`;
+}
+function bindAutoHw(index) {
+  const go = document.getElementById("ahgo"); if (!go) return;
+  go.onclick = () => {
+    const g = document.getElementById("ahg").value, today = new Date().toISOString().slice(0, 10), latest = {};
+    for (const x of store.get("sanzhol.practice", [])) if ((x.group || "") === g && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
+    const cnt = {}; for (const r of Object.values(latest)) for (const y of r.s) if (!y[2] && y[1] < 60) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
+    let ids = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([id]) => id).filter((id) => findSkill(index, id)).slice(0, 5);
+    const out = document.getElementById("ahout");
+    if (ids.length < 3) { out.innerHTML = `<p class="sub">Әлсіз дағдылар аз (${ids.length}). «Үй тапсырмасы» бетінде өзіңіз таңдаңыз.</p><a class="btn alt" href="homework.html" style="display:block;text-align:center;text-decoration:none">Қолмен жасау</a>`; return; }
+    const A = store.get("sanzhol.assign", []), mt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45, due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    const d = { id: "h" + Date.now().toString(36), t: "Қайталау: " + ids.length + " дағды", g, d: due, m: "n", n: 5, mt, sk: ids };
+    A.push({ ...d, created: today, auto: true }); store.set("sanzhol.assign", A);
+    const link = new URL("./#/hw/" + packJ(d), location.href).href, msg = `Үй тапсырмасы (${due} дейін): ${link}`;
+    out.innerHTML = `<p class="sub">Дайын: ${ids.map((id) => esc(code(id))).join(", ")}. Сілтемені оқушыларға жіберіңіз.</p><textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea>
+      <a class="btn" target="_blank" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a>`;
+  };
+}
 function teacherPage(index) {
   const L = (href, t, sub) => `<a class="card" href="${href}"><b>${t}</b><span>${sub}</span></a>`;
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}
-    <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
-    <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
-    <h2>3. Қызықтыру</h2>${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}${autoHwBox()}
+    <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("game-hub.html", "🎮 Сынып ойындары (22 ойын)", "Бәйге, футбол, көкпар, арқан тартыс, бастық шайқасы, жұмбақ қораптар және т.б.: проекторға")}${L("jeopardy.html", "🔲 Тақырыптар торы (Jeopardy)", "Бағандар — тақырыптар, ұяшықтар — 100–500 ұпай; командалар кезекпен таңдайды, проекторға арналған")}${L("board.html", "📽 Тақта ойыны (командалық, проектор үшін)", "Сұрақтар үлкен экранда, командалар талқылап жауап береді, сіз ұпай бересіз; телефон керек емес")}${L("quiz.html", "🎯 Сынып викторинасы (Kahoot сияқты)", "Тақырып таңдаңыз: оқушылар бірдей сұрақтарды уақытпен шешеді, жеңімпаздар тақтасы шығады")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
+    <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("class-report.html", "Сынып есебі (әкімшілікке)", "Бір беттік есеп: белсенділік, минут, үй тапсырмасы, қиын дағдылар")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
+    <h2>3. Қызықтыру</h2>${L("trophies.html", "🏆 Сынып кубоктары", "Ойын жеңістері мен мақсаттар осында кубок болып жиналады; оқушыларға сілтеме")}${L("class-goal.html", "🌡 Сыныптың ортақ мақсаты", "Бүкіл сынып бірге жинайтын мақсат: термометр толғанда сыйлық")}${L("teams.html", "👥 Командалар", "Сыныпты теңдестірілген командаларға бөліңіз; команданың апталық еңбек есебі")}${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
     <h2>Мазмұн</h2>${L("studio.html", "Контент студиясы", "Дағдыларды өңдеу")}`;
+  bindAutoHw(index);
 }
 
 const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.skills.length;
@@ -319,6 +356,186 @@ function duelSummary(R) {
   document.getElementById("dcp").onclick = async () => { try { await navigator.clipboard.writeText(share); document.getElementById("dcp").textContent = "Көшірілді ✓"; } catch (e) { prompt("Көшіріңіз:", share); } };
   addXP(10);
 }
+// ---- Daily reminder: downloads a calendar file with a repeating daily event and an alarm
+function remBox() {
+  return `<h2>⏰ Күнделікті еске салу</h2><div class="uibox"><div class="uirow"><span>Жаттығу уақыты</span><input type="time" id="remt" value="${esc(store.get("sanzhol.remTime", "17:00"))}" style="font-size:18px;padding:6px"></div>
+    <div class="uirow"><button class="btn" id="remgo" style="margin:0">Күнтізбеге қосу</button></div><p class="sub" style="margin:4px 0 8px">Телефонның күнтізбесіне күн сайын қайталанатын еске салғыш қосылады. Файлды ашқанда «Қосу» батырмасын басыңыз.</p></div>`;
+}
+function bindRem() {
+  const go = document.getElementById("remgo"); if (!go) return;
+  go.onclick = () => {
+    const t = document.getElementById("remt").value || "17:00", [h, m] = t.split(":").map(Number); store.set("sanzhol.remTime", t);
+    const d = new Date(), p2 = (n) => String(n).padStart(2, "0"), ymd = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, end = new Date(2000, 0, 1, h, m + 15);
+    const url = new URL("./", location.href).href, stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanzhol//KK", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:sanzhol-daily-reminder@sanzhol", `DTSTAMP:${stamp}`,
+      `DTSTART:${ymd}T${p2(h)}${p2(m)}00`, `DTEND:${ymd}T${p2(end.getHours())}${p2(end.getMinutes())}00`, "RRULE:FREQ=DAILY", "SUMMARY:Санжол: 10 минут математика", `DESCRIPTION:Бүгінгі қайталау мен күндік мақсатты орында. ${url}`, `URL:${url}`,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Санжол: математика жаттығуының уақыты!", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })); a.download = "sanzhol-eske-salu.ics"; document.body.appendChild(a); a.click(); a.remove();
+    go.textContent = "Файл жүктелді ✓";
+  };
+}
+// ---- Class quiz (Kahoot-style, no server): same questions for everybody, timed, speed + streak points; result code goes to the teacher
+function quizPage(index, codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.k || !d.k.length || !d.n) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  const prof = store.get("sanzhol.profile", {});
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 ${esc(d.t)}</h1>
+    <p class="sub">${d.n} сұрақ, әрқайсысына ${d.sec} секунд. Жылдам әрі дұрыс жауап көп ұпай береді, қатарынан дұрыс жауап қосымша ұпай. Кідіртуге болмайды!</p>
+    <label class="sub">Аты-жөнің<input id="qn" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 12px" value="${esc(prof.n || "")}"></label>
+    <button class="btn" id="qgo">Бастау</button>`;
+  document.getElementById("qgo").onclick = () => {
+    const me = document.getElementById("qn").value.trim(); if (!me) { document.getElementById("qn").focus(); return; }
+    store.set("sanzhol.profile", Object.assign(prof, { n: me }));
+    const queue = Array.from({ length: d.n }, (_, i) => d.k[i % d.k.length]);
+    reviewNext({ index, queue, i: -1, res: [], retried: new Set(), quiz: { d, me, pts: 0, streak: 0, ok: 0, t0: Date.now(), qt: 0, timer: null, cur: null } });
+  };
+}
+function quizStartTimer(s) {
+  const Q = s.review.quiz; Q.cur = s; Q.qt = Date.now(); clearTimeout(Q.timer);
+  app.insertAdjacentHTML("afterbegin", `<div class="qtimer" id="qtimer"><i style="width:100%"></i></div>`);
+  const bar = document.querySelector("#qtimer i"); requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${Q.d.sec}s linear`; bar.style.width = "0%"; }));
+  Q.timer = setTimeout(() => { if (!s.done && Q.cur === s && document.getElementById("qtimer")) answer(s, "__t", null); }, Q.d.sec * 1000);
+}
+function quizScore(s, right, timeout) { // returns the HTML note for this question
+  const Q = s.review.quiz; clearTimeout(Q.timer);
+  const el = Math.min(Q.d.sec * 1000, Date.now() - Q.qt); let gain = 0;
+  if (right) { Q.streak++; Q.ok++; gain = Math.round(1000 * (1 - el / (2 * Q.d.sec * 1000))) + Math.min(Q.streak - 1, 5) * 100; } else Q.streak = 0;
+  Q.pts += gain;
+  return `<div class="fb ${right ? "good" : "miss"}">${timeout ? "⏰ Уақыт бітті. " : ""}${right ? `+${gain} ұпай${Q.streak > 1 ? ` · 🔥 ${Q.streak} қатар` : ""}` : "0 ұпай"} <small style="float:right">${Q.pts}</small></div>`;
+}
+async function quizSummary(R) {
+  const Q = R.quiz, N = R.queue.length, tt = Math.round((Date.now() - Q.t0) / 1000);
+  const rep = { q: Q.d.id, n: Q.me, g: Q.d.g || "", sc: Q.pts, ok: Q.ok, N, tt };
+  const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const codeStr = "QZ1." + b64u(new TextEncoder().encode(JSON.stringify(rep))), msg = `Санжол викторинасы «${Q.d.t}»: ${Q.me} — ${Q.pts} ұпай (${Q.ok}/${N})\n${codeStr}`;
+  addXP(Math.min(60, Math.round(Q.pts / 200)));
+  app.innerHTML = `<div class="big">${Q.ok >= N * 0.8 ? "🏆" : "💪"}</div><div class="score">${Q.pts} ұпай</div><p class="sub" style="text-align:center">${Q.ok} / ${N} дұрыс · ${tt} секунд</p>
+    <p class="sub">Мына кодты мұғалімге жібер: ол жеңімпаздар тақтасын көрсетеді.</p><textarea id="qzc" readonly style="width:100%;height:80px;font:12px monospace;box-sizing:border-box">${esc(codeStr)}</textarea>
+    <a class="btn" target="_blank" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a><button class="btn alt" id="qzcp">Көшіру</button>
+    <a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
+  document.getElementById("qzcp").onclick = async () => { try { await navigator.clipboard.writeText(codeStr); document.getElementById("qzcp").textContent = "Көшірілді ✓"; } catch (e) { document.getElementById("qzc").select(); } };
+}
+// ---- Teams (student side): open the teacher's team link, pick your name, see your team on the home page
+function teamPage(codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.t || !d.t.length) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👥 Командалар</h1><p class="sub">${esc(d.g || "")} тобы. Өз атыңды бас:</p>` +
+    d.t.map((t, i) => `<div class="card" style="border-color:${esc(t.c)}"><b>${esc(t.e)} ${esc(t.n)}</b>${t.m.map((m) => `<button class="btn alt tmbtn" data-i="${i}" data-n="${esc(m)}" style="margin:4px 0">${esc(m)}</button>`).join("")}</div>`).join("");
+  app.querySelectorAll(".tmbtn").forEach((b) => (b.onclick = () => { const t = d.t[+b.dataset.i]; store.set("sanzhol.myteam", { g: d.g, e: t.e, n: t.n, c: t.c, m: t.m, me: b.dataset.n }); store.set("sanzhol.profile", Object.assign(store.get("sanzhol.profile", {}), { n: b.dataset.n, g: d.g })); location.hash = "#/"; }));
+}
+function teamChip() {
+  const t = store.get("sanzhol.myteam", null); if (!t) return "";
+  return `<div class="card" style="border-color:${esc(t.c)};background:#fff"><b>${esc(t.e)} ${esc(t.n)} командасы</b><span>${t.m.map((m) => (m === t.me ? "<u>" + esc(m) + "</u>" : esc(m))).join(", ")}</span><span style="display:block;margin-top:4px">Апталық мақсатқа бәрі қосылса, команда жеңеді! 💪</span></div>`;
+}
+// ---- Class goal thermometer (student side): snapshot link from the teacher, shown on the home page
+function goalPage(codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.tg) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  store.set("sanzhol.goalsnap", d); location.hash = "#/";
+}
+function goalChip() {
+  const d = store.get("sanzhol.goalsnap", null); if (!d) return "";
+  const pc = Math.min(100, Math.round((100 * d.cur) / d.tg));
+  return `<div class="card" style="background:#fff"><b>🌡 Сыныптың ортақ мақсаты</b><span>${d.cur} / ${d.tg} ${esc(d.t)} · ${pc >= 100 ? "🎉 орындалды!" : "мерзімі " + esc(d.un)}</span><div class="mini" style="margin-top:8px;height:14px"><i style="width:${pc}%"></i></div>${d.rw ? `<span style="display:block;margin-top:6px">🎁 ${esc(d.rw)}</span>` : ""}<small class="sub">Деректер: ${esc(d.asof)}. Әрбір дұрыс жауап бүкіл сыныпқа көмектеседі!</small></div>`;
+}
+// ---- Collectible cards: one animal card per chapter; rarity grows with the share of mastered skills (1+ = bronze, 50% = silver, 100% = gold)
+const CARD_ANIMALS = ["🦁", "🐯", "🐺", "🦅", "🐼", "🦊", "🐘", "🦒", "🐬", "🦉", "🐻", "🦄", "🐉", "🦋", "🐢", "🦓", "🐧", "🦈", "🐆", "🦜", "🐨", "🦦", "🦔", "🐙"];
+const CARD_TIERS = [["", "Жабық"], ["bronze", "Қола"], ["silver", "Күміс"], ["gold", "Алтын"]];
+const cardTier = (done, tot) => (!done ? 0 : done >= tot ? 3 : done * 2 >= tot ? 2 : 1);
+async function cardsPage(index) {
+  const P = await pathData(index), seen = store.get("sanzhol.cardseen", {}), next = { ...seen };
+  let h = 0, got = 0, gold = 0;
+  const cards = P.map((c, i) => {
+    const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, t = cardTier(done, tot), an = CARD_ANIMALS[[...c.chap.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % CARD_ANIMALS.length];
+    if (t) got++; if (t === 3) gold++; const fresh = t > (seen[c.chap.id] || 0); next[c.chap.id] = t;
+    return { grade: c.grade, html: `<a class="ccard ${CARD_TIERS[t][0]}${fresh ? " fresh" : ""}" href="#/chapter/${c.chap.id}"><i>${t ? an : "❓"}</i><b>${esc(c.chap.title)}</b><span>${t ? CARD_TIERS[t][1] + " · " : ""}${done}/${tot}</span>${fresh ? "<em>ЖАҢА!</em>" : ""}</a>` };
+  });
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🃏 Карточкаларым</h1><p class="sub">Әр тарауда өз жануарың бар. Бірінші дағдыны игерсең — қола, тараудың жартысын игерсең — күміс, толық игерсең — алтын карточка! ${got} / ${cards.length} ашылды · 🥇 ${gold}</p>` +
+    [...new Set(cards.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2><div class="cgrid">${cards.filter((c) => c.grade === gr).map((c) => c.html).join("")}</div>`).join("");
+  store.set("sanzhol.cardseen", next);
+}
+// ---- Seasons: 28-day seasons with a theme; the season medal is for EFFORT (active days), not for talent
+const SEASONS = [["🌱", "Көктем бастамасы"], ["🚀", "Ғарыш экспедициясы"], ["🏔", "Тау шыңы"], ["🌊", "Мұхит тереңдігі"], ["🏰", "Ортағасыр қамалы"], ["🌋", "Жанартау"], ["🦖", "Динозавр заманы"], ["🎪", "Цирк"]];
+const SEASON0 = Date.UTC(2026, 0, 5), SEASON_LEN = 28;
+function seasonInfo(day = dayKey()) {
+  const n = Math.floor((Date.parse(day) - SEASON0) / 864e5), id = Math.floor(n / SEASON_LEN), st = new Date(SEASON0 + id * SEASON_LEN * 864e5);
+  return { id, from: st.toISOString().slice(0, 10), to: new Date(+st + (SEASON_LEN - 1) * 864e5).toISOString().slice(0, 10), left: SEASON_LEN - (n - id * SEASON_LEN), th: SEASONS[((id % SEASONS.length) + SEASONS.length) % SEASONS.length] };
+}
+const SEASON_TIERS = [[8, "🥉", "Қола"], [16, "🥈", "Күміс"], [24, "🥇", "Алтын"]];
+const seasonDays = (si) => store.get("sanzhol.days", []).filter((d) => d >= si.from && d <= si.to).length;
+const seasonMedal = (n) => SEASON_TIERS.filter((t) => n >= t[0]).pop();
+function seasonRoll() { // archive finished seasons the first time the app is opened afterwards
+  const cur = seasonInfo(), hist = store.get("sanzhol.seasons", {}), last = store.get("sanzhol.seasonlast", cur.id);
+  for (let id = last; id < cur.id; id++) { const f = new Date(SEASON0 + id * SEASON_LEN * 864e5), si = seasonInfo(f.toISOString().slice(0, 10)), n = seasonDays(si), m = seasonMedal(n); if (n) hist[id] = { n, m: m ? m[1] : "" }; if (m) setTimeout(() => toast(`${m[1]} <b>Маусым аяқталды!</b> ${esc(si.th[1])}: ${n} белсенді күн`), 1500); }
+  store.set("sanzhol.seasons", hist); store.set("sanzhol.seasonlast", cur.id);
+}
+function seasonPage() {
+  const si = seasonInfo(), n = seasonDays(si), m = seasonMedal(n), nx = SEASON_TIERS.find((t) => n < t[0]), hist = store.get("sanzhol.seasons", {});
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>${si.th[0]} Маусым: ${esc(si.th[1])}</h1><p class="sub">Маусым 4 апта (28 күн) жалғасады: ${si.from} — ${si.to}. Қалды: ${si.left} күн. Медаль күшке емес, <b>еңбекке</b> беріледі: қанша күн жаттықсаң, сонша!</p>
+    <div class="card" style="background:#fff"><b>${m ? m[1] + " " + m[2] + " медаль" : "Медаль әлі жоқ"}</b><span>${n} белсенді күн · 28 күннің ішінде</span><div class="mini" style="margin:8px 0;height:16px"><i style="width:${Math.min(100, (n / 24) * 100)}%"></i></div>
+      <span>${SEASON_TIERS.map((t) => `${n >= t[0] ? t[1] : "⚪"} ${t[0]} күн`).join(" · ")}</span>${nx ? `<span style="display:block;margin-top:6px">Келесі медальға ${nx[0] - n} күн қалды 💪</span>` : `<span style="display:block;margin-top:6px">🎉 Ең жоғары медаль алынды!</span>`}</div>
+    <h2>Өткен маусымдар</h2>${Object.keys(hist).length ? Object.keys(hist).sort((a, b) => b - a).map((id) => { const si2 = seasonInfo(new Date(SEASON0 + id * SEASON_LEN * 864e5).toISOString().slice(0, 10)); return `<p class="sub">${si2.th[0]} ${esc(si2.th[1])} · ${hist[id].n} күн · ${hist[id].m || "—"}</p>`; }).join("") : '<p class="sub">Әлі аяқталған маусым жоқ.</p>'}`;
+}
+// ---- Game prizes: a team prize link from the teacher's game (XP + game medal, claimed once); never touches mastery scores
+function prizePage(codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.i || !d.xp) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  const med = store.get("sanzhol.gamemedals", []), done = med.some((x) => x.i === d.i);
+  if (!done) { med.push({ i: d.i, f: d.f, m: d.m, t: d.t, d: d.d }); store.set("sanzhol.gamemedals", med.slice(-100)); addXP(Math.min(60, +d.xp || 0)); }
+  app.innerHTML = `<div class="big">${esc(d.m)}</div><h1 style="text-align:center">${done ? "Сыйлық бұрын алынған" : "🎁 Сыйлық алынды!"}</h1><p class="sub" style="text-align:center">${esc(d.f)} · ${esc(d.t)} командасы · ${esc(d.d)}</p>${done ? "" : `<div class="score">+${Math.min(60, +d.xp || 0)} XP</div>`}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/me">Жетістіктерім</a>`;
+}
+function gameMedalsBox() {
+  const med = store.get("sanzhol.gamemedals", []); if (!med.length) return "";
+  return `<h2>🎮 Ойын медальдары (${med.length})</h2><div class="card" style="background:#fff"><span style="font-size:30px;letter-spacing:4px">${med.slice(-12).reverse().map((x) => esc(x.m)).join(" ")}</span><span>Соңғысы: ${esc(med[med.length - 1].f)} · ${esc(med[med.length - 1].d)}</span></div>`;
+}
+// ---- Class trophy shelf (student side): snapshot link from the teacher, shown on the home page
+function shelfPage(codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.t) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  store.set("sanzhol.shelf", d); location.hash = "#/";
+}
+function shelfChip() {
+  const d = store.get("sanzhol.shelf", null); if (!d || !d.t.length) return "";
+  return `<div class="card" style="background:linear-gradient(#fff7ea,#ffe9c4);border-color:#d9a85c"><b>🏆 ${esc(d.g || "Сынып")} кубоктары (${d.t.length})</b><span style="font-size:30px;letter-spacing:3px">${d.t.slice(-8).map((x) => esc(x.i)).join(" ")}</span><span>Соңғысы: ${esc(d.t[d.t.length - 1].n)}</span></div>`;
+}
+// ---- Solo mini-games for phones: "Тірі қал" (3 lives, rising difficulty) and "Уақытқа қарсы" (10 questions, fastest time, +5 s per mistake)
+function miniPool(index) {
+  const all = []; for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) all.push(s);
+  const seen = all.filter((s) => (progress[s.id] || {}).last);
+  return seen.length >= 6 ? seen : all.filter((s) => (s.difficulty || 3) <= 3).slice(0, 120);
+}
+function miniHome(index) {
+  const m = store.get("sanzhol.mini", {});
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎮 Мини-ойындар</h1><p class="sub">Қысқа ойындар: ойнап жүріп жаттығасың.</p>
+    <a class="card" href="#/mini/survive" style="text-decoration:none;color:inherit"><b>❤️ Тірі қал</b><span>3 жан. Сұрақтар біртіндеп қиындай береді. Қанша дұрыс жауап бере аласың?</span><span>Рекордың: <b>${m.survive || 0}</b></span></a>
+    <a class="card" href="#/mini/race" style="text-decoration:none;color:inherit"><b>⏱ Уақытқа қарсы</b><span>10 сұрақ, мүмкіндігінше тез. Әр қате — +5 секунд.</span><span>Рекордың: <b>${m.race ? m.race + " с" : "—"}</b></span></a>
+    <a class="card" href="#/drill" style="text-decoration:none;color:inherit"><b>⚡ Жылдам (60 секунд)</b><span>Бір минутта қанша есеп шығарасың?</span></a>`;
+}
+async function miniPlay(index, mode) {
+  const pool = miniPool(index), cache = {}; const S = { mode, n: 0, right: 0, lives: 3, wrong: 0, t0: Date.now(), left: 10 };
+  const pickSkill = () => { let d = mode === "survive" ? Math.min(5, 1 + Math.floor(S.n / 4)) : 0; let c = d ? pool.filter((s) => (s.difficulty || 3) === d) : pool; if (!c.length) c = pool; return c[Math.floor(Math.random() * c.length)]; };
+  async function nextQ() {
+    let q = null, tries = 0;
+    while (!q && tries++ < 30) { const meta = pickSkill(); try { const sk = cache[meta.id] || (cache[meta.id] = await load("content/" + meta.file)); const c = E.makeQuestion(sk); if (c.type === "choice" || c.type === "text" || (c.type === "number" && c.fields.length === 1)) q = c; } catch (e) {} }
+    if (!q) { app.innerHTML = `<a class="back" href="#/mini">← Мини-ойындар</a><p>Сұрақ табылмады.</p>`; return; }
+    const head = mode === "survive" ? `<p class="sub">${"❤️".repeat(S.lives)}${"🖤".repeat(3 - S.lives)} · дұрыс: <b>${S.right}</b></p>` : `<p class="sub">Сұрақ ${S.n + 1} / 10 · ⏱ <b id="mt">0</b> с · қате: ${S.wrong}</p>`;
+    let body = `<a class="back" href="#/mini">← Шығу</a>${head}<p class="q">${rich(q.text)}</p>`;
+    if (q.type === "text") body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
+    else if (q.type === "choice") body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
+    else body += `<input class="num" id="mi" inputmode="decimal" autocomplete="off" style="width:100%;box-sizing:border-box"><button class="btn" id="mok" style="margin-top:8px">Жауап беру</button>`;
+    app.innerHTML = body + `<div id="mmsg"></div>`;
+    let done = false; const fin = (resp, btn) => { if (done) return; done = true; const ok = E.check(q, resp); S.n++; if (ok) S.right++; else if (mode === "survive") S.lives--; else S.wrong++;
+      if (btn) btn.classList.add(ok ? "right" : "wrong"); document.getElementById("mmsg").innerHTML = ok ? `<div class="fb good">✅</div>` : `<div class="fb miss">❌ Дұрыс жауап: ${rich(E.correctText(q))}</div>`;
+      app.querySelectorAll(".opt").forEach((x) => (x.disabled = true));
+      setTimeout(() => { if ((mode === "survive" && S.lives <= 0) || (mode === "race" && S.n >= 10)) return end(); nextQ(); }, ok ? 500 : 1500); };
+    app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(q.type === "text" ? b.dataset.t : Number(b.dataset.v), b)));
+    const mi = document.getElementById("mi"); if (mi) { const go = () => fin([mi.value], null); document.getElementById("mok").onclick = go; mi.onkeydown = (e) => { if (e.key === "Enter") go(); }; mi.focus(); }
+    const mt = document.getElementById("mt"); if (mt) { const iv = setInterval(() => { if (!document.getElementById("mt")) return clearInterval(iv); mt.textContent = Math.round((Date.now() - S.t0) / 1000); }, 500); }
+  }
+  function end() {
+    const m = store.get("sanzhol.mini", {}); let line;
+    if (mode === "survive") { const best = S.right > (m.survive || 0); if (best) m.survive = S.right; line = `<div class="score">${S.right}</div><p class="sub" style="text-align:center">дұрыс жауап${best && S.right ? " · 🎉 жаңа рекорд!" : ""}</p>`; addXP(Math.min(30, S.right * 2)); }
+    else { const tm = Math.round((Date.now() - S.t0) / 1000) + S.wrong * 5, best = !m.race || tm < m.race; if (best) m.race = tm; line = `<div class="score">${tm} с</div><p class="sub" style="text-align:center">${S.wrong} қате (+${S.wrong * 5} с)${best ? " · 🎉 жаңа рекорд!" : " · рекорд: " + m.race + " с"}</p>`; addXP(Math.max(0, 20 - S.wrong * 4)); }
+    store.set("sanzhol.mini", m);
+    app.innerHTML = `<div class="big">${mode === "survive" ? "❤️" : "⏱"}</div>${line}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/mini/${mode}" onclick="setTimeout(()=>location.reload(),0)">Қайта ойнау</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="#/mini">Мини-ойындар</a>`;
+  }
+  nextQ();
+}
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [
   { ic: "👋", t: "Санжолға қош келдің!", x: "Мұнда математиканы ойнап жаттығасың. Басты беттегі үлкен көк батырма сені келесі қадамға апарады." },
@@ -477,16 +694,16 @@ function recordPractice(right) {
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}<h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}${gameMedalsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
-    ${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
+    ${remBox()}${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
     <label class="sub">Аты-жөнің<input id="pn" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 8px" value="${esc(store.get("sanzhol.profile", {}).n || "")}"></label>
     <label class="sub">Тобың (мысалы 6А)<input id="pg" class="num" style="width:100%;box-sizing:border-box;margin:4px 0 8px" value="${esc(store.get("sanzhol.profile", {}).g || "")}"></label>
     <button class="btn" id="mkrep">Есеп жасау</button><div id="repout"></div>
         <div class="badges">${BADGES.map((b) => `<div class="badge${got[b.id] ? " on" : ""}"><i>${got[b.id] ? b.icon : "🔒"}</i><b>${esc(b.name)}</b><span>${got[b.id] ? "Ашылды: " + got[b.id] : esc(b.how)}</span></div>`).join("")}</div>`;
   document.getElementById("mycert").onclick = (e) => { e.preventDefault(); const pr = store.get("sanzhol.profile", {}), L = lvlOf(stats.xp); location.href = "certificate.html#" + new URLSearchParams({ n: pr.n || "", a: `${L}-деңгейге жеткені үшін · ${rankOf(L)}`, s: `${stats.xp} XP · ${mastered()} дағды игерілді` }); };
-  bindChest(); bindUi(index);
+  bindChest(); bindUi(index); bindRem();
   document.getElementById("goalsel").onchange = (e) => { store.set("sanzhol.goal", +e.target.value); mePage(index); };
   const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   document.getElementById("mkrep").onclick = async () => {
@@ -537,9 +754,27 @@ async function nextCard(index) {
     ? `<a class="hero2" href="#/skill/${nx.id}"><small>Жалғастыр</small><b>${code(nx.id)} ${esc(nx.title)}</b><span>${esc(ch.chap.title)}</span><i>Бастау →</i></a>`
     : `<a class="hero2" href="#/placement"><small>Бастайық!</small><b>Деңгейіңді анықта</b><span>Қысқа тест: қай тараудан бастау керек</span><i>Бастау →</i></a>`;
 }
+// ---- Chapter map: a winding trail of chapters coloured by progress; "you are here" marks the chapter to continue
+async function mapPage(index) {
+  const P = await pathData(index);
+  let lastId = null, lastT = 0;
+  for (const [id, pr] of Object.entries(progress)) if ((pr.last || 0) > lastT) { lastT = pr.last; lastId = id; }
+  const cur = (lastId && P.find((c) => c.skills.some((x) => x.id === lastId) && c.skills.some((x) => !isDone(x.id)))) || P.find((c) => c.skills.some((x) => !isDone(x.id)));
+  const node = (c, i) => {
+    const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, pc = Math.round((100 * done) / tot), R = 30, C = 2 * Math.PI * R;
+    const st = pc >= 100 ? "full" : done || c.skills.some((x) => (progress[x.id] || {}).last) ? "part" : "new", here = cur === c;
+    const off = [0, 18, 32, 18][i % 4];
+    return `<a class="mnode ${st}${here ? " here" : ""}" href="#/chapter/${c.chap.id}" style="margin-left:${off}%;width:${96 - off}%">
+      <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="${R}" fill="#fff" stroke="#e1e8f0" stroke-width="8"/><circle cx="38" cy="38" r="${R}" fill="none" stroke="${pc >= 100 ? "#2fa35b" : "#e8a317"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pc / 100)}" transform="rotate(-90 38 38)"/></svg>
+      <b class="mi">${pc >= 100 ? "🏅" : here ? "📍" : done ? pc + "%" : "★"}</b><span class="mt">${esc(c.chap.title)}<small>${done}/${tot}</small></span></a>`;
+  };
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🗺 Тарау картасы</h1><p class="sub">Әр дөңгелек — бір тарау. 📍 — қазір жалғастыратын жерің. <a href="#/path">Тізім түрінде көру</a></p>` +
+    [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2><div class="mtrail">${P.filter((c) => c.grade === gr).map(node).join("")}</div>`).join("");
+  const h = app.querySelector(".mnode.here"); if (h) setTimeout(() => h.scrollIntoView({ block: "center" }), 100);
+}
 async function pathPage(index) {
   const P = await pathData(index);
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub"><a href="#/map">🗺 Картада көру</a></p><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
     [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => {
       const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, nx = nextIn(c), pc = Math.round((100 * done) / tot);
       return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді${(store.get("sanzhol.placement", {})[c.chap.id] || {}).level ? ` · деңгей ${store.get("sanzhol.placement", {})[c.chap.id].level}/5` : ""}</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a>${cfg().boss === false ? "" : `<a class="pmore" href="#/boss/${c.chap.id}">⚔️ Босс ${(store.get("sanzhol.bosses", {})[c.chap.id] || 0) >= 7 ? "🏆" : ""}${store.get("sanzhol.bosses", {})[c.chap.id] ? "(үздік " + store.get("sanzhol.bosses", {})[c.chap.id] + "/10)" : ""}</a>`}</div>`;
@@ -750,6 +985,7 @@ async function reviewNext(R) {
 }
 function reviewSummary(R) {
   if (R.duel) return duelSummary(R);
+  if (R.quiz) return quizSummary(R);
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
   if (R.res.length) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
   const streak = reviewStreak();
@@ -760,14 +996,16 @@ function reviewSummary(R) {
 }
 
 function next(s) {
-  const du = s.review && s.review.duel;
-  if (du) { const orig = Math.random; Math.random = mulberry(du.d.s + s.review.i * 9973); try { s.q = E.makeQuestion(s.skill); } finally { Math.random = orig; } }
+  const R = s.review, seed = R && R.duel ? R.duel.d.s : R && R.quiz ? R.quiz.d.s : null;
+  if (seed !== null) { const orig = Math.random; Math.random = mulberry(seed + R.i * 9973); try { s.q = E.makeQuestion(s.skill); } finally { Math.random = orig; } }
   else s.q = E.makeQuestion(s.skill);
   s.done = false;
   draw(s);
+  if (R && R.quiz) quizStartTimer(s);
 }
 
 function meter(s) {
+  if (s.review && s.review.quiz) return `<a class="back" href="#/">← Шығу</a><p class="sub">🎯 ${s.review.i + 1} / ${s.review.queue.length} · ${s.review.quiz.pts} ұпай</p><div class="meter" hidden><i></i><span></span></div>`;
   if (s.review) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🔁 Қайталау: ${s.review.i + 1} / ${s.review.queue.length}</p>
     <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
@@ -838,14 +1076,15 @@ function answer(s, response, el) {
   recordPractice(right); if (right) hwTick(s.meta.id);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
-  document.getElementById("msg").innerHTML = (right ? `<div class="fb good">✅ Дұрыс!</div>` : `<div class="fb miss"><small>Дұрыс жауап</small><b>${rich(E.correctText(q))}</b></div>`) +
+  const qnote = s.review && s.review.quiz ? quizScore(s, right, response === "__t") : "";
+  document.getElementById("msg").innerHTML = qnote + (right ? (qnote ? "" : `<div class="fb good">✅ Дұрыс!</div>`) : `<div class="fb miss"><small>Дұрыс жауап</small><b>${rich(E.correctText(q))}</b></div>`) +
     (!right && E.diagnose(q, response) ? `<div class="how wrongx" style="background:#fff3cd;border-color:#f0d27a"><b>💡 Ықтимал қате:</b> ${rich(E.diagnose(q, response))}</div>` : "") +
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
   if (s.review) {
     const R = s.review, id = s.meta.id;
     R.res.push({ id, right });
-    if (!right && !R.duel && !R.retried.has(id)) { R.retried.add(id); R.queue.push(id); } // a missed skill comes back once, later in the same session
+    if (!right && !R.duel && !R.quiz && !R.retried.has(id)) { R.retried.add(id); R.queue.push(id); } // a missed skill comes back once, later in the same session
     const lastQ = R.i >= R.queue.length - 1;
     app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${lastQ ? "Нәтижені көру" : "Келесі"}</button><button class="btn alt" id="stop">Аяқтау</button>`);
     document.getElementById("next").onclick = () => (lastQ ? reviewSummary(R) : reviewNext(R));

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — тікелей сабақ</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{background:#1b1f3b;color:#fff;margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  #w{max-width:520px;margin:0 auto;padding:18px 16px 40px;text-align:center}
+  h1{font-size:26px;margin:20px 0 6px}.sub{color:#b8c0e0}
+  input{font:inherit;font-size:24px;text-align:center;width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0;margin:8px 0;color:#1d2733}
+  .go{font:inherit;font-size:22px;font-weight:800;width:100%;padding:16px;border:0;border-radius:14px;background:#2fa35b;color:#fff;cursor:pointer;margin-top:8px}
+  .qt{font-size:22px;font-weight:700;margin:14px 0;line-height:1.4}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;font:inherit;font-size:22px;font-weight:700;color:#fff;border:0;border-radius:14px;padding:18px 14px;margin:9px 0;cursor:pointer;text-align:left}
+  .opt i{font-style:normal;background:#0003;border-radius:8px;padding:2px 10px}
+  .o0{background:#e5534b}.o1{background:#2f7de1}.o2{background:#d1991a}.o3{background:#2fa35b}
+  .opt.dim{opacity:.35}.opt.right{outline:5px solid #fff}.opt.mine{box-shadow:0 0 0 4px #ffe066 inset}
+  .big{font-size:64px}.sc{font-size:34px;font-weight:800;color:#ffe066}
+  .bar{height:8px;background:#fff3;border-radius:4px;overflow:hidden;margin:8px 0}.bar b{display:block;height:100%;background:#ffe066;transition:width .3s linear}
+  .lb{background:#2b3160;border-radius:14px;padding:6px 14px;text-align:left}.lb div{display:flex;justify-content:space-between;padding:6px 0;font-size:18px}.lb .me{color:#ffe066;font-weight:800}
+  .err{color:#ff9a94;min-height:22px}
+</style>
+</head>
+<body>
+<div id="w"></div>
+<script src="cloud-config.js"></script>
+<script src="live-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), W = $("w");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rich = (t) => String(esc(t))
+  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap">${w}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`)
+  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const LET = ["A", "B", "C", "D"];
+let ME = null; try { ME = JSON.parse(localStorage.getItem("sanzhol.live.me")); } catch (e) {}
+let seen = "", t0 = 0, answered = {}, timer = null, lastState = null;
+
+function joinForm(msg) {
+  const pin = new URLSearchParams(location.search).get("pin") || (ME && ME.pin) || "";
+  const nm = (ME && ME.name) || (localStorage.getItem("sanzhol.name") || "");
+  W.innerHTML = `<h1>🎮 Санжол</h1><p class="sub">Мұғалім экранындағы PIN кодын енгізіңіз</p>
+    <input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN (6 сан)" value="${esc(pin)}">
+    <input id="nm" maxlength="30" placeholder="Атыңыз" value="${esc(nm)}">
+    <button class="go" id="go">Кіру</button><p class="err" id="er">${msg || ""}</p>`;
+  $("go").onclick = async () => {
+    const p = $("pin").value.trim(), n = $("nm").value.trim();
+    if (!/^\d{6}$/.test(p)) return ($("er").textContent = "PIN — 6 сан");
+    if (!n) return ($("er").textContent = "Атыңызды жазыңыз");
+    $("go").disabled = true;
+    try { const r = await LiveAPI.join(p, n); ME = { pin: p, id: r.id, token: r.token, name: n }; localStorage.setItem("sanzhol.live.me", JSON.stringify(ME)); try { localStorage.setItem("sanzhol.name", n); } catch (e) {} poll(); }
+    catch (e) { $("go").disabled = false; $("er").textContent = /not found/.test(e.message) ? "Мұндай бөлме жоқ. PIN-ді тексеріңіз." : /full/.test(e.message) ? "Бөлме толы." : "Қосылу мүмкін болмады: " + e.message; }
+  };
+}
+
+function render(st, me, top) {
+  const key = JSON.stringify([st.phase, st.i]);
+  const changed = key !== seen; seen = key;
+  if (st.phase === "lobby") { W.innerHTML = `<div class="big">⏳</div><h1>Сәлем, ${esc(ME.name)}!</h1><p class="sub">Сіз бөлмеге кірдіңіз.<br>Мұғалім ойынды бастағанша күтіңіз…</p>`; return; }
+  if (st.phase === "q") {
+    if (changed) { t0 = Date.now(); }
+    const done = answered[st.i];
+    const left = Math.max(0, st.sec - (Date.now() - t0) / 1000);
+    if (!changed && W.dataset.k === key) { const b = W.querySelector(".bar b"); if (b && st.sec) b.style.width = (left / st.sec * 100) + "%"; return; }
+    W.dataset.k = key;
+    W.innerHTML = `<p class="sub">${st.i + 1} / ${st.n}</p>${st.sec ? `<div class="bar"><b style="width:100%"></b></div>` : ""}<div class="qt">${rich(st.t)}</div>` +
+      st.o.map((o, i) => `<button class="opt o${i}${done !== undefined ? (done === i ? " mine" : " dim") : ""}" data-i="${i}" ${done !== undefined ? "disabled" : ""}><i>${LET[i]}</i><span>${rich(o)}</span></button>`).join("") +
+      (done !== undefined ? `<p class="sub">✅ Жауап қабылданды. Күтіңіз…</p>` : "");
+    W.querySelectorAll(".opt:not([disabled])").forEach((b) => (b.onclick = async () => {
+      const c = +b.dataset.i, qi = st.i; answered[qi] = c; W.dataset.k = ""; render(st, me, top);
+      try { await LiveAPI.answer(ME.pin, ME.id, ME.token, qi, c, Date.now() - t0); } catch (e) { /* already answered or room closed */ }
+    }));
+    return;
+  }
+  W.dataset.k = "";
+  if (st.phase === "reveal") {
+    const mine = answered[st.i], ok = mine === st.correct;
+    W.innerHTML = `<div class="big">${mine === undefined ? "⏰" : ok ? "🎉" : "😕"}</div><h1>${mine === undefined ? "Жауап бермедіңіз" : ok ? "Дұрыс!" : "Қате"}</h1>
+      <p class="sub">Дұрыс жауап: <b>${LET[st.correct]}</b></p><div class="sc">${me ? me.score : 0} ұпай</div>
+      <p class="sub">Орныңыз: ${me ? top.findIndex((p) => p.id === me.id) + 1 : "—"} / ${top.length}</p>`;
+    return;
+  }
+  if (st.phase === "end") {
+    const pos = me ? top.findIndex((p) => p.id === me.id) + 1 : 0;
+    W.innerHTML = `<div class="big">${pos === 1 ? "🥇" : pos === 2 ? "🥈" : pos === 3 ? "🥉" : "🏁"}</div><h1>Ойын аяқталды!</h1><div class="sc">${me ? me.score : 0} ұпай</div><p class="sub">${pos} орын / ${top.length}</p>
+      <div class="lb">${top.slice(0, 5).map((p, i) => `<div class="${me && p.id === me.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
+      <button class="go" id="again">Басқа ойынға кіру</button>`;
+    $("again").onclick = () => { localStorage.removeItem("sanzhol.live.me"); ME = null; answered = {}; seen = ""; clearTimeout(timer); history.replaceState(null, "", "live.html"); joinForm(); };
+  }
+}
+
+async function poll() {
+  if (!ME) return;
+  try {
+    const r = await LiveAPI.room(ME.pin);
+    if (!r) { localStorage.removeItem("sanzhol.live.me"); ME = null; return joinForm("Бөлме жабылған."); }
+    const st = r.state || {};
+    let me = null, top = [];
+    if (st.phase === "reveal" || st.phase === "end") { top = await LiveAPI.players(ME.pin); me = top.find((p) => p.id === ME.id) || null; }
+    render(st, me, top);
+  } catch (e) { /* network hiccup: try again */ }
+  timer = setTimeout(poll, 1000);
+}
+if (!LiveAPI.ok) W.innerHTML = "<h1>Қате</h1><p>Бұлт баптауы жоқ.</p>";
+else if (ME) poll(); else joinForm();
+</script>
+</body>
+</html>

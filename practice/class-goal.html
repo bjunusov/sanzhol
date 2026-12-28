@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — сыныптың ортақ мақсаты</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.row select,.row input{font-size:16px;padding:7px 9px;width:auto}
+  .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none;display:inline-block}.dbtn.solid{background:#2f7de1;color:#fff}
+  .box2{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 18px;margin:14px 0}
+  .thermo{display:flex;gap:24px;align-items:flex-end;justify-content:center;margin:10px 0 6px}
+  .tube{position:relative;width:56px;height:300px;background:#eef2f7;border:3px solid #cfd9e6;border-radius:30px 30px 28px 28px;overflow:hidden}.tube i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#e5534b,#e8a317 55%,#2fa35b);transition:height .8s}
+  .ms{position:relative;height:300px;width:300px}.ms div{position:absolute;left:0;font-size:15px;font-weight:700;color:#5b6b7c;transform:translateY(50%)}.ms div.on{color:#1e8449}
+  .big3{font-size:44px;font-weight:800;text-align:center}.big3 small{font-size:18px;color:#5b6b7c}
+  body.proj main{max-width:none;font-size:22px}body.proj .noprint,body.proj .tnav{display:none}body.proj .tube{height:420px}body.proj .ms{height:420px}
+  @media print{.noprint,.tnav{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🌡 Сыныптың ортақ мақсаты</h1>
+  <p class="sub noprint">Бүкіл сынып бірге жинайтын мақсат қойыңыз (мысалы, аптасына 3000 дұрыс жауап). Термометр толғанда — сыйлық! Бұл бәсеке емес, ынтымақ: бәрінің үлесі маңызды.</p>
+  <div class="box2 noprint">
+    <div class="row"><label>Топ <select id="g"></select></label><label>Көрсеткіш <select id="m"><option value="r">Дұрыс жауап саны</option><option value="m">Игерілген дағдылар</option><option value="mn">Апталық жаттығу минуты</option></select></label>
+      <label>Мақсат <input type="number" id="tg" value="2000" min="1" style="width:100px"></label></div>
+    <div class="row"><label>Басталған күні <input type="date" id="st"></label><label>Мерзімі <input type="date" id="un"></label><label>Сыйлық <input id="rw" size="26" placeholder="Мысалы: сабақта 10 минут ойын"></label></div>
+    <div class="row"><button class="dbtn solid" id="go">Көрсету / жаңарту</button><span class="sub" id="msg"></span></div>
+  </div>
+  <div id="out"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const today = new Date().toISOString().slice(0, 10), mon = new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+const LBL = { r: "дұрыс жауап", m: "игерілген дағды", mn: "минут" };
+const groups = [...new Set(get("sanzhol.practice", []).map((x) => x.group || ""))].sort();
+$("g").innerHTML = groups.length ? groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("") : "<option value=''>(есеп жоқ)</option>";
+$("st").value = mon; $("un").value = new Date(Date.now() + (7 - ((new Date().getDay() + 6) % 7) - 1) * 864e5).toISOString().slice(0, 10);
+const saved = get("sanzhol.goal.cfg", null); if (saved) { for (const k of ["m", "tg", "st", "un", "rw"]) if (saved[k]) $(k).value = saved[k]; if (saved.g && groups.includes(saved.g)) $("g").value = saved.g; }
+function progress(g, m, st) {
+  const all = get("sanzhol.practice", []).filter((x) => (x.group || "") === g), by = {};
+  for (const x of all) (by[x.key] ||= []).push(x);
+  let sum = 0, n = 0, newest = "";
+  for (const k in by) {
+    const L = by[k].sort((a, b) => (a.date < b.date ? -1 : 1)), last = L[L.length - 1]; n++; if (last.date > newest) newest = last.date;
+    if (m === "mn") { sum += last.mn || 0; continue; }
+    const base = [...L].reverse().find((x) => x.date <= st); sum += Math.max(0, (last[m] || 0) - (base ? base[m] || 0 : 0));
+  }
+  return { sum, n, newest };
+}
+function show() {
+  const g = $("g").value, m = $("m").value, tg = Math.max(1, +$("tg").value || 1), st = $("st").value, un = $("un").value, rw = $("rw").value.trim();
+  if (!groups.length) { $("out").innerHTML = '<p class="sub">Алдымен «Нәтижелер» бетіне оқушы есептерін жүктеңіз.</p>'; return; }
+  localStorage.setItem("sanzhol.goal.cfg", JSON.stringify({ g, m, tg, st, un, rw }));
+  const P = progress(g, m, st), pc = Math.min(100, Math.round((100 * P.sum) / tg)), left = Math.ceil((new Date(un) - new Date(today)) / 864e5);
+  const marks = [100, 75, 50, 25].map((k) => `<div style="bottom:${k}%" class="${pc >= k ? "on" : ""}">${pc >= k ? "✅" : "▫️"} ${k}%${k === 100 ? " — " + (rw ? "🎁 " + esc(rw) : "🎉 мақсат орындалды") : ""}</div>`).join("");
+  if (pc >= 100) { let tr = get("sanzhol.trophies", []); const tid = "goal-" + g + "-" + st + "-" + m; if (!tr.some((x) => x.id === tid)) { tr.push({ id: tid, g, i: "🌡", n: "Сыныптың ортақ мақсаты орындалды (" + tg + " " + LBL[m] + ")", d: today }); localStorage.setItem("sanzhol.trophies", JSON.stringify(tr)); } }
+  const snap = { g, t: LBL[m], cur: P.sum, tg, un, rw, asof: P.newest || today };
+  const link = new URL("./#/goal/" + btoa(unescape(encodeURIComponent(JSON.stringify(snap)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), location.href).href;
+  $("out").innerHTML = `<div class="box2"><div class="big3">${P.sum} <small>/ ${tg} ${LBL[m]}</small></div><p class="sub" style="text-align:center">${esc(g)} · ${P.n} оқушы · ${pc >= 100 ? "🎉 Мақсатқа жетті!" : left >= 0 ? left + " күн қалды" : "мерзімі өтті"} · деректер: ${P.newest || "—"}</p>
+    <div class="thermo"><div class="tube"><i style="height:${pc}%"></i></div><div class="ms">${marks}</div></div><p class="big3" style="font-size:30px">${pc}%</p>
+    <div class="row noprint"><button class="dbtn" onclick="document.body.classList.toggle('proj')">📽 Проектор режимі</button></div></div>
+    <div class="box2 noprint"><b>Оқушыларға сілтеме (қазіргі нәтиже)</b><p class="sub">Оқушы сілтемені ашады, басты бетте термометр көрінеді. Жаңа есептерді жүктеген соң сілтемені қайта жіберіңіз.</p><textarea readonly style="width:100%;height:60px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea>
+    <a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Санжол: сыныптың ортақ мақсаты! Қазір " + P.sum + "/" + tg + " (" + pc + "%). " + link)}">WhatsApp</a></div>`;
+}
+$("go").onclick = show; show();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
