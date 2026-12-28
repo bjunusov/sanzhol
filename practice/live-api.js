@@ -1,0 +1,27 @@
+// Санжол live rooms: tiny client for the Supabase REST API (no library, polling every second or so).
+window.LiveAPI = (() => {
+  const C = window.SANZHOL_CLOUD || {};
+  const H = { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json" };
+  const rpc = async (fn, args) => {
+    const r = await fetch(C.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: H, body: JSON.stringify(args || {}) });
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+    if (!r.ok) throw new Error((j && (j.message || j.hint)) || "HTTP " + r.status);
+    return j;
+  };
+  const get = async (path) => {
+    const r = await fetch(C.url + "/rest/v1/" + path, { headers: H, cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  };
+  return {
+    ok: !!(C.url && C.key),
+    create: () => rpc("live_create"),
+    setState: (pin, key, state) => rpc("live_set_state", { p_pin: pin, p_key: key, p_state: state }),
+    join: (pin, name, team) => rpc("live_join", { p_pin: pin, p_name: name, p_team: team || null }),
+    answer: (pin, id, token, qidx, choice, ms) => rpc("live_answer", { p_pin: pin, p_player: id, p_token: token, p_qidx: qidx, p_choice: choice, p_ms: ms }),
+    setScores: (pin, key, scores) => rpc("live_set_scores", { p_pin: pin, p_key: key, p_scores: scores }),
+    room: async (pin) => (await get("live_rooms?select=state,updated_at&pin=eq." + encodeURIComponent(pin)))[0] || null,
+    players: (pin) => get("live_players?select=id,name,score&pin=eq." + encodeURIComponent(pin) + "&order=score.desc,joined_at.asc"),
+    answers: (pin, qidx) => get("live_answers?select=player_id,choice,ms&pin=eq." + encodeURIComponent(pin) + "&qidx=eq." + qidx),
+  };
+})();
