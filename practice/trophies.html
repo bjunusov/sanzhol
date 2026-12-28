@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — сынып кубоктары</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.row select,.row input{font-size:16px;padding:7px 9px;width:auto}
+  .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none;display:inline-block}.dbtn.solid{background:#2f7de1;color:#fff}
+  .box2{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 18px;margin:14px 0}
+  .case{background:linear-gradient(#5a3b22,#3d2815);border-radius:16px;padding:14px;margin:14px 0;border:4px solid #8a5a35}
+  .shelf{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;min-height:120px;border-bottom:10px solid #a9713f;padding:6px 8px 0;margin-bottom:12px}
+  .tr{width:120px;text-align:center;color:#fff}.tr i{font-style:normal;font-size:56px;display:block;filter:drop-shadow(0 4px 4px #0008)}.tr b{font-size:13px;display:block;line-height:1.2}.tr small{opacity:.7;font-size:11px}
+  .empty{color:#e8d3b8;padding:20px}
+  body.proj main{max-width:none}body.proj .noprint,body.proj .tnav{display:none}body.proj .tr{width:170px}body.proj .tr i{font-size:84px}body.proj .tr b{font-size:18px}
+  @media print{.noprint,.tnav{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🏆 Сынып кубоктары</h1>
+  <p class="sub noprint">Ойындағы жеңістер мен сыныптың ортақ мақсаттары осында кубок болып жиналады. Қосымша кубокты өзіңіз де бере аласыз.</p>
+  <div class="row noprint"><label>Топ <select id="g"></select></label><button class="dbtn" id="proj">📽 Проектор режимі</button></div>
+  <div class="case"><div id="shelves"></div></div>
+  <div class="box2 noprint"><b>Кубок беру</b><div class="row"><label>Белгі <select id="ic"><option>🏆</option><option>🥇</option><option>🌟</option><option>🚀</option><option>🔥</option><option>💎</option><option>🎖</option><option>🦁</option></select></label><label>Атауы <input id="nm" size="30" placeholder="Мысалы: Ең тату сынып аптасы"></label><button class="dbtn solid" id="add">Қосу</button></div></div>
+  <div class="box2 noprint"><b>Оқушыларға сілтеме</b><p class="sub">Оқушы сілтемені ашады — басты бетінде кубоктар сөресі көрінеді. Жаңа кубоктар қосылса, сілтемені қайта жіберіңіз.</p><textarea id="lk" readonly style="width:100%;height:60px;font:12px monospace;box-sizing:border-box"></textarea><a class="dbtn solid" id="wa" target="_blank">WhatsApp</a></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const all = () => get("sanzhol.trophies", []);
+const groups = () => [...new Set([...Object.keys(get("sanzhol.roster", {})), ...all().map((t) => t.g)])].sort();
+function fill() { const gs = groups(), cur = $("g").value; $("g").innerHTML = gs.length ? gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("") : '<option value="">(топ жоқ)</option>'; if (gs.includes(cur)) $("g").value = cur; }
+function show() {
+  const g = $("g").value, L = all().filter((t) => t.g === g), rows = [];
+  for (let i = 0; i < L.length; i += 6) rows.push(L.slice(i, i + 6));
+  $("shelves").innerHTML = L.length ? rows.map((r) => `<div class="shelf">${r.map((t) => `<div class="tr"><i>${esc(t.i)}</i><b>${esc(t.n)}</b><small>${esc(t.d)}</small></div>`).join("")}</div>`).join("") : '<div class="shelf"><div class="empty">Сөре әзір бос. Ойында жеңіңіз немесе мақсатқа жетіңіз — бірінші кубок осында шығады!</div></div>';
+  const snap = { g, t: L.slice(-24).map((t) => ({ i: t.i, n: t.n, d: t.d })) };
+  const link = new URL("./#/shelf/" + btoa(unescape(encodeURIComponent(JSON.stringify(snap)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), location.href).href;
+  $("lk").value = link; $("wa").href = "https://wa.me/?text=" + encodeURIComponent("Санжол: сыныптың кубоктар сөресі! " + link);
+}
+$("add").onclick = () => { const g = $("g").value, n = $("nm").value.trim(); if (!n) return; const a = all(); a.push({ id: "m" + Date.now(), g, i: $("ic").value, n, d: new Date().toISOString().slice(0, 10) }); localStorage.setItem("sanzhol.trophies", JSON.stringify(a)); $("nm").value = ""; show(); };
+$("g").onchange = show; $("proj").onclick = () => document.body.classList.toggle("proj");
+fill(); show();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

@@ -53,6 +53,7 @@ async function route() {
     if (page === "team") return teamPage(a);
     if (page === "goal") return goalPage(a);
     if (page === "prize") return prizePage(a);
+    if (page === "shelf") return shelfPage(a);
     if (page === "teacher") return teacherPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
@@ -70,7 +71,7 @@ async function route() {
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
-  app.innerHTML = `<div id="nextcard"></div>${teamChip()}${goalChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `<div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -146,7 +147,7 @@ function teacherPage(index) {
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}${autoHwBox()}
     <h2>1. Тапсыру</h2>${L("homework.html", "Үй тапсырмасы (сілтеме)", "Дағдыларды таңдап, мерзімі бар бір сілтеме жіберіңіз — сайт өзі тексереді")}${L("game-hub.html", "🎮 Сынып ойындары (17 ойын)", "Бәйге, футбол, көкпар, арқан тартыс, бастық шайқасы, жұмбақ қораптар және т.б.: проекторға")}${L("jeopardy.html", "🔲 Тақырыптар торы (Jeopardy)", "Бағандар — тақырыптар, ұяшықтар — 100–500 ұпай; командалар кезекпен таңдайды, проекторға арналған")}${L("board.html", "📽 Тақта ойыны (командалық, проектор үшін)", "Сұрақтар үлкен экранда, командалар талқылап жауап береді, сіз ұпай бересіз; телефон керек емес")}${L("quiz.html", "🎯 Сынып викторинасы (Kahoot сияқты)", "Тақырып таңдаңыз: оқушылар бірдей сұрақтарды уақытпен шешеді, жеңімпаздар тақтасы шығады")}${L("worksheet.html", "Жұмыс парағы (қағазға)", "Жаңа сандармен басып шығаруға парақ пен кілті")}${L("diag.html", "Диагностикалық тест жасау", "Дағдыларды таңдап, тест пен кілт жасаңыз")}
     <h2>2. Тексеру және талдау</h2>${L("results.html", "Нәтижелер", "Оқушылардың жаттығуы, үй тапсырмасы, әлсіз дағдылар, ата-ана беттері")}${L("class-report.html", "Сынып есебі (әкімшілікке)", "Бір беттік есеп: белсенділік, минут, үй тапсырмасы, қиын дағдылар")}${L("scan.html", "Жауап парағы және сканерлеу", "Бланкіні басып шығарып, телефонмен суретке түсіріңіз")}
-    <h2>3. Қызықтыру</h2>${L("class-goal.html", "🌡 Сыныптың ортақ мақсаты", "Бүкіл сынып бірге жинайтын мақсат: термометр толғанда сыйлық")}${L("teams.html", "👥 Командалар", "Сыныпты теңдестірілген командаларға бөліңіз; команданың апталық еңбек есебі")}${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
+    <h2>3. Қызықтыру</h2>${L("trophies.html", "🏆 Сынып кубоктары", "Ойын жеңістері мен мақсаттар осында кубок болып жиналады; оқушыларға сілтеме")}${L("class-goal.html", "🌡 Сыныптың ортақ мақсаты", "Бүкіл сынып бірге жинайтын мақсат: термометр толғанда сыйлық")}${L("teams.html", "👥 Командалар", "Сыныпты теңдестірілген командаларға бөліңіз; команданың апталық еңбек есебі")}${L("class-settings.html", "Сынып баптаулары және сыйлықтар", "Қай ойын элементтері қосулы, апталық мақсат, өз сыйлықтарыңыз")}${L("certificate.html", "Сертификат басып шығару", "Оқушыны немесе топты марапаттау үшін")}
     <h2>Мазмұн</h2>${L("studio.html", "Контент студиясы", "Дағдыларды өңдеу")}`;
   bindAutoHw(index);
 }
@@ -479,6 +480,15 @@ function prizePage(codeStr) {
 function gameMedalsBox() {
   const med = store.get("sanzhol.gamemedals", []); if (!med.length) return "";
   return `<h2>🎮 Ойын медальдары (${med.length})</h2><div class="card" style="background:#fff"><span style="font-size:30px;letter-spacing:4px">${med.slice(-12).reverse().map((x) => esc(x.m)).join(" ")}</span><span>Соңғысы: ${esc(med[med.length - 1].f)} · ${esc(med[med.length - 1].d)}</span></div>`;
+}
+// ---- Class trophy shelf (student side): snapshot link from the teacher, shown on the home page
+function shelfPage(codeStr) {
+  let d; try { d = unpackJ(codeStr); if (!d.t) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  store.set("sanzhol.shelf", d); location.hash = "#/";
+}
+function shelfChip() {
+  const d = store.get("sanzhol.shelf", null); if (!d || !d.t.length) return "";
+  return `<div class="card" style="background:linear-gradient(#fff7ea,#ffe9c4);border-color:#d9a85c"><b>🏆 ${esc(d.g || "Сынып")} кубоктары (${d.t.length})</b><span style="font-size:30px;letter-spacing:3px">${d.t.slice(-8).map((x) => esc(x.i)).join(" ")}</span><span>Соңғысы: ${esc(d.t[d.t.length - 1].n)}</span></div>`;
 }
 // ---- First-time tour: 3 short steps for a new student
 const TOUR = [

@@ -58,6 +58,7 @@ function show() {
   localStorage.setItem("sanzhol.goal.cfg", JSON.stringify({ g, m, tg, st, un, rw }));
   const P = progress(g, m, st), pc = Math.min(100, Math.round((100 * P.sum) / tg)), left = Math.ceil((new Date(un) - new Date(today)) / 864e5);
   const marks = [100, 75, 50, 25].map((k) => `<div style="bottom:${k}%" class="${pc >= k ? "on" : ""}">${pc >= k ? "✅" : "▫️"} ${k}%${k === 100 ? " — " + (rw ? "🎁 " + esc(rw) : "🎉 мақсат орындалды") : ""}</div>`).join("");
+  if (pc >= 100) { let tr = get("sanzhol.trophies", []); const tid = "goal-" + g + "-" + st + "-" + m; if (!tr.some((x) => x.id === tid)) { tr.push({ id: tid, g, i: "🌡", n: "Сыныптың ортақ мақсаты орындалды (" + tg + " " + LBL[m] + ")", d: today }); localStorage.setItem("sanzhol.trophies", JSON.stringify(tr)); } }
   const snap = { g, t: LBL[m], cur: P.sum, tg, un, rw, asof: P.newest || today };
   const link = new URL("./#/goal/" + btoa(unescape(encodeURIComponent(JSON.stringify(snap)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), location.href).href;
   $("out").innerHTML = `<div class="box2"><div class="big3">${P.sum} <small>/ ${tg} ${LBL[m]}</small></div><p class="sub" style="text-align:center">${esc(g)} · ${P.n} оқушы · ${pc >= 100 ? "🎉 Мақсатқа жетті!" : left >= 0 ? left + " күн қалды" : "мерзімі өтті"} · деректер: ${P.newest || "—"}</p>
