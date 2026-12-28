@@ -1,0 +1,117 @@
+{
+ "id": "hiq02-5",
+ "title": "Теңсіздіктің тура болатынын негіздеу",
+ "source": "Grade 6 textbooks, IQ02.5",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "r": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((p,H)=>{const P=p.a,q=p.b,k=p.c;const r=P*k+q;\n   return {t:`x ≥ ${k} болса, ${P}x + ${q} ≥ ${r} болатынын дәлелдеу керек. Қай негіздеу дұрыс?`,o:[`x ≥ ${k} теңсіздігін ${P} санына көбейтеміз: ${P}x ≥ ${P*k}; екі жағына ${q} қосамыз: ${P}x + ${q} ≥ ${r}`,`x ≥ ${k} теңсіздігіне ${P} қосамыз: ${P}x ≥ ${P+k}; сосын ${q} қосамыз`,`x ≥ ${k} теңсіздігін −${P} санына көбейтеміз: ${P}x ≥ ${P*k}; сосын ${q} қосамыз`,`x = ${k+1} мәнін қойып тексерсек, жеткілікті`],e:'Оң санға көбейтіп, сан қосқанда таңба сақталады. Бір мәнді тексеру дәлел болмайды.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,x,s,r},H)",
+  "V2": "((p,H)=>{const r=((p,H)=>{const k=p.a,m=p.x,q=(k+1)*m;const gt=p.s===1;const s=gt?'>':'<';\n   return {t:`${k}x ${s} ${q} − x болса, x ${s} ${m} екенін дәлелдеу керек. Бірінші қадам қайсысы дұрыс?`,o:[`Екі жағына x қосамыз: ${k+1}x ${s} ${q}`,`Екі жағынан x азайтамыз: ${H.T(k-1,'x')} ${s} ${q}`,`Екі жағына x қосамыз: ${k+1}x ${H.FL[s]} ${q}`,`Екі жағына x қосамыз: ${k}x ${s} ${q}`],e:`Қосылғыштың таңбасын өзгертіп, екінші жаққа көшіреміз: ${k+1}x ${s} ${q}. Екі жағын ${k+1} санына бөлсек, x ${s} ${m}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,x,s,r},H)",
+  "V3": "((p,H)=>{const r=((p,H)=>{const m=p.c,n=p.x+2,P=p.a,q=p.b;return {t:`a > ${m} және b > ${n} болса, ${P}a + ${q}b өрнегі қай саннан үлкен болатынын дәлелдеуге болады? Ең үлкен осындай санды жаз.`,a:P*m+q*n,m:[m+n,(P+q)*(m+n)],e:`${P}a > ${P*m}, ${q}b > ${q*n}. Мүшелеп қоссақ: ${P}a + ${q}b > ${P*m+q*n}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,x,s,r},H)",
+  "V4": "((p,H)=>{const r=((p,H)=>{const n=p.a+p.b+p.c,A=p.a,B=p.b+p.c,C=p.a+p.b,D=p.c;const rev=p.s===1;const [u,v]=rev?['y','x']:['x','y'];\n   return {t:`${A}${u} − ${C}${v} < ${D}${v} − ${B}${u} болса, x пен y туралы қандай қорытынды дұрыс?`,o:[`${u} < ${v}`,`${u} > ${v}`,`${u} = ${v}`,'Қорытынды жасауға болмайды'],e:`${u} бар мүшелерді солға, ${v} бар мүшелерді оңға жинаймыз: ${n}${u} < ${n}${v}. ${n} санына бөлсек: ${u} < ${v}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,x,s,r},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "answer": "V3.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V3.m[0]",
+     "msg": "Алдымен әр теңсіздікті өз коэффициентіне көбейту керек."
+    },
+    {
+     "field": 0,
+     "answer": "V3.m[1]",
+     "msg": "Коэффициенттер мен шектерді бөлек-бөлек көбейт."
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}

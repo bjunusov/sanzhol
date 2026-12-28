@@ -1,0 +1,76 @@
+{
+ "id": "hiq09-5",
+ "title": "Суреттегі аралықты модульді теңсіздікпен жазу",
+ "source": "Grade 6 textbooks, IQ09.5",
+ "params": {
+  "m": {
+   "int": [
+    -8,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const m=q.m===0?3:q.m,r=q.r===Math.abs(m)?q.r+1:q.r;const cl=q.s%2===1,out=q.s>1;const l=m-r,u=m+r;const s=out?(cl?'≥':'>'):(cl?'≤':'<');const M=(mm,rr,ss)=>`|x${H.J(-mm)}| ${ss} ${rr}`;\n   const set=out?`${H.iv(H.I(-Infinity,0,l,cl))} ∪ ${H.iv(H.I(u,cl,Infinity,0))}`:H.iv(H.I(l,cl,u,cl));\n   return {t:`Мына сандар жиынын модульді теңсіздік түрінде жаз: ${set}.`,o:[M(m,r,s),M(-m,r,s),M(r,Math.abs(m),s),M(m,r,H.FL[s])],e:`Ортасы: (${H.S(l)} + ${H.P(u)}) : 2 = ${H.S(m)}. Ортадан шетке дейінгі арақашықтық: ${r}. Жауабы: ${M(m,r,s)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({m,r,s,v},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const m=q.m===0?3:q.m,r=q.r;const cl=q.s%2===1,out=q.s>1;const l=m-r,u=m+r;const e=x=>`(${x?'боялған':'боялмаған'})`;const s=out?(cl?'≥':'>'):(cl?'≤':'<');const M=(mm,rr,ss)=>`|x${H.J(-mm)}| ${ss} ${rr}`;\n   const d=out?`${H.S(l)} ${e(cl)} нүктесінен солға қарай және ${H.S(u)} ${e(cl)} нүктесінен оңға қарай штрихталған`:`${H.S(l)} ${e(cl)} және ${H.S(u)} ${e(cl)} нүктелерінің арасы штрихталған`;\n   return {t:`Координаталық түзуде ${d}. Бұл қай модульді теңсіздіктің шешімі?`,o:[M(m,r,s),M(-m,r,s),M(m,2*r,s),M(m,r,H.FL[s])],e:`Екі шеттің ортасы ${H.S(m)}, ортадан шетке дейін ${r}. ${out?'Шеткі бөліктер штрихталса, модуль үлкен болады.':'Ортадағы бөлік штрихталса, модуль кіші болады.'}`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({m,r,s,v},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const m=q.m===0?3:q.m,r=q.r;const cl=q.s%2===1;const s=cl?'≤':'<';const f=(x,y)=>`${H.S(x)} ${s} x ${s} ${H.S(y)}`;\n   return {t:`Ортасы ${H.S(m)} нүктесі, ал шеттері одан ${r} бірлік қашықтықта болатын ${cl?'кесіндіні':'интервалды'} қос теңсіздікпен жаз.`,o:[f(m-r,m+r),f(-m-r,-m+r),f(r-Math.abs(m),r+Math.abs(m)),f(m-2*r,m+2*r)],e:`|x${H.J(-m)}| ${s} ${r}, яғни ${f(m-r,m+r)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({m,r,s,v},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "explain": "{V3.e}"
+  }
+ ]
+}

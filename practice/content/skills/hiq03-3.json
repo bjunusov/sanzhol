@@ -1,0 +1,131 @@
+{
+ "id": "hiq03-3",
+ "title": "Көбейтінді мен бөліндінің мәнін бағалау",
+ "source": "Grade 6 textbooks, IQ03.3",
+ "params": {
+  "p": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const a=q.p,b=a+q.w,c=q.r,d=c+q.h;return {t:`${a} < x < ${b} және ${c} < y < ${d} болса, xy көбейтіндісін бағала. Шектерін жаз.`,a:[a*c,b*d],m:[a+c,b+d],e:`Мүшелері оң, сондықтан мүшелеп көбейтеміз: ${a*c} < xy < ${b*d}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k,m},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const a=q.p,b=a+q.w,c=q.r,d=c+q.h;const f=(l,u)=>`${l} < a : b < ${u}`;\n   return {t:`${a} < a < ${b} және ${c} < b < ${d} болса, a : b бөліндісін бағала.`,o:[f(H.F(a,d),H.F(b,c)),f(H.F(a,c),H.F(b,d)),f(H.F(c,b),H.F(d,a)),f(H.S(a*c),H.S(b*d))],e:`a : b = a · (1/b), мұнда (1/${d}) < (1/b) < (1/${c}). Төменгі шек: ${a} : ${d}, жоғарғы шек: ${b} : ${c}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k,m},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const a=q.p,b=a+q.w,c=q.r,d=c+q.h,k=q.k,m=q.m;return {t:`${a} < x < ${b} және ${c} < y < ${d} болса, ${k}xy + ${m} өрнегін бағала. Шектерін жаз.`,a:[k*a*c+m,k*b*d+m],m:[k*(a*c+m),k*(b*d+m)],e:`${a*c} < xy < ${b*d}. ${k} санына көбейтеміз: ${k*a*c} < ${k}xy < ${k*b*d}. ${m} қосамыз.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k,m},H)",
+  "V4": "((p,H)=>{const r=((q,H)=>{const a=q.p,b=a+q.w,c=q.r,d=c+q.h,m=q.m;const f=(l,u)=>`${l} < x : y + ${m} < ${u}`;const add=(n,dd)=>H.F(n+m*dd,dd);\n   return {t:`${a} < x < ${b} және ${c} < y < ${d} болса, x : y + ${m} өрнегін бағала.`,o:[f(add(a,d),add(b,c)),f(add(a,c),add(b,d)),f(H.F(a,d),H.F(b,c)),f(H.S(a*c+m),H.S(b*d+m))],e:`${H.F(a,d)} < x : y < ${H.F(b,c)}. Барлық бөлігіне ${m} санын қосамыз.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k,m},H)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "label": "Төменгі шек",
+     "answer": "V1.a[0]"
+    },
+    {
+     "label": "Жоғарғы шек",
+     "answer": "V1.a[1]"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V1.m[0]",
+     "msg": "Шектерді қоспай, көбейту керек."
+    },
+    {
+     "field": 1,
+     "answer": "V1.m[1]",
+     "msg": "Шектерді қоспай, көбейту керек."
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "label": "Төменгі шек",
+     "answer": "V3.a[0]"
+    },
+    {
+     "label": "Жоғарғы шек",
+     "answer": "V3.a[1]"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V3.m[0]",
+     "msg": "Алдымен көбейтіп, содан кейін санды қос."
+    },
+    {
+     "field": 1,
+     "answer": "V3.m[1]",
+     "msg": "Алдымен көбейтіп, содан кейін санды қос."
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}

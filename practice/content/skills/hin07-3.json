@@ -1,0 +1,104 @@
+{
+ "id": "hin07-3",
+ "title": "Екі теріс бүтін не ондық санды салыстыру",
+ "source": "Grade 6 textbooks, IN07.3",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    99
+   ]
+  },
+  "dlt": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "sw": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "dec": {
+   "pick": [
+    1,
+    10,
+    100
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    60
+   ]
+  },
+  "e": {
+   "int": [
+    61,
+    99
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "S": "(x=>(x<0?'−':'')+String(Math.round(Math.abs(x)*1000)/1000).replace('.',','))",
+  "F": "((n,d)=>{let s=(n*d<0)?'−':'';n=Math.abs(n);d=Math.abs(d);let a=n,b=d;while(b){[a,b]=[b,a%b];}n/=a;d/=a;if(d===1)return s+n;const w=Math.floor(n/d),r=n-w*d;return s+(w?w:'')+'('+r+'/'+d+')';})",
+  "x": "sw?a+dlt:a",
+  "y": "sw?a:a+dlt",
+  "L": "S(-x/dec)",
+  "R": "S(-y/dec)",
+  "ax": "S(x/dec)",
+  "ay": "S(y/dec)",
+  "big": "S(-a/dec)",
+  "small": "S(-(a+dlt)/dec)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Салыстырыңдар: {L} □ {R}",
+   "options": [
+    ">",
+    "<"
+   ],
+   "answerIndex": "x>y?1:0",
+   "explain": "Екі теріс санның модулі кішісі үлкен болады.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Қай сан үлкен?",
+   "options": [
+    "{big}",
+    "{small}",
+    "екеуі тең"
+   ],
+   "answerIndex": "0",
+   "explain": "Теріс сандардың ішінде санақ басына жақыны (модулі кішісі) үлкен."
+  },
+  {
+   "type": "text",
+   "text": "Алдымен модульдерін, содан кейін сандардың өздерін салыстырыңдар: {L} □ {R}",
+   "options": [
+    ">",
+    "<"
+   ],
+   "answerIndex": "x>y?1:0",
+   "explain": "Теріс сандарда модулі үлкен сан кіші: |{L}| = {ax}, |{R}| = {ay}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Қай теңсіздік тура?",
+   "options": [
+    "−{e} < −{c}",
+    "−{c} < −{e}",
+    "−{e} > −{c}",
+    "−{c} < −{e} < 0"
+   ],
+   "answerIndex": "0",
+   "explain": "Модулі үлкен теріс сан сол жақта жатады, яғни кіші."
+  }
+ ]
+}

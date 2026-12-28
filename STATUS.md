@@ -231,3 +231,9 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Checked: check-skills ok, check-coverage STALE 0, all 313 opened on screen without errors. The teacher has not reviewed questions or the sorting boards; Kazakh wording needs a native check.
 - The site has no pictures: drawing, measuring and figure tasks were turned into word descriptions or multiple choice, or left out of the skill.
 - The 111 "existing" matches were not re-verified against their generators.
+
+## New grade 6 textbook skills built (on the session branch, not merged; 2026-12-28)
+- All grade 6 Kazakh textbooks (both publishers) sorted chapter by chapter: 403 skills; map in `practice/content/proposals/books-g6-deep-map.json` (ids and skill names only).
+- 230 generators for the new and partly new ones: topics `g6-rp, g6-in, g6-as, g6-md, g6-ae, g6-eq, g6-iq, g6-co, g6-sg, g6-sy` (ids `hrp01-1` etc.), placed in the grade 6 chapters (confidence "m").
+- Checked: check-skills ok, coverage STALE 0, all 230 open on screen without errors. No teacher review; Kazakh needs a native check.
+- Picture tasks (number lines, graphs, figures) are described in words; 6 drawing/measuring skills not built. The Mektep teacher's guide was not sorted.

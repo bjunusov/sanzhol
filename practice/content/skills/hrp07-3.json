@@ -1,0 +1,147 @@
+{
+ "id": "hrp07-3",
+ "title": "Белгісізі коэффициентпен берілген пропорцияны шешу",
+ "source": "Grade 6 textbooks, RP07.3",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "x": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    15,
+    0.5,
+    1.5,
+    2.5,
+    4.5
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "m": {
+   "pick": [
+    0.2,
+    0.5,
+    1.5,
+    2.5,
+    0.4
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "Math.abs(k*x*b/a-Math.round(k*x*b/a))<1e-9",
+  "Math.abs(k*x*b/a)<=90",
+  "k*x*b/a>=1",
+  "Math.abs(m*x*b/a*10-Math.round(m*x*b/a*10))<1e-9",
+  "m*x*b/a<=90",
+  "Math.abs(m*x*10-Math.round(m*x*10))<1e-9"
+ ],
+ "derive": {
+  "D": "(x)=>String(Math.round(x*100)/100).replace('.',',')",
+  "Q": "(x)=>Math.round(x*100)/100",
+  "kx": "Q(k*x)",
+  "c": "Q(k*x*b/a)",
+  "mx": "Q(m*x)",
+  "e": "Q(m*x*b/a)",
+  "sm": "D(m)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Пропорциядан x-ті табыңыз: {a} : {b} = {k}x : {c}",
+   "fields": [
+    {
+     "answer": "x"
+    }
+   ],
+   "explain": "{b} · {k}x = {a} · {c}. Сондықтан {k}x = {kx}, x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "kx",
+     "msg": "Бұл – {k}x мәні. Енді оны {k} санына бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Пропорциядан x-ті табыңыз: {k}x : {c} = {a} : {b}",
+   "fields": [
+    {
+     "answer": "x"
+    }
+   ],
+   "explain": "{k}x = {c} · {a} : {b} = {kx}. x = {kx} : {k} = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "kx",
+     "msg": "Соңғы қадам қалып кетті: {k} санына бөліңіз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Пропорциядан x-ті табыңыз: {c} : {k}x = {b} : {a}",
+   "fields": [
+    {
+     "answer": "x"
+    }
+   ],
+   "explain": "Шеткі мүшелер көбейтіндісі: {c} · {a}. Сонда {k}x = {c} · {a} : {b} = {kx}, x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "kx",
+     "msg": "Бұл – {k}x мәні. Енді оны {k} санына бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Пропорциядан x-ті табыңыз: {a} : {b} = {sm}x : {e}",
+   "fields": [
+    {
+     "answer": "x"
+    }
+   ],
+   "explain": "{sm}x = {a} · {e} : {b} = {mx}. x = {mx} : {sm} = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "mx",
+     "msg": "Соңғы қадам қалып кетті: x-тің коэффициентіне бөліңіз."
+    }
+   ]
+  }
+ ]
+}

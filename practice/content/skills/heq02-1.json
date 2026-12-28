@@ -1,0 +1,140 @@
+{
+ "id": "heq02-1",
+ "title": "Санның теңдеу түбірі болатынын тексеру",
+ "source": "Grade 6 textbooks, EQ02.1",
+ "params": {
+  "n": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "e": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "w": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "t": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "c!=g",
+  "a!=2*Math.abs(n)",
+  "b!=2*Math.abs(n)"
+ ],
+ "derive": {
+  "Z": "(n)=>{const r=Math.round(n*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "P": "(n)=>{const r=Math.round(n*100)/100;const s=String(Math.abs(r)).replace('.',',');return r<0?'(−'+s+')':s}",
+  "S": "(n)=>{const r=Math.round(n*100)/100;const s=String(Math.abs(r)).replace('.',',');return r<0?' − '+s:' + '+s}",
+  "nn": "Z(n)",
+  "o0": "`x + ${a} = ${Z(n+a)}`",
+  "o1": "`x − ${b} = ${Z(-n-b)}`",
+  "o2": "`${m} · x = ${Z(-m*n)}`",
+  "o3": "`${m} − x = ${Z(m-n-e)}`",
+  "cand": "w==0?n:-n",
+  "cn": "Z(w==0?n:-n)",
+  "d0": "(c-g)*n+a",
+  "eq": "`${c}x${S(a)} = ${g}x${S((c-g)*n+a)}`",
+  "L": "Z(c*cand+a)",
+  "Rr": "Z(g*cand+d0)",
+  "Np": "t*(t+k)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{nn} саны қай теңдеудің түбірі болады?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр теңдеуге x орнына {nn} қоямыз. Тек «{o0}» тура санды теңдікке айналады."
+  },
+  {
+   "type": "text",
+   "text": "{cn} саны {eq} теңдеуінің түбірі бола ма?",
+   "options": [
+    "Иә, түбірі болады",
+    "Жоқ, түбірі болмайды"
+   ],
+   "answerIndex": "w",
+   "explain": "x орнына {cn} қойсақ: сол жағы {L}, оң жағы {Rr}.",
+   "shuffle": false
+  },
+  {
+   "type": "number",
+   "text": "Теңдеудің натурал түбірін іріктеу әдісімен табыңдар: x(x + {k}) = {Np}",
+   "fields": [
+    {
+     "answer": "t",
+     "label": "x ="
+    }
+   ],
+   "explain": "x = {t} болса: {t} · ({t} + {k}) = {Np}."
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "id": "hiq03-2",
+ "title": "Қосынды мен айырманың мәнін бағалау",
+ "source": "Grade 6 textbooks, IQ03.2",
+ "params": {
+  "p": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "r": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "w!==h"
+ ],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const a=q.p,b=a+q.w,c=q.r,d=c+q.h;const [x,y]=H.rot([['a','b'],['x','y'],['m','n'],['c','d']],q.k);const f=(l,u)=>`${H.S(l)} < ${x} + ${y} < ${H.S(u)}`;\n   return {t:`${a} < ${x} < ${b} және ${c} < ${y} < ${d} болса, ${x} + ${y} қосындысын бағала.`,o:[f(a+c,b+d),f(a+d,b+c),f(a*c,b*d),f(a+c,b+c)],e:`Төменгі шектерін және жоғарғы шектерін қосамыз: ${a} + ${c} = ${a+c}, ${b} + ${d} = ${b+d}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const a=q.p,b=a+q.w,c=q.r,d=c+q.h;const f=(l,u)=>`${H.S(l)} < a − b < ${H.S(u)}`;\n   return {t:`${a} < a < ${b} және ${c} < b < ${d} болса, a − b айырмасын бағала.`,o:[f(a-d,b-c),f(a-c,b-d),f(a+c,b+d),f(c-b,d-a)],e:`a − b = a + (−b), мұнда −${d} < −b < −${c}. Қоссақ: ${H.S(a-d)} < a − b < ${H.S(b-c)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const a=q.p,b=a+q.w,c=a+q.r,d=c+q.h;return {t:`Қауынның массасы ${a} кг-нан кем емес, бірақ ${b} кг-нан артық емес. Қарбыздың массасы ${c} кг-нан кем емес, бірақ ${d} кг-нан артық емес. Екеуінің жалпы массасы қандай аралықта болады?`,a:[a+c,b+d],m:[a+d,b+c],e:`${a} + ${c} = ${a+c} және ${b} + ${d} = ${b+d}: ${a+c} кг ≤ масса ≤ ${b+d} кг.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k},H)",
+  "V4": "((p,H)=>{const r=((q,H)=>{const a=q.p/10,b=(q.p+q.w)/10,c=q.r/10,d=(q.r+q.h)/10;const f=(l,u)=>`${H.S(l)} < x − y < ${H.S(u)}`;\n   return {t:`${H.S(a)} < x < ${H.S(b)} және ${H.S(c)} < y < ${H.S(d)} болса, x − y өрнегін бағала.`,o:[f(a-d,b-c),f(a-c,b-d),f(a+c,b+d),f(a-d,b-d)],e:`Төменгі шек: ${H.S(a)} − ${H.S(d)} = ${H.S(a-d)}. Жоғарғы шек: ${H.S(b)} − ${H.S(c)} = ${H.S(b-c)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,w,r,h,k},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "label": "Ең азы",
+     "unit": "кг",
+     "answer": "V3.a[0]"
+    },
+    {
+     "label": "Ең көбі",
+     "unit": "кг",
+     "answer": "V3.a[1]"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V3.m[0]",
+     "msg": "Төменгі шекке екі төменгі шекті қос."
+    },
+    {
+     "field": 1,
+     "answer": "V3.m[1]",
+     "msg": "Жоғарғы шекке екі жоғарғы шекті қос."
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}

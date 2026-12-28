@@ -1,0 +1,107 @@
+{
+ "id": "hiq06-4",
+ "title": "Жақшасы бар теңсіздікті шешу",
+ "source": "Grade 6 textbooks, IQ06.4",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "x0": {
+   "int": [
+    -7,
+    8
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const k=q.k,p=q.p===q.k?q.k+1:q.p,m=q.m,n=q.n,x=q.x0;const s=H.SG[q.s];const c=k-p;const rhs=c*x+k*m+n;const r=c<0?H.FL[s]:s;const wrong=H.F(rhs-m-n,c);\n   return {t:`Теңсіздікті шеш: ${k}(x + ${m}) + ${n} ${s} ${H.T(p,'x')}${H.J(rhs)}.`,o:[`x ${r} ${H.S(x)}`,`x ${H.FL[r]} ${H.S(x)}`,`x ${r} ${wrong}`,`x ${r} ${H.S(x===0?1:-x)}`],e:`Жақшаны ашамыз: ${k}x + ${k*m} + ${n} ${s} ${H.T(p,'x')}${H.J(rhs)}. Сонда ${H.T(c,'x')} ${s} ${H.S(c*x)}${c<0?', теріс санға бөлгенде таңба өзгереді':''}: x ${r} ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,n,x0,s,c},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const k=q.k,p=q.p,m=q.m,x=q.x0;const s=H.SG[q.s];const C=-(k+p);const d=(k+p)*x-k*m;const rhs=H.FL[s];const r=H.FL[s];const wrong=H.F(d-m,k+p);\n   return {t:`Теңсіздікті шеш: ${H.S(d)} − ${k}(x − ${m}) ${s} ${H.T(p,'x')}.`,o:[`x ${r} ${H.S(x)}`,`x ${s} ${H.S(x)}`,`x ${r} ${H.F(d-k*m,k+p)}`,`x ${r} ${wrong}`],e:`Жақшаны ашамыз: ${H.S(d)} − ${k}x + ${k*m} ${s} ${H.T(p,'x')}. x бар мүшелерді жинаймыз: ${H.S(C)}x ${s} ${H.S(C*x)}. Теріс санға бөлеміз: x ${r} ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,n,x0,s,c},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const a=q.k,b=q.c===q.k?q.k+2:q.c,m=q.m,n=q.n,x=q.x0;const s=H.SG[q.s];const c=a-b;const e=c*x+a*m+b*n;const r=c<0?H.FL[s]:s;\n   return {t:`Теңсіздікті шеш: ${a}(x + ${m}) − ${b}(x − ${n}) ${s} ${H.S(e)}.`,o:[`x ${r} ${H.S(x)}`,`x ${H.FL[r]} ${H.S(x)}`,`x ${r} ${H.F(e-a*m+b*n,c)}`,`x ${r} ${H.F(e-m-n,c)}`],e:`Жақшаларды ашамыз: ${a}x + ${a*m} − ${b}x + ${b*n} ${s} ${H.S(e)}. Сонда ${H.T(c,'x')} ${s} ${H.S(c*x)}, яғни x ${r} ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,n,x0,s,c},H)",
+  "V4": "((p,H)=>{const r=((q,H)=>{const d=q.c,m=q.m,x=d*q.x0-m;const t=q.x0;const s=H.SG[q.s];const n=q.n;\n   return {t:`Теңсіздікті шеш: (1/${d})(x + ${m}) + ${n} ${s} ${H.S(t+n)}.`,o:[`x ${s} ${H.S(x)}`,`x ${H.FL[s]} ${H.S(x)}`,`x ${s} ${H.S(t-m)}`,`x ${s} ${H.S(d*t+m)}`],e:`Алдымен екі жағынан ${n} азайтамыз: (1/${d})(x + ${m}) ${s} ${H.S(t)}. ${d} санына көбейтеміз: x + ${m} ${s} ${H.S(d*t)}, сонда x ${s} ${H.S(x)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,p,m,n,x0,s,c},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}

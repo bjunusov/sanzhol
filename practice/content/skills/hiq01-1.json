@@ -1,0 +1,107 @@
+{
+ "id": "hiq01-1",
+ "title": "Рационал сандарды салыстырып, тура теңсіздік жазу",
+ "source": "Grade 6 textbooks, IQ01.1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "z": {
+   "int": [
+    0,
+    5
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((p,H)=>{const x=p.a+p.d/10,y=p.b+p.c/10;const tr=[`${H.S(-x)} < ${H.S(y)}`,`(${p.c>2?2:1}/${p.c+2}) > (1/${p.c+2+(p.c>2?p.c:0)})`,`${H.S(-x)} > ${H.S(-x-p.b)}`,`0 > ${H.S(-y)}`];\n   const n=p.c+2;const t=[`${H.S(-x)} < ${H.S(y)}`,`(1/${p.c}) > (1/${p.c+p.d})`,`${H.S(-x)} > ${H.S(-x-p.b)}`,`0 > ${H.S(-y)}`];\n   const f=[`${H.S(-x)} > ${H.S(y)}`,`(1/${p.c}) < (1/${p.c+p.d})`,`${H.S(-x)} < ${H.S(-x-p.b)}`,`0 < ${H.S(-y)}`];\n   const o=[t[p.k]];for(let j=0;j<4;j++)if(j!==p.k)o.push(f[j]);\n   return {t:'Мына теңсіздіктердің қайсысы тура?',o,e:`Теріс сан кез келген оң саннан және нөлден кіші. Екі теріс санның модулі кішісі үлкен. Тура теңсіздік: ${t[p.k]}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,k,m,z},H)",
+  "V2": "((p,H)=>{const r=((p,H)=>{const x=p.a+p.d/10,y=p.b+p.c/10;\n   const t=[`${H.S(y)} > ${H.S(-x)}`,`(${p.c-1}/${p.c+1}) > (${p.c-1}/${p.c+p.d+1})`,`${H.S(-x-p.b)} < ${H.S(-x)}`,`${H.S(y/10)} > 0`];\n   const f=[`${H.S(y)} < ${H.S(-x)}`,`(${p.c-1}/${p.c+1}) < (${p.c-1}/${p.c+p.d+1})`,`${H.S(-x-p.b)} > ${H.S(-x)}`,`${H.S(y/10)} < 0`];\n   const o=[f[p.m]];for(let j=0;j<4;j++)if(j!==p.m)o.push(t[j]);\n   return {t:'Қай теңсіздік бұрыс?',o,e:`Бұрыс теңсіздік: ${f[p.m]}. Дұрысы: ${t[p.m]}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,k,m,z},H)",
+  "V3": "((p,H)=>{const r=((p,H)=>{const fr=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[5,8],[3,8],[7,20]];const q=fr[(p.a+p.c*3+p.k)%10];const v=q[0]/q[1];const dv=[0,0.05,-0.05,0.1,-0.1,0.02][p.z];const d=Math.round((v+dv)*1000)/1000;const neg=p.m%2===1;\n   const L=(neg?'−':'')+`(${q[0]}/${q[1]})`,Rr=H.S(neg?-d:d);const x=neg?-v:v,y=neg?-d:d;const i=Math.abs(x-y)<1e-9?2:(x>y?0:1);\n   return {t:`Жұлдызшаның орнына қандай белгі қойылады: ${L} * ${Rr}?`,o:['>','<','='],i,e:`(${q[0]}/${q[1]}) = ${H.S(v)}. Сондықтан ${H.S(x)} ${['>','<','='][i]} ${H.S(y)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,k,m,z},H)",
+  "V4": "((p,H)=>{const r=((p,H)=>{const x=-(p.a+p.c),y=x+p.d,z=p.b;const pts=[['A',x],['B',y],['C',z]];const pr=H.rot([[0,1],[1,2],[0,2],[1,0],[2,1],[2,0]],p.k+p.z);const [n1,v1]=pts[pr[0]],[n2,v2]=pts[pr[1]];const s=v1<v2?'<':'>',w=v1<v2?'>':'<';\n   return {t:`Координаталық түзуде A(${H.S(x)}), B(${H.S(y)}) және C(${H.S(z)}) нүктелері берілген. ${n1} және ${n2} нүктелерінің координаталарын салыстырған тура теңсіздікті таңда.`,o:[`${H.S(v1)} ${s} ${H.S(v2)}`,`${H.S(v1)} ${w} ${H.S(v2)}`,`${H.S(-v1)} ${s} ${H.S(-v2)}`,`${H.S(v1)} = ${H.S(v2)}`],e:`Координаталық түзуде оң жақта орналасқан нүктенің координатасы үлкен.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({a,b,c,d,k,m,z},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}"
+   ],
+   "answerIndex": "V3.i",
+   "shuffle": false,
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}

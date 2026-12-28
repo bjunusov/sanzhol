@@ -1,0 +1,113 @@
+{
+ "id": "hiq06-1",
+ "title": "Санның теңсіздікке не жүйеге шешім болатынын тексеру",
+ "source": "Grade 6 textbooks, IQ06.1",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "x0": {
+   "int": [
+    -6,
+    8
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    -9,
+    2
+   ]
+  },
+  "w": {
+   "int": [
+    4,
+    10
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const k=q.v%2?-q.k:q.k;const b=q.m,c=k*q.x0+b;const s=H.SG[q.s];const ok=x=>{const l=k*x+b;return s==='<'?l<c:s==='>'?l>c:s==='≤'?l<=c:l>=c};\n   const cand=[];for(let d=0;d<=6;d++){cand.push(q.x0+d,q.x0-d)}const u=cand.filter((v,i)=>cand.indexOf(v)===i);const yes=u.filter(ok),no=u.filter(v=>!ok(v));const g=H.rot(yes,q.w);const w=[0,1,2].map(j=>H.rot(no,q.m+j));\n   const L=k<0?`${b} − ${-k}x`:`${k}x + ${b}`;return {t:`Қай сан ${L} ${s} ${H.S(c)} теңсіздігінің шешімі болады?`,o:[H.S(g),...w.map(H.S)],e:`x = ${H.S(g)} болса, өрнектің мәні ${H.S(k*g+b)}, және ${H.S(k*g+b)} ${s} ${H.S(c)} — тура теңсіздік.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,x0,s,v,p,w},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const x=q.x0,a=q.k;const r1=q.s<2,r2=q.s%2===0;const c1=a*x+q.m+(r1?q.v+0:-1-q.v);const d=r2?x+q.m+q.v:x+q.m-q.w;\n   const i=r1&&r2?0:r1?1:r2?2:3;return {t:`${H.S(x)} саны мына жүйенің шешімі бола ма: 1) ${a}x + ${q.m} ≤ ${H.S(c1)}; 2) x + ${q.m} ≤ ${H.S(d)}?`,o:['Иә, жүйенің шешімі болады','Жоқ, тек бірінші теңсіздікті қанағаттандырады','Жоқ, тек екінші теңсіздікті қанағаттандырады','Жоқ, екі теңсіздікті де қанағаттандырмайды'],i,e:`Бірінші: ${H.S(a*x+q.m)} ≤ ${H.S(c1)} — ${r1?'тура':'тура емес'}. Екінші: ${H.S(x+q.m)} ≤ ${H.S(d)} — ${r2?'тура':'тура емес'}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,x0,s,v,p,w},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const lo=q.p,hi=lo+q.w;const lc=q.s<2,uc=q.s%2===0;const x=H.I(lo,lc,hi,uc);const g=lo+1+q.v%(q.w-1);\n   const w=[lc?lo-1:lo,uc?hi+1:hi,q.m%2?hi+2+q.v:lo-2-q.v];return {t:`Қай сан мына жүйенің шешімі болады: x ${lc?'≥':'>'} ${H.S(lo)}, x ${uc?'≤':'<'} ${H.S(hi)}?`,o:[H.S(g),...w.map(H.S)],e:`Жүйенің шешімі: ${H.iv(x)}. Тек ${H.S(g)} осы аралыққа жатады.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,x0,s,v,p,w},H)",
+  "V4": "((p,H)=>{const r=((q,H)=>{const lo=q.p,hi=lo+q.w;const lc=q.s<2,uc=q.s%2===0;const x=H.I(lo,lc,hi,uc);const arr=[lo-3,lo,lo+1,hi-1,hi,hi+2].filter((v,i,a)=>a.indexOf(v)===i);const yes=arr.filter(v=>H.has(x,v));const wr=arr.filter(v=>v>=lo&&v<=hi).length;\n   return {t:`${arr.map(H.S).join('; ')} сандарының нешеуі мына жүйенің шешімі болады: x ${lc?'≥':'>'} ${H.S(lo)}, x ${uc?'≤':'<'} ${H.S(hi)}?`,a:yes.length,m:[wr],e:`Шешім болатын сандар: ${H.list(yes)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,x0,s,v,p,w},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "shuffle": false,
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "answer": "V4.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V4.m[0]",
+     "msg": "Қатаң теңсіздікте шеткі сан шешім болмайды."
+    }
+   ],
+   "explain": "{V4.e}"
+  }
+ ]
+}

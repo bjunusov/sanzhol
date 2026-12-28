@@ -1,0 +1,161 @@
+{
+ "id": "hsg11-2",
+ "title": "y = kx формуласы бойынша мәндерді табу",
+ "source": "Grade 6 textbooks, SG11.2",
+ "params": {
+  "a": {
+   "pick": [
+    -35,
+    -25,
+    -8,
+    -4,
+    8,
+    15,
+    17,
+    25,
+    35
+   ]
+  },
+  "x": {
+   "pick": [
+    -8,
+    -6,
+    -4,
+    -2,
+    2,
+    4,
+    6,
+    8
+   ]
+  },
+  "t": {
+   "pick": [
+    -6,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "m": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "n": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "d": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "n<d"
+ ],
+ "derive": {
+  "ks": "String(Math.round((a/10)*100)/100).replace('.',',').replace('-','−')",
+  "xs": "String(Math.round((x)*100)/100).replace('.',',').replace('-','−')",
+  "y": "String(Math.round((a*x/10)*100)/100).replace('.',',').replace('-','−')",
+  "w1": "String(Math.round((-a*x/10)*100)/100).replace('.',',').replace('-','−')",
+  "w2": "String(Math.round((a/10+x)*100)/100).replace('.',',').replace('-','−')",
+  "w3": "String(Math.round((x/(a/10))*100)/100).replace('.',',').replace('-','−')",
+  "ms": "String(Math.round((m)*100)/100).replace('.',',').replace('-','−')",
+  "tx": "String(Math.round((t)*100)/100).replace('.',',').replace('-','−')",
+  "ty": "String(Math.round((m*t)*100)/100).replace('.',',').replace('-','−')",
+  "u1": "String(Math.round((-t)*100)/100).replace('.',',').replace('-','−')",
+  "u2": "String(Math.round((m*m*t)*100)/100).replace('.',',').replace('-','−')",
+  "u3": "String(Math.round((m*t-m)*100)/100).replace('.',',').replace('-','−')",
+  "pA": "'('+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((m*t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "pB": "'('+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((-m*t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "pC": "'('+String(Math.round((m*t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "pD": "'('+String(Math.round((t)*100)/100).replace('.',',').replace('-','−')+'; '+String(Math.round((m+t)*100)/100).replace('.',',').replace('-','−')+')'",
+  "xx": "d*j",
+  "yy": "n*j"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {ks}x болса, x = {xs} болғандағы y мәнін табыңыз.",
+   "options": [
+    "{y}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = {ks} ∙ ({xs}) = {y}."
+  },
+  {
+   "type": "text",
+   "text": "y = {ms}x болса, y = {ty} болатын x мәнін табыңыз.",
+   "options": [
+    "{tx}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = y : k = {ty} : ({ms}) = {tx}."
+  },
+  {
+   "type": "text",
+   "text": "Қай нүкте y = {ms}x тура пропорционалдығының графигіне тиісті?",
+   "options": [
+    "{pA}",
+    "{pB}",
+    "{pC}",
+    "{pD}"
+   ],
+   "answerIndex": "0",
+   "explain": "x мәнін формулаға қойғанда y шығуы керек: {ms} ∙ ({tx}) = {ty}."
+  },
+  {
+   "type": "number",
+   "text": "y = ({n}/{d})x. x = {xx} болғандағы y-ті және y = {yy} болғандағы x-ті табыңыз.",
+   "fields": [
+    {
+     "answer": "yy",
+     "label": "x = {xx} болғанда y"
+    },
+    {
+     "answer": "xx",
+     "label": "y = {yy} болғанда x"
+    }
+   ],
+   "explain": "y = ({n}/{d}) ∙ {xx} = {yy}; x = {yy} : ({n}/{d}) = {xx}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "xx*d/n",
+     "msg": "y табу үшін x-ті ({n}/{d}) бөлшегіне көбейт."
+    }
+   ]
+  }
+ ]
+}

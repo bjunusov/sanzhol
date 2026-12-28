@@ -1,0 +1,108 @@
+{
+ "id": "hin07-5",
+ "title": "Рационал сандарды өсу не кему ретімен орналастыру",
+ "source": "Grade 6 textbooks, IN07.5",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "b": {
+   "int": [
+    5,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    10,
+    15
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    5,
+    9
+   ]
+  },
+  "z": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "h": {
+   "pick": [
+    0,
+    0.5
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "S": "(x=>(x<0?'−':'')+String(Math.round(Math.abs(x)*1000)/1000).replace('.',','))",
+  "F": "((n,d)=>{let s=(n*d<0)?'−':'';n=Math.abs(n);d=Math.abs(d);let a=n,b=d;while(b){[a,b]=[b,a%b];}n/=a;d/=a;if(d===1)return s+n;const w=Math.floor(n/d),r=n-w*d;return s+(w?w:'')+'('+r+'/'+d+')';})",
+  "v": "[-(c+h), -(a+h), -b, z?0:p+h, q+0.5, -(a+0.2)]",
+  "asc": "[...v].sort((x,y)=>x-y)",
+  "desc": "[...v].sort((x,y)=>y-x)",
+  "byabs": "[...v].sort((x,y)=>Math.abs(x)-Math.abs(y))",
+  "neg": "(()=>{const n=asc.filter(x=>x<0).reverse();return n.concat(asc.filter(x=>x>=0));})()",
+  "J": "(l=>l.map(S).join('; '))",
+  "shown": "J([v[3],v[0],v[4],v[5],v[2],v[1]])",
+  "A": "J(asc)",
+  "De": "J(desc)",
+  "B": "J(byabs)",
+  "Ng": "J(neg)",
+  "nd": "J((()=>{const n=desc.filter(x=>x<0).reverse();return desc.filter(x=>x>=0).concat(n);})())",
+  "t3": "S(desc[2])",
+  "o1": "S(desc[4])",
+  "o2": "S(desc[1])",
+  "o3": "S(desc[3])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{shown} сандарын өсу ретімен дұрыс орналастырған қатарды таңдаңдар.",
+   "options": [
+    "{A}",
+    "{De}",
+    "{B}",
+    "{Ng}"
+   ],
+   "answerIndex": "0",
+   "explain": "Өсу реті — кішісінен үлкеніне: алдымен модулі үлкен теріс сандар."
+  },
+  {
+   "type": "text",
+   "text": "{shown} сандарын кему ретімен дұрыс орналастырған қатарды таңдаңдар.",
+   "options": [
+    "{De}",
+    "{A}",
+    "{nd}",
+    "{B}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кему реті — үлкенінен кішісіне: алдымен оң сандар, соңында модулі ең үлкен теріс сан."
+  },
+  {
+   "type": "text",
+   "text": "{shown} сандарын кему ретімен жазса, үшінші орында қай сан тұрады?",
+   "options": [
+    "{t3}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кему ретімен: {De}."
+  }
+ ]
+}

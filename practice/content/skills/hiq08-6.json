@@ -1,0 +1,126 @@
+{
+ "id": "hiq08-6",
+ "title": "Есепті теңсіздіктер жүйесімен шығару",
+ "source": "Grade 6 textbooks, IQ08.6",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "o": {
+   "int": [
+    5,
+    25
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "f": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "d": {
+   "int": [
+    10,
+    30
+   ]
+  },
+  "hi": {
+   "int": [
+    20,
+    45
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const k=q.k,m=q.m,x=k*m*q.t;const A=x*(k+1)/k+1,B=x*(m-1)/m-0.5;return {t:`Бүтін сан мен оның (1/${k}) бөлігінің қосындысы ${A} санынан кіші. Осы сан мен оның (1/${m}) бөлігінің айырмасы ${H.S(B)} санынан үлкен. Осы бүтін санды тап.`,a:x,m:[x-1,x+1],e:`x + x : ${k} < ${A}, яғни x < ${H.F(A*k,k+1)}. x − x : ${m} > ${H.S(B)}, яғни x > ${H.F((2*x*(m-1)-m),2*(m-1))}. Бүтін шешім: x = ${x}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,t,o,e,f,d,hi,v},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const n=2*q.o+1;const A=2*n+2+q.e,B=3*n+2+q.f;return {t:`Тақ санның келесі тақ санмен қосындысы ${A} санынан кіші. Сол келесі тақ санның екі еселенгені мен одан кейінгі тақ санның қосындысы ${B} санынан үлкен. Бастапқы тақ санды тап.`,a:n,m:[n+2,n-2],e:`x + (x + 2) < ${A}, яғни x < ${H.F(A-2,2)}. 2(x + 2) + (x + 4) > ${B}, яғни x > ${H.F(B-8,3)}. Тақ шешім: ${n}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,t,o,e,f,d,hi,v},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const d=2*q.d,lo=q.hi,hi=lo+d/2+3*q.e;const t1=2,t2=3;const h=hi;const D=t1*(2*h+d);const low=(D/t2-d)/2;const f=(a,b)=>`${H.F(Math.round(a*6),6)} < v < ${H.F(Math.round(b*6),6)}`;\n   return {t:`Арасы ${D} км екі қаладан бір уақытта бір-біріне қарсы жүк көлігі мен жеңіл көлік шықты. Жүк көлігінің v жылдамдығы жеңіл көліктікінен ${d} км/сағ кем. ${t1} сағаттан кейін олар әлі кездеспеген, ал ${t2} сағаттан кейін кездесіп, бір-бірінен өтіп кеткен. v-ны бағала.`,o:[f(low,h),f(D/t2/2,D/t1/2),f(D/t2-d,D/t1-d),f((D/t2+d)/2,(D/t1+d)/2)],e:`${t1}(2v + ${d}) < ${D} және ${t2}(2v + ${d}) > ${D}. Осыдан ${f(low,h)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,t,o,e,f,d,hi,v},H)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "answer": "V1.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V1.m[0]",
+     "msg": "Екі теңсіздікті де тексер."
+    },
+    {
+     "field": 0,
+     "answer": "V1.m[1]",
+     "msg": "Екі теңсіздікті де тексер."
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "answer": "V2.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.m[0]",
+     "msg": "Бірінші теңсіздікті тексер."
+    },
+    {
+     "field": 0,
+     "answer": "V2.m[1]",
+     "msg": "Екінші теңсіздікті тексер."
+    }
+   ],
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "explain": "{V3.e}"
+  }
+ ]
+}

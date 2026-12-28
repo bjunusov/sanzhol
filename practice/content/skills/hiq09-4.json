@@ -1,0 +1,82 @@
+{
+ "id": "hiq09-4",
+ "title": "|kx + b| < c, |kx + b| > c түріндегі теңсіздікті шешу",
+ "source": "Grade 6 textbooks, IQ09.4",
+ "params": {
+  "l": {
+   "int": [
+    -9,
+    4
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "(k*w)%2===0",
+  "(k*(2*l+w))%2===0"
+ ],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const l=q.l,u=l+q.w,k=q.k;const c=k*q.w/2,b=-k*(l+u)/2;const E=q.v?`${H.S(-b)} − ${k}x`:`${k}x${H.J(b)}`;const E2=(q.v&&b===0)?`${k}x`:E;const s=H.SG[q.s];const inner=s==='<'||s==='≤',cl=s==='≤'||s==='≥';\n   const ins=(x,y)=>H.iv(H.I(x,cl,y,cl));const out=(x,y)=>`${H.iv(H.I(-Infinity,0,x,cl))} ∪ ${H.iv(H.I(y,cl,Infinity,0))}`;const f=inner?ins:out,g=inner?out:ins;\n   return {t:`Теңсіздікті шеш: |${E2}| ${s} ${H.S(c)}.`,o:[f(l,u),g(l,u),(-u===l)?f(l-1,u+1):f(-u,-l),inner?H.iv(H.I(-Infinity,0,u,cl)):H.iv(H.I(u,cl,Infinity,0))],e:inner?`−${H.S(c)} ${s} ${E2} ${s} ${H.S(c)} қос теңсіздігін шешеміз: ${f(l,u)}.`:`Екі жағдай бар: ${E2} ${s} ${H.S(c)} немесе ${E2} ${H.FL[s]} −${H.S(c)}. Жауабы: ${f(l,u)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({l,w,k,s,v},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const l=q.l,u=l+q.w+2,k=q.k;const c=k*(u-l)/2,b=-k*(l+u)/2;const s=q.s%2?'≤':'<';const n=q.s%2?u-l+1:u-l-1;\n   return {t:`|${k}x${H.J(b)}| ${s} ${H.S(c)} теңсіздігінің неше бүтін шешімі бар?`,a:n,m:[q.s%2?n-2:n+2,u-l],e:`Шешімі: ${H.iv(H.I(l,q.s%2,u,q.s%2))}. Бүтін сандар саны: ${n}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({l,w,k,s,v},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "answer": "V2.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.m[0]",
+     "msg": "Қатаң және қатаң емес теңсіздікте шеткі сандарды тексер."
+    },
+    {
+     "field": 0,
+     "answer": "V2.m[1]",
+     "msg": "Шеткі сандардың кіретін-кірмейтінін тексер."
+    }
+   ],
+   "explain": "{V2.e}"
+  }
+ ]
+}

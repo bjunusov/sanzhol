@@ -1,0 +1,92 @@
+{
+ "id": "hiq09-8",
+ "title": "a < |x ± b| < c қос теңсіздігін шешу",
+ "source": "Grade 6 textbooks, IQ09.8",
+ "params": {
+  "b": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "h": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const b=q.b,a=q.a+(q.h?0.5:0),c=a+q.w;const lc=q.s<2,cc=q.s%2===0;const E=b===0?'x':`x${H.J(-b)}`;const r=[];for(let x=-30;x<=30;x++){const d=Math.abs(x-b);if((lc?d>=a:d>a)&&(cc?d<=c:d<c))r.push(x)}\n   const incl=[];for(let x=-30;x<=30;x++){const d=Math.abs(x-b);if(d<=c&&d>=a)incl.push(x)}const strict=r.filter(x=>Math.abs(x-b)>a&&Math.abs(x-b)<c);const oneSide=r.filter(x=>x>b);const mir=r.map(x=>x-2*b).sort((p,s)=>p-s);const inner=[];for(let x=Math.ceil(b-c);x<=b+c;x++)if(cc||Math.abs(x-b)<c)inner.push(x);\n   const o=[H.list(r),H.list(oneSide),H.list(mir),H.list(inner),H.list(incl),H.list(strict)].filter((v,i,z)=>z.indexOf(v)===i).slice(0,4);\n   return {t:`${H.S(a)} ${lc?'≤':'<'} |${E}| ${cc?'≤':'<'} ${H.S(c)} қос теңсіздігінің бүтін шешімдерін жаз.`,o,e:`x санынан ${H.S(b)} санына дейінгі қашықтық ${H.S(a)} мен ${H.S(c)} аралығында. Бүтін шешімдер: ${H.list(r)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({b,a,w,s,h},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const b=q.b,a=q.a,c=a+q.w+1;const lc=q.s<2,cc=q.s%2===0;let n=0;for(let x=-30;x<=30;x++){const d=Math.abs(x-b);if((lc?d>=a:d>a)&&(cc?d<=c:d<c))n++}\n   return {t:`${a} ${lc?'≤':'<'} |x${H.J(-b)}| ${cc?'≤':'<'} ${c} қос теңсіздігінің неше бүтін шешімі бар?`,a:n,m:[n/2,n+2],e:`Қашықтық ${a} мен ${c} аралығында. Центрдің екі жағында ${n/2} саннан, барлығы ${n}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({b,a,w,s,h},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const b=q.b,a=q.a,c=a+q.w;const lc=q.s<2,cc=q.s%2===0;const E=b===0?'x':`x${H.J(-b)}`;const two=(m,l1,l2)=>`${H.iv(H.I(m-c,l2,m-a,l1))} ∪ ${H.iv(H.I(m+a,l1,m+c,l2))}`;\n   return {t:`Қос теңсіздікті шеш: ${a} ${lc?'≤':'<'} |${E}| ${cc?'≤':'<'} ${c}.`,o:[two(b,lc,cc),b===0?two(b,!lc,!cc):two(-b,lc,cc),H.iv(H.I(b+a,lc,b+c,cc)),H.iv(H.I(b-c,cc,b+c,cc)),two(b,!lc,cc)],e:`${a} ${lc?'≤':'<'} |A| ${cc?'≤':'<'} ${c} болса, A оң аралықта немесе оған қарама-қарсы аралықта жатады. Жауабы: ${two(b,lc,cc)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({b,a,w,s,h},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "answer": "V2.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.m[0]",
+     "msg": "Модуль екі жақты шешім береді: центрдің екі жағын да санаңыз."
+    },
+    {
+     "field": 0,
+     "answer": "V2.m[1]",
+     "msg": "Шеткі сандардың кіретін-кірмейтінін тексер."
+    }
+   ],
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "explain": "{V3.e}"
+  }
+ ]
+}

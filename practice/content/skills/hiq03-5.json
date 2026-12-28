@@ -1,0 +1,153 @@
+{
+ "id": "hiq03-5",
+ "title": "Мәтінді есепте шаманы бағалау",
+ "source": "Grade 6 textbooks, IQ03.5",
+ "params": {
+  "p": {
+   "int": [
+    8,
+    20
+   ]
+  },
+  "r": {
+   "int": [
+    30,
+    50
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    40,
+    90
+   ]
+  },
+  "d": {
+   "int": [
+    100,
+    180
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "v": {
+   "int": [
+    15,
+    25
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((q,H)=>{const x=q.p,y=q.r,T=q.t,s=(x+y)*T;\n   return {t:`Велосипедшінің жылдамдығы ${x} км/сағ-тан артық, мотоциклшінің жылдамдығы ${y} км/сағ-тан артық. Олар бір орыннан бір уақытта қарама-қарсы бағытта шықты. ${T} сағаттан кейін олардың S арақашықтығы туралы не айтуға болады?`,o:[`S > ${s} км`,`S < ${s} км`,`S = ${s} км`,`S > ${s+x+y} км`],e:`Қарама-қарсы бағытта арақашықтық жылдамдықтар қосындысымен артады: S > (${x} + ${y}) · ${T} = ${s} км.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,r,t,a,n,c,d,k,v,u},H)",
+  "V2": "((p,H)=>{const r=((q,H)=>{const a=q.a,n=q.n,b=a+1;return {t:`Бір көйлек ${a} метрден артық, ${b} метрден кем матадан тігіледі. ${n} көйлекке неше метр мата жұмсалады? Шектерін жаз.`,a:[a*n,b*n],m:[a+n,b+n],e:`Екі шекті де ${n} санына көбейтеміз: ${a*n} м < мата < ${b*n} м.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,r,t,a,n,c,d,k,v,u},H)",
+  "V3": "((p,H)=>{const r=((q,H)=>{const A=q.c,B=q.d,m=q.k,n=q.a;return {t:`Оқушы бағасы a теңге ${m} қалам мен бағасы b теңге ${n} дәптер сатып алды, мұндағы a < ${A}, b < ${B}. Төлеген ақшасы қай саннан кем болады? Ең кіші осындай шекті жаз.`,a:m*A+n*B,m:[A+B,(m+n)*(A+B)],e:`${m}a + ${n}b < ${m} · ${A} + ${n} · ${B} = ${m*A+n*B}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,r,t,a,n,c,d,k,v,u},H)",
+  "V4": "((p,H)=>{const r=((q,H)=>{const a=q.n*4,c=q.k*4,w=4*q.u,b=a+w,d=c+w;const l=(a+c)/4,u=(b+d)/4;const f=(x,y)=>`${H.S(x)} < n < ${H.S(y)}`;\n   return {t:`Бірінші оқушы ${a} алмадан артық, ${b} алмадан кем алма терді. Екінші оқушы ${c} алмадан артық, ${d} алмадан кем алма терді. Екеуі алмаларын өздері және екі досы, яғни 4 бала тең бөлді. Әр баланың n алма саны қандай аралықта?`,o:[f(l,u),f(a+c,b+d),f((a+c)/2,(b+d)/2),f(a/2,b/2)],e:`Барлығы: ${a+c} < s < ${b+d}. 4 санына бөлеміз: ${H.S(l)} < n < ${H.S(u)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({p,r,t,a,n,c,d,k,v,u},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "label": "Мынадан артық",
+     "unit": "м",
+     "answer": "V2.a[0]"
+    },
+    {
+     "label": "мынадан кем",
+     "unit": "м",
+     "answer": "V2.a[1]"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V2.m[0]",
+     "msg": "Бір көйлекке кететін матаны көйлек санына көбейт."
+    },
+    {
+     "field": 1,
+     "answer": "V2.m[1]",
+     "msg": "Бір көйлекке кететін матаны көйлек санына көбейт."
+    }
+   ],
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "unit": "теңге",
+     "answer": "V3.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V3.m[0]",
+     "msg": "Бағаны заттардың санына көбейту керек."
+    },
+    {
+     "field": 0,
+     "answer": "V3.m[1]",
+     "msg": "Әр бағаны өз санына бөлек көбейт."
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "id": "hiq02-4",
+ "title": "Қасиеттерді пайдаланып өрнектерді салыстыру",
+ "source": "Grade 6 textbooks, IQ02.4",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "r": {
+   "int": [
+    0,
+    5
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
+  "V1": "((p,H)=>{const r=((p,H)=>{const [a,b]=H.rot([['a','b'],['x','y'],['m','n'],['c','d']],p.v);const kind=p.r%4;const gt=p.s===0;const s=gt?'>':'<';\n   const f=[v=>`${p.k}${v} + ${p.m}`,v=>`−${p.k}${v} + ${p.m}`,v=>`−(1/${p.k})${v} − ${p.m}`,v=>`(${v} − ${p.m}) : ${p.k}`][kind];const r=(kind===1||kind===2)?H.FL[s]:s;\n   return {t:`${a} ${s} ${b} екені белгілі. Өрнектерді салыстыр: ${f(a)} және ${f(b)}.`,o:[`${f(a)} > ${f(b)}`,`${f(a)} < ${f(b)}`,`${f(a)} = ${f(b)}`,'Салыстыру мүмкін емес'],i:r==='>'?0:1,e:(kind===1||kind===2)?'Теріс санға көбейткенде таңба өзгереді, сан қосу не азайту таңбаны өзгертпейді.':'Оң санға көбейту не бөлу және сан қосу таңбаны өзгертпейді.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,n,v,s,r},H)",
+  "V2": "((p,H)=>{const r=((p,H)=>{const v=H.rot(['x','y','a','n'],p.v);const sub=p.s===1;const a=p.m,b=p.m+p.n;const L=sub?`${v} − ${a}`:`${v} + ${a}`,R=sub?`${v} − ${b}`:`${v} + ${b}`;const sw=p.r%2===1;const A=sw?R:L,B=sw?L:R;const big=(sub!==sw)?0:1;\n   return {t:`Өрнектерді салыстыр: ${A} және ${B}.`,o:[`${A} > ${B}`,`${A} < ${B}`,`${A} = ${B}`,'Салыстыру мүмкін емес'],i:big,e:sub?'Бірдей саннан азырақ азайтсақ, нәтиже үлкен болады.':'Бірдей санға үлкенірек сан қоссақ, нәтиже үлкен болады.'}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,n,v,s,r},H)",
+  "V3": "((p,H)=>{const r=((p,H)=>{const m=p.m,n=p.n;const kind=p.r%3;const A=kind===0?`m + ${m}`:kind===1?'m':`m − ${m+n}`;const B=kind===0?`n − ${n}`:kind===1?`n − ${n}`:'n';const i=kind===2?3:0;\n   return {t:`m > n екені белгілі. ${A} және ${B} өрнектерін салыстыр.`,o:[`${A} > ${B}`,`${A} < ${B}`,`${A} = ${B}`,'Салыстыру мүмкін емес'],i,e:kind===2?'m үлкен, бірақ одан сан азайтылды. m мен n айырмасы белгісіз, сондықтан салыстыру мүмкін емес.':`${A} өрнегі m-нен кіші емес, ${B} өрнегі n-нен үлкен емес. m > n болғандықтан ${A} > ${B}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,n,v,s,r},H)",
+  "V4": "((p,H)=>{const r=((p,H)=>{const L=H.rot([['a','b','c','d'],['x','y','z','t'],['m','n','p','k'],['k','m','n','p']],p.v);const [a,b,c,d]=L;\n   const q=(w,x,y,z)=>`${w} < ${x} < ${y} < ${z}`;\n   return {t:`${a} > ${b}, ${d} > ${a} және ${d} < ${c} болса, осы төрт сан координаталық түзуде солдан оңға қарай қалай орналасады?`,o:[q(b,a,d,c),q(a,b,d,c),q(b,d,a,c),q(b,a,c,d)],e:`${b} < ${a}, ${a} < ${d}, ${d} < ${c}. Бәрін біріктірсек: ${q(b,a,d,c)}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({k,m,n,v,s,r},H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o0}",
+    "{V1.o1}",
+    "{V1.o2}",
+    "{V1.o3}"
+   ],
+   "answerIndex": "V1.i",
+   "shuffle": false,
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o0}",
+    "{V2.o1}",
+    "{V2.o2}",
+    "{V2.o3}"
+   ],
+   "answerIndex": "V2.i",
+   "shuffle": false,
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o0}",
+    "{V3.o1}",
+    "{V3.o2}",
+    "{V3.o3}"
+   ],
+   "answerIndex": "V3.i",
+   "shuffle": false,
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o0}",
+    "{V4.o1}",
+    "{V4.o2}",
+    "{V4.o3}"
+   ],
+   "answerIndex": "V4.i",
+   "explain": "{V4.e}"
+  }
+ ]
+}
