@@ -74,7 +74,7 @@ function homePage(index) {
       ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
     </div>
     ${cfg().quests ? questBox() : ""}${rewardsBox()}
-    <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a></div>
+    <h2>Сынып таңда</h2><div class="tiles"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a></div>
     ${index.grades.map((g) => `<a class="plink" href="#/grade/${g.grade}">Барлық тақырыптар (${g.topics.filter((t) => t.skills.length).length}) →</a>`).join("")}
     <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
   bindChest(); nextCard(index).catch(() => {}); showTour(false);
@@ -122,7 +122,7 @@ const avgD = (t) => t.skills.reduce((a, s) => a + (s.difficulty || 0), 0) / t.sk
 function gradePage(index, grade) {
   const g = index.grades.find((x) => String(x.grade) === grade);
   if (!g) return homePage(index);
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>Барлық тақырыптар</h1><p class="sub">5 және 6-сынып, оқулықтан тыс есептер де осында</p>` +
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>Барлық тақырыптар</h1><p class="sub">${grade === "7" ? "7-сынып" : "5 және 6-сынып"}, оқулықтан тыс есептер де осында</p>` +
     g.topics.filter((t) => t.skills.length).sort((a, b) => avgD(a) - avgD(b)).map((t) => `<a class="card" href="#/topic/${t.id}"><b>${esc(t.title)}</b>${t.about ? `<span>${esc(t.about)}</span>` : ""}</a>`).join("");
 }
 

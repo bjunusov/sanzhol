@@ -237,3 +237,12 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - 230 generators for the new and partly new ones: topics `g6-rp, g6-in, g6-as, g6-md, g6-ae, g6-eq, g6-iq, g6-co, g6-sg, g6-sy` (ids `hrp01-1` etc.), placed in the grade 6 chapters (confidence "m").
 - Checked: check-skills ok, coverage STALE 0, all 230 open on screen without errors. No teacher review; Kazakh needs a native check.
 - Picture tasks (number lines, graphs, figures) are described in words; 6 drawing/measuring skills not built. The Mektep teacher's guide was not sorted.
+
+## Grade 7 and deeper grade 6 (on the session branch, not merged; 2026-12-28)
+- Grade 7 (newest 2025 editions: both algebra and both geometry books): 429 generators (ids j..), 10 chapters in the grade 7 view (curriculum.json), home page has a 7-сынып button. Proposal map: proposals/books-g7-map.json.
+- Grade 6 second pass: gaps and too-broad skills filled; 425 grade 6 textbook generators (ids h..) in total.
+- Pictures: a variant can have a "figure" (practice/figure.js, format in SKILL-FORMAT.md). Small exact decimals are no longer rounded away.
+- Checked: check-skills, check-coverage (STALE 0), every new skill opened on a phone-size screen. NOT checked: teacher review, Kazakh by a native speaker, a second independent check of every question against the books.
+- Book misprints found by the builders were not copied into questions.
+- Next: grade 7 second pass, then grades 8 and 9.
+
