@@ -43,6 +43,7 @@ async function route() {
     if (page === "review") return reviewPage(index);
     if (page === "me") return mePage(index);
     if (page === "path") return pathPage(index);
+    if (page === "map") return mapPage(index);
     if (page === "placement") return placementPage(index);
     if (page === "duel") return duelPage(index, a);
     if (page === "teacher") return teacherPage(index);
@@ -67,7 +68,7 @@ function homePage(index) {
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
       ${cfg().drill === false ? "" : tile("#/drill", "⚡", "Жылдам", "60 секунд")}
-      ${tile("#/path", "🧭", "Менің жолым", "тараулар бойынша")}
+      ${tile("#/map", "🗺", "Карта", "тараулар жолы")}
       ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
       ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
       ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
@@ -562,9 +563,27 @@ async function nextCard(index) {
     ? `<a class="hero2" href="#/skill/${nx.id}"><small>Жалғастыр</small><b>${code(nx.id)} ${esc(nx.title)}</b><span>${esc(ch.chap.title)}</span><i>Бастау →</i></a>`
     : `<a class="hero2" href="#/placement"><small>Бастайық!</small><b>Деңгейіңді анықта</b><span>Қысқа тест: қай тараудан бастау керек</span><i>Бастау →</i></a>`;
 }
+// ---- Chapter map: a winding trail of chapters coloured by progress; "you are here" marks the chapter to continue
+async function mapPage(index) {
+  const P = await pathData(index);
+  let lastId = null, lastT = 0;
+  for (const [id, pr] of Object.entries(progress)) if ((pr.last || 0) > lastT) { lastT = pr.last; lastId = id; }
+  const cur = (lastId && P.find((c) => c.skills.some((x) => x.id === lastId) && c.skills.some((x) => !isDone(x.id)))) || P.find((c) => c.skills.some((x) => !isDone(x.id)));
+  const node = (c, i) => {
+    const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, pc = Math.round((100 * done) / tot), R = 30, C = 2 * Math.PI * R;
+    const st = pc >= 100 ? "full" : done || c.skills.some((x) => (progress[x.id] || {}).last) ? "part" : "new", here = cur === c;
+    const off = [0, 18, 32, 18][i % 4];
+    return `<a class="mnode ${st}${here ? " here" : ""}" href="#/chapter/${c.chap.id}" style="margin-left:${off}%;width:${96 - off}%">
+      <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="${R}" fill="#fff" stroke="#e1e8f0" stroke-width="8"/><circle cx="38" cy="38" r="${R}" fill="none" stroke="${pc >= 100 ? "#2fa35b" : "#e8a317"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pc / 100)}" transform="rotate(-90 38 38)"/></svg>
+      <b class="mi">${pc >= 100 ? "🏅" : here ? "📍" : done ? pc + "%" : "★"}</b><span class="mt">${esc(c.chap.title)}<small>${done}/${tot}</small></span></a>`;
+  };
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🗺 Тарау картасы</h1><p class="sub">Әр дөңгелек — бір тарау. 📍 — қазір жалғастыратын жерің. <a href="#/path">Тізім түрінде көру</a></p>` +
+    [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2><div class="mtrail">${P.filter((c) => c.grade === gr).map(node).join("")}</div>`).join("");
+  const h = app.querySelector(".mnode.here"); if (h) setTimeout(() => h.scrollIntoView({ block: "center" }), 100);
+}
 async function pathPage(index) {
   const P = await pathData(index);
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🧭 Менің жолым</h1><p class="sub"><a href="#/map">🗺 Картада көру</a></p><p class="sub">Әр тарауда сабақ тәртібімен ең жеңілінен қиынына қарай. «Жалғастыру» келесі игерілмеген дағдыны ашады.</p>` +
     [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => {
       const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, nx = nextIn(c), pc = Math.round((100 * done) / tot);
       return `<div class="pathrow"><div class="pt"><b>${esc(c.chap.title)}</b><div class="mini"><i style="width:${pc}%"></i></div><small>${done} / ${tot} игерілді${(store.get("sanzhol.placement", {})[c.chap.id] || {}).level ? ` · деңгей ${store.get("sanzhol.placement", {})[c.chap.id].level}/5` : ""}</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">${done || (progress[nx.id] || {}).score ? "Жалғастыру" : "Бастау"} →</a>` : '<span class="okmsg">🏅 Бітті</span>'}<a class="pmore" href="#/chapter/${c.chap.id}">Барлық дағдылар</a>${cfg().boss === false ? "" : `<a class="pmore" href="#/boss/${c.chap.id}">⚔️ Босс ${(store.get("sanzhol.bosses", {})[c.chap.id] || 0) >= 7 ? "🏆" : ""}${store.get("sanzhol.bosses", {})[c.chap.id] ? "(үздік " + store.get("sanzhol.bosses", {})[c.chap.id] + "/10)" : ""}</a>`}</div>`;
