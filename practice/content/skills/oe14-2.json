@@ -1,0 +1,87 @@
+{
+ "id": "oe14-2",
+ "title": "Негізгі пайыздарды (10, 20, 25, 50) бөлікпен өрнектеу",
+ "source": "3 кітап",
+ "params": {
+  "o": {
+   "pick": [
+    {
+     "t": "10",
+     "n": 10,
+     "d": 1
+    },
+    {
+     "t": "20",
+     "n": 20,
+     "d": 1
+    },
+    {
+     "t": "25",
+     "n": 25,
+     "d": 1
+    },
+    {
+     "t": "50",
+     "n": 50,
+     "d": 1
+    }
+   ]
+  }
+ },
+ "derive": {
+  "p": "o.n/o.d",
+  "g": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(o.n,o.d*100)",
+  "a": "o.n/g",
+  "b": "o.d*100/g",
+  "frac": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*100)",
+  "w1": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*10)",
+  "w2": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*1000)",
+  "w3": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.d*100,o.n)",
+  "t": "o.t",
+  "y": "o.n===50?5:2*o.n",
+  "z": "o.n===10?1:o.n+15"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{t}% бүтіннің қандай бөлігі болады?",
+   "options": [
+    "{frac}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1% = (1/100), сондықтан {t}% = {frac}."
+  },
+  {
+   "type": "number",
+   "text": "Санның {t}%-ын табу үшін оны қандай санға бөлу керек?",
+   "fields": [
+    {
+     "answer": "b"
+    }
+   ],
+   "explain": "{t}% = {frac}, сондықтан санды {b} санына бөлеміз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "o.n",
+     "msg": "Пайыз саны бөлгіш емес. 100 санын {t} санына бөл."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай пайыз бүтіннің {frac} бөлігіне тең?",
+   "options": [
+    "{t}%",
+    "{b}%",
+    "{y}%",
+    "{z}%"
+   ],
+   "answerIndex": "0",
+   "explain": "{frac} = {t}%."
+  }
+ ]
+}

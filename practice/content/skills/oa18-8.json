@@ -1,0 +1,115 @@
+{
+ "id": "oa18-8",
+ "title": "Жай санның дәрежесін тану (квадрат, дәреже)",
+ "source": "3 kitap OA18.8",
+ "params": {
+  "p": {
+   "pick": [
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37,
+    41,
+    43,
+    47,
+    53,
+    59,
+    61,
+    67,
+    71,
+    73,
+    79,
+    83,
+    89,
+    97
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    2,
+    2,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "k==2 || (k==3 && p<=31) || (k==4 && p<=19) || (k==5 && p==11)"
+ ],
+ "derive": {
+  "n": "Math.pow(p,k)",
+  "nx": "(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(p)",
+  "kk": "String(k).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c];}).join('')",
+  "o0": "p+String(k).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c];}).join('')",
+  "o1": "(p+2)+String(k).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c];}).join('')",
+  "o2": "nx+String(k).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c];}).join('')",
+  "o3": "p+(k==2?'³':'²')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{n} санын жай санның дәрежесі түрінде жаз.",
+   "fields": [
+    {
+     "label": "Негізі",
+     "answer": "p"
+    },
+    {
+     "label": "Дәреже көрсеткіші",
+     "answer": "k"
+    }
+   ],
+   "explain": "{n} = {o0}."
+  },
+  {
+   "type": "text",
+   "text": "{n} санының жай көбейткіштерге дұрыс жіктелуін таңда.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{n} = {o0}."
+  },
+  {
+   "type": "number",
+   "text": "{n} = p{kk}, мұндағы p – жай сан. p-ны тап.",
+   "fields": [
+    {
+     "answer": "p"
+    }
+   ],
+   "explain": "{n} = {o0}, сондықтан p = {p}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n/k",
+     "msg": "Дәреже – бөлу емес, санды өзіне-өзі көбейту."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Қай жай санның дәрежесі {n} болады: ☐{kk} = {n}?",
+   "answer": "p",
+   "distractors": [
+    "p+2",
+    "p-2",
+    "p+10",
+    "p-10",
+    "p+4",
+    "p+6"
+   ],
+   "explain": "{n} = {o0}."
+  }
+ ]
+}

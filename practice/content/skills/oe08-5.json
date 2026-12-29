@@ -1,0 +1,106 @@
+{
+ "id": "oe08-5",
+ "title": "Миллиметрді см мен дм-ге айналдыру (999 мм-ге дейін)",
+ "source": "OE08.5 (3 кітап)",
+ "params": {
+  "h": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "y": {
+   "int": [
+    101,
+    999
+   ]
+  }
+ },
+ "derive": {
+  "x": "100*h+10*d+c",
+  "x2": "10*d+c",
+  "x3": "100*h+c",
+  "yh": "Math.floor(y/100)",
+  "yd": "Math.floor(y/10)%10",
+  "yc": "y%10",
+  "good": "[(yh)?(yh)+' дм':'', (yd)?(yd)+' см':'', (yc)?(yc)+' мм':''].filter(Boolean).join(' ')",
+  "w1": "[(yh)?(yh)+' м':'', (yd)?(yd)+' дм':'', (yc)?(yc)+' см':''].filter(Boolean).join(' ')",
+  "w2": "[(yh)?(yh)+' дм':'', (yc)?(yc)+' см':'', (yd)?(yd)+' мм':''].filter(Boolean).join(' ')",
+  "w3": "[(Math.floor(y/10))?(Math.floor(y/10))+' дм':'', (yc)?(yc)+' мм':''].filter(Boolean).join(' ')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Ірі бірліктермен жаз:\n{x} мм = … дм … см … мм",
+   "fields": [
+    {
+     "label": "дм",
+     "answer": "h"
+    },
+    {
+     "label": "см",
+     "answer": "d"
+    },
+    {
+     "label": "мм",
+     "answer": "c"
+    }
+   ],
+   "explain": "100 мм = 1 дм, 10 мм = 1 см: {x} мм = {h} дм {d} см {c} мм."
+  },
+  {
+   "type": "number",
+   "text": "Ірі бірліктермен жаз:\n{x2} мм = … см … мм",
+   "fields": [
+    {
+     "label": "см",
+     "answer": "d"
+    },
+    {
+     "label": "мм",
+     "answer": "c"
+    }
+   ],
+   "explain": "{x2} мм = {d} см {c} мм."
+  },
+  {
+   "type": "number",
+   "text": "Ірі бірліктермен жаз:\n{x3} мм = … дм … мм",
+   "fields": [
+    {
+     "label": "дм",
+     "answer": "h"
+    },
+    {
+     "label": "мм",
+     "answer": "c"
+    }
+   ],
+   "explain": "{x3} мм = {h} дм {c} мм."
+  },
+  {
+   "type": "text",
+   "text": "{y} мм ұзындығы дұрыс жазылған нұсқаны тап.",
+   "options": [
+    "{good}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{y} мм = {good}."
+  }
+ ]
+}

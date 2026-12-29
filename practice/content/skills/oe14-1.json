@@ -1,0 +1,86 @@
+{
+ "id": "oe14-1",
+ "title": "1–5 пайызды бүтіннің бөлігімен өрнектеу",
+ "source": "3 кітап",
+ "params": {
+  "o": {
+   "pick": [
+    {
+     "t": "1",
+     "n": 1,
+     "d": 1
+    },
+    {
+     "t": "2",
+     "n": 2,
+     "d": 1
+    },
+    {
+     "t": "4",
+     "n": 4,
+     "d": 1
+    },
+    {
+     "t": "5",
+     "n": 5,
+     "d": 1
+    }
+   ]
+  }
+ },
+ "derive": {
+  "p": "o.n/o.d",
+  "g": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(o.n,o.d*100)",
+  "a": "o.n/g",
+  "b": "o.d*100/g",
+  "frac": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*100)",
+  "w1": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*10)",
+  "w2": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*1000)",
+  "w3": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.d*100,o.n)",
+  "t": "o.t",
+  "x": "o.n===1?10:100-o.n"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{t}% бүтіннің қандай бөлігі болады?",
+   "options": [
+    "{frac}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1% = (1/100), сондықтан {t}% = {frac}."
+  },
+  {
+   "type": "number",
+   "text": "Санның {t}%-ын табу үшін оны қандай санға бөлу керек?",
+   "fields": [
+    {
+     "answer": "b"
+    }
+   ],
+   "explain": "{t}% = {frac}, сондықтан санды {b} санына бөлеміз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "o.n",
+     "msg": "Пайыз саны бөлгіш емес. 100 санын {t} санына бөл."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Санның {t}%-ын қалай табамыз?",
+   "options": [
+    "Санды {b} санына бөлеміз",
+    "Санды {t} санына бөлеміз",
+    "Санды {b} санына көбейтеміз",
+    "Санды {x} санына бөлеміз"
+   ],
+   "answerIndex": "0",
+   "explain": "{t}% = {frac}."
+  }
+ ]
+}

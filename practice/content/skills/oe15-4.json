@@ -1,0 +1,73 @@
+{
+ "id": "oe15-4",
+ "title": "Шексіз ондық болатын бөлшекті аралас пайызға айналдыру",
+ "source": "3 кітап",
+ "params": {
+  "d": {
+   "pick": [
+    3,
+    6,
+    7,
+    9,
+    11,
+    12,
+    13,
+    15
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    14
+   ]
+  }
+ },
+ "where": [
+  "n < d",
+  "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d) === 1",
+  "(n*100) % d !== 0"
+ ],
+ "derive": {
+  "w": "Math.floor(n*100/d)",
+  "rem": "(n*100) % d",
+  "fa": "rem/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(rem,d)",
+  "fb": "d/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(rem,d)",
+  "right": "((w,n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);return (w?w:'')+'('+(n/g)+'/'+(d/g)+')%'})(w,rem,d)",
+  "x1": "((w,n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);return (w?w:'')+'('+(n/g)+'/'+(d/g)+')%'})(Math.floor(n*10/d),(n*10)%d || 1,d)",
+  "x2": "((w,n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);return (w?w:'')+'('+(n/g)+'/'+(d/g)+')%'})(w+1,rem,d)",
+  "x3": "((w,n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);return (w?w:'')+'('+(n/g)+'/'+(d/g)+')%'})(w,d-rem,d)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "({n}/{d}) бөлшегін пайызбен жаз. Жауабын аралас сан түрінде бер.",
+   "fields": [
+    {
+     "answer": "w",
+     "label": "Бүтін бөлігі"
+    },
+    {
+     "label": "Алымы",
+     "answer": "fa"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "fb"
+    }
+   ],
+   "explain": "{n} · 100 : {d} = {w} (қалдық {rem}), яғни {right}."
+  },
+  {
+   "type": "text",
+   "text": "({n}/{d}) бөлшегі неше пайызға тең?",
+   "options": [
+    "{right}",
+    "{x1}",
+    "{x2}",
+    "{x3}"
+   ],
+   "answerIndex": "0",
+   "explain": "100-ді көбейтіп бөлеміз: {n} · 100 : {d} = {w} (қалдық {rem})."
+  }
+ ]
+}

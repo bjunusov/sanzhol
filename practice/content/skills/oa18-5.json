@@ -1,0 +1,115 @@
+{
+ "id": "oa18-5",
+ "title": "Нөлмен аяқталатын үлкен санды жіктеу",
+ "source": "3 kitap OA18.5",
+ "params": {
+  "a": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "P": {
+   "pick": [
+    1,
+    1,
+    1,
+    13,
+    31,
+    41
+   ]
+  },
+  "z": {
+   "int": [
+    2,
+    6
+   ]
+  }
+ },
+ "where": [
+  "Math.pow(2,a)*Math.pow(3,b)*Math.pow(7,c)*P>=12",
+  "Math.pow(2,a)*Math.pow(3,b)*Math.pow(7,c)*P<=5200",
+  "Math.pow(2,a)*Math.pow(3,b)*Math.pow(7,c)*P*Math.pow(10,z)>=10000",
+  "Math.pow(2,a)*Math.pow(3,b)*Math.pow(7,c)*P*Math.pow(10,z)<=3000000000",
+  "!(a>0 && b==0 && c==0 && P==1 && a<2)"
+ ],
+ "derive": {
+  "e2": "a+z",
+  "e5": "z",
+  "F": "([]).concat([].concat(Array(a+z).fill(2),Array(b).fill(3),Array(z).fill(5),Array(c).fill(7),(P>1?[P]:[]))).sort(function(a,b){return a-b;})",
+  "n": "F.reduce(function(a,b){return a*b;},1)",
+  "mx": "F[F.length-1]",
+  "mn": "F[0]",
+  "cnt": "F.length",
+  "o0": "(function(A){var S='⁰¹²³⁴⁵⁶⁷⁸⁹';var m=[];A.forEach(function(p){var l=m[m.length-1];if(l&&l[0]===p)l[1]++;else m.push([p,1]);});return m.map(function(x){return x[0]+(x[1]>1?String(x[1]).split('').map(function(c){return S[+c];}).join(''):'');}).join(' × ');})(F)",
+  "o1": "(function(A){var S='⁰¹²³⁴⁵⁶⁷⁸⁹';var m=[];A.forEach(function(p){var l=m[m.length-1];if(l&&l[0]===p)l[1]++;else m.push([p,1]);});return m.map(function(x){return x[0]+(x[1]>1?String(x[1]).split('').map(function(c){return S[+c];}).join(''):'');}).join(' × ');})(F.length>2 ? [F[0]*F[1]].concat(F.slice(2)).sort(function(a,b){return a-b;}) : [F[0], F[1]+10])",
+  "o2": "(function(A){var S='⁰¹²³⁴⁵⁶⁷⁸⁹';var m=[];A.forEach(function(p){var l=m[m.length-1];if(l&&l[0]===p)l[1]++;else m.push([p,1]);});return m.map(function(x){return x[0]+(x[1]>1?String(x[1]).split('').map(function(c){return S[+c];}).join(''):'');}).join(' × ');})(F.slice(0,-1).concat([(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[F.length-1])]))",
+  "o3": "(function(A){var S='⁰¹²³⁴⁵⁶⁷⁸⁹';var m=[];A.forEach(function(p){var l=m[m.length-1];if(l&&l[0]===p)l[1]++;else m.push([p,1]);});return m.map(function(x){return x[0]+(x[1]>1?String(x[1]).split('').map(function(c){return S[+c];}).join(''):'');}).join(' × ');})(F.length>2 ? [F[0]].concat(F).sort(function(a,b){return a-b;}) : [(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[0]), F[1]].sort(function(a,b){return a-b;}))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{n} санының жай көбейткіштерге дұрыс жіктелуін таңда.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{n} = {o0}. Барлық көбейткіш жай сан болуы және көбейтіндісі {n} болуы керек."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. Ең кіші және ең үлкен жай көбейткішін жаз.",
+   "fields": [
+    {
+     "label": "Ең кіші",
+     "answer": "mn"
+    },
+    {
+     "label": "Ең үлкен",
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санының ең үлкен жай көбейткішін тап.",
+   "fields": [
+    {
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}. Ең үлкен жай көбейткіш: {mx}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. 2 мен 5-тің дәреже көрсеткіштерін жаз.",
+   "fields": [
+    {
+     "label": "2-нің дәрежесі",
+     "answer": "e2"
+    },
+    {
+     "label": "5-тің дәрежесі",
+     "answer": "e5"
+    }
+   ],
+   "explain": "{n} = {o0}."
+  }
+ ]
+}

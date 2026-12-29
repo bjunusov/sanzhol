@@ -1,0 +1,110 @@
+{
+ "id": "oa18-10",
+ "title": "Үш-төрт үлкен жай көбейткішке жіктеу",
+ "source": "3 kitap OA18.10",
+ "params": {
+  "a": {
+   "pick": [
+    7,
+    11,
+    13,
+    13,
+    17,
+    19,
+    23
+   ]
+  },
+  "b": {
+   "pick": [
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    43
+   ]
+  },
+  "c": {
+   "pick": [
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37,
+    47,
+    53,
+    71
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    19,
+    23,
+    29
+   ]
+  }
+ },
+ "where": [
+  "a<=b && b<c",
+  "d==1 || (d>c && a*b*c*d<=200000)",
+  "a*b*c>=1000 && a*b*c<=60000"
+ ],
+ "derive": {
+  "F": "([]).concat([a,b,c].concat(d>1?[d]:[])).sort(function(a,b){return a-b;})",
+  "n": "F.reduce(function(a,b){return a*b;},1)",
+  "mx": "F[F.length-1]",
+  "mn": "F[0]",
+  "cnt": "F.length",
+  "o0": "(F).join(' × ')",
+  "o1": "(F.length>2 ? [F[0]*F[1]].concat(F.slice(2)).sort(function(a,b){return a-b;}) : [F[0], F[1]+10]).join(' × ')",
+  "o2": "(F.slice(0,-1).concat([(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[F.length-1])])).join(' × ')",
+  "o3": "(F.length>2 ? [F[0]].concat(F).sort(function(a,b){return a-b;}) : [(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[0]), F[1]].sort(function(a,b){return a-b;})).join(' × ')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{n} санының жай көбейткіштерге дұрыс жіктелуін таңда.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{n} = {o0}. Барлық көбейткіш жай сан болуы және көбейтіндісі {n} болуы керек."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. Ең кіші және ең үлкен жай көбейткішін жаз.",
+   "fields": [
+    {
+     "label": "Ең кіші",
+     "answer": "mn"
+    },
+    {
+     "label": "Ең үлкен",
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санының ең үлкен жай көбейткішін тап.",
+   "fields": [
+    {
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}. Ең үлкен жай көбейткіш: {mx}."
+  }
+ ]
+}

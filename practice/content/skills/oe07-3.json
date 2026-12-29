@@ -1,0 +1,180 @@
+{
+ "id": "oe07-3",
+ "title": "Дәреже мен жақша қатысқан бөліндіні есептеу",
+ "source": "OE07.3 (3 кітап)",
+ "params": {
+  "a": {
+   "int": [
+    5,
+    10
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "d": {
+   "pick": [
+    8,
+    12,
+    16,
+    20
+   ]
+  },
+  "e": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "t": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "j": {
+   "pick": [
+    3,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    5,
+    11
+   ]
+  },
+  "g": {
+   "int": [
+    9,
+    15
+   ]
+  },
+  "h": {
+   "pick": [
+    4,
+    5,
+    6
+   ]
+  },
+  "f": {
+   "pick": [
+    3,
+    4,
+    6,
+    9
+   ]
+  },
+  "y": {
+   "int": [
+    3,
+    11
+   ]
+  }
+ },
+ "where": [
+  "a-b>=2",
+  "g*g>Math.pow(2,h)",
+  "(g*g-Math.pow(2,h))%f==0"
+ ],
+ "derive": {
+  "sk": "k==2?'²':'³'",
+  "A": "Math.pow(a,k)",
+  "B": "Math.pow(b,k)",
+  "AB": "A-B",
+  "ab": "a-b",
+  "x": "e+d",
+  "two": "'²'",
+  "sn": "String(n).replace(/[0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])",
+  "dd": "d*d",
+  "tn": "Math.pow(2,n)",
+  "P": "t*q",
+  "sj": "String(j).replace(/[0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])",
+  "tj": "Math.pow(t,j)",
+  "cc": "c*c",
+  "sh": "String(h).replace(/[0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])",
+  "gg": "g*g",
+  "H": "Math.pow(2,h)",
+  "gh": "g*g-Math.pow(2,h)",
+  "z": "y+1",
+  "z3": "Math.pow(y+1,3)",
+  "y3": "y*y*y",
+  "num": "z3+y3",
+  "z2": "(y+1)*(y+1)",
+  "y2": "y*y",
+  "den": "z2-y2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте:\n({a}{sk} − {b}{sk}) : ({a} − {b})",
+   "fields": [
+    {
+     "answer": "(Math.pow(a,k)-Math.pow(b,k))/(a-b)"
+    }
+   ],
+   "explain": "Жақшалар: {A} − {B} = {AB}; {a} − {b} = {ab}. {AB} : {ab}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте:\n({x} − {e}){two} : 2{sn}",
+   "fields": [
+    {
+     "answer": "d*d/Math.pow(2,n)"
+    }
+   ],
+   "explain": "{x} − {e} = {d}; {d}² = {dd}; 2{sn} = {tn}; {dd} : {tn}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте:\n({P} : {q}){sj} − {c}²",
+   "fields": [
+    {
+     "answer": "Math.pow(t,j)-c*c"
+    }
+   ],
+   "explain": "{P} : {q} = {t}; {t}{sj} = {tj}; {c}² = {cc}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте:\n({g}² − 2{sh}) : {f} + 1¹⁰",
+   "fields": [
+    {
+     "answer": "(g*g-Math.pow(2,h))/f+1"
+    }
+   ],
+   "explain": "{gg} − {H} = {gh}; {gh} : {f}, сосын 1¹⁰ = 1 қосамыз."
+  },
+  {
+   "type": "number",
+   "text": "Есепте:\n({z}³ + {y}³) : ({z}² − {y}²)",
+   "fields": [
+    {
+     "answer": "(Math.pow(y+1,3)+y*y*y)/(2*y+1)"
+    }
+   ],
+   "explain": "Алымы: {z3} + {y3} = {num}; бөлгіші: {z2} − {y2} = {den}."
+  }
+ ]
+}

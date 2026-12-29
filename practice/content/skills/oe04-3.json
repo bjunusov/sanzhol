@@ -1,0 +1,195 @@
+{
+ "id": "oe04-3",
+ "title": "Жіктелуі берілген үш саннан ЕҮОБ пен ЕКОЕ табу",
+ "source": "3 кітап, OE04.3",
+ "params": {
+  "ps": {
+   "pick": [
+    [
+     2,
+     3,
+     5,
+     7
+    ],
+    [
+     2,
+     3,
+     5,
+     11
+    ],
+    [
+     7,
+     11,
+     13,
+     19
+    ],
+    [
+     2,
+     3,
+     5,
+     17
+    ],
+    [
+     3,
+     5,
+     7,
+     11
+    ],
+    [
+     3,
+     17,
+     19,
+     37
+    ]
+   ]
+  },
+  "e1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "e2": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "e3": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "e4": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "f1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "f2": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "f3": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "f4": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "h1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "h2": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "h3": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "h4": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].every(r=>r.reduce((s,x)=>s+x,0)>=3 && r.reduce((s,x)=>s+x,0)<=8)",
+  "[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>Math.max(...[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].map(r=>r[i]))).every(x=>x>0)",
+  "[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>Math.min(...[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].map(r=>r[i]))).join()!==[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>Math.max(...[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].map(r=>r[i]))).join()",
+  "[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>Math.min(...[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].map(r=>r[i]))).reduce((s,x)=>s+x,0)>=1",
+  "[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>Math.min(...[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].map(r=>r[i]))).reduce((r,x,i)=>r*Math.pow(ps[i],x),1)<=2000"
+ ],
+ "derive": {
+  "rep": "function(ps,es){const r=[];ps.forEach((p,i)=>{for(let k=0;k<es[i];k++)r.push(p)});return r.sort((x,y)=>x-y).join(' · ')||'1'}",
+  "val": "function(ps,es){return ps.reduce((r,p,i)=>r*Math.pow(p,es[i]),1)}",
+  "mn": "[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>Math.min(...[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].map(r=>r[i])))",
+  "mx": "[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>Math.max(...[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].map(r=>r[i])))",
+  "Sa": "rep(ps,[e1,e2,e3,e4])",
+  "Sb": "rep(ps,[f1,f2,f3,f4])",
+  "Sc": "rep(ps,[h1,h2,h3,h4])",
+  "g": "rep(ps,mn)",
+  "l": "rep(ps,mx)",
+  "g1": "rep(ps,mn.map(x=>Math.min(x,1)))",
+  "g2": "rep(ps,mx.map((x,i)=>[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].filter(r=>r[i]>0).length>1?x:0))",
+  "l1": "rep(ps,mx.map(x=>1))",
+  "l2": "rep(ps,[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]][0].map((_,i)=>[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].reduce((s,r)=>s+r[i],0)))",
+  "l3": "rep(ps,mx.map((x,i)=>[[e1,e2,e3,e4],[f1,f2,f3,f4],[h1,h2,h3,h4]].filter(r=>r[i]>0).length>1?x:0))",
+  "gv": "val(ps,mn)",
+  "cg": "Array.from(new Set([l,g1,g2,rep(ps,mn.map(x=>x?x+1:0)),rep(ps,mn.map((x,i)=>x?x:i===0?1:0)),l1,rep(ps,mn.map((x,i)=>i===0?x+1:x)),rep(ps,mn.map((x,i)=>i===1?x+1:x)),rep(ps,mn.map((x,i)=>i===2?x+1:x))])).filter(x=>x!==g)",
+  "cl": "Array.from(new Set([l1,l3,g,rep(ps,mx.map(x=>x>1?x-1:x)),rep(ps,mx.map((x,i)=>i===0?x+1:x)),rep(ps,mx.map((x,i)=>i===1?x+1:x)),rep(ps,mx.map((x,i)=>i===2?x+1:x))])).filter(x=>x!==l)",
+  "x0": "cg[0]",
+  "y0": "cl[0]",
+  "x1": "cg[1]",
+  "y1": "cl[1]",
+  "x2": "cg[2]",
+  "y2": "cl[2]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a = {Sa}, b = {Sb}, c = {Sc}. ЕҮОБ(a; b; c) қайсысы?",
+   "options": [
+    "{g}",
+    "{x0}",
+    "{x1}",
+    "{x2}"
+   ],
+   "answerIndex": "0",
+   "explain": "ЕҮОБ-ке барлық жіктеуде қайталанатын көбейткіштерді ең аз кездесетін санымен аламыз: {g}."
+  },
+  {
+   "type": "text",
+   "text": "a = {Sa}, b = {Sb}, c = {Sc}. ЕКОЕ(a; b; c) қайсысы?",
+   "options": [
+    "{l}",
+    "{y0}",
+    "{y1}",
+    "{y2}"
+   ],
+   "answerIndex": "0",
+   "explain": "ЕКОЕ-ге әр көбейткішті ең көп кездесетін санымен аламыз: {l}."
+  },
+  {
+   "type": "number",
+   "text": "a = {Sa}, b = {Sb}, c = {Sc}. ЕҮОБ(a; b; c) мәнін есептеңдер.",
+   "fields": [
+    {
+     "label": "ЕҮОБ =",
+     "answer": "gv"
+    }
+   ],
+   "explain": "ЕҮОБ-ке барлық жіктеуде қайталанатын көбейткіштерді ең аз кездесетін санымен аламыз: {g}. Мәні: {gv}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "val(ps,mx)",
+     "msg": "Бұл ЕҮОБ емес: ортақ көбейткіштердің ең аз санын алыңдар."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "id": "oe16-3",
+ "title": "Ондық пайызды (1%-дан артық) ондық бөлшекке айналдыру",
+ "source": "3 кітап",
+ "params": {
+  "k": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "m": {
+   "int": [
+    11,
+    1999
+   ]
+  }
+ },
+ "where": [
+  "m % 10 !== 0",
+  "m > Math.pow(10,k)"
+ ],
+ "derive": {
+  "p": "(x=>x.toFixed(6).replace(/0+$/,'').replace(/\\.$/,'').replace('.',','))((m)/Math.pow(10,k))",
+  "r": "(x=>x.toFixed(6).replace(/0+$/,'').replace(/\\.$/,'').replace('.',','))((m)/Math.pow(10,k+2))",
+  "v": "(m)/Math.pow(10,k+2)",
+  "x1": "(x=>x.toFixed(6).replace(/0+$/,'').replace(/\\.$/,'').replace('.',','))((m)/Math.pow(10,k+1))",
+  "x2": "(x=>x.toFixed(6).replace(/0+$/,'').replace(/\\.$/,'').replace('.',','))((m)/Math.pow(10,k+3))",
+  "x3": "(x=>x.toFixed(6).replace(/0+$/,'').replace(/\\.$/,'').replace('.',','))((m)/Math.pow(10,k))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{p}% санын ондық бөлшекпен жаз.",
+   "options": [
+    "{r}",
+    "{x1}",
+    "{x2}",
+    "{x3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Пайызды 100-ге бөлеміз: {p} : 100 = {r}."
+  },
+  {
+   "type": "choice",
+   "text": "{p}% қай санға тең?",
+   "answer": "(m)/Math.pow(10,k+2)",
+   "distractors": [
+    "(m)/Math.pow(10,k+1)",
+    "(m)/Math.pow(10,k)",
+    "(m)/Math.pow(10,k-1)",
+    "(m)/Math.pow(10,k+3)"
+   ],
+   "hints": [
+    "100-ге бөлу керек, яғни үтір екі орын солға жылжиды.",
+    "100-ге бөлуді ұмыттың.",
+    "100-ге көбейтпей, бөлу керек.",
+    "Үтір тек екі орын жылжиды."
+   ],
+   "explain": "{p} : 100 = {r}."
+  }
+ ]
+}
