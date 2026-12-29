@@ -50,6 +50,12 @@
     0.8,
     0.9
    ]
+  },
+  "kk": {
+   "int": [
+    2,
+    5
+   ]
   }
  },
  "where": [
@@ -77,7 +83,9 @@
   "h": "(g==='tg'?Math.atan(c):Math.atan(1/c))/Math.PI",
   "TG": "(fn,s,per)=>{const nm=fn==='tg'?'arctg':'arcctg';const z=(fn==='tg'?Math.atan(c):Math.atan(1/c))/Math.PI;if(fn==='tg')return R('x = '+(s<0?'−':'')+nm+'('+c+') + '+(per===1?'πn':'2πn'),[[s*z,per]]);return R('x = '+(s<0?'π − ':'')+nm+'('+c+') + '+(per===1?'πn':'2πn'),[[s<0?1-z:z,per]]);}",
   "tv": "(sg<0?'−':'')+c",
-  "to": "U(TG(g,sg,1),[TG(g,-sg,1),TG(g==='tg'?'ctg':'tg',sg,1),TG(g,sg,2),R('x = ±'+nm+'('+c+') + πn',[[h,1],[-h,1]]),R('x = (−1)ⁿ·'+nm+'('+c+') + πn',[[h,2],[1-h,2]])])"
+  "to": "U(TG(g,sg,1),[TG(g,-sg,1),TG(g==='tg'?'ctg':'tg',sg,1),TG(g,sg,2),R('x = ±'+nm+'('+c+') + πn',[[h,1],[-h,1]]),R('x = (−1)ⁿ·'+nm+'('+c+') + πn',[[h,2],[1-h,2]])])",
+  "TK": "(fn,s,div,per)=>{const nm=fn==='tg'?'arctg':'arcctg';const z=(fn==='tg'?Math.atan(c):Math.atan(1/c))/Math.PI;const flip=fn==='ctg'&&s<0;const h=flip?1-z:s*z;const head=flip?'(π − '+nm+'('+c+'))':(s<0?'−':'')+nm+'('+c+')';return R('x = '+head+(div===1?'':'/'+div)+' + '+(per[0]===1?'':per[0])+'πn'+(per[1]===1?'':'/'+per[1]),[[h/div,per[0]/per[1]]]);}",
+  "ko": "U(TK(g,sg,kk,[1,kk]),[TK(g,-sg,kk,[1,kk]),TK(g==='tg'?'ctg':'tg',sg,kk,[1,kk]),TK(g,sg,kk,[1,1]),TK(g,sg,1,[1,kk]),TK(g,sg,kk,[2,kk])])"
  },
  "variants": [
   {
@@ -115,6 +123,18 @@
    ],
    "answerIndex": "OK(to)",
    "explain": "arctg(−a) = −arctg a, arcctg(−a) = π − arcctg a. Жауабы: {to.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {g} {kk}x = {tv} (n — бүтін сан).",
+   "options": [
+    "{ko.0}",
+    "{ko.1}",
+    "{ko.2}",
+    "{ko.3}"
+   ],
+   "answerIndex": "OK(ko)",
+   "explain": "Алдымен {kk}x аргументін арк-функция арқылы табамыз, содан кейін бұрышты да, периодты да {kk} санына бөлеміз: {ko.0}."
   }
  ]
 }
