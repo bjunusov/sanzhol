@@ -332,4 +332,4 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 ## Grade 1 (Акпаева 2023, parts 1-2)
 - 647 exercise entries sorted (ids only in `content/sorting.json`), 69 new `r*` skills plus 1 reused, 11 chapters (g1-1..11).
 - Map of chapters to source ids: `content/proposals/books-g1-map.json`. Kazakh wording still needs a native check.
-- Not yet merged into `main`.
+- Live (merged in PR 190).
