@@ -85,7 +85,7 @@ function homePage(index) {
       ${tile("#/mini", "🎮", "Мини-ойын", "тірі қал, уақытқа қарсы")}
     </div>
     ${cfg().quests ? questBox() : ""}${rewardsBox()}
-    <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/9"><b>9-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/10"><b>10-сынып</b><small>оқулық бойынша</small></a></div>
+    <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/9"><b>9-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/10"><b>10-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 10"><b>10-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a></div>
     ${index.grades.map((g) => `<a class="plink" href="#/grade/${g.grade}">Барлық тақырыптар (${g.topics.filter((t) => t.skills.length).length}) →</a>`).join("")}
     <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
   bindChest(); nextCard(index).catch(() => {}); showTour(false);
@@ -173,14 +173,17 @@ function skillCardOf(s) {
 }
 const byDiff = (x, y) => (x.difficulty || 0) - (y.difficulty || 0) || x.id.localeCompare(y.id, "en", { numeric: true });
 function allSkills(index) { const a = []; for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) a.push({ ...s, topic: t.title }); return a; }
+// a curriculum section may list its own skill ids (third element), so one skill can sit in two textbooks
+const inSec = (map, sec) => (s) => sec[2] ? sec[2].includes(s.id) : map[s.id] && map[s.id][0] === sec[0];
 async function cGradePage(index, grade) {
+  grade = decodeURIComponent(grade);
   const { cur, map } = await loadCur();
   const g = cur.grades.find((x) => String(x.grade) === grade);
   if (!g) return homePage(index);
   const count = {};
   for (const id in map) { const sec = map[id][0]; count[sec] = (count[sec] || 0) + 1; }
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>${g.grade}-сынып</h1><p class="sub">Тарауды таңда</p>` +
-    g.chapters.map((c) => { const n = c.sections.reduce((a, sc) => a + (count[sc[0]] || 0), 0); return n ? `<a class="card" href="#/chapter/${c.id}"><b>${esc(c.title)}</b><span>${n} дағды</span></a>` : ""; }).join("");
+    g.chapters.map((c) => { const n = c.sections.reduce((a, sc) => a + ((sc[2] ? sc[2].length : count[sc[0]] || 0)), 0); return n ? `<a class="card" href="#/chapter/${c.id}"><b>${esc(c.title)}</b><span>${n} дағды</span></a>` : ""; }).join("");
 }
 async function chapterPage(index, id) {
   const { cur, map } = await loadCur();
@@ -189,8 +192,8 @@ async function chapterPage(index, id) {
   if (!ch) return homePage(index);
   const skills = allSkills(index);
   let body = "";
-  for (const [sid, title] of ch.sections) {
-    const list = skills.filter((s) => map[s.id] && map[s.id][0] === sid).sort(byDiff);
+  for (const sec of ch.sections) {
+    const [sid, title] = sec, list = skills.filter(inSec(map, sec)).sort(byDiff);
     if (!list.length) continue;
     const done = list.filter((s) => (progress[s.id] || {}).mastered).length;
     const open = JSON.parse(sessionStorage.getItem("openSecs") || "[]").includes(sid) || ch.sections.length === 1;
@@ -732,7 +735,7 @@ async function pathData(index) {
   for (const id in map) (by[map[id][0]] ||= []).push(meta[id]);
   const out = [];
   for (const g of cur.grades) for (const c of g.chapters) {
-    const secs = c.sections.map(([sid, title]) => ({ sid, title, skills: (by[sid] || []).filter(Boolean).sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1)) })).filter((x) => x.skills.length);
+    const secs = c.sections.map(([sid, title, ids]) => ({ sid, title, skills: (ids ? ids.map((i) => meta[i]) : by[sid] || []).filter(Boolean).sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1)) })).filter((x) => x.skills.length);
     if (secs.length) out.push({ grade: g.grade, chap: c, secs, skills: secs.flatMap((x) => x.skills) });
   }
   return out;

@@ -77,6 +77,7 @@ async function buildTree() {
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) meta[s.id] = s;
   TT = meta; BYSEC = {};
   for (const id in map) (BYSEC[map[id][0]] = BYSEC[map[id][0]] || []).push(meta[id]);
+  for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => meta[i]).filter(Boolean);
   for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
   const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-file="${esc(s.file)}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
   const out = [];
@@ -195,7 +196,7 @@ async function oneClick(spec) {
   $("list").scrollIntoView();
 }
 async function bulkMake(spec) {
-  const grade = Number(spec.split(":")[1]), g = CUR.grades.find((x) => x.grade === grade);
+  const grade = spec.slice(spec.indexOf(":") + 1), g = CUR.grades.find((x) => String(x.grade) === grade);
   const secs = g.chapters.flatMap((c) => c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) => "s:" + x[0]));
   if (!confirm(`${grade}-сынып: ${secs.length} тест жасалады. Жалғастырамыз ба?`)) return;
   let all = [], n = 0;
