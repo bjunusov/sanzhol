@@ -1,3 +1,4 @@
+const OOPS = (t) => `<div class="sumhd" style="margin-top:20px"><div class="mas">${MAS("sad")}</div><div class="bub" style="margin:0;flex:1">${t}</div></div>`;
 const MAS = (m) => (window.SanzholMascot ? SanzholMascot.svg(m) : "🦅");
 // Санжол platform: grades -> topics -> skills -> endless practice with a mastery meter.
 const E = window.SanzholEngine;
@@ -153,7 +154,7 @@ function bindAutoHw(index) {
 }
 function teacherPage(index) {
   const T = (href, ic, t, sub) => `<a class="ttile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small></a>`;
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1>${todayBox(index)}${autoHwBox()}
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👩‍🏫 Мұғалім панелі</h1><div class="sumhd"><div class="mas">${MAS("happy")}</div><div class="bub" style="margin:0;flex:1">Қыран көмектеседі: үй тапсырмасын жасаңыз немесе сабақта тікелей ойын бастаңыз!</div></div>${todayBox(index)}${autoHwBox()}
     <a class="live-hero" href="live-host.html"><span>📱</span><div><b>Тікелей сабақ</b><small>Сұрақ проекторда, оқушылар телефонынан PIN арқылы жауап береді</small></div><i>Бастау →</i></a>
     <h2>Тапсыру</h2><div class="tgrid">${T("homework.html", "📚", "Үй тапсырмасы", "сілтеме, мерзімімен")}${T("worksheet.html", "📝", "Жұмыс парағы", "қағазға басып шығару")}${T("diag.html", "🧪", "Диагностикалық тест", "тест пен кілт")}${T("scan.html", "📷", "Жауап парағы", "сканерлеу")}</div>
     <h2>Сабақта ойнау</h2><div class="tgrid">${T("game-hub.html", "🎮", "Сынып ойындары", "22 ойын, проекторға")}${T("jeopardy.html", "🔲", "Тақырыптар торы", "Jeopardy")}${T("board.html", "📽", "Тақта ойыны", "командалық")}${T("quiz.html", "🎯", "Сынып викторинасы", "Kahoot сияқты")}</div>
@@ -331,7 +332,7 @@ const packJ = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).repla
 const unpackJ = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
 function duelPage(index, codeStr) {
   let d = null;
-  if (codeStr) { try { d = unpackJ(codeStr); if (!d.k || !d.k.length) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; } }
+  if (codeStr) { try { d = unpackJ(codeStr); if (!d.k || !d.k.length) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; } }
   const myName = store.get("sanzhol.profile", {}).n || "";
   if (!d) {
     const started = Object.keys(progress).filter((id) => progress[id].last && findSkill(index, id));
@@ -388,7 +389,7 @@ function bindRem() {
 }
 // ---- Class quiz (Kahoot-style, no server): same questions for everybody, timed, speed + streak points; result code goes to the teacher
 function quizPage(index, codeStr) {
-  let d; try { d = unpackJ(codeStr); if (!d.k || !d.k.length || !d.n) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let d; try { d = unpackJ(codeStr); if (!d.k || !d.k.length || !d.n) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   const prof = store.get("sanzhol.profile", {});
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 ${esc(d.t)}</h1>
     <p class="sub">${d.n} сұрақ, әрқайсысына ${d.sec} секунд. Жылдам әрі дұрыс жауап көп ұпай береді, қатарынан дұрыс жауап қосымша ұпай. Кідіртуге болмайды!</p>
@@ -428,7 +429,7 @@ async function quizSummary(R) {
 }
 // ---- Teams (student side): open the teacher's team link, pick your name, see your team on the home page
 function teamPage(codeStr) {
-  let d; try { d = unpackJ(codeStr); if (!d.t || !d.t.length) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let d; try { d = unpackJ(codeStr); if (!d.t || !d.t.length) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>👥 Командалар</h1><p class="sub">${esc(d.g || "")} тобы. Өз атыңды бас:</p>` +
     d.t.map((t, i) => `<div class="card" style="border-color:${esc(t.c)}"><b>${esc(t.e)} ${esc(t.n)}</b>${t.m.map((m) => `<button class="btn alt tmbtn" data-i="${i}" data-n="${esc(m)}" style="margin:4px 0">${esc(m)}</button>`).join("")}</div>`).join("");
   app.querySelectorAll(".tmbtn").forEach((b) => (b.onclick = () => { const t = d.t[+b.dataset.i]; store.set("sanzhol.myteam", { g: d.g, e: t.e, n: t.n, c: t.c, m: t.m, me: b.dataset.n }); store.set("sanzhol.profile", Object.assign(store.get("sanzhol.profile", {}), { n: b.dataset.n, g: d.g })); location.hash = "#/"; }));
@@ -439,7 +440,7 @@ function teamChip() {
 }
 // ---- Class goal thermometer (student side): snapshot link from the teacher, shown on the home page
 function goalPage(codeStr) {
-  let d; try { d = unpackJ(codeStr); if (!d.tg) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let d; try { d = unpackJ(codeStr); if (!d.tg) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   store.set("sanzhol.goalsnap", d); location.hash = "#/";
 }
 function goalChip() {
@@ -491,7 +492,7 @@ function seasonPage() {
 }
 // ---- Game prizes: a team prize link from the teacher's game (XP + game medal, claimed once); never touches mastery scores
 function prizePage(codeStr) {
-  let d; try { d = unpackJ(codeStr); if (!d.i || !d.xp) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let d; try { d = unpackJ(codeStr); if (!d.i || !d.xp) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   const med = store.get("sanzhol.gamemedals", []), done = med.some((x) => x.i === d.i);
   if (!done) { med.push({ i: d.i, f: d.f, m: d.m, t: d.t, d: d.d }); store.set("sanzhol.gamemedals", med.slice(-100)); addXP(Math.min(60, +d.xp || 0)); }
   app.innerHTML = `<div class="big">${esc(d.m)}</div><h1 style="text-align:center">${done ? "Сыйлық бұрын алынған" : "🎁 Сыйлық алынды!"}</h1><p class="sub" style="text-align:center">${esc(d.f)} · ${esc(d.t)} командасы · ${esc(d.d)}</p>${done ? "" : `<div class="score">+${Math.min(60, +d.xp || 0)} XP</div>`}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/me">Жетістіктерім</a>`;
@@ -502,7 +503,7 @@ function gameMedalsBox() {
 }
 // ---- Class trophy shelf (student side): snapshot link from the teacher, shown on the home page
 function shelfPage(codeStr) {
-  let d; try { d = unpackJ(codeStr); if (!d.t) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let d; try { d = unpackJ(codeStr); if (!d.t) throw 0; } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   store.set("sanzhol.shelf", d); location.hash = "#/";
 }
 function shelfChip() {
@@ -528,7 +529,7 @@ async function miniPlay(index, mode) {
   async function nextQ() {
     let q = null, tries = 0;
     while (!q && tries++ < 30) { const meta = pickSkill(); try { const sk = cache[meta.id] || (cache[meta.id] = await load("content/" + meta.file)); const c = E.makeQuestion(sk); if (c.type === "choice" || c.type === "text" || (c.type === "number" && c.fields.length === 1)) q = c; } catch (e) {} }
-    if (!q) { app.innerHTML = `<a class="back" href="#/mini">← Мини-ойындар</a><p>Сұрақ табылмады.</p>`; return; }
+    if (!q) { app.innerHTML = `<a class="back" href="#/mini">← Мини-ойындар</a>${OOPS("Сұрақ табылмады. Басқа ойынды таңда.")}`; return; }
     const head = mode === "survive" ? `<p class="sub">${"❤️".repeat(S.lives)}${"🖤".repeat(3 - S.lives)} · дұрыс: <b>${S.right}</b></p>` : `<p class="sub">Сұрақ ${S.n + 1} / 10 · ⏱ <b id="mt">0</b> с · қате: ${S.wrong}</p>`;
     let body = `<a class="back" href="#/mini">← Шығу</a>${head}<p class="q">${rich(q.text)}</p>`;
     if (q.type === "text") body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
@@ -587,7 +588,7 @@ function rewardsBox() {
 }
 const drillCard = () => (cfg().drill === false ? "" : `${drillCard()}`);
 function cfgPage(codeStr) {
-  let d; try { d = JSON.parse(decodeURIComponent(escape(atob(codeStr.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let d; try { d = JSON.parse(decodeURIComponent(escape(atob(codeStr.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   store.set("sanzhol.cfg", d); if (d.mt) store.set("sanzhol.minTarget", d.mt);
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>✅ Сынып баптаулары қабылданды</h1><p class="sub">${esc(d.g || "")} тобының мұғалімі баптауларды жіберді. Енді басты бетте осы сыныптың мақсаттары мен сыйлықтары көрінеді.</p>${rewardsBox()}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бетке</a>`;
 }
@@ -612,7 +613,7 @@ function hwTick(sid) { // one right answer inside an opened assignment
   if (!was && hwDone(def, sid)) { toast(`📚 <b>Тапсырма орындалды:</b> ${esc(code(sid))}`); if (def.sk.every((x) => hwDone(def, x))) toast("🎉 <b>Барлық үй тапсырмасы орындалды!</b> Мұғалімге есеп жібер"); }
 }
 function hwPage(index, codeStr) {
-  let d; try { d = JSON.parse(decodeURIComponent(escape(atob(codeStr.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let d; try { d = JSON.parse(decodeURIComponent(escape(atob(codeStr.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   const defs = hwDefs(); defs[d.id] = d; store.set("sanzhol.hwdefs", defs); if (d.mt) store.set("sanzhol.minTarget", d.mt);
   const meta = {}; for (const g of index.grades) for (const t of g.topics) for (const sk of t.skills) meta[sk.id] = sk;
   const left = Math.ceil((new Date(d.d) - new Date(dayKey())) / 864e5), doneN = d.sk.filter((x) => hwDone(d, x)).length, pc = Math.round((100 * doneN) / d.sk.length), c = hwProg()[d.id] || {};
@@ -934,7 +935,7 @@ async function bossRun(index, chapId) {
 
 // ---- Class challenge: the teacher sends a link with the goal and the class progress so far
 function challengePage(index, code) {
-  let c; try { c = JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><p>Сілтеме дұрыс емес.</p>`; return; }
+  let c; try { c = JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
   const all = store.get("sanzhol.challenges", {}); if (!all[c.id]) { all[c.id] = { base: stats.right }; store.set("sanzhol.challenges", all); }
   const mine = Math.max(0, stats.right - all[c.id].base), pc = Math.min(100, Math.round((100 * c.p) / c.g)), today = dayKey(), left = Math.ceil((new Date(c.e) - new Date(today)) / 864e5);
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏁 ${esc(c.t)}</h1><p class="sub">${esc(c.n || "Сынып")} · ${esc(c.s)} – ${esc(c.e)}</p>
