@@ -111,6 +111,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Style A "Қыран" (chosen by the teacher):** student home has the eagle mascot (emoji placeholder, a real illustrated mascot comes later) with a speech bubble that changes (streak / reviews due / default), gold progress bar, chunkier 3D-style buttons. Level avatars (egg etc.) stay. Rest of the student pages follow later.
 - **Style A on practice pages:** result screen has the eagle with an encouraging line, 1–3 gold stars by score, raised answer/main buttons everywhere. Kazakh encouragement lines need a native check.
 - **Style A on map and achievements:** achievements page opens with the eagle and a line that depends on badges earned; the map's current-chapter marker glows gold. Kazakh lines need a native check.
+- **Cards page redesign:** eagle with a progress line, overall progress bar, collected cards first (best tier first), grades with cards listed first, locked cards folded into "Әлі ашылмаған: N", gold cards glow.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
