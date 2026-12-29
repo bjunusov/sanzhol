@@ -287,8 +287,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - `practice/content/proposals/books-g9-map.json`: 15 chapters from all grade 9 algebra and geometry books (ids and skill names only).
 - All 684 new skills have generators, a separate check pass was run, and they are arranged in 15 chapters (g9-1..15). Merged (PR #181) and live. New Kazakh wording needs a native check. Printed pages 90-91 of the Abylkasymova vol. 1 scan are blank.
 
-## Grade 10 textbooks sorted, natural-math track (proposal, teacher review pending; 2026-12-29)
-- `practice/content/proposals/books-g10-map.json`: 18 topics from the six natural-math algebra and geometry books (ids and skill names only): 738 skills (72 already on the site, 666 new), 4,656 exercise entries.
-- No generators yet; nothing on the site. The social-humanities books (Пак, and the Абылкасымова, Смирнов, Солтан social editions) are not sorted.
-- Some Солтан pages are cut off in the scan itself (printed pages 12, 59, 112, 153, 173, 185); those exercises are flagged, not guessed.
-- Geometry revision (RG, 768 entries) repeats the angle, distance and section topics: check for reuse before building.
+## Grade 10, natural-math track (on the session branch, not live yet; 2026-12-29)
+- 18 chapters `g10-1..18`, 666 new skills (ids `w*`), 10-сынып tile in `practice/app.js`. 72 skills already on the site are not repeated in these chapters.
+- Sorting map: `practice/content/proposals/books-g10-map.json` (ids and skill names only). Every batch got an independent answer check.
+- 3D solids are described in words (the site cannot draw them). Drawing and proof tasks are multiple-choice.
+- Open: new Kazakh wording needs a native check; some Солтан pages are cut off in the scan (printed pages 12, 59, 112, 153, 173, 185).
+- Social-humanities books are not sorted.
+- Older skill `ag57-2` (grade 8) can rarely produce a zero range; left unchanged.
