@@ -705,7 +705,8 @@
   }
  },
  "where": [
-  "((o) => { const a = o.slice(); a.splice(j, 0, 0); const C = [[x0, v], [x0, -v], [-x0, v], [-x0, -v], [0, v], [x0, 2*v], [x0, v/2]]; const p = a.map(n => C[n]).map(l => { const t = ((a, b) => Math.min(6, ((b > 0 ? 8 : -8) - a) / b))(l[0], l[1]); return [t, l[0] + l[1]*t]; }); return p.every((u, m) => p.every((z, n) => m >= n || Math.abs(u[0]-z[0]) >= 1 || Math.abs(u[1]-z[1]) >= 2)) && p.every(u => u[0] >= 1.5); })(W.i)"
+  "((o) => { const a = o.slice(); a.splice(j, 0, 0); const C = [[x0, v], [x0, -v], [-x0, v], [-x0, -v], [0, v], [x0, 2*v], [x0, v/2]]; const p = a.map(n => C[n]).map(l => { const t = ((a, b) => Math.min(6, ((b > 0 ? 8 : -8) - a) / b))(l[0], l[1]); return [t, l[0] + l[1]*t]; }); return p.every((u, m) => p.every((z, n) => m >= n || Math.abs(u[0]-z[0]) >= 1 || Math.abs(u[1]-z[1]) >= 2)) && p.every(u => u[0] >= 1.5); })(W.i)",
+  "((o) => { const a = o.slice(); a.splice(j, 0, 0); const C = [[x0, v], [x0, -v], [-x0, v], [-x0, -v], [0, v], [x0, 2*v], [x0, v/2]]; const L = a.map(n => C[n]); const T = L.map(l => Math.min(6, ((l[1] > 0 ? 8 : -8) - l[0]) / l[1])); return L.every((l, m) => L.every((z, n) => { if (m == n) return true; const X = 29*T[m] + 6, Y = -14.5*(l[0] + l[1]*T[m]) - 11, wd = [8, 13, 18, 19][m]; for (let t = 0; t <= T[n]; t += 0.02) { const x = 29*t, y = -14.5*(z[0] + z[1]*t); if (x > X && x < X + wd && Math.abs(y - Y) < 7) return false; } return true; })); })(W.i)"
  ],
  "derive": {
   "C": "[[x0, v], [x0, -v], [-x0, v], [-x0, -v], [0, v], [x0, 2*v], [x0, v/2]]",

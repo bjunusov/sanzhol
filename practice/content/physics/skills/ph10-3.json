@@ -58,7 +58,9 @@
  },
  "where": [
   "!((n,s)=>{const p=Math.pow(10,String(n).length-s);return n%p===p/2})(a*b*c,3)",
-  "x>y"
+  "x>y",
+  "!((n,s)=>{const p=Math.pow(10,String(n).length-s);return n%p===p/2})(x*y*z,3)",
+  "String(Number((x*y*z/1000).toPrecision(3))).replace(/^0\\.0*|\\./g,'').length===3"
  ],
  "derive": {
   "sig": "(x,s)=>Number(x.toPrecision(s))",
