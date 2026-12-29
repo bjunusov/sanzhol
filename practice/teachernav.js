@@ -11,6 +11,7 @@
   const nav = document.createElement("nav");
   nav.className = "tnav";
   nav.innerHTML = '<a class="logo" href="./">Санжол</a><a class="pan" href="./#/teacher">👩‍🏫 Панель</a>' + items.map(([h, t]) => `<a href="${h}"${h === here ? ' class="on"' : ""}>${t}</a>`).join("");
+  if (window.SZ && SZ.live().length > 1) { const sel = document.createElement("select"); sel.title = "Пән"; sel.style.cssText = "margin-left:auto;font:inherit;font-weight:700;padding:5px 8px;border-radius:9px;border:2px solid #dde5ee"; sel.innerHTML = SZ.live().map((s) => `<option value="${s.id}"${s.id === SZ.cur() ? " selected" : ""}>${s.icon} ${s.title}</option>`).join(""); sel.onchange = () => { SZ.set(sel.value); location.reload(); }; nav.appendChild(sel); }
   const old = document.querySelector("header.top");
   if (old) old.replaceWith(nav); else document.body.prepend(nav);
 })();

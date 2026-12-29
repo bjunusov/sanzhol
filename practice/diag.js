@@ -70,9 +70,9 @@ function makeItem(skill) {
 // ---- the tree of skills (same grades > topics > subtopics as the site)
 let CUR = null, BYSEC = {}, TT = {};
 async function buildTree() {
-  index = await loadJSON("content/index.json");
-  CUR = await loadJSON("content/curriculum.json");
-  const map = (await loadJSON("content/curriculum-map.json")).map;
+  index = await loadJSON(SZ.p("index.json") + "");
+  CUR = await loadJSON(SZ.p("curriculum.json") + "");
+  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
   const meta = {};
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) meta[s.id] = s;
   TT = meta; BYSEC = {};

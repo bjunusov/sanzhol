@@ -89,6 +89,7 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
   
 </main>
 <div id="game" hidden></div>
+<script src="subjects.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -99,8 +100,8 @@ const addScript = (src) => new Promise((ok, no) => { const s = document.createEl
 let CUR, BYSEC = {}, TT = {};
 (async () => {
   addScript("preview.js");
-  const index = await loadJSON("content/index.json"); CUR = await loadJSON("content/curriculum.json");
-  const map = (await loadJSON("content/curriculum-map.json")).map;
+  const index = await loadJSON(SZ.p("index.json") + ""); CUR = await loadJSON(SZ.p("curriculum.json") + "");
+  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => TT[i]).filter(Boolean);
