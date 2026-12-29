@@ -1,0 +1,104 @@
+{
+ "id": "ob28-2",
+ "title": "Аралас санды 1/n бөлшегіне бөлу",
+ "source": "OB28.2 (3 кітап)",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    17
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    13
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "n2": {
+   "int": [
+    3,
+    9
+   ]
+  }
+ },
+ "where": [
+  "p<q",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(p,q)===1",
+  "q*t<=16",
+  "q*t>=3",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(q,n2)===1"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "I": "m*q+p",
+  "n": "q*t",
+  "s": "m*n+p*t",
+  "ans": "F(I*n2,q)",
+  "w": "W(I*n2,q,[[I,q*n2],[m*n2*q+p,q],[q*n2,I],[m*n2+p,q]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте:\n{m}({p}/{q}) : (1/{n})",
+   "fields": [
+    {
+     "answer": "s"
+    }
+   ],
+   "explain": "(1/{n}) санына бөлу {n} санына көбейтумен бірдей: ({I}/{q}) · {n} = {s}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m*n",
+     "msg": "Бөлшек бөлігін де {n} санына көбейт."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Есепте:\n{m}({p}/{q}) : (1/{n})",
+   "answer": "s",
+   "distractors": [
+    "m*n+p/q",
+    "m*n",
+    "I/(q*n)",
+    "s+t",
+    "I*n",
+    "s-1"
+   ],
+   "hints": [
+    "Бөлшек бөлігін де {n} санына көбейт.",
+    "Бөлшек бөлігін ұмытпа.",
+    "Бөлуді кері бөлшекке көбейтумен алмастыр."
+   ],
+   "explain": "{m} · {n} + ({p}/{q}) · {n} = {s}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте:\n{m}({p}/{q}) : (1/{n2})",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "({I}/{q}) · {n2} = {ans}."
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "id": "oa18-4",
+ "title": "Нөлмен аяқталатын санды жіктеу (10 000-ға дейін)",
+ "source": "3 kitap OA18.4",
+ "params": {
+  "e2": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "e3": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "e5": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "e7": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "P": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    11,
+    13,
+    19
+   ]
+  }
+ },
+ "where": [
+  "Math.pow(2,e2)*Math.pow(3,e3)*Math.pow(5,e5)*Math.pow(7,e7)*P>=100 && Math.pow(2,e2)*Math.pow(3,e3)*Math.pow(5,e5)*Math.pow(7,e7)*P<=10000"
+ ],
+ "derive": {
+  "F": "([]).concat([].concat(Array(e2).fill(2),Array(e3).fill(3),Array(e5).fill(5),Array(e7).fill(7),(P>1?[P]:[]))).sort(function(a,b){return a-b;})",
+  "n": "F.reduce(function(a,b){return a*b;},1)",
+  "mx": "F[F.length-1]",
+  "mn": "F[0]",
+  "cnt": "F.length",
+  "o0": "(F).join(' × ')",
+  "o1": "(F.length>2 ? [F[0]*F[1]].concat(F.slice(2)).sort(function(a,b){return a-b;}) : [F[0], F[1]+10]).join(' × ')",
+  "o2": "(F.slice(0,-1).concat([(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[F.length-1])])).join(' × ')",
+  "o3": "(F.length>2 ? [F[0]].concat(F).sort(function(a,b){return a-b;}) : [(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[0]), F[1]].sort(function(a,b){return a-b;})).join(' × ')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{n} санының жай көбейткіштерге дұрыс жіктелуін таңда.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{n} = {o0}. Барлық көбейткіш жай сан болуы және көбейтіндісі {n} болуы керек."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. Ең кіші және ең үлкен жай көбейткішін жаз.",
+   "fields": [
+    {
+     "label": "Ең кіші",
+     "answer": "mn"
+    },
+    {
+     "label": "Ең үлкен",
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санының ең үлкен жай көбейткішін тап.",
+   "fields": [
+    {
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}. Ең үлкен жай көбейткіш: {mx}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. Неше көбейткіш шығады (қайталанатындарын да сана)?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "{n} = {o0}. Көбейткіштер саны: {cnt}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. 2 мен 5 неше рет кездеседі?",
+   "fields": [
+    {
+     "label": "2 саны",
+     "answer": "e2"
+    },
+    {
+     "label": "5 саны",
+     "answer": "e5"
+    }
+   ],
+   "explain": "{n} = {o0}."
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "id": "ob28-3",
+ "title": "Аралас санды аралас санға бөліп, бүтін жауап алу",
+ "source": "OB28.3 (3 кітап)",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    12,
+    14,
+    20,
+    30
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    12
+   ]
+  }
+ },
+ "where": [
+  "p<q",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(p,q)===1",
+  "(k*(m*q+p))%q!==0",
+  "k*(m*q+p)/q<22"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "I": "m*q+p",
+  "g": "G(k*I,q)",
+  "n1": "k*I/g",
+  "d1": "q/g",
+  "m1": "Math.floor(n1/d1)",
+  "p1": "n1%d1"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте:\n{m1}({p1}/{d1}) : {m}({p}/{q})",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "({n1}/{d1}) : ({I}/{q}) = ({n1}/{d1}) · ({q}/{I}) = {k}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m1/m",
+     "msg": "Бүтін бөліктерін бөлек бөлуге болмайды."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Есепте:\n{m1}({p1}/{d1}) : {m}({p}/{q})",
+   "answer": "k",
+   "distractors": [
+    "m1/m",
+    "n1*I/(d1*q)",
+    "k+1",
+    "k-1",
+    "m1-m",
+    "k*2"
+   ],
+   "hints": [
+    "Бүтін бөліктерін бөлек бөлуге болмайды.",
+    "Екінші бөлшекті аударып көбейт."
+   ],
+   "explain": "({n1}/{d1}) · ({q}/{I}) = {k}."
+  }
+ ]
+}

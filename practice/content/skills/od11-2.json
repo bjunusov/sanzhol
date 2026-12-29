@@ -1,0 +1,88 @@
+{
+ "id": "od11-2",
+ "title": "Нөлдері көп бір мәнді ондықтарды көбейту",
+ "source": "OD11.2 (Нөлдері көп бір мәнді ондықтарды көбейту)",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "i": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "i+j>=4",
+  "i+j<=7",
+  "(m*n)%10!=0"
+ ],
+ "derive": {
+  "sa": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m,i)",
+  "sb": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(n,j)",
+  "z": "i+j",
+  "P": "m*n",
+  "s0": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*n,i+j)",
+  "s1": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*n,i+j-1)",
+  "s2": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*n,i+j+1)",
+  "s3": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*n,i+j-2)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есепте: {sa} · {sb}",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "{s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{m} · {n} = {P}. Көбейткіштерде үтірден кейін барлығы {z} цифр бар, сондықтан жетпеген орындарға нөл жазамыз: {s0}."
+  },
+  {
+   "type": "number",
+   "text": "{sa} · {sb} көбейтіндісінде үтірден кейін неше цифр болады?",
+   "fields": [
+    {
+     "answer": "z"
+    }
+   ],
+   "explain": "{m} · {n} = {P}. Көбейткіштерде үтірден кейін барлығы {z} цифр бар, сондықтан жетпеген орындарға нөл жазамыз: {s0}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.max(i,j)",
+     "msg": "Екі көбейткіштегі цифрлардың санын қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{sa} · {sb} = {s0}",
+    "{sa} · {sb} = {s1}",
+    "{sa} · {sb} = {s2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{m} · {n} = {P}. Көбейткіштерде үтірден кейін барлығы {z} цифр бар, сондықтан жетпеген орындарға нөл жазамыз: {s0}."
+  }
+ ]
+}

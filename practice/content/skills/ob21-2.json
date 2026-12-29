@@ -1,0 +1,104 @@
+{
+ "id": "ob21-2",
+ "title": "Бір жұпты айқас қысқартып көбейту",
+ "source": "OB21.2 (3 кітап)",
+ "params": {
+  "g": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "h": {
+   "pick": [
+    1
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "z": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "(()=>{let _a=g*x,_b=h*v;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "(()=>{let _a=h*z,_b=g*y;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "(()=>{let _a=x*z,_b=v*y;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "g*x<h*v*2",
+  "h*z<g*y*2",
+  "g*x!==h*v",
+  "h*z!==g*y",
+  "v*y>1",
+  "h*v>1",
+  "g*y>1"
+ ],
+ "derive": {
+  "G": "(()=>{const g=(a,b)=>b?g(b,a%b):a;return (a,b)=>g(Math.abs(a),Math.abs(b))})()",
+  "C": "(()=>{const g=(a,b)=>b?g(b,a%b):a;return (d,s)=>{const l=[];for(let i=1;i<d;i++)if(g(i,d)===1)l.push(i);return l[s%l.length];}})()",
+  "S": "(n,d)=>{const k=G(n,d)||1;const m=n<0?'−':'';const a=Math.abs(n)/k,b=d/k;const w=Math.floor(a/b),r=a%b;return m+(r===0?String(w):(w?w:'')+'('+r+'/'+b+')');}",
+  "W": "(n,d,c)=>{const u=[[n,d]],o=[];const f=[[n+d,d],[n-d,d],[n+1,d],[n-1,d],[n,d+1],[n+2*d,d],[2*n+1,2*d]];for(const [x,y] of c.concat(f)){if(o.length===3)break;if(!Number.isInteger(x)||!Number.isInteger(y)||y<=0||x===0||(n>0&&x<0))continue;if(u.some(([p,q])=>x*q===p*y||S(x,y)===S(p,q)))continue;u.push([x,y]);o.push(S(x,y));}return o;}",
+  "T": "(t)=>{const L=t.reduce((l,x)=>l*x[3]/G(l,x[3]),1);const n=t.reduce((s,x)=>s+x[0]*(x[1]*x[3]+x[2])*(L/x[3]),0);return {n:n/(G(n,L)||1),d:L/(G(n,L)||1),L:L};}",
+  "K": "(t)=>{const R=T(t);const wh=t.reduce((s,x)=>s+x[0]*x[1],0);const sn=t.reduce((s,x)=>s+x[0]*x[2],0),sd=t.reduce((s,x)=>s+x[0]*x[3],0);const fr=t.reduce((s,x)=>s+x[0]*x[2]*(R.L/x[3]),0);const ad=Math.abs(sd)||t[0][3];const c=[[wh*ad+sn,ad],[wh*R.L+sn,R.L],[wh*R.L+Math.abs(fr),R.L]];const last=t.map((x,i)=>i===t.length-1?[-x[0],x[1],x[2],x[3]]:x);const F=T(last);const e=[[R.n+R.d,R.d],[R.n-R.d,R.d],[F.n,F.d]];return (R.n<0?[[-R.n,R.d]]:[]).concat(c,e);}",
+  "a": "g*x",
+  "b": "h*v",
+  "c": "h*z",
+  "e": "g*y",
+  "N": "x*z",
+  "D": "v*y",
+  "ok": "'('+N+'/'+D+')'",
+  "w": "W(N,D,[[a*e,b*c],[a+c,b+e],[x*c,b*e],[a*c,D],[N,b*e],[D,N]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Қысқартып көбейт: ({a}/{b}) · ({c}/{e})\nЖауабы қысқартылған бөлшек болсын.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D"
+    }
+   ],
+   "explain": "({a}/{b}) · ({c}/{e}): алдымен айқас қысқартамыз, сонда ({x} · {z}) / ({v} · {y}) = ({N}/{D})."
+  },
+  {
+   "type": "text",
+   "text": "({a}/{b}) · ({c}/{e}) көбейтіндісі неге тең?",
+   "options": [
+    "{ok}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "({a}/{b}) · ({c}/{e}): алдымен айқас қысқартамыз, сонда ({x} · {z}) / ({v} · {y}) = ({N}/{D})."
+  }
+ ]
+}

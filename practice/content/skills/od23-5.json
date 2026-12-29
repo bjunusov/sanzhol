@@ -1,0 +1,92 @@
+{
+ "id": "od23-5",
+ "title": "Натурал коэффициентті ax=b теңдеуі",
+ "source": "3 кітап: OD23.5",
+ "params": {
+  "a": {
+   "pick": [
+    25,
+    35,
+    45,
+    64,
+    72,
+    15,
+    24,
+    36,
+    48,
+    125,
+    236
+   ]
+  },
+  "q": {
+   "pick": [
+    10,
+    100,
+    1000
+   ]
+  },
+  "n": {
+   "int": [
+    11,
+    30000
+   ]
+  },
+  "l": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const cm=(k)=>String(Math.round(k*1e6)/1e6).replace('.',',');const x=n/q;if(n%10===0||x<0.2||x>30)return {ok:false};const B=a*n/q;\nreturn {ok:true,e:a+l+' = '+cm(B),l:l,x:x,a:a,b:cm(B),m1:Math.round(a*B*1000)/1000,m2:Math.round(Math.abs(B-a)*1000)/1000,h1:'Белгісіз көбейткішті табу үшін көбейтіндіні белгілі көбейткішке бөлу керек.',h2:'Мұнда азайту емес, бөлу амалы керек.'}})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const cm=(k)=>String(Math.round(k*1e6)/1e6).replace('.',',');const x=n/q;if(n%10===0||x<0.2||x>30)return {ok:false};const B=a*n/q;\nreturn {ok:true,e:a+l+' = '+cm(B),l:l,x:x,a:a,b:cm(B),m1:Math.round(a*B*1000)/1000,m2:Math.round(Math.abs(B-a)*1000)/1000,h1:'Белгісіз көбейткішті табу үшін көбейтіндіні белгілі көбейткішке бөлу керек.',h2:'Мұнда азайту емес, бөлу амалы керек.'}})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: {R.e}",
+   "fields": [
+    {
+     "label": "{R.l} =",
+     "answer": "R.x"
+    }
+   ],
+   "explain": "Белгісіз көбейткіш: {R.l} = {R.b} : {R.a} = {R.x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "R.m1",
+     "msg": "{R.h1}"
+    },
+    {
+     "field": 0,
+     "answer": "R.m2",
+     "msg": "{R.h2}"
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңдер: {R.e}",
+   "answer": "R.x",
+   "distractors": [
+    "R.m1",
+    "R.m2",
+    "R.x*10",
+    "R.x/10",
+    "R.x+1"
+   ],
+   "hints": [
+    "{R.h1}",
+    "{R.h2}",
+    "Үтірдің орнын тексер.",
+    "Үтірдің орнын тексер.",
+    ""
+   ],
+   "explain": "Белгісіз көбейткіш: {R.l} = {R.b} : {R.a} = {R.x}."
+  }
+ ]
+}

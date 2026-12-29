@@ -1,0 +1,89 @@
+{
+ "id": "oe08-3",
+ "title": "Төрт таңбалы сантиметрді м, дм, см-ге айналдыру",
+ "source": "OE08.3 (3 кітап)",
+ "params": {
+  "m": {
+   "int": [
+    10,
+    99
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "y": {
+   "int": [
+    1001,
+    9999
+   ]
+  }
+ },
+ "derive": {
+  "x": "100*m+10*d+c",
+  "ym": "Math.floor(y/100)",
+  "yd": "Math.floor(y/10)%10",
+  "yc": "y%10",
+  "good": "[(ym)?(ym)+' м':'', (yd)?(yd)+' дм':'', (yc)?(yc)+' см':''].filter(Boolean).join(' ')",
+  "w1": "[(Math.floor(y/1000))?(Math.floor(y/1000))+' м':'', (Math.floor(y/100)%10)?(Math.floor(y/100)%10)+' дм':'', (y%100)?(y%100)+' см':''].filter(Boolean).join(' ')",
+  "w2": "[(Math.floor(y/10))?(Math.floor(y/10))+' м':'', (yc)?(yc)+' см':''].filter(Boolean).join(' ')",
+  "w3": "[(ym)?(ym)+' м':'', (yc)?(yc)+' дм':'', (yd)?(yd)+' см':''].filter(Boolean).join(' ')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Ірі бірліктермен жаз:\n{x} см = … м … дм … см",
+   "fields": [
+    {
+     "label": "м",
+     "answer": "m"
+    },
+    {
+     "label": "дм",
+     "answer": "d"
+    },
+    {
+     "label": "см",
+     "answer": "c"
+    }
+   ],
+   "explain": "{x} см = {m} м {d} дм {c} см."
+  },
+  {
+   "type": "number",
+   "text": "Ірі бірліктермен жаз:\n{x} см = … м … см",
+   "fields": [
+    {
+     "label": "м",
+     "answer": "m"
+    },
+    {
+     "label": "см",
+     "answer": "10*d+c"
+    }
+   ],
+   "explain": "100 см = 1 м, сондықтан {x} см = {m} м және қалған см."
+  },
+  {
+   "type": "text",
+   "text": "{y} см ұзындығы дұрыс жазылған нұсқаны тап.",
+   "options": [
+    "{good}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{y} см = {good}."
+  }
+ ]
+}

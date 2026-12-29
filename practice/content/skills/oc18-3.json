@@ -1,0 +1,115 @@
+{
+ "id": "oc18-3",
+ "title": "Бөлшекті бөлшекке бөлу түріндегі сатылы бөлшекті есептеу",
+ "source": "3 kitap (OC18.3)",
+ "params": {
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    6
+   ]
+  }
+ },
+ "where": [
+  "a<b",
+  "c<e",
+  "p<q",
+  "((x,y) => { while (y) { const t = x % y; x = y; y = t; } return x; })(a,b)===1",
+  "((x,y) => { while (y) { const t = x % y; x = y; y = t; } return x; })(c,e)===1",
+  "((x,y) => { while (y) { const t = x % y; x = y; y = t; } return x; })(p,q)===1",
+  "a*e!=b*c",
+  "(kind==0?a*e:(kind==1?a*p*e:a*e*q))/((x,y) => { while (y) { const t = x % y; x = y; y = t; } return x; })(kind==0?a*e:(kind==1?a*p*e:a*e*q),kind==0?b*c:(kind==1?b*q*c:b*c*p))<=40",
+  "(kind==0?b*c:(kind==1?b*q*c:b*c*p))/((x,y) => { while (y) { const t = x % y; x = y; y = t; } return x; })(kind==0?a*e:(kind==1?a*p*e:a*e*q),kind==0?b*c:(kind==1?b*q*c:b*c*p))<=40"
+ ],
+ "derive": {
+  "n": "kind==0?a*e:(kind==1?a*p*e:a*e*q)",
+  "m": "kind==0?b*c:(kind==1?b*q*c:b*c*p)",
+  "tp": "kind==1?'('+a+'/'+b+') · ('+p+'/'+q+')':'('+a+'/'+b+')'",
+  "bt": "kind==2?'('+c+'/'+e+') · ('+p+'/'+q+')':'('+c+'/'+e+')'",
+  "tn": "kind==1?a*p:a",
+  "td": "kind==1?b*q:b",
+  "bn": "kind==2?c*p:c",
+  "bd": "kind==2?e*q:e",
+  "fr": "(n,d) => { let a = n, b = d; while (b) { const t = a % b; a = b; b = t; } n /= a; d /= a; return d === 1 ? String(n) : n < d ? '(' + n + '/' + d + ')' : Math.floor(n/d) + '(' + (n % d) + '/' + d + ')'; }",
+  "g": "((x,y) => { while (y) { const t = x % y; x = y; y = t; } return x; })(n,m)",
+  "rn": "n/g",
+  "rd": "m/g",
+  "o0": "fr(n,m)",
+  "o1": "fr(m,n)",
+  "o2": "fr(tn*bn,td*bd)",
+  "o3": "fr(tn+bn,td+bd)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Сатылы бөлшектің алымы: {tp}, бөлімі: {bt}. Мәнін тап.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен алымы мен бөлімін есептейміз, содан соң алымын бөліміне бөлеміз: ({tn}/{td}) : ({bn}/{bd}) = {o0}."
+  },
+  {
+   "type": "number",
+   "text": "Сатылы бөлшектің алымы: {tp}, бөлімі: {bt}. Жауабын қысқартылмайтын бөлшек етіп жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Алдымен алымы мен бөлімін есептейміз, содан соң алымын бөліміне бөлеміз: ({tn}/{td}) : ({bn}/{bd}) = {o0}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "rd",
+     "msg": "Бөлу кезінде бөлгіштің кері санына көбейтеміз."
+    }
+   ]
+  }
+ ]
+}

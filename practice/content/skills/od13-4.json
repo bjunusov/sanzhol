@@ -1,0 +1,96 @@
+{
+ "id": "od13-4",
+ "title": "Нөл тіркеп бөлу (бөлінді бір мәнді цифр)",
+ "source": "OD13.4 (Нөл тіркеп бөлу (бөлінді бір мәнді цифр))",
+ "params": {
+  "q": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "n": {
+   "pick": [
+    5,
+    8,
+    12,
+    14,
+    15,
+    20,
+    25,
+    30,
+    40,
+    46,
+    50,
+    130
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "f": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "where": [
+  "(q*n)%Math.pow(10,k)==0",
+  "q*n/Math.pow(10,k)<100",
+  "f+k<=4"
+ ],
+ "derive": {
+  "t": "f+k",
+  "P": "q*n",
+  "sa": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(q*n/Math.pow(10,k),f)",
+  "s0": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(q,t)",
+  "s1": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(q,t-1)",
+  "s2": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(q,t+1)"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Бөліндіні тап: {sa} : {n}",
+   "answer": "q/Math.pow(10,t)",
+   "distractors": [
+    "q",
+    "q/Math.pow(10,t-1)",
+    "t<4?q/Math.pow(10,t+1):q*10",
+    "t<3?q/Math.pow(10,t+2):q/Math.pow(10,t-2)"
+   ],
+   "explain": "{sa} санының соңына нөл тіркеп бөлеміз, себебі {q} · {n} = {P}. Сонда бөлінді: {s0}.",
+   "hints": [
+    "Үтірдің орнын тексер.",
+    "Нөлдердің санын қайта тексер.",
+    "Нөлдердің санын қайта тексер.",
+    "Нөлдердің санын қайта тексер."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{sa} : {n} = {s0}",
+    "{sa} : {n} = {s1}",
+    "{sa} : {n} = {s2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{sa} санының соңына нөл тіркеп бөлеміз, себебі {q} · {n} = {P}. Сонда бөлінді: {s0}."
+  },
+  {
+   "type": "text",
+   "text": "{sa} : {n} = ? Дұрыс жауабын таңда.",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{sa} санының соңына нөл тіркеп бөлеміз, себебі {q} · {n} = {P}. Сонда бөлінді: {s0}."
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "id": "od18-5",
+ "title": "Көбейтіндіні бүтін разрядқа дейін дөңгелектеу",
+ "source": "3 кітап (OD18.5)",
+ "params": {
+  "a": {
+   "int": [
+    21,
+    999
+   ]
+  },
+  "b": {
+   "int": [
+    21,
+    999
+   ]
+  },
+  "sa": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "sb": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "p": {
+   "pick": [
+    0,
+    0,
+    1,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "a%10!==0",
+  "b%10!==0",
+  "a/Math.pow(10,sa)<=60",
+  "b/Math.pow(10,sb)<=60",
+  "a*b/Math.pow(10,sa+sb)>=Math.pow(10,p)*1.5"
+ ],
+ "derive": {
+  "s": "(n,k) => k<=0 ? String(n*Math.pow(10,-k)) : (n/Math.pow(10,k)).toFixed(k).replace(/(\\.\\d*?)0+$/,'$1').replace(/\\.$/,'').replace('.', ',')",
+  "g": "(a,b) => { while (b) { const t=a%b; a=b; b=t; } return a; }",
+  "uq": "(l) => { const val = (x) => String(x).split(' + ').reduce((t,p) => { const m = p.match(/^(\\d+)?\\((\\d+)\\/(\\d+)\\)$/); return t + (m ? (+(m[1]||0)) + m[2]/m[3] : Number(p.replace(',','.'))); }, 0); const out=[]; for (const x of l) if (!out.some(y => Math.abs(val(y)-val(x)) < 1e-10 && (String(x).indexOf(' + ')<0 || y===x))) out.push(x); return out.slice(0,4); }",
+  "Q": "(N,D,p,m) => { const n = p<0 ? N*Math.pow(10,-p) : N, d = p<0 ? D : D*Math.pow(10,p); return m===0 ? Math.floor((2*n+d)/(2*d)) : m===1 ? Math.floor(n/d) : Math.ceil(n/d); }",
+  "fm": "(q,p) => p<0 ? (q/Math.pow(10,-p)).toFixed(-p).replace('.', ',') : String(q*Math.pow(10,p))",
+  "ro": "(N,D,p) => { const q = Q(N,D,p,0), other = Q(N,D,p,1)===q ? Q(N,D,p,2) : Q(N,D,p,1); return uq([fm(q,p), fm(other,p), fm(Q(N,D,p-1,0),p-1), fm(Q(N,D,p+1,0),p+1), fm(Q(N,D,p-1,1),p-1), fm(q+1,p), fm(q+2,p), fm(q+3,p)].filter(x => Number(x.replace(',','.'))!==0)); }",
+  "x": "s(a,sa)",
+  "y": "s(b,sb)",
+  "M": "a*b",
+  "DD": "Math.pow(10,sa+sb)",
+  "prod": "s(a*b,sa+sb)",
+  "pl": "({'-4':'он мыңдық үлеске','-3':'мыңдық үлеске','-2':'жүздік үлеске','-1':'ондық үлеске','0':'бірлікке','1':'ондыққа','2':'жүздікке','3':'мыңдыққа','4':'он мыңдыққа','5':'жүз мыңдыққа','6':'миллиондыққа'})[String(p)]",
+  "opts": "ro(M,DD,p)",
+  "ans": "opts[0]",
+  "val": "Q(M,DD,p,0)*Math.pow(10,p)",
+  "low": "Q(M,DD,p,1)*Math.pow(10,p)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{x} · {y} көбейтіндісін {pl} дейін дөңгелектеңіз.",
+   "fields": [
+    {
+     "answer": "val"
+    }
+   ],
+   "explain": "{x} · {y} = {prod} ≈ {ans}.",
+   "mistakes": [
+    {
+     "answer": "low!==val ? low : -1",
+     "msg": "Келесі цифр 5-тен үлкен не тең болғанда 1 қосылады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{x} · {y} көбейтіндісін {pl} дейін дөңгелектеңіз.",
+   "options": [
+    "{opts.0}",
+    "{opts.1}",
+    "{opts.2}",
+    "{opts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x} · {y} = {prod} ≈ {ans}."
+  }
+ ]
+}

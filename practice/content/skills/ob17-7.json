@@ -1,0 +1,104 @@
+{
+ "id": "ob17-7",
+ "title": "Бөлімдері бірдей аралас сандарды азайту (бүтіннен қарыз алу)",
+ "source": "3 кітап OB17.7 (Бөлімдері бірдей аралас сандарды азайту (бүтіннен қарыз алу))",
+ "params": {
+  "d": {
+   "pick": [
+    4,
+    5,
+    7,
+    9,
+    11,
+    12,
+    13,
+    18
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    17
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    17
+   ]
+  },
+  "w": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    20
+   ]
+  }
+ },
+ "where": [
+  "a<b && b<d",
+  "w-v>=2"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "A": "M(w,a,d)",
+  "B": "M(v,b,d)",
+  "ad": "a+d",
+  "s": "a+d-b",
+  "w1": "w-1",
+  "t": "(w-v)*d+a-b",
+  "rw": "Math.floor((t)/(d))",
+  "rn": "((t)%(d))/G((t)%(d),d)",
+  "rd": "(d)/G((t)%(d),d)",
+  "C": "S(t,d)",
+  "o": "W(t,d,[[(w-v)*d+b-a,d],[t+d,d],[(w-v-1)*d+10+a-b,d],[t-d,d],[(w+v)*d+a-b,d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {A} − {B}. Жауабын аралас сан түрінде жаз (бөлшегін қысқарт).",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "1 бірлік аламыз: {A} = {w1}({ad}/{d}). ({ad}/{d}) − ({b}/{d}) = ({s}/{d}). Жауабы {C}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w-v",
+     "msg": "Бүтіннен 1 алғаныңды есепке ал."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Айырманы тап: {A} − {B}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүтіннен 1 алып, бөлшекке қосамыз: {C}."
+  }
+ ]
+}

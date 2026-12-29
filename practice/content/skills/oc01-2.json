@@ -1,0 +1,99 @@
+{
+ "id": "oc01-2",
+ "title": "Дұрыс бөлшектер мен натурал сандардың екі мүшелі қатынасын қысқарту",
+ "source": "OC01.2 (3 кітап, қатынас және пропорция)",
+ "params": {
+  "kind": {
+   "pick": [
+    0,
+    1,
+    1,
+    1,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    13
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    13
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    13
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    13
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const G=(x,y)=>y?G(y,x%y):x; const n2=c, d2=kind===0?b:d; if(c>=d2||G(c,d2)!==1) return false; if(kind===2) return a>=2&&a<=12; if(a>=b||G(a,b)!==1) return false; if(kind===0) return a!==c; return b!==d})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "R": "(...t)=>{const g=t.reduce((x,y)=>G(x,y));return t.map(x=>x/g).join(' : ')}",
+  "W": "(ans,list)=>{const out=[];for(const s of list){if(s&&!/(^| )(-\\S*|0)(;| |$)/.test(s)&&s!==ans&&!out.includes(s))out.push(s)}return out.slice(0,3)}",
+  "n1": "a",
+  "d1": "kind===2?1:b",
+  "n2": "c",
+  "d2": "kind===0?b:d",
+  "s1": "kind===2?''+a:'('+a+'/'+b+')'",
+  "s2": "'('+c+'/'+d2+')'",
+  "g": "G(n1*d2,n2*d1)",
+  "p": "n1*d2/g",
+  "q": "n2*d1/g",
+  "L": "d1*d2/G(d1,d2)",
+  "x": "n1*L/d1",
+  "y": "n2*L/d2",
+  "ans": "p+' : '+q",
+  "red": "x===p?'':'. Қысқартсақ: '+ans",
+  "w": "W(ans,[q+' : '+p, R(n1*n2,d1*d2), R(n1,n2), R(d1,d2), R(n1*d1,n2*d2), (p+1)+' : '+q, p+' : '+(q+1)])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Қатынасты ең кіші бүтін сандардың қатынасымен жаз:\n{s1} : {s2}",
+   "fields": [
+    {
+     "answer": "p",
+     "label": "Бірінші мүше"
+    },
+    {
+     "answer": "q",
+     "label": "Екінші мүше"
+    }
+   ],
+   "explain": "Екі мүшені де ортақ бөлімге ({L}) көбейтеміз: {x} : {y}{red}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "q",
+     "msg": "Қатынас кері жазылды: мүшелердің ретін сақта."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{s1} : {s2} қатынасына тең бүтін сандар қатынасын таңда.",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі мүшені де ортақ бөлімге ({L}) көбейтеміз: {x} : {y}{red}."
+  }
+ ]
+}

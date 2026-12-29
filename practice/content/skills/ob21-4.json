@@ -1,0 +1,118 @@
+{
+ "id": "ob21-4",
+ "title": "Толық қысқарып, жауабы бүтін не 1/n болатын көбейту",
+ "source": "OB21.4 (3 кітап)",
+ "params": {
+  "g": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    11,
+    13,
+    17
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    9,
+    11,
+    12,
+    13
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "z": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "where": [
+  "(()=>{let _a=g,_b=h;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "(()=>{let _a=x,_b=h;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "(()=>{let _a=z,_b=g;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "(()=>{let _a=v,_b=g;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "(()=>{let _a=y,_b=h;while(_b)[_a,_b]=[_b,_a%_b];return _a})()===1",
+  "x*z>1",
+  "v*y>1",
+  "g*x<=150&&h*z<=150&&g*y<=150&&h*v<=150"
+ ],
+ "derive": {
+  "G": "(()=>{const g=(a,b)=>b?g(b,a%b):a;return (a,b)=>g(Math.abs(a),Math.abs(b))})()",
+  "C": "(()=>{const g=(a,b)=>b?g(b,a%b):a;return (d,s)=>{const l=[];for(let i=1;i<d;i++)if(g(i,d)===1)l.push(i);return l[s%l.length];}})()",
+  "S": "(n,d)=>{const k=G(n,d)||1;const m=n<0?'−':'';const a=Math.abs(n)/k,b=d/k;const w=Math.floor(a/b),r=a%b;return m+(r===0?String(w):(w?w:'')+'('+r+'/'+b+')');}",
+  "W": "(n,d,c)=>{const u=[[n,d]],o=[];const f=[[n+d,d],[n-d,d],[n+1,d],[n-1,d],[n,d+1],[n+2*d,d],[2*n+1,2*d]];for(const [x,y] of c.concat(f)){if(o.length===3)break;if(!Number.isInteger(x)||!Number.isInteger(y)||y<=0||x===0||(n>0&&x<0))continue;if(u.some(([p,q])=>x*q===p*y||S(x,y)===S(p,q)))continue;u.push([x,y]);o.push(S(x,y));}return o;}",
+  "T": "(t)=>{const L=t.reduce((l,x)=>l*x[3]/G(l,x[3]),1);const n=t.reduce((s,x)=>s+x[0]*(x[1]*x[3]+x[2])*(L/x[3]),0);return {n:n/(G(n,L)||1),d:L/(G(n,L)||1),L:L};}",
+  "K": "(t)=>{const R=T(t);const wh=t.reduce((s,x)=>s+x[0]*x[1],0);const sn=t.reduce((s,x)=>s+x[0]*x[2],0),sd=t.reduce((s,x)=>s+x[0]*x[3],0);const fr=t.reduce((s,x)=>s+x[0]*x[2]*(R.L/x[3]),0);const ad=Math.abs(sd)||t[0][3];const c=[[wh*ad+sn,ad],[wh*R.L+sn,R.L],[wh*R.L+Math.abs(fr),R.L]];const last=t.map((x,i)=>i===t.length-1?[-x[0],x[1],x[2],x[3]]:x);const F=T(last);const e=[[R.n+R.d,R.d],[R.n-R.d,R.d],[F.n,F.d]];return (R.n<0?[[-R.n,R.d]]:[]).concat(c,e);}",
+  "a": "g*x",
+  "c": "h*z",
+  "b": "h*v",
+  "e": "g*y",
+  "I": "x*z",
+  "M": "v*y",
+  "ok": "'(1/'+M+')'",
+  "w": "W(1,M,[[M,1],[1,v+y],[g*h,h*v*g*y*2],[1,h*M],[1,g*M]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Қысқартып көбейт: ({a}/{h}) · ({c}/{g})",
+   "fields": [
+    {
+     "answer": "I"
+    }
+   ],
+   "explain": "Айқас қысқартамыз: {a} мен {g}, {c} мен {h}. Сонда {x} · {z} = {I}."
+  },
+  {
+   "type": "number",
+   "text": "Қысқартып көбейт: ({g}/{b}) · ({h}/{e})\nЖауабы (1/□) түрінде. □ орнына қандай сан жазылады?",
+   "fields": [
+    {
+     "answer": "M"
+    }
+   ],
+   "explain": "Толық қысқартқанда: (1 · 1) / ({v} · {y}) = (1/{M})."
+  },
+  {
+   "type": "text",
+   "text": "({g}/{b}) · ({h}/{e}) көбейтіндісі неге тең?",
+   "options": [
+    "{ok}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Толық қысқартқанда (1/{M}) шығады."
+  }
+ ]
+}

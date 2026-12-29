@@ -1,0 +1,120 @@
+{
+ "id": "od14-8",
+ "title": "Натурал санды көп таңбалы ондыққа бөлу",
+ "source": "3 кітап (OD14.8)",
+ "params": {
+  "d": {
+   "pick": [
+    {
+     "m": 175,
+     "k": 2
+    },
+    {
+     "m": 125,
+     "k": 2
+    },
+    {
+     "m": 1125,
+     "k": 3
+    },
+    {
+     "m": 225,
+     "k": 2
+    },
+    {
+     "m": 625,
+     "k": 2
+    },
+    {
+     "m": 128,
+     "k": 2
+    },
+    {
+     "m": 608,
+     "k": 4
+    },
+    {
+     "m": 625,
+     "k": 3
+    },
+    {
+     "m": 2848,
+     "k": 5
+    },
+    {
+     "m": 512,
+     "k": 1
+    },
+    {
+     "m": 375,
+     "k": 4
+    },
+    {
+     "m": 256,
+     "k": 2
+    }
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    30
+   ]
+  }
+ },
+ "where": [
+  "t*d.m/((a,b)=>{while(b){const t=a%b;a=b;b=t;}return a;})(d.m,Math.pow(10,d.k))>=8",
+  "t*d.m/((a,b)=>{while(b){const t=a%b;a=b;b=t;}return a;})(d.m,Math.pow(10,d.k))<=400"
+ ],
+ "derive": {
+  "s": "(n,k) => k<=0 ? String(n*Math.pow(10,-k)) : (n/Math.pow(10,k)).toFixed(k).replace(/(\\.\\d*?)0+$/,'$1').replace(/\\.$/,'').replace('.', ',')",
+  "g": "(a,b) => { while (b) { const t=a%b; a=b; b=t; } return a; }",
+  "uq": "(l) => { const val = (x) => String(x).split(' + ').reduce((t,p) => { const m = p.match(/^(\\d+)?\\((\\d+)\\/(\\d+)\\)$/); return t + (m ? (+(m[1]||0)) + m[2]/m[3] : Number(p.replace(',','.'))); }, 0); const out=[]; for (const x of l) if (!out.some(y => Math.abs(val(y)-val(x)) < 1e-10 && (String(x).indexOf(' + ')<0 || y===x))) out.push(x); return out.slice(0,4); }",
+  "B": "d.m",
+  "sb": "d.k",
+  "A": "t*d.m/g(d.m,Math.pow(10,d.k))",
+  "sa": "0",
+  "Q": "t*Math.pow(10,d.k)/g(d.m,Math.pow(10,d.k))",
+  "j": "0",
+  "x": "s(A,sa)",
+  "y": "s(B,sb)",
+  "x2": "s(A,sa-sb)",
+  "y2": "String(B)",
+  "ans": "s(Q,j)",
+  "opts": "uq([s(Q,j), s(Q,j-1), s(Q,j+1), s(Q,j-2), s(Q,j+2)])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Бөліндіні табыңыз: {x} : {y}",
+   "fields": [
+    {
+     "answer": "Q/Math.pow(10,j)"
+    }
+   ],
+   "explain": "Бөлгіш пен бөлінгіштегі үтірді бірдей орынға оңға жылжытып, натурал санға бөлеміз: {x2} : {y2} = {ans}.",
+   "mistakes": [
+    {
+     "answer": "Q/Math.pow(10,j)*10",
+     "msg": "Үтірдің орнын тексеріңіз: бөлгіш пен бөлінгішті бірдей санға көбейту керек."
+    },
+    {
+     "answer": "Q/Math.pow(10,j)/10",
+     "msg": "Үтірдің орнын тексеріңіз: бөлгіш пен бөлінгішті бірдей санға көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есептеңіз: {x} : {y}. Дұрыс жауапты таңдаңыз.",
+   "options": [
+    "{opts.0}",
+    "{opts.1}",
+    "{opts.2}",
+    "{opts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлгіш пен бөлінгіштегі үтірді бірдей орынға оңға жылжытып, натурал санға бөлеміз: {x2} : {y2} = {ans}."
+  }
+ ]
+}

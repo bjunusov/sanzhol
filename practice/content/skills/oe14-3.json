@@ -1,0 +1,133 @@
+{
+ "id": "oe14-3",
+ "title": "Басқа бүтін пайыздарды (30–99, 100-ден артық) бөлікпен өрнектеу",
+ "source": "3 кітап",
+ "params": {
+  "o": {
+   "pick": [
+    {
+     "t": "30",
+     "n": 30,
+     "d": 1
+    },
+    {
+     "t": "40",
+     "n": 40,
+     "d": 1
+    },
+    {
+     "t": "60",
+     "n": 60,
+     "d": 1
+    },
+    {
+     "t": "70",
+     "n": 70,
+     "d": 1
+    },
+    {
+     "t": "75",
+     "n": 75,
+     "d": 1
+    },
+    {
+     "t": "80",
+     "n": 80,
+     "d": 1
+    },
+    {
+     "t": "90",
+     "n": 90,
+     "d": 1
+    },
+    {
+     "t": "95",
+     "n": 95,
+     "d": 1
+    },
+    {
+     "t": "99",
+     "n": 99,
+     "d": 1
+    },
+    {
+     "t": "150",
+     "n": 150,
+     "d": 1
+    },
+    {
+     "t": "200",
+     "n": 200,
+     "d": 1
+    },
+    {
+     "t": "300",
+     "n": 300,
+     "d": 1
+    }
+   ]
+  }
+ },
+ "derive": {
+  "p": "o.n/o.d",
+  "g": "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(o.n,o.d*100)",
+  "a": "o.n/g",
+  "b": "o.d*100/g",
+  "frac": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*100)",
+  "w1": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*10)",
+  "w2": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.n,o.d*1000)",
+  "w3": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(o.d*100,o.n)",
+  "t": "o.t",
+  "w4": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(Math.abs(100-o.n)||1,100)",
+  "c": "2*b",
+  "k": "2*a",
+  "op": "b===1?'Санды '+a+' санына көбейту':'Санды '+b+' санына бөліп, '+a+' санына көбейту'",
+  "op1": "b===1?'Санды '+a+' санына бөлу':'Санды '+a+' санына бөліп, '+b+' санына көбейту'",
+  "op2": "'Санды '+o.n+' санына көбейту'",
+  "op3": "'Санды '+o.n+' санына бөлу'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{t}% бүтіннің қандай бөлігі болады?",
+   "options": [
+    "{frac}",
+    "{w1}",
+    "{w3}",
+    "{w4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{t}% = ({t}/100) = {frac}."
+  },
+  {
+   "type": "number",
+   "text": "{t}% = x : {c} теңдігіндегі x санын тап.",
+   "fields": [
+    {
+     "answer": "2*a",
+     "label": "x ="
+    }
+   ],
+   "explain": "{t}% = {frac}, сондықтан x : {c} = {t} : 100, x = {k}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "o.n",
+     "msg": "Бөлімі 100 емес, {c}."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Санның {t}%-ын табу үшін не істеу керек?",
+   "options": [
+    "{op}",
+    "{op1}",
+    "{op2}",
+    "{op3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{t}% = {frac}. Сондықтан: {op}."
+  }
+ ]
+}

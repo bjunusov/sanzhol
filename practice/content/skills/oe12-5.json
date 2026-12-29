@@ -1,0 +1,68 @@
+{
+ "id": "oe12-5",
+ "title": "м/мин-ды басқа бірліктерге айналдыру (60-қа еселі емес)",
+ "source": "3 кітап",
+ "params": {
+  "a": {
+   "int": [
+    50,
+    2500
+   ],
+   "step": 50
+  }
+ },
+ "where": [
+  "a % 60 !== 0"
+ ],
+ "derive": {
+  "r": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(a,60)",
+  "w1": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(a,100)",
+  "w2": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(a,36)",
+  "w3": "((n,d)=>{const g=((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n-w*d;return (w?w:'')+'('+r+'/'+d+')'})(60,a)",
+  "h": "a*60",
+  "c": "a*6/100"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жылдамдықты м/с-пен өрнекте: {a} м/мин.",
+   "options": [
+    "{r} м/с",
+    "{w1} м/с",
+    "{w2} м/с",
+    "{w3} м/с"
+   ],
+   "answerIndex": "0",
+   "explain": "1 мин = 60 с, сондықтан {a} : 60 = {r} м/с."
+  },
+  {
+   "type": "number",
+   "text": "Жылдамдықты км/сағ-пен өрнекте: {a} м/мин.",
+   "fields": [
+    {
+     "answer": "a*60/1000",
+     "unit": "км/сағ"
+    }
+   ],
+   "explain": "{a} · 60 = {h} м/сағ = {c} км/сағ.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a*60",
+     "msg": "Метрді километрге айналдыруды ұмыттың."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Жылдамдықты м/сағ-пен өрнекте: {a} м/мин.",
+   "fields": [
+    {
+     "answer": "a*60",
+     "unit": "м/сағ"
+    }
+   ],
+   "explain": "1 сағ = 60 мин, сондықтан {a} · 60 = {h} м/сағ."
+  }
+ ]
+}

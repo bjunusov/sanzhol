@@ -1,0 +1,80 @@
+{
+ "id": "oc02-2",
+ "title": "Санды екі бөлікке натурал қатынаспен бөлу (жауабы бөлшек)",
+ "source": "OC02.2 (3 кітап, қатынас және пропорция)",
+ "params": {
+  "N": {
+   "int": [
+    20,
+    60
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    49
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    28
+   ]
+  }
+ },
+ "where": [
+  "(()=>{let x=a,y=b;while(y){[x,y]=[y,x%y]}return x})()===1",
+  "a<=17 || (a===49&&b===26)",
+  "a<=9 || b<=17 || a===49",
+  "(N*a)%(a+b)!==0 && N*a>a+b && N*b>a+b"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d===1)return ''+n;const w=Math.floor(n/d);return w?w+'('+(n-w*d)+'/'+d+')':'('+n+'/'+d+')'}",
+  "W": "(ans,list)=>{const out=[];for(const s of list){if(s&&!/(^| )(-\\S*|0)(;| |$)/.test(s)&&s!==ans&&!out.includes(s))out.push(s)}return out.slice(0,3)}",
+  "s": "a+b",
+  "x": "F(N*a,s)",
+  "y": "F(N*b,s)",
+  "u": "F(N,s)",
+  "xw": "Math.floor(N*a/s)",
+  "xr": "N*a-Math.floor(N*a/s)*s",
+  "g": "G(xr,s)",
+  "xn": "xr/g",
+  "xd": "s/g",
+  "ans": "x+' және '+y",
+  "w": "W(ans,[y+' және '+x, F(N,a)+' және '+F(N,b), u+' және '+F(N*(s-1),s), F(N*a,s+1)+' және '+F(N*b,s+1), F(N*a+s,s)+' және '+F(N*b-s,s), F(N*a+1,s)+' және '+F(N*b-1,s)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{N} санын {a} : {b} қатынасында екі бөлікке бөл.",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бір үлес: {N} : {s} = {u}. Бөліктер: {x} және {y}."
+  },
+  {
+   "type": "number",
+   "text": "{N} санын {a} : {b} қатынасында екіге бөл. Бірінші бөлікті аралас сан түрінде жаз.",
+   "fields": [
+    {
+     "answer": "xw",
+     "label": "Бүтін бөлігі"
+    },
+    {
+     "answer": "xn",
+     "label": "Алымы"
+    },
+    {
+     "answer": "xd",
+     "label": "Бөлімі"
+    }
+   ],
+   "explain": "Бір үлес: {N} : {s} = {u}. Бірінші бөлік: {x}."
+  }
+ ]
+}

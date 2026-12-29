@@ -1,0 +1,106 @@
+{
+ "id": "od15-3",
+ "title": "Нөлдері бар ұзын санды разрядтарға жіктеу",
+ "source": "3 кітап (OD15.3)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    5
+   ]
+  },
+  "pos": {
+   "int": [
+    0,
+    5
+   ]
+  }
+ },
+ "derive": {
+  "s": "(n,k) => k<=0 ? String(n*Math.pow(10,-k)) : (n/Math.pow(10,k)).toFixed(k).replace(/(\\.\\d*?)0+$/,'$1').replace(/\\.$/,'').replace('.', ',')",
+  "uq": "(l) => { const val = (x) => String(x).split(' + ').reduce((t,p) => { const m = p.match(/^(\\d+)?\\((\\d+)\\/(\\d+)\\)$/); return t + (m ? (+(m[1]||0)) + m[2]/m[3] : Number(p.replace(',','.'))); }, 0); const out=[]; for (const x of l) if (!out.some(y => Math.abs(val(y)-val(x)) < 1e-10 && (String(x).indexOf(' + ')<0 || y===x))) out.push(x); return out.slice(0,4); }",
+  "term": "(d,e) => e>=0 ? String(d*Math.pow(10,e)) : '0,' + '0'.repeat(-e-1) + d",
+  "num": "(l) => { const hi = Math.max(0, ...l.map(p => p[1])), lo = Math.min(0, ...l.map(p => p[1])); let r = ''; for (let e = hi; e >= lo; e--) { const p = l.find(q => q[1] === e); r += p ? p[0] : 0; if (e === 0 && lo < 0) r += ','; } return r; }",
+  "sum": "(l) => l.map(p => term(p[0],p[1])).join(' + ')",
+  "list": "[[[a,3],[b,1],[c,-3],[e,-5]], [[a,2],[b,1],[c,0],[e,-3],[h,-5]], [[a,4],[b,2],[c,1],[e,-3],[h,-5]], [[a,-4],[b,-5],[c,-6],[e,-7]], [[a,3],[b,-5]], [[a,1],[b,0],[c,-1],[e,-2],[h,-4]]][f]",
+  "x": "num(list)",
+  "full": "sum(list)",
+  "n": "list.length",
+  "w1": "list.map(p => p[1]<0 ? [p[0], p[1]+1] : p)",
+  "w2": "list.map((p,i) => i===list.length-1 ? [p[0], p[1]-1] : p)",
+  "w3": "list.map((p,i) => [p[0], list[0][1]-i])",
+  "w4": "list.map(p => p[1]<0 ? [p[0], p[1]-1] : p)",
+  "sopts": "[...new Set([sum(list), sum(w1), sum(w2), sum(w3), sum(w4)])].slice(0,4)",
+  "nopts": "uq([num(list), num(w3), num(w2), num(w4), num(list.map((p,i) => i===0 ? [p[0], p[1]+1] : p))])",
+  "mi": "list.length-1-(pos % list.length)",
+  "mt": "term(list[mi][0], list[mi][1])",
+  "shown": "list.map((p,i) => i===mi ? '□' : term(p[0],p[1])).join(' + ')",
+  "mopts": "uq([mt, term(list[mi][0], list[mi][1]+1), term(list[mi][0], list[mi][1]-1), term(list[mi][0], list[mi][1]+2), term(list[mi][0], list[mi][1]-2)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{x} санының разрядтық қосылғыштарға дұрыс жіктелуін таңдаңыз.",
+   "options": [
+    "{sopts.0}",
+    "{sopts.1}",
+    "{sopts.2}",
+    "{sopts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x} = {full}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдікті толықтырыңыз: {x} = {shown}. □ орнына қай сан жазылады?",
+   "options": [
+    "{mopts.0}",
+    "{mopts.1}",
+    "{mopts.2}",
+    "{mopts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x} = {full}."
+  },
+  {
+   "type": "number",
+   "text": "{x} санын разрядтық қосылғыштарға жіктесек, нөл емес неше қосылғыш шығады?",
+   "fields": [
+    {
+     "answer": "n"
+    }
+   ],
+   "explain": "{x} = {full}."
+  }
+ ]
+}

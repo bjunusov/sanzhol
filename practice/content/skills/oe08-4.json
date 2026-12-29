@@ -1,0 +1,105 @@
+{
+ "id": "oe08-4",
+ "title": "Дециметрді ірі бірліктерге айналдыру",
+ "source": "OE08.4 (3 кітап)",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "M": {
+   "int": [
+    10,
+    99
+   ]
+  },
+  "k": {
+   "int": [
+    101,
+    999
+   ]
+  },
+  "y": {
+   "int": [
+    11,
+    1999
+   ]
+  }
+ },
+ "where": [
+  "y%10!=0",
+  "y>20"
+ ],
+ "derive": {
+  "x": "10*m+d",
+  "x2": "10*M+d",
+  "x3": "10*k",
+  "good": "[(Math.floor(y/10))?(Math.floor(y/10))+' м':'', (y%10)?(y%10)+' дм':''].filter(Boolean).join(' ')",
+  "w1": "[(Math.floor(y/100))?(Math.floor(y/100))+' м':'', (y%10)?(y%10)+' дм':''].filter(Boolean).join(' ')",
+  "w2": "[(Math.floor(y/10))?(Math.floor(y/10))+' м':'', (y%10)?(y%10)+' см':''].filter(Boolean).join(' ')",
+  "w3": "[(Math.floor(y/10))?(Math.floor(y/10))+' км':'', (y%10)?(y%10)+' м':''].filter(Boolean).join(' ')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Ірі бірліктермен жаз:\n{x} дм = … м … дм",
+   "fields": [
+    {
+     "label": "м",
+     "answer": "m"
+    },
+    {
+     "label": "дм",
+     "answer": "d"
+    }
+   ],
+   "explain": "10 дм = 1 м: {x} дм = {m} м {d} дм."
+  },
+  {
+   "type": "number",
+   "text": "Ірі бірліктермен жаз:\n{x2} дм = … м … дм",
+   "fields": [
+    {
+     "label": "м",
+     "answer": "M"
+    },
+    {
+     "label": "дм",
+     "answer": "d"
+    }
+   ],
+   "explain": "{x2} дм = {M} м {d} дм."
+  },
+  {
+   "type": "number",
+   "text": "Ірі бірлікпен жаз:\n{x3} дм = … м",
+   "fields": [
+    {
+     "answer": "k",
+     "unit": "м"
+    }
+   ],
+   "explain": "{x3} : 10 = {k}."
+  },
+  {
+   "type": "text",
+   "text": "{y} дм ұзындығы дұрыс жазылған нұсқаны тап.",
+   "options": [
+    "{good}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "10 дм = 1 м, сондықтан {y} дм = {good}."
+  }
+ ]
+}

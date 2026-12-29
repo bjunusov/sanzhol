@@ -1,0 +1,143 @@
+{
+ "id": "oa18-2",
+ "title": "Екі жай көбейткіштің көбейтіндісін жіктеу",
+ "source": "3 kitap OA18.2",
+ "params": {
+  "p": {
+   "pick": [
+    2,
+    3,
+    3,
+    3,
+    5,
+    5,
+    7
+   ]
+  },
+  "q": {
+   "pick": [
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37,
+    41,
+    43,
+    47,
+    53,
+    59,
+    61,
+    67,
+    71,
+    73,
+    79,
+    83,
+    89,
+    97,
+    101,
+    103,
+    107,
+    109,
+    113,
+    127,
+    131,
+    137,
+    139,
+    149,
+    151,
+    157,
+    163,
+    167,
+    173,
+    179,
+    181,
+    191,
+    193,
+    197,
+    199,
+    211,
+    223,
+    227,
+    229,
+    233,
+    239,
+    241,
+    251,
+    263,
+    271,
+    283,
+    307,
+    313,
+    331,
+    401,
+    433,
+    499
+   ]
+  }
+ },
+ "where": [
+  "p*q<=999"
+ ],
+ "derive": {
+  "F": "([]).concat([p,q]).sort(function(a,b){return a-b;})",
+  "n": "F.reduce(function(a,b){return a*b;},1)",
+  "mx": "F[F.length-1]",
+  "mn": "F[0]",
+  "cnt": "F.length",
+  "o0": "(F).join(' × ')",
+  "o1": "(F.length>2 ? [F[0]*F[1]].concat(F.slice(2)).sort(function(a,b){return a-b;}) : [F[0], F[1]+10]).join(' × ')",
+  "o2": "(F.slice(0,-1).concat([(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[F.length-1])])).join(' × ')",
+  "o3": "(F.length>2 ? [F[0]].concat(F).sort(function(a,b){return a-b;}) : [(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[0]), F[1]].sort(function(a,b){return a-b;})).join(' × ')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{n} санының жай көбейткіштерге дұрыс жіктелуін таңда.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{n} = {o0}. Барлық көбейткіш жай сан болуы және көбейтіндісі {n} болуы керек."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. Көбейткіштерді өсу ретімен жаз.",
+   "fields": [
+    {
+     "label": "1-көбейткіш",
+     "answer": "F[0]"
+    },
+    {
+     "label": "2-көбейткіш",
+     "answer": "F[1]"
+    }
+   ],
+   "explain": "{n} = {o0}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санының ең үлкен жай көбейткішін тап.",
+   "fields": [
+    {
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}. Ең үлкен жай көбейткіш: {mx}."
+  },
+  {
+   "type": "number",
+   "text": "{n} = {p} × ☐. ☐ орнына қандай жай сан жазылады?",
+   "fields": [
+    {
+     "answer": "q"
+    }
+   ],
+   "explain": "{n} : {p} = {q}."
+  }
+ ]
+}

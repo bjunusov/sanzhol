@@ -1,0 +1,139 @@
+{
+ "id": "oc11-9",
+ "title": "Модульді алдымен оқшаулап шешу (коэффициенті оң)",
+ "source": "OC11.9 (3 кітап)",
+ "params": {
+  "k": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "a": {
+   "pick": [
+    1,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    -12,
+    12
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    24
+   ]
+  },
+  "gt": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "s": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "k>1||b!==0||a>1",
+  "k*q+sg*m>0",
+  "gt===1||(s?Math.floor((q-b)/a)-Math.ceil((-q-b)/a)+1:Math.ceil((q-b)/a)-Math.floor((-q-b)/a)-1)>0",
+  "gt===0||(s?Math.ceil((q-b)/a)-Math.floor((-q-b)/a)-1:Math.floor((q-b)/a)-Math.ceil((-q-b)/a)+1)>0"
+ ],
+ "derive": {
+  "S": "((v)=>String(Math.round(v*1e4)/1e4).replace('.',',').replace('-','−'))",
+  "Q": "((n,d)=>{if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}a=a||1;n=n/a;d=d/a;return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')})",
+  "LIN": "((a,b,x)=>(a===1?'':a===-1?'−':a<0?'−'+(-a):String(a))+x+(b>0?' + '+b:b<0?' − '+(-b):''))",
+  "IN": "((l,r,s)=>(s?'(':'[')+l+'; '+r+(s?')':']'))",
+  "OU": "((l,r,s)=>'(−∞; '+l+(s?')':']')+' ∪ '+(s?'(':'[')+r+'; +∞)')",
+  "abs": "'|'+LIN(a,b,'x')+'|'",
+  "c": "k*q+sg*m",
+  "op": "gt?(s?'≥':'>'):(s?'≤':'<')",
+  "e": "(k===1?'':k)+abs+(sg>0?' + ':' − ')+m+' '+op+' '+S(c)",
+  "how": "(sg>0?'Екі жағынан '+m+' санын азайтамыз':'Екі жағына '+m+' санын қосамыз')+(k===1?'.':', сосын '+k+' санына бөлеміз.')",
+  "iv": "((t,st)=>gt?OU(Q(-t-b,a),Q(t-b,a),st):IN(Q(-t-b,a),Q(t-b,a),st))",
+  "ok": "iv(q,!s)",
+  "w1": "iv(Math.abs(c-(-sg)*m)/k===q?q+m:Math.abs(c+sg*m)/k,!s)",
+  "w2": "iv(q*k===q?q+m:q*k,!s)",
+  "w3": "gt?IN(Q(-q-b,a),Q(q-b,a),!s):OU(Q(-q-b,a),Q(q-b,a),!s)",
+  "lo": "(-q-b)/a",
+  "hi": "(q-b)/a",
+  "cnt": "gt?(s?Math.ceil(hi)-Math.floor(lo)-1:Math.floor(hi)-Math.ceil(lo)+1):(s?Math.floor(hi)-Math.ceil(lo)+1:Math.ceil(hi)-Math.floor(lo)-1)",
+  "wt": "gt?'қанағаттандырмайтын':'қанағаттандыратын'",
+  "sol": "'Шешімі: '+ok+'. Ізделінді сандар саны: '+cnt+'.'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шеш: {e}",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен модульді жалғыз қалдырамыз: {abs} {op} {q}. Жауабы: {ok}."
+  },
+  {
+   "type": "number",
+   "text": "{e} теңсіздігінде модульді жалғыз қалдырсақ: {abs} {op} ?. Сұрақ белгісінің орнындағы санды тап.",
+   "fields": [
+    {
+     "answer": "q"
+    }
+   ],
+   "explain": "{how} Сонда {abs} {op} {q}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k*q",
+     "msg": "Модуль алдындағы коэффициентке бөлуді ұмытпа."
+    },
+    {
+     "field": 0,
+     "answer": "(c-sg*m)/k===q?c/k:c",
+     "msg": "Модуль сыртындағы санды екінші жаққа таңбасын ауыстырып өткіз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{e} теңсіздігін {wt} неше бүтін сан бар?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "{abs} {op} {q}. {sol}"
+  }
+ ]
+}

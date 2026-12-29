@@ -1,0 +1,182 @@
+{
+ "id": "ob30-1",
+ "title": "Мәні бірден есептелетін x = … теңдеуі",
+ "source": "OB30.1 (3 кітап)",
+ "params": {
+  "d": {
+   "int": [
+    4,
+    25
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "e": {
+   "int": [
+    4,
+    25
+   ]
+  },
+  "g": {
+   "int": [
+    3,
+    24
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "l": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "mm": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    9
+   ]
+  }
+ },
+ "where": [
+  "a<d",
+  "b<d",
+  "(a+b)%d!==0",
+  "e<d",
+  "a>e",
+  "(a-e)%d!==0",
+  "j<n",
+  "l<n*mm",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(j,n)===1",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(l,n*mm)===1",
+  "(l+j*mm)%(n*mm)!==0"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "s": "a+b",
+  "g1": "G(s,d)",
+  "N1": "s/g1",
+  "D1": "d/g1",
+  "a1": "F(s,d)",
+  "w1": "W(s,d,[[s,2*d],[a*b,d],[Math.abs(a-b),d],[d,s]])",
+  "u": "a-e",
+  "g2": "G(u,d)",
+  "N2": "u/g2",
+  "D2": "d/g2",
+  "big": "n*mm",
+  "t": "l+j*mm",
+  "g3": "G(t,big)",
+  "N3": "t/g3",
+  "D3": "big/g3",
+  "a3": "F(t,big)",
+  "w3": "W(t,big,[[l+j,big+n],[l+j,big],[Math.abs(l-j*mm),big],[l*j,big*n]])",
+  "jm": "j*mm"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "x-тің мәнін тап. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\nx = ({a}/{d}) + ({b}/{d})",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N1"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D1"
+    }
+   ],
+   "explain": "Алымдарын қосамыз: {a} + {b} = {s}. Жауабы {a1}.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "2*d",
+     "msg": "Бөлімдерін қоспа."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "x-тің мәнін тап:\n({a}/{d}) + ({b}/{d}) = x",
+   "options": [
+    "{a1}",
+    "{w1.0}",
+    "{w1.1}",
+    "{w1.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымдарын қосамыз: {a} + {b} = {s}. Жауабы {a1}."
+  },
+  {
+   "type": "number",
+   "text": "x-тің мәнін тап. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\n({a}/{d}) − ({e}/{d}) = x",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N2"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D2"
+    }
+   ],
+   "explain": "Алымдарын азайтамыз: {a} − {e} = {u}. Жауабы ({N2}/{D2})."
+  },
+  {
+   "type": "number",
+   "text": "x-тің мәнін тап. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\n({l}/{big}) + ({j}/{n}) = x",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N3"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D3"
+    }
+   ],
+   "explain": "Ортақ бөлім {big}: ({l}/{big}) + ({jm}/{big}) = {a3}."
+  },
+  {
+   "type": "text",
+   "text": "x-тің мәнін тап:\nx = ({j}/{n}) + ({l}/{big})",
+   "options": [
+    "{a3}",
+    "{w3.0}",
+    "{w3.1}",
+    "{w3.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлім {big}: ({jm}/{big}) + ({l}/{big}) = {a3}."
+  }
+ ]
+}

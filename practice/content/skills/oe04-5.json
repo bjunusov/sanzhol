@@ -1,0 +1,159 @@
+{
+ "id": "oe04-5",
+ "title": "Негіздері бірдей дәрежелі жіктеуден ЕҮОБ пен ЕКОЕ табу (екі сан)",
+ "source": "3 кітап, OE04.5",
+ "params": {
+  "ps": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     17,
+     23
+    ],
+    [
+     2,
+     3,
+     5
+    ],
+    [
+     3,
+     7,
+     19
+    ],
+    [
+     3,
+     5,
+     11,
+     17
+    ],
+    [
+     2,
+     3,
+     5,
+     7
+    ]
+   ]
+  },
+  "e1": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "e2": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "e3": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "e4": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "f1": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "f2": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "f3": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "f4": {
+   "int": [
+    1,
+    16
+   ]
+  }
+ },
+ "where": [
+  "ps.every((_,i)=>[e1,e2,e3,e4][i]!==[f1,f2,f3,f4][i])",
+  "[e1,e2,e3,e4].slice(0,ps.length).some((x,i)=>x>[f1,f2,f3,f4][i])",
+  "[e1,e2,e3,e4].slice(0,ps.length).some((x,i)=>x<[f1,f2,f3,f4][i])"
+ ],
+ "derive": {
+  "pw": "function(ps,es){const s=e=>String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');return ps.map((p,i)=>[p,es[i]]).filter(t=>t[1]>0).sort((x,y)=>x[0]-y[0]).map(t=>t[0]+(t[1]>1?s(t[1]):'')).join(' · ')||'1'}",
+  "val": "function(ps,es){return ps.reduce((r,p,i)=>r*Math.pow(p,es[i]),1)}",
+  "mn": "[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])][0].map((_,i)=>Math.min(...[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].map(r=>r[i])))",
+  "mx": "[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])][0].map((_,i)=>Math.max(...[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].map(r=>r[i])))",
+  "Sa": "pw(ps,ps.map((_,i)=>[e1,e2,e3,e4][i]))",
+  "Sb": "pw(ps,ps.map((_,i)=>[f1,f2,f3,f4][i]))",
+  "g": "pw(ps,mn)",
+  "l": "pw(ps,mx)",
+  "g1": "pw(ps,mx.map((x,i)=>[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].filter(r=>r[i]>0).length===2?x:0))",
+  "g2": "pw(ps,mx.map((x,i)=>Math.min(...[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].map(r=>r[i]).filter(y=>y>0))))",
+  "l1": "pw(ps,mx.map((x,i)=>[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].filter(r=>r[i]>0).length>1?x:0))",
+  "l2": "pw(ps,[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])][0].map((_,i)=>[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].reduce((s,r)=>s+r[i],0)))",
+  "l3": "pw(ps,mx.map((x,i)=>[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].filter(r=>r[i]>0).length>1?Math.min(...[ps.map((_,i)=>[e1,e2,e3,e4][i]),ps.map((_,i)=>[f1,f2,f3,f4][i])].map(r=>r[i]).filter(y=>y>0)):x))",
+  "cg": "Array.from(new Set([l,g2,g1,l1,pw(ps,mn.map(x=>x?x+1:0)),pw(ps,mn.map(x=>x>1?x-1:x)),l2,pw(ps,mn.map((x,i)=>i===0?x+1:x)),pw(ps,mn.map((x,i)=>i===1?x+1:x)),pw(ps,mn.map((x,i)=>i===2?x+1:x))])).filter(x=>x!==g)",
+  "cl": "Array.from(new Set([l2,l3,l1,g,pw(ps,mx.map(x=>x>1?x-1:x)),pw(ps,mx.map((x,i)=>i===0?x+1:x)),pw(ps,mx.map((x,i)=>i===1?x+1:x)),pw(ps,mx.map((x,i)=>i===2?x+1:x))])).filter(x=>x!==l)",
+  "x0": "cg[0]",
+  "y0": "cl[0]",
+  "x1": "cg[1]",
+  "y1": "cl[1]",
+  "x2": "cg[2]",
+  "y2": "cl[2]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a = {Sa}, b = {Sb}. ЕҮОБ(a; b) қайсысы?",
+   "options": [
+    "{g}",
+    "{x0}",
+    "{x1}",
+    "{x2}"
+   ],
+   "answerIndex": "0",
+   "explain": "ЕҮОБ-ке тек барлық санда бар негіздерді ең кіші көрсеткішпен аламыз: {g}."
+  },
+  {
+   "type": "text",
+   "text": "a = {Sa}, b = {Sb}. ЕКОЕ(a; b) қайсысы?",
+   "options": [
+    "{l}",
+    "{y0}",
+    "{y1}",
+    "{y2}"
+   ],
+   "answerIndex": "0",
+   "explain": "ЕКОЕ-ге барлық негіздерді ең үлкен көрсеткішпен аламыз: {l}."
+  }
+ ]
+}

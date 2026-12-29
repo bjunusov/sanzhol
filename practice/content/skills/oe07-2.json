@@ -1,0 +1,108 @@
+{
+ "id": "oe07-2",
+ "title": "Екі дәреженің көбейтіндісі мен қосындысын есептеу",
+ "source": "OE07.2 (3 кітап)",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    18
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    4
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "Math.pow(a,m)<=125",
+  "Math.pow(b,n)<=400"
+ ],
+ "derive": {
+  "sm": "String(m).replace(/[0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])",
+  "sn": "String(n).replace(/[0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])",
+  "A": "Math.pow(a,m)",
+  "B": "Math.pow(b,n)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте:\n{a}{sm} · {b}{sn}",
+   "fields": [
+    {
+     "answer": "A*B"
+    }
+   ],
+   "explain": "{a}{sm} = {A}, {b}{sn} = {B}; {A} · {B}."
+  },
+  {
+   "type": "choice",
+   "text": "Есепте:\n{a}{sm} · {b}{sn}",
+   "answer": "A*B",
+   "distractors": [
+    "a*m*b*n",
+    "A+B",
+    "a*b*(m+n)",
+    "A*b*n",
+    "a*m*B",
+    "A*B+A"
+   ],
+   "hints": [
+    "Дәреже — негізді көрсеткішке көбейту емес.",
+    "Арасындағы амал — көбейту.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "{A} · {B}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте:\n{a}{sm} + {b}{sn}",
+   "fields": [
+    {
+     "answer": "A+B"
+    }
+   ],
+   "explain": "{A} + {B}."
+  },
+  {
+   "type": "choice",
+   "text": "Есепте:\n{a}{sm} + {b}{sn}",
+   "answer": "A+B",
+   "distractors": [
+    "a*m+b*n",
+    "A*B",
+    "(a+b)*(m+n)",
+    "A+b*n",
+    "a*m+B",
+    "A+B+10"
+   ],
+   "hints": [
+    "Дәреже — негізді көрсеткішке көбейту емес.",
+    "Арасындағы амал — қосу.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "{A} + {B}."
+  }
+ ]
+}

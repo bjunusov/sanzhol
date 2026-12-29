@@ -1,0 +1,85 @@
+{
+ "id": "ob26-6",
+ "title": "Аралас санды натурал санға бөлу (жалпы жағдай)",
+ "source": "OB26.6 (3 кітап)",
+ "params": {
+  "m": {
+   "int": [
+    3,
+    56
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    17
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "p<q",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(p,q)===1",
+  "(m*q+p)%n!==0",
+  "m*q+p<=480"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "I": "m*q+p",
+  "g": "G(I,q*n)",
+  "N": "I/g",
+  "D": "q*n/g",
+  "qn": "q*n",
+  "ans": "F(N,D)",
+  "w": "W(N,D,[[I*n,q],[I,q],[m*p+q,q*n],[Math.floor(m/n)*q+p,q],[m*n*q+p,q*n]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\n{m}({p}/{q}) : {n}",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D"
+    }
+   ],
+   "explain": "{m}({p}/{q}) = ({I}/{q}). ({I}/{q}) : {n} = ({I}/{qn}) = {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m*p+q",
+     "msg": "Бұрыс бөлшекке айналдыруды тексер: {m} · {q} + {p}."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есепте:\n{m}({p}/{q}) : {n}",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "({I}/{q}) : {n} = ({I}/{qn}) = {ans}."
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "id": "od23-2",
+ "title": "Белгісіз қосылғыш пен азайтқышты табу",
+ "source": "3 кітап: OD23.2",
+ "params": {
+  "f": {
+   "pick": [
+    0,
+    0,
+    1,
+    1,
+    2
+   ]
+  },
+  "r": {
+   "int": [
+    5,
+    2500
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    900
+   ]
+  },
+  "j": {
+   "int": [
+    3,
+    900
+   ]
+  },
+  "sc": {
+   "pick": [
+    10,
+    10,
+    100
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const cm=(k)=>String(Math.round(k*1e6)/1e6).replace('.',',');if(r%10===0||k%10===0)return {ok:false};const x=r/100,a=k/sc,c=j/100;let e,m1,m2,ex;\nif(f===0){const b=(r*(sc===10?1:1)+k*(100/sc))/100;e=(k%2?'x + '+cm(a):cm(a)+' + x')+' = '+cm(b);m1=b+a;m2=b;ex='x = '+cm(b)+' − '+cm(a)+' = '+cm(x)}\nelse if(f===1){const t=(r+k*(100/sc))/100;e=cm(t)+' − x = '+cm(a);m1=t+a;m2=a;ex='x = '+cm(t)+' − '+cm(a)+' = '+cm(x)}\nelse{if(j%10===0)return {ok:false};const b=(r+k*(100/sc)+j)/100;e=cm(a)+' + x + '+cm(c)+' = '+cm(b);m1=b-a;m2=b-c;ex='x = '+cm(b)+' − ('+cm(a)+' + '+cm(c)+') = '+cm(x)}\nreturn {ok:true,e:e,l:'x',x:x,ex:ex,m1:Math.round(m1*100)/100,m2:Math.round(m2*100)/100,h1:f===2?'Екі белгілі қосылғыштың екеуін де азайту керек.':'Қосудың орнына азайту керек.',h2:f===2?'Екі белгілі қосылғыштың екеуін де азайту керек.':'Белгілі санды да есепке алу керек.'}})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const cm=(k)=>String(Math.round(k*1e6)/1e6).replace('.',',');if(r%10===0||k%10===0)return {ok:false};const x=r/100,a=k/sc,c=j/100;let e,m1,m2,ex;\nif(f===0){const b=(r*(sc===10?1:1)+k*(100/sc))/100;e=(k%2?'x + '+cm(a):cm(a)+' + x')+' = '+cm(b);m1=b+a;m2=b;ex='x = '+cm(b)+' − '+cm(a)+' = '+cm(x)}\nelse if(f===1){const t=(r+k*(100/sc))/100;e=cm(t)+' − x = '+cm(a);m1=t+a;m2=a;ex='x = '+cm(t)+' − '+cm(a)+' = '+cm(x)}\nelse{if(j%10===0)return {ok:false};const b=(r+k*(100/sc)+j)/100;e=cm(a)+' + x + '+cm(c)+' = '+cm(b);m1=b-a;m2=b-c;ex='x = '+cm(b)+' − ('+cm(a)+' + '+cm(c)+') = '+cm(x)}\nreturn {ok:true,e:e,l:'x',x:x,ex:ex,m1:Math.round(m1*100)/100,m2:Math.round(m2*100)/100,h1:f===2?'Екі белгілі қосылғыштың екеуін де азайту керек.':'Қосудың орнына азайту керек.',h2:f===2?'Екі белгілі қосылғыштың екеуін де азайту керек.':'Белгілі санды да есепке алу керек.'}})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: {R.e}",
+   "fields": [
+    {
+     "label": "{R.l} =",
+     "answer": "R.x"
+    }
+   ],
+   "explain": "{R.ex}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "R.m1",
+     "msg": "{R.h1}"
+    },
+    {
+     "field": 0,
+     "answer": "R.m2",
+     "msg": "{R.h2}"
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңдер: {R.e}",
+   "answer": "R.x",
+   "distractors": [
+    "R.m1",
+    "R.m2",
+    "R.x*10",
+    "R.x/10",
+    "R.x+1"
+   ],
+   "hints": [
+    "{R.h1}",
+    "{R.h2}",
+    "Үтірдің орнын тексер.",
+    "Үтірдің орнын тексер.",
+    ""
+   ],
+   "explain": "{R.ex}."
+  }
+ ]
+}

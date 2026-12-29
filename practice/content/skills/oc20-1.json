@@ -1,0 +1,146 @@
+{
+ "id": "oc20-1",
+ "title": "k/(x + a) ± p = q түріндегі теңдеуді шешу",
+ "source": "3 kitap (OC20.1)",
+ "params": {
+  "form": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    1,
+    1,
+    2,
+    4,
+    10
+   ]
+  },
+  "off": {
+   "pick": [
+    -12,
+    -9,
+    -6,
+    -3,
+    -2,
+    -1,
+    -0.5,
+    0.5,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "den": {
+   "int": [
+    1,
+    24
+   ]
+  },
+  "v": {
+   "pick": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40,
+    50
+   ]
+  },
+  "p1": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "p2": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    16
+   ]
+  }
+ },
+ "where": [
+  "p1<p2",
+  "(den-off)/m>0",
+  "Math.abs((den-off)/m*10-Math.round((den-off)/m*10))<1e-9",
+  "Math.abs(v*den/10*10-Math.round(v*den/10*10))<1e-9",
+  "v*den/10<=12",
+  "form!=1 || v*p2>p1*10",
+  "form!=2 || p1*10>v*p2"
+ ],
+ "derive": {
+  "x": "(den-off)/m",
+  "num": "v*den/10",
+  "V": "v/10",
+  "P": "p1/p2",
+  "fr": "(n,d) => { let a = n, b = d; while (b) { const t = a % b; a = b; b = t; } n /= a; d /= a; return d === 1 ? String(n) : n < d ? '(' + n + '/' + d + ')' : Math.floor(n/d) + '(' + (n % d) + '/' + d + ')'; }",
+  "ps": "fr(p1,p2)",
+  "plus": "fr(p1*10+v*p2, 10*p2)",
+  "minus": "fr(p1*10-v*p2, 10*p2)",
+  "low": "fr(v*p2-p1*10, 10*p2)",
+  "frc": "num+''",
+  "ns": "String(num).replace('.', ',')",
+  "lin": "(m==1?'x':m+'x')+(off>0?' + ':' − ')+String(Math.abs(off)).replace('.', ',')",
+  "eq": "form==0?ns+' : ('+lin+') + '+ps+' = '+plus:(form==1?ns+' : ('+lin+') − '+ps+' = '+low:ps+' − '+ns+' : ('+lin+') = '+minus)",
+  "w": "v/10"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: {eq}",
+   "fields": [
+    {
+     "answer": "x",
+     "label": "x ="
+    }
+   ],
+   "explain": "Алдымен бөлшектің мәнін табамыз: ол {V}. Сонда бөлім {ns} : {V} = {den}, яғни {lin} = {den}. Осыдан x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "den",
+     "msg": "Бұл бөлімнің мәні. x-ті табу үшін соңғы қадамды орында."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "x-тің қандай мәнінде теңдік орындалады? {eq}",
+   "fields": [
+    {
+     "answer": "x",
+     "label": "x ="
+    }
+   ],
+   "explain": "Алдымен бөлшектің мәнін табамыз: ол {V}. Сонда бөлім {ns} : {V} = {den}, яғни {lin} = {den}. Осыдан x = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "den",
+     "msg": "Бұл бөлімнің мәні. x-ті табу үшін соңғы қадамды орында."
+    }
+   ]
+  }
+ ]
+}

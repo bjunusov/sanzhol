@@ -1,0 +1,212 @@
+{
+ "id": "oe13-2",
+ "title": "Екі бөлшек өрнекті теңдік немесе айырма шарты бойынша салыстырып, x-ті табу",
+ "source": "3 кітап",
+ "params": {
+  "x": {
+   "int": [
+    -20,
+    30
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    8
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    -5,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "f": {
+   "pick": [
+    {
+     "p": 5,
+     "q": 12,
+     "n": 6
+    },
+    {
+     "p": 5,
+     "q": 4,
+     "n": 8
+    },
+    {
+     "p": 3,
+     "q": 4,
+     "n": 8
+    },
+    {
+     "p": 5,
+     "q": 6,
+     "n": 12
+    },
+    {
+     "p": 7,
+     "q": 8,
+     "n": 4
+    },
+    {
+     "p": 5,
+     "q": 8,
+     "n": 4
+    }
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "x !== 0",
+  "b !== 0",
+  "c !== 0",
+  "m !== n",
+  "a*n !== c*m",
+  "(n*(a*x+b)) % m === 0",
+  "(n*(a*Math.abs(x)+b)) % m === 0",
+  "[(n*(a*x+b) - m*c*x)/m, (n*(a*x+b-s*m) - m*c*x)/m, (n*(a*x+b+s*m) - m*c*x)/m, (n*(a*Math.abs(x)+b) - m*c*Math.abs(x))/m].every(d => d !== 0 && Math.abs(d) <= 40)",
+  "(() => { const M = f.q*f.n/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(f.q,f.n), u = f.p*M/f.q, v = M/f.n, t = u*(x-r) - v*g*x; return t % v === 0 && u !== v*g && [(t-s*M)/v, (t+s*M)/v].every(d => d !== 0 && Math.abs(d) <= 60); })()"
+ ],
+ "derive": {
+  "xp": "Math.abs(x)",
+  "d2": "(n*(a*x+b) - m*c*x)/m",
+  "d3": "(n*(a*x+b - s*m) - m*c*x)/m",
+  "d4": "(n*(a*x+b + s*m) - m*c*x)/m",
+  "d7": "(n*(a*xp+b) - m*c*xp)/m",
+  "e1": "((a,b)=>{const ax=(Math.abs(a)===1?'':Math.abs(a))+'x';if(a<0)return b+' − '+ax;return ax+(b>0?' + '+b:' − '+Math.abs(b))})(a,b)",
+  "e2": "((a,b)=>{const ax=(Math.abs(a)===1?'':Math.abs(a))+'x';if(a<0)return b+' − '+ax;return ax+(b>0?' + '+b:' − '+Math.abs(b))})(c,d2)",
+  "e3": "((a,b)=>{const ax=(Math.abs(a)===1?'':Math.abs(a))+'x';if(a<0)return b+' − '+ax;return ax+(b>0?' + '+b:' − '+Math.abs(b))})(c,d3)",
+  "e4": "((a,b)=>{const ax=(Math.abs(a)===1?'':Math.abs(a))+'x';if(a<0)return b+' − '+ax;return ax+(b>0?' + '+b:' − '+Math.abs(b))})(c,d4)",
+  "e7": "((a,b)=>{const ax=(Math.abs(a)===1?'':Math.abs(a))+'x';if(a<0)return b+' − '+ax;return ax+(b>0?' + '+b:' − '+Math.abs(b))})(c,d7)",
+  "L": "m*n/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(m,n)",
+  "t1": "(k => k === 1 ? '' : String(k))(n/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(m,n))",
+  "t2": "(k => k === 1 ? '' : String(k))(m/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(m,n))",
+  "sL": "s*m*n/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(m,n)",
+  "M": "f.q*f.n/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(f.q,f.n)",
+  "u": "f.p*M/f.q",
+  "v": "(k => k === 1 ? '' : String(k))(M/f.n)",
+  "sM": "s*M",
+  "d5": "(u*(x-r) - (M/f.n)*g*x - s*M)/(M/f.n)",
+  "d6": "(u*(x-r) - (M/f.n)*g*x + s*M)/(M/f.n)",
+  "e5": "((a,b)=>{const ax=(Math.abs(a)===1?'':Math.abs(a))+'x';if(a<0)return b+' − '+ax;return ax+(b>0?' + '+b:' − '+Math.abs(b))})(g,d5)",
+  "e6": "((a,b)=>{const ax=(Math.abs(a)===1?'':Math.abs(a))+'x';if(a<0)return b+' − '+ax;return ax+(b>0?' + '+b:' − '+Math.abs(b))})(g,d6)",
+  "w1": "-x",
+  "w2": "x+s+1",
+  "w3": "2*x",
+  "w4": "x-s-2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "(({e1}) : {m}) және (({e7}) : {n}) өрнектерінің мәндері тең. x-ті тап.",
+   "fields": [
+    {
+     "answer": "xp",
+     "label": "x ="
+    }
+   ],
+   "explain": "Екі жағын да {L} санына көбейтеміз: {t1}({e1}) = {t2}({e7}), x = {xp}."
+  },
+  {
+   "type": "text",
+   "text": "(({e1}) : {m}) және (({e2}) : {n}) өрнектерінің мәндері тең. x неге тең?",
+   "options": [
+    "{x}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын да {L} санына көбейтеміз: {t1}({e1}) = {t2}({e2}), x = {x}."
+  },
+  {
+   "type": "text",
+   "text": "(({e1}) : {m}) өрнегінің мәні (({e3}) : {n}) өрнегінің мәнінен {s} бірлікке артық. x неге тең?",
+   "options": [
+    "{x}",
+    "{w1}",
+    "{w4}",
+    "{w2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{t1}({e1}) = {t2}({e3}) + {sL}, бұдан x = {x}."
+  },
+  {
+   "type": "text",
+   "text": "(({e1}) : {m}) өрнегінің мәні (({e4}) : {n}) өрнегінің мәнінен {s} бірлікке кіші. x неге тең?",
+   "options": [
+    "{x}",
+    "{w1}",
+    "{w4}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{t1}({e1}) = {t2}({e4}) − {sL}, бұдан x = {x}."
+  },
+  {
+   "type": "text",
+   "text": "({f.p}/{f.q})(x − {r}) өрнегінің мәні (({e5}) : {f.n}) өрнегінің мәнінен {s} бірлікке артық. x неге тең?",
+   "options": [
+    "{x}",
+    "{w1}",
+    "{w2}",
+    "{w4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын да {M} санына көбейтеміз: {u}(x − {r}) = {v}({e5}) + {sM}, бұдан x = {x}."
+  },
+  {
+   "type": "text",
+   "text": "({f.p}/{f.q})(x − {r}) өрнегінің мәні (({e6}) : {f.n}) өрнегінің мәнінен {s} бірлікке кіші. x неге тең?",
+   "options": [
+    "{x}",
+    "{w1}",
+    "{w3}",
+    "{w4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын да {M} санына көбейтеміз: {u}(x − {r}) = {v}({e6}) − {sM}, бұдан x = {x}."
+  }
+ ]
+}

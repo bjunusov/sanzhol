@@ -1,0 +1,84 @@
+{
+ "id": "oc11-6",
+ "title": "|ax ± b| < c теңсіздігін шешу",
+ "source": "OC11.6 (3 кітап)",
+ "params": {
+  "f": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "s": {
+   "pick": [
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "(s?Math.floor(((f===2?-b:b)+c)/a)-Math.ceil(((f===2?-b:b)-c)/a)+1:Math.ceil(((f===2?-b:b)+c)/a)-Math.floor(((f===2?-b:b)-c)/a)-1)>0"
+ ],
+ "derive": {
+  "S": "((v)=>String(Math.round(v*1e4)/1e4).replace('.',',').replace('-','−'))",
+  "Q": "((n,d)=>{if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}a=a||1;n=n/a;d=d/a;return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')})",
+  "LIN": "((a,b,x)=>(a===1?'':a===-1?'−':a<0?'−'+(-a):String(a))+x+(b>0?' + '+b:b<0?' − '+(-b):''))",
+  "IN": "((l,r,s)=>(s?'(':'[')+l+'; '+r+(s?')':']'))",
+  "OU": "((l,r,s)=>'(−∞; '+l+(s?')':']')+' ∪ '+(s?'(':'[')+r+'; +∞)')",
+  "inr": "[LIN(a,-b,'x'),b+' − '+a+'x',LIN(a,b,'x')][f]",
+  "B": "f===2?-b:b",
+  "op": "s?'≤':'<'",
+  "e": "'|'+inr+'| '+op+' '+c",
+  "l": "Q(B-c,a)",
+  "r": "Q(B+c,a)",
+  "st": "!s",
+  "ok": "IN(l,r,st)",
+  "w1": "IN(S(B-c),S(B+c),st)",
+  "w2": "IN(Q(-B-c,a),Q(-B+c,a),st)",
+  "w3": "OU(l,r,st)",
+  "cnt": "s?Math.floor((B+c)/a)-Math.ceil((B-c)/a)+1:Math.ceil((B+c)/a)-Math.floor((B-c)/a)-1"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шеш: {e}",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қос теңсіздік құрып, x-тің коэффициентіне бөлеміз. Жауабы: {ok}."
+  },
+  {
+   "type": "number",
+   "text": "{e} теңсіздігінің қанша бүтін шешімі бар?",
+   "fields": [
+    {
+     "answer": "s?Math.floor(((f===2?-b:b)+c)/a)-Math.ceil(((f===2?-b:b)-c)/a)+1:Math.ceil(((f===2?-b:b)+c)/a)-Math.floor(((f===2?-b:b)-c)/a)-1"
+    }
+   ],
+   "explain": "Шешім аралығы: {ok}. Бүтін сандар саны: {cnt}."
+  }
+ ]
+}

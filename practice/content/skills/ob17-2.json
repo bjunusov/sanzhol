@@ -1,0 +1,115 @@
+{
+ "id": "ob17-2",
+ "title": "Бөлшек бөліктері 1-ге толатын аралас сандарды қосу",
+ "source": "3 кітап OB17.2 (Бөлшек бөліктері 1-ге толатын аралас сандарды қосу)",
+ "params": {
+  "d": {
+   "pick": [
+    2,
+    3,
+    7,
+    10,
+    11,
+    13,
+    17,
+    38,
+    56,
+    155,
+    1000
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    999
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    70
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    70
+   ]
+  }
+ },
+ "where": [
+  "v>0"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "a": "(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d,k)",
+  "b": "d-a",
+  "A": "M(w,a,d)",
+  "B": "M(v,b,d)",
+  "T": "w+v",
+  "s": "w+v+1",
+  "sw": "(w+v+1)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {A} + {B}",
+   "fields": [
+    {
+     "label": "Жауабы",
+     "answer": "s"
+    }
+   ],
+   "explain": "({a}/{d}) + ({b}/{d}) = 1. Сонда {w} + {v} + 1 = {s}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "T",
+     "msg": "Бөлшектерден шыққан 1-ді бүтінге қос."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Қосындыны тап: {A} + {B}",
+   "answer": "s",
+   "distractors": [
+    "w+v",
+    "w+v+2",
+    "w+v+0.5",
+    "w+v+d",
+    "w+v+10"
+   ],
+   "explain": "Бөлшектер 1-ге толады: {T} + 1 = {s}.",
+   "hints": [
+    "Бөлшектерден шыққан 1-ді қосуды ұмытпа.",
+    "Бөлшектерден тек бір 1 шығады.",
+    "Бөлшектердің қосындысын тағы тексер.",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{A} + ? = {s}. Белгісіз аралас санды тап.",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "v"
+    },
+    {
+     "label": "Алымы",
+     "answer": "b"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "d"
+    }
+   ],
+   "explain": "{s} − {A} = {B}."
+  }
+ ]
+}

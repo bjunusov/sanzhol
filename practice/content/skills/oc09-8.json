@@ -1,0 +1,181 @@
+{
+ "id": "oc09-8",
+ "title": "Коэффициенті бар модульді оқшаулап шешу",
+ "source": "OC09.8 (3 кітап)",
+ "params": {
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8
+   ]
+  },
+  "a": {
+   "pick": [
+    1,
+    1,
+    2,
+    3
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "w": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "p": {
+   "pick": [
+    1,
+    3,
+    7,
+    1.5,
+    3.3,
+    2.4,
+    8
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "d": {
+   "pick": [
+    1.25,
+    1.5,
+    2.5,
+    0.5
+   ]
+  },
+  "p2": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "t": {
+   "pick": [
+    4,
+    6,
+    8,
+    10,
+    12
+   ]
+  },
+  "k3": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "b3": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "neg": {
+   "pick": [
+    1,
+    1,
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "b3!==t*d",
+  "Math.abs((b3+t*d)/k3*100-Math.round((b3+t*d)/k3*100))<1e-7",
+  "Math.abs((b3-t*d)/k3*100-Math.round((b3-t*d)/k3*100))<1e-7"
+ ],
+ "derive": {
+  "s": "(x)=>String(Math.round(x*1e4)/1e4).replace('.', ',').replace('-', '−')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const m=n<0?'−':'';n=Math.abs(n);if(d===1)return m+n;const w=Math.floor(n/d);return m+(w?w:'')+'('+(n%d)+'/'+d+')'}",
+  "R": "(n,d)=>{const v=n/d;return Math.abs(v*100-Math.round(v*100))<1e-7?s(v):fr(n,d)}",
+  "D": "(x)=>Math.round(x*1e4)",
+  "U": "(r)=>{const u=[];r.forEach(p=>{if(!u.some(q=>Math.abs(q[0]/q[1]-p[0]/p[1])<1e-9))u.push(p)});return u.sort((a,b)=>a[0]/a[1]-b[0]/b[1])}",
+  "L": "(r,v)=>{const u=U(r);return u.length?u.map(p=>(v||'x')+' = '+R(p[0],p[1])).join('; '):'Шешімі жоқ'}",
+  "O": "(c,a)=>{const o=[c];for(const x of a.concat(['Шешімі жоқ','x = 0','x = 1','x = −1; x = 1','x = 2'])){if(o.length<4&&!o.includes(x))o.push(x)}return o}",
+  "co": "(a,v)=>(a===1?'':a===-1?'−':s(a))+(v||'x')",
+  "lin": "(a,b,v)=>b===0?co(a,v):co(a,v)+(b>0?' + ':' − ')+s(Math.abs(b))",
+  "rev": "(b,a,v)=>s(b)+(a>0?' + ':' − ')+co(Math.abs(a),v)",
+  "e": "'|'+lin(a,f?b:-b)+'|'",
+  "h": "f?-b:b",
+  "q": "Math.round((k*w+sg*p)*100)/100",
+  "qs": "s(q)",
+  "op": "sg>0?'+':'−'",
+  "kw": "Math.round(k*w*100)/100",
+  "o1": "O(L([[h+w,a],[h-w,a]]), [L([[D(h+kw),D(a)],[D(h-kw),D(a)]]), L([[D(h+(q+sg*p)/k),D(a)],[D(h-(q+sg*p)/k),D(a)]]), 'x = '+R(h+w,a), L([[-h+w,a],[-h-w,a]]), 'Шешімі жоқ'])",
+  "w2": "neg*w",
+  "q2": "Math.round((p-k*w2)*100)/100",
+  "q2s": "s(q2)",
+  "q2p": "q2<0?'('+s(q2)+')':s(q2)",
+  "o2": "w2<0?O('Шешімі жоқ', [L([[h+w,a],[h-w,a]]), 'x = '+R(h+w,a), 'x = '+R(h-w,a)]):O(L([[h+w,a],[h-w,a]]), [L([[D(h+kw),D(a)],[D(h-kw),D(a)]]), 'x = '+R(h+w,a), L([[-h+w,a],[-h-w,a]]), 'Шешімі жоқ'])",
+  "mv": "Math.round(t*d*100)/100",
+  "q3": "t-p2",
+  "q3s": "s(q3)",
+  "e3": "'|'+rev(b3,-k3)+'|'",
+  "o3": "O(L([[D(b3+mv),D(k3)],[D(b3-mv),D(k3)]]), [L([[b3+t,k3],[b3-t,k3]]), 'x = '+R(D(b3+mv),D(k3)), L([[D(-b3+mv),D(k3)],[D(-b3-mv),D(k3)]]), 'Шешімі жоқ'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {k}{e} {op} {p} = {qs}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен модульді жалғыз қалдырамыз: {e} = {w}. Содан соң екі теңдеу шешеміз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {p} − {k}{e} = {q2s}",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}{e} = {p} − {q2p}, сондықтан {e} = {w2}. Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: −{p2} + {e3} : {d} = {q3s}",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e3} : {d} = {t}, сондықтан {e3} = {mv}. Жауабы: {o3.0}."
+  }
+ ]
+}

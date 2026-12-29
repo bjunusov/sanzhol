@@ -1,0 +1,80 @@
+{
+ "id": "oa18-1",
+ "title": "Үш таңбалыға дейінгі санды 2, 3, 5, 7-ге жіктеу",
+ "source": "3 kitap OA18.1",
+ "params": {
+  "e2": {
+   "int": [
+    0,
+    7
+   ]
+  },
+  "e3": {
+   "int": [
+    0,
+    5
+   ]
+  },
+  "e5": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "e7": {
+   "int": [
+    0,
+    2
+   ]
+  }
+ },
+ "where": [
+  "Math.pow(2,e2)*Math.pow(3,e3)*Math.pow(5,e5)*Math.pow(7,e7)>=60 && Math.pow(2,e2)*Math.pow(3,e3)*Math.pow(5,e5)*Math.pow(7,e7)<=999",
+  "e2+e3+e5+e7>=3"
+ ],
+ "derive": {
+  "F": "([]).concat([].concat(Array(e2).fill(2),Array(e3).fill(3),Array(e5).fill(5),Array(e7).fill(7))).sort(function(a,b){return a-b;})",
+  "n": "F.reduce(function(a,b){return a*b;},1)",
+  "mx": "F[F.length-1]",
+  "mn": "F[0]",
+  "cnt": "F.length",
+  "o0": "(F).join(' × ')",
+  "o1": "(F.length>2 ? [F[0]*F[1]].concat(F.slice(2)).sort(function(a,b){return a-b;}) : [F[0], F[1]+10]).join(' × ')",
+  "o2": "(F.slice(0,-1).concat([(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[F.length-1])])).join(' × ')",
+  "o3": "(F.length>2 ? [F[0]].concat(F).sort(function(a,b){return a-b;}) : [(function(x){for(var n=x+1;;n++){var ok=true;for(var i=2;i*i<=n;i++)if(n%i===0){ok=false;break;}if(ok)return n;}})(F[0]), F[1]].sort(function(a,b){return a-b;})).join(' × ')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{n} санының жай көбейткіштерге дұрыс жіктелуін таңда.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{n} = {o0}. Барлық көбейткіш жай сан болуы және көбейтіндісі {n} болуы керек."
+  },
+  {
+   "type": "number",
+   "text": "{n} санының ең үлкен жай көбейткішін тап.",
+   "fields": [
+    {
+     "answer": "mx"
+    }
+   ],
+   "explain": "{n} = {o0}. Ең үлкен жай көбейткіш: {mx}."
+  },
+  {
+   "type": "number",
+   "text": "{n} санын жай көбейткіштерге жікте. Неше көбейткіш шығады (қайталанатындарын да сана)?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "{n} = {o0}. Көбейткіштер саны: {cnt}."
+  }
+ ]
+}

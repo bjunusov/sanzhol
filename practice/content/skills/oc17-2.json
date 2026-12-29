@@ -1,0 +1,155 @@
+{
+ "id": "oc17-2",
+ "title": "Кез келген үшбұрыштың ауданын табу",
+ "source": "3 kitap (OC17.2)",
+ "params": {
+  "x1": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "y1": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "x2": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "y2": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "x3": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "y3": {
+   "int": [
+    -6,
+    6
+   ]
+  }
+ },
+ "where": [
+  "x1!=x2&&x2!=x3&&x1!=x3",
+  "y1!=y2&&y2!=y3&&y1!=y3",
+  "(x1==Math.min(x1,x2,x3)||x1==Math.max(x1,x2,x3)||y1==Math.min(y1,y2,y3)||y1==Math.max(y1,y2,y3)) && (x2==Math.min(x1,x2,x3)||x2==Math.max(x1,x2,x3)||y2==Math.min(y1,y2,y3)||y2==Math.max(y1,y2,y3)) && (x3==Math.min(x1,x2,x3)||x3==Math.max(x1,x2,x3)||y3==Math.min(y1,y2,y3)||y3==Math.max(y1,y2,y3))",
+  "Math.abs((x2-x1)*(y3-y1)-(x3-x1)*(y2-y1))/2>=5",
+  "(Math.max(x1,x2,x3)-Math.min(x1,x2,x3))>=3 && (Math.max(y1,y2,y3)-Math.min(y1,y2,y3))>=3"
+ ],
+ "derive": {
+  "ax": "x1",
+  "ay": "y1",
+  "bx": "x2",
+  "by": "y2",
+  "cx": "x3",
+  "cy": "y3",
+  "W": "Math.max(ax,bx,cx)-Math.min(ax,bx,cx)",
+  "H": "Math.max(ay,by,cy)-Math.min(ay,by,cy)",
+  "S": "Math.abs(ax*by-bx*ay+bx*cy-cx*by+cx*ay-ax*cy)/2",
+  "R": "W*H",
+  "t1": "Math.abs((bx-ax)*(by-ay))/2",
+  "t2": "Math.abs((cx-bx)*(cy-by))/2",
+  "t3": "Math.abs((ax-cx)*(ay-cy))/2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Төбелері A({ax}; {ay}), B({bx}; {by}), C({cx}; {cy}) болатын үшбұрыштың ауданын тап.",
+   "fields": [
+    {
+     "answer": "S",
+     "unit": "кв. бірлік"
+    }
+   ],
+   "explain": "Үшбұрышты тіктөртбұрышқа толықтырамыз: {W} · {H} = {R}. Артық үш тікбұрышты үшбұрыштың аудандары: {t1}, {t2}, {t3}. S = {R} − {t1} − {t2} − {t3} = {S}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "R",
+     "msg": "Бұл бүкіл тіктөртбұрыштың ауданы. Артық үшбұрыштарды азайт."
+    },
+    {
+     "field": 0,
+     "answer": "S*2",
+     "msg": "Ауданды 2 есе артық алдың."
+    },
+    {
+     "field": 0,
+     "answer": "R-S",
+     "msg": "Бұл артық бөліктердің ауданы."
+    }
+   ],
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "polygons": [
+     {
+      "points": "[[ax,ay],[bx,by],[cx,cy]]",
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "fill": true
+     }
+    ],
+    "alt": "Координаталық жазықтықтағы фигура"
+   }
+  },
+  {
+   "type": "choice",
+   "text": "ABC үшбұрышының ауданы неше шаршы бірлік? A({ax}; {ay}), B({bx}; {by}), C({cx}; {cy}).",
+   "answer": "S",
+   "distractors": [
+    "R",
+    "R-S",
+    "R/2",
+    "S*2",
+    "R-t1-t2",
+    "S+1"
+   ],
+   "explain": "Үшбұрышты тіктөртбұрышқа толықтырамыз: {W} · {H} = {R}. Артық үш тікбұрышты үшбұрыштың аудандары: {t1}, {t2}, {t3}. S = {R} − {t1} − {t2} − {t3} = {S}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "polygons": [
+     {
+      "points": "[[ax,ay],[bx,by],[cx,cy]]",
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "fill": true
+     }
+    ],
+    "alt": "Координаталық жазықтықтағы фигура"
+   }
+  }
+ ]
+}

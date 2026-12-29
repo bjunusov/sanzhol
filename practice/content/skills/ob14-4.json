@@ -1,0 +1,99 @@
+{
+ "id": "ob14-4",
+ "title": "Бөлімдері бірдей бөлшектерді есептеп, жауабын қысқарту",
+ "source": "3 кітап OB14.4 (Бөлімдері бірдей бөлшектерді есептеп, жауабын қысқарту)",
+ "params": {
+  "d": {
+   "pick": [
+    6,
+    8,
+    9,
+    10,
+    12,
+    14,
+    15,
+    16,
+    18,
+    20,
+    21,
+    24,
+    30,
+    36,
+    150
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    99
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    99
+   ]
+  },
+  "op": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "a<d && b<d",
+  "a+op*b>0 && a+op*b<d",
+  "(function g(x,y){return y?g(y,x%y):x})(a+op*b,d)>1"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "z": "op>0?'+':'−'",
+  "s": "a+op*b",
+  "g": "G(s,d)",
+  "rn": "(a+op*b)/G(a+op*b,d)",
+  "rd": "(d)/G(a+op*b,d)",
+  "C": "S(a+op*b,d)",
+  "o": "W(a+op*b,d,[[a-op*b,d],[a+op*b,2*d],[rn,d],[rn+1,rd]])",
+  "J": "rn>rd?'('+rn+'/'+rd+') = '+C:C"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: ({a}/{d}) {z} ({b}/{d}). Жауабын қысқарт.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Нәтиже ({s}/{d}). Алымы мен бөлімін {g}-ге бөлеміз: {C}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a+op*b",
+     "msg": "Бөлшекті қысқарту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есепте де, қысқарт: ({a}/{d}) {z} ({b}/{d})",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "({s}/{d}) бөлшегін {g}-ге қысқартамыз: {C}."
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "id": "od11-1",
+ "title": "Ондық үлестерді кесте бойынша көбейту",
+ "source": "OD11.1 (Ондық үлестерді кесте бойынша көбейту)",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "i": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "i+j<=3"
+ ],
+ "derive": {
+  "a": "m/Math.pow(10,i)",
+  "b": "n/Math.pow(10,j)",
+  "P": "m*n",
+  "z": "i+j",
+  "ans": "m*n/Math.pow(10,i+j)",
+  "sa": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m,i)",
+  "sb": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(n,j)",
+  "s0": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*n,i+j)",
+  "s1": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*n,i+j-1)",
+  "s2": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*n,i+j+1)",
+  "s3": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m+n,Math.max(i,j))"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Есепте: {sa} · {sb}",
+   "answer": "ans",
+   "distractors": [
+    "ans*10",
+    "ans/10",
+    "(m+n)/Math.pow(10,Math.max(i,j))",
+    "m*n",
+    "ans*100"
+   ],
+   "explain": "Кесте бойынша {m} · {n} = {P}. Үтірден кейін барлығы {z} цифр болуы керек: {s0}.",
+   "hints": [
+    "Үтірден кейін қалатын цифрлардың санын қайта сана.",
+    "Үтірден кейін қалатын цифрлардың санын қайта сана.",
+    "Сандарды қоспай, көбейту керек.",
+    "",
+    "Үтірден кейін қалатын цифрлардың санын қайта сана."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{sa} · {sb} = {s0}",
+    "{sa} · {sb} = {s1}",
+    "{sa} · {sb} = {s2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кесте бойынша {m} · {n} = {P}. Үтірден кейін барлығы {z} цифр болуы керек: {s0}."
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "id": "od22-1",
+ "title": "Оң коэффициентті ұқсас мүшелерді қосу",
+ "source": "3 кітап: OD22.1",
+ "params": {
+  "v": {
+   "pick": [
+    {
+     "u": "x",
+     "w": "y"
+    },
+    {
+     "u": "a",
+     "w": "b"
+    },
+    {
+     "u": "x",
+     "w": "c"
+    },
+    {
+     "u": "y",
+     "w": "b"
+    }
+   ]
+  },
+  "a": {
+   "int": [
+    3,
+    160
+   ]
+  },
+  "b": {
+   "int": [
+    3,
+    200
+   ]
+  },
+  "c": {
+   "int": [
+    3,
+    100
+   ]
+  },
+  "d": {
+   "int": [
+    3,
+    60
+   ]
+  },
+  "ord": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "u": {
+   "int": [
+    0,
+    9
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const U=v.u,W=v.w;const cf=(k,s)=>(k===s?'':String(k/s).replace('.',','));const term=(k,s,l)=>cf(k,s)+l;\nconst pair=(x,y,sx,sy)=>term(x,sx,U)+' + '+term(y,sy,W);const sx=10,sy=10;const X=a+(1)*c,Y=b+(1)*d;if(X<=0||Y<=0||X===sx||Y===sy)return {ok:false};\nconst ans=pair(X,Y,sx,sy);const ax=Math.abs(a-c),ay=Math.abs(b-d);\nconst c0=[[pair(a+c,b+d,sx,sy),null],[ax&&ay?pair(ax,ay,sx,sy):'',null],[String((X*sy+Y*sx)/(sx*sy)).replace('.',',')+U+W,null],[pair(a+b,c+d,sx,sx),null],[pair(X+sx,Y,sx,sy),null],[pair(X,Y+sy,sx,sy),null],[pair(Y,X,sy,sx),null]].filter(e=>e[0]);\nconst o=opts(ans,[1,0],c0,u);const E=(k,s)=>cf(k,s);const sh=(k,s)=>String(k/s).replace('.',',');\nconst g1=(1)>0?' + ':' − ',g2=(1)>0?' + ':' − ';const A=term(a,sx,U),B=term(b,sy,W),C=term(c,sx,U),D=term(d,sy,W);\nconst e=ord===0?A+' + '+B+g1+C+g2+D:ord===1?A+' + '+B+g2+D+g1+C:A+g1+C+' + '+B+g2+D;\nreturn {ok:!!o,o:o,e:e,ans:ans,X:X/sx,Y:Y/sy,sx:A+g1+C+' = '+term(X,sx,U),sy:B+g2+D+' = '+term(Y,sy,W)}})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const U=v.u,W=v.w;const cf=(k,s)=>(k===s?'':String(k/s).replace('.',','));const term=(k,s,l)=>cf(k,s)+l;\nconst pair=(x,y,sx,sy)=>term(x,sx,U)+' + '+term(y,sy,W);const sx=10,sy=10;const X=a+(1)*c,Y=b+(1)*d;if(X<=0||Y<=0||X===sx||Y===sy)return {ok:false};\nconst ans=pair(X,Y,sx,sy);const ax=Math.abs(a-c),ay=Math.abs(b-d);\nconst c0=[[pair(a+c,b+d,sx,sy),null],[ax&&ay?pair(ax,ay,sx,sy):'',null],[String((X*sy+Y*sx)/(sx*sy)).replace('.',',')+U+W,null],[pair(a+b,c+d,sx,sx),null],[pair(X+sx,Y,sx,sy),null],[pair(X,Y+sy,sx,sy),null],[pair(Y,X,sy,sx),null]].filter(e=>e[0]);\nconst o=opts(ans,[1,0],c0,u);const E=(k,s)=>cf(k,s);const sh=(k,s)=>String(k/s).replace('.',',');\nconst g1=(1)>0?' + ':' − ',g2=(1)>0?' + ':' − ';const A=term(a,sx,U),B=term(b,sy,W),C=term(c,sx,U),D=term(d,sy,W);\nconst e=ord===0?A+' + '+B+g1+C+g2+D:ord===1?A+' + '+B+g2+D+g1+C:A+g1+C+' + '+B+g2+D;\nreturn {ok:!!o,o:o,e:e,ans:ans,X:X/sx,Y:Y/sy,sx:A+g1+C+' = '+term(X,sx,U),sy:B+g2+D+' = '+term(Y,sy,W)}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Ұқсас мүшелерді біріктіріңдер: {R.e}",
+   "options": [
+    "{R.o.0}",
+    "{R.o.1}",
+    "{R.o.2}",
+    "{R.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v.u} бар мүшелерді бөлек, {v.w} бар мүшелерді бөлек есептейміз: {R.sx}; {R.sy}. Жауабы: {R.ans}."
+  },
+  {
+   "type": "number",
+   "text": "Ұқсас мүшелерді біріктіріңдер: {R.e}\nЖауаптағы коэффициенттерді жазыңдар.",
+   "fields": [
+    {
+     "label": "{v.u} алдындағы коэффициент",
+     "answer": "R.X"
+    },
+    {
+     "label": "{v.w} алдындағы коэффициент",
+     "answer": "R.Y"
+    }
+   ],
+   "explain": "{v.u} бар мүшелерді бөлек, {v.w} бар мүшелерді бөлек есептейміз: {R.sx}; {R.sy}. Жауабы: {R.ans}."
+  }
+ ]
+}
