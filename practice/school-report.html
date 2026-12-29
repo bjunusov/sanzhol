@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — мектеп шолуы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.row select,.row input{font-size:16px;padding:7px 9px;width:auto}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi.g{border-color:#9bd3ac}.kpi.y{border-color:#f0c36d}.kpi.r{border-color:#e9a3a0}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dde5ee;padding:5px 8px;text-align:center}table.t td.n{text-align:left}
+  .hb{background:#eef2f7;border-radius:5px;height:16px;position:relative;min-width:80px}.hb i{display:block;height:100%;border-radius:5px;background:#2f7de1}
+  .obs{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:8px 16px;margin:12px 0}.obs li{margin:6px 0}
+  .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+  @media print{.noprint,.tnav{display:none!important}body{background:#fff}.kpi,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🏫 Мектеп шолуы (әкімшілікке)</h1>
+  <p class="sub noprint">Барлық топтарды бір бетте салыстырады. Деректер: «Нәтижелер» бетіне жүктелген оқушы есептері (осы браузерде сақталған).</p>
+  <div class="row noprint"><label><input type="checkbox" id="hide"> Оқушы аттарын көрсетпеу</label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
+  <div id="out"></div>
+</main>
+<script src="subjects.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
+const tone = (v, hi, lo) => (v >= hi ? "g" : v >= lo ? "y" : "r");
+let TITLE = {};
+async function init() {
+  try { const ix = await (await fetch(SZ.p("index.json") + "")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  $("hide").onchange = render; render();
+}
+function groupStats(g, reps, A) {
+  const all = reps.filter((x) => (x.group || "") === g), latest = {};
+  for (const x of all) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
+  const rows = Object.values(latest).map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, weak: x.s.filter((y) => !y[2] && y[1] < 60) }; });
+  const n = rows.length, active = rows.filter((r) => r.idle <= 7).length, tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
+  const cnt = {}; for (const r of rows) for (const y of r.weak) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  const lastHw = [...A.filter((d) => !d.g || d.g === g)].pop(), hw = lastHw ? { t: lastHw.t, done: rows.filter((r) => r.x.hw && r.x.hw[lastHw.id] && lastHw.sk.every((k) => r.x.hw[lastHw.id][k] && r.x.hw[lastHw.id][k][1])).length } : null;
+  return { g, n, active, pa: n ? Math.round((100 * active) / n) : 0, mm: med(rows.map((r) => r.mn)), tgt, reached: rows.filter((r) => r.mn >= tgt).length, avgM: n ? Math.round(rows.reduce((s, r) => s + r.m, 0) / n * 10) / 10 : 0, top, hw, quiet: rows.filter((r) => r.idle > 7), rows };
+}
+function render() {
+  const reps = get("sanzhol.practice", []), A = get("sanzhol.assign", []), hide = $("hide").checked;
+  if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  const G = [...new Set(reps.map((x) => x.group || ""))].sort().map((g) => groupStats(g, reps, A)).filter((s) => s.n);
+  const N = G.reduce((a, s) => a + s.n, 0), act = G.reduce((a, s) => a + s.active, 0), pa = Math.round((100 * act) / N), mm = med(G.flatMap((s) => s.rows.map((r) => r.mn)));
+  const need = G.filter((s) => s.pa < 50 || s.mm < s.tgt / 2).map((s) => s.g || "(топсыз)");
+  const best = [...G].sort((a, b) => b.pa - a.pa)[0];
+  const cnt = {}; G.forEach((s) => s.rows.forEach((r) => r.weak.forEach((y) => (cnt[y[0]] = (cnt[y[0]] || 0) + 1))));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const obs = [`${G.length} топта ${N} оқушы; соңғы 7 күнде ${act}-і (${pa}%) жаттықты.`, `Апталық минуттың медианасы бүкіл мектеп бойынша — ${mm}.`];
+  if (best && G.length > 1) obs.push(`Ең белсенді топ: ${esc(best.g || "(топсыз)")} (${best.pa}%).`);
+  if (need.length) obs.push(`Назар аудару керек топтар: <b>${need.map(esc).join(", ")}</b> (белсенділік 50%-дан төмен немесе минут мақсаттың жартысынан аз).`); else obs.push("Барлық топтар қалыпты белсенділікте.");
+  if (top.length) obs.push(`Бүкіл мектепте ең көп қиындық тудырған дағды: ${esc(TITLE[top[0][0]] || top[0][0])} (${top[0][1]} оқушы).`);
+  $("out").innerHTML = `<h2 style="margin-top:6px">Бүгін · ${today}</h2>
+    <div class="kpis"><div class="kpi"><b>${N}</b><span>оқушы, ${G.length} топ</span></div><div class="kpi ${tone(pa, 70, 40)}"><b>${pa}%</b><span>соңғы 7 күнде белсенді</span></div><div class="kpi"><b>${mm}</b><span>апталық минут, медиана</span></div><div class="kpi ${need.length ? "r" : "g"}"><b>${need.length}</b><span>назар керек топ</span></div></div>
+    <div class="obs"><b>Қорытынды</b><ul>${obs.map((o) => `<li>${o}</li>`).join("")}</ul></div>
+    <h2>Топтар салыстыруы</h2><table class="t"><tr><th>Топ</th><th>Оқушы</th><th>Белсенді</th><th>Минут (медиана / мақсат)</th><th>Мақсатқа жетті</th><th>Игерген, орташа</th><th>Соңғы үй тапсырмасы</th><th>Ең қиын дағды</th><th></th></tr>
+    ${G.map((s) => `<tr><td class="n"><b>${esc(s.g || "(топсыз)")}</b></td><td>${s.n}</td><td class="${tone(s.pa, 70, 40) === "r" ? "bad" : ""}">${s.pa}% (${s.active})</td><td><div class="hb"><i style="width:${Math.min(100, Math.round((100 * s.mm) / s.tgt))}%;background:${s.mm >= s.tgt ? "#2fa35b" : s.mm >= s.tgt / 2 ? "#e8a317" : "#e5534b"}"></i></div>${s.mm} / ${s.tgt}</td><td>${s.reached}/${s.n}</td><td>${s.avgM}</td><td class="n">${s.hw ? esc(s.hw.t) + ": " + s.hw.done + "/" + s.n : "—"}</td><td class="n">${s.top ? esc(TITLE[s.top[0]] || s.top[0]) + " (" + s.top[1] + ")" : "—"}</td><td class="noprint"><a href="class-report.html?g=${encodeURIComponent(s.g)}">есеп →</a></td></tr>`).join("")}</table>
+    ${top.length ? `<h2>Бүкіл мектептегі ең қиын дағдылар</h2><table class="t"><tr><th>Дағды</th><th>Қиналған оқушы</th></tr>${top.map(([id, c]) => `<tr><td class="n">${esc(id.toUpperCase())} ${esc(TITLE[id] || "")}</td><td>${c}/${N}</td></tr>`).join("")}</table>` : ""}
+    ${(() => { const q = G.flatMap((s) => s.quiet.map((r) => ({ g: s.g, r }))); return q.length ? `<h2>Жеке жұмыс керек (7 күннен артық жаттықпаған)</h2><table class="t"><tr><th>${hide ? "№" : "Оқушы"}</th><th>Топ</th><th>Соңғы жаттығу</th></tr>${q.slice(0, 40).map((o, i) => `<tr><td class="n">${hide ? "№" + (i + 1) : esc(o.r.x.name)}</td><td>${esc(o.g || "—")}</td><td>${o.r.idle >= 999 ? "—" : o.r.idle + " күн бұрын"}</td></tr>`).join("")}</table>${q.length > 40 ? `<p class="sub">…және тағы ${q.length - 40}</p>` : ""}` : ""; })()}
+    <p class="sub" style="margin-top:14px">Көмекші көрсеткіш: оқушылардың жүктелген есептеріне негізделген. Нақты шешім қабылдамас бұрын мұғаліммен тексеріңіз.</p>`;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
