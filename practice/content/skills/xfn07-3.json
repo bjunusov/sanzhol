@@ -173,7 +173,8 @@
  "where": [
   "v1!=v2",
   "y1!=y3&&y2!=y3&&x0!=0",
-  "N%T!=0"
+  "N%T!=0",
+  "(x2-x1)%T!=0"
  ],
  "derive": {
   "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
@@ -207,7 +208,8 @@
   "S4": "[...new Set(S.concat([Z(sq-1),Z(sq+1)]))]",
   "D4": "[...new Set(D.concat([Z(v1-v2+1),Z(v1-v2-1)]))]",
   "B4": "[...new Set(B.concat([Z(gv+2),Z(gv-1)]))]",
-  "kf": "LIN(k,m)"
+  "kf": "LIN(k,m)",
+  "nr": "-Math.abs(r)"
  },
  "variants": [
   {
@@ -232,7 +234,7 @@
     "{E4.3}"
    ],
    "answerIndex": "0",
-   "explain": "Аргументтен период еселігін алып тастаймыз: g({N}) = g({r}). Жұп болғандықтан g({r}) = g(−|{r}|)."
+   "explain": "Аргументтен период еселігін алып тастаймыз: g({N}) = g({r}). Функция жұп болғандықтан g({r}) = g({nr}) = {ev}."
   },
   {
    "type": "text",
