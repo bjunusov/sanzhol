@@ -83,6 +83,48 @@
      "i": 2
     }
    ]
+  },
+  "e": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "bc": {
+   "pick": [
+    200,
+    300,
+    400,
+    500,
+    600
+   ]
+  },
+  "el": {
+   "pick": [
+    40,
+    50,
+    55
+   ]
+  },
+  "tr": {
+   "pick": [
+    {
+     "b": 60,
+     "c": 40
+    },
+    {
+     "b": 50,
+     "c": 60
+    },
+    {
+     "b": 70,
+     "c": 50
+    },
+    {
+     "b": 40,
+     "c": 80
+    }
+   ]
   }
  },
  "derive": {
@@ -100,7 +142,15 @@
   "q1": "String(3*m)",
   "q2": "R(m,3)",
   "q3": "R(m,6)",
-  "q4": "R(2*m,3)"
+  "q4": "R(2*m,3)",
+  "s1": "R(e,3)",
+  "s2": "R(e,3,2)",
+  "s3": "R(e,3,3)",
+  "s4": "2*e",
+  "bh": "bc*Math.sin(tr.c*Math.PI/180)/Math.sin((tr.b+tr.c)*Math.PI/180)",
+  "bhr": "Math.round(bh)",
+  "ah": "Math.round(bh*Math.tan(el*Math.PI/180))",
+  "angH": "180-tr.b-tr.c"
  },
  "variants": [
   {
@@ -307,6 +357,39 @@
    ],
    "answerIndex": "z.i",
    "explain": "OQ = OR = {m} · ctg 30° = {m}√3 см. △QOR-дан QR табамыз."
+  },
+  {
+   "type": "text",
+   "text": "AB = {e} см кесіндісі α жазықтығына параллель, BB₁ ⊥ α, B₁ ∈ α және ∠BAB₁ = 60°. AB кесіндісінен α жазықтығына дейінгі қашықтықты табыңдар.",
+   "options": [
+    "{s1} см",
+    "{s2} см",
+    "{s3} см",
+    "{s4} см"
+   ],
+   "answerIndex": "0",
+   "explain": "AB ∥ α, сондықтан BB₁ ⊥ AB. △ABB₁-де BB₁ = AB · tg 60° = {s1} см."
+  },
+  {
+   "type": "choice",
+   "text": "Жартас төбесіндегі A нүктесі көлденең жазықтықтағы B нүктесінен {el}° бұрышпен көрінеді. H — A нүктесінің осы жазықтықтағы проекциясы, C нүктесі де сол жазықтықта, BC = {bc} м, ∠CBH = {tr.b}°, ∠BCH = {tr.c}°. AH биіктігін 1 м-ге дейінгі дәлдікпен табыңдар.",
+   "answer": "ah",
+   "distractors": [
+    "bhr",
+    "Math.round(bc*Math.tan(el*Math.PI/180))",
+    "Math.round(bc*Math.sin(tr.b*Math.PI/180)/Math.sin((tr.b+tr.c)*Math.PI/180)*Math.tan(el*Math.PI/180))",
+    "Math.round(bh*Math.sin(el*Math.PI/180))",
+    "Math.round(bh/Math.tan(el*Math.PI/180))"
+   ],
+   "hints": [
+    "Бұл BH кесіндісі, енді биіктікті табыңдар.",
+    "BC емес, алдымен BH-ны табу керек.",
+    "Синустар теоремасында BH-ға қарсы ∠C жатады.",
+    "",
+    ""
+   ],
+   "explain": "∠BHC = {angH}°. Синустар теоремасы: BH = BC · sin {tr.c}° : sin {angH}° ≈ {bhr} м. AH = BH · tg {el}° ≈ {ah} м.",
+   "unit": "м"
   }
  ]
 }
