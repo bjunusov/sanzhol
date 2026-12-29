@@ -339,7 +339,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 ## Deeper re-sort of the first topic sortings (one folder at a time)
 The teacher wants every earlier topic sorting ("sort last" folders, "3 kitap", Educon) re-sorted much deeper and the
 deeper version to replace the old one on the site. The old version is kept in `practice/content/archive/`.
-- Бөлшектер 1: 136 skills (codes OH, OI) replace the 93 A/E skills. On the branch; live once merged.
+- Бөлшектер 1: 136 skills (codes OH, OI) replace the 93 A/E skills. Live (merged in PR 193).
 - "3 kitap": sorted, 693 skills (OA-OE), not built.
 - Percent ("sortirovka paiz"): sorted, 190 skills (OJ-OL), not built.
 - Teacher sent Excel files of the three sorts; sorting files are session scratch files.
