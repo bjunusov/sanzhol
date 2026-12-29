@@ -1,0 +1,151 @@
+{
+ "id": "om11-2",
+ "title": "Теріс саннан оң санды азайту: аралас сан мен ондық бөлшек",
+ "source": "OM11-2 (Теріс саннан оң санды азайту: аралас сан мен ондық бөлшек)",
+ "params": {
+  "w": {
+   "pick": [
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    17
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    4,
+    5,
+    5,
+    4,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18
+   ]
+  },
+  "D": {
+   "pick": [
+    25,
+    50,
+    75,
+    30,
+    50,
+    90,
+    110,
+    190,
+    210,
+    250,
+    280,
+    325,
+    410,
+    420,
+    450,
+    520,
+    830
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    11
+   ]
+  },
+  "f": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "n<d&&Array.from({length:d},(_,i)=>i+2).every(q=>n%q||d%q)",
+  "w>0",
+  "Math.abs(w*100*d+n*100-D*d)>0"
+ ],
+ "derive": {
+  "F": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*1e6)/1e6).replace('.',',')",
+  "B": "(n)=>n<0?'('+F(n)+')':F(n)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "Q": "(n,d)=>{const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);const g=G(n,d)||1;n/=g;d/=g;const w=Math.floor(n/d),r=n-w*d;return s+(r==0?String(w):(w?w:'')+'('+r+'/'+d+')')}",
+  "DQ": "(n,d)=>{let e=d/(G(n,d)||1);while(e%2==0)e/=2;while(e%5==0)e/=5;return e==1?F(n/d):Q(n,d)}",
+  "PM": "(r,ws,t,f,step)=>{const ok=ws.map(Math.abs).filter(x=>x>1e-9&&Math.abs(x-Math.abs(r))>1e-9);const w=ok.length?ok[t%ok.length]:Math.abs(r)+step;return [f(r),f(-r),f(w),f(-w)]}",
+  "Lc": "(d*100/G(d,100))",
+  "M": "(w*d+n)*Lc/d",
+  "Dn": "D*Lc/100",
+  "m": "Q(w*d+n,d)",
+  "dc": "F(D/100)",
+  "fm": "(v)=>DQ(v,Lc)",
+  "S": "M+Dn",
+  "s": "fm(S)",
+  "x": "f==0?dc:m",
+  "y": "f==0?m:dc",
+  "oL": "PM(-S,[Math.abs(M-Dn),S+Lc,Math.abs(S-Lc),S+Lc/10],t,fm,Lc)",
+  "o0": "oL[0]",
+  "o1": "oL[1]",
+  "o2": "oL[2]",
+  "o3": "oL[3]",
+  "kL": "['−('+x+' + '+y+')', x+' + '+y, '−('+(M>Dn?m+' − '+dc:dc+' − '+m)+')', (M>Dn?m+' − '+dc:dc+' − '+m)]",
+  "k0": "kL[0]",
+  "k1": "kL[1]",
+  "k2": "kL[2]",
+  "k3": "kL[3]",
+  "blank": "f==0?'−□ − '+m:'−'+m+' − □'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: −{x} − {y}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі санды бір түрде (ондық немесе жай бөлшек) жазамыз. −a − b = −(a + b), жауабы: −{s}."
+  },
+  {
+   "type": "number",
+   "text": "Бос орынға қандай сан келеді? {blank} = −{s}",
+   "fields": [
+    {
+     "answer": "D/100"
+    }
+   ],
+   "explain": "Екі санды бір түрде жазып, белгісізді табамыз: □ = {dc}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(S+M)/Lc",
+     "msg": "{s} санынан {m} санын азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "−{x} − {y} өрнегіне тең өрнекті табыңыз.",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Теріс саннан оң санды азайтқанда модульдер қосылып, минус қойылады."
+  }
+ ]
+}
