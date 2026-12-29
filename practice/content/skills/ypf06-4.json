@@ -1,0 +1,224 @@
+{
+ "id": "ypf06-4",
+ "title": "Дәрежелік функция туындысының нүктедегі мәнін есептеу",
+ "source": "Grade 11 textbooks, ypf06-4",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "n": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    3,
+    4,
+    5
+   ]
+  },
+  "half": {
+   "pick": [
+    -5,
+    -3,
+    3,
+    5
+   ]
+  },
+  "rt": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "fr": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     -1,
+     2
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "e2": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     -1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     4,
+     3
+    ]
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "A": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "cc": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "Math.pow(rt,fr[1])<=81"
+ ],
+ "derive": {
+  "H": "(function mkH() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };\n  const red = (a, b) => { if (b === undefined) b = 1; const k = g(a, b); a /= k; b /= k; if (b < 0) { a = -a; b = -b; } return [a, b]; };\n  const num = (v) => (v < 0 ? \"−\" : \"\") + String(Math.abs(Math.round(v * 10000) / 10000)).replace(\".\", \",\");\n  const q = (a, b) => { const [p, d] = red(a, b); const s = p < 0 ? \"−\" : \"\"; return d === 1 ? s + Math.abs(p) : s + \"(\" + Math.abs(p) + \"/\" + d + \")\"; };\n  const SUP = { 0: \"⁰\", 1: \"¹\", 2: \"²\", 3: \"³\", 4: \"⁴\", 5: \"⁵\", 6: \"⁶\", 7: \"⁷\", 8: \"⁸\", 9: \"⁹\", \"-\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (a, b) => { const [p, d] = red(a, b); return String(d === 1 ? p : p + \"/\" + d).split(\"\").map((c) => SUP[c]).join(\"\"); };\n  // v to the power a/b\n  const pw = (a, b, v) => { v = v || \"x\"; const [p, d] = red(a, b); return p === 0 ? \"1\" : p === 1 && d === 1 ? v : v + sup(p, d); };\n  const root = (n, s) => ({ 2: \"√\", 3: \"∛\", 4: \"∜\", 5: \"⁵√\", 6: \"⁶√\", 7: \"⁷√\", 8: \"⁸√\", 9: \"⁹√\", 10: \"¹⁰√\" })[n] + s;\n  const join = (list) => { let s = \"\"; for (const [neg, t] of list) s += s ? (neg ? \" − \" : \" + \") + t : (neg ? \"−\" : \"\") + t; return s || \"0\"; };\n  // one term: coefficient cn/cd and a body (\"\" = a number)\n  const term = (cn, cd, body) => { const [p, d] = red(cn, cd); const m = Math.abs(p); if (!body) return [p < 0, q(m, d)]; return [p < 0, (d === 1 ? (m === 1 ? \"\" : String(m)) : \"(\" + m + \"/\" + d + \")\") + body]; };\n  // terms [cn, cd, en, ed]  =  (cn/cd)·x^(en/ed)\n  const F = (terms, v) => join(terms.filter((t) => t[0] !== 0).map(([a, b, c, d]) => term(a, b, c === 0 ? \"\" : pw(c, d, v))));\n  const C = (terms) => F(terms) + \" + C\";\n  const D = ([a, b, c, d]) => [...red(a * c, b * d), ...red(c - d, d)];\n  const I = ([a, b, c, d]) => [...red(a * d, b * (c + d)), ...red(c + d, d)];\n  const shuf = (a) => a.map((x) => [Math.random(), x]).sort((u, w) => u[0] - w[0]).map((x) => x[1]);\n  // correct option first, then three different wrong ones\n  const opts = (c, wrong) => { const o = [c]; const key = (s) => s.replace(\" + C\", \"\").replace(/ − /g, \" + −\").split(\" + \").sort().join(\";\"); for (const w of shuf(wrong)) if (o.length < 4 && !o.some((x) => key(x) === key(w))) o.push(w); let i = 1; while (o.length < 4) o.push(c + \" + \" + i++); return o; };\n  const dRaw = [\n    ([a, b, c, d]) => [a * c, b * d, c, d],\n    ([a, b, c, d]) => [a * c, b * d, c + d, d],\n    ([a, b, c, d]) => [a, b, c - d, d],\n    ([a, b, c, d]) => [a * Math.abs(c), b * d, c - d, d],\n    ([a, b, c, d]) => [a * d, b * (c || 1), c - d, d],\n    ([a, b, c, d]) => [a * c, b * d, d - c, d],\n  ];\n  const iRaw = [\n    ([a, b, c, d]) => [a * c, b * d, c - d, d],\n    ([a, b, c, d]) => [a, b, c + d, d],\n    ([a, b, c, d]) => [a * (c + d), b * d, c + d, d],\n    ([a, b, c, d]) => [a * d, b * (c || d), c + d, d],\n    ([a, b, c, d]) => [a * d, b * (c + d), c, d],\n    ([a, b, c, d]) => [a * d, b * Math.abs(c + d), c + d, d],\n  ];\n  const dOpts = (T) => opts(F(T.map(D)), dRaw.map((m) => F(T.map(m))));\n  const iOpts = (T) => opts(C(T.map(I)), iRaw.map((m) => C(T.map(m))));\n  // exact rational arithmetic on [n, d]\n  const add = (x, y) => red(x[0] * y[1] + y[0] * x[1], x[1] * y[1]);\n  const sub = (x, y) => add(x, [-y[0], y[1]]);\n  const mul = (x, y) => red(x[0] * y[0], x[1] * y[1]);\n  const S = (x) => q(x[0], x[1]);\n  // four different numbers as text: the right one and typical wrong ones\n  const nOpts = (c, wrong) => {\n    const o = [S(c)];\n    const extra = [mul(c, [2, 1]), mul(c, [1, 2]), add(c, [1, 1]), add(c, [2, 1])];\n    for (const w of shuf(wrong.filter((w) => w[1] !== 0 && Number.isFinite(w[0]))).concat(extra)) { const t = S(w); if (o.length < 4 && !o.includes(t)) o.push(t); }\n    return o;\n  };\n  // points of a curve that lie inside the window (denser near the left end)\n  const curve = (f, a, b, lo, hi, n) => { n = n || 80; const out = []; for (let i = 0; i <= n; i++) { const x = a + (b - a) * (i / n) * (i / n); const y = f(x); if (Number.isFinite(y) && y >= lo && y <= hi) out.push([Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); } return out; };\n  const curveL = (f, a, b, lo, hi, n) => { n = n || 80; const out = []; for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n; const y = f(x); if (Number.isFinite(y) && y >= lo && y <= hi) out.push([Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); } return out; };\n  return { g, red, num, q, sup, pw, root, join, term, F, C, D, I, shuf, opts, dOpts, iOpts, add, sub, mul, S, nOpts, curve, curveL };\n})()",
+  "n2": "k%2===0 ? n : half",
+  "d2": "k%2===0 ? 1 : 2",
+  "f1": "H.F([[k,1,n2,d2]])",
+  "v1": "H.red(k*n2, d2)",
+  "o1": "H.nOpts(v1, [[-v1[0],v1[1]], [k,1], H.red(k*n2,d2*2), H.red(k*(n2-d2),d2), H.red(n2,d2)])",
+  "x0": "Math.pow(rt,fr[1])",
+  "f2": "H.F([[k,1,fr[0],fr[1]]])",
+  "v2": "(function(){const e=fr[0]-fr[1]; return e>=0 ? H.red(k*fr[0]*Math.pow(rt,e), fr[1]) : H.red(k*fr[0], fr[1]*Math.pow(rt,-e));})()",
+  "yv": "(function(){return fr[0]>=0 ? H.red(k*Math.pow(rt,fr[0]),1) : H.red(k, Math.pow(rt,-fr[0]));})()",
+  "o2": "H.nOpts(v2, [[-v2[0],v2[1]], yv, H.red(v2[0]*fr[1], v2[1]*fr[0]), H.mul(v2,[x0,rt]), H.mul(v2,[rt,1])])",
+  "d1": "H.F([H.D([k,1,fr[0],fr[1]])])",
+  "g": "H.pw(e2[0],e2[1])",
+  "s": "H.red(e2[0],e2[1])",
+  "o3": "H.nOpts(s, [[-s[0],s[1]], [1,1], H.red(e2[0]-e2[1],e2[1]), [s[1]*(s[0]<0?-1:1),Math.abs(s[0])], [0,1]])",
+  "f4": "H.F([[2*A,3,3,2]])+' + '+cc",
+  "v4": "A*t",
+  "x4": "t*t",
+  "Ac": "A===1?'':A"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f1} функциясы туындысының x = 1 нүктесіндегі мәнін табыңыз.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = n·k·xⁿ⁻¹. x = 1 болғанда f′(1) = n·k = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f2} функциясы туындысының x = {x0} нүктесіндегі мәнін есептеңіз.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = {d1}. x = {x0} қойғанда {o2.0} шығады."
+  },
+  {
+   "type": "text",
+   "text": "y = {g} функциясының графигіне (1; 1) нүктесінде жүргізілген жанаманың бұрыштық коэффициентін табыңыз.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бұрыштық коэффициент k = y′(1), ал (xⁿ)′ = n·xⁿ⁻¹, сондықтан k = {o3.0}."
+  },
+  {
+   "type": "number",
+   "text": "f(x) = {f4} болса, f′({x4}) мәнін есептеңіз.",
+   "fields": [
+    {
+     "answer": "v4"
+    }
+   ],
+   "explain": "f′(x) = {Ac}√x, сондықтан f′({x4}) = {A} · {t} = {v4}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "A*t*t",
+     "msg": "x орнына қоймас бұрын түбірін алыңыз."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,241 @@
+{
+ "id": "yeq17-2",
+ "title": "Қабатты логарифмдік теңсіздікті шешу",
+ "source": "Grade 11 textbooks, yeq17-2",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "sh": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "t": {
+   "pick": [
+    {
+     "s": "> 0",
+     "o": ">",
+     "c": 0
+    },
+    {
+     "s": "≥ 0",
+     "o": ">=",
+     "c": 0
+    },
+    {
+     "s": "< 0",
+     "o": "<",
+     "c": 0
+    },
+    {
+     "s": "≤ 0",
+     "o": "<=",
+     "c": 0
+    }
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "b2": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "tr": {
+   "pick": [
+    {
+     "a": 3,
+     "m": 2,
+     "b": 3
+    },
+    {
+     "a": 2,
+     "m": 3,
+     "b": 2
+    },
+    {
+     "a": 2,
+     "m": 3,
+     "b": 3
+    },
+    {
+     "a": 3,
+     "m": 2,
+     "b": 5
+    },
+    {
+     "a": 5,
+     "m": 1,
+     "b": 2
+    },
+    {
+     "a": 2,
+     "m": 4,
+     "b": 3
+    },
+    {
+     "a": 2,
+     "m": 2,
+     "b": 2
+    }
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "b4": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "la": "'log'+SB(1)+'/'+SB(a)",
+  "lb": "'log'+SB(b)",
+  "inn": "'x'+SG(sh)",
+  "LL": "(t,base)=>LN(LN(t)/Math.log(base))",
+  "f1": "(x)=>-LL(x+sh,b)/Math.log(a)",
+  "cr1": "[-sh,1-sh,b-sh]",
+  "lc": "'log'+SB(b2)",
+  "f2": "(x)=>Math.abs(x-q)<1e-9?NaN:-LL((x+p)/(x-q),b2)",
+  "x2": "(p+b2*q)/(b2-1)",
+  "cr2": "[-p,q,x2]",
+  "ta": "tr.a",
+  "tb": "tr.b",
+  "K": "Math.pow(tr.a,tr.m)-tr.b",
+  "A": "Math.pow(tr.a,tr.m)",
+  "lt": "'log'+SB(tr.b)",
+  "m": "tr.m",
+  "x0": "Math.log(K)/Math.log(tr.a)",
+  "x1": "Math.log(K+1)/Math.log(tr.a)",
+  "lab": "(n,v)=>Number.isInteger(Math.round(v*1e9)/1e9)?[v,Q(v)]:[v,'log'+SB(tr.a)+' '+n]",
+  "f3": "(x)=>LL(Math.pow(tr.a,x)-K,tr.b)",
+  "cr3": "[lab(K,x0),lab(K+1,x1),m]",
+  "B2": "b4*b4",
+  "f4": "(x)=>-LN(LN(c-x)/2/Math.log(b4))",
+  "cr4": "[c,c-1,c-B2]",
+  "l4": "'log'+SB(b4)",
+  "o1": "OPT(DOM(Rel(f1,t.o),cr1),[DOM(Rel(f1,FL(t.o)),cr1),DOM(Rel(f1,TG(t.o)),cr1),DOM(Rel((x)=>LN(x+sh)/Math.log(b)-1,FL(t.o)),cr1),DOM(Rel((x)=>x+sh-b,FL(t.o)),cr1)])",
+  "o2": "OPT(DOM(Rel(f2,'>='),cr2),[DOM((x)=>Math.abs(x-q)>1e-9&&(x+p)/(x-q)<=b2+1e-9,cr2),DOM((x)=>Math.abs(x-q)>1e-9&&(x+p)/(x-q)>0&&(x+p)/(x-q)<=b2+1e-9,cr2),DOM((x)=>x>q&&x<=x2+1e-9,cr2),DOM(Rel(f2,'<='),cr2)])",
+  "o3": "OPT(DOM(Rel((x)=>-f3(x),op.o),cr3),[DOM(Rel(f3,op.o),cr3),DOM(Rel((x)=>-f3(x),TG(op.o)),cr3),DOM(Rel((x)=>m-x,op.o),[m]),DOM(Rel((x)=>Math.pow(ta,x)>K?A-Math.pow(ta,x):NaN,op.o),cr3)])",
+  "o4": "OPT(DOM(Rel(f4,'>'),cr4),[DOM((x)=>x<c-1-1e-9,cr4),DOM((x)=>x<c&&x>c-B2+1e-9,cr4),DOM((x)=>x>c-b4+1e-9&&x<c-1-1e-9,[c,c-1,c-b4]),DOM((x)=>x<c-B2-1e-9,cr4)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {la}({lb}({inn})) {t.s}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сырттан ішке қарай: ішкі {lb}({inn}) өрнегі оң болуы керек және негіз 1-ден кіші болғандықтан 1-мен салыстыруда белгі өзгереді. Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {la}({lc}((x + {p})/(x − {q}))) ≥ 0",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "0 < {lc}(бөлшек) ≤ 1, яғни 1 < (x + {p})/(x − {q}) ≤ {b2}. Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {la}({lt}({ta}ˣ − {K})) {op.s} 0",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен {lt}({ta}ˣ − {K}) > 0, содан соң оны 1-мен салыстырамыз. {ta}ˣ − {K} = {tb} болғанда x = {m}. Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {la}({l4}√({c} − x)) > 0",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "0 < {l4}√({c} − x) < 1, яғни 1 < √({c} − x) < {b4}. Квадраттасақ: 1 < {c} − x < {B2}. Жауабы: {o4.0}."
+  }
+ ]
+}

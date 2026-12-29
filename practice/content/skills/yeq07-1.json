@@ -1,0 +1,146 @@
+{
+ "id": "yeq07-1",
+ "title": "log_a x = t алмастыруымен квадрат не рационал теңдеу шешу",
+ "source": "Grade 11 textbooks, yeq07-1",
+ "params": {
+  "b": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "t1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "t2": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "h": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "where": [
+  "b**n<=625",
+  "b**(t1+t2)<=3125",
+  "b**t2<=625",
+  "t1<t2",
+  "h!=0",
+  "m-k-t1>=0",
+  "m-k-t1<m",
+  "m-k-t1!=t1",
+  "b**Math.max(t1,m-k-t1)<=1000"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const map = (s, from, to) => String(s).split(\"\").map((c) => { const i = from.indexOf(c); return i < 0 ? c : to[i]; }).join(\"\");\n  const sup = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()xy\", \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣʸ\");\n  const sub = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()x\", \"₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ\");\n  const n = (v) => (v < 0 ? \"−\" : \"\") + String(Math.round(Math.abs(v) * 10000) / 10000).replace(\".\", \",\");\n  // rational number as integer or (a/b)\n  const q = (v) => { for (let d = 1; d <= 400; d++) { const m = Math.round(v * d); if (Math.abs(v * d - m) < 1e-9) return (m < 0 ? \"−\" : \"\") + (d === 1 ? String(Math.abs(m)) : \"(\" + Math.abs(m) + \"/\" + d + \")\"); } return n(v); };\n  // polynomial from [[coef, \"x²\"], ..., [const, \"\"]]\n  const P = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : n(Math.abs(c))) + v).join(\"\") || \"0\";\n  const lin = (k, m, v = \"x\") => P([[k, v], [m, \"\"]]);\n  const opts = (c, list) => { const out = [c]; for (const x of list) if (out.length < 4 && !out.includes(x)) out.push(x); return out; };\n  // solution set of g(x) op 0; crit = all points where g changes sign or is undefined\n  const iv = (g, op, crit) => {\n    const test = (x) => { const v = g(x); if (!Number.isFinite(v) || Math.abs(v) > 1e12) return false; const z = Math.abs(v) < 1e-9; return op === \">\" ? !z && v > 0 : op === \"<\" ? !z && v < 0 : op === \"≥\" ? z || v > 0 : z || v < 0; };\n    const c = [...crit].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 1e-9);\n    const seq = [];\n    for (let i = 0; i <= c.length; i++) { seq.push(test(i === 0 ? c[0] - 1.37 : i === c.length ? c[i - 1] + 1.37 : (c[i - 1] + c[i]) / 2)); if (i < c.length) seq.push(test(c[i])); }\n    const out = [];\n    for (let i = 0; i < seq.length; i++) {\n      if (!seq[i]) continue;\n      let j = i; while (j + 1 < seq.length && seq[j + 1]) j++;\n      const lp = i % 2 === 1, rp = j % 2 === 1, li = lp ? (i - 1) / 2 : i / 2 - 1, ri = rp ? (j - 1) / 2 : j / 2;\n      if (lp && i === j) out.push(\"x = \" + q(c[li]));\n      else out.push((li < 0 ? \"(−∞\" : (lp ? \"[\" : \"(\") + q(c[li])) + \"; \" + (ri >= c.length ? \"+∞)\" : q(c[ri]) + (rp ? \"]\" : \")\")));\n      i = j;\n    }\n    return out.join(\" ∪ \") || \"∅\";\n  };\n  const flip = { \">\": \"<\", \"<\": \">\", \"≥\": \"≤\", \"≤\": \"≥\" };\n  const tog = { \">\": \"≥\", \"<\": \"≤\", \"≥\": \">\", \"≤\": \"<\" };\n  // right answer first, then: sign not reversed, wrong brackets, mirrored ends, ...\n  const ivOpts = (g, op, crit) => {\n    const neg = crit.map((x) => -x);\n    return opts(iv(g, op, crit), [iv(g, flip[op], crit), iv(g, tog[op], crit), iv((x) => g(-x), op, neg), iv((x) => g(-x), flip[op], neg), iv(g, tog[flip[op]], crit), iv((x) => g(x - 1), op, crit.map((x) => x + 1)), iv((x) => g(x + 1), op, crit.map((x) => x - 1)), ...crit.flatMap((z) => [iv((x) => x - z, \">\", [z]), iv((x) => x - z, \"<\", [z])])]);\n  };\n  const root = (k, s) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\") + s;\n  const pw = (b, e) => (e >= 0 ? String(b ** e) : \"(1/\" + b ** -e + \")\");\n  const pair = (x, y) => \"(\" + x + \"; \" + y + \")\";\n  return { sup, sub, n, q, P, lin, opts, iv, ivOpts, flip, tog, root, pw, pair };\n})()",
+  "D": "((p, H) => {\n    const { b, n, a, t1, t2, m, k, h, j } = p;\n    const lb = \"log\" + H.sub(b);\n    // a t² − (a n + 1) t + n = 0 : roots n and 1/a\n    const e1 = H.P([[a, lb + \"² x\"], [-(a * n + 1), lb + \" x\"], [n, \"\"]]);\n    const x1 = b ** n;\n    const e2 = H.P([[1, lb + \"² x\"], [-(t1 + t2), lb + \" x\"], [t1 * t2, \"\"]]);\n    // 1/(m−t) + 1/(k+t) = (m+k)/P\n    const u1 = t1, u2 = m - k - t1; // roots of t² − (m−k)t + ... \n    const P = (m - u1) * (k + u1);\n    const g = (x, y) => (y ? g(y, x % y) : Math.abs(x) || 1);\n    const d = g(m + k, P);\n    const rhs = P / d === 1 ? String((m + k) / d) : \"(\" + (m + k) / d + \"/\" + P / d + \")\";\n    const lo = Math.min(u1, u2), hi = Math.max(u1, u2);\n    const R = b ** j;\n    const pr = (s, t) => [s, t].sort((z, y) => z - y).map(H.n).join(\"; \");\n    const x = H.lin(1, h);\n    const o4 = H.opts(pr(-h - R, -h + R), [pr(h - R, h + R), H.n(-h + R), pr(-h - j, -h + j), pr(-h - R * R, -h + R * R), pr(-R, R), H.n(R - h)]);\n    return { supn: H.sup(n), lb, e1, x1, e2, e3: \"(1/(\" + m + \" − \" + lb + \" x)) + (1/(\" + k + \" + \" + lb + \" x))\", rhs, u1: lo, u2: hi, a3: b ** lo, b3: b ** hi, x, o4, R, sum: 3 * j, prod: b ** (t1 + t2), bt: b + H.sup(t1 + \"+\" + t2), s: b ** t1 + b ** t2 };\n  })({b,n,a,t1,t2,m,k,h,j}, H)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеудің ең үлкен бүтін түбірін табыңдар: {D.e1} = 0",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "D.x1"
+    }
+   ],
+   "explain": "t = {D.lb} x десек, түбірлері t = {n} және t = (1/{a}). x = {b}{D.supn} = {D.x1} — ең үлкен бүтін түбір.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n",
+     "msg": "t мәнінен x-ке оралу керек."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеудің түбірлерінің көбейтіндісін табыңдар: {D.e2} = 0",
+   "answer": "D.prod",
+   "distractors": [
+    "t1*t2",
+    "t1+t2",
+    "D.s",
+    "D.prod*b",
+    "D.prod/b",
+    "b**(t1*t2)"
+   ],
+   "explain": "t = {D.lb} x: t = {t1} және t = {t2}. Түбірлер көбейтіндісі {D.bt} = {D.prod}.",
+   "hints": [
+    "Бұл t-нің көбейтіндісі, x-ке оралу керек.",
+    "",
+    "Қосындыны емес, көбейтіндіні табу керек.",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: {D.e3} = {D.rhs}",
+   "fields": [
+    {
+     "label": "кіші түбір",
+     "answer": "D.a3"
+    },
+    {
+     "label": "үлкен түбір",
+     "answer": "D.b3"
+    }
+   ],
+   "explain": "t = {D.lb} x белгілеуінен кейін квадрат теңдеу шығады: t = {D.u1} және t = {D.u2}. x = {D.a3} және x = {D.b3}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {D.lb} ({D.x})² + {D.lb} |{D.x}| = {D.sum}",
+   "options": [
+    "{D.o4.0}",
+    "{D.o4.1}",
+    "{D.o4.2}",
+    "{D.o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({D.x})² = |{D.x}|², сондықтан 3 · {D.lb} |{D.x}| = {D.sum}. |{D.x}| = {D.R}, екі түбір бар: {D.o4.0}."
+  }
+ ]
+}

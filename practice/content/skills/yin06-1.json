@@ -1,0 +1,166 @@
+{
+ "id": "yin06-1",
+ "title": "Нүкте арқылы өтетін алғашқы функцияны табу (көпмүше)",
+ "source": "Grade 11 textbooks, yin06-1",
+ "params": {
+  "p": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "q": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "x0": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "y0": {
+   "int": [
+    -8,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "x1": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "a !== h"
+ ],
+ "derive": {
+  "H": "(function helper() {\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => S[+c]).join(\"\");\n  const g = (a, b) => (b ? g(b, a % b) : Math.abs(a));\n  // term: coefficient n/d, numerator body, denominator body\n  const t = (n, d = 1, num = \"\", den = \"\") => { if (d < 0) { n = -n; d = -d; } const r = g(n, d) || 1; return { n: n / r, d: d / r, num, den }; };\n  const s = (m) => {\n    const a = Math.abs(m.n);\n    if (m.den) return a + \"/\" + (m.d === 1 ? m.den : \"(\" + m.d + (m.two ? m.den.slice(1, -1) : m.den) + \")\");\n    if (m.d === 1) return (a === 1 && m.num ? \"\" : a) + m.num;\n    return \"(\" + a + \"/\" + m.d + \")\" + m.num;\n  };\n  const L = (list) => list.filter((m) => m.n !== 0).map((m, i) => (i === 0 ? (m.n < 0 ? \"−\" : \"\") : m.n < 0 ? \" − \" : \" + \") + s(m)).join(\"\") || \"0\";\n  const F = (list) => L(list) + \" + C\";\n  const w = (v) => (v.length > 1 ? \"(\" + v + \")\" : v);\n  // body of v^(p/q), p > 0\n  const pw = (p, q, v) => {\n    const m = Math.floor(p / q), r = p % q;\n    const base = m ? w(v) + (m > 1 ? sup(m) : \"\") : \"\";\n    let root = \"\";\n    if (r) root = q === 2 ? \"√\" + w(v) : r === 1 ? \"∛\" + w(v) : \"∛(\" + w(v) + \"²)\";\n    return { str: base + root, two: base !== \"\" && root !== \"\" };\n  };\n  // (n/d)·v^(p/q)\n  const mono = (n, d, p, q = 1, v = \"x\") => {\n    if (p === 0) return t(n, d);\n    const b = pw(Math.abs(p), q, v);\n    return p > 0 ? t(n, d, b.str) : { ...t(n, d, \"\", b.two ? \"(\" + b.str + \")\" : b.str), two: b.two };\n  };\n  // antiderivative of (n/d)·v^(p/q), where v = kx + b\n  const int = (n, d, p, q = 1, v = \"x\", k = 1) => mono(n * q, d * (p + q) * k, p + q, q, v);\n  // derivative of (n/d)·v^(p/q)\n  const dif = (n, d, p, q = 1, v = \"x\", k = 1) => mono(n * p * k, d * q, p - q, q, v);\n  const lin = (k, b, v = \"x\") => {\n    const kx = (Math.abs(k) === 1 ? \"\" : Math.abs(k)) + v;\n    if (k < 0) return b + \" − \" + kx;\n    return kx + (b > 0 ? \" + \" + b : b < 0 ? \" − \" + -b : \"\");\n  };\n  // fn(arg) with an optional power: sin x, cos 3x, sin(2x − 1), cos²4x\n  const tr = (fn, arg, p = 1) => {\n    const simple = /^\\d*x$/.test(arg);\n    return fn + (p > 1 ? sup(p) : \"\") + (simple ? (p > 1 ? \"\" : \" \") + arg : \"(\" + arg + \")\");\n  };\n  return { sup, t, L, F, mono, int, dif, lin, tr, g };\n})()",
+  "f1": "H.L([H.mono(3*p,1,2), H.mono(2*q,1,1), H.t(r)])",
+  "P0": "p*x0*x0*x0 + q*x0*x0 + r*x0",
+  "C0": "y0 - P0",
+  "base": "[H.mono(p,1,3), H.mono(q,1,2), H.mono(r,1,1)]",
+  "V1": "[H.L([...base, H.t(C0)]), H.L([...base, H.t(y0)]), H.L([...base, H.t(y0+P0)]), H.L([H.mono(3*p,1,3), H.mono(2*q,1,2), H.mono(r,1,1), H.t(y0 - 3*p*x0*x0*x0 - 2*q*x0*x0 - r*x0)])]",
+  "b": "a + h",
+  "f2": "'(x + ' + a + ')(' + H.lin(1, s*b) + ')'",
+  "sum": "a + s*b",
+  "pr": "a*s*b",
+  "V2": "[H.L([H.int(1,1,2), H.int(sum,1,1), H.t(pr,1,'x')]), H.L([H.int(1,1,2), H.int(sum,1,1), H.t(pr,1,'x'), H.t(pr)]), H.L([H.mono(1,1,3), H.mono(sum,1,2), H.t(pr,1,'x')]), '(' + H.L([H.int(1,1,1), H.t(a,1,'x')]) + ')(' + H.L([H.int(1,1,1), H.t(s*b,1,'x')]) + ')']",
+  "g1": "H.L([H.mono(3*p,1,2), H.mono(2*a,1,1)])",
+  "x2": "x1 + 1",
+  "y3": "p*x1*x1*x1 + a*x1*x1 + c"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f1} функциясының графигі M({x0}; {y0}) нүктесі арқылы өтетін алғашқы функциясын табыңыз.",
+   "options": [
+    "{V1.0}",
+    "{V1.1}",
+    "{V1.2}",
+    "{V1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "F(x) алғашқы функциясын C тұрақтысымен жазып, F({x0}) = {y0} теңдігінен C = {C0} екенін табамыз."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f2} функциясының графигі координаталар басы арқылы өтетін алғашқы функциясын табыңыз.",
+   "options": [
+    "{V2.0}",
+    "{V2.1}",
+    "{V2.2}",
+    "{V2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаны ашып интегралдаймыз. F(0) = 0 болғандықтан C = 0."
+  },
+  {
+   "type": "number",
+   "text": "F′(x) = {g1} және F({x1}) = {y3}. F({x2}) мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "p*x2*x2*x2 + a*x2*x2 + c"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "p*x2*x2*x2 + a*x2*x2",
+     "msg": "C тұрақтысы ескерілмеді."
+    },
+    {
+     "answer": "p*x2*x2*x2 + a*x2*x2 + y3",
+     "msg": "Берілген мән бірден C бола алмайды, оны теңдеуден табу керек."
+    }
+   ],
+   "explain": "Интегралдап, C тұрақтысын F({x1}) = {y3} шартынан табамыз: C = {c}. Сонан соң x = {x2} мәнін қоямыз."
+  },
+  {
+   "type": "number",
+   "text": "f(x) = {g1} функциясының графигі M({x1}; {y3}) нүктесі арқылы өтетін алғашқы функциясы F(x) болсын. F(0) мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "c"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "y3",
+     "msg": "Нүктенің ординатасы C емес: F(x)-ке x-тің мәнін қою керек."
+    }
+   ],
+   "explain": "Интегралдап, M нүктесінің координаталарын қоямыз: C = {c}."
+  }
+ ]
+}

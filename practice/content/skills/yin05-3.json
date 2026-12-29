@@ -1,0 +1,139 @@
+{
+ "id": "yin05-3",
+ "title": "sin(kx + b) мен cos(kx + b) функцияларын интегралдау",
+ "source": "Grade 11 textbooks, yin05-3",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "g": {
+   "pick": [
+    {
+     "fn": "sin",
+     "co": "cos",
+     "z": -1
+    },
+    {
+     "fn": "cos",
+     "co": "sin",
+     "z": 1
+    }
+   ]
+  },
+  "A": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function helper() {\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => S[+c]).join(\"\");\n  const g = (a, b) => (b ? g(b, a % b) : Math.abs(a));\n  // term: coefficient n/d, numerator body, denominator body\n  const t = (n, d = 1, num = \"\", den = \"\") => { if (d < 0) { n = -n; d = -d; } const r = g(n, d) || 1; return { n: n / r, d: d / r, num, den }; };\n  const s = (m) => {\n    const a = Math.abs(m.n);\n    if (m.den) return a + \"/\" + (m.d === 1 ? m.den : \"(\" + m.d + (m.two ? m.den.slice(1, -1) : m.den) + \")\");\n    if (m.d === 1) return (a === 1 && m.num ? \"\" : a) + m.num;\n    return \"(\" + a + \"/\" + m.d + \")\" + m.num;\n  };\n  const L = (list) => list.filter((m) => m.n !== 0).map((m, i) => (i === 0 ? (m.n < 0 ? \"−\" : \"\") : m.n < 0 ? \" − \" : \" + \") + s(m)).join(\"\") || \"0\";\n  const F = (list) => L(list) + \" + C\";\n  const w = (v) => (v.length > 1 ? \"(\" + v + \")\" : v);\n  // body of v^(p/q), p > 0\n  const pw = (p, q, v) => {\n    const m = Math.floor(p / q), r = p % q;\n    const base = m ? w(v) + (m > 1 ? sup(m) : \"\") : \"\";\n    let root = \"\";\n    if (r) root = q === 2 ? \"√\" + w(v) : r === 1 ? \"∛\" + w(v) : \"∛(\" + w(v) + \"²)\";\n    return { str: base + root, two: base !== \"\" && root !== \"\" };\n  };\n  // (n/d)·v^(p/q)\n  const mono = (n, d, p, q = 1, v = \"x\") => {\n    if (p === 0) return t(n, d);\n    const b = pw(Math.abs(p), q, v);\n    return p > 0 ? t(n, d, b.str) : { ...t(n, d, \"\", b.two ? \"(\" + b.str + \")\" : b.str), two: b.two };\n  };\n  // antiderivative of (n/d)·v^(p/q), where v = kx + b\n  const int = (n, d, p, q = 1, v = \"x\", k = 1) => mono(n * q, d * (p + q) * k, p + q, q, v);\n  // derivative of (n/d)·v^(p/q)\n  const dif = (n, d, p, q = 1, v = \"x\", k = 1) => mono(n * p * k, d * q, p - q, q, v);\n  const lin = (k, b, v = \"x\") => {\n    const kx = (Math.abs(k) === 1 ? \"\" : Math.abs(k)) + v;\n    if (k < 0) return b + \" − \" + kx;\n    return kx + (b > 0 ? \" + \" + b : b < 0 ? \" − \" + -b : \"\");\n  };\n  // fn(arg) with an optional power: sin x, cos 3x, sin(2x − 1), cos²4x\n  const tr = (fn, arg, p = 1) => {\n    const simple = /^\\d*x$/.test(arg);\n    return fn + (p > 1 ? sup(p) : \"\") + (simple ? (p > 1 ? \"\" : \" \") + arg : \"(\" + arg + \")\");\n  };\n  return { sup, t, L, F, mono, int, dif, lin, tr, g };\n})()",
+  "f1": "H.L([H.t(a,1,H.tr(g.fn,H.lin(k,0))), H.t(s*c)])",
+  "cx": "H.tr(g.co,H.lin(k,0))",
+  "V1": "[H.F([H.t(g.z*a,k,cx), H.t(s*c,1,'x')]), H.F([H.t(g.z*a,1,cx), H.t(s*c,1,'x')]), H.F([H.t(g.z*a*k,1,cx), H.t(s*c,1,'x')]), H.F([H.t(-g.z*a,k,cx), H.t(s*c,1,'x')])]",
+  "u": "s>0 ? H.lin(k,-b) : H.lin(-k,b)",
+  "kk": "s*k",
+  "f2": "H.L([H.t(a,1,H.tr(g.fn,u))])",
+  "cu": "H.tr(g.co,u)",
+  "V2": "[H.F([H.t(g.z*a,kk,cu)]), H.F([H.t(-g.z*a,kk,cu)]), H.F([H.t(g.z*a,1,cu)]), H.F([H.t(g.z*a*kk,1,cu)])]",
+  "p": "H.lin(k,0) + ' + π/' + d",
+  "f3": "H.L([H.t(a,1,H.tr(g.fn,p))])",
+  "cp": "H.tr(g.co,p)",
+  "V3": "[H.F([H.t(g.z*a,k,cp)]), H.F([H.t(-g.z*a,k,cp)]), H.F([H.t(g.z*a,1,cp)]), H.F([H.t(g.z*a,k,H.tr(g.fn,p))])]",
+  "w": "A*k"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f1} функциясының алғашқы функцияларының жалпы түрін табыңыз.",
+   "options": [
+    "{V1.0}",
+    "{V1.1}",
+    "{V1.2}",
+    "{V1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "∫f(kx + b) dx = (1/k)F(kx + b) + C. ∫sin t dt = −cos t + C, ∫cos t dt = sin t + C."
+  },
+  {
+   "type": "text",
+   "text": "Анықталмаған интегралды табыңыз: ∫{f2} dx",
+   "options": [
+    "{V2.0}",
+    "{V2.1}",
+    "{V2.2}",
+    "{V2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x-тің коэффициенті k = {kk}. ∫f(kx + b) dx = (1/k)F(kx + b) + C. ∫sin t dt = −cos t + C, ∫cos t dt = sin t + C."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f3} функциясының алғашқы функцияларының жалпы түрін табыңыз.",
+   "options": [
+    "{V3.0}",
+    "{V3.1}",
+    "{V3.2}",
+    "{V3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "∫f(kx + b) dx = (1/k)F(kx + b) + C. ∫sin t dt = −cos t + C, ∫cos t dt = sin t + C."
+  },
+  {
+   "type": "number",
+   "text": "∫{w}cos {k}x dx = A·sin {k}x + C. A санын табыңыз.",
+   "fields": [
+    {
+     "answer": "A"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "w",
+     "msg": "x-тің коэффициентіне бөлу ұмытылды."
+    },
+    {
+     "answer": "w*k",
+     "msg": "Бұл туынды алу; интегралдағанда коэффициентке бөледі."
+    }
+   ],
+   "explain": "A = {w} : {k} = {A}."
+  }
+ ]
+}

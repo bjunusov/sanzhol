@@ -1,0 +1,163 @@
+{
+ "id": "ypw06-2",
+ "title": "Түбірді рационал көрсеткішті дәреже түрінде жазу",
+ "source": "Grade 11 textbooks, ypw06-2",
+ "params": {
+  "q": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "x": {
+   "pick": [
+    "a",
+    "b",
+    "x",
+    "y",
+    "m"
+   ]
+  },
+  "ba": {
+   "pick": [
+    [
+     "(x − y)",
+     "x > y"
+    ],
+    [
+     "(a − b)",
+     "a > b"
+    ],
+    [
+     "(a + 7)",
+     "a > −7"
+    ],
+    [
+     "(2b)",
+     "b > 0"
+    ],
+    [
+     "(x + 1)",
+     "x > −1"
+    ],
+    [
+     "(3m − n)",
+     "3m > n"
+    ]
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "num": {
+   "pick": [
+    15,
+    23,
+    37,
+    41,
+    143
+   ]
+  },
+  "sm": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  }
+ },
+ "where": [
+  "p % q !== 0"
+ ],
+ "derive": {
+  "H": "(function helpers() {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  // root sign of index k; the radicand gets brackets unless it is a plain number or letter\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  const root = (k, s) => { s = String(s); const plain = /^(\\d+(,\\d+)?|[a-z])$/.test(s) || /^\\([^()]*\\)$/.test(s); return sign(k) + (plain ? s : \"(\" + s + \")\"); };\n  // v to the power e (whole)\n  const pw = (v, e) => (e === 0 ? \"1\" : e === 1 ? v : v + sup(e));\n  // v to the power p/q, reduced\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // fraction p/q as text: whole number, (a/b), with a minus in front\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // p^(a/b) written the school way: a whole number, a root, or 1 : root\n  const val = (p, a, b) => { const g = gcd(a, b) || 1; a /= g; b /= g; if (b < 0) { a = -a; b = -b; } if (a === 0) return \"1\"; const m = Math.abs(a); if (b === 1) { const x = String(p ** m); return a > 0 ? x : \"(1/\" + x + \")\"; } const r = sign(b) + (m === 1 ? p : \"(\" + p + sup(m) + \")\"); return a > 0 ? r : \"1 : \" + r; };\n  // options that are roots of one radicand: [index, exponent]; equal values are used only once\n  const roots = (s, list) => { const seen = []; const out = []; for (const [k, e] of list) { const g = gcd(k, e) || 1; const key = e / g + \"/\" + k / g; if (seen.includes(key)) continue; seen.push(key); out.push(root(k, e === 1 ? s : s + sup(e))); } return opts(out[0], out.slice(1)); };\n  return { gcd, n, sup, sign, root, pw, pq, fr, opts, val, roots };\n})()",
+  "v1": "(() => {\n      const ans = H.pq(x, p, q);\n      return { t: `${x} > 0. Бөлшек көрсеткішті дәреже түрінде жазыңдар: ${H.root(q, H.pw(x, p))}.`, o: H.opts(ans, [H.pq(x, q, p), H.pq(x, -p, q), H.pq(x, p * q, 1), H.pq(x, p, q + 1), H.pq(x, p + 1, q)]), e: `Дәреже ${p} алымына, түбір көрсеткіші ${q} бөліміне жазылады: ${ans}.` };\n    })()",
+  "v2": "(() => {\n      const [base, cond] = ba; const top = c === 1 ? \"1\" : String(c); const C = c === 1 ? \"\" : c + \" · \";\n      const ans = C + H.pq(base, -p, q);\n      return { t: `${cond}. Дәреже түрінде жазыңдар: ${top} : ${H.root(q, p === 1 ? base.slice(1, -1) : base + H.sup(p))}.`, o: H.opts(ans, [C + H.pq(base, p, q), C + H.pq(base, -q, p), C + H.pq(base, q, p), \"−\" + C + H.pq(base, p, q), C + H.pq(base, -p, q + 1)]),\n        e: `Бөлімдегі түбір теріс көрсеткішті дәреже болып алымға көшеді: ${ans}.` };\n    })()",
+  "v3": "(() => {\n      const base = x; const top = k * q + 1;\n      return { t: `${x} > 0. Дәреже түрінде жазыңдар: ${H.pw(x, k)} · ${H.root(q, x)}.`, o: H.opts(H.pq(x, top, q), [H.pq(x, k, q), H.pq(x, k + 1, q), H.pq(x, k + q, q), H.pq(x, top, 1), H.pq(x, k * q - 1, q)]), e: `${H.root(q, x)} = ${H.pq(x, 1, q)}. Негіздері бірдей, көрсеткіштерін қосамыз: ${k} + 1/${q}.` };\n    })()",
+  "v4": "(() => {\n      const m = p > 4 ? 4 : p; const isFr = c > 2; const base = isFr ? `(1/${num})` : String(num);\n      const rad = m === 1 ? base : isFr ? `${base}${H.sup(m)}` : num + H.sup(m);\n      const ans = H.pq(base, m, q);\n      return { t: `Дәреже түрінде жазыңдар: ${H.root(q, rad)}.`, o: H.opts(ans, [H.pq(base, q, m), H.pq(base, -m, q), H.pq(base, m * q, 1), H.pq(base, m, q + 1), H.pq(base, m + 1, q)]), e: `ⁿ√(aᵐ) = aᵐᐟⁿ анықтамасы бойынша: ${ans}.` };\n    })()",
+  "v5": "(() => {\n      const m = p > 4 ? 2 : p;\n      const ans = H.pq(String(sm), m, q);\n      return { t: `Дәреже түрінде жазыңдар: 1 : ${H.root(q, sm + \"⁻\" + H.sup(m))}.`, o: H.opts(ans, [H.pq(String(sm), -m, q), H.pq(String(sm), q, m), H.pq(String(sm), -q, m), H.pq(String(sm), m * q, 1), H.pq(String(sm), m, q + 1)]), e: `${H.root(q, sm + \"⁻\" + H.sup(m))} = ${H.pq(String(sm), -m, q)}. Бөлімнен алымға көшкенде таңба өзгереді: ${ans}.` };\n    })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v5.t}",
+   "options": [
+    "{v5.o.0}",
+    "{v5.o.1}",
+    "{v5.o.2}",
+    "{v5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v5.e}"
+  }
+ ]
+}

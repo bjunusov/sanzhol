@@ -1,0 +1,189 @@
+{
+ "id": "yel10-2",
+ "title": "Модулі бар логарифмдік функцияның графигі мен мәндер жиынын анықтау",
+ "source": "Grade 11 textbooks, yel10-2",
+ "params": {
+  "c": {
+   "int": [
+    -2,
+    2
+   ]
+  },
+  "t": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "g": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "kk": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "ABS": "(c,type,xmin,xmax,ylo,yhi)=>{const out=[];const f=(x)=>{const d=x-c;if(type==0)return Math.log2(Math.abs(d));if(type==1)return Math.abs(Math.log2(d));if(type==2)return Math.log2(d);return Math.abs(Math.log2(Math.abs(d)))};const r=(z)=>Math.round(z*1000)/1000;const side=(sg)=>{const pts=[];const far=sg>0?xmax-c:c-xmin;const us=new Set([1,far]);for(let i=0;i<=50;i++)us.add(Math.pow(2,ylo+(Math.log2(far)-ylo)*i/50));for(let i=1;i<=30;i++)us.add(far*i/30);const list=[...us].sort((a,b)=>a-b);for(const u of list){const y=f(c+sg*u);if(y>=ylo-1e-9&&y<=yhi+1e-9)pts.push([r(c+sg*u),r(Math.max(ylo,Math.min(yhi,y)))])}return pts};return [side(1),(type==0||type==3)?side(-1):side(1)]}",
+  "gr": "ABS(c,t,c-8,c+8,-3,4)",
+  "g1": "gr[0]",
+  "g2": "gr[1]",
+  "X": "'x'+SG(-c)",
+  "why": "['Графиктің x = '+D(c)+' түзуіне симметриялы екі тармағы бар және ол Ox осінен төмен де түседі: модуль тек аргументте.','Графиктің бір ғана тармағы бар және ол Ox осінен төмен түспейді: модуль логарифмнің сыртында.','Графиктің бір ғана тармағы бар және ол Ox осінен төмен түседі: модуль жоқ.','Графиктің x = '+D(c)+' түзуіне симметриялы екі тармағы бар және ол Ox осінен төмен түспейді: екі модуль бар.'][t]",
+  "A": "c==0?' x':'(x'+SG(-c)+')'",
+  "names": "(t)=>['y = log₂|x'+SG(-c)+'|','y = |log₂'+A+'|','y = log₂'+A,'y = |log₂|x'+SG(-c)+'||'][t]",
+  "o1": "[names(t),names((t+1)%4),names((t+2)%4),names((t+3)%4)]",
+  "b": "SB(g)",
+  "rg": "['(−∞; +∞)','[0; +∞)','(0; +∞)','(−∞; 0]']",
+  "o2": "['(−∞; +∞)','[0; +∞)','(0; +∞)','(−∞; 0]']",
+  "o3": "['[0; +∞)','(−∞; +∞)','(0; +∞)','['+k+'; +∞)']",
+  "o4": "['(−∞; '+k+']','['+k+'; +∞)','(−∞; +∞)','[0; '+k+']']",
+  "four": "['4','2','1','3']",
+  "two": "['2','4','1','3']",
+  "ax": "['x = '+D(c),'x = '+D(-c),'y = 0','y = x']",
+  "cs": "D(c)",
+  "xm": "'x'+SG(-kk)",
+  "lnh": "D(kk)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі график қай функцияның графигі?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     "c-8",
+     "c+8"
+    ],
+    "y": [
+     -3,
+     4
+    ],
+    "graphs": [
+     {
+      "points": "g1"
+     },
+     {
+      "points": "g2"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = log{b}|x − {n}| функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|x − {n}| барлық оң мәнді қабылдайды, сондықтан логарифм барлық нақты мәнді қабылдайды."
+  },
+  {
+   "type": "text",
+   "text": "y = |log{b}(x − {n})| функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сыртқы модуль теріс мәндерді оң мәндерге шағылыстырады, нөл мәні де бар."
+  },
+  {
+   "type": "text",
+   "text": "y = {k} − |log{b}|x − {n}|| функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|log{b}|x − {n}|| ≥ 0, сондықтан y ≤ {k}."
+  },
+  {
+   "type": "text",
+   "text": "|log{b}|x − {n}|| = {kk} теңдеуінің неше түбірі бар?",
+   "options": [
+    "{four.0}",
+    "{four.1}",
+    "{four.2}",
+    "{four.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "log{b}|x − {n}| = ±{kk}, ал |x − {n}| = a (a > 0) теңдеуінің екі түбірі бар. Барлығы төрт түбір."
+  },
+  {
+   "type": "text",
+   "text": "log{b}|x − {n}| = {kk} теңдеуінің неше түбірі бар?",
+   "options": [
+    "{two.0}",
+    "{two.1}",
+    "{two.2}",
+    "{two.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|x − {n}| = {g} санының {kk}-дәрежесі, модулі бар теңдеудің екі түбірі бар."
+  },
+  {
+   "type": "text",
+   "text": "y = log{b}|{X}| функциясының графигі қай түзуге қарағанда симметриялы?",
+   "options": [
+    "{ax.0}",
+    "{ax.1}",
+    "{ax.2}",
+    "{ax.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|{X}| мәні x = {cs} нүктесінен екі жаққа бірдей өседі."
+  }
+ ]
+}

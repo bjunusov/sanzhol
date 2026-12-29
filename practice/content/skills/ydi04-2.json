@@ -1,0 +1,144 @@
+{
+ "id": "ydi04-2",
+ "title": "Интегралдың қасиеттерін (жұп, тақ, үзіліс) қолдану",
+ "source": "Grade 11 textbooks, ydi04-2",
+ "params": {
+  "c": {
+   "int": [
+    2,
+    20
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "derive": {
+  "L": "(function lib() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const UV = (u) => {\n    if (u === \"\") return 1;\n    if (u === \"/π\") return 1 / Math.PI;\n    if (u[0] === \"π\") return Math.PI ** ({ \"\": 1, \"²\": 2, \"³\": 3, \"⁴\": 4, \"⁵\": 5 }[u.slice(1)]);\n    if (u[0] === \"√\") return Math.sqrt(+u.slice(1));\n    return Math.log(+u.slice(3));\n  };\n  const T = (n, d = 1, u = \"\") => [[n, d, u]];\n  const S = (...xs) => {\n    const m = new Map();\n    xs.forEach((x) => x.forEach(([n, d, u]) => { const o = m.get(u) || [0, 1]; let a = o[0] * d + n * o[1], b = o[1] * d; const k = g(a, b) * (b < 0 ? -1 : 1); m.set(u, [a / k, b / k]); }));\n    return [...m].filter((e) => e[1][0] !== 0).map(([u, [n, d]]) => [n, d, u]);\n  };\n  const M = (x, n, d = 1) => S(x.map(([a, b, u]) => [a * n, b * d, u]));\n  const D = (x, y) => S(x, M(y, -1));\n  const V = (x) => x.reduce((s, [n, d, u]) => s + (n / d) * UV(u), 0);\n  const one = (a, d, u) => {\n    const k = a === 1 ? \"\" : String(a);\n    if (u === \"\") { if (d === 1) return String(a); const w = Math.floor(a / d); return w ? w + \"(\" + (a - w * d) + \"/\" + d + \")\" : \"(\" + a + \"/\" + d + \")\"; }\n    if (u === \"/π\") return d === 1 ? a + \"/π\" : a + \"/(\" + d + \"π)\";\n    if (u[0] === \"π\") return k + u + (d > 1 ? \"/\" + d : \"\");\n    if (d === 1) return k + (k && u[0] === \"l\" ? \" \" : \"\") + u;\n    return \"(\" + a + \"/\" + d + \")\" + (u[0] === \"l\" ? \" \" : \"\") + u;\n  };\n  const str = (x) => {\n    const y = S(x);\n    if (!y.length) return \"0\";\n    y.sort((p, q) => (q[0] > 0) - (p[0] > 0));\n    return y.map(([n, d, u], i) => (i ? (n < 0 ? \" − \" : \" + \") : n < 0 ? \"−\" : \"\") + one(Math.abs(n), d, u)).join(\"\");\n  };\n  // correct option first, then three wrong ones that differ in VALUE\n  const opts = (c, list) => {\n    const out = [c];\n    const all = list.concat([M(c, -1), M(c, 2), M(c, 1, 2), S(c, T(1)), D(c, T(1)), M(c, 3), S(c, T(2))]);\n    for (const x of all) if (out.length < 4 && out.every((y) => Math.abs(V(x) - V(y)) > 1e-7)) out.push(x);\n    return out.map(str);\n  };\n  // angles are counted in twelfths of π\n  const sin = (k) => {\n    k = ((k % 24) + 24) % 24;\n    if (k > 12) return M(sin(k - 12), -1);\n    if (k > 6) k = 12 - k;\n    return { 0: [], 2: T(1, 2), 3: T(1, 2, \"√2\"), 4: T(1, 2, \"√3\"), 6: T(1) }[k];\n  };\n  const cos = (k) => sin(k + 6);\n  const tg = (k) => ({ 0: [], 2: T(1, 3, \"√3\"), 3: T(1), 4: T(1, 1, \"√3\") })[k];\n  const ctg = (k) => tg(6 - k);\n  const ang = (n, d = 12) => { if (n === 0) return \"0\"; const k = g(n, d); n /= k; d /= k; return (n < 0 ? \"−\" : \"\") + (Math.abs(n) === 1 ? \"\" : Math.abs(n)) + \"π\" + (d === 1 ? \"\" : \"/\" + d); };\n  const sm = (n, set) => String(n).split(\"\").map((c) => set[c === \"-\" ? 10 : +c]).join(\"\");\n  const I = (p, q) => \"∫\" + sm(p, \"₀₁₂₃₄₅₆₇₈₉₋\") + sm(q, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\");\n  const pw = (n) => (n === 1 ? \"\" : sm(n, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\"));\n  // polynomial written from [coefficient, \"x²\"] pairs\n  const poly = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : Math.abs(c)) + v).join(\"\") || \"0\";\n  // points under the graph y = f(x) from p to q, closed down to the Ox axis\n  const curve = (f, p, q) => Array.from({ length: 25 }, (_, i) => { const x = p + ((q - p) * i) / 24; return [x, f(x)]; });\n  const area = (f, p, q) => [[p, 0], ...curve(f, p, q), [q, 0]];\n  return { g, T, S, M, D, V, str, opts, sin, cos, tg, ctg, ang, I, pw, poly, curve, area };\n})()",
+  "c2": "2*c",
+  "o1": "['0', String(2*c), String(c), '−'+2*c]",
+  "i3": "L.I(-t,t)",
+  "i0": "L.I(0,t)",
+  "r3": "L.T(2*m*t**3,3)",
+  "o3": "L.opts(r3,[L.T(m*t**3,3), [], L.S(r3, L.T(k*t**4,2)), L.T(4*m*t**3,3)])",
+  "m3": "L.poly([[k,'x³'],[m,'x²']])",
+  "o31": "L.poly([[k,'x³']])",
+  "e31": "L.poly([[m,'x²']])",
+  "i4": "L.I(-p,q)",
+  "pn": "L.pw(n)",
+  "nl": "L.str(L.D(L.T(1,(1-n)*q**(n-1)), L.T(1,(1-n)*(-p)**(n-1))))",
+  "o4": "['Интеграл астындағы функция x = 0 нүктесінде үзілісті, сондықтан Ньютон—Лейбниц формуласын қолдануға болмайды', 'Есептеу дұрыс, интеграл '+nl+' санына тең', 'Есептеу қате, себебі интеграл 0-ге тең болуы керек', 'Есептеу қате, тек жауаптың таңбасын ауыстыру керек']",
+  "o5": "[L.I(u,u+q)+' dx/x'+L.pw(2), L.I(-u,q)+' dx/x'+L.pw(2), L.I(-u,q)+' dx/x', L.I(0,q)+' dx/x'+L.pw(3)]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) — тақ функция және ∫₀ᵃ f(x) dx = {c}, мұндағы a > 0. ∫₋ₐᵃ f(x) dx интегралы неге тең?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тақ функцияның симметриялы аралықтағы интегралы нөлге тең."
+  },
+  {
+   "type": "number",
+   "text": "f(x) — жұп функция және {i3} f(x) dx = {c2}. {i0} f(x) dx интегралы неге тең?",
+   "fields": [
+    {
+     "answer": "c"
+    }
+   ],
+   "explain": "Жұп функция үшін симметриялы аралықтағы интеграл оң жақ жартысындағы интегралдан 2 есе үлкен, сондықтан жауабы {c}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "4*c",
+     "msg": "Жарты аралықтағы интеграл екі есе кіші болады."
+    },
+    {
+     "field": 0,
+     "answer": "2*c",
+     "msg": "Симметриялы аралық 0-ден басталатын аралықтан екі есе ұзын."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Интегралды есептеңіз: {i3} ({m3}) dx",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{o31} — тақ функция, оның интегралы 0. {e31} — жұп функция. Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Оқушы {i4} dx/x{pn} интегралын Ньютон—Лейбниц формуласымен есептеп, {nl} деген жауап алды. Қайсысы дұрыс?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = 0 нүктесі [−{p}; {q}] аралығында жатыр, онда функция анықталмаған. Формуланы қолдануға болмайды."
+  },
+  {
+   "type": "text",
+   "text": "Қай интегралды Ньютон—Лейбниц формуласымен есептеуге болады?",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Интегралдау аралығында функция үзіліссіз болуы керек: x = 0 аралыққа кірмеуі тиіс."
+  }
+ ]
+}

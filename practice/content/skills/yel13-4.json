@@ -1,0 +1,153 @@
+{
+ "id": "yel13-4",
+ "title": "Бөліктеп интегралдау",
+ "source": "Grade 11 textbooks, yel13-4",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "tr": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "b*k!==a",
+  "b*k+a!==0"
+ ],
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "U": "(s)=>{s=String(s);return /^[0-9x+−\\- ]+$/.test(s)?s.replace(/ /g,'').split('').map(c=>({'+':'⁺','−':'⁻','-':'⁻',x:'ˣ'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):'^('+s+')'}",
+  "Ex": "(s)=>'e'+U(s)",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "T": "(n,d,s)=>{s=s||'';if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;if(!n)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1&&s?'':m)+s+(d===1?'':'/'+d)}",
+  "R": "(n,d,den)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const simple=/^(x|[a-z]²?)$/.test(den)||/^\\([^()]*(\\([^()]*\\))?[^()]*\\)²?$/.test(den);const b=d===1?(simple?den:'('+den+')'):'('+d+(/ [+−] /.test(den)&&!simple?'('+den+')':(/^l/.test(den)?' ':'')+den)+')';return (n<0?'−':'')+Math.abs(n)+' / '+b}",
+  "Co": "(n,d,s)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const m=Math.abs(n);const c=d===1?(m===1?'':m+(/^l/.test(s)?' ':'')):'('+m+'/'+d+')'+(/^l/.test(s)?' ':'');return (n<0?'−':'')+c+s}",
+  "J": "(...a)=>a.reduce((s,t)=>{t=String(t);if(!t||t==='0')return s;if(!s)return t;return t[0]==='−'?s+' − '+t.slice(1):s+' + '+t},'')||'0'",
+  "ek": "Ex(k===1?'x':k+'x')",
+  "lin": "P([[a,'x'],[b,'']])",
+  "W": "(t)=>ek+'('+t+') + C'",
+  "o1": "[W(J(T(a,k,'x'), T(b*k-a,k*k,''))), W(J(T(a,k,'x'), T(b*k+a,k*k,''))), W(J(T(a,k,'x'), T(b,k,''))), W(J(T(a,2*k,'x²'), T(b,k,'x')))]",
+  "X": "n===0?'x':'x'+U(n+1)",
+  "lk": "'ln '+j+'x'",
+  "first": "n===0?'x '+lk:T(1,n+1,X)+' · '+lk",
+  "q2": "n===0?lk:(n===1?'x':'x'+U(n))+' · '+lk",
+  "o2": "[first+' − '+T(1,(n+1)*(n+1),X)+' + C', first+' + '+T(1,(n+1)*(n+1),X)+' + C', first+' − '+(n===0?j+'x':T(1,n+1,X))+' + C', first+' + C']",
+  "D": "p===2?'x':'x'+U(p-1)",
+  "r": "p-1",
+  "den": "(z)=>z===1?D:'('+z+D+')'",
+  "o3": "['−ln x / '+den(r)+' − 1 / '+den(r*r)+' + C', '−ln x / '+den(r)+' + 1 / '+den(r*r)+' + C', 'ln x / '+den(r)+' + 1 / '+den(r*r)+' + C', '−ln x / '+den(r)+' + C']",
+  "XP": "'x'+U(p)",
+  "em": "Ex(m===1?'x':m+'x')",
+  "mm": "m===1?'':m+' '",
+  "m2": "m*m+1",
+  "other": "tr==='sin'?'cos':'sin'",
+  "body": "tr==='sin'?mm+'sin x − cos x':mm+'cos x + sin x'",
+  "flip": "tr==='sin'?mm+'sin x + cos x':mm+'cos x − sin x'",
+  "o4": "[em+'('+body+') / '+m2+' + C', em+'('+flip+') / '+m2+' + C', em+'('+body+') + C', em+' · '+(tr==='sin'?'(−cos x)':'sin x')+' / '+(m===1?2:m)+' + C']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "∫ ({lin}){ek} dx интегралын бөліктеп интегралдау әдісімен есептеңдер.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {lin}, dv = {ek} dx деп аламыз. ∫ u dv = uv − ∫ v du. Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "∫ {q2} dx интегралын бөліктеп интегралдау әдісімен есептеңдер (x > 0).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {lk}, ал қалған бөлігін dv деп аламыз: du = dx / x. ∫ u dv = uv − ∫ v du. Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "∫ (ln x / {XP}) dx интегралын есептеңдер (x > 0).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = ln x, dv = dx / {XP} деп алып, бөліктеп интегралдаймыз. Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "∫ {em} · {tr} x dx интегралын есептеңдер.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі рет бөліктеп интегралдағанда бастапқы интеграл қайта шығады. Оны теңдеудің бір жағына жинап, {m2} санына бөлеміз: {o4.0}."
+  }
+ ]
+}

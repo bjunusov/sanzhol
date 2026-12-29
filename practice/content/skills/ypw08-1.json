@@ -1,0 +1,218 @@
+{
+ "id": "ypw08-1",
+ "title": "Негіздері бірдей рационал дәрежелерді көбейту және бөлу",
+ "source": "Grade 11 textbooks, ypw08-1",
+ "params": {
+  "x": {
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "x",
+    "y"
+   ]
+  },
+  "a": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    -1,
+    -2
+   ]
+  },
+  "b": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    1,
+    5,
+    -1,
+    7
+   ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    3,
+    6,
+    4,
+    7
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    6,
+    5
+   ]
+  },
+  "ba": {
+   "pick": [
+    [
+     "(x + y)",
+     "x + y > 0"
+    ],
+    [
+     "(a − b)",
+     "a > b"
+    ],
+    [
+     "(m + n)",
+     "m + n > 0"
+    ],
+    [
+     "(2a + 1)",
+     "a > 0"
+    ]
+   ]
+  },
+  "two": {
+   "pick": [
+    [
+     "a",
+     "x"
+    ],
+    [
+     "b",
+     "y"
+    ],
+    [
+     "m",
+     "n"
+    ],
+    [
+     "p",
+     "q"
+    ]
+   ]
+  },
+  "dm": {
+   "pick": [
+    2,
+    4,
+    6,
+    8,
+    52,
+    72
+   ]
+  },
+  "dn": {
+   "pick": [
+    -50,
+    -10,
+    -8,
+    -5,
+    3,
+    7,
+    12
+   ]
+  },
+  "dk": {
+   "pick": [
+    3,
+    6,
+    9,
+    11,
+    14
+   ]
+  },
+  "dq": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function helpers() {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  // root sign of index k; the radicand gets brackets unless it is a plain number or letter\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  const root = (k, s) => { s = String(s); const plain = /^(\\d+(,\\d+)?|[a-z])$/.test(s) || /^\\([^()]*\\)$/.test(s); return sign(k) + (plain ? s : \"(\" + s + \")\"); };\n  // v to the power e (whole)\n  const pw = (v, e) => (e === 0 ? \"1\" : e === 1 ? v : v + sup(e));\n  // v to the power p/q, reduced\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // fraction p/q as text: whole number, (a/b), with a minus in front\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // p^(a/b) written the school way: a whole number, a root, or 1 : root\n  const val = (p, a, b) => { const g = gcd(a, b) || 1; a /= g; b /= g; if (b < 0) { a = -a; b = -b; } if (a === 0) return \"1\"; const m = Math.abs(a); if (b === 1) { const x = String(p ** m); return a > 0 ? x : \"(1/\" + x + \")\"; } const r = sign(b) + (m === 1 ? p : \"(\" + p + sup(m) + \")\"); return a > 0 ? r : \"1 : \" + r; };\n  // options that are roots of one radicand: [index, exponent]; equal values are used only once\n  const roots = (s, list) => { const seen = []; const out = []; for (const [k, e] of list) { const g = gcd(k, e) || 1; const key = e / g + \"/\" + k / g; if (seen.includes(key)) continue; seen.push(key); out.push(root(k, e === 1 ? s : s + sup(e))); } return opts(out[0], out.slice(1)); };\n  return { gcd, n, sup, sign, root, pw, pq, fr, opts, val, roots };\n})()",
+  "f": "(() => ({ e: (v, k) => (k < 0 ? v + H.sup(k) : H.pw(v, k)) }))()",
+  "v1": "(() => {\n      const top = a * q * r + b * p * r + c * p * q, bot = p * q * r; const ans = H.pq(x, top, bot);\n      return { t: `${x} > 0. Ықшамдаңдар: ${H.pq(x, a, p)} · ${H.pq(x, b, q)} · ${H.pq(x, c, r)}.`, o: H.opts(ans, [H.pq(x, a + b + c, p + q + r), H.pq(x, a * b * c, bot), H.pq(x, a + b + c, bot), H.pq(x, a * q * r + b * p * r - c * p * q, bot), H.pq(x, -top, bot), H.pq(x, top + 1, bot)]),\n        e: `Негіздері бірдей дәрежелерді көбейткенде көрсеткіштері қосылады: ${ans}.` };\n    })()",
+  "v2": "(() => {\n      const [base, cond] = ba; const top = a * q - b * p, bot = p * q; const ans = H.pq(base, top, bot);\n      return { t: `${cond}. Ықшамдаңдар: ${H.pq(base, a, p)} : ${H.pq(base, b, q)}.`, o: H.opts(ans, [H.pq(base, a * q + b * p, bot), H.pq(base, a * q, b * p), H.pq(base, a - b, p - q || 1), H.pq(base, -top, bot), H.pq(base, a * b, bot), H.pq(base, top + 1, bot)]),\n        e: `Бөлгенде көрсеткіштер азайтылады: ${ans}.` };\n    })()",
+  "v3": "(() => {\n      const [u, v] = two; const t1 = a * q + p, b1 = p * q, t2 = b * r + q, b2 = q * r;\n      const g = (A, B, C, D) => [H.pq(u, A, B), H.pq(v, C, D)].filter((s) => s !== \"1\").join(\" · \") || \"1\";\n      const ans = g(t1, b1, t2, b2);\n      return { t: `${u} > 0, ${v} > 0. Ықшамдаңдар: ${H.pq(u, a, p)} · ${H.pq(v, b, q)} · ${H.pq(u, 1, q)} · ${H.pq(v, 1, r)}.`, o: H.opts(ans, [g(a + 1, p + q, b + 1, q + r), g(a, p * q, b, q * r), g(t1 + 1, b1, t2, b2), g(t2, b2, t1, b1), g(a * q - p, b1, b * r - q, b2), g(t1, b1, t2 + 1, b2)]),\n        e: `Тек негіздері бірдей дәрежелердің көрсеткіштері қосылады: ${ans}.` };\n    })()",
+  "v4": "(() => {\n      const top = a * q * r + b * p * r - c * p * q, bot = p * q * r; const ans = H.pq(x, top, bot);\n      return { t: `${x} > 0. Ықшамдаңдар: (${H.pq(x, a, p)} · ${H.pq(x, b, q)}) : ${H.pq(x, c, r)}.`, o: H.opts(ans, [H.pq(x, a * q * r + b * p * r + c * p * q, bot), H.pq(x, a * b * r, p * q * c), H.pq(x, a + b - c, p + q - r || 1), H.pq(x, -top, bot), H.pq(x, a + b - c, bot), H.pq(x, top + 1, bot)]),\n        e: `Көбейткенде көрсеткіштерді қосамыз, бөлгенде азайтамыз: ${ans}.` };\n    })()",
+  "v5": "(() => {\n  const d = (v) => H.n(v / 10);\n  const top = dq ? dm + dn - 10 - dk : dm + dn + dk;\n  const ex = dq ? `(${x}ᵐ · ${x}ⁿ) : (${x} · ${x}ᵏ)` : `${x}ᵐ · ${x}ⁿ · ${x}ᵏ`;\n  const P = (v) => H.pq(x, v, 10);\n  return { t: `${x} > 0. Ықшамдаңдар: ${ex}, мұндағы m = ${d(dm)}, n = ${d(dn)}, k = ${d(dk)}.`,\n    o: H.opts(P(top), [P(dq ? dm + dn - 10 + dk : dm + dn - dk), P(-top), P(dq ? dm + dn - dk : dm - dn + dk), P(top + 10), P(top - 10), P(top + 2)]),\n    e: dq ? `Бөлімдегі ${x} санының көрсеткіші 1. Көрсеткіштер: m + n − 1 − k = ${d(top)}, яғни ${P(top)}.` : `Негіздері бірдей, көрсеткіштерін қосамыз: m + n + k = ${d(top)}, яғни ${P(top)}.` };\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v5.t}",
+   "options": [
+    "{v5.o.0}",
+    "{v5.o.1}",
+    "{v5.o.2}",
+    "{v5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v5.e}"
+  }
+ ],
+ "where": [
+  "dq ? dm + dn - 10 - dk !== 0 : dm + dn + dk !== 0"
+ ]
+}

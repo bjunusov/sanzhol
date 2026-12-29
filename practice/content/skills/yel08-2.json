@@ -1,0 +1,254 @@
+{
+ "id": "yel08-2",
+ "title": "Бірнеше шарты бар логарифмдік функцияның анықталу облысын табу",
+ "source": "Grade 11 textbooks, yel08-2",
+ "params": {
+  "B": {
+   "pick": [
+    {
+     "s": "₂",
+     "g": 1
+    },
+    {
+     "s": "₃",
+     "g": 1
+    },
+    {
+     "s": "₅",
+     "g": 1
+    },
+    {
+     "s": "₀,₅",
+     "g": 0
+    },
+    {
+     "s": "₍₁⁄₃₎",
+     "g": 0
+    },
+    {
+     "s": "₇",
+     "g": 1
+    }
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    6,
+    12
+   ]
+  },
+  "kk": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "mm": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "pp": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "dd": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "gq": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "gd": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "fa": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "ga": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "gb": {
+   "int": [
+    2,
+    6
+   ]
+  }
+ },
+ "where": [
+  "mm>kk+2",
+  "t!=-p",
+  "t>-p",
+  "b>c",
+  "c*c!=b"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "q": "D(t*k)",
+  "o1": "[DOM(x=>x>=-p&&x<t-1e-9,[-p,t]), DOM(x=>x>=-p&&x<=t,[-p,t]), DOM(x=>x>-p&&x<t-1e-9,[-p,t]), DOM(x=>x<t-1e-9,[t]), DOM(x=>x>=-p&&x>t,[-p,t])]",
+  "lin": "LIN(-k,k*t)",
+  "C": "c*c",
+  "o2": "[DOM(x=>x*x>c*c+1e-9&&x<=b,[-c,c,b]), DOM(x=>x*x>c*c+1e-9&&x<b-1e-9,[-c,c,b]), DOM(x=>x>c&&x<=b,[-c,c,b]), DOM(x=>x*x<c*c-1e-9&&x<=b,[-c,c,b]), DOM(x=>x*x>c*c+1e-9,[-c,c])]",
+  "kx": "SB('x')+'₋'+SB(kk)",
+  "K": "LIN(1,-kk)",
+  "M": "LIN(-1,mm)",
+  "o3": "[DOM(x=>x>kk&&x<mm&&Math.abs(x-kk-1)>1e-9,[kk,kk+1,mm]), DOM(x=>x>kk&&x<mm,[kk,mm]), DOM(x=>x<mm&&Math.abs(x-kk-1)>1e-9,[kk+1,mm]), DOM(x=>x>kk+1&&x<mm,[kk+1,mm]), DOM(x=>x>kk&&Math.abs(x-kk-1)>1e-9,[kk,kk+1])]",
+  "sq": "'x² + '+(pp==1?'':pp)+'x'",
+  "o4": "[DOM(x=>x*(x+pp)>1e-9&&Math.abs(x-dd)>1e-9,[-pp,0,dd]), DOM(x=>x*(x+pp)>1e-9,[-pp,0]), DOM(x=>x>0&&Math.abs(x-dd)>1e-9,[0,dd]), DOM(x=>x*(x+pp)<-1e-9,[-pp,0]), DOM(x=>Math.abs(x-dd)>1e-9&&x*(x+pp)>=-1e-9,[-pp,0,dd])]",
+  "nd": "LIN(1,-dd)",
+  "mW": "D(-w)",
+  "W": "D(w*w)",
+  "o5": "[DOM(x=>x>-w&&x<w,[-w,w]), DOM(x=>x<w,[w]), DOM(x=>x>=-w&&x<=w,[-w,w]), DOM(x=>x>w,[w]), DOM(x=>x<-w||x>w,[-w,w])]",
+  "gp": "gq+gd",
+  "o6": "[DOM(x=>x>gq+1e-9&&Math.abs(x-gp)>1e-9,[gq,gp]), DOM(x=>x>=gq&&Math.abs(x-gp)>1e-9,[gq,gp]), DOM(x=>x>gp,[gp]), DOM(x=>x>gq+1e-9,[gq])]",
+  "bs": "LIN(1,ga)",
+  "o7": "(()=>{const u=-ga, v=1-ga, a=gb, b=-ga-1, f=x=>Math.abs(x-b)>1e-9&&(x-a)/(x-b)<-1e-9, base=x=>x>u+1e-9&&Math.abs(x-v)>1e-9, cr=[u,v,a,b]; return U4([DOM(x=>base(x)&&f(x),cr), DOM(x=>x>u+1e-9&&f(x),cr), DOM(x=>f(x),cr), DOM(x=>base(x),cr), DOM(x=>x>v+1e-9&&Math.abs(x-a)>1e-9,cr)])})()",
+  "nm": "LIN(-1,gb)",
+  "dn": "LIN(1,ga+1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = √(x + {p}) + log{B.s}({lin}) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі шарт қатар орындалады: x + {p} ≥ 0 және {lin} > 0."
+  },
+  {
+   "type": "text",
+   "text": "y = log{B.s}(x² − {C}) + √({b} − x) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x² − {C} > 0 және {b} − x ≥ 0 шарттарының қиылысуын аламыз."
+  },
+  {
+   "type": "text",
+   "text": "y = log₍{kx}₎({M}) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Негіз оң және 1-ден өзге, аргумент оң: {K} > 0, {K} ≠ 1, {M} > 0."
+  },
+  {
+   "type": "text",
+   "text": "y = ln({sq}) : ({nd}) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{sq} > 0 және бөлім нөлге тең емес: x ≠ {dd}."
+  },
+  {
+   "type": "text",
+   "text": "y = √({w} − x) + ln({W} − x²) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{w} − x ≥ 0 және {W} − x² > 0 шарттарын біріктіреміз."
+  },
+  {
+   "type": "text",
+   "text": "y = lg|x − {gp}| + 1/√(x − {gq}) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|x − {gp}| > 0, яғни x ≠ {gp}; бөлімдегі түбір үшін x − {gq} > 0."
+  },
+  {
+   "type": "text",
+   "text": "y = log₍{bs}₎(({nm}) : ({dn})) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o7.0}",
+    "{o7.1}",
+    "{o7.2}",
+    "{o7.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Үш шарт: негіз {bs} > 0, {bs} ≠ 1, ал ({nm}) : ({dn}) > 0."
+  }
+ ]
+}

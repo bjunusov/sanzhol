@@ -1,0 +1,221 @@
+{
+ "id": "yeq13-3",
+ "title": "Алмастыру арқылы теңсіздіктің бүтін шешімін табу",
+ "source": "Grade 11 textbooks, yeq13-3",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "st": {
+   "pick": [
+    {
+     "s": "<",
+     "e": 1
+    },
+    {
+     "s": "≤",
+     "e": 0
+    }
+   ]
+  },
+  "A": {
+   "pick": [
+    3,
+    5,
+    7,
+    11,
+    13
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "sh": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "B": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "Dd": {
+   "pick": [
+    4,
+    5,
+    8
+   ]
+  }
+ },
+ "where": [
+  "p+g+k<=(a>3?4:8)",
+  "h>r+sh",
+  "(h-r-sh)>3",
+  "b>2||j<4"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "q": "p+g",
+  "c1": "Math.pow(a,p+k)+Math.pow(a,q+k)",
+  "c0": "Math.pow(a,p+q+k)",
+  "ks": "SP(k)",
+  "big": "q-st.e",
+  "small": "p+st.e",
+  "BB": "A*Math.pow(2,h)",
+  "hs": "SP(h)",
+  "V": "(h-r-sh)/3",
+  "big2": "Math.ceil(V-1e-9)-1",
+  "N": "Math.pow(b,2*m)*j",
+  "C": "Dd+B*N",
+  "e3": "'ˣ'+SP('+'+r)",
+  "e4": "SP('−2x−'+sh)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{a}²ˣ⁺{ks} − {c1} · {a}ˣ + {c0} {st.s} 0 теңсіздігін қанағаттандыратын x-тің ең үлкен бүтін мәнін табыңдар.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "big"
+    }
+   ],
+   "explain": "t = {a}ˣ алмастыруынан кейін {p} мен {q} аралығы шығады. Ең үлкен бүтін мән: {big}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "q-1+st.e",
+     "msg": "Теңсіздік белгісіне қарай аралық шеті кіре ме, соны тексеріңдер."
+    },
+    {
+     "field": 0,
+     "answer": "Math.pow(a,q)-st.e",
+     "msg": "Бұл t-ның мәні, x-ке оралу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{a}²ˣ⁺{ks} − {c1} · {a}ˣ + {c0} {st.s} 0 теңсіздігін қанағаттандыратын x-тің ең кіші бүтін мәнін табыңдар.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "small"
+    }
+   ],
+   "explain": "t = {a}ˣ алмастыруынан кейін {p} мен {q} аралығы шығады. Ең кіші бүтін мән: {small}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p+1-st.e",
+     "msg": "Теңсіздік белгісіне қарай аралық шеті кіре ме, соны тексеріңдер."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{A} · 2{e3} − {BB} · 2{e4} < 0 теңсіздігін қанағаттандыратын x-тің ең үлкен бүтін мәнін табыңдар.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "big2"
+    }
+   ],
+   "explain": "{BB} = {A} · 2{hs}. Сонда x + {r} < {h} − 2x − {sh}, яғни 3x < {h} − {r} − {sh}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "big2+1",
+     "msg": "Теңсіздік қатаң: шеткі мән шешімге кірмейді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{C} : {b}ˣ − {B} · {b}ˣ > {Dd} · {b}⁻ˣ теңсіздігін қанағаттандыратын x-тің ең үлкен бүтін мәнін табыңдар.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "m"
+    }
+   ],
+   "explain": "t = {b}ˣ > 0: {C} : t − {B}t > {Dd} : t, бұдан t² < {N}. {b}²ˣ < {N} болатын ең үлкен бүтін x = {m}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m+1",
+     "msg": "Бұл мәнді теңсіздікке қойып тексеріңдер."
+    },
+    {
+     "field": 0,
+     "answer": "2*m",
+     "msg": "t² бойынша емес, t = bˣ арқылы x-ті табыңдар."
+    }
+   ]
+  }
+ ]
+}

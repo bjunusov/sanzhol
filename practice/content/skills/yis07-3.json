@@ -1,0 +1,60 @@
+{
+ "id": "yis07-3",
+ "title": "Іштей сызылған сфера радиусы бойынша призма табанының қабырғасын табу",
+ "source": "Grade 11 textbooks, yis07-3",
+ "params": {
+  "R": {
+   "int": [
+    2,
+    15
+   ]
+  }
+ },
+ "derive": {
+  "T": "(t,d)=>{const M={};for(let [k,m] of t){let s=1;for(let i=2;i*i<=m;i++)while(m%(i*i)===0){m/=i*i;s*=i}M[m]=(M[m]||0)+k*s}const L=Object.keys(M).map(Number).filter(m=>M[m]).sort((a,b)=>(M[b]>0)-(M[a]>0)||b-a);const G=(a,b)=>b?G(b,a%b):Math.abs(a);let g=d;for(const m of L)g=G(g,M[m]);d/=g;let s='',v=0;for(const m of L){const k=M[m]/g,n=Math.abs(k);v+=k*Math.sqrt(m)/d;const w=m===1?String(n):(n===1?'':n)+'√'+m;s+=s?(k<0?' − ':' + ')+w:(k<0?'−':'')+w}if(d>1)s=L.length>1?'('+s+')/'+d:L[0]===1?'('+s+'/'+d+')':s+'/'+d;return {s:s||'0',v}}",
+  "O": "(list)=>{const out=[],vals=[];const add=(x)=>{const r=T(x[0],x[1]);if(out.length<4&&r.v>1e-9&&vals.every(y=>Math.abs(y-r.v)>1e-9)&&!out.includes(r.s)){out.push(r.s);vals.push(r.v)}};list.forEach(add);const c=list[0];const mul=(k,m,d)=>[c[0].map(([a,b])=>[a*k,b*m]),c[1]*d];[[2,1,1],[1,1,2],[1,2,1],[1,3,1],[3,1,1],[3,1,2],[4,1,1]].forEach(f=>add(mul(...f)));return out}",
+  "Q": "(k,m,d)=>[[[k,m===undefined?1:m]],d===undefined?1:d]",
+  "d": "2*R",
+  "o3": "O([Q(2*R,3),Q(R,3),Q(2*R,3,3),Q(6*R,3),Q(2*R)])",
+  "o6": "O([Q(2*R,3,3),Q(R,3),Q(2*R,3),Q(R),Q(R,3,3)])",
+  "o4": "O([Q(2*R),Q(R),Q(R,2),Q(2*R,2),Q(2*R,3)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Дұрыс үшбұрышты призмаға радиусы {R} см сфера іштей сызылған. Табан қабырғасын табыңдар.",
+   "options": [
+    "{o3.0} см",
+    "{o3.1} см",
+    "{o3.2} см",
+    "{o3.3} см"
+   ],
+   "answerIndex": "0",
+   "explain": "r = a√3/6, сондықтан a = 2√3 r."
+  },
+  {
+   "type": "text",
+   "text": "Дұрыс алтыбұрышты призмаға радиусы {R} см сфера іштей сызылған. Табан қабырғасын табыңдар.",
+   "options": [
+    "{o6.0} см",
+    "{o6.1} см",
+    "{o6.2} см",
+    "{o6.3} см"
+   ],
+   "answerIndex": "0",
+   "explain": "r = a√3/2, сондықтан a = 2r/√3."
+  },
+  {
+   "type": "text",
+   "text": "Дұрыс төртбұрышты призмаға радиусы {R} см сфера іштей сызылған. Табан қабырғасын табыңдар.",
+   "options": [
+    "{o4.0} см",
+    "{o4.1} см",
+    "{o4.2} см",
+    "{o4.3} см"
+   ],
+   "answerIndex": "0",
+   "explain": "Квадрат қабырғасы іштей шеңбердің диаметріне тең."
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "id": "yrv33-3",
+ "title": "Жиындардың қиылысуы мен көлем туралы практикалық есепті шешу",
+ "source": "Grade 11 textbooks, RV33-3",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const S=10*h.r(8,30), hgt=h.r(6,15), up=h.r(2,8), W={S,h:hgt,V:S*hgt,up,det:S*up,hh:hgt+h.r(2,9)};\n  W.v2=S*W.hh; W.up2=h.r(2,9); W.det2=S*W.up2; W.wrong=S*(hgt+up);\n  let G;\n  while(true){\n    const o=h.seq(1,3).map(()=>h.r(5,25)), e=h.seq(1,3).map(()=>h.r(3,15)), t=h.r(3,20);\n    const [ko,ao,mo]=o,[ka,am,km]=e;\n    const K=ko+ka+km+t, A=ao+ka+am+t, M=mo+am+km+t, total=ko+ao+mo+ka+am+km+t;\n    G={total,K,A,M,t,KA:ka+t,AM:am+t,ans:km+t,only:km}; break;\n  }\n  const b=h.r(4,14), de=h.r(3,14), fr=h.r(3,14);\n  const L={g:de+b,f:fr+b,b,total:de+fr+b,sum:de+fr+2*b};\n  const F={ok:'n(A) + n(B) + n(C) − n(A∩B) − n(A∩C) − n(B∩C) + n(A∩B∩C)',\n    w1:'n(A) + n(B) + n(C) − n(A∩B) − n(A∩C) − n(B∩C)',\n    w2:'n(A) + n(B) + n(C) − n(A∩B∩C)',\n    w3:'n(A) + n(B) + n(C) − n(A∩B) − n(A∩C) − n(B∩C) − n(A∩B∩C)'};\n  let U; do{ U={a:h.r(10,30),b:h.r(10,30),c:h.r(3,9)}; }while(U.c>=Math.min(U.a,U.b));\n  U.ans=U.a+U.b-U.c; U.sum=U.a+U.b;\n  return {W,G,L,F,U};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Тік параллелепипед пішінді ыдысқа {d.W.V} см³ су құйғанда, судың биіктігі {d.W.h} см болды. Ыдысқа тетік салғанда (ол толық батты) су деңгейі {d.W.up} см көтерілді. Тетіктің көлемі неге тең?",
+   "fields": [
+    {
+     "unit": "см³",
+     "answer": "d.W.det"
+    }
+   ],
+   "explain": "Табанының ауданы {d.W.V} : {d.W.h} = {d.W.S} см². Тетік көлемі {d.W.S} · {d.W.up} = {d.W.det} см³.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.W.wrong",
+     "msg": "Бұл судың тетікпен бірге алатын көлемі. Тек көтерілген бөлікті алыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Тік параллелепипед пішінді ыдыста {d.W.V} см³ судың биіктігі {d.W.h} см. 1) Судың биіктігі {d.W.hh} см болса, көлемі қанша болады? 2) Көлемі {d.W.det2} см³ тетік толық батса, су деңгейі неше сантиметрге көтеріледі?",
+   "fields": [
+    {
+     "label": "Көлемі",
+     "unit": "см³",
+     "answer": "d.W.v2"
+    },
+    {
+     "label": "Көтерілуі",
+     "unit": "см",
+     "answer": "d.W.up2"
+    }
+   ],
+   "explain": "Табанының ауданы {d.W.S} см². Көлемі {d.W.v2} см³, көтерілуі {d.W.det2} : {d.W.S} = {d.W.up2} см."
+  },
+  {
+   "type": "number",
+   "text": "{d.G.total} сыйлық жиынтығының әрқайсысында кәмпит, алма, мандарин үшеуінің кем дегенде біреуі бар. Кәмпит {d.G.K}, алма {d.G.A}, мандарин {d.G.M} жиынтықта бар. Үшеуі де {d.G.t} жиынтықта, кәмпит пен алма {d.G.KA} жиынтықта, алма мен мандарин {d.G.AM} жиынтықта бар. Кәмпит пен мандарин бар жиынтықтар нешеу?",
+   "fields": [
+    {
+     "answer": "d.G.ans"
+    }
+   ],
+   "explain": "{d.G.total} = {d.G.K} + {d.G.A} + {d.G.M} − {d.G.KA} − {d.G.AM} − x + {d.G.t}, бұдан x = {d.G.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.G.only",
+     "msg": "Үшеуі де бар жиынтықтар да кәмпит пен мандаринге кіреді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Сыныпта барлық оқушы ағылшын тілін оқиды, әрі әрқайсысы неміс не француз тілінің кемінде біреуін оқиды. Неміс тілін {d.L.g}, француз тілін {d.L.f}, екеуін де {d.L.b} оқушы оқиды. Сыныпта неше оқушы бар?",
+   "fields": [
+    {
+     "answer": "d.L.total"
+    }
+   ],
+   "explain": "{d.L.g} + {d.L.f} − {d.L.b} = {d.L.total}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.L.g+d.L.f",
+     "msg": "Екі тілді оқитындар екі рет саналды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Кез келген ақырлы A, B, C жиындары үшін n(A∪B∪C) неге тең?",
+   "options": [
+    "{d.F.ok}",
+    "{d.F.w1}",
+    "{d.F.w2}",
+    "{d.F.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қосып, жұп қиылысуларды азайтамыз, үш есе азайып кеткен ортақ бөлікті қайта қосамыз."
+  },
+  {
+   "type": "number",
+   "text": "n(A) = {d.U.a}, n(B) = {d.U.b}, n(A∩B) = {d.U.c}. n(A∪B) неге тең?",
+   "fields": [
+    {
+     "answer": "d.U.ans"
+    }
+   ],
+   "explain": "n(A∪B) = n(A) + n(B) − n(A∩B) = {d.U.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.U.sum",
+     "msg": "Қиылысуды азайтуды ұмытпаңыз."
+    }
+   ]
+  }
+ ]
+}

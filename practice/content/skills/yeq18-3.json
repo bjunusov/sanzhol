@@ -1,0 +1,254 @@
+{
+ "id": "yeq18-3",
+ "title": "Көрсеткіштік-логарифмдік теңсіздікті шешу",
+ "source": "Grade 11 textbooks, yeq18-3",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "c": 2,
+     "n": 2,
+     "b": 3
+    },
+    {
+     "c": 3,
+     "n": 2,
+     "b": 2
+    },
+    {
+     "c": 2,
+     "n": 1,
+     "b": 3
+    },
+    {
+     "c": 5,
+     "n": 1,
+     "b": 2
+    },
+    {
+     "c": 2,
+     "n": 2,
+     "b": 2
+    },
+    {
+     "c": 3,
+     "n": 1,
+     "b": 5
+    }
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "<",
+     "o": "<"
+    }
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "op2": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "a3": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "a4": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "k4": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "op4": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  }
+ },
+ "where": [
+  "a<5||n<2"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "c": "t.c",
+  "b": "t.b",
+  "Cn": "Math.pow(t.c,t.n)",
+  "N": "Math.pow(t.b,t.n)",
+  "lb": "'log'+SB(t.b)",
+  "f1": "(x)=>{const z=Math.abs(x+q)<1e-9?NaN:(x-p)/(x+q);return Math.pow(c,LN(z)/Math.log(b))-1/Cn}",
+  "x1": "(N*p+q)/(N-1)",
+  "cr1": "[-q,p,x1]",
+  "n2": "n*n",
+  "M": "2*Math.pow(a,n*n)",
+  "la": "'log'+SB(a)",
+  "V": "Math.pow(a,n)",
+  "f2": "(x)=>{const t=LN(x)/Math.log(a);return 2*Math.pow(a,t*t)-M}",
+  "cr2": "[0,1/V,V]",
+  "s": "r+g",
+  "c2": "w-r-s",
+  "c1": "r*s-w*(r+s)",
+  "c0": "r*s*w",
+  "cube": "Math.pow(a3,3)",
+  "term": "(c,v)=>c?(c>0?' + ':' − ')+(Math.abs(c)==1&&v?'':Math.abs(c))+v:''",
+  "tail": "term(c2,'x²')+term(c1,'x')+term(c0,'')",
+  "l3": "'log'+SB(a3)",
+  "f3": "(x)=>x>1e-11?(x-r)*(x-s)*(x+w):NaN",
+  "cr3": "[0,r,s,-w]",
+  "l4": "'log'+SB(a4)",
+  "f4": "(x)=>Math.abs(x-1)<1e-9?NaN:(x-k4)*LN(x)",
+  "cr4": "[0,1,k4]",
+  "o1": "OPT(DOM(Rel(f1,op.o),cr1),[DOM((x)=>Math.abs(x+q)>1e-9&&(x-p)/(x+q)<=1/N+1e-9,cr1),DOM(Rel(f1,FL(op.o)),cr1),DOM((x)=>x<x1&&x>-q,cr1),DOM(Rel(f1,TG(op.o)),cr1)])",
+  "tn": "t.n",
+  "o2": "OPT(DOM(Rel(f2,op2.o),cr2),[DOM(Rel(f2,FL(op2.o)),cr2),DOM(Rel((x)=>x-V,op2.o),[0,V]),DOM(Rel((x)=>x*x-n*n,op2.o),[-n,n]),DOM(Rel(f2,TG(op2.o)),cr2)])",
+  "o3": "OPT(DOM(Rel(f3,op2.o),cr3),[DOM(Rel((x)=>(x-r)*(x-s)*(x+w),op2.o),cr3),DOM(Rel(f3,FL(op2.o)),cr3),DOM(Rel(f3,TG(op2.o)),cr3),DOM(Rel((x)=>x>0?(x-r)*(x-s):NaN,FL(op2.o)),cr3)])",
+  "o4": "OPT(DOM(Rel(f4,op4.o),cr4),[DOM(Rel((x)=>x>0?x-k4:NaN,op4.o),cr4),DOM(Rel(f4,FL(op4.o)),cr4),DOM(Rel(f4,TG(op4.o)),cr4),DOM(Rel((x)=>(x-k4)*(x-1),op4.o),[1,k4])])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {c}^({lb}((x − {p})/(x + {q}))) {op.s} (1/{Cn})",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(1/{Cn}) = {c}^(−{tn}), сондықтан {lb}(бөлшек) {op.s} −{tn}, яғни 0 < (x − {p})/(x + {q}) {op.s} (1/{N}). Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {a}^({la}² x) + x^({la} x) {op2.s} {M}",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x^({la} x) = {a}^({la}² x), сондықтан 2 · {a}^({la}² x) {op2.s} {M}, яғни {la}² x саны {n2} санымен салыстырылады. Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {cube}^({l3} x){tail} {op2.s} 0",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{cube}^({l3} x) = x³, x > 0. Көпмүшені көбейткішке жіктейміз: (x − {r})(x − {s})(x + {w}) {op2.s} 0. Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: x · {l4} x − {k4} : logₓ {a4} {op4.s} 0",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 : logₓ {a4} = {l4} x (x ≠ 1). Сонда (x − {k4}) · {l4} x {op4.s} 0, мұнда x > 0, x ≠ 1. Жауабы: {o4.0}."
+  }
+ ]
+}

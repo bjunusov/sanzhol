@@ -1,0 +1,194 @@
+{
+ "id": "yel06-4",
+ "title": "Күрделі логарифмдік өрнекті алмастыру арқылы ықшамдау",
+ "source": "Grade 11 textbooks, yel06-4",
+ "params": {
+  "p": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "i": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "a1": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "q1": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "lt": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "p!=r",
+  "a1!=q1"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "lp": "LG(p)",
+  "M3": "r*Math.pow(p,i)",
+  "N3": "'(' + Math.pow(p,j) + '/' + r + ')'",
+  "A3": "i+j",
+  "M4": "r*Math.pow(p,i)",
+  "N4": "r*Math.pow(p,j)",
+  "A4": "i-j",
+  "M2": "r*r*Math.pow(p,i)",
+  "N2": "r*Math.pow(p,j)",
+  "A2": "i-2*j",
+  "o3": "U4([D(A3), D(i-j), D(-A3), D(i+2*j), D(A3+1), D(2*i+j)])",
+  "o4": "U4([D(A4), D(-A4), D(i+j), D(2*i-j), D(A4+2), D(A4-1)])",
+  "o2": "U4([D(A2), D(i+2*j), D(-A2), D(i-j), D(A2+1), D(A2+3)])",
+  "A6": "-i",
+  "o6": "U4([D(-i), D(i), D(i+1), D(-i-1), D(2*i), D(-2*i)])",
+  "kk": "k*k",
+  "la": "LG(a1)",
+  "lq": "LG(q1)",
+  "lq2": "SB(q1*Math.pow(a1,k))",
+  "A": "Math.pow(b,m)",
+  "sA": "SB(Math.pow(b,m))",
+  "sb": "SB(b)",
+  "k2": "2*k",
+  "val": "Q((m*m-1)/m)",
+  "ov": "U4([Q((m*m-1)/m), Q((m*m+1)/m), Q(-(m*m-1)/m), D(m-1), Q(m-1/(m*m))])",
+  "cond": "lt?'0 < a < 1 < x':'1 < x < a'",
+  "ol": "lt?['logₐx + logₓa','−logₐx − logₓa','logₐx − logₓa','logₓa − logₐx']:['logₓa − logₐx','logₐx − logₓa','logₐx + logₓa','1']",
+  "o1": "['1 < a < x', 'a']",
+  "op": "['logₐx − logₓa','logₓa − logₐx','logₐx + logₓa','(logₐx)² − (logₓa)²']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңдар: ({lp}²{M3} + 3{lp}²{N3} + 4({lp} {M3}) · ({lp} {N3})) : ({lp} {M3} + 3{lp} {N3})",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {lp} {M3}, v = {lp} {N3} деп алсақ: u² + 4uv + 3v² = (u + v)(u + 3v). Қалғаны u + v = {lp}({M3} · {N3}) = {A3}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңдар: (2{lp}²{r} − {lp}²{M4} − ({lp} {r}) · ({lp} {M4})) : (2{lp} {r} + {lp} {M4})",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {lp} {r}, v = {lp} {M4}: 2u² − uv − v² = (2u + v)(u − v), сондықтан жауабы u − v = {lp}({r} : {M4}) = {A6}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңдар: ({lp}²{M2} − ({lp} {M2}) · ({lp} {N2}) − 2{lp}²{N2}) : ({lp} {M2} + {lp} {N2})",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {lp} {M2}, v = {lp} {N2}: u² − uv − 2v² = (u − 2v)(u + v), сондықтан жауабы u − 2v = {A2}."
+  },
+  {
+   "type": "choice",
+   "text": "Өрнектің мәнін табыңдар: ({la} {q1} + {kk}{lq} {a1} + {k2}) · ({la} {q1} − {k}log{lq2} {q1}) · {lq} {a1} − {la} {q1}",
+   "answer": "k",
+   "distractors": [
+    "k*k",
+    "2*k",
+    "k+1",
+    "k-1",
+    "1",
+    "k+2"
+   ],
+   "explain": "t = {la} {q1} деп алсақ, бірінші жақша (t + {k})² : t, екіншісі t² : (t + {k}). Көбейтіп, {lq} {a1} = 1 : t-ні қолдансақ, t + {k} − t = {k}."
+  },
+  {
+   "type": "text",
+   "text": "1 < a < x болсын. √(√((logₓa)⁴ + (logₐx)⁴ + 2) − 2) өрнегін ықшамдаңдар.",
+   "options": [
+    "{op.0}",
+    "{op.1}",
+    "{op.2}",
+    "{op.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = logₐx деп алсақ, logₓa = 1 : t. Ішкі түбір t² + 1 : t²-ге тең, ал t² + 1 : t² − 2 = (t − 1 : t)². t > 1 болғандықтан t − 1 : t > 0."
+  },
+  {
+   "type": "text",
+   "text": "√(√((log{sA} {b})⁴ + (log{sb} {A})⁴ + 2) − 2) өрнегінің мәнін табыңдар.",
+   "options": [
+    "{ov.0}",
+    "{ov.1}",
+    "{ov.2}",
+    "{ov.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бір логарифм {m}, екіншісі (1/{m}). Ішкі түбір m² + 1 : m²-ге тең, сонда жауабы {m} − (1/{m}) = {val}."
+  }
+ ]
+}

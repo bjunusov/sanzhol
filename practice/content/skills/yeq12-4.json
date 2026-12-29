@@ -1,0 +1,153 @@
+{
+ "id": "yeq12-4",
+ "title": "Көрсеткіші бөлшек-рационал теңсіздікті шешу",
+ "source": "Grade 11 textbooks, yeq12-4",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "f": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "l": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "op": {
+   "pick": [
+    ">",
+    "<",
+    "≥",
+    "≤"
+   ]
+  }
+ },
+ "where": [
+  "j!=c",
+  "k*n+l!=0",
+  "r+s!=0",
+  "s!=r",
+  "k+j!=0",
+  "j!=1",
+  "j!=c"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const map = (s, from, to) => String(s).split(\"\").map((c) => { const i = from.indexOf(c); return i < 0 ? c : to[i]; }).join(\"\");\n  const sup = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()xy\", \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣʸ\");\n  const sub = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()x\", \"₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ\");\n  const n = (v) => (v < 0 ? \"−\" : \"\") + String(Math.round(Math.abs(v) * 10000) / 10000).replace(\".\", \",\");\n  // rational number as integer or (a/b)\n  const q = (v) => { for (let d = 1; d <= 400; d++) { const m = Math.round(v * d); if (Math.abs(v * d - m) < 1e-9) return (m < 0 ? \"−\" : \"\") + (d === 1 ? String(Math.abs(m)) : \"(\" + Math.abs(m) + \"/\" + d + \")\"); } return n(v); };\n  // polynomial from [[coef, \"x²\"], ..., [const, \"\"]]\n  const P = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : n(Math.abs(c))) + v).join(\"\") || \"0\";\n  const lin = (k, m, v = \"x\") => P([[k, v], [m, \"\"]]);\n  const opts = (c, list) => { const out = [c]; for (const x of list) if (out.length < 4 && !out.includes(x)) out.push(x); return out; };\n  // solution set of g(x) op 0; crit = all points where g changes sign or is undefined\n  const iv = (g, op, crit) => {\n    const test = (x) => { const v = g(x); if (!Number.isFinite(v) || Math.abs(v) > 1e12) return false; const z = Math.abs(v) < 1e-9; return op === \">\" ? !z && v > 0 : op === \"<\" ? !z && v < 0 : op === \"≥\" ? z || v > 0 : z || v < 0; };\n    const c = [...crit].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 1e-9);\n    const seq = [];\n    for (let i = 0; i <= c.length; i++) { seq.push(test(i === 0 ? c[0] - 1.37 : i === c.length ? c[i - 1] + 1.37 : (c[i - 1] + c[i]) / 2)); if (i < c.length) seq.push(test(c[i])); }\n    const out = [];\n    for (let i = 0; i < seq.length; i++) {\n      if (!seq[i]) continue;\n      let j = i; while (j + 1 < seq.length && seq[j + 1]) j++;\n      const lp = i % 2 === 1, rp = j % 2 === 1, li = lp ? (i - 1) / 2 : i / 2 - 1, ri = rp ? (j - 1) / 2 : j / 2;\n      if (lp && i === j) out.push(\"x = \" + q(c[li]));\n      else out.push((li < 0 ? \"(−∞\" : (lp ? \"[\" : \"(\") + q(c[li])) + \"; \" + (ri >= c.length ? \"+∞)\" : q(c[ri]) + (rp ? \"]\" : \")\")));\n      i = j;\n    }\n    return out.join(\" ∪ \") || \"∅\";\n  };\n  const flip = { \">\": \"<\", \"<\": \">\", \"≥\": \"≤\", \"≤\": \"≥\" };\n  const tog = { \">\": \"≥\", \"<\": \"≤\", \"≥\": \">\", \"≤\": \"<\" };\n  // right answer first, then: sign not reversed, wrong brackets, mirrored ends, ...\n  const ivOpts = (g, op, crit) => {\n    const neg = crit.map((x) => -x);\n    return opts(iv(g, op, crit), [iv(g, flip[op], crit), iv(g, tog[op], crit), iv((x) => g(-x), op, neg), iv((x) => g(-x), flip[op], neg), iv(g, tog[flip[op]], crit), iv((x) => g(x - 1), op, crit.map((x) => x + 1)), iv((x) => g(x + 1), op, crit.map((x) => x - 1)), ...crit.flatMap((z) => [iv((x) => x - z, \">\", [z]), iv((x) => x - z, \"<\", [z])])]);\n  };\n  const root = (k, s) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\") + s;\n  const pw = (b, e) => (e >= 0 ? String(b ** e) : \"(1/\" + b ** -e + \")\");\n  const pair = (x, y) => \"(\" + x + \"; \" + y + \")\";\n  return { sup, sub, n, q, P, lin, opts, iv, ivOpts, flip, tog, root, pw, pair };\n})()",
+  "D": "((p, H) => {\n    const { a, f, m, c, j, k, l, n, r, s, op } = p;\n    // g(x) = exponent − value; small base reverses the sign\n    const sol = (g, pole, zero) => H.ivOpts(g, H.flip[op], [pole, zero]);\n    const o1 = sol((x) => m / x - c - -j, 0, m / (c - j));\n    const o2 = sol((x) => (k * x - l) / (n - x) - j, n, (l + j * n) / (k + j));\n    const o3 = sol((x) => x / (n - x) - -j, n, (j * n) / (j - 1));\n    const o4 = sol((x) => (x - r) / (x + s) - -j, -s, (r - j * s) / (1 + j));\n    const fr = \"(\" + f[0] + \"/\" + f[1] + \")\";\n    const inv = f[1] ** j + \"/\" + f[0] ** j;\n    return { e1: fr + \"^(\" + m + \"/x − \" + c + \")\", v1: \"(\" + inv + \")\", o1, e2: \"(1/\" + a + \")^((\" + H.lin(k, -l) + \") : (\" + n + \" − x))\", v2: H.pw(a, -j), o2, e3: \"(1/\" + a + \")^(x : (\" + n + \" − x))\", v3: a ** j, o3, e4: \"(1/\" + a + \")^((x − \" + r + \") : (x + \" + s + \"))\", o4, p1: \"(\" + m + \"/x − \" + c + \")\" };\n  })({a,f,m,c,j,k,l,n,r,s,op}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e1} {op} {D.v1}",
+   "options": [
+    "{D.o1.0}",
+    "{D.o1.1}",
+    "{D.o1.2}",
+    "{D.o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{D.v1} саны — ({f.0}/{f.1}) негізінің −{j} дәрежесі. Негіз 1-ден кіші, таңба өзгереді. Бөлшек теңсіздікте x-ке көбейтпей, бір жаққа жинап, интервалдар әдісін қолданамыз. Жауабы: {D.o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e2} {op} {D.v2}",
+   "options": [
+    "{D.o2.0}",
+    "{D.o2.1}",
+    "{D.o2.2}",
+    "{D.o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Негіз 1-ден кіші, таңба өзгереді. Бәрін бір жаққа көшіріп, ортақ бөлімге келтіреміз. Жауабы: {D.o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e3} {op} {D.v3}",
+   "options": [
+    "{D.o3.0}",
+    "{D.o3.1}",
+    "{D.o3.2}",
+    "{D.o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{D.v3} санын (1/{a}) негізінің теріс дәрежесі етіп жазамыз. Таңба өзгереді. Жауабы: {D.o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e4} {op} {D.v3}",
+   "options": [
+    "{D.o4.0}",
+    "{D.o4.1}",
+    "{D.o4.2}",
+    "{D.o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Оң жағы (1/{a}) негізінің −{j} дәрежесі. Таңба өзгереді, бөлімі нөл болмайды. Жауабы: {D.o4.0}."
+  }
+ ]
+}

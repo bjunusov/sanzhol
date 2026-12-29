@@ -1,0 +1,157 @@
+{
+ "id": "yrv30-1",
+ "title": "Көбейту ережесі мен алмастырулармен санау",
+ "source": "Grade 11 textbooks, RV30-1",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const fact=n=>n<=1?1:n*fact(n-1);\n  const A={a:h.r(2,6),b:h.r(2,6),c:h.r(2,6)}; A.ans=A.a*A.b*A.c; A.sum=A.a+A.b+A.c;\n  const n=h.r(4,5), ds=h.shuf([1,2,3,4,5,6,7,8,9]).slice(0,n).sort((x,y)=>x-y);\n  const B={ds:ds.join('; '),n,ans:fact(n),rep:n**n};\n  const W={w:h.r(8,25),k:h.pick([2,3])}; W.ans=1; for(let i=0;i<W.k;i++) W.ans*=W.w-i; W.rep=W.w**W.k; W.comb=h.C(W.w,W.k); W.who=W.k===2?'Екі':'Үш';\n  // numbers below 10000 from 3 digits\n  let dg,odd; do{ dg=h.shuf([1,2,3,4,5,6,7,8,9]).slice(0,3).sort((x,y)=>x-y); odd=dg.filter(x=>x%2===1).length; }while(odd===0||odd===3);\n  const E=h.r(0,1);\n  const good=E?odd:3-odd;\n  const all=[1,2,3,4].reduce((s,L)=>s+3**L,0);\n  const X={ds:dg.join('; '),all,four:81,word:E?'тақ':'жұп',part:good*(1+3+9+27)};\n  // sum of permutations\n  let S;\n  while(true){\n    const x=h.r(1,7), y=x+h.r(1,2), z=y+h.r(1,2); if(z>9) continue;\n    const m=h.pick([[x,x,y,z],[x,y,y,z],[x,y,z,z]]);\n    const set=new Set(); const go=(rest,cur)=>{ if(!rest.length) set.add(cur); rest.forEach((d,i)=>go(rest.filter((_,j)=>j!==i),cur+d)); }; go(m,'');\n    const list=[...set].map(Number), sum=list.reduce((a,b)=>a+b,0);\n    S={m:m.join('; '),count:list.length,sum,w1:sum*2,w2:m.reduce((a,b)=>a+b,0)*1111,w3:m.reduce((a,b)=>a+b,0)*6*1111,w4:sum/2,w5:sum-1111}; break;\n  }\n  const z=h.r(3,5), dz=[0].concat(h.shuf([1,2,3,4,5,6,7,8,9]).slice(0,z).sort((x,y)=>x-y));\n  const Z={ds:dz.join('; '),ans:z*z*(z-1),nozero:(z+1)*z*(z-1),rep:z*(z+1)*(z+1)};\n  const bk=2*h.r(2,5); const K={n:bk,half:bk/2,eq:h.C(bk,bk/2),any:2**bk};\n  const t=h.r(4,8); const Tn={ds:h.seq(1,t).join('; '),rep:t**3,no:t*(t-1)*(t-2)};\n  return {A,B,W,X,S,Z,K,T:Tn};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Асхана мәзірінде {d.A.a} түрлі бірінші, {d.A.b} түрлі екінші және {d.A.c} түрлі үшінші тағам бар. Әр түрден бір-бірден алып, түскі асты неше тәсілмен таңдауға болады?",
+   "fields": [
+    {
+     "answer": "d.A.ans"
+    }
+   ],
+   "explain": "Көбейту ережесі: {d.A.a} · {d.A.b} · {d.A.c} = {d.A.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.A.sum",
+     "msg": "Таңдаулар бірге жасалады, сондықтан қоспай, көбейтіңіз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{d.B.ds} цифрларынан цифрлары қайталанбайтын неше {d.B.n} таңбалы сан құрастыруға болады?",
+   "fields": [
+    {
+     "answer": "d.B.ans"
+    }
+   ],
+   "explain": "Алмастырулар саны: {d.B.n}! = {d.B.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.B.rep",
+     "msg": "Цифрлар қайталанбауы керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Жолаушылар пойызында {d.W.w} вагон бар. {d.W.who} жолаушыны әртүрлі вагондарға неше тәсілмен отырғызуға болады?",
+   "fields": [
+    {
+     "answer": "d.W.ans"
+    }
+   ],
+   "explain": "Әр келесі жолаушыға бос вагондар саны бірге азаяды: {d.W.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.W.rep",
+     "msg": "Жолаушылар әртүрлі вагонда болуы керек."
+    },
+    {
+     "field": 0,
+     "answer": "d.W.comb",
+     "msg": "Жолаушылар әртүрлі адамдар, реті маңызды."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{d.X.ds} цифрларынан (қайталауға болады) 10 000-нан кіші неше натурал сан құрастыруға болады? Олардың нешеуі {d.X.word} сан?",
+   "fields": [
+    {
+     "label": "Барлығы",
+     "answer": "d.X.all"
+    },
+    {
+     "label": "Оның {d.X.word} саны",
+     "answer": "d.X.part"
+    }
+   ],
+   "explain": "1, 2, 3 және 4 таңбалы сандарды бөлек санаймыз: 3 + 9 + 27 + 81 = {d.X.all}. Соңғы цифры {d.X.word} болатындары: {d.X.part}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.X.four",
+     "msg": "Бір, екі және үш таңбалы сандарды да санаңыз."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "{d.S.m} цифрларының орындарын барлық мүмкін тәсілмен ауыстырып, төрттаңбалы сандар құрастырылды. Барлық әртүрлі сандардың қосындысын табыңдар.",
+   "answer": "d.S.sum",
+   "distractors": [
+    "d.S.w1",
+    "d.S.w2",
+    "d.S.w3",
+    "d.S.w4",
+    "d.S.w5"
+   ],
+   "hints": [
+    "Бірдей цифрлар бар, әртүрлі сандар саны 24 емес, аз.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Әртүрлі сандар саны {d.S.count}. Әр разрядтағы цифрлардың орташа мәні төрт цифрдың орташасына тең. Қосынды: {d.S.sum}."
+  },
+  {
+   "type": "number",
+   "text": "{d.Z.ds} цифрларынан цифрлары қайталанбайтын неше үштаңбалы сан құрастыруға болады?",
+   "fields": [
+    {
+     "answer": "d.Z.ans"
+    }
+   ],
+   "explain": "Бірінші орынға 0 қоюға болмайды. Жауабы: {d.Z.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.Z.nozero",
+     "msg": "Сан 0-ден басталмайды."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{d.K.n} түрлі оқулықты екі оқушыға неше тәсілмен: 1) тең бөліп; 2) кез келген түрде үлестіріп беруге болады?",
+   "fields": [
+    {
+     "label": "1) тең бөліп",
+     "answer": "d.K.eq"
+    },
+    {
+     "label": "2) кез келген түрде",
+     "answer": "d.K.any"
+    }
+   ],
+   "explain": "1) бірінші оқушыға {d.K.half} кітап таңдаймыз: {d.K.eq}. 2) әр кітап екі оқушының біріне беріледі: {d.K.any}."
+  },
+  {
+   "type": "number",
+   "text": "{d.T.ds} цифрларынан неше үштаңбалы сан құрастыруға болады: 1) цифрлар қайталанса; 2) цифрлар қайталанбаса?",
+   "fields": [
+    {
+     "label": "1)",
+     "answer": "d.T.rep"
+    },
+    {
+     "label": "2)",
+     "answer": "d.T.no"
+    }
+   ],
+   "explain": "1) көбейтіндіде үш бірдей көбейткіш: {d.T.rep}. 2) әр орынға цифрлар саны бірге азаяды: {d.T.no}."
+  }
+ ]
+}

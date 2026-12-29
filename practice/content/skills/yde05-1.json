@@ -1,0 +1,150 @@
+{
+ "id": "yde05-1",
+ "title": "y′ = ky теңдеуін шешу",
+ "source": "Grade 11 textbooks, yde05-1",
+ "params": {
+  "k": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "A": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "n!==j",
+  "[n%2===0&&j%2===0, n%3===0&&j%3===0, n%5===0&&j%5===0].every(z=>!z)"
+ ],
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "U": "(s)=>{s=String(s);return /^[0-9x+−\\- ]+$/.test(s)?s.replace(/ /g,'').split('').map(c=>({'+':'⁺','−':'⁻','-':'⁻',x:'ˣ'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):'^('+s+')'}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Co": "(n,d,s)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const m=Math.abs(n);const c=d===1?(m===1&&s?'':m+(/^(l|s|c|a|t)/.test(s)?' ':'')):'('+m+'/'+d+')'+(/^(l|s|c|a|t)/.test(s)?' ':'');return (n<0?'−':'')+c+s}",
+  "J": "(...a)=>a.reduce((s,t)=>{t=String(t);if(!t||t==='0')return s;if(!s)return t;return t[0]==='−'?s+' − '+t.slice(1):s+' + '+t},'')||'0'",
+  "Ex": "(k)=>'e'+U((k===1?'':k===-1?'−':M(k))+'x')",
+  "ky": "Co(k,1,'y')",
+  "o1": "['y = C'+Ex(k),'y = C'+Ex(-k),'y = '+J(Ex(k),'C'),'y = '+J(Co(k,1,'x'),'C')]",
+  "c2": "'e^('+(j===1?'':j)+'x/'+n+')'",
+  "o2": "['y = C'+c2,'y = C'+Ex(n*j),'y = C'+'e^(−'+(j===1?'':j)+'x/'+n+')','y = '+J(c2,'C')]",
+  "o3": "['y = C'+Ex(-m),'y = C'+Ex(m),'y = C − '+Ex(m),'y = C'+'e^(x/'+m+')']",
+  "o4": "['y = C · eˣ','y = x + C','y = eˣ + C','y = C · e⁻ˣ']",
+  "val": "A*Math.pow(m,r)",
+  "jy": "Co(j,1,'y')",
+  "er": "Ex(r)",
+  "rs": "U(r)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y′ = {ky} теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "dy / y = {k} dx, бұдан ln |y| = {k}x + C₁, яғни {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{n}y′ = {jy} теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = ({j}/{n})y, сондықтан {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "y′ + {m}y = 0 теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = −{m}y, сондықтан {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "y′ = y теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "dy / y = dx, бұдан ln |y| = x + C₁, яғни y = C · eˣ."
+  },
+  {
+   "type": "number",
+   "text": "y′ = {r}y, y(0) = {A}. y(ln {m}) мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "val",
+     "label": "y ="
+    }
+   ],
+   "explain": "y = {A} · {er}, сондықтан y(ln {m}) = {A} · {m}{rs}.",
+   "mistakes": [
+    {
+     "answer": "A*m*r",
+     "msg": "e^({r} ln {m}) = {m}{rs}, көбейтінді емес."
+    },
+    {
+     "answer": "A*m",
+     "msg": "Көрсеткіштегі {r} санын ескеріңдер."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+{
+ "id": "ycn02-1",
+ "title": "Комплекс санды жазықтықтағы нүктемен сәйкестендіру",
+ "source": "Grade 11 textbooks, ycn02-1",
+ "params": {
+  "a": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "lab": {
+   "pick": [
+    "ABCD",
+    "BCDA",
+    "CDAB",
+    "DABC",
+    "BADC",
+    "CADB",
+    "DCBA",
+    "ACDB"
+   ]
+  },
+  "t": {
+   "pick": [
+    {
+     "n": "z̄",
+     "sx": 1,
+     "sy": -1
+    },
+    {
+     "n": "−z",
+     "sx": -1,
+     "sy": -1
+    },
+    {
+     "n": "−z̄",
+     "sx": -1,
+     "sy": 1
+    }
+   ]
+  }
+ },
+ "where": [
+  "a!==0",
+  "b!==0",
+  "Math.abs(a)!==Math.abs(b)"
+ ],
+ "derive": {
+  "n": "t=>String(Math.round(t*1e6)/1e6).replace('.',',').replace('-','−')",
+  "im": "t=>t===1?'i':t===-1?'−i':n(t)+'i'",
+  "C": "(x,y)=>y===0?n(x):x===0?im(y):n(x)+(y<0?' − ':' + ')+im(Math.abs(y))",
+  "z": "C(a,b)",
+  "L0": "lab[0]",
+  "L1": "lab[1]",
+  "L2": "lab[2]",
+  "L3": "lab[3]",
+  "tx": "t.sx*a",
+  "ty": "t.sy*b",
+  "o1": "t.sy===-1&&t.sx===1?[a,b]:[a,b]",
+  "sw": "C(b,a)",
+  "cj": "C(a,-b)",
+  "op": "C(-a,b)",
+  "na": "n(a)",
+  "nb": "n(b)",
+  "ma": "n(-a)",
+  "mb": "n(-b)",
+  "K": "[[t.sx*a,t.sy*b]].concat([[a,b],[a,-b],[-a,b],[-a,-b]].filter(p=>p[0]!==t.sx*a||p[1]!==t.sy*b))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "z = {z} санына қай нүкте сәйкес келеді?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answerIndex": "'ABCD'.indexOf(lab[0])",
+   "explain": "z = x + yi санына (x; y) нүктесі сәйкес келеді.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "xName": "Re",
+    "yName": "Im",
+    "points": [
+     {
+      "x": "a",
+      "y": "b",
+      "label": "{L0}"
+     },
+     {
+      "x": "b",
+      "y": "a",
+      "label": "{L1}"
+     },
+     {
+      "x": "a",
+      "y": "-b",
+      "label": "{L2}"
+     },
+     {
+      "x": "-a",
+      "y": "b",
+      "label": "{L3}"
+     }
+    ]
+   },
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "z = {z}. Суретте {t.n} санына қай нүкте сәйкес келеді?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answerIndex": "'ABCD'.indexOf(lab[0])",
+   "explain": "z̄ нүктесі z-ке Re осі бойынша, −z нүктесі бас нүкте бойынша, −z̄ нүктесі Im осі бойынша симметриялы.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "xName": "Re",
+    "yName": "Im",
+    "points": [
+     {
+      "x": "K[0][0]",
+      "y": "K[0][1]",
+      "label": "{L0}"
+     },
+     {
+      "x": "K[1][0]",
+      "y": "K[1][1]",
+      "label": "{L1}"
+     },
+     {
+      "x": "K[2][0]",
+      "y": "K[2][1]",
+      "label": "{L2}"
+     },
+     {
+      "x": "K[3][0]",
+      "y": "K[3][1]",
+      "label": "{L3}"
+     }
+    ]
+   },
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі M нүктесіне қай комплекс сан сәйкес келеді?",
+   "options": [
+    "{z}",
+    "{sw}",
+    "{cj}",
+    "{op}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нүктенің абсциссасы — нақты бөлік, ординатасы — жорамал бөлік.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "xName": "Re",
+    "yName": "Im",
+    "points": [
+     {
+      "x": "a",
+      "y": "b",
+      "label": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "z = {z} болса, iz санына сәйкес нүктенің координаталары қандай?",
+   "options": [
+    "({mb}; {na})",
+    "({nb}; {ma})",
+    "({nb}; {na})",
+    "({na}; {nb})"
+   ],
+   "answerIndex": "0",
+   "explain": "iz = i(x + yi) = −y + xi, сондықтан нүкте (−y; x)."
+  }
+ ]
+}

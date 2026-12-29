@@ -1,0 +1,196 @@
+{
+ "id": "yel11-1",
+ "title": "Көрсеткіштік күрделі функцияның туындысын табу",
+ "source": "Grade 11 textbooks, yel11-1",
+ "params": {
+  "k": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "m": {
+   "pick": [
+    -5,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    5,
+    7,
+    10
+   ]
+  },
+  "mm": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "kk": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "w": {
+   "pick": [
+    -7,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "c": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "ab": {
+   "pick": [
+    "2",
+    "3",
+    "5",
+    "7",
+    "0,8",
+    "((1/7))"
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "ex": "(k<0&&m>0)?SP(m)+'⁻'+(k==-1?'':SP(-k))+'ˣ':(k==1?'':k==-1?'⁻':SP(k))+'ˣ'+(m>0?'⁺':'⁻')+SP(Math.abs(m))",
+  "K": "D(k)",
+  "inner1": "LIN(k,m)",
+  "o1": "[K+'e'+ex, 'e'+ex, '('+LIN(k,m)+') · e'+ex, 'e'+ex+' : '+(k<0?'('+K+')':K)]",
+  "inner": "LIN(-kk,mm)",
+  "ex2": "SP(mm)+'⁻'+SP(kk)+'ˣ'",
+  "lnab": "ab=='((1/7))'?'ln (1/7)':'ln '+ab",
+  "o2": "['−'+kk+' · '+ab+ex2+' · '+lnab, kk+' · '+ab+ex2+' · '+lnab, '−'+kk+' · '+ab+ex2, ab+ex2+' · '+lnab]",
+  "u": "'x²'+(w>0?' + ':' − ')+Math.abs(w)+'x'",
+  "du": "'(2x'+SG(w)+')'",
+  "o3": "[du+' · '+a+'ᵘ · ln '+a, du+' · '+a+'ᵘ', a+'ᵘ · ln '+a, du+' · '+a+'ᵘ : ln '+a, '(x'+SG(w)+') · '+a+'ᵘ · ln '+a]",
+  "u4": "c+' − x³'",
+  "o4": "['−3x² · '+ab+'ᵘ · '+lnab, '3x² · '+ab+'ᵘ · '+lnab, '−3x² · '+ab+'ᵘ', ab+'ᵘ · '+lnab]",
+  "o5": "[D(k)+' ln '+a, 'ln '+a, D(k), D(k)+' : ln '+a, D(k*a)+' ln '+a]",
+  "kx": "(k<0?'⁻':'')+(Math.abs(k)==1?'':SP(Math.abs(k)))+'ˣ'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = e{ex} функциясының туындысын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(eᵘ)′ = eᵘ · u′, мұндағы u = {inner1}, u′ = {K}."
+  },
+  {
+   "type": "text",
+   "text": "y = {ab}{ex2} функциясының туындысын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(aᵘ)′ = aᵘ · ln a · u′, мұндағы u′ = −{kk}."
+  },
+  {
+   "type": "text",
+   "text": "y = {a}ᵘ, мұндағы u = {u}. y′ туындысын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(aᵘ)′ = aᵘ · ln a · u′, ал u′ = {du}."
+  },
+  {
+   "type": "text",
+   "text": "y = {ab}ᵘ, мұндағы u = {u4}. y′ туындысын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u′ = −3x², сондықтан y′ = −3x² · {ab}ᵘ · {lnab}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {a}{kx} болса, f′(0) неге тең?",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = {K} ln {a} · {a}{kx}, ал {a}⁰ = 1."
+  }
+ ]
+}

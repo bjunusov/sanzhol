@@ -1,0 +1,202 @@
+{
+ "id": "ydi06-1",
+ "title": "Интегралға сәйкес фигураны тану",
+ "source": "Grade 11 textbooks, ydi06-1",
+ "params": {
+  "f": {
+   "pick": [
+    {
+     "f": "x²",
+     "F": "(x³/3)",
+     "g": "2x"
+    },
+    {
+     "f": "x³",
+     "F": "(x⁴/4)",
+     "g": "3x²"
+    },
+    {
+     "f": "x² + 1",
+     "F": "(x³/3 + x)",
+     "g": "2x"
+    },
+    {
+     "f": "sin x",
+     "F": "−cos x",
+     "g": "cos x"
+    },
+    {
+     "f": "√x",
+     "F": "x²",
+     "g": "1/(2√x)"
+    },
+    {
+     "f": "1/x²",
+     "F": "1/x",
+     "g": "2/x³"
+    }
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "fig": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "f.f!=='sin x' || p+d<=3"
+ ],
+ "derive": {
+  "L": "(function lib() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const UV = (u) => {\n    if (u === \"\") return 1;\n    if (u === \"/π\") return 1 / Math.PI;\n    if (u[0] === \"π\") return Math.PI ** ({ \"\": 1, \"²\": 2, \"³\": 3, \"⁴\": 4, \"⁵\": 5 }[u.slice(1)]);\n    if (u[0] === \"√\") return Math.sqrt(+u.slice(1));\n    return Math.log(+u.slice(3));\n  };\n  const T = (n, d = 1, u = \"\") => [[n, d, u]];\n  const S = (...xs) => {\n    const m = new Map();\n    xs.forEach((x) => x.forEach(([n, d, u]) => { const o = m.get(u) || [0, 1]; let a = o[0] * d + n * o[1], b = o[1] * d; const k = g(a, b) * (b < 0 ? -1 : 1); m.set(u, [a / k, b / k]); }));\n    return [...m].filter((e) => e[1][0] !== 0).map(([u, [n, d]]) => [n, d, u]);\n  };\n  const M = (x, n, d = 1) => S(x.map(([a, b, u]) => [a * n, b * d, u]));\n  const D = (x, y) => S(x, M(y, -1));\n  const V = (x) => x.reduce((s, [n, d, u]) => s + (n / d) * UV(u), 0);\n  const one = (a, d, u) => {\n    const k = a === 1 ? \"\" : String(a);\n    if (u === \"\") { if (d === 1) return String(a); const w = Math.floor(a / d); return w ? w + \"(\" + (a - w * d) + \"/\" + d + \")\" : \"(\" + a + \"/\" + d + \")\"; }\n    if (u === \"/π\") return d === 1 ? a + \"/π\" : a + \"/(\" + d + \"π)\";\n    if (u[0] === \"π\") return k + u + (d > 1 ? \"/\" + d : \"\");\n    if (d === 1) return k + (k && u[0] === \"l\" ? \" \" : \"\") + u;\n    return \"(\" + a + \"/\" + d + \")\" + (u[0] === \"l\" ? \" \" : \"\") + u;\n  };\n  const str = (x) => {\n    const y = S(x);\n    if (!y.length) return \"0\";\n    y.sort((p, q) => (q[0] > 0) - (p[0] > 0));\n    return y.map(([n, d, u], i) => (i ? (n < 0 ? \" − \" : \" + \") : n < 0 ? \"−\" : \"\") + one(Math.abs(n), d, u)).join(\"\");\n  };\n  // correct option first, then three wrong ones that differ in VALUE\n  const opts = (c, list) => {\n    const out = [c];\n    const all = list.concat([M(c, -1), M(c, 2), M(c, 1, 2), S(c, T(1)), D(c, T(1)), M(c, 3), S(c, T(2))]);\n    for (const x of all) if (out.length < 4 && out.every((y) => Math.abs(V(x) - V(y)) > 1e-7)) out.push(x);\n    return out.map(str);\n  };\n  // angles are counted in twelfths of π\n  const sin = (k) => {\n    k = ((k % 24) + 24) % 24;\n    if (k > 12) return M(sin(k - 12), -1);\n    if (k > 6) k = 12 - k;\n    return { 0: [], 2: T(1, 2), 3: T(1, 2, \"√2\"), 4: T(1, 2, \"√3\"), 6: T(1) }[k];\n  };\n  const cos = (k) => sin(k + 6);\n  const tg = (k) => ({ 0: [], 2: T(1, 3, \"√3\"), 3: T(1), 4: T(1, 1, \"√3\") })[k];\n  const ctg = (k) => tg(6 - k);\n  const ang = (n, d = 12) => { if (n === 0) return \"0\"; const k = g(n, d); n /= k; d /= k; return (n < 0 ? \"−\" : \"\") + (Math.abs(n) === 1 ? \"\" : Math.abs(n)) + \"π\" + (d === 1 ? \"\" : \"/\" + d); };\n  const sm = (n, set) => String(n).split(\"\").map((c) => set[c === \"-\" ? 10 : +c]).join(\"\");\n  const I = (p, q) => \"∫\" + sm(p, \"₀₁₂₃₄₅₆₇₈₉₋\") + sm(q, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\");\n  const pw = (n) => (n === 1 ? \"\" : sm(n, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\"));\n  // polynomial written from [coefficient, \"x²\"] pairs\n  const poly = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : Math.abs(c)) + v).join(\"\") || \"0\";\n  // points under the graph y = f(x) from p to q, closed down to the Ox axis\n  const curve = (f, p, q) => Array.from({ length: 25 }, (_, i) => { const x = p + ((q - p) * i) / 24; return [x, f(x)]; });\n  const area = (f, p, q) => [[p, 0], ...curve(f, p, q), [q, 0]];\n  return { g, T, S, M, D, V, str, opts, sin, cos, tg, ctg, ang, I, pw, poly, curve, area };\n})()",
+  "q": "p+d",
+  "i1": "L.I(p,p+d)",
+  "base": "'y = 0, x = '+p+', x = '+(p+d)",
+  "o1": "['y = '+f.f+', '+base, 'y = '+f.F+', '+base, 'y = '+f.g+', '+base, 'y = '+f.f+', x = 0, y = '+p+', y = '+(p+d)]",
+  "lo": "fig===2 ? 1 : (h===1?0:1)",
+  "hi": "lo+2",
+  "fun": "fig===0 ? (x)=>x*x/2 : fig===1 ? (x)=>4*x-x*x : (x)=>x+1",
+  "cur": "fig===2 ? L.curve(fun,0,4) : L.curve(fun,0,4).map(([x,y])=>[x,y])",
+  "yt": "fig===0 ? 8 : 5",
+  "names": "['x²/2','4x − x²','x + 1']",
+  "o2": "[0,1,2].map(i=>L.I(lo,hi)+' ('+names[(fig+i)%3]+') dx').concat([L.I(lo,hi+1)+' ('+names[fig]+') dx'])",
+  "mx": "c+e",
+  "o3": "['S = '+L.I(0,c)+' f(x) dx + '+L.I(c,c+e)+' g(x) dx', 'S = '+L.I(0,c)+' f(x) dx − '+L.I(c,c+e)+' g(x) dx', 'S = '+L.I(0,c+e)+' (f(x) + g(x)) dx', 'S = '+L.I(0,c+e)+' f(x) dx']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{i1} {f.f} dx интегралы қай сызықтармен шектелген фигураның ауданына тең?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "∫ₐᵇ f(x) dx (f(x) ≥ 0) — y = f(x), y = 0, x = a, x = b сызықтарымен шектелген фигураның ауданы."
+  },
+  {
+   "type": "text",
+   "text": "Боялған фигураның ауданы қай интегралға тең?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Фигураның үстіңгі шекарасын және x-тің өзгеру аралығын анықтаймыз: {o2.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     5
+    ],
+    "y": [
+     0,
+     "yt"
+    ],
+    "xName": "x",
+    "yName": "y",
+    "graphs": [
+     {
+      "points": "cur"
+     }
+    ],
+    "polygons": [
+     {
+      "points": "L.area(fun,lo,hi)",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте [0; {c}] аралығында y = f(x) графигі өседі, [{c}; {mx}] аралығында y = g(x) графигі кемиді. Боялған фигураның ауданы қалай табылады?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Фигура екі бөліктен тұрады, олардың аудандары қосылады.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     "c+e+1"
+    ],
+    "y": [
+     0,
+     "c+2"
+    ],
+    "xName": "x",
+    "yName": "y",
+    "polygons": [
+     {
+      "points": "[[0,0],[0,1],[c,c+1],[c+e,c+1-e],[c+e,0]]",
+      "fill": true
+     }
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       1
+      ],
+      "to": [
+       "c",
+       "c+1"
+      ],
+      "label": "f"
+     },
+     {
+      "from": [
+       "c",
+       "c+1"
+      ],
+      "to": [
+       "c+e",
+       "c+1-e"
+      ],
+      "label": "g"
+     }
+    ]
+   }
+  }
+ ]
+}

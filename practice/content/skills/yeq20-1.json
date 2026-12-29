@@ -1,0 +1,182 @@
+{
+ "id": "yeq20-1",
+ "title": "Теңсіздіктегі түрлендірудің қатесін табу және дәлелдеу",
+ "source": "Grade 11 textbooks, yeq20-1",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "pr": {
+   "pick": [
+    {
+     "a": 2,
+     "b": 5
+    },
+    {
+     "a": 3,
+     "b": 4
+    },
+    {
+     "a": 2,
+     "b": 6
+    },
+    {
+     "a": 3,
+     "b": 5
+    },
+    {
+     "a": 4,
+     "b": 5
+    },
+    {
+     "a": 2,
+     "b": 7
+    }
+   ]
+  }
+ },
+ "where": [
+  "k!=a&&k!=a*a",
+  "d!=Math.pow(a,n)"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "li": "'log'+SB(1)+'/'+SB(a)",
+  "An": "Math.pow(a,n)",
+  "cA": "c+n",
+  "la": "'log'+SB(a)",
+  "pa": "pr.a",
+  "pb": "pr.b",
+  "pab": "pr.a*pr.b",
+  "lpa": "'log'+SB(pr.a)",
+  "lpb": "'log'+SB(pr.b)",
+  "lbq": "'log'+SB(e)",
+  "E2": "e*e",
+  "n2": "n*n",
+  "sab": "pr.a+pr.b",
+  "a2": "e",
+  "b2": "e+1",
+  "la2": "'log'+SB(e)",
+  "lb2": "'log'+SB(e+1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{li}(x − {c}) > {n} болса, қай салдар дұрыс?",
+   "options": [
+    "0 < x − {c} < (1/{An})",
+    "x − {c} < (1/{An})",
+    "x − {c} > (1/{An})",
+    "0 < x − {c} < {An}"
+   ],
+   "answerIndex": "0",
+   "explain": "Негіз 1-ден кіші болғандықтан белгі өзгереді, ал аргумент оң болуы керек."
+  },
+  {
+   "type": "text",
+   "text": "{li}(x − {c}) > {li} {d} болса, қай салдар дұрыс?",
+   "options": [
+    "0 < x − {c} < {d}",
+    "x − {c} < {d}",
+    "x − {c} > {d}",
+    "0 < x < {d}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кемімелі функция: аргументтерді салыстырғанда белгі өзгереді; x − {c} > 0 шарты міндетті."
+  },
+  {
+   "type": "text",
+   "text": "ln²(x − {c}) < {n2} болса, қай салдар дұрыс?",
+   "options": [
+    "−{n} < ln(x − {c}) < {n}",
+    "ln(x − {c}) < {n}",
+    "ln(x − {c}) > −{n}",
+    "−{n2} < ln(x − {c}) < {n2}"
+   ],
+   "answerIndex": "0",
+   "explain": "t² < {n2} теңсіздігі |t| < {n} дегенге тең."
+  },
+  {
+   "type": "text",
+   "text": "{a}²ˣ − {k} · {a}ˣ ≤ 0 болса, қай салдар дұрыс?",
+   "options": [
+    "x ≤ {la} {k}",
+    "0 < x ≤ {la} {k}",
+    "x ≥ {la} {k}",
+    "x ≤ {k}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a}ˣ > 0, оған бөлсек {a}ˣ ≤ {k}. x-ке төменнен шектеу жоқ."
+  },
+  {
+   "type": "text",
+   "text": "1 : {lpa} π + 1 : {lpb} π > 2 теңсіздігін дәлелдегенде негізгі қадам қайсы?",
+   "options": [
+    "Сол жағы log_π {pab}-ге тең, ал {pab} > π²",
+    "Сол жағы log_π {sab}-ге тең, ал {sab} > π²",
+    "Сол жағы log_π {pab}-ге тең, ал {pab} > 2π",
+    "{lpa} π > 1 және {lpb} π > 1 болғандықтан қосынды 2-ден үлкен"
+   ],
+   "answerIndex": "0",
+   "explain": "1 : log_a π = log_π a, сондықтан қосынды log_π {pab}. {pab} > π² болғандықтан ол 2-ден үлкен."
+  },
+  {
+   "type": "text",
+   "text": "2 < {la2} {b2} + {lb2} {a2} < 3 теңсіздігін дәлелдегенде не істеу керек?",
+   "options": [
+    "t = {la2} {b2} деп алып, 1 < t < 2 екенін пайдаланып, t + 1/t өрнегін бағалау",
+    "t = {la2} {b2} деп алып, t + 1/t = 2 екенін көрсету",
+    "Логарифмдерді қосып, {la2}({a2} · {b2}) деп жазу",
+    "Негіздерін алып тастап, {a2} + {b2} өрнегін бағалау"
+   ],
+   "answerIndex": "0",
+   "explain": "{lb2} {a2} = 1/t. 1 < t < 2 болғанда 2 < t + 1/t < 2,5 < 3."
+  }
+ ]
+}

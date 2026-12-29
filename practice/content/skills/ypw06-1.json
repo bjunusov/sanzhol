@@ -1,0 +1,234 @@
+{
+ "id": "ypw06-1",
+ "title": "Бөлшек көрсеткішті дәрежені түбір түрінде жазу",
+ "source": "Grade 11 textbooks, ypw06-1",
+ "params": {
+  "ex": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     2,
+     7
+    ]
+   ]
+  },
+  "b": {
+   "pick": [
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23
+   ]
+  },
+  "neg": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "x": {
+   "pick": [
+    "a",
+    "c",
+    "m",
+    "x",
+    "y"
+   ]
+  },
+  "ba": {
+   "pick": [
+    [
+     "(b + 1)",
+     "b > −1"
+    ],
+    [
+     "(a − 2b)",
+     "a > 2b"
+    ],
+    [
+     "(x − y²)",
+     "x > y²"
+    ],
+    [
+     "(m + n)",
+     "m + n > 0"
+    ],
+    [
+     "(3c − 1)",
+     "3c > 1"
+    ]
+   ]
+  },
+  "dc": {
+   "pick": [
+    [
+     0.5,
+     1,
+     2
+    ],
+    [
+     1.5,
+     3,
+     2
+    ],
+    [
+     2.5,
+     5,
+     2
+    ],
+    [
+     0.75,
+     3,
+     4
+    ],
+    [
+     1.25,
+     5,
+     4
+    ],
+    [
+     0.2,
+     1,
+     5
+    ],
+    [
+     0.4,
+     2,
+     5
+    ],
+    [
+     1.2,
+     6,
+     5
+    ],
+    [
+     0.6,
+     3,
+     5
+    ],
+    [
+     1.75,
+     7,
+     4
+    ]
+   ]
+  },
+  "db": {
+   "pick": [
+    0.3,
+    0.7,
+    1.3,
+    2.9,
+    0.9
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function helpers() {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  // root sign of index k; the radicand gets brackets unless it is a plain number or letter\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  const root = (k, s) => { s = String(s); const plain = /^(\\d+(,\\d+)?|[a-z])$/.test(s) || /^\\([^()]*\\)$/.test(s); return sign(k) + (plain ? s : \"(\" + s + \")\"); };\n  // v to the power e (whole)\n  const pw = (v, e) => (e === 0 ? \"1\" : e === 1 ? v : v + sup(e));\n  // v to the power p/q, reduced\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // fraction p/q as text: whole number, (a/b), with a minus in front\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // p^(a/b) written the school way: a whole number, a root, or 1 : root\n  const val = (p, a, b) => { const g = gcd(a, b) || 1; a /= g; b /= g; if (b < 0) { a = -a; b = -b; } if (a === 0) return \"1\"; const m = Math.abs(a); if (b === 1) { const x = String(p ** m); return a > 0 ? x : \"(1/\" + x + \")\"; } const r = sign(b) + (m === 1 ? p : \"(\" + p + sup(m) + \")\"); return a > 0 ? r : \"1 : \" + r; };\n  // options that are roots of one radicand: [index, exponent]; equal values are used only once\n  const roots = (s, list) => { const seen = []; const out = []; for (const [k, e] of list) { const g = gcd(k, e) || 1; const key = e / g + \"/\" + k / g; if (seen.includes(key)) continue; seen.push(key); out.push(root(k, e === 1 ? s : s + sup(e))); } return opts(out[0], out.slice(1)); };\n  return { gcd, n, sup, sign, root, pw, pq, fr, opts, val, roots };\n})()",
+  "f": "(() => { const R = (base, p, q) => H.root(q, p === 1 ? base : base + H.sup(p)); return { R, list: (base, p, q, s) => { const pos = R(base, p, q), inv = p === 1 ? H.pw(base, q) : R(base, q, p), one = \"1 : \" + pos, oinv = \"1 : \" + inv; return s < 0 ? H.opts(one, [pos, oinv, inv, \"−\" + pos]) : H.opts(pos, [inv, one, oinv, (p === 1 ? q : p) + \" · \" + H.root(q, base), \"1 : \" + R(base, 1, q)]); } }; })()",
+  "v1": "(() => {\n      const [p, q] = ex, s = neg ? -1 : 1;\n      return { t: `Түбір түрінде жазыңдар: ${H.pq(String(b), s * p, q)}.`, o: f.list(String(b), p, q, s), e: `aᵐᐟⁿ = ⁿ√(aᵐ): бөлімі ${q} түбір көрсеткіші болады, алымы ${p} дәреже болады.` + (s < 0 ? \" Теріс көрсеткіш кері сан береді.\" : \"\") };\n    })()",
+  "v2": "(() => {\n      const [p, q] = ex, s = neg ? -1 : 1; const [base, cond] = ba;\n      return { t: `${cond}. Түбір түрінде жазыңдар: ${H.pq(base, s * p, q)}.`, o: f.list(base, p, q, s), e: `Жақша ішіндегі өрнек тұтас негіз болады. Бөлімі ${q} түбір көрсеткіші, алымы ${p} дәреже.` + (s < 0 ? \" Теріс көрсеткіш кері өрнек береді.\" : \"\") };\n    })()",
+  "v3": "(() => {\n      const [d, p, q] = dc, s = neg ? -1 : 1;\n      return { t: `${x} > 0. Негізі ${x}, көрсеткіші ${H.n(s * d)} болатын дәрежені түбір түрінде жазыңдар.`, o: f.list(x, p, q, s), e: `${H.n(d)} = ${H.fr(p, q)}. Бөлімі ${q} түбір көрсеткіші болады.` + (s < 0 ? \" Теріс көрсеткіш кері өрнек береді.\" : \"\") };\n    })()",
+  "v4": "(() => {\n      const [p, q] = ex; const base = H.n(db);\n      return { t: `Негізі ${base}, көрсеткіші ${Math.floor(p / q) ? `${Math.floor(p / q)}(${p % q}/${q})` : `${p}/${q}`} болатын дәрежені түбір түрінде жазыңдар.`, o: H.opts(f.R(base, p, q), [f.R(base, q, p), f.R(base, p % q || 1, q), \"1 : \" + f.R(base, p, q), p + \" · \" + H.root(q, base), f.R(base, p + 1, q)]),\n        e: `Көрсеткішті бұрыс бөлшек етіп жазамыз: ${p}/${q}. Сонда ${f.R(base, p, q)} шығады.` };\n    })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  }
+ ]
+}

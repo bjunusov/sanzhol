@@ -1,0 +1,166 @@
+{
+ "id": "ydi06-4",
+ "title": "Түбір мен гипербола графигі астындағы ауданды табу",
+ "source": "Grade 11 textbooks, ydi06-4",
+ "params": {
+  "p": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "sg": {
+   "pick": [
+    "y > 0",
+    "y < 0"
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    2
+   ]
+  }
+ },
+ "derive": {
+  "L": "(function lib() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const UV = (u) => {\n    if (u === \"\") return 1;\n    if (u === \"/π\") return 1 / Math.PI;\n    if (u[0] === \"π\") return Math.PI ** ({ \"\": 1, \"²\": 2, \"³\": 3, \"⁴\": 4, \"⁵\": 5 }[u.slice(1)]);\n    if (u[0] === \"√\") return Math.sqrt(+u.slice(1));\n    return Math.log(+u.slice(3));\n  };\n  const T = (n, d = 1, u = \"\") => [[n, d, u]];\n  const S = (...xs) => {\n    const m = new Map();\n    xs.forEach((x) => x.forEach(([n, d, u]) => { const o = m.get(u) || [0, 1]; let a = o[0] * d + n * o[1], b = o[1] * d; const k = g(a, b) * (b < 0 ? -1 : 1); m.set(u, [a / k, b / k]); }));\n    return [...m].filter((e) => e[1][0] !== 0).map(([u, [n, d]]) => [n, d, u]);\n  };\n  const M = (x, n, d = 1) => S(x.map(([a, b, u]) => [a * n, b * d, u]));\n  const D = (x, y) => S(x, M(y, -1));\n  const V = (x) => x.reduce((s, [n, d, u]) => s + (n / d) * UV(u), 0);\n  const one = (a, d, u) => {\n    const k = a === 1 ? \"\" : String(a);\n    if (u === \"\") { if (d === 1) return String(a); const w = Math.floor(a / d); return w ? w + \"(\" + (a - w * d) + \"/\" + d + \")\" : \"(\" + a + \"/\" + d + \")\"; }\n    if (u === \"/π\") return d === 1 ? a + \"/π\" : a + \"/(\" + d + \"π)\";\n    if (u[0] === \"π\") return k + u + (d > 1 ? \"/\" + d : \"\");\n    if (d === 1) return k + (k && u[0] === \"l\" ? \" \" : \"\") + u;\n    return \"(\" + a + \"/\" + d + \")\" + (u[0] === \"l\" ? \" \" : \"\") + u;\n  };\n  const str = (x) => {\n    const y = S(x);\n    if (!y.length) return \"0\";\n    y.sort((p, q) => (q[0] > 0) - (p[0] > 0));\n    return y.map(([n, d, u], i) => (i ? (n < 0 ? \" − \" : \" + \") : n < 0 ? \"−\" : \"\") + one(Math.abs(n), d, u)).join(\"\");\n  };\n  // correct option first, then three wrong ones that differ in VALUE\n  const opts = (c, list) => {\n    const out = [c];\n    const all = list.concat([M(c, -1), M(c, 2), M(c, 1, 2), S(c, T(1)), D(c, T(1)), M(c, 3), S(c, T(2))]);\n    for (const x of all) if (out.length < 4 && out.every((y) => Math.abs(V(x) - V(y)) > 1e-7)) out.push(x);\n    return out.map(str);\n  };\n  // angles are counted in twelfths of π\n  const sin = (k) => {\n    k = ((k % 24) + 24) % 24;\n    if (k > 12) return M(sin(k - 12), -1);\n    if (k > 6) k = 12 - k;\n    return { 0: [], 2: T(1, 2), 3: T(1, 2, \"√2\"), 4: T(1, 2, \"√3\"), 6: T(1) }[k];\n  };\n  const cos = (k) => sin(k + 6);\n  const tg = (k) => ({ 0: [], 2: T(1, 3, \"√3\"), 3: T(1), 4: T(1, 1, \"√3\") })[k];\n  const ctg = (k) => tg(6 - k);\n  const ang = (n, d = 12) => { if (n === 0) return \"0\"; const k = g(n, d); n /= k; d /= k; return (n < 0 ? \"−\" : \"\") + (Math.abs(n) === 1 ? \"\" : Math.abs(n)) + \"π\" + (d === 1 ? \"\" : \"/\" + d); };\n  const sm = (n, set) => String(n).split(\"\").map((c) => set[c === \"-\" ? 10 : +c]).join(\"\");\n  const I = (p, q) => \"∫\" + sm(p, \"₀₁₂₃₄₅₆₇₈₉₋\") + sm(q, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\");\n  const pw = (n) => (n === 1 ? \"\" : sm(n, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\"));\n  // polynomial written from [coefficient, \"x²\"] pairs\n  const poly = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : Math.abs(c)) + v).join(\"\") || \"0\";\n  // points under the graph y = f(x) from p to q, closed down to the Ox axis\n  const curve = (f, p, q) => Array.from({ length: 25 }, (_, i) => { const x = p + ((q - p) * i) / 24; return [x, f(x)]; });\n  const area = (f, p, q) => [[p, 0], ...curve(f, p, q), [q, 0]];\n  return { g, T, S, M, D, V, str, opts, sin, cos, tg, ctg, ang, I, pw, poly, curve, area };\n})()",
+  "q": "p+d",
+  "A": "p*p",
+  "B": "(p+d)*(p+d)",
+  "c1": "L.T(2*(q**3-p**3),3)",
+  "o1": "L.opts(c1,[L.T(q**3-p**3), L.T(3*(q**3-p**3),2), L.T(2*(q*q-p*p),3), L.T(d)])",
+  "b": "a+e",
+  "c2": "L.D(L.T(k,a),L.T(k,a+e))",
+  "o2": "L.opts(c2,[L.M(c2,-1), L.S(L.T(k,a),L.T(k,a+e)), L.D(L.T(k,3*a**3),L.T(k,3*(a+e)**3)), L.T(k*e)])",
+  "ma": "-a",
+  "mb": "-(a+e)",
+  "c3": "L.T(k,1,'ln '+n)",
+  "o3": "L.opts(c3,[L.T(k*(n-1)), L.T(1,1,'ln '+k*n), L.D(L.T(k), L.T(k,n*n)), L.T(k,1,'ln '+(n+1))])",
+  "m": "3*j",
+  "x1": "s*s",
+  "x2": "(s+t)*(s+t)",
+  "v4": "2*j*((s+t)**3-s**3)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y² = x, {sg}, x = {A}, x = {B} және y = 0 сызықтарымен шектелген фигураның ауданын табыңыз.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Фигураның ауданы ∫ √x dx, шектері {A} және {B}. S = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "y = {k}/x² қисығы, Ox осі, x = {mb} және x = {ma} түзулерімен шектелген фигураның ауданын табыңыз.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алғашқы функция −{k}/x. S = {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "xy = {k}, y = 0, x = 1, x = {n} сызықтарымен шектелген фигураның ауданын табыңыз.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = {k}/x, алғашқы функциясы {k} · ln x. S = {o3.0}."
+  },
+  {
+   "type": "number",
+   "text": "Боялған фигура y = {m}√x графигімен, Ox осімен және x = {x1}, x = {x2} түзулерімен шектелген. Оның ауданын табыңыз.",
+   "fields": [
+    {
+     "answer": "v4"
+    }
+   ],
+   "explain": "Алғашқы функция {m}·(2/3)x√x. S = {v4}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "3*j*((s+t)**3-s**3)",
+     "msg": "√x-тің алғашқы функциясында (2/3) көбейткіші бар."
+    },
+    {
+     "field": 0,
+     "answer": "3*j*t",
+     "msg": "Шектерді алғашқы функцияға қою керек."
+    }
+   ],
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     "x2+1"
+    ],
+    "y": [
+     0,
+     "Math.ceil((3*j*(s+t)+2)/Math.ceil((3*j*(s+t)+2)/12))*Math.ceil((3*j*(s+t)+2)/12)"
+    ],
+    "yStep": "Math.ceil((3*j*(s+t)+2)/12)",
+    "xName": "x",
+    "yName": "y",
+    "polygons": [
+     {
+      "points": "L.area(x=>3*j*Math.sqrt(x),s*s,x2)",
+      "fill": true
+     }
+    ]
+   }
+  }
+ ]
+}

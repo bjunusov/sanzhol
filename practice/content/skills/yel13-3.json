@@ -1,0 +1,144 @@
+{
+ "id": "yel13-3",
+ "title": "Айнымалыны алмастыру әдісімен интегралдау",
+ "source": "Grade 11 textbooks, yel13-3",
+ "params": {
+  "n": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "tr": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "w": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "U": "(s)=>{s=String(s);return /^[0-9x+−\\- ]+$/.test(s)?s.replace(/ /g,'').split('').map(c=>({'+':'⁺','−':'⁻','-':'⁻',x:'ˣ'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):'^('+s+')'}",
+  "Ex": "(s)=>'e'+U(s)",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "T": "(n,d,s)=>{s=s||'';if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;if(!n)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1&&s?'':m)+s+(d===1?'':'/'+d)}",
+  "R": "(n,d,den)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const simple=/^(x|[a-z]²?)$/.test(den)||/^\\([^()]*(\\([^()]*\\))?[^()]*\\)²?$/.test(den);const b=d===1?(simple?den:'('+den+')'):'('+d+(/ [+−] /.test(den)&&!simple?'('+den+')':(/^l/.test(den)?' ':'')+den)+')';return (n<0?'−':'')+Math.abs(n)+' / '+b}",
+  "Co": "(n,d,s)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const m=Math.abs(n);const c=d===1?(m===1?'':m+(/^l/.test(s)?' ':'')):'('+m+'/'+d+')'+(/^l/.test(s)?' ':'');return (n<0?'−':'')+c+s}",
+  "J": "(...a)=>a.reduce((s,t)=>{t=String(t);if(!t||t==='0')return s;if(!s)return t;return t[0]==='−'?s+' − '+t.slice(1):s+' + '+t},'')||'0'",
+  "X": "'x'+U(n)",
+  "X1": "n===2?'x':'x'+U(n-1)",
+  "E": "'e^('+(sg>0?'':'−')+X+')'",
+  "q1": "(c===1?'':c)+X1+' · '+E",
+  "o1": "[T(c*sg,n,E)+' + C', T(c*sg,1,E)+' + C', T(-c*sg,n,E)+' + C', T(c,n,X+' · '+E)+' + C']",
+  "g": "['cos x','sin x','ctg x','tg x'][tr]",
+  "Eg": "'e^('+g+')'",
+  "cf": "c===1?'':c+' '",
+  "q2": "tr===0?cf+Eg+' · sin x':tr===1?cf+Eg+' · cos x':tr===2?c+Eg+' / sin² x':c+Eg+' / cos² x'",
+  "s2": "tr===0||tr===2?-1:1",
+  "o2": "[T(s2*c,1,Eg)+' + C', T(-s2*c,1,Eg)+' + C', T(c,1,Eg+' · '+['sin x','cos x','ctg x','tg x'][tr])+' + C', T(c,1,['e^(sin x)','e^(cos x)','e^(tg x)','e^(ctg x)'][tr])+' + C']",
+  "lnp": "p===1?'ln x':'ln'+U(p)+'x'",
+  "P1": "p+1",
+  "q3": "(h===1?'':h)+lnp+' / x'",
+  "o3": "[T(h,p+1,'ln'+U(p+1)+'x')+' + C', T(h,1,'ln'+U(p+1)+'x')+' + C', (p===1?M(h)+' / x':T(h*p,1,p===2?'ln x':'ln'+U(p-1)+'x'))+' + C', (p===0?'':'(')+T(h,p+1,'ln'+U(p+1)+'x')+') / x + C']",
+  "q4": "w===0?'tg '+k+'x':w===1?'x / (x² − '+a+')':'cos x / (sin x − '+a+')'",
+  "o4": "w===0?['−(1/'+k+') ln|cos '+k+'x| + C', '(1/'+k+') ln|cos '+k+'x| + C', '−ln|cos '+k+'x| + C', '(1/'+k+') ln|sin '+k+'x| + C']:w===1?['(1/2) ln|x² − '+a+'| + C', 'ln|x² − '+a+'| + C', '2 ln|x² − '+a+'| + C', '(x²/2) · ln|x² − '+a+'| + C']:['ln|sin x − '+a+'| + C', '−ln|sin x − '+a+'| + C', 'ln|cos x| + C', 'sin x · ln|sin x − '+a+'| + C']",
+  "h4": "w===0?'tg '+k+'x = sin '+k+'x / cos '+k+'x, t = cos '+k+'x деп алмастырамыз, dt = −'+k+' sin '+k+'x dx':w===1?'t = x² − '+a+', dt = 2x dx':'t = sin x − '+a+', dt = cos x dx'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "∫ {q1} dx интегралын айнымалыны алмастыру әдісімен есептеңдер.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = {X} деп алмастырамыз, dt = {n}{X1} dx. Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "∫ {q2} dx интегралын айнымалыны алмастыру әдісімен есептеңдер.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = {g} деп алмастырамыз, сонда ∫ eᵗ dt түріндегі интеграл шығады (таңбасына назар аударыңдар). Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "∫ {q3} dx интегралын табыңдар (x > 0).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = ln x, dt = dx / x. Дәрежені интегралдаймыз: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "∫ {q4} dx интегралын айнымалыны алмастыру әдісімен есептеңдер.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{h4}. Жауабы: {o4.0}."
+  }
+ ]
+}

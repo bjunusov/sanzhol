@@ -1,0 +1,207 @@
+{
+ "id": "ypw08-4",
+ "title": "Дәреже қасиетін кері қолданып, өрнекті басқа түрде жазу",
+ "source": "Grade 11 textbooks, ypw08-4",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "y",
+    "a",
+    "m"
+   ]
+  },
+  "e": {
+   "pick": [
+    [
+     6,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     40,
+     1
+    ],
+    [
+     -14,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     -21,
+     1
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     -3,
+     2
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     -9,
+     10
+    ],
+    [
+     23,
+     1
+    ]
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "c": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "i": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "inv": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "p % q !== 0",
+  "i !== j",
+  "c !== d",
+  "Math.pow(c, i) !== Math.pow(d, j)"
+ ],
+ "derive": {
+  "H": "(() => {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"−\": \"⁻\", \"-\": \"⁻\", \"/\": \"ᐟ\", \",\": \"’\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  const red = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; return [p / g, q / g]; };\n  // v to the power p/q\n  const pw = (v, p, q) => { [p, q] = red(p, q === undefined ? 1 : q); if (p === 0) return \"1\"; if (q === 1) return p === 1 ? v : v + sup(p); return v + sup(p + \"/\" + q); };\n  // a number p/q written in a line of text\n  const fr = (p, q) => { [p, q] = red(p, q); return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const R = (i) => (i === 2 ? \"√\" : i === 3 ? \"∛\" : i === 4 ? \"∜\" : sup(i) + \"√\");\n  const k = (c) => (c === 1 ? \"\" : n(c));\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, sup, red, pw, fr, R, k, opts };\n})()",
+  "v1": "(() => {\n  const [a, b] = e;\n  const t = H.pw(v, a, b);\n  const sq = (x, y) => { const s = H.pw(v, x, y); return s === \"1\" ? \"1\" : \"(\" + s + \")²\"; };\n  return { t: `Квадрат түрінде жазыңдар (${v} > 0): ${t}`, q: t,\n    o: H.opts(sq(a, 2 * b), [sq(2 * a, b), sq(a, b), sq(a - 2 * b, b), sq(-a, 2 * b), sq(a + b, 2 * b)]),\n    e: `Квадраттағанда көрсеткіш 2-ге көбейтіледі, сондықтан берілген көрсеткішті 2-ге бөлеміз: ${H.fr(a, 2 * b)}.` };\n})()",
+  "v2": "(() => {\n  const [a, b] = e;\n  const t = H.pw(v, a, b);\n  const cu = (x, y) => \"(\" + H.pw(v, x, y) + \")³\";\n  return { t: `Куб түрінде жазыңдар (${v} > 0): ${t}`, q: t,\n    o: H.opts(cu(a, 3 * b), [cu(3 * a, b), cu(a, b), cu(a - 3 * b, b), cu(-a, 3 * b), cu(a, 2 * b)]),\n    e: `Кубтағанда көрсеткіш 3-ке көбейтіледі, сондықтан берілген көрсеткішті 3-ке бөлеміз: ${H.fr(a, 3 * b)}.` };\n})()",
+  "v3": "(() => {\n  const [a, b] = H.red(sg * p, q);\n  const K = c === 1 ? \"\" : c;\n  const rhs = K + H.pw(\"x\", a, b);\n  const base = c === 1 ? \"y\" : `(y : ${c})`, mul = c === 1 ? \"y\" : `(${c}y)`;\n  const f = (B, x, z) => H.pw(B, x, z);\n  return { t: `x > 0, y > 0 болсын. y = ${rhs} теңдігінен x-ті y арқылы өрнектеңдер.`, rhs, c, a, b,\n    o: H.opts(\"x = \" + f(base, b, a), [\"x = \" + f(base, a, b), \"x = \" + f(base, -b, a), \"x = \" + f(mul, b, a), c === 1 ? \"x = \" + f(\"y\", -a, b) : `x = ${f(\"y\", b, a)} : ${c}`, \"x = \" + f(base, -a, b)]),\n    e: `${c === 1 ? \"Екі жағын\" : `Алдымен екі жағын ${c} санына бөлеміз. Сонан соң екі жағын`} ${H.fr(b, a)} дәрежесіне шығарамыз.` };\n})()",
+  "v4": "(() => {\n  const s = inv ? -1 : 1;\n  const xs = (c === 1 ? \"\" : c) + H.pw(\"t\", 1, i), ys = (d === 1 ? \"\" : d) + H.pw(\"t\", s, j);\n  const X = c === 1 ? \"x\" : `(x : ${c})`, Y = d === 1 ? \"y\" : `(y : ${d})`;\n  const rel = (m, n, A, B) => (s > 0 ? `${H.pw(A, m)} = ${H.pw(B, n)}` : `${H.pw(A, m)} · ${H.pw(B, n)} = 1`);\n  const alt = (m, n, A, B) => (s > 0 ? `${H.pw(A, m)} · ${H.pw(B, n)} = 1` : `${H.pw(A, m)} = ${H.pw(B, n)}`);\n  return { t: `x = ${xs}, y = ${ys} (t > 0). x пен y арасындағы тәуелділікті табыңдар.`, c, d, i, j, s,\n    o: H.opts(rel(i, j, X, Y), [rel(j, i, X, Y), alt(i, j, X, Y), rel(i, j, \"x\", \"y\"), alt(j, i, X, Y), rel(j, i, \"x\", \"y\")]),\n    e: `Әр теңдіктен t-ны табамыз: t = ${H.pw(X, i)} және t = ${H.pw(Y, s * j)}. Оларды теңестіреміз.` };\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  }
+ ]
+}

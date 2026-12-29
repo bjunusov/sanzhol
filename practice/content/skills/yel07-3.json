@@ -1,0 +1,218 @@
+{
+ "id": "yel07-3",
+ "title": "Логарифмдік тепе-теңдіктің дұрыстығын дәлелдеу",
+ "source": "Grade 11 textbooks, yel07-3",
+ "params": {
+  "c": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "c2": {
+   "pick": [
+    2,
+    5
+   ]
+  },
+  "k2": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    5,
+    7,
+    11
+   ]
+  },
+  "s": {
+   "pick": [
+    13,
+    17,
+    19
+   ]
+  },
+  "z": {
+   "pick": [
+    2,
+    3,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "b1": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p!=z",
+  "z!=r",
+  "p!=r",
+  "b1!=q",
+  "b1*q!=b1+q"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "big": "D(c*Math.pow(10,k))",
+  "small": "D(c/Math.pow(10,k))",
+  "sh": "D(Math.pow(10,k)/2)",
+  "kp": "SP(k)",
+  "o1": "['lg '+big+' = lg '+c+' + '+k, 'lg '+big+' = '+k+' · lg '+c, 'lg '+big+' = lg '+c+' + '+Math.pow(10,k), 'lg '+big+' = lg '+c+' − '+k]",
+  "o2": "['lg '+small+' = lg '+c+' − '+k, 'lg '+small+' = lg '+c+' + '+k, 'lg '+small+' = −'+k+' · lg '+c, 'lg '+small+' = lg '+c+' : '+Math.pow(10,k)]",
+  "o3": "['lg '+sh+' = '+k+' − lg 2', 'lg '+sh+' = '+k+' : lg 2', 'lg '+sh+' = '+k+' + lg 2', 'lg '+sh+' = lg 2 − '+k]",
+  "N": "p*z",
+  "y": "SB(r)",
+  "lp": "LG(p)",
+  "lr": "LG(r)",
+  "ls": "LG(s)",
+  "o4": "['log'+SB(p)+' '+z, 'log'+SB(z)+' '+p, 'log'+SB(r)+' '+z, 'log'+SB(p)+' '+(r*s*z)]",
+  "T2": "n*(n+1)/2",
+  "sn": "SP(n)",
+  "o5": "[T2+' : logₐx', n+' : logₐx', (2*T2)+' : logₐx', '1 : ('+T2+' logₐx)', (n*n)+' : logₐx']",
+  "o6": "U4(['lg '+q, String(q), 'lg '+b1, 'lg '+(b1*q), 'lg '+(b1+q)])",
+  "o7": "['logₐx = logₓx : logₓa (жаңа негізге көшу)','logₐx = logₓa : logₓx','logₐx = logₓx · logₓa','logₐx = logₓ(a · x)']",
+  "km": "SP(-k)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{big} = {c} · 10{kp}, сондықтан lg {big} = lg {c} + {k}."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{small} = {c} · 10{km}, сондықтан lg {small} = lg {c} − {k}."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{sh} = 10{kp} : 2, сондықтан lg {sh} = {k} − lg 2."
+  },
+  {
+   "type": "text",
+   "text": "{lp} {N} = {lp} {r} · {lr} {s} · {ls} {z} + 1 теңдігін дәлелдеуде {lp} {r} · {lr} {s} · {ls} {z} көбейтіндісі неге тең болады?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жаңа негізге көшу бойынша аралық көбейткіштер қысқарып, {lp} {z} қалады. {lp} {z} + 1 = {lp} {N}."
+  },
+  {
+   "type": "text",
+   "text": "Негіздері a, a², …, a{sn}, аргументі x болатын логарифмдерге кері шамалардың қосындысы неге тең? (a > 1, x > 1)",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Негізі aᵏ болатын логарифмнің кері шамасы k : logₐx-ке тең, сондықтан қосынды (1 + 2 + … + {n}) : logₐx = {T2} : logₐx."
+  },
+  {
+   "type": "text",
+   "text": "b₁ = {b1}, q = {q} болатын геометриялық прогрессия мүшелерінің ондық логарифмдері арифметикалық прогрессия құрайды. Оның айырымы неге тең?",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "lg b(n+1) − lg b(n) = lg(b(n+1) : b(n)) = lg q = lg {q}."
+  },
+  {
+   "type": "text",
+   "text": "logₐx = 1 : logₓa теңдігін дәлелдеудің бірінші қадамы қандай? (a, x — 1-ден өзге оң сандар)",
+   "options": [
+    "{o7.0}",
+    "{o7.1}",
+    "{o7.2}",
+    "{o7.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Негізі x-ке көшеміз, logₓx = 1 болғандықтан logₐx = 1 : logₓa."
+  }
+ ]
+}

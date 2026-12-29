@@ -1,0 +1,253 @@
+{
+ "id": "yel10-1",
+ "title": "Логарифмдік функцияның графигін түрлендірулер мен кері функция арқылы тану",
+ "source": "Grade 11 textbooks, yel10-1",
+ "params": {
+  "B": {
+   "pick": [
+    {
+     "s": "₂",
+     "v": 2,
+     "n": "2"
+    },
+    {
+     "s": "₃",
+     "v": 3,
+     "n": "3"
+    },
+    {
+     "s": "₍₁⁄₂₎",
+     "v": 0.5,
+     "n": "1/2"
+    }
+   ]
+  },
+  "h": {
+   "int": [
+    -3,
+    2
+   ]
+  },
+  "v": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "s": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "hh": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "vv": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "side": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "Gb": {
+   "pick": [
+    {
+     "s": "₂",
+     "v": 2,
+     "n": "2"
+    },
+    {
+     "s": "₃",
+     "v": 3,
+     "n": "3"
+    },
+    {
+     "s": "₍₁⁄₂₎",
+     "v": 0.5,
+     "n": "1/2"
+    }
+   ]
+  },
+  "gh": {
+   "int": [
+    -3,
+    2
+   ]
+  },
+  "gv": {
+   "pick": [
+    0
+   ]
+  }
+ },
+ "where": [
+  "h!=v||h!=0"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "GR": "(b,h,v,xmax,ylo,yhi)=>{const t0=b>1?ylo-v:yhi-v,t1=b>1?yhi-v:ylo-v;const pts=[];const u0=Math.pow(b,t0),u1=Math.min(Math.pow(b,t1),xmax-h);for(let i=0;i<=48;i++){const u=u0*Math.pow(u1/u0,i/48);const y=Math.log(u)/Math.log(b)+v;pts.push([Math.round((h+u)*1000)/1000,Math.max(ylo,Math.min(yhi,Math.round(y*1000)/1000))])}return pts}",
+  "F": "(S,h,v)=>'y = log'+S+(h==0?' x':'(x'+SG(-h)+')')+SG(v)",
+  "pts": "GR(B.v,h,v,9,-5,5)",
+  "p1x": "h+1",
+  "p1y": "v",
+  "p2x": "h+(B.v>1?B.v:2)",
+  "p2y": "v+(B.v>1?1:-1)",
+  "o1": "U4([F(B.s,h,v), F(B.s,-h,v), F(B.s,h,-v), F(B.v==3?'₂':B.v==2?'₃':'₂',h,v), F(B.v==0.5?'₃':'₍₁⁄₂₎',h,v)])",
+  "AS": "SB(a)",
+  "e": "SP('x')",
+  "inv": "'y = log'+AS+' x'",
+  "o2": "['y = log'+AS+' x', 'y = log'+SB(a)+'(x + 1)', 'y = '+a+'ˣ + 1', 'y = x : '+a]",
+  "o3": "U4(['y = log'+AS+' x − 1', 'y = log'+AS+' x + 1', 'y = log'+AS+'(x − 1)', 'y = log'+AS+'(x + 1)'])",
+  "sq": "s>0?'x '+'− '+s:'x + '+(-s)",
+  "ex": "'y = '+a+'ˣ'+SG(s)",
+  "o4": "U4(['y = log'+AS+'(x'+SG(-s)+')', 'y = log'+AS+'(x'+SG(s)+')', 'y = log'+AS+' x'+SG(-s), 'y = log'+AS+' x'+SG(s)])",
+  "sq2": "SG(-s)",
+  "ff": "'y = log'+Gb.s+(gh==0?' x':'(x'+SG(-gh)+')')+SG(v)",
+  "o5": "U4(['(−∞; +∞)', '('+D(v)+'; +∞)', '('+D(gh)+'; +∞)', '(−∞; '+D(v)+')', '(0; +∞)'])",
+  "dir": "['солға','оңға','жоғары','төмен'][side]",
+  "fn": "['y = lg(x + '+hh+')','y = lg(x − '+hh+')','y = lg x + '+hh,'y = lg x − '+hh][side]",
+  "o6": "[0,1,2,3].map(i=>hh+' бірлік '+['солға','оңға','жоғары','төмен'][(side+i)%4]+' жылжытылады')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте логарифмдік функцияның графигі берілген. Оның формуласын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Вертикаль асимптота x = {h} түзуі, ал x = {p1x} нүктесінде y = {v}. Екінші белгіленген нүкте негізді анықтайды.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     10
+    ],
+    "y": [
+     -5,
+     5
+    ],
+    "graphs": [
+     {
+      "points": "pts"
+     }
+    ],
+    "points": [
+     {
+      "x": "p1x",
+      "y": "p1y"
+     },
+     {
+      "x": "p2x",
+      "y": "p2y"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = {a}ˣ функциясына кері функцияны табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кері функцияда x пен y орындарын ауыстырамыз: x = {a}ʸ, яғни y = log{AS} x."
+  },
+  {
+   "type": "text",
+   "text": "y = {a}ˣ⁺¹ функциясына кері функцияны табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {a}ʸ⁺¹, яғни y + 1 = log{AS} x."
+  },
+  {
+   "type": "text",
+   "text": "{ex} функциясына кері функцияны табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен дәрежені оқшаулаймыз: {a}ˣ = y{sq2}, содан кейін логарифмдеп, x пен y-ті ауыстырамыз."
+  },
+  {
+   "type": "text",
+   "text": "{ff} функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Логарифмдік функция барлық нақты мәнді қабылдайды, жылжыту мәндер жиынын өзгертпейді."
+  },
+  {
+   "type": "text",
+   "text": "{fn} графигін алу үшін y = lg x графигіне қандай түрлендіру жасалады?",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақша ішіндегі + солға, − оңға жылжытады; функцияның сыртындағы сан жоғары не төмен жылжытады."
+  }
+ ]
+}

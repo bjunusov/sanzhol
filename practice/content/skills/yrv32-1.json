@@ -1,0 +1,111 @@
+{
+ "id": "yrv32-1",
+ "title": "Теңдеу не жүйе құрып сандар мен заттар туралы есепті шығару",
+ "source": "Grade 11 textbooks, RV32-1",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const k=h.r(8,25), T=h.r(k+3,2*k+1), A={k,T,ans:T-k-1,red:k};\n  const a=h.r(4,6), lack=h.r(2,6); let cars,empty;\n  cars=h.r(5,15); empty=h.r(1,Math.min(5,cars-2)); const b=a+1;\n  const lk=cars-empty; // students = a*cars + lk = b*cars - empty\n  const B={a,b,lk:lk,empty,students:a*cars+lk,cars,seats:b*cars};\n  const s=2*h.r(10,90)+1, C={sum:s,l:(s-1)/2,r:(s+1)/2,ans:(s*s-1)/4,half:Math.floor(s*s/4)+1};\n  let D;\n  while(true){ const n=h.r(6,20), add=h.r(2,6), c=h.r(3,12), d=c*add/(n+add);\n    if(Math.abs(d*10-Math.round(d*10))<1e-9&&d<c&&d<=2){ D={W:n*c,d:Math.round(d*10)/10,add,n,c,tot:n+add}; break; } }\n  let E;\n  while(true){ const y=h.r(20,40), u=h.r(15,45), p=h.r(2,4), q=h.r(2,4), r=p*u-q*y;\n    if(p>q&&r>0&&r<=60){ const S1=10*h.r(4,9), S2=10*h.r(8,14); E={S1,S2,tot:S1*u+S2*y,p,q,r,u,v:y}; break; } }\n  let G;\n  while(true){ const n=h.r(12,28), m=h.r(10,n-1), add=h.pick([2,3,4,5]);\n    const T1=n*m, T2=(n+1)*(m+add);\n    const roots=h.seq(1,T1).filter(x=>T1%x===0&&(x+1)*(T1/x+add)===T2&&x>T1/x);\n    if(roots.length===1){ G={T1,T2,add,n,m}; break; } }\n  let S;\n  while(true){ const c=100*h.r(8,30), pr=h.pick([10,20,25]), q=h.r(5,60)*5, loss=100*h.r(1,4);\n    if(loss<c){ S={P:c*(100+pr)/100,pr,Q:c-loss,c,loss,L:loss*q,q}; break; } }\n  let V;\n  while(true){\n    const N=h.r(10,99), x=Math.floor(N/10), y=N%10; if(!x||!y) continue;\n    const s1=x+y, m1=x*y; const q1=Math.floor(N/s1), r1=N%s1, q2=Math.floor(N/m1), r2=N%m1;\n    if(!r1||!r2) continue;\n    const sol=h.seq(10,99).filter(M=>{ const a1=Math.floor(M/10), b1=M%10, ss=a1+b1, pp=a1*b1; return pp>0&&r1<ss&&r2<pp&&M===q1*ss+r1&&M===q2*pp+r2; });\n    if(sol.length===1){ V={N,q1,r1,q2,r2,m:q2===1?'':String(q2)}; break; }\n  }\n  return {A,B,C,D,E,G,S,V};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Жәшікте қызыл, көк және жасыл түсті барлығы {d.A.T} шар бар, әр түстен кемінде бір шардан бар. Қызыл шар саны жасыл шар санынан {d.A.k} есе көп. Жәшікте неше көк шар бар?",
+   "fields": [
+    {
+     "answer": "d.A.ans"
+    }
+   ],
+   "explain": "Жасыл шар x болса, қызыл шар {d.A.k}x. Шарт бойынша тек x = 1 жарайды, сонда көк шар: {d.A.ans}."
+  },
+  {
+   "type": "number",
+   "text": "Егер әр мәшинеге {d.B.a} оқушыдан отырғызса, {d.B.lk} оқушыға орын жетпейді. Ал {d.B.b} оқушыдан отырғызса, {d.B.empty} орын бос қалады. Барлығы неше оқушы және неше мәшине бар?",
+   "fields": [
+    {
+     "label": "Оқушы",
+     "answer": "d.B.students"
+    },
+    {
+     "label": "Мәшине",
+     "answer": "d.B.cars"
+    }
+   ],
+   "explain": "{d.B.a}x + {d.B.lk} = {d.B.b}x − {d.B.empty}, x = {d.B.cars}. Оқушы саны {d.B.students}."
+  },
+  {
+   "type": "number",
+   "text": "Оқулықты ашқанда көрінген сол жақ және оң жақ беттердің нөмірлерінің қосындысы {d.C.sum}. Осы нөмірлердің көбейтіндісі неге тең?",
+   "fields": [
+    {
+     "answer": "d.C.ans"
+    }
+   ],
+   "explain": "Беттер қатар сандар: {d.C.l} және {d.C.r}. Көбейтіндісі {d.C.ans}."
+  },
+  {
+   "type": "number",
+   "text": "{d.D.W} т жүкті тасу үшін бірнеше автокөлікке тапсырыс берілді. Әр көлікке жоспардан {d.D.d} т кем тиелгендіктен, тағы {d.D.add} автокөлік қажет болды. Алғашында неше автокөлікке тапсырыс берілген?",
+   "fields": [
+    {
+     "answer": "d.D.n"
+    }
+   ],
+   "explain": "{d.D.W}/x − {d.D.W}/(x + {d.D.add}) = {d.D.d}. Бұдан x = {d.D.n}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.D.tot",
+     "msg": "Бұл соңында қолданылған көліктер саны."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Аудандары {d.E.S1} га және {d.E.S2} га екі егістіктен барлығы {d.E.tot} ц астық жиналды. Бірінші егістіктің {d.E.p} гектарынан жиналған астық екіншісінің {d.E.q} гектарынан жиналғаннан {d.E.r} ц артық. Әр егістіктің бір гектарынан неше центнерден астық жиналды?",
+   "fields": [
+    {
+     "label": "Бірінші",
+     "unit": "ц",
+     "answer": "d.E.u"
+    },
+    {
+     "label": "Екінші",
+     "unit": "ц",
+     "answer": "d.E.v"
+    }
+   ],
+   "explain": "{d.E.S1}x + {d.E.S2}y = {d.E.tot} және {d.E.p}x − {d.E.q}y = {d.E.r} жүйесін шешеміз."
+  },
+  {
+   "type": "number",
+   "text": "Көрермендер залында {d.G.T1} орын болды, әр қатарда бірдей орын бар. Қатарлар саны бір қатардағы орын санынан көп еді. Әр қатарға {d.G.add} орыннан және тағы бір қатар қосқанда орын саны {d.G.T2} болды. Бастапқыда неше қатар болған?",
+   "fields": [
+    {
+     "answer": "d.G.n"
+    }
+   ],
+   "explain": "Қатар саны x болсын: (x + 1)({d.G.T1}/x + {d.G.add}) = {d.G.T2}. Шартқа сай түбір: x = {d.G.n}."
+  },
+  {
+   "type": "number",
+   "text": "Тауар {d.S.P} теңгеден сатылса, дүкен әр данадан {d.S.pr}% пайда табады. Егер бағаны {d.S.Q} теңгеге түсірсе, барлық тауарды сатудан дүкен {d.S.L} теңге шығынға ұшырайды. Дүкенде осындай неше тауар бар?",
+   "fields": [
+    {
+     "answer": "d.S.q"
+    }
+   ],
+   "explain": "Өзіндік құны {d.S.P} : (1 + {d.S.pr}/100) = {d.S.c} теңге. Бір данадан шығын {d.S.loss} теңге, сондықтан тауар саны {d.S.q}."
+  },
+  {
+   "type": "number",
+   "text": "Екі таңбалы санды цифрларының қосындысына бөлгенде бөлінді {d.V.q1}, қалдық {d.V.r1} болады. Осы санды цифрларының көбейтіндісіне бөлгенде бөлінді {d.V.q2}, қалдық {d.V.r2} болады. Санды табыңдар.",
+   "fields": [
+    {
+     "answer": "d.V.N"
+    }
+   ],
+   "explain": "10a + b = {d.V.q1}(a + b) + {d.V.r1} және 10a + b = {d.V.m}ab + {d.V.r2} жүйесінен сан {d.V.N}."
+  }
+ ]
+}

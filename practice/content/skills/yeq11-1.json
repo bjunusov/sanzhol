@@ -1,0 +1,187 @@
+{
+ "id": "yeq11-1",
+ "title": "Логарифмдерді біріктіріп, қарапайым алгебралық жүйеге келтіру",
+ "source": "Grade 11 textbooks, yeq11-1",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "dm": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "di": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "v": {
+   "pick": [
+    {
+     "b": 2,
+     "k": 3,
+     "x": 2,
+     "y": 6
+    },
+    {
+     "b": 2,
+     "k": 3,
+     "x": 3,
+     "y": 5
+    },
+    {
+     "b": 3,
+     "k": 2,
+     "x": 4,
+     "y": 5
+    },
+    {
+     "b": 3,
+     "k": 2,
+     "x": 2,
+     "y": 7
+    },
+    {
+     "b": 5,
+     "k": 2,
+     "x": 5,
+     "y": 20
+    },
+    {
+     "b": 2,
+     "k": 4,
+     "x": 3,
+     "y": 13
+    },
+    {
+     "b": 2,
+     "k": 4,
+     "x": 6,
+     "y": 10
+    },
+    {
+     "b": 3,
+     "k": 3,
+     "x": 3,
+     "y": 24
+    },
+    {
+     "b": 2,
+     "k": 5,
+     "x": 4,
+     "y": 28
+    },
+    {
+     "b": 7,
+     "k": 2,
+     "x": 4,
+     "y": 45
+    }
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "q<s",
+  "(r**s+r**q)%2==0"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const map = (s, from, to) => String(s).split(\"\").map((c) => { const i = from.indexOf(c); return i < 0 ? c : to[i]; }).join(\"\");\n  const sup = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()xy\", \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣʸ\");\n  const sub = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()x\", \"₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ\");\n  const n = (v) => (v < 0 ? \"−\" : \"\") + String(Math.round(Math.abs(v) * 10000) / 10000).replace(\".\", \",\");\n  // rational number as integer or (a/b)\n  const q = (v) => { for (let d = 1; d <= 400; d++) { const m = Math.round(v * d); if (Math.abs(v * d - m) < 1e-9) return (m < 0 ? \"−\" : \"\") + (d === 1 ? String(Math.abs(m)) : \"(\" + Math.abs(m) + \"/\" + d + \")\"); } return n(v); };\n  // polynomial from [[coef, \"x²\"], ..., [const, \"\"]]\n  const P = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : n(Math.abs(c))) + v).join(\"\") || \"0\";\n  const lin = (k, m, v = \"x\") => P([[k, v], [m, \"\"]]);\n  const opts = (c, list) => { const out = [c]; for (const x of list) if (out.length < 4 && !out.includes(x)) out.push(x); return out; };\n  // solution set of g(x) op 0; crit = all points where g changes sign or is undefined\n  const iv = (g, op, crit) => {\n    const test = (x) => { const v = g(x); if (!Number.isFinite(v) || Math.abs(v) > 1e12) return false; const z = Math.abs(v) < 1e-9; return op === \">\" ? !z && v > 0 : op === \"<\" ? !z && v < 0 : op === \"≥\" ? z || v > 0 : z || v < 0; };\n    const c = [...crit].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 1e-9);\n    const seq = [];\n    for (let i = 0; i <= c.length; i++) { seq.push(test(i === 0 ? c[0] - 1.37 : i === c.length ? c[i - 1] + 1.37 : (c[i - 1] + c[i]) / 2)); if (i < c.length) seq.push(test(c[i])); }\n    const out = [];\n    for (let i = 0; i < seq.length; i++) {\n      if (!seq[i]) continue;\n      let j = i; while (j + 1 < seq.length && seq[j + 1]) j++;\n      const lp = i % 2 === 1, rp = j % 2 === 1, li = lp ? (i - 1) / 2 : i / 2 - 1, ri = rp ? (j - 1) / 2 : j / 2;\n      if (lp && i === j) out.push(\"x = \" + q(c[li]));\n      else out.push((li < 0 ? \"(−∞\" : (lp ? \"[\" : \"(\") + q(c[li])) + \"; \" + (ri >= c.length ? \"+∞)\" : q(c[ri]) + (rp ? \"]\" : \")\")));\n      i = j;\n    }\n    return out.join(\" ∪ \") || \"∅\";\n  };\n  const flip = { \">\": \"<\", \"<\": \">\", \"≥\": \"≤\", \"≤\": \"≥\" };\n  const tog = { \">\": \"≥\", \"<\": \"≤\", \"≥\": \">\", \"≤\": \"<\" };\n  // right answer first, then: sign not reversed, wrong brackets, mirrored ends, ...\n  const ivOpts = (g, op, crit) => {\n    const neg = crit.map((x) => -x);\n    return opts(iv(g, op, crit), [iv(g, flip[op], crit), iv(g, tog[op], crit), iv((x) => g(-x), op, neg), iv((x) => g(-x), flip[op], neg), iv(g, tog[flip[op]], crit), iv((x) => g(x - 1), op, crit.map((x) => x + 1)), iv((x) => g(x + 1), op, crit.map((x) => x - 1)), ...crit.flatMap((z) => [iv((x) => x - z, \">\", [z]), iv((x) => x - z, \"<\", [z])])]);\n  };\n  const root = (k, s) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\") + s;\n  const pw = (b, e) => (e >= 0 ? String(b ** e) : \"(1/\" + b ** -e + \")\");\n  const pair = (x, y) => \"(\" + x + \"; \" + y + \")\";\n  return { sup, sub, n, q, P, lin, opts, iv, ivOpts, flip, tog, root, pw, pair };\n})()",
+  "D": "((p, H) => {\n    const { m, dm, b, i, di, v, r, s, q } = p;\n    const n = m + dm;\n    const lg = (t) => (t === 10 ? \"lg \" : \"log\" + H.sub(t) + \" \");\n    const two = (x, y) => H.pair(H.n(x), H.n(y)) + \", \" + H.pair(H.n(y), H.n(x));\n    const one = (x, y) => H.pair(H.n(x), H.n(y));\n    const uniqSet = (l) => { const seen = []; return l.filter((t) => { const k = (t.match(/\\([^()]*\\)/g) || [t]).slice().sort().join(\"\"); if (seen.includes(k)) return false; seen.push(k); return true; }); };\n    const o1 = ((c, l) => H.opts(c, uniqSet([c, ...l]).slice(1)))(two(m, n), [one(m, n), two(-m, -n), two(m, n + 1), two(m + 1, n - 1), two(m + 1, n)]);\n    const x = b ** i, y = b ** (i + di);\n    const o2 = ((c, l) => H.opts(c, uniqSet([c, ...l]).slice(1)))(two(x, y), [one(x, y), two(x, y) + \", \" + two(-x, -y), two(i, i + di), two(x, y * b), two(x * b, y)]);\n    const o3 = ((c, l) => H.opts(c, uniqSet([c, ...l]).slice(1)))(two(v.x, v.y), [one(v.x, v.y), two(v.x + 1, v.y - 1), two(1, v.x * v.y), two(v.x - 1, v.y + 1), two(v.x, v.y + 1)]);\n    const x4 = (r ** s + r ** q) / 2, y4 = (r ** s - r ** q) / 2;\n    return { lg10: \"lg \" + 0, S: m + n, P: m * n, l: lg(10), o1, sq: x * x + y * y, lb: lg(b), nn: 2 * i + di, o2, xy: b ** (2 * i + di), lv: lg(v.b), lc: lg(v.x * v.y), c: v.x * v.y, sum: v.x + v.y, o3, lr: lg(r), inv: \"log₍₁/\" + H.sub(r) + \"₎ \", x4, y4, A: r ** s, B: r ** q };\n  })({m,dm,b,i,di,v,r,s,q}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңдер (жауабы (x; y)): x + y = {D.S};  lg x + lg y = lg {D.P}",
+   "options": [
+    "{D.o1.0}",
+    "{D.o1.1}",
+    "{D.o1.2}",
+    "{D.o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "lg xy = lg {D.P}, яғни xy = {D.P}. x пен y — қосындысы {D.S}, көбейтіндісі {D.P} болатын сандар. Жауабы: {D.o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңдер (жауабы (x; y)): x² + y² = {D.sq};  {D.lb}x + {D.lb}y = {D.nn}",
+   "options": [
+    "{D.o2.0}",
+    "{D.o2.1}",
+    "{D.o2.2}",
+    "{D.o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "xy = {D.xy}, x > 0, y > 0. x² + y² = {D.sq} мен бірге шешсек: {D.o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңдер (жауабы (x; y)): {D.lv}(x + y) = {v.k};  {D.lc}x = 1 − {D.lc}y",
+   "options": [
+    "{D.o3.0}",
+    "{D.o3.1}",
+    "{D.o3.2}",
+    "{D.o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші теңдеуден x + y = {D.sum}, екіншісінен xy = {D.c}. Жауабы: {D.o3.0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеулер жүйесін шешіңдер: {D.inv}(x + y) = −{s};  {D.lr}(x − y) = {q}",
+   "fields": [
+    {
+     "label": "x",
+     "answer": "D.x4"
+    },
+    {
+     "label": "y",
+     "answer": "D.y4"
+    }
+   ],
+   "explain": "x + y = {D.A}, x − y = {D.B}. x = {D.x4}, y = {D.y4}.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "D.x4",
+     "msg": "x пен y-тің орны ауысып кетті."
+    }
+   ]
+  }
+ ]
+}

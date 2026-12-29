@@ -1,0 +1,121 @@
+{
+ "id": "yel13-1",
+ "title": "Көрсеткіштік функцияның алғашқы функциясын табу",
+ "source": "Grade 11 textbooks, yel13-1",
+ "params": {
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    -2,
+    -3
+   ]
+  },
+  "b": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    4,
+    5,
+    7
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  }
+ },
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "U": "(s)=>{s=String(s);return /^[0-9x+−\\- ]+$/.test(s)?s.replace(/ /g,'').split('').map(c=>({'+':'⁺','−':'⁻','-':'⁻',x:'ˣ'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):'^('+s+')'}",
+  "Ex": "(s)=>'e'+U(s)",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "T": "(n,d,s)=>{s=s||'';if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;if(!n)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1&&s?'':m)+s+(d===1?'':'/'+d)}",
+  "R": "(n,d,den)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const simple=/^(x|[a-z]²?)$/.test(den)||/^\\([^()]*(\\([^()]*\\))?[^()]*\\)²?$/.test(den);const b=d===1?(simple?den:'('+den+')'):'('+d+(/ [+−] /.test(den)&&!simple?'('+den+')':(/^l/.test(den)?' ':'')+den)+')';return (n<0?'−':'')+Math.abs(n)+' / '+b}",
+  "Co": "(n,d,s)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const m=Math.abs(n);const c=d===1?(m===1?'':m+(/^l/.test(s)?' ':'')):'('+m+'/'+d+')'+(/^l/.test(s)?' ':'');return (n<0?'−':'')+c+s}",
+  "J": "(...a)=>a.reduce((s,t)=>{t=String(t);if(!t||t==='0')return s;if(!s)return t;return t[0]==='−'?s+' − '+t.slice(1):s+' + '+t},'')||'0'",
+  "E": "Ex(P([[k,'x'],[b,'']]))",
+  "o1": "[T(1,k,E)+' + C', T(k,1,E)+' + C', E+' + C', T(-1,k,E)+' + C']",
+  "A": "a+U(P([[k,'x'],[b,'']]))",
+  "ak": "Math.abs(k)",
+  "neg": "k<0?'−':''",
+  "pos": "k<0?'':'−'",
+  "o2": "[neg+A+' / ('+(ak===1?'':ak)+' ln '+a+') + C', neg+ak+' · '+A+' · ln '+a+' + C', neg+ak+' · '+A+' / ln '+a+' + C', pos+A+' / ('+ak+' ln '+a+') + C']",
+  "o3": "['eˣ − cos x + '+q, 'eˣ + cos x + '+(q-2), 'eˣ − cos x + '+(q-1), 'eˣ + cos x + '+q]",
+  "em": "Ex(m+'x')",
+  "c4": "T(m*q-1,m,'')",
+  "o4": "[J(T(1,m,em), c4), J(T(1,m,em), q), J(m+em, M(q-m)), J(em, q-1)]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "∫ {E} dx интегралын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "∫ e^(kx + b) dx = e^(kx + b) / k + C. Мұнда k = {k}."
+  },
+  {
+   "type": "text",
+   "text": "y = {A} функциясының алғашқы функциясын көрсетіңдер.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "∫ a^(kx + b) dx = a^(kx + b) / (k ln a) + C. Мұнда a = {a}, k = {k}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = eˣ + sin x функциясының M(0; {q}) нүктесі арқылы өтетін алғашқы функциясын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "F(x) = eˣ − cos x + C. F(0) = 1 − 1 + C = {q}, бұдан C = {q}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {em} функциясының M(0; {q}) нүктесі арқылы өтетін алғашқы функциясын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "F(x) = {em} / {m} + C. F(0) = 1/{m} + C = {q}, бұдан C = {q} − 1/{m}."
+  }
+ ]
+}

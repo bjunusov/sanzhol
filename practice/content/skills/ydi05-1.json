@@ -1,0 +1,217 @@
+{
+ "id": "ydi05-1",
+ "title": "Интегралы бар теңдеуден белгісізді табу",
+ "source": "Grade 11 textbooks, ydi05-1",
+ "params": {
+  "p": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "r1": {
+   "int": [
+    -4,
+    2
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    3,
+    5
+   ]
+  },
+  "T": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "C": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "B": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "tv": {
+   "pick": [
+    {
+     "n": 1,
+     "i": 0
+    },
+    {
+     "n": 2,
+     "i": 1
+    },
+    {
+     "n": 3,
+     "i": 2
+    },
+    {
+     "n": 4,
+     "i": 3
+    }
+   ]
+  },
+  "am": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "derive": {
+  "L": "(function lib() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const UV = (u) => {\n    if (u === \"\") return 1;\n    if (u === \"/π\") return 1 / Math.PI;\n    if (u[0] === \"π\") return Math.PI ** ({ \"\": 1, \"²\": 2, \"³\": 3, \"⁴\": 4, \"⁵\": 5 }[u.slice(1)]);\n    if (u[0] === \"√\") return Math.sqrt(+u.slice(1));\n    return Math.log(+u.slice(3));\n  };\n  const T = (n, d = 1, u = \"\") => [[n, d, u]];\n  const S = (...xs) => {\n    const m = new Map();\n    xs.forEach((x) => x.forEach(([n, d, u]) => { const o = m.get(u) || [0, 1]; let a = o[0] * d + n * o[1], b = o[1] * d; const k = g(a, b) * (b < 0 ? -1 : 1); m.set(u, [a / k, b / k]); }));\n    return [...m].filter((e) => e[1][0] !== 0).map(([u, [n, d]]) => [n, d, u]);\n  };\n  const M = (x, n, d = 1) => S(x.map(([a, b, u]) => [a * n, b * d, u]));\n  const D = (x, y) => S(x, M(y, -1));\n  const V = (x) => x.reduce((s, [n, d, u]) => s + (n / d) * UV(u), 0);\n  const one = (a, d, u) => {\n    const k = a === 1 ? \"\" : String(a);\n    if (u === \"\") { if (d === 1) return String(a); const w = Math.floor(a / d); return w ? w + \"(\" + (a - w * d) + \"/\" + d + \")\" : \"(\" + a + \"/\" + d + \")\"; }\n    if (u === \"/π\") return d === 1 ? a + \"/π\" : a + \"/(\" + d + \"π)\";\n    if (u[0] === \"π\") return k + u + (d > 1 ? \"/\" + d : \"\");\n    if (d === 1) return k + (k && u[0] === \"l\" ? \" \" : \"\") + u;\n    return \"(\" + a + \"/\" + d + \")\" + (u[0] === \"l\" ? \" \" : \"\") + u;\n  };\n  const str = (x) => {\n    const y = S(x);\n    if (!y.length) return \"0\";\n    y.sort((p, q) => (q[0] > 0) - (p[0] > 0));\n    return y.map(([n, d, u], i) => (i ? (n < 0 ? \" − \" : \" + \") : n < 0 ? \"−\" : \"\") + one(Math.abs(n), d, u)).join(\"\");\n  };\n  // correct option first, then three wrong ones that differ in VALUE\n  const opts = (c, list) => {\n    const out = [c];\n    const all = list.concat([M(c, -1), M(c, 2), M(c, 1, 2), S(c, T(1)), D(c, T(1)), M(c, 3), S(c, T(2))]);\n    for (const x of all) if (out.length < 4 && out.every((y) => Math.abs(V(x) - V(y)) > 1e-7)) out.push(x);\n    return out.map(str);\n  };\n  // angles are counted in twelfths of π\n  const sin = (k) => {\n    k = ((k % 24) + 24) % 24;\n    if (k > 12) return M(sin(k - 12), -1);\n    if (k > 6) k = 12 - k;\n    return { 0: [], 2: T(1, 2), 3: T(1, 2, \"√2\"), 4: T(1, 2, \"√3\"), 6: T(1) }[k];\n  };\n  const cos = (k) => sin(k + 6);\n  const tg = (k) => ({ 0: [], 2: T(1, 3, \"√3\"), 3: T(1), 4: T(1, 1, \"√3\") })[k];\n  const ctg = (k) => tg(6 - k);\n  const ang = (n, d = 12) => { if (n === 0) return \"0\"; const k = g(n, d); n /= k; d /= k; return (n < 0 ? \"−\" : \"\") + (Math.abs(n) === 1 ? \"\" : Math.abs(n)) + \"π\" + (d === 1 ? \"\" : \"/\" + d); };\n  const sm = (n, set) => String(n).split(\"\").map((c) => set[c === \"-\" ? 10 : +c]).join(\"\");\n  const I = (p, q) => \"∫\" + sm(p, \"₀₁₂₃₄₅₆₇₈₉₋\") + sm(q, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\");\n  const pw = (n) => (n === 1 ? \"\" : sm(n, \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻\"));\n  // polynomial written from [coefficient, \"x²\"] pairs\n  const poly = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : Math.abs(c)) + v).join(\"\") || \"0\";\n  // points under the graph y = f(x) from p to q, closed down to the Ox axis\n  const curve = (f, p, q) => Array.from({ length: 25 }, (_, i) => { const x = p + ((q - p) * i) / 24; return [x, f(x)]; });\n  const area = (f, p, q) => [[p, 0], ...curve(f, p, q), [q, 0]];\n  return { g, T, S, M, D, V, str, opts, sin, cos, tg, ctg, ang, I, pw, poly, curve, area };\n})()",
+  "e1": "k*d",
+  "b1": "p+d",
+  "t2": "3*j",
+  "V2": "j*s**3",
+  "r2": "r1+g",
+  "dd": "r1+r1+g-m",
+  "cc": "r1*(r1+g)-m+1",
+  "right": "L.poly([[cc,''],[-dd,'x']])",
+  "o3": "['x = '+r1+'; x = '+(r1+g), 'x = '+(-r1-g)+'; x = '+(-r1), 'x = '+r1+'; x = '+(r1+g+1), 'x = '+(r1-1)+'; x = '+(r1+g)].map(z=>z.replace(/-/g,'−'))",
+  "S": "T*(T+v)",
+  "vt": "L.poly([[v,'t']])",
+  "jx": "L.poly([[j,'x³']])",
+  "mx": "L.poly([[m,'x']])",
+  "vv": "L.poly([[2,'t'],[v,'']])",
+  "o5": "['B = 0, A = −'+3*C, 'B = 0, A = −'+C, 'B = 0, A = '+3*C, 'B = '+C+', A = −'+3*C]",
+  "rhs": "L.str(L.T(am*tv.n,4))",
+  "amm": "am===1?'':String(am)",
+  "half": "L.str(L.T(tv.n,4))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Төменгі шегі {p}, жоғарғы шегі b болатын интеграл берілген: ∫ {k} dx = {e1}. b-ны табыңыз.",
+   "fields": [
+    {
+     "answer": "b1"
+    }
+   ],
+   "explain": "{k}(b − {p}) = {e1}, осыдан b = {b1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d",
+     "msg": "Төменгі шекті де ескер: {k}(b − {p})."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз (төменгі шегі 0, жоғарғы шегі x): ∫ {t2}t² dt = {V2}",
+   "fields": [
+    {
+     "answer": "s"
+    }
+   ],
+   "explain": "Алғашқы функция {jx}. {jx} = {V2}, x = {s}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "s**3",
+     "msg": "Бұл x³-тың мәні, енді куб түбірін табу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз (төменгі шегі 1, жоғарғы шегі x): ∫ ({m} − 2t) dt = {right}",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сол жағы {mx} − x² − {m} + 1. Квадрат теңдеуді шешсек, {o3.0}."
+  },
+  {
+   "type": "number",
+   "text": "Материялық нүктенің жылдамдығы v(t) = {vv} (м/с). Қозғалыс басынан бастап неше секундта ол {S} м жол жүреді?",
+   "fields": [
+    {
+     "answer": "T"
+    }
+   ],
+   "explain": "∫ v(t) dt = t² + {vt} = {S}. Оң түбірі t = {T}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "S/(v+2)",
+     "msg": "Жол — жылдамдықтың интегралы, жылдамдық тұрақты емес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "∫₋₁¹ (Ax² + Bx + {C}) dx = 0 және ∫₋₁¹ (Ax² + Bx + {C})·x dx = 0 теңдіктері орындалса, A мен B неге тең?",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екінші теңдіктен 2B/3 = 0, біріншіден 2A/3 + 2·{C} = 0. Сонда {o5.0}."
+  },
+  {
+   "type": "text",
+   "text": "Төменгі шегі 0, жоғарғы шегі x болатын интеграл берілген: ∫ {amm}sin 2t dt = {rhs}. Осы теңдік орындалатын x-тің ең кіші оң мәнін табыңыз.",
+   "options": [
+    "π/6",
+    "π/4",
+    "π/3",
+    "π/2"
+   ],
+   "answerIndex": "tv.i",
+   "explain": "0-ден x-ке дейінгі sin 2t интегралы sin² x-ке тең, сондықтан sin² x = {half}."
+  }
+ ]
+}

@@ -1,0 +1,269 @@
+{
+ "id": "ypf03-2",
+ "title": "Бірнеше дәрежені өсу ретімен орналастыру",
+ "source": "Grade 11 textbooks, ypf03-2",
+ "params": {
+  "base": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  },
+  "es": {
+   "pick": [
+    [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    [
+     [
+      -7,
+      11
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    [
+     [
+      -1,
+      2
+     ],
+     [
+      -1,
+      3
+     ],
+     [
+      -1,
+      4
+     ]
+    ],
+    [
+     [
+      -1,
+      5
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    [
+     [
+      2,
+      3
+     ],
+     [
+      -2,
+      3
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    [
+     [
+      3,
+      2
+     ],
+     [
+      -1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      -4,
+      5
+     ],
+     [
+      -1,
+      5
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   ]
+  },
+  "pr": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ]
+   ]
+  },
+  "x": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "y": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "z": {
+   "pick": [
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "v": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "want": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "set": {
+   "int": [
+    0,
+    2
+   ]
+  }
+ },
+ "where": [
+  "y!==z",
+  "y/(3*x)!==v",
+  "x*y!==z"
+ ],
+ "derive": {
+  "H": "(function mkH() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };\n  const red = (a, b) => { if (b === undefined) b = 1; const k = g(a, b); a /= k; b /= k; if (b < 0) { a = -a; b = -b; } return [a, b]; };\n  const num = (v) => (v < 0 ? \"−\" : \"\") + String(Math.abs(Math.round(v * 10000) / 10000)).replace(\".\", \",\");\n  const q = (a, b) => { const [p, d] = red(a, b); const s = p < 0 ? \"−\" : \"\"; return d === 1 ? s + Math.abs(p) : s + \"(\" + Math.abs(p) + \"/\" + d + \")\"; };\n  const SUP = { 0: \"⁰\", 1: \"¹\", 2: \"²\", 3: \"³\", 4: \"⁴\", 5: \"⁵\", 6: \"⁶\", 7: \"⁷\", 8: \"⁸\", 9: \"⁹\", \"-\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (a, b) => { const [p, d] = red(a, b); return String(d === 1 ? p : p + \"/\" + d).split(\"\").map((c) => SUP[c]).join(\"\"); };\n  // v to the power a/b\n  const pw = (a, b, v) => { v = v || \"x\"; const [p, d] = red(a, b); return p === 0 ? \"1\" : p === 1 && d === 1 ? v : v + sup(p, d); };\n  const root = (n, s) => ({ 2: \"√\", 3: \"∛\", 4: \"∜\", 5: \"⁵√\", 6: \"⁶√\", 7: \"⁷√\", 8: \"⁸√\", 9: \"⁹√\", 10: \"¹⁰√\" })[n] + s;\n  const join = (list) => { let s = \"\"; for (const [neg, t] of list) s += s ? (neg ? \" − \" : \" + \") + t : (neg ? \"−\" : \"\") + t; return s || \"0\"; };\n  // one term: coefficient cn/cd and a body (\"\" = a number)\n  const term = (cn, cd, body) => { const [p, d] = red(cn, cd); const m = Math.abs(p); if (!body) return [p < 0, q(m, d)]; return [p < 0, (d === 1 ? (m === 1 ? \"\" : String(m)) : \"(\" + m + \"/\" + d + \")\") + body]; };\n  // terms [cn, cd, en, ed]  =  (cn/cd)·x^(en/ed)\n  const F = (terms, v) => join(terms.filter((t) => t[0] !== 0).map(([a, b, c, d]) => term(a, b, c === 0 ? \"\" : pw(c, d, v))));\n  const C = (terms) => F(terms) + \" + C\";\n  const D = ([a, b, c, d]) => [...red(a * c, b * d), ...red(c - d, d)];\n  const I = ([a, b, c, d]) => [...red(a * d, b * (c + d)), ...red(c + d, d)];\n  const shuf = (a) => a.map((x) => [Math.random(), x]).sort((u, w) => u[0] - w[0]).map((x) => x[1]);\n  // correct option first, then three different wrong ones\n  const opts = (c, wrong) => { const o = [c]; const key = (s) => s.replace(\" + C\", \"\").replace(/ − /g, \" + −\").split(\" + \").sort().join(\";\"); for (const w of shuf(wrong)) if (o.length < 4 && !o.some((x) => key(x) === key(w))) o.push(w); let i = 1; while (o.length < 4) o.push(c + \" + \" + i++); return o; };\n  const dRaw = [\n    ([a, b, c, d]) => [a * c, b * d, c, d],\n    ([a, b, c, d]) => [a * c, b * d, c + d, d],\n    ([a, b, c, d]) => [a, b, c - d, d],\n    ([a, b, c, d]) => [a * Math.abs(c), b * d, c - d, d],\n    ([a, b, c, d]) => [a * d, b * (c || 1), c - d, d],\n    ([a, b, c, d]) => [a * c, b * d, d - c, d],\n  ];\n  const iRaw = [\n    ([a, b, c, d]) => [a * c, b * d, c - d, d],\n    ([a, b, c, d]) => [a, b, c + d, d],\n    ([a, b, c, d]) => [a * (c + d), b * d, c + d, d],\n    ([a, b, c, d]) => [a * d, b * (c || d), c + d, d],\n    ([a, b, c, d]) => [a * d, b * (c + d), c, d],\n    ([a, b, c, d]) => [a * d, b * Math.abs(c + d), c + d, d],\n  ];\n  const dOpts = (T) => opts(F(T.map(D)), dRaw.map((m) => F(T.map(m))));\n  const iOpts = (T) => opts(C(T.map(I)), iRaw.map((m) => C(T.map(m))));\n  // exact rational arithmetic on [n, d]\n  const add = (x, y) => red(x[0] * y[1] + y[0] * x[1], x[1] * y[1]);\n  const sub = (x, y) => add(x, [-y[0], y[1]]);\n  const mul = (x, y) => red(x[0] * y[0], x[1] * y[1]);\n  const S = (x) => q(x[0], x[1]);\n  // four different numbers as text: the right one and typical wrong ones\n  const nOpts = (c, wrong) => {\n    const o = [S(c)];\n    const extra = [mul(c, [2, 1]), mul(c, [1, 2]), add(c, [1, 1]), add(c, [2, 1])];\n    for (const w of shuf(wrong.filter((w) => w[1] !== 0 && Number.isFinite(w[0]))).concat(extra)) { const t = S(w); if (o.length < 4 && !o.includes(t)) o.push(t); }\n    return o;\n  };\n  // points of a curve that lie inside the window (denser near the left end)\n  const curve = (f, a, b, lo, hi, n) => { n = n || 80; const out = []; for (let i = 0; i <= n; i++) { const x = a + (b - a) * (i / n) * (i / n); const y = f(x); if (Number.isFinite(y) && y >= lo && y <= hi) out.push([Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); } return out; };\n  const curveL = (f, a, b, lo, hi, n) => { n = n || 80; const out = []; for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n; const y = f(x); if (Number.isFinite(y) && y >= lo && y <= hi) out.push([Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); } return out; };\n  return { g, red, num, q, sup, pw, root, join, term, F, C, D, I, shuf, opts, dOpts, iOpts, add, sub, mul, S, nOpts, curve, curveL };\n})()",
+  "bs": "'((' + base[0] + '/' + base[1] + '))'",
+  "items": "es.map(e => ({ s: bs + H.sup(e[0], e[1]), v: Math.pow(base[0]/base[1], e[0]/e[1]) }))",
+  "perm": "(function(){ return (it) => { const s = it.slice().sort((u,w)=>u.v-w.v); const j = l => l.map(t=>t.s).join('; '); return H.opts(j(s), [j(s.slice().reverse()), j([s[1],s[0],s[2]]), j([s[0],s[2],s[1]]), j([s[2],s[0],s[1]]), j([s[1],s[2],s[0]])]); }; })()",
+  "o": "perm(items)",
+  "why": "'Негіздері бірдей: негіз ' + (base[0]>base[1] ? '1-ден үлкен, көрсеткіш өскен сайын дәреже өседі.' : '1-ден кіші, көрсеткіш өскен сайын дәреже кемиді.')",
+  "p": "pr[0]",
+  "q": "pr[1]",
+  "it2": "[{ s: '((' + p + '/' + q + '))' + H.sup(y, 2*x), ex: y/(2*x) }, { s: '((' + p*p + '/' + q*q + '))' + H.sup(z, 1), ex: 2*z }, { s: '((' + q*q*q + '/' + p*p*p + '))' + H.sup(-v, 6), ex: v/2 }].map(t => ({ s: t.s, v: Math.pow(p/q, t.ex), ex: t.ex }))",
+  "o2": "new Set(it2.map(t=>t.ex)).size === 3 ? perm(it2) : ['a','a','a','a']",
+  "why2": "'Барлығын ((' + p + '/' + q + ')) негізіне келтіреміз. Көрсеткіштері: ' + it2.map(t=>H.num(Math.round(t.ex*100)/100)).join('; ') + '. Негіз 1-ден кіші, сондықтан көрсеткіші үлкен сан кіші.'",
+  "rs": "[[{s:'√2',v:Math.pow(2,1/2)},{s:'∛3',v:Math.pow(3,1/3)},{s:'⁵√5',v:Math.pow(5,1/5)},{s:'⁶√6',v:Math.pow(6,1/6)}], [{s:'√3',v:Math.sqrt(3)},{s:'∛5',v:Math.cbrt(5)},{s:'∜7',v:Math.pow(7,1/4)},{s:'⁶√30',v:Math.pow(30,1/6)}], [{s:'√5',v:Math.sqrt(5)},{s:'∛11',v:Math.cbrt(11)},{s:'∜17',v:Math.pow(17,1/4)},{s:'⁶√100',v:Math.pow(100,1/6)}]][set]",
+  "three": "(function(){ const k = H.shuf(rs).slice(0, 3); return k; })()",
+  "o3": "perm(three)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Сандарды өсу ретімен орналастырыңыз: {items.0.s}; {items.1.s}; {items.2.s}.",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why}"
+  },
+  {
+   "type": "text",
+   "text": "Сандарды өсу ретімен орналастырыңыз: {it2.0.s}; {it2.1.s}; {it2.2.s}.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why2}"
+  },
+  {
+   "type": "text",
+   "text": "Сандарды өсу ретімен орналастырыңыз: {three.0.s}; {three.1.s}; {three.2.s}.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбірлерді ортақ көрсеткішке келтіріп (мысалы, бірдей дәрежеге шығарып), түбір астындағы сандарды салыстырамыз."
+  }
+ ]
+}

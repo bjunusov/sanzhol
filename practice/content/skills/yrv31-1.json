@@ -1,0 +1,109 @@
+{
+ "id": "yrv31-1",
+ "title": "Классикалық және комбинаторлық ықтималдықты табу",
+ "source": "Grade 11 textbooks, RV31-1",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const F=h.F,C=h.C;\n  const pack=(n,d,list,extra)=>{ const a=F(n,d), o=[]; for(const [x,y] of list){ const s=F(x,y); if(x>0&&x<=y&&s!==a&&!o.includes(s)) o.push(s); } return Object.assign({ok:a,w1:o[0],w2:o[1],w3:o[2]},extra); };\n  const full=f=>{ let X; do{X=f();}while(X.w3===undefined); return X; };\n  const col=h.pick([['жасыл','сары'],['көк','ақ'],['қызыл','қара']]);\n  const A=full(()=>{ const g=h.r(3,7), y=h.r(2,6), N=g+y; return pack(C(g,2),C(N,2),[[g*g,N*N],[g,N],[2,g],[C(y,2),C(N,2)],[g*y,C(N,2)]],{g,y,N,col:col[0],other:col[1],t:C(g,2),all:C(N,2)}); });\n  const B=full(()=>{ const N=h.r(3,6)*10, w=h.r(3,6), all=C(N,3), none=C(N-w,3); return pack(all-none,all,[[none,all],[C(w,3),all],[3*w,N],[w*C(N-w,2),all]],{N,w,none:F(none,all)}); });\n  const D=full(()=>{ const N=h.r(3,6)*10, w=h.r(3,8); return pack(w*(N-w),C(N,2),[[w,N],[C(w,2),C(N,2)],[C(N-w,2),C(N,2)],[w*(N-w),N*N]],{N,w,l:N-w,all:C(N,2)}); });\n  let b=h.r(8,20), r=h.r(7,18); const k=h.r(3,Math.min(7,b,r));\n  const G={b,r,k,m:k-1,ans:2*(k-1)+1,w1:k,w2:2*k,w3:Math.min(b,r)+k};\n  const diff=h.r(0,1); const s=h.pick([8,9,10,4,5,6]);\n  const Di=full(()=>diff?pack(5,6,[[1,6],[1,2],[25,36],[2,3]],{q:'Әртүрлі ұпайлар түсу',why:'36 нәтиженің 30 жағдайында ұпайлар әртүрлі'}):pack(1,6,[[1,36],[1,12],[5,6],[1,3]],{q:'Бірдей ұпайлар түсу',why:'36 нәтиженің 6 жағдайында ұпайлар бірдей'}));\n  const E=full(()=>{ const N=h.r(2,8)*50, w=h.r(2,8)*5, lose=h.r(0,1); return pack(lose?N-w:w,N,[[lose?w:N-w,N],[w,N-w],[1,w],[1,N]],{N,w,q:lose?'ұтыс болмауының':'ұтыс болуының',m:lose?N-w:w}); });\n  const Fv=full(()=>{ const N=h.r(10,20), w=h.r(3,6), t=h.r(4,5), all=C(N,t), good=C(w,2)*C(N-w,t-2); return pack(good,all,[[C(w,2),all],[C(w,2)+C(N-w,t-2),all],[2,t],[good,all*2],[w*C(N-w,t-1),all],[w,N]],{N,w,t,r:t-2,l:N-w}); });\n  const word=h.pick([{w:'алгебра',l:'а, а, б, г, е, л, р',p:2,t:5040},{w:'анализ',l:'а, а, з, и, л, н',p:2,t:720},{w:'парабола',l:'а, а, а, б, л, о, п, р',p:6,t:40320},{w:'қосынды',l:'ы, д, қ, н, о, с, ы',p:2,t:5040},{w:'функция',l:'к, н, у, ф, ц, и, я',p:1,t:5040},{w:'катет',l:'а, е, к, т, т',p:2,t:120}]);\n  const W=full(()=>pack(word.p,word.t,[[1,word.t],[1,word.l.split(', ').length],[word.p*2,word.t],[word.p,word.t*word.l.split(', ').length],[1,word.t/2],[1,word.t*2]],{w:word.w,l:word.l,n:word.l.split(', ').length,p:word.p,t:word.t,why:word.p===1?'бәрі әртүрлі әріп':'бірдей әріптердің орнын ауыстырса, сөз өзгермейді'}));\n  return {A,B,D,G,Di,E,F:Fv,W};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жәшікте {d.A.g} {d.A.col} және {d.A.y} {d.A.other} шар бар. Кездейсоқ екі шар алынды. Екеуінің де түсі {d.A.col} болу ықтималдығы қандай?",
+   "options": [
+    "{d.A.ok}",
+    "{d.A.w1}",
+    "{d.A.w2}",
+    "{d.A.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C({d.A.g};2) : C({d.A.N};2) = {d.A.t} : {d.A.all} = {d.A.ok}."
+  },
+  {
+   "type": "text",
+   "text": "{d.B.N} лотерея билетінің {d.B.w} билетінде ұтыс бар. Кездейсоқ үш билет алынды. Кемінде біреуінде ұтыс болу ықтималдығы қандай?",
+   "options": [
+    "{d.B.ok}",
+    "{d.B.w1}",
+    "{d.B.w2}",
+    "{d.B.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қарсы оқиға — үшеуі де ұтыссыз: {d.B.none}. Сондықтан P = 1 − {d.B.none} = {d.B.ok}."
+  },
+  {
+   "type": "text",
+   "text": "{d.D.N} лотерея билетінің {d.D.w} билетінде ұтыс бар. Кездейсоқ екі билет алынды. Дәл біреуінде ұтыс болу ықтималдығы қандай?",
+   "options": [
+    "{d.D.ok}",
+    "{d.D.w1}",
+    "{d.D.w2}",
+    "{d.D.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{d.D.w} · {d.D.l} : C({d.D.N};2) = {d.D.ok}."
+  },
+  {
+   "type": "choice",
+   "text": "Жәшікте {d.G.b} көк және {d.G.r} қызыл шар бар. Қарамай алғанда, міндетті түрде бір түсті {d.G.k} шар шығуы үшін кемінде неше шар алу керек?",
+   "answer": "d.G.ans",
+   "distractors": [
+    "d.G.w1",
+    "d.G.w2",
+    "d.G.w3",
+    "d.G.ans-1",
+    "d.G.ans+1"
+   ],
+   "explain": "Ең қолайсыз жағдай: әр түстен {d.G.m} шардан алынады, ал келесі шар шартты міндетті түрде орындайды. Жауабы: {d.G.ans}."
+  },
+  {
+   "type": "text",
+   "text": "Ойын сүйегі екі рет лақтырылды. {d.Di.q} ықтималдығы қандай?",
+   "options": [
+    "{d.Di.ok}",
+    "{d.Di.w1}",
+    "{d.Di.w2}",
+    "{d.Di.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{d.Di.why}: P = {d.Di.ok}."
+  },
+  {
+   "type": "text",
+   "text": "{d.E.N} лотерея билетінің {d.E.w} билетінде ұтыс бар. Бір билет сатып алынды. Онда {d.E.q} ықтималдығы қандай?",
+   "options": [
+    "{d.E.ok}",
+    "{d.E.w1}",
+    "{d.E.w2}",
+    "{d.E.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қолайлы жағдай саны {d.E.m}: {d.E.m} : {d.E.N} = {d.E.ok}."
+  },
+  {
+   "type": "text",
+   "text": "{d.F.N} лотерея билетінің {d.F.w} билетінде ұтыс бар. {d.F.t} билет сатып алынды. Дәл екеуінде ұтыс болу ықтималдығы қандай?",
+   "options": [
+    "{d.F.ok}",
+    "{d.F.w1}",
+    "{d.F.w2}",
+    "{d.F.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C({d.F.w};2) · C({d.F.l};{d.F.r}) : C({d.F.N};{d.F.t}) = {d.F.ok}."
+  },
+  {
+   "type": "text",
+   "text": "Карточкаларға {d.W.l} әріптері жазылған. Карточкалар араластырылып, бірінен соң бірі қатарға қойылды. «{d.W.w}» сөзі шығуының ықтималдығы қандай?",
+   "options": [
+    "{d.W.ok}",
+    "{d.W.w1}",
+    "{d.W.w2}",
+    "{d.W.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлық орналастыру саны {d.W.n}! = {d.W.t}, қолайлысы {d.W.p} ({d.W.why}). P = {d.W.ok}."
+  }
+ ]
+}

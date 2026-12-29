@@ -1,0 +1,182 @@
+{
+ "id": "ypw12-3",
+ "title": "Толық дәрежені танып, күрделі n-ші түбірді есептеу",
+ "source": "Grade 11 textbooks, ypw12-3",
+ "params": {
+  "a": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "b": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "pr": {
+   "pick": [
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     4,
+     17
+    ]
+   ]
+  },
+  "cm": {
+   "pick": [
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     17,
+     4
+    ]
+   ]
+  }
+ },
+ "where": [
+  "!(a === 1 && b === 1 && (c === 5 || c === 2)) && !(a === 2 && b === 1 && c === 3)",
+  "cm[0] > cm[1]*cm[1]",
+  "!Number.isInteger(Math.sqrt(pr[1]))",
+  "!Number.isInteger(Math.sqrt(cm[0]))"
+ ],
+ "derive": {
+  "H": "(() => {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"−\": \"⁻\", \"-\": \"⁻\", \"/\": \"ᐟ\", \",\": \"’\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  const red = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; return [p / g, q / g]; };\n  // v to the power p/q\n  const pw = (v, p, q) => { [p, q] = red(p, q === undefined ? 1 : q); if (p === 0) return \"1\"; if (q === 1) return p === 1 ? v : v + sup(p); return v + sup(p + \"/\" + q); };\n  // a number p/q written in a line of text\n  const fr = (p, q) => { [p, q] = red(p, q); return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const R = (i) => (i === 2 ? \"√\" : i === 3 ? \"∛\" : i === 4 ? \"∜\" : sup(i) + \"√\");\n  const k = (c) => (c === 1 ? \"\" : n(c));\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, sup, red, pw, fr, R, k, opts };\n})()",
+  "v1": "(() => {\n  const A = a * a * a + 3 * a * b * b * c, B = 3 * a * a * b + b * b * b * c;\n  return { t: `Есептеңдер: ∛(${A} + ${B}√${c}) + ∛(${A} − ${B}√${c})`,\n    a: 2 * a, m: 2 * A, mm: \"Түбір астындағы сандарды қоспа: әр өрнекті екімүшенің кубы түрінде жаз.\",\n    e: `${A} + ${B}√${c} = (${a} + ${b === 1 ? \"\" : b}√${c})³, ал ${A} − ${B}√${c} = (${a} − ${b === 1 ? \"\" : b}√${c})³. Түбірлерді қоссақ, ${2 * a} шығады.` };\n})()",
+  "v2": "(() => {\n  const A = a * a * a + 3 * a * b * b * c, B = 3 * a * a * b + b * b * b * c;\n  const s = (x) => (x === 1 ? \"\" : x) + \"√\" + c;\n  const qs = `∛(${A} + ${B}√${c}) − ∛(${A} − ${B}√${c})`;\n  return { t: `Есептеңдер: ${qs}`, q: qs,\n    o: H.opts(s(2 * b), [String(2 * a), s(b), s(2 * a), s(2 * B), `${2 * a} + ${s(2 * b)}`]),\n    e: `Түбір астындағылар (${a} + ${s(b)})³ және (${a} − ${s(b)})³. Айырымы ${s(2 * b)}.` };\n})()",
+  "v3": "(() => {\n  const [C, m] = cm; // √C > m\n  // (√C − m)³ = √C·(C + 3m²) − m·(3C + m²)\n  const P1 = C + 3 * m * m, Q = m * (3 * C + m * m);\n  const S = C + m * m;\n  return { t: `Есептеңдер: ∛(${P1}√${C} − ${Q}) · √(${S} + ${2 * m}√${C})`,\n    a: C - m * m, m: C + m * m, mm: \"Көбейткенде түйіндес өрнектер шығады: квадраттар айырымын қолдан.\",\n    e: `${P1}√${C} − ${Q} = (√${C} − ${m})³, ${S} + ${2 * m}√${C} = (√${C} + ${m})². Сондықтан (√${C} − ${m})(√${C} + ${m}) = ${C - m * m}.` };\n})()",
+  "v4": "(() => {\n  const [m, C] = pr; // m < √C not required\n  const S = m * m + C, d = m * m - C;\n  const s2 = (m === 1 ? \"2\" : 2 * m) + \"√\" + C;\n  const lower = m * m > C;\n  const first = lower ? `${m} − √${C}` : `√${C} − ${m}`;\n  const val = Math.abs(d);\n  const f = (x) => (x === 1 ? \"1\" : \"∛\" + x);\n  return { t: `Есептеңдер: ∛(${first}) · ⁶√(${S} + ${s2})`,\n    q: `∛(${first}) · ⁶√(${S} + ${s2})`,\n    o: H.opts(f(val), [f(C + m * m), val === 1 ? \"⁶√\" + S : \"⁶√\" + val, f(val * val), `∛(${S} + ${s2})`, \"2\"]),\n    e: `${S} + ${s2} = (√${C} + ${m})², сондықтан ⁶√ өрнегі ∛(√${C} + ${m}) болады. Көбейткенде түбір астында ${val} шығады.` };\n})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{v1.t}",
+   "fields": [
+    {
+     "answer": "v1.a"
+    }
+   ],
+   "explain": "{v1.e}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v1.m",
+     "msg": "{v1.mm}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{v3.t}",
+   "fields": [
+    {
+     "answer": "v3.a"
+    }
+   ],
+   "explain": "{v3.e}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v3.m",
+     "msg": "{v3.mm}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  }
+ ]
+}

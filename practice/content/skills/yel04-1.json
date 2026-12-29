@@ -1,0 +1,162 @@
+{
+ "id": "yel04-1",
+ "title": "Дәрежесі бүтін санның логарифмін анықтама бойынша табу",
+ "source": "Grade 11 textbooks, yel04-1",
+ "params": {
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "z": {
+   "pick": [
+    2,
+    3,
+    5,
+    7,
+    12,
+    23
+   ]
+  },
+  "d": {
+   "pick": [
+    {
+     "t": "0,2",
+     "r": 5
+    },
+    {
+     "t": "0,5",
+     "r": 2
+    },
+    {
+     "t": "0,25",
+     "r": 4
+    },
+    {
+     "t": "0,1",
+     "r": 10
+    }
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "gs": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "b ** n <= 2500",
+  "b ** m <= 1300",
+  "d.r ** m <= 1000"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const SUP = { 0: \"⁰\", 1: \"¹\", 2: \"²\", 3: \"³\", 4: \"⁴\", 5: \"⁵\", 6: \"⁶\", 7: \"⁷\", 8: \"⁸\", 9: \"⁹\", \"+\": \"⁺\", \"-\": \"⁻\", \"−\": \"⁻\", \"(\": \"⁽\", \")\": \"⁾\", x: \"ˣ\", n: \"ⁿ\", \"/\": \"⁄\", \" \": \"\" };\n  const SUB = { 0: \"₀\", 1: \"₁\", 2: \"₂\", 3: \"₃\", 4: \"₄\", 5: \"₅\", 6: \"₆\", 7: \"₇\", 8: \"₈\", 9: \"₉\", \"(\": \"₍\", \")\": \"₎\", \"/\": \"⁄\", a: \"ₐ\", \"−\": \"₋\" };\n  const sup = (s) => String(s).split(\"\").map((c) => (SUP[c] === undefined ? c : SUP[c])).join(\"\");\n  const sub = (s) => String(s).split(\"\").map((c) => (SUB[c] === undefined ? c : SUB[c])).join(\"\");\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const num = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const k = g(n, d); n /= k; d /= k; const s = n < 0 ? \"−\" : \"\"; n = Math.abs(n); return d === 1 ? s + n : s + \"(\" + n + \"/\" + d + \")\"; };\n  const log = (b, x) => \"log\" + sub(b) + \" \" + x;\n  const uniq = (list) => [...new Set(list)];\n  const four = (c, list) => uniq([c, ...list]).slice(0, 4);\n  return { sup, sub, g, num, fr, log, uniq, four };\n})()",
+  "N": "b ** n",
+  "M": "b ** m",
+  "opts": "(v) => H.four(H.num(v), [H.num(-v), v === 0 ? '1' : H.fr(1, v), v === 0 ? H.num(z) : H.num(v + 1), H.num(v - 1), H.num(v + 2)])",
+  "e1": "kind === 0 ? H.log(b, '(1/' + M + ')') : kind === 1 ? H.log('(1/' + b + ')', String(M)) : H.log(z, '1')",
+  "v1": "kind === 2 ? 0 : -m",
+  "o1": "opts(v1)",
+  "why1": "kind === 0 ? b + H.sup('-' + m) + ' = 1/' + M : kind === 1 ? '(1/' + b + ')' + H.sup('-' + m) + ' = ' + M : z + '⁰ = 1'",
+  "dm": "String(Number(((1 / d.r) ** m).toFixed(10))).replace('.', ',')",
+  "pn": "H.sup(n)",
+  "pm": "H.sup(m)",
+  "lgv": "gs * g",
+  "plg": "H.sup(lgv)",
+  "lgx": "gs > 0 ? String(10 ** g) : H.num(10 ** -g)",
+  "o3": "opts(lgv)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{b} негізі бойынша {N} санының логарифмін табыңдар.",
+   "fields": [
+    {
+     "label": "Мәні",
+     "answer": "n"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "N / b",
+     "msg": "Бөлу емес: {b} санын қандай дәрежеге шығарғанда {N} шығатынын тап."
+    }
+   ],
+   "explain": "{b}{pn} = {N}, сондықтан логарифм {n}-ге тең."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: {e1}.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why1}, сондықтан логарифм — сол дәреже көрсеткіші."
+  },
+  {
+   "type": "choice",
+   "text": "{d.t} негізі бойынша {dm} санының логарифмін табыңдар.",
+   "answer": "m",
+   "distractors": [
+    "m + 1",
+    "d.r * m",
+    "m + 2",
+    "2 * m + 1"
+   ],
+   "hints": [
+    "",
+    "Негіздің қандай дәрежесі берілген санға тең екенін ізде.",
+    "",
+    ""
+   ],
+   "explain": "{d.t}{pm} = {dm}, сондықтан жауабы {m}."
+  },
+  {
+   "type": "text",
+   "text": "Ондық логарифмді есептеңдер: lg {lgx}.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "lg — негізі 10 болатын логарифм. {lgx} = 10{plg}."
+  }
+ ]
+}

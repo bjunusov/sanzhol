@@ -300,3 +300,10 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Open: new Kazakh wording needs a native check; some Солтан pages are cut off in the scan (printed pages 12, 59, 112, 153, 173, 185).
 - Social-humanities books are not sorted.
 - Older skill `ag57-2` (grade 8) can rarely produce a zero range; left unchanged.
+
+## Grade 11, natural-math track (built 2026-12-29)
+- 19 chapters `g11-1..19`, 587 new skills (ids `y*`), 426 older skills reused; 11-сынып tile in `practice/app.js`.
+- Sorting map (ids only): `practice/content/proposals/books-g11-map.json`. Every batch got an independent answer check.
+- Drawing and proof tasks are multiple-choice; 3D solids are mostly described in words; some exponents show with "^".
+- Open: new Kazakh wording needs a native check; teacher to confirm water pressure answers (g = 10, kN) and that "axes of symmetry" counts line axes only.
+- Social-humanities grade 11 books are not sorted.

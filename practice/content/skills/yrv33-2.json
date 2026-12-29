@@ -1,0 +1,168 @@
+{
+ "id": "yrv33-2",
+ "title": "Кесте мен диаграммадан деректерді оқу және пайызды табу",
+ "source": "Grade 11 textbooks, RV33-2",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const s0=h.r(20,30), iv=h.seq(0,4).map(i=>(s0+2*i)+'–'+(s0+2*i+1)), n=h.seq(0,4).map(()=>h.r(3,14));\n  const t=iv.map((x,i)=>x+' с: '+n[i]).join('; ');\n  const R={t,total:n.reduce((a,b)=>a+b),from:s0+4,to:s0+9,mid:n[2]+n[3]+n[4],low:s0+4,lowc:n[0]+n[1],n0:n[0]};\n  let C;\n  while(true){ const v=h.seq(1,5).map(()=>5*h.r(8,36)), S=v.reduce((a,b)=>a+b);\n    if(S%5===0&&new Set(v).size===5){ const price=100*h.r(12,35), mean=S/5; C={a:v[0],b:v[1],c:v[2],d:v[3],e:v[4],R:Math.max(...v)-Math.min(...v),mean,price,rev:mean*price,max:Math.max(...v),min:Math.min(...v)}; break; } }\n  let P;\n  while(true){ const p=h.r(5,9), others=[h.r(8,16),h.r(12,24),h.r(8,18)], last=100-4*p-others[0]-others[1]-others[2];\n    if(last>=10&&last<=35){ const total=100000*h.r(10,40); P={p,tp:3*p,ins:others[0],com:others[1],tax:others[2],sal:last,total,rent:total*3*p/100,ad:total*p/100,sum:100-4*p,fp:4*p}; break; } }\n  let B;\n  while(true){ const v=h.seq(1,4).map(()=>5000*h.r(1,10)), S=v.reduce((a,b)=>a+b), i=h.r(0,3), pc=v[i]*100/S;\n    if(Math.abs(pc-Math.round(pc))<1e-9&&new Set(v).size===4){ const names=['Киім','Көлік','Тамақ','Ойын'], words=['киімге','көлікке','тамаққа','ойын-сауыққа']; B={a:v[0],b:v[1],c:v[2],d:v[3],S,x:v[i],pc:Math.round(pc),word:words[i],thou:v[i]/1000}; break; } }\n  return {R,C,P,B};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "11-сынып оқушыларының жүгіру нәтижелері (уақыты: оқушы саны): {d.R.t}. Жарысқа неше оқушы қатысты? {d.R.from} с-тан {d.R.to} с-қа дейін нәтиже көрсеткендер нешеу? {d.R.low} с-тан кем көрсеткендер нешеу?",
+   "fields": [
+    {
+     "label": "Барлығы",
+     "answer": "d.R.total"
+    },
+    {
+     "label": "{d.R.from}–{d.R.to} с",
+     "answer": "d.R.mid"
+    },
+    {
+     "label": "{d.R.low} с-тан кем",
+     "answer": "d.R.lowc"
+    }
+   ],
+   "explain": "Барлығы {d.R.total}. Керекті интервалдардағы сандарды қосамыз: {d.R.mid} және {d.R.lowc}."
+  },
+  {
+   "type": "number",
+   "text": "Диаграммада дүкенге 5 күн ішінде келген сатып алушылар саны берілген. Ең көп және ең аз санның айырымын, бір күндегі орташа санды табыңдар. Бір сатып алушы орташа {d.C.price} тг-ге сауда жасаса, бір күндік орташа түсім қанша?",
+   "fields": [
+    {
+     "label": "Айырым",
+     "answer": "d.C.R"
+    },
+    {
+     "label": "Орташа сан",
+     "answer": "d.C.mean"
+    },
+    {
+     "label": "Түсім",
+     "unit": "тг",
+     "answer": "d.C.rev"
+    }
+   ],
+   "explain": "Айырым: {d.C.max} − {d.C.min} = {d.C.R}. Орташа сан {d.C.mean}. Түсім {d.C.mean} · {d.C.price} = {d.C.rev} тг.",
+   "figure": {
+    "type": "bar",
+    "yName": "адам",
+    "bars": [
+     {
+      "label": "Дс",
+      "value": "d.C.a"
+     },
+     {
+      "label": "Сс",
+      "value": "d.C.b"
+     },
+     {
+      "label": "Ср",
+      "value": "d.C.c"
+     },
+     {
+      "label": "Бс",
+      "value": "d.C.d"
+     },
+     {
+      "label": "Жм",
+      "value": "d.C.e"
+     }
+    ],
+    "alt": "Сатып алушылар саны"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Диаграммада фирманың бір айдағы {d.P.total} теңге шығыны көрсетілген: жалдау 3p%, жарнама p%, қалғандары диаграммада берілген. Жалдауға кеткен соманы теңгемен және пайызбен табыңдар.",
+   "fields": [
+    {
+     "label": "Пайызы",
+     "unit": "%",
+     "answer": "d.P.tp"
+    },
+    {
+     "label": "Сомасы",
+     "unit": "тг",
+     "answer": "d.P.rent"
+    }
+   ],
+   "explain": "Барлық бөлік 100%. Белгілі бөліктер {d.P.sum}%, сондықтан 4p = 100 − {d.P.sum} = {d.P.fp}, p = {d.P.p}. Жалдау {d.P.tp}%, яғни {d.P.rent} тг.",
+   "figure": {
+    "type": "pie",
+    "slices": [
+     {
+      "label": "Жалдау",
+      "value": "d.P.tp",
+      "text": "3p%"
+     },
+     {
+      "label": "Сақтандыру",
+      "value": "d.P.ins"
+     },
+     {
+      "label": "Жарнама",
+      "value": "d.P.p",
+      "text": "p%"
+     },
+     {
+      "label": "Коммунал.",
+      "value": "d.P.com"
+     },
+     {
+      "label": "Салық",
+      "value": "d.P.tax"
+     },
+     {
+      "label": "Жалақы",
+      "value": "d.P.sal"
+     }
+    ],
+    "alt": "Фирма шығындары"
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.P.p",
+     "msg": "Бұл p. Жалдау — 3p."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Диаграммада оқушының теңгемен жұмсаған шығыны көрсетілген. Ол {d.B.word} жалпы шығынның неше пайызын жұмсаған?",
+   "fields": [
+    {
+     "unit": "%",
+     "answer": "d.B.pc"
+    }
+   ],
+   "explain": "Жалпы шығын {d.B.S} тг. {d.B.x} : {d.B.S} · 100% = {d.B.pc}%.",
+   "figure": {
+    "type": "bar",
+    "yName": "тг",
+    "bars": [
+     {
+      "label": "Киім",
+      "value": "d.B.a"
+     },
+     {
+      "label": "Көлік",
+      "value": "d.B.b"
+     },
+     {
+      "label": "Тамақ",
+      "value": "d.B.c"
+     },
+     {
+      "label": "Ойын",
+      "value": "d.B.d"
+     }
+    ],
+    "alt": "Шығындар"
+   }
+  }
+ ]
+}

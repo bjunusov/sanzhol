@@ -1,0 +1,345 @@
+{
+ "id": "yel14-2",
+ "title": "Қисықсызықты трапецияның ауданын табу",
+ "source": "Grade 11 textbooks, yel14-2",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "lo": {
+   "pick": [
+    -2,
+    -1,
+    0
+   ]
+  },
+  "hi": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "len": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "pr": {
+   "pick": [
+    {
+     "p": 1,
+     "q": 2
+    },
+    {
+     "p": 1,
+     "q": 4
+    },
+    {
+     "p": 1,
+     "q": 5
+    },
+    {
+     "p": 2,
+     "q": 4
+    },
+    {
+     "p": 2,
+     "q": 5
+    },
+    {
+     "p": 3,
+     "q": 4
+    },
+    {
+     "p": 3,
+     "q": 5
+    },
+    {
+     "p": 4,
+     "q": 5
+    },
+    {
+     "p": 3,
+     "q": 6
+    },
+    {
+     "p": 2,
+     "q": 8
+    },
+    {
+     "p": 4,
+     "q": 10
+    }
+   ]
+  }
+ },
+ "where": [
+  "hi-lo>=2"
+ ],
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "U": "(s)=>{s=String(s);return /^[0-9x+−\\- ]+$/.test(s)?s.replace(/ /g,'').split('').map(c=>({'+':'⁺','−':'⁻','-':'⁻',x:'ˣ'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):'^('+s+')'}",
+  "Ex": "(s)=>'e'+U(s)",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "T": "(n,d,s)=>{s=s||'';if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;if(!n)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1&&s?'':m)+s+(d===1?'':'/'+d)}",
+  "R": "(n,d,den)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const simple=/^(x|[a-z]²?)$/.test(den)||/^\\([^()]*(\\([^()]*\\))?[^()]*\\)²?$/.test(den);const b=d===1?(simple?den:'('+den+')'):'('+d+(/ [+−] /.test(den)&&!simple?'('+den+')':(/^l/.test(den)?' ':'')+den)+')';return (n<0?'−':'')+Math.abs(n)+' / '+b}",
+  "Co": "(n,d,s)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const m=Math.abs(n);const c=d===1?(m===1?'':m+(/^l/.test(s)?' ':'')):'('+m+'/'+d+')'+(/^l/.test(s)?' ':'');return (n<0?'−':'')+c+s}",
+  "J": "(...a)=>a.reduce((s,t)=>{t=String(t);if(!t||t==='0')return s;if(!s)return t;return t[0]==='−'?s+' − '+t.slice(1):s+' + '+t},'')||'0'",
+  "Ev": "(n)=>n===0?'1':n===1?'e':n===-1?'1/e':n>0?'e'+U(String(n)):'1/e'+U(String(-n))",
+  "curve": "(f,a,b)=>Array.from({length:37},(_,i)=>{const x=a+(b-a)*i/36;return [x,f(x)]})",
+  "area": "(f,g,a,b)=>curve(f,a,b).concat(curve(g,a,b).reverse())",
+  "q": "p+w",
+  "x1": "sg>0?p:-q",
+  "x2": "sg>0?q:-p",
+  "fk": "(x)=>sg*k/x",
+  "zero": "(x)=>0",
+  "yt": "Math.ceil(k/(0.7*p))+1",
+  "ys": "yt>6?2:1",
+  "yT": "Math.ceil(yt/ys)*ys",
+  "xa": "sg>0?0:-(q+1)",
+  "xb": "sg>0?q+1:0",
+  "c1": "sg>0?curve(fk,0.7*p,q+1):curve(fk,-(q+1),-0.7*p)",
+  "poly1": "area(fk,zero,x1,x2)",
+  "rq": "T(q,p,'')",
+  "L": "rq.includes('/')?'('+rq+')':rq",
+  "cf": "k===1?'':k+' '",
+  "sgn": "sg>0?'':'−'",
+  "o1": "[cf+'ln '+L, cf+'ln '+w, cf+'ln '+(p+q), T(k*w,p*q,'')]",
+  "e1": "lo+hi+2",
+  "fe": "(x)=>Math.exp(x)",
+  "ytE": "Math.ceil(Math.exp(hi))+1",
+  "ysE": "ytE>6?2:1",
+  "yTE": "Math.ceil(ytE/ysE)*ysE",
+  "c2": "curve(fe,-3,hi)",
+  "poly2": "area(fe,zero,lo,hi)",
+  "xl": "-3",
+  "xr": "hi+1",
+  "o2": "[J(Ev(hi),'−'+Ev(lo)), J(Ev(hi),Ev(lo)), J(Ev(hi+1),'−'+Ev(lo+1)), (hi-lo===1?'':hi-lo)+Ev(hi)]",
+  "r": "s+len",
+  "fa": "(x)=>Math.pow(1/a,x)",
+  "lnA": "'ln '+a",
+  "num": "Math.pow(a,len)-1",
+  "den": "Math.pow(a,r)",
+  "c3": "curve(fa,-0.5,r+1)",
+  "poly3": "area(fa,zero,s,r)",
+  "xr3": "r+1",
+  "yt3": "2",
+  "o3": "[R(num,den,lnA), Co(num,den,lnA), T(num,den,''), R(Math.pow(a,len)+1,den,lnA)]",
+  "g": "(x)=>k*Math.log(x)",
+  "yt4": "Math.ceil(k*Math.log(4))+1",
+  "ys4": "yt4>6?2:1",
+  "yT4": "Math.ceil(yt4/ys4)*ys4",
+  "c4": "curve(g,1,4)",
+  "poly4": "area(g,zero,1,Math.E)",
+  "kl": "k===1?'':k+' '",
+  "ad": "pr.p/pr.q"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {sgn}{k}/x, y = 0, x = {x1}, x = {x2} сызықтарымен шектелген фигураның ауданын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кесіндіде функция оң, сондықтан S = ∫ y dx. Алғашқы функция {sgn}{k} ln|x|. S = {o1.0}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     "yT"
+    ],
+    "x": [
+     "xa",
+     "xb"
+    ],
+    "yStep": "ys",
+    "graphs": [
+     {
+      "points": "c1"
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly1",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = eˣ функциясының графигімен, абсцисса өсімен және x = {lo}, x = {hi} түзулерімен шектелген қисықсызықты трапецияның ауданын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алғашқы функциясы eˣ, сондықтан S — оның x = {hi} және x = {lo} нүктелеріндегі мәндерінің айырымы: {o2.0}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     "yTE"
+    ],
+    "x": [
+     "xl",
+     "xr"
+    ],
+    "yStep": "ysE",
+    "graphs": [
+     {
+      "points": "c2"
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly2",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = (1/{a})ˣ, y = 0, x = {s}, x = {r} сызықтарымен шектелген жазық фигураның ауданын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алғашқы функция: (1/{a})ˣ / ln(1/{a}), ал ln(1/{a}) = −ln {a}. S = F({r}) − F({s}) = {o3.0}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     2
+    ],
+    "x": [
+     -1,
+     "xr3"
+    ],
+    "yStep": 0.25,
+    "graphs": [
+     {
+      "points": "c3"
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly3",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "y = {kl}ln x қисығы, x = e түзуі және Ox өсі фигура құрайды. Сол фигураның S ауданы қанша?",
+   "fields": [
+    {
+     "label": "S =",
+     "answer": "k"
+    }
+   ],
+   "explain": "ln x = 0 болғанда x = 1. Бөліктеп интегралдау: ∫ ln x dx = x ln x − x. S = {k}((e − e) − (0 − 1)) = {k}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     "yT4"
+    ],
+    "x": [
+     0,
+     5
+    ],
+    "yStep": "ys4",
+    "graphs": [
+     {
+      "points": "c4"
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly4",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "y = {k}/x гиперболасы мен Ox өсінің арасындағы екі фигура [a; 1] және [{pr.p}; {pr.q}] кесінділерінде алынған (0 < a < 1). a-ның қандай мәнінде олардың аудандары тең болады?",
+   "fields": [
+    {
+     "label": "a =",
+     "answer": "ad"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "pr.q/pr.p",
+     "msg": "ln 1 − ln a = −ln a екенін ескеріңдер: a саны 1-ден кіші болуы керек."
+    }
+   ],
+   "explain": "S₁ = {k}(ln 1 − ln a), S₂ = {k}(ln {pr.q} − ln {pr.p}). Теңестірсек 1 : a = {pr.q} : {pr.p}, бұдан a = {ad}."
+  }
+ ]
+}
