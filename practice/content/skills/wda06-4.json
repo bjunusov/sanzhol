@@ -141,8 +141,10 @@
   "B": {
    "pick": [
     1,
+    2,
     3,
     6,
+    -2,
     -3
    ]
   }
@@ -157,7 +159,7 @@
   "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
   "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
   "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
-  "VT": "(v)=>{const s=v<-1e-9?'−':'',a=Math.abs(v);if(a<1e-9)return '0';for(const [r,n] of [[1,''],[Math.SQRT2,'√2'],[Math.sqrt(3),'√3']]){for(const d of [1,2,3]){const k=a*d/r;if(Math.abs(k-Math.round(k))<1e-9){const K=Math.round(k);const top=n?(K==1?n:K+n):String(K);return s+(d==1?top:n?top+'/'+d:'('+K+'/'+d+')')}}}return s+Z(a)}",
+  "VT": "(v)=>{const s=v<-1e-9?'−':'',a=Math.abs(v);if(a<1e-9)return '0';for(const [r,n] of [[1,''],[Math.SQRT2,'√2'],[Math.sqrt(3),'√3']]){for(const d of [1,2,3]){const k=a*d/r;if(Math.abs(k-Math.round(k))<1e-9){const K=Math.round(k);const top=n?(K==1?n:K+n):String(K);return s+(d==1?top:n?top+'/'+d:'('+K+'/'+d+')')}}}for(let k=1;k<=6;k++){const t=k==1?'':k;if(Math.abs(a-k*(2+Math.sqrt(3)))<1e-9)return s?'−'+2*k+' − '+t+'√3':2*k+' + '+t+'√3';if(Math.abs(a-k*(2-Math.sqrt(3)))<1e-9)return s?t+'√3 − '+2*k:2*k+' − '+t+'√3'}return s+Z(a)}",
   "W": "(a,b)=>'ең үлкені '+VT(a)+', ең кішісі '+VT(b)",
   "EX": "(f,a,b,crit)=>{const xs=[a,b];for(const c of crit)for(let n=-8;n<=8;n++){const x=c+180*n;if(x>a+1e-6&&x<b-1e-6)xs.push(x)}const v=xs.map(f);return [Math.max(...v),Math.min(...v)]}",
   "R": "(d)=>d*Math.PI/180",

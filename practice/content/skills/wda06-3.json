@@ -66,6 +66,30 @@
     2,
     4
    ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k4": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "a4": {
+   "int": [
+    -2,
+    1
+   ]
+  },
+  "n4": {
+   "int": [
+    1,
+    3
+   ]
   }
  },
  "where": [
@@ -88,7 +112,7 @@
   "q": "pq[1]",
   "r": "l+len",
   "seg": "'['+Z(l)+'; '+Z(r)+']'",
-  "cs": "[1,-1.5*(p+q),3*p*q,d]",
+  "cs": "[sg,-1.5*(p+q)*sg,3*p*q*sg,d]",
   "F": "(x)=>cs[0]*x*x*x+cs[1]*x*x+cs[2]*x+cs[3]",
   "f": "PL(cs)",
   "ins": "[p,q].filter(x=>x>l&&x<r)",
@@ -109,7 +133,16 @@
   "qv": "[ql,s].concat([-k,0,k].filter(x=>x>ql&&x<s)).map(g)",
   "qm": "Math.max(...qv)",
   "qn": "Math.min(...qv)",
-  "qo": "O(W(qm,qn),[W(Math.max(g(ql),g(s)),Math.min(g(ql),g(s))),W(Math.max(g(ql),g(s),d),Math.min(g(ql),g(s),g(k))),W(qn,qm),W(qm,d),W(d,qn),W(qm+2,qn),W(qm,qn-2),W(qm+3,qn+1)])"
+  "qo": "O(W(qm,qn),[W(Math.max(g(ql),g(s)),Math.min(g(ql),g(s))),W(Math.max(g(ql),g(s),d),Math.min(g(ql),g(s),g(k))),W(qn,qm),W(qm,d),W(d,qn),W(qm+2,qn),W(qm,qn-2),W(qm+3,qn+1)])",
+  "c4": "4*k4*k4*k4",
+  "u": "(x)=>sg*(x*x*x*x-c4*x)+d",
+  "uf": "PL([sg,0,0,-sg*c4,d])",
+  "b4": "a4+n4",
+  "seg4": "'['+Z(a4)+'; '+Z(b4)+']'",
+  "uv": "[a4,b4].concat(k4>a4&&k4<b4?[k4]:[]).map(u)",
+  "um": "Math.max(...uv)",
+  "un": "Math.min(...uv)",
+  "uo": "O(W(um,un),[W(Math.max(u(a4),u(b4)),Math.min(u(a4),u(b4))),W(Math.max(u(a4),u(b4),u(k4)),Math.min(u(a4),u(b4),u(k4))),W(un,um),W(um,d),W(d,un),W(um+2,un),W(um,un-2),W(um+3,un+1)])"
  },
  "variants": [
   {
@@ -157,6 +190,18 @@
     "",
     ""
    ]
+  },
+  {
+   "type": "text",
+   "text": "y = {uf} функциясының {seg4} кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{uo.0}",
+    "{uo.1}",
+    "{uo.2}",
+    "{uo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = 0 теңдеуінің жалғыз түбірі: x = {k4}. Ол кесіндінің ішінде жатса ғана ескеріледі. Мәндерді салыстырамыз: ең үлкені {um}, ең кішісі {un}."
   }
  ]
 }
