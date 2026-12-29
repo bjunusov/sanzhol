@@ -168,17 +168,51 @@
      "c": 3
     }
    ]
+  },
+  "la": {
+   "int": [
+    4,
+    20
+   ],
+   "step": 2
+  },
+  "lg": {
+   "pick": [
+    30,
+    150
+   ]
+  },
+  "hx": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "hy": {
+   "int": [
+    4,
+    16
+   ],
+   "step": 2
   }
  },
  "where": [
   "m!==o",
-  "Math.abs(m*n/o*100-Math.round(m*n/o*100))<1e-9"
+  "Math.abs(m*n/o*100-Math.round(m*n/o*100))<1e-9",
+  "n<o"
  ],
  "derive": {
   "K": "(k,r)=>(k===1?'':k)+'√'+r",
   "S": "a*b/4",
   "hv": "m*n/o",
-  "area": "v.c===1?String(e*f/4):K(e*f/4,v.c)"
+  "area": "v.c===1?String(e*f/4):K(e*f/4,v.c)",
+  "lS": "la*la/4",
+  "l4": "la*la",
+  "h1": "3*hx",
+  "hS": "hx*hy",
+  "hw1": "3*hx*hy",
+  "hw2": "3*hx*hy/2",
+  "hw3": "2*hx*hy"
  },
  "variants": [
   {
@@ -249,6 +283,36 @@
    "answerIndex": "['30','45','60','120','135','150'].indexOf(String(v.g))",
    "explain": "S = (1/2) · AC · BC · sin C, бұдан sin C = {v.sin}. Бұрыш {v.kind}, сондықтан ∠C = {v.g}°.",
    "shuffle": false
+  },
+  {
+   "type": "number",
+   "text": "Теңбүйірлі үшбұрыштың төбесіндегі бұрыш {lg}°, ауданы {lS} см². Бүйір қабырғасын табыңдар.",
+   "fields": [
+    {
+     "answer": "la",
+     "unit": "см"
+    }
+   ],
+   "explain": "S = (1/2)b² · sin {lg}° = b² : 4, b² = {l4}, b = {la} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "la*la",
+     "msg": "Бұл b², түбір алу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Үшбұрыштың екі биіктігі {h1} см және {hy} см, олардың арасындағы бұрыш 60°. Үшбұрыштың ауданын табыңдар.",
+   "options": [
+    "{hS}√3 см²",
+    "{hw1}√3 см²",
+    "{hw3}√3 см²",
+    "{hw2} см²"
+   ],
+   "answerIndex": "0",
+   "explain": "Бір биіктік түскен қабырға a = h₂ : sin 60°, сонда S = h₁h₂ : (2 · sin 60°) = {hS}√3 см²."
   }
  ]
 }

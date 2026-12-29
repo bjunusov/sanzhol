@@ -119,9 +119,73 @@
      1
     ]
    ]
+  },
+  "rd1": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "rd2": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "qu": {
+   "pick": [
+    [
+     1,
+     5,
+     5,
+     1
+    ],
+    [
+     2,
+     4,
+     6,
+     1
+    ],
+    [
+     1,
+     3,
+     4,
+     2
+    ],
+    [
+     3,
+     4,
+     5,
+     1
+    ],
+    [
+     2,
+     5,
+     4,
+     1
+    ]
+   ]
+  },
+  "qx": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "qy": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
   }
  },
  "derive": {
+  "pr": "(x,y)=>'('+String(x).replace('-','−')+'; '+String(y).replace('-','−')+')'",
   "f": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
   "rt": "(n)=>{let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;const m=n/(k*k);return m===1?String(k):(k===1?'':k)+'√'+m}",
   "Bx": "ax+p",
@@ -161,7 +225,22 @@
   "e15_": "f(D2y)",
   "e16_": "rt((mm[0]+mm[1])*(mm[0]+mm[1])*n)",
   "e17_": "rt(mm[0]*mm[0]*n)",
-  "e18_": "rt(mm[1]*mm[1]*n)"
+  "e18_": "rt(mm[1]*mm[1]*n)",
+  "rA": "'(0; −'+(2*rd1)+')'",
+  "rS2": "4*rd1*rd2",
+  "q2x": "qx+qu[0]",
+  "q2y": "qy+qu[1]",
+  "q3x": "qx+qu[0]+qu[2]",
+  "q3y": "qy+qu[1]+qu[3]",
+  "q4x": "qx+qu[2]",
+  "q4y": "qy+qu[3]",
+  "qS": "Math.abs(qu[0]*qu[3]-qu[1]*qu[2])",
+  "qa": "pr(qx,qy)",
+  "qb": "pr(q2x,q2y)",
+  "qc": "pr(q3x,q3y)",
+  "qd": "pr(q4x,q4y)",
+  "rB": "'('+rd2+'; 0)'",
+  "rD": "'(−'+rd2+'; 0)'"
  },
  "variants": [
   {
@@ -173,7 +252,7 @@
      "unit": ""
     }
    ],
-   "explain": "S = AB · AD. AB² = {e6_}, ал AD = {m} · AB, сондықтан S = {m} · AB² = {Sr}."
+   "explain": "AB және DC векторлары тең, яғни бұл параллелограмм. AB(x₁; y₁), AD(x₂; y₂) үшін S = |x₁y₂ − y₁x₂| = {qS}."
   },
   {
    "type": "number",
@@ -261,6 +340,35 @@
    ],
    "answerIndex": "0",
    "explain": "AB = {e17_}, DC = {e18_}. Орта сызық (AB + DC) : 2 = {mid}."
+  },
+  {
+   "type": "number",
+   "text": "ABCD ромбының үш төбесі: A{rA}, B{rB}, D{rD}. Ромбтың ауданын табыңыз.",
+   "fields": [
+    {
+     "answer": "rS2",
+     "unit": ""
+    }
+   ],
+   "explain": "BD = 2 · {rd2}, AC = 4 · {rd1}. S = AC · BD : 2 = {rS2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*rd1*rd2",
+     "msg": "Бұл ABD үшбұрышының ауданы ғана."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Төбелері A{qa}, B{qb}, C{qc}, D{qd} болатын төртбұрыштың ауданын табыңыз.",
+   "fields": [
+    {
+     "answer": "qS",
+     "unit": ""
+    }
+   ],
+   "explain": "AB және DC векторлары тең, яғни бұл параллелограмм. S = |x₁y₂ − y₁x₂| (AB және AD векторлары бойынша) = {qS}."
   }
  ]
 }
