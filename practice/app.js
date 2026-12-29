@@ -456,10 +456,14 @@ async function cardsPage(index) {
   const cards = P.map((c, i) => {
     const done = c.skills.filter((x) => isDone(x.id)).length, tot = c.skills.length, t = cardTier(done, tot), an = CARD_ANIMALS[[...c.chap.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % CARD_ANIMALS.length];
     if (t) got++; if (t === 3) gold++; const fresh = t > (seen[c.chap.id] || 0); next[c.chap.id] = t;
-    return { grade: c.grade, html: `<a class="ccard ${CARD_TIERS[t][0]}${fresh ? " fresh" : ""}" href="#/chapter/${c.chap.id}"><i>${t ? an : "❓"}</i><b>${esc(c.chap.title)}</b><span>${t ? CARD_TIERS[t][1] + " · " : ""}${done}/${tot}</span>${fresh ? "<em>ЖАҢА!</em>" : ""}</a>` };
+    return { grade: c.grade, t, html: `<a class="ccard ${CARD_TIERS[t][0]}${fresh ? " fresh" : ""}" href="#/chapter/${c.chap.id}"><i>${t ? an : "❓"}</i><b>${esc(c.chap.title)}</b><span>${t ? CARD_TIERS[t][1] + " · " : ""}${done}/${tot}</span>${fresh ? "<em>ЖАҢА!</em>" : ""}</a>` };
   });
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🃏 Карточкаларым</h1><p class="sub">Әр тарауда өз жануарың бар. Бірінші дағдыны игерсең — қола, тараудың жартысын игерсең — күміс, толық игерсең — алтын карточка! ${got} / ${cards.length} ашылды · 🥇 ${gold}</p>` +
-    [...new Set(cards.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2><div class="cgrid">${cards.filter((c) => c.grade === gr).map((c) => c.html).join("")}</div>`).join("");
+  const pc = cards.length ? Math.round((100 * got) / cards.length) : 0, say = gold ? `${gold} алтын карточка! Қыран мақтанады! 🥇` : got ? `${got} карточка жинадың. Келесісін ашайық!` : "Бірінші дағдыны игер — бірінші карточканы аласың!";
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🃏 Карточкаларым</h1><div class="sumhd"><div class="mas">🦅</div><div class="bub" style="margin:0;flex:1">${say}</div></div>
+    <div class="card" style="background:#fff"><b>${got} / ${cards.length} ашылды · 🥇 ${gold}</b><div class="mini" style="height:12px"><i style="width:${pc}%;background:linear-gradient(90deg,#ffd45c,#f0b429)"></i></div><small class="sub">Қола — бірінші дағды, күміс — тараудың жартысы, алтын — толық игерсең.</small></div>` +
+    [...new Set(cards.map((c) => c.grade))].sort((x, y) => (cards.some((c) => c.grade === y && c.t) ? 1 : 0) - (cards.some((c) => c.grade === x && c.t) ? 1 : 0)).map((gr) => { const all = cards.filter((c) => c.grade === gr), own = all.filter((c) => c.t).sort((x, y) => y.t - x.t), lock = all.filter((c) => !c.t);
+      return `<h2>${gr}-сынып <small class="sub">${own.length}/${all.length}</small></h2>` + (own.length ? `<div class="cgrid">${own.map((c) => c.html).join("")}</div>` : "") +
+        (lock.length ? `<details class="clock"${own.length ? "" : ""}><summary>🔒 Әлі ашылмаған: ${lock.length}</summary><div class="cgrid">${lock.map((c) => c.html).join("")}</div></details>` : ""); }).join("");
   store.set("sanzhol.cardseen", next);
 }
 // ---- Seasons: 28-day seasons with a theme; the season medal is for EFFORT (active days), not for talent
@@ -705,7 +709,7 @@ function recordPractice(right) {
 }
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}${gameMedalsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1><div class="sumhd"><div class="mas">🦅</div><div class="bub" style="margin:0;flex:1">${Object.keys(got).length ? `${Object.keys(got).length} жетістік жинадың — тамаша! Келесісіне бірге ұмтыламыз.` : "Бірінші жетістікке аз қалды. Бүгін аз-ақ жаттығайық!"}</div></div>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}${gameMedalsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="mestats"><div><b>🔥 ${streak}</b><span>күн қатарынан</span></div><div><b>${stats.right}</b><span>дұрыс жауап</span></div><div><b>${mastered()}</b><span>игерілген дағды</span></div></div>
     <p class="sub">${Object.keys(got).length} / ${BADGES.length} жетістік ашылды</p>
     ${remBox()}${uiBox()}<h2>Мұғалімге есеп жіберу</h2><p class="sub">Мұғалімің сенің сайттағы жаттығуыңды көргісі келсе, мына жерден код жасап, оған жібер.</p>
@@ -1115,7 +1119,10 @@ function answer(s, response, el) {
 
 function summary(s, mastered) {
   const report = `Санжол | ${s.back.grade}-сынып | ${s.back.title} | ${s.meta.title}\nЕсеп: ${s.asked}, дұрыс: ${s.right}, деңгей: ${s.score}/100${mastered ? " (игерілді)" : ""}\nҚателер:\n${s.wrong.join("\n") || "жоқ"}`;
-  app.innerHTML = `<div class="big">${mastered ? "🏅" : s.right >= s.asked * 0.7 ? "👍" : "💪"}</div>
+  const pc = s.asked ? s.right / s.asked : 0, stars = mastered || pc >= 0.9 ? 3 : pc >= 0.6 ? 2 : 1;
+  const say = mastered ? "Керемет! Дағдыны игердің! 🏅" : pc >= 0.9 ? "Тамаша жұмыс! Қыран сенімен мақтанады!" : pc >= 0.6 ? "Жақсы! Тағы бір рет — және одан да жақсы болады." : "Қателесу — үйрену жолы. Қайталайық, міндетті түрде шығады!";
+  app.innerHTML = `<div class="sumhd"><div class="mas">🦅</div><div class="bub" style="margin:0;flex:1">${say}</div></div>
+    <div class="stars">${[1, 2, 3].map((i) => `<span class="${i <= stars ? "on" : ""}">★</span>`).join("")}</div>
     <div class="score">${s.right} / ${s.asked}</div>
     <p class="sub" style="text-align:center">${esc(s.meta.title)}<br>Деңгей: ${s.score}/100</p>
     ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w, i) => `<div class="wrong">${rich(w)}${(s.figs || {})[i] || ""}</div>`).join("")}` : ""}
