@@ -183,7 +183,8 @@ async function cGradePage(index, grade) {
   const count = {};
   for (const id in map) { const sec = map[id][0]; count[sec] = (count[sec] || 0) + 1; }
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>${g.grade}-сынып</h1><p class="sub">Тарауды таңда</p>` +
-    g.chapters.map((c) => { const n = c.sections.reduce((a, sc) => a + ((sc[2] ? sc[2].length : count[sc[0]] || 0)), 0); return n ? `<a class="card" href="#/chapter/${c.id}"><b>${esc(c.title)}</b><span>${n} дағды</span></a>` : ""; }).join("");
+    g.chapters.map((c) => { const n = c.sections.reduce((a, sc) => a + ((sc[2] ? sc[2].length : count[sc[0]] || 0)), 0); const all = allSkills(index); const ids = new Set(); c.sections.forEach((sc) => all.filter(inSec(map, sc)).forEach((s) => ids.add(s.id))); const done = [...ids].filter((id) => (progress[id] || {}).mastered).length, pc = ids.size ? Math.round((100 * done) / ids.size) : 0;
+      return n ? `<a class="card chap" href="#/chapter/${c.id}"><b>${esc(c.title)}</b><span>${n} дағды${done ? ` · <b class="okc">${done} меңгерілді</b>` : ""}</span><i class="cbar"><u style="width:${pc}%"></u></i></a>` : ""; }).join("");
 }
 async function chapterPage(index, id) {
   const { cur, map } = await loadCur();
