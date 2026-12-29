@@ -73,16 +73,19 @@ async function route() {
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
-  app.innerHTML = `<div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
-    <h2>Жаттығу</h2><div class="tiles">
+  const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
+  app.innerHTML = `<div class="greet"><div><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+    <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
       ${cfg().drill === false ? "" : tile("#/drill", "⚡", "Жылдам", "60 секунд")}
+    </div>
+    <h2>Ойын және жетістік</h2><div class="tiles">
       ${tile("#/map", "🗺", "Карта", "тараулар жолы")}
       ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
-      ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
+      ${tile("#/mini", "🎮", "Мини-ойын", "тірі қал")}
       ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
-      ${tile("#/mini", "🎮", "Мини-ойын", "тірі қал, уақытқа қарсы")}
+      ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
     </div>
     ${cfg().quests ? questBox() : ""}${rewardsBox()}
     <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/1"><b>1-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/2"><b>2-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/3"><b>3-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/4"><b>4-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/9"><b>9-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/10"><b>10-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 10"><b>10-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a><a class="tile big" href="#/cgrade/11"><b>11-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 11"><b>11-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a></div>
@@ -183,7 +186,8 @@ async function cGradePage(index, grade) {
   const count = {};
   for (const id in map) { const sec = map[id][0]; count[sec] = (count[sec] || 0) + 1; }
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>${g.grade}-сынып</h1><p class="sub">Тарауды таңда</p>` +
-    g.chapters.map((c) => { const n = c.sections.reduce((a, sc) => a + ((sc[2] ? sc[2].length : count[sc[0]] || 0)), 0); return n ? `<a class="card" href="#/chapter/${c.id}"><b>${esc(c.title)}</b><span>${n} дағды</span></a>` : ""; }).join("");
+    g.chapters.map((c) => { const n = c.sections.reduce((a, sc) => a + ((sc[2] ? sc[2].length : count[sc[0]] || 0)), 0); const all = allSkills(index); const ids = new Set(); c.sections.forEach((sc) => all.filter(inSec(map, sc)).forEach((s) => ids.add(s.id))); const done = [...ids].filter((id) => (progress[id] || {}).mastered).length, pc = ids.size ? Math.round((100 * done) / ids.size) : 0;
+      return n ? `<a class="card chap" href="#/chapter/${c.id}"><b>${esc(c.title)}</b><span>${n} дағды${done ? ` · <b class="okc">${done} меңгерілді</b>` : ""}</span><i class="cbar"><u style="width:${pc}%"></u></i></a>` : ""; }).join("");
 }
 async function chapterPage(index, id) {
   const { cur, map } = await loadCur();
