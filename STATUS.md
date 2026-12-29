@@ -112,6 +112,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Style A on practice pages:** result screen has the eagle with an encouraging line, 1–3 gold stars by score, raised answer/main buttons everywhere. Kazakh encouragement lines need a native check.
 - **Style A on map and achievements:** achievements page opens with the eagle and a line that depends on badges earned; the map's current-chapter marker glows gold. Kazakh lines need a native check.
 - **Cards page redesign:** eagle with a progress line, overall progress bar, collected cards first (best tier first), grades with cards listed first, locked cards folded into "Әлі ашылмаған: N", gold cards glow.
+- **Student login (accounts step 2):** `login.html` (card username + 6-letter code + own password; later username + password), `db/005_student_login.sql` (`stu_claim`, `stu_me`; code works once, 10 wrong tries lock the card; **teacher must run 005 in Supabase before use**). Login stores group in the student's profile so reports land in the right group; home shows "🔑 Кіру" / "✅ Кірдің". Cloud progress save (step 4) is not built yet. Tested with mocks and local Postgres only, not real Supabase.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
