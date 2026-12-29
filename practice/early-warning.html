@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — назар аударатын оқушылар</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi.r{border-color:#e9a3a0}.kpi.y{border-color:#f0c36d}.kpi.g{border-color:#9bd3ac}
+  .st{background:#fff;border:2px solid #dde5ee;border-left:8px solid #e5534b;border-radius:14px;padding:12px 16px;margin:12px 0}.st.y{border-left-color:#f3c545}
+  .st h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.st h3 a{font-size:13px;font-weight:700}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips span{font-size:12.5px;font-weight:700;background:#fdecea;color:#a5281f;border-radius:20px;padding:3px 10px}.st.y .chips span{background:#fff4d6;color:#8a6200}
+  .act{background:#f4f8fd;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0}
+  .msg{width:100%;box-sizing:border-box;font-size:14px;min-height:62px;margin-top:6px}
+  .cp{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer;margin-top:6px}
+  .ok{background:#effaf3;border:2px solid #bfe3cc;border-radius:14px;padding:14px 18px}
+  @media print{.noprint,.tnav{display:none!important}body{background:#fff}.msg,.cp{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🚨 Назар аударатын оқушылар</h1>
+  <p class="sub noprint">Жаттығуды тоқтатқан немесе нәтижесі төмендеген оқушыларды табады және не істеу керегін, ата-анаға жазатын дайын хабарламаны ұсынады.</p>
+  <div class="row noprint"><label>Топ <select id="g"></select></label></div>
+  <div id="out"></div>
+</main>
+<script src="subjects.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
+const TITLE = {}, code = (id) => id.toUpperCase().replace(/-/g, ".");
+async function init() {
+  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const reps = get("sanzhol.practice", []);
+  if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
+  $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
+  $("g").onchange = render; render();
+}
+function analyse(x, all, A, tgt) {
+  const flags = [], last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || "", idle = last ? dd(today, last) : null, prev = all.filter((h) => h.key === x.key && h.date < x.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  let sev = 0;
+  if (idle === null) { flags.push("жаттығу әлі жоқ"); sev += 3; } else if (idle > 7) { flags.push(`${idle} күн жаттықпаған`); sev += 5 + Math.min(idle, 30) / 10; } else if (idle > 3) { flags.push(`${idle} күн жаттықпаған`); sev += 2; }
+  if (prev) {
+    const a1 = x.q ? x.r / x.q : null, a0 = prev.q ? prev.r / prev.q : null;
+    if (a1 !== null && a0 !== null && a0 - a1 >= 0.1) { flags.push(`дәлдік төмендеді: ${Math.round(a0 * 100)}% → ${Math.round(a1 * 100)}%`); sev += 3; }
+    if ((x.r || 0) - (prev.r || 0) <= 0 && idle !== null && idle <= 7) { flags.push("соңғы есептен бері өсім жоқ"); sev += 1.5; }
+  }
+  if ((x.mn || 0) < tgt / 2 && idle !== null && idle <= 7) { flags.push(`аптада ${x.mn || 0} мин (мақсат ${tgt})`); sev += 1.5; }
+  if (!x.st && (x.a30 || 0) >= 5) { flags.push("қатар күндер үзілген"); sev += 1; }
+  for (const d of A) { if (d.d >= today) continue; const h = (x.hw || {})[d.id], done = h ? d.sk.filter((k) => h[k] && h[k][1]).length : 0; if (done < d.sk.length) { flags.push(`үй тапсырмасы орындалмаған: «${d.t}» (${done}/${d.sk.length})`); sev += 2; } }
+  const weak = x.s.filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]);
+  return { x, flags, sev, idle, weak };
+}
+function action(r) {
+  if (r.idle === null || r.idle > 14) return "Ата-анаға жеке хабарласыңыз: оқушы ұзақ уақыт жаттықпаған. Себебін сұраңыз (қолжетімділік, уақыт, қиындық).";
+  if (r.idle > 7) return "Сабақта жеке жақындап, 10 минуттық қысқа жаттығуды бірге бастаңыз.";
+  if (r.flags.some((f) => f.startsWith("дәлдік"))) return r.weak.length ? `Оқушымен «${TITLE[r.weak[0][0]] || code(r.weak[0][0])}» дағдысын бірге қайталаңыз — нәтиже төмендеді.` : "Жеңілірек тапсырмаға оралыңыз, сенімін қалпына келтіріңіз.";
+  return "Бір рет мақтап, шағын мақсат қойыңыз (мысалы, 3 күн қатарынан 10 минут).";
+}
+function msg(r) {
+  const n = r.x.name.split(/\s+/)[0], link = new URL("./", location.href).href;
+  const why = r.idle === null || r.idle > 7 ? `соңғы кезде Санжол платформасында жаттықпады` : `жаттығу нәтижесі сәл төмендеді`;
+  return `Сәлеметсіз бе! ${n} ${why}. Күніне 10 минут қана жаттықса жеткілікті — қысқа әрі тұрақты жаттығу ең жақсы нәтиже береді. Сілтеме: ${link}${r.weak.length ? "\nЕң алдымен: " + (TITLE[r.weak[0][0]] || code(r.weak[0][0])) + "." : ""} Сұрағыңыз болса, жазыңыз.`;
+}
+function render() {
+  const g = $("g").value, all = get("sanzhol.practice", []), latest = {};
+  for (const x of all) if ((x.group || "") === g && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
+  const A = get("sanzhol.assign", []).filter((d) => !d.g || d.g === g), tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
+  const res = Object.values(latest).map((x) => analyse(x, all, A, tgt)), bad = res.filter((r) => r.sev >= 5).sort((a, b) => b.sev - a.sev), mid = res.filter((r) => r.sev >= 2 && r.sev < 5).sort((a, b) => b.sev - a.sev), fine = res.length - bad.length - mid.length;
+  const card = (r, c) => `<div class="st ${c}"><h3><span>${esc(r.x.name)}</span><a class="noprint" href="student-report.html?k=${encodeURIComponent(r.x.key)}" target="_blank">📄 Толық есеп</a></h3><div class="chips">${r.flags.map((f) => `<span>${esc(f)}</span>`).join("")}</div><div class="act">👉 ${esc(action(r))}</div><textarea class="msg noprint" readonly>${esc(msg(r))}</textarea><button class="cp noprint">📋 Хабарламаны көшіру</button></div>`;
+  $("out").innerHTML = `<div class="kpis"><div class="kpi r"><b>${bad.length}</b><span>шұғыл көмек</span></div><div class="kpi y"><b>${mid.length}</b><span>бақылау керек</span></div><div class="kpi g"><b>${fine}</b><span>барлығы жақсы</span></div></div>` +
+    (bad.length || mid.length ? bad.map((r) => card(r, "r")).join("") + mid.map((r) => card(r, "y")).join("") : '<div class="ok">🎉 Бұл топта назар аударатын оқушы жоқ. Барлығы жақсы жаттығып жүр!</div>');
+  $("out").querySelectorAll(".cp").forEach((b) => (b.onclick = async () => { const t = b.previousElementSibling; t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand("copy"); } b.textContent = "✅ Көшірілді"; setTimeout(() => (b.textContent = "📋 Хабарламаны көшіру"), 1800); }));
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

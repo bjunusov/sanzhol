@@ -66,7 +66,7 @@
   "(B+(V-E)*C/D)-B>0"
  ],
  "derive": {
-  "mx": "x => { let n = Math.round(x*60), d = 60, a = n, b = d; while (b) { const t = a % b; a = b; b = t; } n /= a; d /= a; return d === 1 ? String(n) : n < d ? '(' + n + '/' + d + ')' : Math.floor(n/d) + '(' + (n % d) + '/' + d + ')'; }",
+  "mx": "x => { let d = 1; while (d < 100000 && Math.abs(x*d-Math.round(x*d)) > 1e-7) d++; const n = Math.round(x*d); return d === 1 ? String(n) : n < d ? '(' + n + '/' + d + ')' : Math.floor(n/d) + '(' + (n % d) + '/' + d + ')'; }",
   "dc": "x => Math.abs(x*100-Math.round(x*100))<1e-7 ? String(Math.round(x*100)/100).replace('.', ',') : mx(x)",
   "a": "mx((B+(V-E)*C/D))",
   "b": "mx(B)",

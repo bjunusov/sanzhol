@@ -634,7 +634,7 @@ function renderPractice() {
     const td = e.target.closest("[data-pr]"); if (!td) return;
     const r = rows.find((x) => x.key === td.dataset.pr);
     const weak = r.weak.sort((a, b) => a.sc - b.sc).slice(0, 12);
-    $("pdet").innerHTML = `<h3>${esc(r.name)}</h3>
+    $("pdet").innerHTML = `<h3>${esc(r.name)} <a class="noprint" style="font-size:14px;font-weight:700;margin-left:10px" href="student-report.html?k=${encodeURIComponent(r.key)}" target="_blank">📄 Толық есеп</a></h3>
       ${r.hist.length > 1 ? `<p class="sub">Өзгеріс: ${r.hist.map((h) => `${esc(h.date)}: ${h.m} игерілген, ${h.r} дұрыс жауап`).join(" → ")}</p>` : ""}
       ${r.rw && r.rw.length ? `<p><b>🎁 Ашқан сыйлықтары (беруді ұмытпаңыз):</b> ${r.rw.map((id) => { const cf = store.get("sanzhol.classcfgs", []).find((c) => id.startsWith(c.id)); const rw = cf && cf.rw[+id.slice(cf.id.length)]; return rw ? esc((rw.i || "") + " " + rw.x) : ""; }).filter(Boolean).join("; ") || "—"}</p>` : ""}
       ${r.pl && Object.keys(r.pl).length ? `<p><b>Деңгейін анықтау тесті:</b> ${Object.entries(r.pl).map(([c, l]) => `${esc(chapName[c] || c)} — ${l}/5`).join("; ")}</p>` : ""}
