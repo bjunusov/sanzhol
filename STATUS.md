@@ -119,6 +119,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Teacher pages form style:** one global rule gives every dropdown, date/number/text field, text area, tick box and file button on all teacher pages the same rounded, blue-focus look (page styles still win). No page logic changed.
 - **Drawn mascot Қыран:** `practice/mascot.js` draws the eagle in SVG with 4 moods (happy, cheer, think, sad); used on home (cheers on a 3-day streak), result screen (by score), achievements and cards. `SanzholMascot.svg(mood)` can be reused on any page.
 - **Mascot on more pages:** sad eagle on every "bad link / not found" message (9 places), happy eagle with a tip on the teacher panel, cheering eagle on the games menu. Kazakh lines need a native check.
+- **Student progress report:** `practice/student-report.html?k=<key>` (also "📄 Толық есеп" link in the Results student panel): one printable page per student from the practice codes already loaded: 6 numbers with weekly change, growth charts (mastered skills, right answers over report dates), teacher suggestion, strengths, chapter bars, skills to repeat with practice links. Needs 2+ weekly reports for the charts.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
