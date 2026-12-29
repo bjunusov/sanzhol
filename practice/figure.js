@@ -243,7 +243,7 @@
     const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const bw = x1 - x0, bh = y1 - y0;
     if (!(bw > 0 || bh > 0)) bad("shape has no size");
-    const k = Math.min(240 / (bw || 1e-9), 200 / (bh || 1e-9)), pad = 36, W = Math.max(bw * k + 2 * pad, 200), H = bh * k + 2 * pad;
+    const k = Math.min(240 / (bw || 1e-9), 200 / (bh || 1e-9)), pad = Math.max(36, 12 + Math.max(0, ...items.flatMap((i) => [...(i.sides || []), i.label]).filter(Boolean).map(textW))), W = Math.max(bw * k + 2 * pad, 200), H = bh * k + 2 * pad;
     const X = (v) => (W - bw * k) / 2 + (v - x0) * k, Y = (v) => pad + (y1 - v) * k, P = (p) => [X(p[0]), Y(p[1])];
     const arcD = (cx, cy, r, from, s) => {
       const at = (a) => r1(cx + r * Math.cos(rad(a))) + " " + r1(cy - r * Math.sin(rad(a)));
