@@ -79,6 +79,9 @@
         if (!Number.isInteger(idx) || idx < 0 || idx >= opts.length || new Set(opts).size !== opts.length) continue;
         q.answer = opts[idx];
         q.options = variant.shuffle === false ? opts : shuffle(opts);
+        // optional hints[i] = message shown when the student taps options[i] ("" for the right one)
+        q.msgs = {};
+        (variant.hints || []).forEach((h, i) => { if (h && i !== idx && i < opts.length) q.msgs[opts[i]] = fill(h, v); });
       } else if (variant.type === "order") {
         q.steps = variant.steps.map((s) => fill(s, v)); // correct order
       } else throw new Error("Unknown type " + variant.type);
@@ -100,6 +103,7 @@
   // a short message about the most likely mistake behind a wrong response, or ""
   function diagnose(q, response) {
     if (q.type === "choice") return (q.msgs && q.msgs[round2(Number(response))]) || "";
+    if (q.type === "text") return (q.msgs && Object.prototype.hasOwnProperty.call(q.msgs, response) && q.msgs[response]) || "";
     if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => Math.abs(parse(response[x.field]) - x.answer) < tol(x.answer, q.strict)); return m ? m.msg : ""; }
     return "";
   }
