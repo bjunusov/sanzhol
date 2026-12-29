@@ -1023,7 +1023,7 @@ function meter(s) {
 
 function draw(s) {
   const q = s.q;
-  let body = `<p class="q">${rich(q.text)}</p>${fig(q)}`;
+  let body = `<div class="qcard"><p class="q">${rich(q.text)}</p>${fig(q)}</div>`;
   if (q.type === "text") {
     body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
   } else if (q.type === "choice") {
@@ -1063,6 +1063,7 @@ function draw(s) {
   }
 }
 
+const PRAISE = ["Дұрыс!", "Тамаша!", "Керемет!", "Жарайсың!", "Дәл солай!"];
 function answer(s, response, el) {
   if (s.done) return;
   s.done = true;
@@ -1084,7 +1085,7 @@ function answer(s, response, el) {
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   const qnote = s.review && s.review.quiz ? quizScore(s, right, response === "__t") : "";
-  document.getElementById("msg").innerHTML = qnote + (right ? (qnote ? "" : `<div class="fb good">✅ Дұрыс!</div>`) : `<div class="fb miss"><small>Дұрыс жауап</small><b>${rich(E.correctText(q))}</b></div>`) +
+  document.getElementById("msg").innerHTML = qnote + (right ? (qnote ? "" : `<div class="fb good">✅ ${PRAISE[Math.floor(Math.random() * PRAISE.length)]}${stats.run >= 3 ? ` <span class="fire">🔥 ${stats.run}</span>` : ""}</div>`) : `<div class="fb miss"><small>Ештеңе етпейді! Дұрыс жауап:</small><b>${rich(E.correctText(q))}</b></div>`) +
     (!right && E.diagnose(q, response) ? `<div class="how wrongx" style="background:#fff3cd;border-color:#f0d27a"><b>💡 Ықтимал қате:</b> ${rich(E.diagnose(q, response))}</div>` : "") +
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
