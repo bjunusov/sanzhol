@@ -1,0 +1,397 @@
+{
+ "strict": true,
+ "id": "ph40-6",
+ "title": "Сызба бойынша теңәрекетті күшті табу",
+ "source": "F7-E54-4",
+ "params": {
+  "n": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    4,
+    5,
+    10,
+    20,
+    50
+   ]
+  },
+  "d1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "d2": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "eq": {
+   "pick": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "n!=m",
+  "!(k*Math.min(n,m)===20 && k*Math.max(n,m)===50)",
+  "!(k*n===10 && k*m===10) && !(k*Math.min(n,m)===5 && k*Math.max(n,m)===15)"
+ ],
+ "derive": {
+  "A": "n*k",
+  "B": "m*k",
+  "same": "d1===d2",
+  "R": "Math.abs(d1*n+d2*m)*k",
+  "W": "d1===d2 ? Math.abs(n-m)*k : (n+m)*k",
+  "how": "d1===d2 ? 'Күштер бағыттас, қосамыз: ' + n*k + ' + ' + m*k + ' = ' + (n+m)*k + ' Н.' : 'Күштер қарама-қарсы, азайтамыз: ' + Math.max(n,m)*k + ' − ' + Math.min(n,m)*k + ' = ' + Math.abs(n-m)*k + ' Н.'",
+  "dir": "d1*n+d2*m>0 ? 'оңға' : 'солға'",
+  "mz": "eq ? n : m",
+  "z": "d1*n+d2*(eq ? n : m)===0",
+  "M1": "(()=>{const q=eq?n:m,x=Math.abs(d1*n+d2*q)*k;return x||n*k})()",
+  "M2": "(()=>{const q=eq?n:m,x=Math.abs(d1*n+d2*q)*k;if(!x)return 2*n*k;return d1===d2?(Math.abs(n-q)*k||n*k):(n+q)*k})()",
+  "res": "(()=>{const x=d1*n+d2*(eq?n:m);return x===0?4:x>0?0:1})()",
+  "why": "(()=>{const q=eq?n:m,x=d1*n+d2*q,a=n*k,b=q*k;if(x===0)return 'Күштер тең әрі қарама-қарсы, теңәрекетті күш нөлге тең.';return (d1===d2?'Күштер бағыттас, қосамыз: '+a+' + '+b:'Күштер қарама-қарсы, азайтамыз: '+Math.max(a,b)+' − '+Math.min(a,b))+' = '+Math.abs(x)*k+' Н, бағыты '+(x>0?'оңға':'солға')+'.'})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Суретте білеушеге екі күш әрекет етеді. Теңәрекетті күштің модулін табыңыз.",
+   "fields": [
+    {
+     "label": "F =",
+     "unit": "Н",
+     "answer": "R"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "W",
+     "msg": "Жебелердің бағытына қара: қосу керек пе, азайту керек пе?"
+    },
+    {
+     "field": 0,
+     "answer": "R/k",
+     "msg": "Бір бөліктің неше ньютон екенін ескер."
+    }
+   ],
+   "explain": "F₁ = {A} Н, F₂ = {B} Н. {how}",
+   "figure": {
+    "type": "shape",
+    "alt": "Екі күш әрекет ететін білеуше",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "d1===-1 ? 0 : 0+(-1)*n",
+       1
+      ],
+      "angle": "d1>0 ? 0 : 180",
+      "length": "n"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const x=-n,p=[[x,1]];for(let i=1;i<n;i++)p.push([x+i,1],[x+i,1.3],[x+i,0.7],[x+i,1]);return p})()"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "d1===-1 ? 0 : 0+(-1)*n",
+       1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       "0+(-1)*n/2",
+       2.1
+      ],
+      "text": "F₁"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "d2===1 ? 4 : 4+(1)*m",
+       1
+      ],
+      "angle": "d2>0 ? 0 : 180",
+      "length": "m"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const x=4,p=[[x,1]];for(let i=1;i<m;i++)p.push([x+i,1],[x+i,1.3],[x+i,0.7],[x+i,1]);return p})()"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "d2===1 ? 4 : 4+(1)*m",
+       1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       "4+(1)*m/2",
+       2.1
+      ],
+      "text": "F₂"
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       -1
+      ],
+      "text": "1 бөлік = {k} Н"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Сызба бойынша теңәрекетті күшті анықтаңыз.",
+   "options": [
+    "{M1} Н, оңға",
+    "{M1} Н, солға",
+    "{M2} Н, оңға",
+    "{M2} Н, солға",
+    "Нөлге тең"
+   ],
+   "answerIndex": "res",
+   "explain": "{why}",
+   "figure": {
+    "type": "shape",
+    "alt": "Екі күш әрекет ететін білеуше",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "d1===-1 ? 0 : 0+(-1)*n",
+       1
+      ],
+      "angle": "d1>0 ? 0 : 180",
+      "length": "n"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const x=-n,p=[[x,1]];for(let i=1;i<n;i++)p.push([x+i,1],[x+i,1.3],[x+i,0.7],[x+i,1]);return p})()"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "d1===-1 ? 0 : 0+(-1)*n",
+       1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       "0+(-1)*n/2",
+       2.1
+      ],
+      "text": "F₁"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "d2===1 ? 4 : 4+(1)*mz",
+       1
+      ],
+      "angle": "d2>0 ? 0 : 180",
+      "length": "mz"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const x=4,p=[[x,1]];for(let i=1;i<mz;i++)p.push([x+i,1],[x+i,1.3],[x+i,0.7],[x+i,1]);return p})()"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "d2===1 ? 4 : 4+(1)*mz",
+       1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       "4+(1)*mz/2",
+       2.1
+      ],
+      "text": "F₂"
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       -1
+      ],
+      "text": "1 бөлік = {k} Н"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі екі күштің теңәрекетті күші қай жаққа бағытталған?",
+   "options": [
+    "Оңға",
+    "Солға",
+    "Бағыты жоқ, ол нөлге тең"
+   ],
+   "answerIndex": "res===4 ? 2 : res",
+   "explain": "{why}",
+   "shuffle": false,
+   "figure": {
+    "type": "shape",
+    "alt": "Екі күш әрекет ететін білеуше",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "d1===-1 ? 0 : 0+(-1)*n",
+       1
+      ],
+      "angle": "d1>0 ? 0 : 180",
+      "length": "n"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const x=-n,p=[[x,1]];for(let i=1;i<n;i++)p.push([x+i,1],[x+i,1.3],[x+i,0.7],[x+i,1]);return p})()"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "d1===-1 ? 0 : 0+(-1)*n",
+       1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       "0+(-1)*n/2",
+       2.1
+      ],
+      "text": "F₁"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "d2===1 ? 4 : 4+(1)*mz",
+       1
+      ],
+      "angle": "d2>0 ? 0 : 180",
+      "length": "mz"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const x=4,p=[[x,1]];for(let i=1;i<mz;i++)p.push([x+i,1],[x+i,1.3],[x+i,0.7],[x+i,1]);return p})()"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "d2===1 ? 4 : 4+(1)*mz",
+       1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       "4+(1)*mz/2",
+       2.1
+      ],
+      "text": "F₂"
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       -1
+      ],
+      "text": "1 бөлік = {k} Н"
+     }
+    ]
+   }
+  }
+ ]
+}

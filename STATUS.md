@@ -9,6 +9,8 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Chapter 4 (density): 31 skills `ph23-1`…`ph30-3`, topic `ph-density`. Built, independently checked and merged (hidden); teacher review pending.
 - Chapters 1-3 were also re-checked by independent agents and fixed. To confirm: PH02.2 seasons without axis tilt, PH09.4 half-division error rule, PH17.2 relative speed.
 - Book answer key (p245) matches our calculations for chapters 2-4 except ex. 2.1 no. 11 (book says 0,01 and 1 mm; correct 0,001 and 0,1 mm).
+- Chapter 5 (forces): 57 skills `ph31-1`…`ph40-7`, topic `ph-force`. Built and independently checked (hidden); teacher review pending.
+- Chapter 5 book slips to confirm: max static friction stated equal to sliding (p111); planet gravity explained by mass only (p94); ex. 5.2 no. 4 key says 127 mm (exact 126).
 - Tools take `SZ_SUBJECT=physics` (sorting-tool, check-skills, check-coverage). Skills with typed numbers use `"strict": true` (exact answer).
 - To confirm: textbook p26 figure (opposite vectors labelled a1 - b1); percentage difference (ph10-5) is defined by us; the first-visit welcome text still says mathematics.
 - Flag: p24 task 9 prints мм² for a volume.
