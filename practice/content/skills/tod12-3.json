@@ -1,0 +1,308 @@
+{
+  "id": "tod12-3",
+  "title": "Оқиғаның басталу не аяқталу уақытын табу",
+  "source": "3-сынып: Оқиғаның басталу не аяқталу уақытын табу",
+  "params": {
+    "st": {
+      "int": [
+        480,
+        1080
+      ],
+      "step": 5
+    },
+    "len": {
+      "int": [
+        65,
+        170
+      ],
+      "step": 5
+    },
+    "go": {
+      "int": [
+        20,
+        45
+      ],
+      "step": 5
+    },
+    "early": {
+      "int": [
+        5,
+        15
+      ],
+      "step": 5
+    },
+    "a": {
+      "int": [
+        10,
+        25
+      ],
+      "step": 5
+    },
+    "b": {
+      "int": [
+        10,
+        25
+      ],
+      "step": 5
+    },
+    "ch": {
+      "int": [
+        1,
+        11
+      ]
+    },
+    "cm": {
+      "pick": [
+        0,
+        15,
+        30,
+        45
+      ]
+    },
+    "add": {
+      "int": [
+        1,
+        3
+      ]
+    }
+  },
+  "where": [
+    "len%60>0",
+    "ch+add<=11"
+  ],
+  "derive": {
+    "S": "String(Math.floor((st)/60)%24).padStart(2,'0')+':'+String((st)%60).padStart(2,'0')",
+    "E": "String(Math.floor((st+len)/60)%24).padStart(2,'0')+':'+String((st+len)%60).padStart(2,'0')",
+    "E1": "String(Math.floor((st+len+60)/60)%24).padStart(2,'0')+':'+String((st+len+60)%60).padStart(2,'0')",
+    "E2": "String(Math.floor((st+len-60)/60)%24).padStart(2,'0')+':'+String((st+len-60)%60).padStart(2,'0')",
+    "E3": "String(Math.floor((st+len+10)/60)%24).padStart(2,'0')+':'+String((st+len+10)%60).padStart(2,'0')",
+    "S1": "String(Math.floor((st+60)/60)%24).padStart(2,'0')+':'+String((st+60)%60).padStart(2,'0')",
+    "S2": "String(Math.floor((st-60)/60)%24).padStart(2,'0')+':'+String((st-60)%60).padStart(2,'0')",
+    "S3": "String(Math.floor((st+10)/60)%24).padStart(2,'0')+':'+String((st+10)%60).padStart(2,'0')",
+    "L": "String(Math.floor((st-go-early)/60)%24).padStart(2,'0')+':'+String((st-go-early)%60).padStart(2,'0')",
+    "L1": "String(Math.floor((st-go)/60)%24).padStart(2,'0')+':'+String((st-go)%60).padStart(2,'0')",
+    "L2": "String(Math.floor((st-go+early)/60)%24).padStart(2,'0')+':'+String((st-go+early)%60).padStart(2,'0')",
+    "L3": "String(Math.floor((st-go-early-60)/60)%24).padStart(2,'0')+':'+String((st-go-early-60)%60).padStart(2,'0')",
+    "X": "String(Math.floor((st+a+b)/60)%24).padStart(2,'0')+':'+String((st+a+b)%60).padStart(2,'0')",
+    "X1": "String(Math.floor((st+a)/60)%24).padStart(2,'0')+':'+String((st+a)%60).padStart(2,'0')",
+    "X2": "String(Math.floor((st+b+a+60)/60)%24).padStart(2,'0')+':'+String((st+b+a+60)%60).padStart(2,'0')",
+    "X3": "String(Math.floor((st+a+b+10)/60)%24).padStart(2,'0')+':'+String((st+a+b+10)%60).padStart(2,'0')",
+    "h": "Math.floor(len/60)",
+    "mi": "len%60",
+    "C0": "String(Math.floor(((ch+12+add)*60+cm)/60)%24).padStart(2,'0')+':'+String(((ch+12+add)*60+cm)%60).padStart(2,'0')",
+    "C1": "String(Math.floor(((ch+12)*60+cm)/60)%24).padStart(2,'0')+':'+String(((ch+12)*60+cm)%60).padStart(2,'0')",
+    "C2": "String(Math.floor(((ch+13+add)*60+cm)/60)%24).padStart(2,'0')+':'+String(((ch+13+add)*60+cm)%60).padStart(2,'0')",
+    "C3": "String(Math.floor(((ch+12+add)*60+cm+30)/60)%24).padStart(2,'0')+':'+String(((ch+12+add)*60+cm+30)%60).padStart(2,'0')"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "Үйірменің басталу уақыты — {S}. Ол {len} минутқа созылды. Үйірме қашан аяқталды?",
+      "options": [
+        "{E}",
+        "{E1}",
+        "{E2}",
+        "{E3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{S} уақытына {len} минут қосамыз: {E}."
+    },
+    {
+      "type": "text",
+      "text": "Жаттығу {len} минутқа созылды. Ол аяқталғанда сағат {E} болды. Жаттығу қашан басталды?",
+      "options": [
+        "{S}",
+        "{S1}",
+        "{S2}",
+        "{S3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{E} уақытынан {len} минутты азайтамыз: {S}."
+    },
+    {
+      "type": "text",
+      "text": "Жарыстың басталу уақыты — {S}. Үйден стадионға дейінгі жол — {go} минут. {early} минут ерте жету үшін үйден нешеде шығу керек?",
+      "options": [
+        "{L}",
+        "{L1}",
+        "{L2}",
+        "{L3}"
+      ],
+      "answerIndex": "0",
+      "explain": "{S} уақытынан {go} және {early} минутты азайтамыз."
+    },
+    {
+      "type": "text",
+      "text": "Айбек дүкенге келгенде сағат {S} болды. Ол {a} минут тауар таңдап, {b} минут кезекте тұрды. Дүкеннен нешеде шықты?",
+      "options": [
+        "{X}",
+        "{X1}",
+        "{X2}",
+        "{X3}"
+      ],
+      "answerIndex": "0",
+      "explain": "Алдымен {a} + {b} минут, оны {S} уақытына қосамыз."
+    },
+    {
+      "type": "number",
+      "text": "Экскурсияның басталу уақыты — {S}, аяқталу уақыты — {E}. Ол қанша уақытқа созылды?",
+      "fields": [
+        {
+          "answer": "h",
+          "unit": "сағ"
+        },
+        {
+          "answer": "mi",
+          "unit": "мин"
+        }
+      ],
+      "explain": "{S} мен {E} арасы — {h} сағ {mi} мин."
+    },
+    {
+      "type": "text",
+      "text": "Сағат түстен кейінгі уақытты көрсетіп тұр. {add} сағаттан кейін сағат неше болады?",
+      "options": [
+        "{C0}",
+        "{C1}",
+        "{C2}",
+        "{C3}"
+      ],
+      "answerIndex": "0",
+      "explain": "Сағаттағы уақытқа {add} сағат қосамыз: {C0}.",
+      "figure": {
+        "type": "shape",
+        "items": [
+          {
+            "kind": "circle",
+            "center": [
+              0,
+              0
+            ],
+            "r": 10
+          },
+          {
+            "kind": "text",
+            "at": [
+              4,
+              6.93
+            ],
+            "text": "1"
+          },
+          {
+            "kind": "text",
+            "at": [
+              6.93,
+              4
+            ],
+            "text": "2"
+          },
+          {
+            "kind": "text",
+            "at": [
+              8,
+              0
+            ],
+            "text": "3"
+          },
+          {
+            "kind": "text",
+            "at": [
+              6.93,
+              -4
+            ],
+            "text": "4"
+          },
+          {
+            "kind": "text",
+            "at": [
+              4,
+              -6.93
+            ],
+            "text": "5"
+          },
+          {
+            "kind": "text",
+            "at": [
+              0,
+              -8
+            ],
+            "text": "6"
+          },
+          {
+            "kind": "text",
+            "at": [
+              -4,
+              -6.93
+            ],
+            "text": "7"
+          },
+          {
+            "kind": "text",
+            "at": [
+              -6.93,
+              -4
+            ],
+            "text": "8"
+          },
+          {
+            "kind": "text",
+            "at": [
+              -8,
+              0
+            ],
+            "text": "9"
+          },
+          {
+            "kind": "text",
+            "at": [
+              -6.93,
+              4
+            ],
+            "text": "10"
+          },
+          {
+            "kind": "text",
+            "at": [
+              -4,
+              6.93
+            ],
+            "text": "11"
+          },
+          {
+            "kind": "text",
+            "at": [
+              0,
+              8
+            ],
+            "text": "12"
+          },
+          {
+            "kind": "segment",
+            "from": [
+              0,
+              0
+            ],
+            "angle": "90-30*ch-cm/2",
+            "length": 4.5
+          },
+          {
+            "kind": "segment",
+            "from": [
+              0,
+              0
+            ],
+            "angle": "90-6*cm",
+            "length": 6.8
+          },
+          {
+            "kind": "point",
+            "at": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

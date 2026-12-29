@@ -1,0 +1,475 @@
+{
+ "id": "tka01-1",
+ "title": "Үштаңбалы санды разрядтары бойынша оқу және жазу",
+ "source": "Grade 3 textbooks, tka01-1",
+ "params": {
+  "h": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    9
+   ]
+  },
+  "u": {
+   "int": [
+    0,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "h!==t",
+  "t!==u",
+  "h!==u"
+ ],
+ "derive": {
+  "w": "x=>{const o=['','бір','екі','үш','төрт','бес','алты','жеті','сегіз','тоғыз'],t=['','он','жиырма','отыз','қырық','елу','алпыс','жетпіс','сексен','тоқсан'],h=Math.floor(x/100),d=Math.floor(x/10)%10,u=x%10;return [h>1?o[h]:'',h?'жүз':'',t[d],o[u]].filter(Boolean).join(' ')}",
+  "N": "100*h+10*t+u",
+  "o0": "w(N)",
+  "o1": "w(100*h+10*u+t)",
+  "o2": "w(100*t+10*h+u)",
+  "o3": "w(100*u+10*t+h)",
+  "M": "100*a+10*b+c",
+  "T": "Math.floor(N/10)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Санда {h} жүздік, {t} ондық, {u} бірлік бар. Осы санды цифрмен жаз.",
+   "fields": [
+    {
+     "answer": "N"
+    }
+   ],
+   "explain": "{h} жүздік, {t} ондық, {u} бірлік — бұл {N}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "h+t+u",
+     "msg": "Разрядтарды қоспа, әр цифрды өз орнына жаз."
+    },
+    {
+     "field": 0,
+     "answer": "100*h+10*u+t",
+     "msg": "Ондық пен бірліктің орны ауысып кетті."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "{u} бірлік, {h} жүздік және {t} ондықтан тұратын сан қайсы?",
+   "answer": "N",
+   "distractors": [
+    "100*u+10*h+t",
+    "100*h+10*u+t",
+    "100*t+10*h+u",
+    "100*u+10*t+h"
+   ],
+   "explain": "Алдымен жүздік, сосын ондық, соңында бірлік жазылады: {N}.",
+   "hints": [
+    "Цифрларды берілген ретпен емес, разряд бойынша жаз.",
+    "Ондық пен бірліктің орны ауысып кетті.",
+    "Жүздік пен ондықтың орны ауысып кетті.",
+    "Жүздік пен бірліктің орны ауысып кетті."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{N} саны қалай оқылады?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{N} — {o0}."
+  },
+  {
+   "type": "number",
+   "text": "Абакуста қандай сан көрсетілген?",
+   "fields": [
+    {
+     "answer": "M"
+    }
+   ],
+   "explain": "Жүздік — {a}, ондық — {b}, бірлік — {c}. Сан: {M}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Үш бағанды абакус",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       0,
+       9.5
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(0,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(1,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(2,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(3,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(4,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(5,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(6,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(7,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       "Math.min(8,a-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       -0.9
+      ],
+      "text": "Ж"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       3,
+       0
+      ],
+      "to": [
+       3,
+       9.5
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(0,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(1,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(2,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(3,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(4,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(5,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(6,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(7,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       3,
+       "Math.min(8,b-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       -0.9
+      ],
+      "text": "О"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       6,
+       0
+      ],
+      "to": [
+       6,
+       9.5
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(0,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(1,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(2,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(3,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(4,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(5,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(6,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(7,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       6,
+       "Math.min(8,c-1)+0.6"
+      ],
+      "r": 0.45,
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       6,
+       -0.9
+      ],
+      "text": "Б"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       0
+      ],
+      "to": [
+       7,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "{M} санында неше жүздік, неше ондық, неше бірлік бар?",
+   "fields": [
+    {
+     "label": "жүздік",
+     "answer": "a"
+    },
+    {
+     "label": "ондық",
+     "answer": "b"
+    },
+    {
+     "label": "бірлік",
+     "answer": "c"
+    }
+   ],
+   "explain": "{M} = {a} жүздік {b} ондық {c} бірлік."
+  },
+  {
+   "type": "number",
+   "text": "{T} ондық пен {u} бірліктен тұратын санды жаз.",
+   "fields": [
+    {
+     "answer": "N"
+    }
+   ],
+   "explain": "{T} ондық — {T}0, оған {u} бірлік қосамыз: {N}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "T+u",
+     "msg": "Ондықты 10 бірлік деп есепте."
+    }
+   ]
+  }
+ ]
+}

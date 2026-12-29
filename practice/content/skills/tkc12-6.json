@@ -1,0 +1,186 @@
+{
+ "id": "tkc12-6",
+ "title": "Бағанмен көбейту мен бөлудегі жетіспейтін цифрды табу",
+ "source": "Grade 3 textbooks, tkc12-6",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    112,
+    489
+   ]
+  },
+  "pos": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    102,
+    198
+   ]
+  },
+  "za": {
+   "pick": [
+    4,
+    6,
+    8
+   ]
+  },
+  "zc": {
+   "pick": [
+    4,
+    6,
+    8
+   ]
+  },
+  "zk": {
+   "pick": [
+    2,
+    4
+   ]
+  }
+ },
+ "where": [
+  "n*k<1000",
+  "(n*k)%10!==Number(String(n)[pos])",
+  "(n*k)%10!==k",
+  "q%10!==Number(String(q*r)[pos])",
+  "(n=>[Math.floor(n/100),Math.floor(n/10)%10,n%10])(n)[pos]>0",
+  "(x=>[Math.floor(x/100),Math.floor(x/10)%10,x%10])(q*r)[pos]>0",
+  "q*r<1000",
+  "(100*a+10*d+c)*m<1000",
+  "(()=>{let s=0;for(let x=0;x<10;x++)for(let y=1;y<10;y++)if((100*a+10*x+c)*y===(100*a+10*d+c)*m)s++;return s===1})()",
+  "za%zk===0",
+  "(()=>{for(let x=9;x>0;x--){const v=100*za+10*x+zc;if(v%zk===0&&Math.floor(v/zk/10)%10===0)return true}return false})()"
+ ],
+ "derive": {
+  "p": "n*k",
+  "miss": "(n=>[Math.floor(n/100),Math.floor(n/10)%10,n%10])(n)[pos]",
+  "mask": "String(n).split('').map((x,i)=>i===pos?'□':x).join('')",
+  "dv": "q*r",
+  "dmiss": "Number(String(q*r)[pos])",
+  "dmask": "String(q*r).split('').map((x,i)=>i===pos?'□':x).join('')",
+  "n2": "100*a+10*d+c",
+  "p2": "(100*a+10*d+c)*m",
+  "zd": "(()=>{for(let x=9;x>0;x--){const v=100*za+10*x+zc;if(v%zk===0&&Math.floor(v/zk/10)%10===0)return x}return 0})()",
+  "zn": "100*za+10*zd+zc",
+  "zq": "zn/zk"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "□ орнына қандай цифр жазылады?\n{mask} · {k} = {p}",
+   "fields": [
+    {
+     "answer": "miss"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p%10",
+     "msg": "Бұл – көбейтіндінің цифры. □ бірінші көбейткіште тұр."
+    }
+   ],
+   "explain": "{p} : {k} = {n}. Демек, □ орнында {miss} тұр."
+  },
+  {
+   "type": "number",
+   "text": "□ орнына қандай цифр жазылады?\n{dmask} : {r} = {q}",
+   "fields": [
+    {
+     "answer": "dmiss"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "q%10",
+     "msg": "Бұл – бөліндінің цифры. Бөлінгішті тап."
+    }
+   ],
+   "explain": "Бөлінгішті көбейту арқылы табамыз: {q} · {r} = {dv}."
+  },
+  {
+   "type": "number",
+   "text": "Көбейту жазбасындағы екі бос орынды толтыр:\n{a}□{c} · □ = {p2}",
+   "fields": [
+    {
+     "label": "Бірінші көбейткіштегі цифр",
+     "answer": "d"
+    },
+    {
+     "label": "Екінші көбейткіш",
+     "answer": "m"
+    }
+   ],
+   "explain": "{n2} · {m} = {p2}. Соңғы цифрды тексеріп отыр."
+  },
+  {
+   "type": "number",
+   "text": "□ орнына қандай цифр жазылады?\n{n} · □ = {p}",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p%10",
+     "msg": "Бұл – көбейтіндінің соңғы цифры. Екінші көбейткішті тап."
+    }
+   ],
+   "explain": "{p} : {n} = {k}."
+  },
+  {
+   "type": "number",
+   "text": "{za}□{zc} : {zk} бөлуі қалдықсыз орындалып, бөліндінің ортасында 0 шығуы керек. □ орнына жазуға болатын ең үлкен цифрды жаз.",
+   "fields": [
+    {
+     "answer": "zd"
+    }
+   ],
+   "explain": "□ орнына {zd} жазсақ, {zn} : {zk} = {zq} болады."
+  }
+ ]
+}
