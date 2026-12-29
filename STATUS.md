@@ -2,6 +2,11 @@
 
 _Update this file whenever something is finished or decided. Last updated: 2026-12-23 (after the platform features below)._
 
+## Physics (started 2026-12-29)
+- Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
+- First test: grade 7 Атамура 2025 (Kazakh), chapters 1-2: 72 tasks sorted in depth into 59 atomic skills, 5 sections. Waiting for the teacher's check on the private board "Physics 7 sorting board, chapters 1-2" (claude.ai/artifact/D1RG7snc3vbNLR6FM5wu9Z). Nothing imported or on the site yet; the site has no subject split yet.
+- Flag: p24 task 9 prints мм² for a volume.
+
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
