@@ -586,7 +586,7 @@ function renderPractice() {
     const wc = Object.keys(cnt).sort((u, v) => cnt[v] - cnt[u]).slice(0, 3).map((c) => chapName[c]);
     const dr = last.r - (base ? base.r : 0), dm = last.m - (base ? base.m : 0);
     const adv = r.idle > 7 ? "Соңғы күндері жаттықпаған. Күніне 10 минут уақыт бөліп, жаттығуды еске салыңыз." : mn >= tgt ? "Апталық мақсат орындалды! Баланы мақтап қойыңыз." : mn < tgt / 2 ? "Бұл аптада жаттығу аз болды. Күніне 10–15 минут жеткілікті: қысқа әрі тұрақты жаттығу тиімдірек." : `Жақсы жолда. Мақсатқа жету үшін тағы ${tgt - mn} минут жаттықса жеткілікті.`;
-    return { n: r.name, g: r.group || "", d: last.date, mn, t: tgt, a30: r.a30, st: r.st, m: last.m, dm, dr, wk: !!base, hw: mine.map((d) => { const x = r.hw[d.id], done = d.sk.filter((k) => x[k] && x[k][1]).length; return [d.t, done, d.sk.length, d.d]; }), w: wc, adv };
+    return { n: r.name, g: r.group || "", d: last.date, mn, t: tgt, a30: r.a30, st: r.st, m: last.m, dm, dr, wk: !!base, hw: mine.map((d) => { const x = r.hw[d.id], done = d.sk.filter((k) => x[k] && x[k][1]).length; return [d.t, done, d.sk.length, d.d]; }), w: wc, adv, pr: r.weak.slice(0, 3).map((y) => [y.id, (code(y.id) + " " + (titles[y.id] || "")).trim()]), u: new URL("./", location.href).href };
   };
   $("plbtn").onclick = async () => {
     const out = [];

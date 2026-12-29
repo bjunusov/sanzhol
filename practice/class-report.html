@@ -39,6 +39,7 @@ async function init() {
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
   if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
+  const qg = new URLSearchParams(location.search).get("g"); if (qg !== null && groups.includes(qg)) $("g").value = qg;
   $("g").onchange = $("hide").onchange = render; render();
 }
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };

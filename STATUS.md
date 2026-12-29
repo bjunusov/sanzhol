@@ -2,6 +2,14 @@
 
 _Update this file whenever something is finished or decided. Last updated: 2026-12-23 (after the platform features below)._
 
+## Physics (started 2026-12-29)
+- Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
+- Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics is still hidden (`live:false`); the teacher has not reviewed the questions or Kazakh.
+- Chapter 3 (mechanical motion): 33 skills `ph15-1`…`ph22-6`, topic `ph-motion`, in `content/physics/`. Built, checked and merged (hidden); teacher review pending.
+- Tools take `SZ_SUBJECT=physics` (sorting-tool, check-skills, check-coverage). Skills with typed numbers use `"strict": true` (exact answer).
+- To confirm: textbook p26 figure (opposite vectors labelled a1 - b1); percentage difference (ph10-5) is defined by us; the first-visit welcome text still says mathematics.
+- Flag: p24 task 9 prints мм² for a volume.
+
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|
@@ -97,6 +105,9 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Design polish round 3 (practice screen):** question sits in a white card, skill code as a chip, taller progress bar, bigger answer buttons, varied praise words (Дұрыс! Тамаша! Керемет! Жарайсың! Дәл солай!) with a 🔥 run counter from 3 in a row, gentler wrong-answer label ("Ештеңе етпейді! Дұрыс жауап:"), the Next button stays on screen. Kazakh praise words need a native check.
 - **Design polish round 4 (teacher panel):** tool tiles in a 2-column grid with icons instead of one long list (Тапсыру, Сабақта ойнау, Нәтиже және талдау, Қызықтыру, Мазмұн), a purple "Тікелей сабақ" button on top, and links added that were missing: live game results and the account page (groups, login cards).
 - **Subject level (physics etc.):** `practice/subjects.js` + `docs/SUBJECTS.md`. Every page loads index/curriculum/curriculum-map through `SZ.p(...)`; math = same files as before, other subjects use `content/<id>/`. Subject picker on the student home and in the teacher bar appears only when a second subject has `live: true` (physics is `false` until its skills are ready). Empty physics skeleton files are in `practice/content/physics/`. Skill ids must be unique across subjects (prefix `ph`). Gaps: Content Studio, results.js skill lookup, check tools, placement test are math only for now.
+- **School overview for admin:** `practice/school-report.html` (tile "Мектеп шолуы" in the teacher panel): all groups on one page, KPIs (students, active last 7 days, median weekly minutes, groups needing attention), plain-language summary, group comparison table (activity, minutes vs target, goal reached, average mastered, last homework, hardest skill) with a link to each group's class report (`class-report.html?g=<group>`), school-wide hardest skills, list of students idle 7+ days (names can be hidden). Uses the results already loaded in the browser; becomes live-from-cloud after accounts.
+- **Parent page upgrade:** new box "🎉 Мақтауға тұрарлық" (streak, new mastered skills, right answers, weekly goal, homework done) and "🏠 Осы аптада үйде": up to 3 weakest skills with direct practice links plus a one-line tip for parents. Links built in `results.js` `parentPayload` (`pr`, `u`). Kazakh wording needs a native check.
+- **Design polish round 5 (games hub):** the live phone game is a purple featured banner at the top, cards are colour-coded by type (races green, duels red, shows amber, together purple) with a coloured icon tile, filter chips (Барлығы / 2 команда / 3–6 команда / Бүкіл сынып) hide other cards and empty headings, and emoji that showed as black-and-white now use the colour form.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 

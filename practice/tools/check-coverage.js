@@ -4,7 +4,8 @@
 // Stale = the questions of that skill changed after its generator was built (a question was moved in/out).
 // sorting.json holds only question ids, never exercise text.
 const fs = require("fs"), path = require("path");
-const dir = path.join(__dirname, "..", "content");
+const sub = process.env.SZ_SUBJECT && process.env.SZ_SUBJECT !== "math" ? process.env.SZ_SUBJECT : "";
+const dir = path.join(__dirname, "..", "content", sub);
 const S = JSON.parse(fs.readFileSync(path.join(dir, "sorting.json"), "utf8"));
 const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
 const registered = new Set(idx.grades.flatMap((g) => g.topics.flatMap((t) => t.skills.map((s) => s.id))));

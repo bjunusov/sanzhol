@@ -15,6 +15,9 @@ variants [ ... ]               // each question uses one variant at random
 Text templates use `{name}` or `{obj.field}`; numbers print with a decimal comma. Expressions are
 JavaScript (`a*b/(a+b)`, `Math.round(x)`), they see params and derived values.
 
+`strict: true` (optional, top level): typed numbers must match exactly (used by physics, where 0,05 and 0,06 differ).
+Without it a typed number may be off by 0,01.
+
 ## Variant types
 
 | type | student does | fields |

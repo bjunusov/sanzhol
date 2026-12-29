@@ -14,7 +14,7 @@
   const exact = (x, k) => Math.abs(x * k - Math.round(x * k)) < 1e-6;
   const round2 = (x) => (exact(x, 1e4) ? Math.round(x * 1e4) / 1e4 : Math.round(x * 100) / 100);
   // typed answers: a loose margin for rounded values, a strict one for exact 3-4 place decimals
-  const tol = (a) => (!exact(a, 100) && exact(a, 1e4) ? 0.00005 : 0.011);
+  const tol = (a, strict) => (strict || (!exact(a, 100) && exact(a, 1e4)) ? 0.00005 : 0.011);
   function fmt(x) {
     if (typeof x !== "number") return String(x);
     return String(round2(x)).replace(".", ",");
@@ -56,6 +56,7 @@
       const noOrder = skill.variants.filter((x) => x.type !== "order");
       const variant = pick(noOrder.length ? noOrder : skill.variants);
       const q = { type: variant.type, text: fill(variant.text, v), explain: variant.explain ? fill(variant.explain, v) : "" };
+      if (skill.strict) q.strict = true;
       if (variant.type === "number") {
         q.fields = variant.fields.map((f) => ({ label: f.label ? fill(f.label, v) : "", unit: f.unit ? fill(f.unit, v) : "", answer: evalExpr(f.answer, v) }));
         // optional mistakes: [{field?:0, answer:"expr", msg:"text"}] = typical wrong numbers and what causes them
@@ -91,14 +92,14 @@
   function check(q, response) {
     if (q.type === "choice") return Math.abs(Number(response) - q.answer) < 1e-9;
     if (q.type === "text") return response === q.answer;
-    if (q.type === "number") return q.fields.every((f, i) => Math.abs(parse(response[i]) - f.answer) < tol(f.answer));
+    if (q.type === "number") return q.fields.every((f, i) => Math.abs(parse(response[i]) - f.answer) < tol(f.answer, q.strict));
     if (q.type === "order") return JSON.stringify(response) === JSON.stringify(q.steps);
     return false;
   }
   // a short message about the most likely mistake behind a wrong response, or ""
   function diagnose(q, response) {
     if (q.type === "choice") return (q.msgs && q.msgs[round2(Number(response))]) || "";
-    if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => Math.abs(parse(response[x.field]) - x.answer) < tol(x.answer)); return m ? m.msg : ""; }
+    if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => Math.abs(parse(response[x.field]) - x.answer) < tol(x.answer, q.strict)); return m ? m.msg : ""; }
     return "";
   }
   function correctText(q) {

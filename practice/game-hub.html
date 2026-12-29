@@ -11,6 +11,16 @@
   .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
   .gc{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:#fff;border:3px solid #dde5ee;text-decoration:none;color:#1a2b3c;transition:transform .15s,border-color .15s}
   .gc:hover{transform:translateY(-3px);border-color:#2f7de1}.gc i{font-style:normal;font-size:44px}.gc b{font-size:18px}.gc em{font-style:normal;font-size:13px;color:#2f7de1;font-weight:700}.gc span{font-size:14px;color:#5b6b7c}
+  .gc i{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:18px;background:var(--bg,#eef5ff);font-size:36px;margin-bottom:4px}
+  .c-race{--bg:#e6f5ec;--ac:#2fa35b}.c-duel{--bg:#fdecea;--ac:#e5534b}.c-show{--bg:#fff3d9;--ac:#e8a317}.c-coop{--bg:#ece9fb;--ac:#6a3fd1}
+  .gg .gc{border-top:6px solid var(--ac,#2f7de1)}.gg .gc:hover{border-color:var(--ac,#2f7de1);box-shadow:0 8px 20px rgba(0,0,0,.1)}.gg .gc em{color:var(--ac,#2f7de1)}
+  .hubhero{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#6a3fd1,#3f2a9e);color:#fff;border-radius:20px;padding:18px 22px;margin:14px 0;text-decoration:none;box-shadow:0 6px 18px rgba(80,50,180,.3)}
+  .hubhero>span{font-size:48px}.hubhero div{flex:1;min-width:0}.hubhero b{display:block;font-size:22px}.hubhero small{display:block;opacity:.92;font-size:14.5px;line-height:1.4;margin-top:3px}
+  .hubhero i{background:#fff;color:#3f2a9e;font-style:normal;font-weight:800;padding:10px 18px;border-radius:12px;white-space:nowrap}
+  @media(max-width:520px){.hubhero i{display:none}.hubhero b{font-size:19px}}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;position:sticky;top:0;background:#f4f8fd;padding:8px 0;z-index:5}
+  .chips button{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border-radius:20px;border:2px solid #dde5ee;background:#fff;color:#3a4a5c;cursor:pointer}.chips button.on{background:#2f7de1;border-color:#2f7de1;color:#fff}
+  .gc.hide,h2.gh.hide{display:none}
   .tips{background:#fff9ea;border:2px solid #f0c36d;border-radius:14px;padding:10px 16px;margin:12px 0}
 </style>
 </head>
@@ -20,42 +30,53 @@
   <h1>🎮 Сынып ойындары</h1>
   <p class="sub">Бір сұрақтар қоры — көптеген ойындар. Ойынды таңдаңыз, дағдыларды белгілеңіз — қалғанын платформа дайындайды. Көпшілігіне телефон керек емес: сұрақтар проекторда, команда талқылайды, сіз ұпай бересіз.</p>
   <div class="tips"><b>Кеңес:</b> ойын соңында есеп шығады: қай дағды қиын болды, және әлсіз дағдылардан бір басумен үй тапсырмасын жасауға болады. Ойын сыйлықтары үлгерім балына әсер етпейді.</div>
+  <a class="hubhero" href="live-host.html"><span>📱</span><div><b>Тікелей сабақ — телефондармен</b><small>Сұрақ проекторда, әр оқушы өз телефонынан PIN арқылы жауап береді. Жылдамдыққа ұпай, соңында подиум.</small></div><i>Бастау →</i></a>
+  <div class="chips" id="chips"><button class="on" data-f="all">Барлығы</button><button data-f="2">2 команда</button><button data-f="n">3–6 команда</button><button data-f="all-class">Бүкіл сынып</button></div>
   <h2 class="gh">Жарыстар</h2>
-  <div class="gg">
+  <div class="gg c-race">
     <a class="gc" href="games.html?f=baige"><i>🏇</i><b>Бәйге</b><em>2–6 команда</em><span>Жылқылар даланы кесіп өтеді. Қатар 3 дұрыс жауап — жылдамдату!</span></a>
     <a class="gc" href="games.html?f=space"><i>🚀</i><b>Ғарыш жарысы</b><em>2–6 команда</em><span>Зымырандар планетаға ұшады.</span></a>
-    <a class="gc" href="games.html?f=formula"><i>🏎</i><b>Формула жарысы</b><em>2–6 команда</em><span>Жарыс машиналары трассада.</span></a>
-    <a class="gc" href="games.html?f=mountain"><i>🏔</i><b>Тауға шығу</b><em>2–6 команда</em><span>Кім бірінші шыңға жетеді?</span></a>
-    <a class="gc" href="games.html?f=tower"><i>🏗</i><b>Мұнара салу</b><em>2–6 команда</em><span>Әр дұрыс жауап — бір қабат.</span></a>
+    <a class="gc" href="games.html?f=formula"><i>🏎️</i><b>Формула жарысы</b><em>2–6 команда</em><span>Жарыс машиналары трассада.</span></a>
+    <a class="gc" href="games.html?f=mountain"><i>🏔️</i><b>Тауға шығу</b><em>2–6 команда</em><span>Кім бірінші шыңға жетеді?</span></a>
+    <a class="gc" href="games.html?f=tower"><i>🏗️</i><b>Мұнара салу</b><em>2–6 команда</em><span>Әр дұрыс жауап — бір қабат.</span></a>
   </div>
   <h2 class="gh">Екі команданың жекпе-жегі</h2>
-  <div class="gg">
+  <div class="gg c-duel">
     <a class="gc" href="games.html?f=tug"><i>🪢</i><b>Арқан тартыс</b><em>2 команда</em><span>Бірінші дұрыс жауап арқанды өз жағына тартады.</span></a>
     <a class="gc" href="games.html?f=football"><i>⚽</i><b>Футбол</b><em>2 команда</em><span>Доп қарсыластың қақпасына қарай жылжиды. ГОЛ!</span></a>
     <a class="gc" href="games.html?f=kokpar"><i>🐐</i><b>Көкпар</b><em>2 команда</em><span>Серкеге ие болған команда қосымша қадам жасайды.</span></a>
     <a class="gc" href="games.html?f=ttt"><i>⭕</i><b>Нөлдер мен крестиктер</b><em>2 команда</em><span>Дұрыс жауап — ұяшық таңдау құқығы.</span></a>
-    <a class="gc" href="live-host.html"><i>📱</i><b>Тікелей сабақ (телефондармен)</b><em>бүкіл сынып</em><span>PIN арқылы оқушылар телефонынан кіреді, сұрақ проекторда. Жылдамдыққа ұпай. <u onclick="event.preventDefault();location.href='live-results.html'">📊 Нәтижелер</u></span></a>
     <a class="gc" href="games.html?f=c4"><i>🔴</i><b>Төртті тізбек</b><em>2 команда</em><span>Дұрыс жауап — шарды бағанға тастау. Төртеуін қатарға тізсең — жеңіс!</span></a>
     <a class="gc" href="games.html?f=ships"><i>🚢</i><b>Теңіз шайқасы</b><em>2 команда</em><span>Дұрыс жауап — қарсыластың теңізіне оқ ату. Үш кемені бірінші батырған жеңеді.</span></a>
   </div>
   <h2 class="gh">Ойын-сауық шоулары</h2>
-  <div class="gg">
+  <div class="gg c-show">
     <a class="gc" href="board.html"><i>📽</i><b>Командалық викторина</b><em>2–6 команда</em><span>Үлкен сұрақ, A/B/C/D, ұпай; әр 5-сұрақ екі еселенген.</span></a>
     <a class="gc" href="jeopardy.html"><i>🔲</i><b>Тақырыптар торы</b><em>2–6 команда</em><span>Бағандар — тақырыптар, ұяшықтар — 100–500 ұпай.</span></a>
     <a class="gc" href="games.html?f=boxes"><i>🎁</i><b>Жұмбақ қораптар</b><em>2–6 команда</em><span>Дұрыс жауап — қорап ашу: бонус, ұрлау немесе бомба!</span></a>
     <a class="gc" href="games.html?f=wheel"><i>🎡</i><b>Бақыт дөңгелегі</b><em>2–6 команда</em><span>Дұрыс жауап — дөңгелекті айналдыру: ұпай, ×2, ұрлау немесе шығын.</span></a>
     <a class="gc" href="games.html?f=millionaire"><i>💰</i><b>Миллионер</b><em>2–6 команда, кезекпен</em><span>Командалар кезекпен 10 сатыға көтеріледі. 5-сатыда қауіпсіз аймақ.</span></a>
     <a class="gc" href="games.html?f=auction"><i>🔨</i><b>Білім аукционы</b><em>2–6 команда</em><span>Сұрақты көріп баға қойыңыз: дұрыс болса — бағаны аласыз, қате болса — жоғалтасыз.</span></a>
-    <a class="gc" href="games.html?f=treasure"><i>🗺</i><b>Қазына іздеу</b><em>2–6 команда</em><span>Дұрыс жауап — картадан ұяшық ашу: 💎 қазына, 🪙 теңге немесе 🐍 тұзақ.</span></a>
+    <a class="gc" href="games.html?f=treasure"><i>🗺️</i><b>Қазына іздеу</b><em>2–6 команда</em><span>Дұрыс жауап — картадан ұяшық ашу: 💎 қазына, 🪙 теңге немесе 🐍 тұзақ.</span></a>
     <a class="gc" href="games.html?f=territory"><i>🏰</i><b>Аумақ соғыстары</b><em>2–6 команда</em><span>Дұрыс жауап — картадан аумақ басып алу немесе қарсыластан тартып алу.</span></a>
     <a class="gc" href="quiz.html"><i>🎯</i><b>Сынып викторинасы</b><em>Әр оқушы телефонымен</em><span>Kahoot сияқты: уақыт, жылдамдық және қатар ұпайы. Нәтиже коды арқылы.</span></a>
   </div>
   <h2 class="gh">Бірге ойнаймыз</h2>
-  <div class="gg">
+  <div class="gg c-coop">
     <a class="gc" href="games.html?f=escape"><i>🔐</i><b>Бөлмеден шығу</b><em>Бүкіл сынып</em><span>Командалар бірігіп бөлмелердің құлпын ашады. 3 дабыл болса — ұсталасыздар!</span></a>
     <a class="gc" href="games.html?f=boss"><i>👹</i><b>Бастық шайқасы</b><em>Бүкіл сынып</em><span>Барлық команда бірігіп айдаһарды жеңеді. Жүрек бітсе — жеңіліс!</span></a>
   </div>
 </main>
+<script>
+(() => {
+  const cards = [...document.querySelectorAll(".gc")];
+  cards.forEach((c) => { const t = (c.querySelector("em") || {}).textContent || ""; c.dataset.k = /^2 команда/.test(t) ? "2" : /–|3/.test(t) ? "n" : "all-class"; if (/Әр оқушы|бүкіл сынып/i.test(t)) c.dataset.k = "all-class"; });
+  const set = (f) => { document.querySelectorAll("#chips button").forEach((b) => b.classList.toggle("on", b.dataset.f === f));
+    cards.forEach((c) => c.classList.toggle("hide", f !== "all" && c.dataset.k !== f));
+    document.querySelectorAll("h2.gh").forEach((h) => { const g = h.nextElementSibling; h.classList.toggle("hide", g && g.classList.contains("gg") && !g.querySelector(".gc:not(.hide)")); }); };
+  document.querySelectorAll("#chips button").forEach((b) => (b.onclick = () => set(b.dataset.f)));
+})();
+</script>
 <script src="teachernav.js"></script>
 </body>
 </html>
