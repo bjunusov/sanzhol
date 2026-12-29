@@ -1,0 +1,124 @@
+{
+ "id": "zpw05-3",
+ "title": "Бөлшек көрсеткішті сандық бөлшекті формулалармен қысқартып есептеу",
+ "source": "Grade 11 textbooks, zpw05-3",
+ "params": {
+  "m": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    10,
+    11
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "sw": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "!Number.isInteger(Math.sqrt(k * r))"
+ ],
+ "derive": {
+  "H": "(function base() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const k = g(p, q) || 1; p /= k; q /= k; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => c === \"/\" ? \"ᐟ\" : c === \"-\" ? \"⁻\" : S[+c]).join(\"\");\n  const sub = (k) => String(k).split(\"\").map((c) => c === \"-\" ? \"₋\" : \"₀₁₂₃₄₅₆₇₈₉\"[+c]).join(\"\");\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  // the right answer first, then the first three different wrong ones\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // sum of terms [coefficient, body]\n  const sum = (list) => list.map(([c, b], i) => (i === 0 ? (c < 0 ? \"−\" : \"\") : c < 0 ? \" − \" : \" + \") + (Math.abs(c) === 1 && b ? \"\" : n(Math.abs(c)) + (b && /^[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(b) ? \"·\" : \"\")) + b).join(\"\");\n  // k·body, for answers like 5∛3, −a, 0\n  const mul = (k, b) => (k === 0 ? \"0\" : k === 1 ? b : k === -1 ? \"−\" + b : n(k) + b);\n  return { g, n, fr, sup, sub, sign, opts, sum, mul };\n})()",
+  "rt": "(c, x) => { let o = 1; for (let d = 2; d * d <= x; d++) while (x % (d * d) === 0) { x /= d * d; o *= d; } c *= o; return x === 1 ? String(c) : (c === 1 ? \"\" : c) + \"√\" + x; }",
+  "V1": "(() => { const t = m + H.sup(\"1/3\"), t2 = m + H.sup(\"2/3\"), q = H.fr(2, m + 1);\n      return { t: \"Есептеңдер: 1/(1 + \" + t + \") − \" + t + \"/(1 − \" + t + \" + \" + t2 + \") + \" + q + \"·\" + t,\n      o: H.opts(H.fr(1, m + 1), [H.fr(1, m - 1), H.fr(2, m + 1), \"1\", H.fr(1, m), t]),\n      e: \"Ортақ бөлім: (1 + \" + t + \")(1 − \" + t + \" + \" + t2 + \") = 1 + \" + m + \". Алымы 1 − 2·\" + t + \" болады, соңғы қосылғышпен бірге жауап \" + H.fr(1, m + 1) + \".\" }; })()",
+  "V2": "(() => { const a = 2 * m * c, b = (m + 1) * c; const top = sw ? b + \"·\" + m + H.sup(\"1/2\") + \" − \" + a : a + \" − \" + b + \"·\" + m + H.sup(\"1/2\"); const ans = sw ? c : -c;\n      return { t: \"Өрнектің мәнін табыңдар: (\" + top + \") : (\" + m + H.sup(\"1/4\") + \" − \" + m + H.sup(\"3/4\") + \")²\",\n      o: H.opts(H.n(ans), [-ans, 2 * ans, ans * m, -2 * ans, ans + 1].map(H.n)),\n      e: \"(\" + m + H.sup(\"1/4\") + \" − \" + m + H.sup(\"3/4\") + \")² = \" + (m + 1) + \"√\" + m + \" − \" + 2 * m + \". Алымы осы өрнектің \" + H.n(ans) + \" еселігі.\" }; })()",
+  "V3": "(() => { const A = \"(\" + (k * k * r) + H.sup(\"1/4\") + \" + \" + r + H.sup(\"1/4\") + \")²\"; const den = (k + 1 === 1 ? \"\" : k + 1) + \"√\" + r + \" + \" + rt(2, k * r);\n      return { t: \"Есептеңдер: \" + (c === 1 ? \"\" : c + \"·\") + A + \" : (\" + den + \")\", a: c,\n      e: \"Қосындының квадраты: \" + A + \" = \" + (k + 1) + \"√\" + r + \" + \" + rt(2, k * r) + \". Бұл бөлгішпен бірдей, сондықтан жауап \" + c + \".\" }; })()",
+  "V4": "(() => { const top = \"(\" + m + H.sup(\"2/3\") + \" + \" + m + H.sup(\"1/2\") + \")²\", bot = m + H.sup(\"1/3\") + \" + 2·\" + m + H.sup(\"1/6\") + \" + 1\";\n      return { t: \"Өрнектің мәнін табыңдар: \" + top + \" : (\" + bot + \")\", a: m,\n      e: top + \" = \" + m + \"·(\" + m + H.sup(\"1/6\") + \" + 1)². Бөлгіш — толық квадрат (\" + m + H.sup(\"1/6\") + \" + 1)². Жауабы \" + m + \".\" }; })()",
+  "V5": "(() => { const q = p + H.sup(\"1/4\"); return { t: \"Есептеңдер: (1 − 2·\" + q + \" + \" + p + H.sup(\"1/2\") + \") : (\" + p + H.sup(\"1/2\") + \" − \" + p + H.sup(\"3/4\") + \")²\",\n      o: H.opts(H.fr(1, p), [String(p), \"1\", H.fr(1, p * p), H.fr(1, p - 1), \"−\" + H.fr(1, p)]),\n      e: \"Алымы (1 − \" + q + \")². Бөлгіште \" + p + H.sup(\"1/2\") + \" жақша сыртына шығады: \" + p + \"·(1 − \" + q + \")². Жауабы \" + H.fr(1, p) + \".\" }; })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "answer": "V3.a"
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "answer": "V4.a"
+    }
+   ],
+   "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V5.t}",
+   "options": [
+    "{V5.o.0}",
+    "{V5.o.1}",
+    "{V5.o.2}",
+    "{V5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V5.e}"
+  }
+ ]
+}

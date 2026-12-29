@@ -1,0 +1,203 @@
+{
+ "id": "zeq15-1",
+ "title": "Қарапайым логарифмдік теңсіздігі бар жүйені шешу",
+ "source": "Grade 11 textbooks, zeq15-1",
+ "params": {
+  "L": {
+   "pick": [
+    {
+     "t": "log₂ x",
+     "a": 2,
+     "v": 2
+    },
+    {
+     "t": "log₃ x",
+     "a": 3,
+     "v": 3
+    },
+    {
+     "t": "log₅ x",
+     "a": 5,
+     "v": 5
+    },
+    {
+     "t": "lg x",
+     "a": 10,
+     "v": 10
+    },
+    {
+     "t": "log₆ x",
+     "a": 6,
+     "v": 6
+    },
+    {
+     "t": "log₁/₂ x",
+     "a": 2,
+     "v": 0.5
+    },
+    {
+     "t": "log₁/₃ x",
+     "a": 3,
+     "v": 0.3333333333333333
+    },
+    {
+     "t": "log₁/₆ x",
+     "a": 6,
+     "v": 0.16666666666666666
+    },
+    {
+     "t": "log₀,₇ x",
+     "a": 0,
+     "v": 0.7
+    },
+    {
+     "t": "ln x",
+     "a": 0,
+     "v": 2.718281828459045
+    }
+   ]
+  },
+  "n": {
+   "int": [
+    -2,
+    2
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "op2": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "c": {
+   "int": [
+    -7,
+    18
+   ]
+  },
+  "form": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "M": {
+   "pick": [
+    "0,19",
+    "0,5",
+    "3",
+    "2"
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "op3": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  }
+ },
+ "where": [
+  "L.a!==0 || (L.v<1 ? n>=0 && n<=1 : n===0)",
+  "L.a!==10 || (n>=-1 && n<=2)",
+  "Math.pow(L.v,n)<=36",
+  "c !== 0"
+ ],
+ "derive": {
+  "H": "(() => {\n const D=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n const Q=(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d===1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)};\n const tr=(s,to)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c===' '?'':c):to[i]}).join('');\n const SP=(s)=>tr(s,'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ');\n const SB=(s)=>tr(s,'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ');\n const SG=(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):'';\n const LB=(a,inv)=>a===10&&!inv?'lg ':'log'+(inv?'₁/'+SB(a):SB(a))+' ';\n const DOM=(pred,crit)=>{\n  const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-7);\n  if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';\n  const seq=[];\n  for(let i=0;i<=c.length;i++){seq.push(pred(i===0?c[0][0]-1.37:i===c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2));if(i<c.length)seq.push(pred(c[i][0]))}\n  const out=[];let i=0;\n  while(i<seq.length){\n   if(!seq[i]){i++;continue}\n   let j=i;while(j+1<seq.length&&seq[j+1])j++;\n   if(i===j&&i%2===1){out.push('x = '+c[(i-1)/2][1]);i++;continue}\n   const lp=i%2===1,rp=j%2===1,li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;\n   const L=li<0?'(−∞':(lp?'[':'(')+c[li][1],R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');\n   out.push(L+'; '+R);i=j+1}\n  return out.join(' ∪ ')||'∅'};\n const OPT=(c,w)=>{\n  const fl=[...w,'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)','(1; +∞)','(−∞; 1)'];\n  return [...new Set([c,...fl])].slice(0,4)};\n const holds=(v,o)=>Number.isFinite(v)&&(o==='<'?v<-1e-9:o==='>'?v>1e-9:o==='<='?v<=1e-9:v>=-1e-9);\n const FL=(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o];\n const TG=(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o];\n return {D,Q,SP,SB,SG,LB,DOM,OPT,holds,FL,TG};\n})()",
+  "V": "Math.pow(L.v,n)",
+  "Vs": "L.a===0?(n===0?'1':n===1?(L.v<1?'0,7':'e'):H.D(V)):H.Q(V)",
+  "cs": "H.D(c)",
+  "c2": "form===0?c:c",
+  "lin": "form===0?'x'+H.SG(-c)+' '+op2.s+' 0':form===1?H.D(c)+' − x '+op2.s+' 0':'x'+H.SG(k)+' '+op2.s+' '+H.D(c+k)",
+  "h": "(x,o)=>H.holds(form===1?c-x:x-c,o)",
+  "lg": "(x,o)=>x>1e-9&&H.holds(Math.log(x)/Math.log(L.v)-n,o)",
+  "crit": "[[0,'0'],[V,Vs],[c,H.D(c)],[n,H.D(n)],[-c,H.D(-c)]]",
+  "F": "(o,o2,mode)=>H.DOM(x=>{if(mode===1)return H.holds(x-V,o)&&h(x,o2);if(mode===2)return lg(x,o);if(mode===3)return H.holds(x-n,o)&&h(x,o2);if(mode===4)return h(x,o2)&&(x>1e-9)&&H.holds(x-V,H.FL(o));if(mode===5)return h(x,o2);return lg(x,o)&&h(x,o2)},crit)",
+  "o1": "H.OPT(F(op.o,op2.o,0),[F(op.o,op2.o,1),F(H.FL(op.o),op2.o,0),F(op.o,H.TG(op2.o),0),F(op.o,op2.o,3),F(op.o,op2.o,4),F(op.o,op2.o,2),F(op.o,op2.o,5),F(H.TG(op.o),op2.o,0)])",
+  "B": "Number(M.replace(',','.'))",
+  "kx": "k===1?'x':k+'x'",
+  "G": "(o,o3,mode)=>H.DOM(x=>{const l=mode===1?true:x>1e-9;const lv=mode===1?x-1:Math.log(x)/Math.log(L.v);const s=(B<1&&mode!==2)?-1:1;return l&&H.holds(lv,o)&&H.holds(s*(x*x-k*x),o3)},[[0,'0'],[1,'1'],[k,String(k)]])",
+  "o2": "H.OPT(G(op.o,op3.o,0),[G(op.o,op3.o,2),G(op.o,op3.o,1),G(H.FL(op.o),op3.o,0),G(op.o,H.TG(op3.o),0),G(H.FL(op.o),op3.o,2),'[1; '+k+']','(0; 1)'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздіктер жүйесін шешіңдер: {L.t} {op.s} {n} және {lin}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Логарифмдік теңсіздікте x > 0. {n} санын логарифм түрінде жаз: шекара x = {Vs}. Негізге қарап таңбаны анықта да, екі шешімнің ортақ бөлігін ал."
+  },
+  {
+   "type": "text",
+   "text": "Жүйені шешіңдер: {L.t} {op.s} 0 және {M}^(x²) {op3.s} {M}^({kx})",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші теңсіздікте x > 0 және шекара x = 1. Екіншісінде негізге қарап x² пен {kx} өрнектерін салыстыр. Ортақ бөлігін ал."
+  }
+ ]
+}

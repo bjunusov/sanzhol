@@ -1,0 +1,110 @@
+{
+ "id": "zir02-2",
+ "title": "Берілген түбірі бойынша иррационал теңдеу құрастыру",
+ "source": "Grade 11 textbooks, zir02-2",
+ "params": {
+  "r": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    -2,
+    -3,
+    -4,
+    -5,
+    -6,
+    -7,
+    -0.2,
+    -0.5,
+    -0.4,
+    0.5,
+    1.5,
+    2.3,
+    3.4,
+    -1.5
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "d*d - r != 0",
+  "s - 2*r != s",
+  "r + s > 0",
+  "d*d + r != 0",
+  "2*r != d*d + d"
+ ],
+ "derive": {
+  "H": "(() => {\n const D=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n const Q=(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d===1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)};\n const tr=(s,to)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c===' '?'':c):to[i]}).join('');\n const SP=(s)=>tr(s,'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ');\n const SB=(s)=>tr(s,'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ');\n const SG=(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):'';\n const LB=(a,inv)=>a===10&&!inv?'lg ':'log'+(inv?'₁/'+SB(a):SB(a))+' ';\n const DOM=(pred,crit)=>{\n  const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-7);\n  if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';\n  const seq=[];\n  for(let i=0;i<=c.length;i++){seq.push(pred(i===0?c[0][0]-1.37:i===c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2));if(i<c.length)seq.push(pred(c[i][0]))}\n  const out=[];let i=0;\n  while(i<seq.length){\n   if(!seq[i]){i++;continue}\n   let j=i;while(j+1<seq.length&&seq[j+1])j++;\n   if(i===j&&i%2===1){out.push('x = '+c[(i-1)/2][1]);i++;continue}\n   const lp=i%2===1,rp=j%2===1,li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;\n   const L=li<0?'(−∞':(lp?'[':'(')+c[li][1],R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');\n   out.push(L+'; '+R);i=j+1}\n  return out.join(' ∪ ')||'∅'};\n const OPT=(c,w)=>{\n  const fl=[...w,'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)','(1; +∞)','(−∞; 1)'];\n  return [...new Set([c,...fl])].slice(0,4)};\n const holds=(v,o)=>Number.isFinite(v)&&(o==='<'?v<-1e-9:o==='>'?v>1e-9:o==='<='?v<=1e-9:v>=-1e-9);\n const FL=(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o];\n const TG=(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o];\n return {D,Q,SP,SB,SG,LB,DOM,OPT,holds,FL,TG};\n})()",
+  "N": "(v)=>v<0?'(−'+H.D(-v)+')':H.D(v)",
+  "X": "(c)=>'x'+H.SG(c)",
+  "c": "Math.round((d*d-r)*10)/10",
+  "o": "['√('+X(c)+') = '+d, '√('+X(c)+') = −'+d, '√('+X(-c)+') = '+d, '√('+X(d-r)+') = '+d]",
+  "m": "Math.round((d*d+r)*10)/10",
+  "M": "(v)=>Math.abs(v)<1e-9?'x':H.D(v)",
+  "K": "(v)=>v===0?'−x':H.D(v)+' − x'",
+  "p": "['√('+K(m)+') = '+d, '√('+K(m)+') = −'+d, '√(x'+H.SG(-m)+') = '+d, '√('+K(m)+') = '+d*d]",
+  "c2": "Math.round((s-r)*10)/10",
+  "e": "Math.round((r+s)*10)/10",
+  "q": "['√('+X(c2)+') = √(2x'+H.SG(Math.round((s-2*r)*10)/10)+')', '√('+X(c2)+') = √(2x'+H.SG(Math.round((s)*10)/10)+')', '√(x'+H.SG(-e)+') = √(2x'+H.SG(Math.round(-(2*r+s)*10)/10)+')', '√('+X(c2)+') = −√(2x'+H.SG(Math.round((s-2*r)*10)/10)+')']",
+  "rs": "H.D(r)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Төмендегі теңдеулердің қайсысының түбірі x = {rs} болады?",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {rs} санын орнына қой: түбір астындағы өрнек теріс болмауы керек және екі жағы тең болуы керек. Арифметикалық түбір теріс санға тең болмайды."
+  },
+  {
+   "type": "text",
+   "text": "x = {rs} саны түбірі болатын иррационал теңдеуді таңдаңдар.",
+   "options": [
+    "{p.0}",
+    "{p.1}",
+    "{p.2}",
+    "{p.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Санды теңдеуге қойып тексер: түбірдің мәні оң жақтағы санға тең болуы керек."
+  },
+  {
+   "type": "text",
+   "text": "Түбірі x = {rs} болатын теңдеуді табыңдар.",
+   "options": [
+    "{q.0}",
+    "{q.1}",
+    "{q.2}",
+    "{q.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {rs} болғанда екі түбір астындағы өрнектер де теріс емес және өзара тең болуы керек."
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "id": "zir02-3",
+ "title": "Иррационал теңдеудің түбірлері тиісті болатын жиынды табу",
+ "source": "Grade 11 textbooks, zir02-3",
+ "params": {
+  "c": {
+   "int": [
+    1,
+    40
+   ]
+  },
+  "C": {
+   "int": [
+    12,
+    60
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "x0": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    30
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "H": "(() => {\n const D=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n const Q=(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d===1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)};\n const tr=(s,to)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c===' '?'':c):to[i]}).join('');\n const SP=(s)=>tr(s,'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ');\n const SB=(s)=>tr(s,'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ');\n const SG=(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):'';\n const LB=(a,inv)=>a===10&&!inv?'lg ':'log'+(inv?'₁/'+SB(a):SB(a))+' ';\n const DOM=(pred,crit)=>{\n  const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-7);\n  if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';\n  const seq=[];\n  for(let i=0;i<=c.length;i++){seq.push(pred(i===0?c[0][0]-1.37:i===c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2));if(i<c.length)seq.push(pred(c[i][0]))}\n  const out=[];let i=0;\n  while(i<seq.length){\n   if(!seq[i]){i++;continue}\n   let j=i;while(j+1<seq.length&&seq[j+1])j++;\n   if(i===j&&i%2===1){out.push('x = '+c[(i-1)/2][1]);i++;continue}\n   const lp=i%2===1,rp=j%2===1,li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;\n   const L=li<0?'(−∞':(lp?'[':'(')+c[li][1],R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');\n   out.push(L+'; '+R);i=j+1}\n  return out.join(' ∪ ')||'∅'};\n const OPT=(c,w)=>{\n  const fl=[...w,'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)','(1; +∞)','(−∞; 1)'];\n  return [...new Set([c,...fl])].slice(0,4)};\n const holds=(v,o)=>Number.isFinite(v)&&(o==='<'?v<-1e-9:o==='>'?v>1e-9:o==='<='?v<=1e-9:v>=-1e-9);\n const FL=(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o];\n const TG=(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o];\n return {D,Q,SP,SB,SG,LB,DOM,OPT,holds,FL,TG};\n})()",
+  "W": "(v)=>Math.abs(v-Math.round(v))<1e-9?'('+H.D(Math.round(v)-1)+'; '+H.D(Math.round(v)+1)+')':'('+H.D(Math.floor(v))+'; '+H.D(Math.floor(v)+1)+')'",
+  "t1": "(1+Math.sqrt(1+4*c))/2",
+  "u1": "1-t1",
+  "o1": "H.OPT(W(t1),[W(u1),W(t1*t1),'(−∞; 0)','('+H.D(Math.floor(t1)+2)+'; '+H.D(Math.floor(t1)+4)+')'])",
+  "t2": "(Math.sqrt(1+4*C)-1)/2",
+  "u2": "-1-t2",
+  "o2": "H.OPT(W(t2),[W(u2),W(t2*t2),'(−∞; 0)','('+H.D(Math.floor(t2)+2)+'; '+H.D(Math.floor(t2)+4)+')'])",
+  "g": "Math.sqrt(m/(n*n-1))",
+  "o3": "H.OPT('∅',[W(g),W(-g),'('+H.D(-Math.floor(g)-1)+'; '+H.D(Math.floor(g)+1)+')','(−∞; 0)'])",
+  "M": "x0*x0*(k*k-1)",
+  "o4": "H.OPT(W(x0),[W(-x0),'(−∞; 0)','∅',W(x0*x0*(k*k-1)+2*x0+3)])",
+  "q": "j*(k*k-1)",
+  "o5": "H.OPT('[0; '+(j+1)+']',['(0; '+(j+1)+']','[−'+(j+1)+'; 0]','(−∞; 0)','∅'])",
+  "qx": "q===1?'x':q+'x'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "√(x + {c}) = x теңдеуінің түбірлері қай жиынға тиісті?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Оң жағы теріс болмауы керек: x ≥ 0. Квадраттап x² − x − {c} = 0 аламыз, теріс түбір бөгде."
+  },
+  {
+   "type": "text",
+   "text": "√({C} − x) = x теңдеуінің түбірлері қай жиынға тиісті?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x ≥ 0 шарты керек. x² + x − {C} = 0 теңдеуінің тек оң түбірі жарайды."
+  },
+  {
+   "type": "text",
+   "text": "√(x² − {m}) = {n}x теңдеуінің түбірлер жиынын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Квадраттағанда x² теріс санға тең болып шығады, сондықтан теңдеудің түбірі жоқ."
+  },
+  {
+   "type": "text",
+   "text": "√(x² + {M}) = {k}x теңдеуінің түбірлері қай жиынға тиісті?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x ≥ 0 болуы керек. Квадраттап, оң түбірді ғана ал."
+  },
+  {
+   "type": "text",
+   "text": "√({qx} + x²) = {k}x теңдеуінің түбірлері қай жиынға тиісті?",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Квадраттағаннан кейін x-ке бөлме: x = 0 де түбір. Екі түбірді де қамтитын жиынды таңда."
+  }
+ ]
+}
