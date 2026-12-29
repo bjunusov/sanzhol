@@ -112,7 +112,7 @@
   "Q": "(n,d,l)=>{const c=fr(n,d);const a=[...(l||[]).filter(p=>p[1]!==0).map(p=>fr(p[0],p[1])),fr(-n,d),n!==0?fr(d,n):'1',fr(n+d,d),fr(2*n,d),fr(n-d,d),fr(n+2*d,d)];return [c,...[...new Set(a)].filter(x=>x!==c).slice(0,3)]}",
   "U": "(c,l)=>[c,...[...new Set(l)].filter(x=>x!==c).slice(0,3)]",
   "P": "(k,v)=>{v=v||'x';const n=k.length-1;let t='';k.forEach((c,i)=>{if(!c)return;const p=n-i,a=Math.abs(c);const body=(a===1&&p>0?'':String(a).replace('.',','))+(p>0?v+(p>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[p]:''):'');t+=t?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return t||'0'}",
-  "top": "sw?P([b,a,c],'n'):P([a,b,c],'n')",
+  "top": "sw?c+(b?(b<0?' − ':' + ')+(Math.abs(b)===1?'':Math.abs(b))+'n':'')+(a<0?' − ':' + ')+(Math.abs(a)===1?'':Math.abs(a))+'n²':P([a,b,c],'n')",
   "bot": "P([d,e,f],'n')",
   "o1": "Q(a,d,[[c,f],[0,1],[d,a],[b,e||1]])",
   "nx": "P(sw?[a,0,b,c]:[a,b,0,c])",
