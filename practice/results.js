@@ -714,10 +714,10 @@ $("imp2").addEventListener("change", async () => {
 });
 (async () => {
   try {
-    const idx = await (await fetch("content/index.json?v=" + (window.SANZHOL_V || ""))).json();
+    const idx = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json();
     for (const g of idx.grades) for (const t of g.topics) for (const s of t.skills) { titles[s.id] = s.title; diffOf[s.id] = s.difficulty || 3; }
-    const cur = await (await fetch("content/curriculum.json?v=" + (window.SANZHOL_V || ""))).json();
-    const map = (await (await fetch("content/curriculum-map.json?v=" + (window.SANZHOL_V || ""))).json()).map, sec2c = {};
+    const cur = await (await fetch(SZ.p("curriculum.json") + "?v=" + (window.SANZHOL_V || ""))).json();
+    const map = (await (await fetch(SZ.p("curriculum-map.json") + "?v=" + (window.SANZHOL_V || ""))).json()).map, sec2c = {};
     for (const g of cur.grades) for (const c of g.chapters) { chapName[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) sec2c[x[0]] = c.id; }
     for (const id in map) chapOf[id] = sec2c[map[id][0]];
   } catch {}

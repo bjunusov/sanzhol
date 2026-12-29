@@ -29,6 +29,7 @@ if (cmd === "import") {
     const ids = (src.questions || []).filter((q) => q.skill === s.code).map((q) => q.id);
     const old = S.skills.find((x) => x.code === s.code);
     const rec = { code: s.code, title: s.title, difficulty: s.difficulty, questionIds: ids };
+    if (s.family && s.family.toLowerCase() !== s.code.split(".")[0].toLowerCase()) rec.family = s.family;
     if (old) Object.assign(old, rec); else S.skills.push(rec);
   }
   let g = I.grades.find((x) => x.grade === Number(grade));
@@ -51,7 +52,7 @@ if (cmd === "import") {
     const rec = S.skills.find((x) => x.code === code);
     if (!rec) fail(`${code} is not in sorting.json`);
     if (!rec.difficulty) fail(`${code} has no difficulty`);
-    const group = id.split("-")[0];
+    const group = (rec.family || id.split("-")[0]).toLowerCase();
     if (!(t.groups || []).some((x) => x.id === group)) fail(`${code}: group "${group}" is not defined for topic ${topicId}`);
     const entry = { id, title: read(f).title || rec.title, file: "skills/" + id + ".json", group, difficulty: rec.difficulty };
     const i = t.skills.findIndex((x) => x.id === id);

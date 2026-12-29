@@ -20,6 +20,7 @@
   <div id="tk" class="row" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px"></div>
   <div id="out"></div>
 </main>
+<script src="subjects.js"></script>
 <script src="cloud-config.js"></script>
 <script src="live-api.js"></script>
 <script>
@@ -45,7 +46,7 @@ const pct = (r, t) => (t ? Math.round((100 * r) / t) : 0);
 const cls = (p) => (p >= 75 ? "" : p >= 50 ? "m" : "l");
 const bar = (p) => `<span class="bar ${cls(p)}" style="width:${Math.max(2, p)}px"></span> ${p}%`;
 async function load() {
-  try { const ix = await (await fetch("content/index.json")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; } catch (e) {}
+  try { const ix = await (await fetch(SZ.p("index.json") + "")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; } catch (e) {}
   try { GAMES = await LiveAPI.read(LiveAPI.tkey()); } catch (e) { $("out").innerHTML = `<p class="sub" style="color:#c0392b">Қате: ${esc(e.message)}</p>`; return; }
   draw();
 }

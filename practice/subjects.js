@@ -1,0 +1,22 @@
+// Санжол subjects. Math is the default and loads exactly the same files as before.
+// Every other subject keeps its three structure files in content/<id>/ (index.json, curriculum.json, curriculum-map.json).
+// Skill generator paths inside index.json are always relative to content/ (e.g. "physics/skills/ph01-1.json").
+// A subject appears for students and teachers only when "live" is true (flip it when the first skills are ready).
+window.SZ = (() => {
+  const LIST = [
+    { id: "math", title: "Математика", icon: "➗", live: true },
+    { id: "physics", title: "Физика", icon: "⚛️", live: false },
+  ];
+  const KEY = "sanzhol.subject";
+  const live = () => LIST.filter((s) => s.live);
+  const cur = () => { let id = "math"; try { id = localStorage.getItem(KEY) || "math"; } catch (e) {} return (live().find((s) => s.id === id) || LIST[0]).id; };
+  return {
+    list: LIST, live, cur,
+    info: () => LIST.find((s) => s.id === cur()),
+    set: (id) => { try { localStorage.setItem(KEY, id); } catch (e) {} },
+    // path of a structure file for the current subject: p("index.json") -> "content/index.json" (math) or "content/physics/index.json"
+    p: (name) => "content/" + (cur() === "math" ? "" : cur() + "/") + name,
+    picker: () => live().length < 2 ? "" : `<div class="subjpick">${live().map((s) => `<button type="button" class="${s.id === cur() ? "on" : ""}" data-subj="${s.id}">${s.icon} ${s.title}</button>`).join("")}</div>`,
+    bindPicker: (root) => (root || document).querySelectorAll("[data-subj]").forEach((b) => (b.onclick = () => { window.SZ.set(b.dataset.subj); location.hash = "#/"; location.reload(); })),
+  };
+})();

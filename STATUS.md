@@ -100,6 +100,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Design polish round 1:** chapter cards show a green progress bar and "N меңгерілді" (mastered skills), the bottom bar is a centred rounded panel on computers instead of stretching across the screen, cards and tiles lift on hover and press, keyboard focus is visible, animations switch off for people who prefer reduced motion. Review notes (not yet done): home screen is plain and text-heavy, the 187 "?" boxes on the cards page are heavy, skill page is plain.
 - **Design polish round 2 (student home):** time-of-day greeting with the student's first name (from the saved name) and a 🔥 streak badge, round framed mascot, the three main practice buttons (Қайталау, Аралас, Жылдам) are bigger, games and achievements sit in their own group "Ойын және жетістік".
 - **Design polish round 3 (practice screen):** question sits in a white card, skill code as a chip, taller progress bar, bigger answer buttons, varied praise words (Дұрыс! Тамаша! Керемет! Жарайсың! Дәл солай!) with a 🔥 run counter from 3 in a row, gentler wrong-answer label ("Ештеңе етпейді! Дұрыс жауап:"), the Next button stays on screen. Kazakh praise words need a native check.
+- **Design polish round 4 (teacher panel):** tool tiles in a 2-column grid with icons instead of one long list (Тапсыру, Сабақта ойнау, Нәтиже және талдау, Қызықтыру, Мазмұн), a purple "Тікелей сабақ" button on top, and links added that were missing: live game results and the account page (groups, login cards).
+- **Subject level (physics etc.):** `practice/subjects.js` + `docs/SUBJECTS.md`. Every page loads index/curriculum/curriculum-map through `SZ.p(...)`; math = same files as before, other subjects use `content/<id>/`. Subject picker on the student home and in the teacher bar appears only when a second subject has `live: true` (physics is `false` until its skills are ready). Empty physics skeleton files are in `practice/content/physics/`. Skill ids must be unique across subjects (prefix `ph`). Gaps: Content Studio, results.js skill lookup, check tools, placement test are math only for now.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
@@ -345,7 +347,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 ## Deeper re-sort of the first topic sortings (one folder at a time)
 The teacher wants every earlier topic sorting ("sort last" folders, "3 kitap", Educon) re-sorted much deeper and the
 deeper version to replace the old one on the site. The old version is kept in `practice/content/archive/`.
-- Бөлшектер 1: 136 skills (codes OH, OI) replace the 93 A/E skills. On the branch; live once merged.
+- Бөлшектер 1: 136 skills (codes OH, OI) replace the 93 A/E skills. Live (merged in PR 193).
 - "3 kitap": sorted, 693 skills (OA-OE), not built.
-- Percent ("sortirovka paiz"): sorted, 190 skills (OJ-OL), not built.
+- Percent ("sortirovka paiz"): 190 skills (OJ-OL) replace the 129 P skills. On the branch; live once merged.
 - Teacher sent Excel files of the three sorts; sorting files are session scratch files.
