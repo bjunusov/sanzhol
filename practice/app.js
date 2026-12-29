@@ -74,7 +74,7 @@ function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `${SZ.picker()}<div class="greet"><div><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">🦅</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div><div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -1115,7 +1115,10 @@ function answer(s, response, el) {
 
 function summary(s, mastered) {
   const report = `Санжол | ${s.back.grade}-сынып | ${s.back.title} | ${s.meta.title}\nЕсеп: ${s.asked}, дұрыс: ${s.right}, деңгей: ${s.score}/100${mastered ? " (игерілді)" : ""}\nҚателер:\n${s.wrong.join("\n") || "жоқ"}`;
-  app.innerHTML = `<div class="big">${mastered ? "🏅" : s.right >= s.asked * 0.7 ? "👍" : "💪"}</div>
+  const pc = s.asked ? s.right / s.asked : 0, stars = mastered || pc >= 0.9 ? 3 : pc >= 0.6 ? 2 : 1;
+  const say = mastered ? "Керемет! Дағдыны игердің! 🏅" : pc >= 0.9 ? "Тамаша жұмыс! Қыран сенімен мақтанады!" : pc >= 0.6 ? "Жақсы! Тағы бір рет — және одан да жақсы болады." : "Қателесу — үйрену жолы. Қайталайық, міндетті түрде шығады!";
+  app.innerHTML = `<div class="sumhd"><div class="mas">🦅</div><div class="bub" style="margin:0;flex:1">${say}</div></div>
+    <div class="stars">${[1, 2, 3].map((i) => `<span class="${i <= stars ? "on" : ""}">★</span>`).join("")}</div>
     <div class="score">${s.right} / ${s.asked}</div>
     <p class="sub" style="text-align:center">${esc(s.meta.title)}<br>Деңгей: ${s.score}/100</p>
     ${s.wrong.length ? `<p><b>Қайталау керек:</b></p>${s.wrong.map((w, i) => `<div class="wrong">${rich(w)}${(s.figs || {})[i] || ""}</div>`).join("")}` : ""}
