@@ -142,6 +142,18 @@
      "k": 3
     }
    ]
+  },
+  "rc": {
+   "pick": [
+    {
+     "out": "tg",
+     "in": "arcctg"
+    },
+    {
+     "out": "ctg",
+     "in": "arctg"
+    }
+   ]
   }
  },
  "where": [
@@ -167,7 +179,8 @@
   "r4": "[[-t.b,t.a],[t.b,t.c],[t.a,t.c],[-Math.sqrt(t.c*t.c-t.a*t.a),t.a]][red.k]",
   "n4": "red.k===3?[-Math.sqrt(t.c*t.c-t.a*t.a),t.a]:r4",
   "x4": "(()=>{const s=t.a/t.c,T=t.a/t.b;return [-1/Math.tan(Math.asin(s)),Math.sin(5*Math.PI/2+Math.atan(T)),Math.cos(3*Math.PI/2+Math.asin(s)),1/Math.tan(Math.PI/2+Math.acos(s))][red.k];})()",
-  "f4": "(()=>{const l=[[t.a,t.b],[t.b,t.a],[t.a,t.c],[t.b,t.c]];const all=[];l.forEach(([n,d])=>{all.push([n,d],[-n,d])});const good=all.find(([n,d])=>Math.abs(n/d-x4)<1e-9);return U(F(...good),[F(-good[0],good[1]),...all.map(([n,d])=>F(n,d))]);})()"
+  "f4": "(()=>{const l=[[t.a,t.b],[t.b,t.a],[t.a,t.c],[t.b,t.c]];const all=[];l.forEach(([n,d])=>{all.push([n,d],[-n,d])});const good=all.find(([n,d])=>Math.abs(n/d-x4)<1e-9);return U(F(...good),[F(-good[0],good[1]),...all.map(([n,d])=>F(n,d))]);})()",
+  "o5": "U(F(sg.v*q,p),[F(-sg.v*q,p),F(sg.v*p,q),F(-sg.v*p,q)])"
  },
  "variants": [
   {
@@ -217,6 +230,18 @@
    ],
    "answerIndex": "0",
    "explain": "Алдымен келтіру формуласын қолданып, сосын арк-функцияның тригонометриялық мәнін табамыз: {f4.0}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: {rc.out}({rc.in}({sg.m}{p}/{q}))",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "tg α · ctg α = 1, сондықтан ізделінді мән берілген санға кері сан болады: {o5.0}."
   }
  ]
 }
