@@ -94,7 +94,7 @@
   "o1": "U(R(x),[R(-x),R(T(cof,a)),R(-T(cof,a)),R(1/x),'(1/2)','(√3)/2','(√2)/2','√3'])",
   "o2": "U(R(y),[R(T(g,90-b)+T(h,c)),R(T(g,b)+T(h,90-c)),R(T(g,90-b)+T(h,90-c)),R(T(g,b)*T(h,c)),R(y+1),R(y-1),R(y*2)].filter(s=>s!=='?'))",
   "o3": "U(R(z),[R(k*T(g,90-b)*T(h,c)),R(k*T(g,b)*T(h,90-c)),R(k*T(g,90-b)*T(h,90-c)),R(z*2),R(z/2),R(z+1),R(k*(T(g,b)+T(h,c)))].filter(s=>s!=='?'))",
-  "o4": "U(cof+'('+P(90-e,180)+')',[cof+'('+re+')',f+'('+P(alt[0],180)+')',f+'('+P(alt[1],180)+')',cof+'('+P(alt[0],180)+')',cof+'('+P(alt[1],180)+')'].filter(s=>{const m=s.match(/^(\\w+)\\((\\d*)π\\/(\\d+)\\)$/);return Math.abs(T(m[1],180*(+m[2]||1)/+m[3])-x4)>1e-6;}))"
+  "o4": "U(cof+'('+P(90-e,180)+')',[cof+'('+re+')',f+'('+P(alt[0],180)+')',f+'('+P(alt[1],180)+')',cof+'('+P(alt[0],180)+')',cof+'('+P(alt[1],180)+')'].filter(s=>{const m=s.match(/^(\\w+)\\((\\d*)π\\/(\\d+)\\)$/);return Math.abs(T(m[1],180*(+m[2]||1)/+m[3])-x4)>1e-6;}).filter((s,i,l)=>{const V=t=>{const m=t.match(/^(\\w+)\\((\\d*)π\\/(\\d+)\\)$/);return T(m[1],180*(+m[2]||1)/+m[3]);};return l.findIndex(t=>Math.abs(V(t)-V(s))<1e-6)===i;}))"
  },
  "variants": [
   {

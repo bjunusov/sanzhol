@@ -86,7 +86,7 @@
  ],
  "derive": {
   "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
-  "F": "(x,y)=>(x<0?'−':'')+'('+Math.abs(x)+'/'+y+')'",
+  "F": "(x,y)=>(x<0?'−':'')+(y===1?''+Math.abs(x):'('+Math.abs(x)+'/'+y+')')",
   "pr": "(x,y)=>'sin α = '+x+', cos α = '+y",
   "good": "pr(F(sy*t.p,t.h),F(sx*t.q,t.h))",
   "bad": "[pr(F(t.p,t.h),F(t.q,t.p+t.q)),pr(F(sy*t.p,t.h),F(sx*(t.h-t.p),t.h)),pr(F(t.q,t.h),F(t.q,t.h)),pr(F(t.h,t.q),F(t.p,t.q))].sort(()=>Math.random()-0.5)",

@@ -26,6 +26,12 @@
     1,
     8
    ]
+  },
+  "st": {
+   "pick": [
+    1,
+    2
+   ]
   }
  },
  "where": [
@@ -52,8 +58,16 @@
   "k5": "k1+4",
   "T": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,2*k1*(k1+1))",
   "TW1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,k1*(k1+1))",
-  "TW2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,2*k1)",
-  "TW3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,k1*(k1+1)*(k1+2))"
+  "TW2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(3,2*k1*(k1+1))",
+  "TW3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,k1*(k1+1)*(k1+2))",
+  "u1": "1+st",
+  "u2": "1+2*st",
+  "xx": "1+st*(n-1)",
+  "yy": "1+st*n",
+  "P": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(n,st*n+1)",
+  "P1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(n-1,st*n+1)",
+  "P2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(1,st*n+1)",
+  "P3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(n,st*(n-1)+1)"
  },
  "variants": [
   {
@@ -103,6 +117,18 @@
    ],
    "answerIndex": "0",
    "explain": "1/(k(k+1)(k+2)) = (1/2)(1/(k(k+1)) − 1/((k+1)(k+2))). Қосындыда тек (1/2)·1/({k1}·{k2}) қалады: {T}."
+  },
+  {
+   "type": "text",
+   "text": "Қосындының мәнін табыңыз: 1/(1·{u1}) + 1/({u1}·{u2}) + … + 1/({xx}·{yy})",
+   "options": [
+    "{P}",
+    "{P1}",
+    "{P2}",
+    "{P3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1/(k(k + d)) = (1/d)(1/k − 1/(k + d)), мұнда d = {st}. Ортаңғы мүшелер қысқарып, (1 − 1/{yy}) : {st} = {P} қалады."
   }
  ]
 }

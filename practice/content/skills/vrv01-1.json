@@ -121,6 +121,52 @@
     1,
     9
    ]
+  },
+  "ca": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "cb": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "cc": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "nb": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "nt": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "rn": {
+   "int": [
+    2,
+    6
+   ]
   }
  },
  "derive": {
@@ -128,7 +174,20 @@
   "v1": "((p, H) => {\n    const { d, r, w, k, pr } = p; const [a, b] = pr;\n    const A = (w + k) * d + r, B = k * d + r; // over d\n    const sn = a + b, sd = a * b;\n    const num = A * sd - B * sn, den = d * sd;\n    return { t: `Есептеңдер: ${w + k}(${r}/${d}) − ${k}(${r}/${d}) · ((1/${a}) + (1/${b}))`,\n      o: H.opts(H.fr(num, den), [H.fr(w * sn, sd), H.fr(A * sd + B * sn, den), H.fr(A * (a + b) - B * 2, d * (a + b)), H.fr(num + den, den), H.fr(num - d, den)]),\n      e: `Алдымен жақша: (1/${a}) + (1/${b}) = ${H.fr(sn, sd)}. Сосын көбейтеміз, соңында азайтамыз: ${H.fr(num, den)}.` };\n  })({d,r,w,k,pr,m,q,z,P,Qn,R,mm,s,dd}, H)",
   "v2": "((p, H) => {\n    const { m, q, z } = p; const top = m * z, bot = z + 1;\n    const x = H.n(0.4 * m), y = H.n(0.05 * (top - m));\n    return { t: `Есептеңдер: (${x} : 0,4 + ${y} : 0,05) : (${H.n(bot * q)} : ${q} − 1)`, a: m, m: top, mm: \"Бөлгіштегі өрнекке де бөлу керек.\", e: `Алымы: ${m} + ${top - m} = ${top}. Бөлгіші: ${bot} − 1 = ${z}. ${top} : ${z} = ${m}.` };\n  })({d,r,w,k,pr,m,q,z,P,Qn,R,mm,s,dd}, H)",
   "v3": "((p, H) => {\n    const { P, Qn, R, mm } = p; const inner = P / 0.25 - Qn * 1.5; const x = inner * R + 1 / mm;\n    if (inner <= 0) return { t: `x-ті табыңдар: x − (1/${mm}) = ${R}`, a: R + 1 / mm, e: `x = ${R} + (1/${mm}) = ${H.n(R + 1 / mm)}.` };\n    return { t: `Теңдіктен x-ті табыңдар: (${H.n(P)} : 0,25 − ${Qn} : (2/3)) · ${R} = x − (1/${mm})`, a: x, e: `Сол жағы: (${H.n(P * 4)} − ${H.n(Qn * 1.5)}) · ${R} = ${H.n(inner * R)}. Сонда x = ${H.n(inner * R)} + (1/${mm}) = ${H.n(x)}.` };\n  })({d,r,w,k,pr,m,q,z,P,Qn,R,mm,s,dd}, H)",
-  "v4": "((p, H) => {\n    const { s, dd } = p; const a = (s * 5 + dd) / 10, b = (s * 5 - dd) / 10;\n    return { t: `Өрнектің мәнін табыңдар: (${H.n(a)}² − ${H.n(b)}²) : (${H.n(a)}² + 2 · ${H.n(a)} · ${H.n(b)} + ${H.n(b)}²)`, a: (a - b) / (a + b), m: a - b, mm: \"Бөлімі (a + b)², сондықтан (a + b)-ға тағы бөлу керек.\", e: `Алымы (a − b)(a + b), бөлімі (a + b)². Қысқартқанда (a − b) : (a + b) = ${H.n(a - b)} : ${H.n(a + b)} = ${H.n((a - b) / (a + b))}.` };\n  })({d,r,w,k,pr,m,q,z,P,Qn,R,mm,s,dd}, H)"
+  "v4": "((p, H) => {\n    const { s, dd } = p; const a = (s * 5 + dd) / 10, b = (s * 5 - dd) / 10;\n    return { t: `Өрнектің мәнін табыңдар: (${H.n(a)}² − ${H.n(b)}²) : (${H.n(a)}² + 2 · ${H.n(a)} · ${H.n(b)} + ${H.n(b)}²)`, a: (a - b) / (a + b), m: a - b, mm: \"Бөлімі (a + b)², сондықтан (a + b)-ға тағы бөлу керек.\", e: `Алымы (a − b)(a + b), бөлімі (a + b)². Қысқартқанда (a − b) : (a + b) = ${H.n(a - b)} : ${H.n(a + b)} = ${H.n((a - b) / (a + b))}.` };\n  })({d,r,w,k,pr,m,q,z,P,Qn,R,mm,s,dd}, H)",
+  "cn": "ca*cb+1",
+  "cd": "cc*(ca*cb+1)+cb",
+  "cf": "cc*cb+ca",
+  "cs": "cc+ca+cb",
+  "na": "nb[0]",
+  "nc": "nb[1]",
+  "nn": "nb[0]*nb[1]",
+  "nsq": "nn*nn",
+  "nt2": "nn-nt",
+  "nk": "nn*nn-nt2*(nn+1)",
+  "rp": "Math.pow(rn,8)",
+  "r4": "Math.pow(rn,4)",
+  "r2": "rn*rn"
  },
  "variants": [
   {
@@ -186,6 +245,41 @@
      "msg": "{v4.mm}"
     }
    ]
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңдар: 1 : ({cc} + 1 : ({ca} + (1/{cb})))",
+   "options": [
+    "({cn}/{cd})",
+    "({cd}/{cn})",
+    "({cb}/{cf})",
+    "(1/{cs})"
+   ],
+   "answerIndex": "0",
+   "explain": "Төменнен жоғары есептейміз: {ca} + (1/{cb}) = ({cn}/{cb}). 1 : ({cn}/{cb}) = ({cb}/{cn}). {cc} + ({cb}/{cn}) = ({cd}/{cn}), ал оған кері сан ({cn}/{cd})."
+  },
+  {
+   "type": "number",
+   "text": "Өрнектің мәнін табыңдар: ({na}⁴ · {nc}⁴ − {nk} · {nn}²) : ({nn}² + {nn}³)",
+   "fields": [
+    {
+     "answer": "nt2"
+    }
+   ],
+   "explain": "{na}⁴ · {nc}⁴ = {nn}⁴. Алымы мен бөлімін {nn}²-қа қысқартамыз: ({nsq} − {nk}) : (1 + {nn}) = {nt2}."
+  },
+  {
+   "type": "number",
+   "text": "Өрнектің мәнін табыңдар: √√√{rp}",
+   "fields": [
+    {
+     "answer": "rn"
+    }
+   ],
+   "explain": "Түбірді үш рет ретімен аламыз: √{rp} = {r4}, √{r4} = {r2}, √{r2} = {rn}."
   }
+ ],
+ "where": [
+  "P*4 > Qn*1.5"
  ]
 }

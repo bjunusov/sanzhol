@@ -116,9 +116,17 @@
   "r": "cr[1]*cr[1]*cr[1]",
   "cq": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(cr[0],cr[1])",
   "c1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-cr[0],cr[1])",
-  "c2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(cr[1]-cr[0],cr[1])",
+  "c2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(cr[0]*cr[0],cr[1]*cr[1])",
   "c3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(cr[0]*cr[0]*cr[0],cr[1]*cr[1]*cr[1])",
-  "q3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(cr[0]*cr[0]*cr[0],cr[1]*cr[1]*cr[1])"
+  "q3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(cr[0]*cr[0]*cr[0],cr[1]*cr[1]*cr[1])",
+  "gm": "Math.min(gap,a-1)",
+  "nb": "a+Math.min(gap,a-1)",
+  "R": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-Math.min(gap,a-1),a)",
+  "R1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Math.min(gap,a-1),a)",
+  "R2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-Math.min(gap,a-1),a+Math.min(gap,a-1))",
+  "R3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-a,a+Math.min(gap,a-1))",
+  "w1": "k*(nd[1]-nd[0])",
+  "w2": "k*(nd[1]+nd[0])"
  },
  "variants": [
   {
@@ -178,6 +186,30 @@
    ],
    "answerIndex": "0",
    "explain": "S₃ = S(1 − q³), сондықтан S₃ : S = 1 − q³ = ({l}/{r}). Осыдан q³ = {q3}, q = {cq}."
+  },
+  {
+   "type": "text",
+   "text": "Шексіз кемімелі геометриялық прогрессияда b₁ = {nb}, S = {a}. q-ды табыңыз.",
+   "options": [
+    "q = {R}",
+    "q = {R1}",
+    "q = {R2}",
+    "q = {R3}"
+   ],
+   "answerIndex": "0",
+   "explain": "q = 1 − b₁ : S = {R}. Қосынды бірінші мүшеден кіші болғандықтан, q теріс."
+  },
+  {
+   "type": "text",
+   "text": "Қосындысы {S} санына тең шексіз кемімелі геометриялық прогрессияны көрсетіңіз.",
+   "options": [
+    "b₁ = {w1}, q = ({n}/{d})",
+    "b₁ = {w1}, q = −({n}/{d})",
+    "b₁ = {S}, q = ({n}/{d})",
+    "b₁ = {w2}, q = ({n}/{d})"
+   ],
+   "answerIndex": "0",
+   "explain": "S = b₁ : (1 − q) = {w1} : (1 − ({n}/{d})) = {S}."
   }
  ]
 }

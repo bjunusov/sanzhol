@@ -5,7 +5,7 @@
  "params": {
   "a": {
    "int": [
-    1,
+    2,
     9
    ]
   },
@@ -37,6 +37,12 @@
     "(2/5)",
     "(1/5)"
    ]
+  },
+  "gp": {
+   "int": [
+    2,
+    6
+   ]
   }
  },
  "derive": {
@@ -45,7 +51,15 @@
   "t": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(m*m,m-1)",
   "t1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(m,m-1)",
   "t2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(m-1,m*m)",
-  "c1": "c-1"
+  "c1": "c-1",
+  "big": "m+gp",
+  "Ni": "String(m+gp).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "mi": "String(m).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "m1i": "String(m+1).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "ge": "String(gp).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]}).join('')",
+  "ge1": "gp===2?'':String(gp-1).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]}).join('')",
+  "ov": "m===2?'':' : '+(m-1)",
+  "mp": "m+1"
  },
  "variants": [
   {
@@ -67,10 +81,10 @@
     "{t}",
     "{t1}",
     "{t2}",
-    "{m}"
+    "{m1}"
    ],
    "answerIndex": "0",
-   "explain": "S = b₁ : (1 − (1/{m})) = {m}b₁ : {m1}. b₁ = {m}b₂ болғандықтан S = {t}·b₂."
+   "explain": "S = b₁ : (1 − (1/{m})) = {m}b₁{ov}. b₁ = {m}b₂ болғандықтан S = {t}·b₂."
   },
   {
    "type": "choice",
@@ -108,11 +122,23 @@
    "options": [
     "b₁ : b₂",
     "b₂ : b₁",
-    "1 − q",
+    "1 + q",
     "q : (1 − q)"
    ],
    "answerIndex": "0",
    "explain": "S − b₁ = b₂ + b₃ + … = qS. Сондықтан S : (S − b₁) = 1 : q = b₁ : b₂."
+  },
+  {
+   "type": "text",
+   "text": "(bₙ) геометриялық прогрессиясында q ≠ 1. S{Ni} − S{mi} айырмасы қай өрнекке тең?",
+   "options": [
+    "b{m1i}(q{ge} − 1) : (q − 1)",
+    "b{mi}(q{ge} − 1) : (q − 1)",
+    "b{m1i}(q{ge1} − 1) : (q − 1)",
+    "b₁(q{ge} − 1) : (q − 1)"
+   ],
+   "answerIndex": "0",
+   "explain": "Айырмада {mp}-мүшеден {big}-мүшеге дейінгі мүшелер ғана қалады, олардың саны {gp}. Бұл — бірінші мүшесі b{m1i} болатын прогрессияның қосындысы."
   }
  ]
 }
