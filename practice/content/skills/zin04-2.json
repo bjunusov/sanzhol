@@ -1,0 +1,122 @@
+{
+ "id": "zin04-2",
+ "title": "Қос бұрыш не қосу формуласымен интегралдау",
+ "source": "Grade 11 textbooks, zin04-2",
+ "params": {
+  "k": {
+   "int": [
+    3,
+    10
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "ph": {
+   "pick": [
+    "π/5",
+    "π/7",
+    "π/8",
+    "π/9",
+    "π/10",
+    "π/12"
+   ]
+  },
+  "form": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "ek": {
+   "pick": [
+    4,
+    6,
+    8,
+    10,
+    12
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function base() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const k = g(p, q) || 1; p /= k; q /= k; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => c === \"/\" ? \"ᐟ\" : c === \"-\" ? \"⁻\" : S[+c]).join(\"\");\n  const sub = (k) => String(k).split(\"\").map((c) => c === \"-\" ? \"₋\" : \"₀₁₂₃₄₅₆₇₈₉\"[+c]).join(\"\");\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  // the right answer first, then the first three different wrong ones\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // sum of terms [coefficient, body]\n  const sum = (list) => list.map(([c, b], i) => (i === 0 ? (c < 0 ? \"−\" : \"\") : c < 0 ? \" − \" : \" + \") + (Math.abs(c) === 1 && b ? \"\" : n(Math.abs(c)) + (b && /^[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(b) ? \"·\" : \"\")) + b).join(\"\");\n  // k·body, for answers like 5∛3, −a, 0\n  const mul = (k, b) => (k === 0 ? \"0\" : k === 1 ? b : k === -1 ? \"−\" + b : n(k) + b);\n  return { g, n, fr, sup, sub, sign, opts, sum, mul };\n})()",
+  "T": "(() => { const d = k % 2 === 0 ? (k === 2 ? \"x\" : \"x/\" + k / 2) : \"2x/\" + k; return { x: \"x/\" + k, d, sd: d === \"x\" ? \"sin x\" : \"sin(\" + d + \")\", cd: d === \"x\" ? \"cos x\" : \"cos(\" + d + \")\" }; })()",
+  "F": "(p, q, f) => { const c = H.fr(p, q); return (c === \"1\" ? \"\" : c === \"−1\" ? \"−\" : c) + (/^[0-9]/.test(f) ? \"·\" : (c === \"1\" || c === \"−1\" ? \"\" : \" \")) + f + \" + C\"; }",
+  "pre": "m === 1 ? \"\" : String(m)",
+  "Q": "(f) => \"f(x) = \" + f + \" функциясының барлық алғашқы функцияларын табыңдар.\"",
+  "V1": "(() => { const b = form ? \"1 − 2sin²(\" + T.x + \")\" : \"cos²(\" + T.x + \") − sin²(\" + T.x + \")\"; return {\n      t: Q(m === 1 ? b : m + \"(\" + b + \")\"),\n      o: H.opts(F(m * k, 2, T.sd), [F(2 * m, k, T.sd), F(-m * k, 2, T.sd), F(m * k, 1, T.sd), F(m * k, 2, T.cd), F(-2 * m, k, T.sd)]),\n      e: (form ? \"1 − 2sin²α\" : \"cos²α − sin²α\") + \" = cos 2α. Сонда өрнек \" + (m === 1 ? \"\" : m + \"·\") + T.cd + \" болады. cos kx-тің алғашқы функциясы (1/k)·sin kx.\" }; })()",
+  "V2": "(() => ({\n      t: Q(pre + (m === 1 ? \"\" : \"·\") + \"sin(\" + T.x + \")·cos(\" + T.x + \")\"),\n      o: H.opts(F(-m * k, 4, T.cd), [F(m * k, 4, T.cd), F(-m * k, 2, T.cd), F(-m, k, T.cd), F(-m * k, 4, T.sd), F(m * k, 2, T.cd)]),\n      e: \"sin α·cos α = (1/2)·sin 2α. Интегралдағанда аргумент коэффициентіне бөліп, таңбаны «−» аламыз.\" }))()",
+  "V3": "(() => { const x = T.x, a = \"(\" + ph + \" − \" + x + \")\", b = \"(\" + x + \" + \" + ph + \")\";\n      const br = \"cos(\" + x + \")·sin(\" + ph + \") − sin(\" + x + \")·cos(\" + ph + \")\";\n      return { t: Q(m === 1 ? br : m + \"(\" + br + \")\"),\n      o: H.opts(F(m * k, 1, \"cos\" + a), [F(-m * k, 1, \"cos\" + a), F(m, k, \"cos\" + a), F(m * k, 1, \"cos\" + b), F(m * k, 1, \"sin\" + a), F(-m, k, \"cos\" + a)]),\n      e: \"sin α·cos β − cos α·sin β = sin(α − β), сондықтан өрнек \" + (m === 1 ? \"\" : m + \"·\") + \"sin\" + a + \" болады. x-тің коэффициенті −1/\" + k + \" екенін ұмытпаңдар.\" }; })()",
+  "V4": "(() => { const x = T.x, a = \"(\" + x + \" + \" + ph + \")\", b = \"(\" + x + \" − \" + ph + \")\";\n      const br = \"sin(\" + x + \")·sin(\" + ph + \") − cos(\" + x + \")·cos(\" + ph + \")\";\n      return { t: Q(m === 1 ? br : m + \"(\" + br + \")\"),\n      o: H.opts(F(-m * k, 1, \"sin\" + a), [F(m * k, 1, \"sin\" + a), F(-m, k, \"sin\" + a), F(-m * k, 1, \"sin\" + b), F(-m * k, 1, \"cos\" + a), F(m, k, \"sin\" + a)]),\n      e: \"cos α·cos β − sin α·sin β = cos(α + β), сондықтан өрнек \" + (m === 1 ? \"−\" : \"−\" + m + \"·\") + \"cos\" + a + \" болады.\" }; })()",
+  "V5": "(() => ({ t: \"∫ sin(x/\" + ek + \")·cos(x/\" + ek + \") dx = −A·cos(x/\" + ek / 2 + \") + C. A санын табыңдар.\", a: ek / 4,\n      e: \"sin α·cos α = (1/2)·sin 2α. ∫ (1/2)·sin(x/\" + ek / 2 + \") dx = −\" + (ek === 4 ? \"\" : H.n(ek / 4) + \"·\") + \"cos(x/\" + ek / 2 + \") + C.\" }))()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V5.t}",
+   "fields": [
+    {
+     "answer": "V5.a"
+    }
+   ],
+   "explain": "{V5.e}",
+   "mistakes": [
+    {
+     "answer": "ek/2",
+     "msg": "sin 2α формуласындағы 1/2 көбейткішін ұмытпаңдар."
+    }
+   ]
+  }
+ ]
+}

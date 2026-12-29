@@ -1,0 +1,153 @@
+{
+ "id": "zeq13-4",
+ "title": "Аргументі бөлшек болатын логарифмдік теңсіздікті шешу",
+ "source": "Grade 11 textbooks, zeq13-4",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    10
+   ]
+  },
+  "inv": {
+   "pick": [
+    0,
+    0,
+    1
+   ]
+  },
+  "n": {
+   "pick": [
+    -1,
+    1,
+    1,
+    2
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "p": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "M": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "t": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "p*s != q",
+  "q != 0",
+  "Math.abs(p - Math.pow(inv?1/a:a,n)) > 1e-9",
+  "p != M",
+  "a != 10 || n == 1",
+  "Math.pow(a, Math.abs(n)) <= 27"
+ ],
+ "derive": {
+  "H": "(() => {\n const D=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n const Q=(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d===1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)};\n const tr=(s,to)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c===' '?'':c):to[i]}).join('');\n const SP=(s)=>tr(s,'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ');\n const SB=(s)=>tr(s,'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ');\n const SG=(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):'';\n const LB=(a,inv)=>a===10&&!inv?'lg ':'log'+(inv?'₁/'+SB(a):SB(a))+' ';\n const DOM=(pred,crit)=>{\n  const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-7);\n  if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';\n  const seq=[];\n  for(let i=0;i<=c.length;i++){seq.push(pred(i===0?c[0][0]-1.37:i===c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2));if(i<c.length)seq.push(pred(c[i][0]))}\n  const out=[];let i=0;\n  while(i<seq.length){\n   if(!seq[i]){i++;continue}\n   let j=i;while(j+1<seq.length&&seq[j+1])j++;\n   if(i===j&&i%2===1){out.push('x = '+c[(i-1)/2][1]);i++;continue}\n   const lp=i%2===1,rp=j%2===1,li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;\n   const L=li<0?'(−∞':(lp?'[':'(')+c[li][1],R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');\n   out.push(L+'; '+R);i=j+1}\n  return out.join(' ∪ ')||'∅'};\n const OPT=(c,w)=>{\n  const fl=[...w,'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)','(1; +∞)','(−∞; 1)'];\n  return [...new Set([c,...fl])].slice(0,4)};\n const holds=(v,o)=>Number.isFinite(v)&&(o==='<'?v<-1e-9:o==='>'?v>1e-9:o==='<='?v<=1e-9:v>=-1e-9);\n const FL=(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o];\n const TG=(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o];\n return {D,Q,SP,SB,SG,LB,DOM,OPT,holds,FL,TG};\n})()",
+  "V": "Math.pow(inv?1/a:a,n)",
+  "base": "H.LB(a,inv===1)",
+  "num": "p===-1&&q>0?q+' − x':p<0&&q>0?q+' − '+(-p)+'x':(p===1?'':p===-1?'−':H.D(p))+'x'+H.SG(q)",
+  "F": "(den,W,o,mode)=>{const g=x=>(p*x+q)/(x+den);const L=v=>Math.log(v)/Math.log(inv?1/a:a);const crit=[-den];if(p!==0)crit.push(-q/p);for(const w of [W,n,M]){if(Math.abs(p-w)>1e-9)crit.push((w*den-q)/(p-w))}return H.DOM(x=>{if(Math.abs(x+den)<1e-9)return false;const v=g(x);if(mode===1)return H.holds(v-W,o);if(mode===2)return H.holds((p*x+q)-W*(x+den),o);if(mode===3)return v>1e-9;if(!(v>1e-9))return false;return H.holds(L(v)-L(W),o)},crit)}",
+  "mk": "(den,W,w2)=>H.OPT(F(den,W,op.o,0),[F(den,W,op.o,1),F(den,W,op.o,2),F(den,w2,op.o,0),F(den,W,H.FL(op.o),0),F(den,W,H.TG(op.o),0),F(den,W,op.o,3)])",
+  "Vs": "H.Q(V)",
+  "o1": "mk(0,V,n)",
+  "o2": "mk(s,V,n)",
+  "o3": "mk(s,M,M+1)",
+  "ds": "'x'+H.SG(s)",
+  "ns": "H.D(n)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {base}(({num})/x) {op.s} {ns}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аргумент оң болуы керек. {ns} = {base}{Vs}. Негізге қарап таңбаны анықтап, бөлшек теңсіздікті аралық әдісімен шеш."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {base}(({num})/({ds})) {op.s} {ns}",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен анықталу облысын жаз: бөлшек оң болуы керек. {ns} = {base}{Vs}. x-тен тәуелді бөлімге жай көбейтуге болмайды."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {base}(({num})/({ds})) {op.s} {base}{M}",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлшек оң болуы керек. Негізді ескеріп, бөлшекті {M} санымен салыстыр."
+  }
+ ]
+}

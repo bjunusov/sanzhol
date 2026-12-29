@@ -1,0 +1,140 @@
+{
+ "id": "zpw02-1",
+ "title": "ⁿ√(xⁿ) өрнегін айнымалының таңбасына қарай ықшамдау",
+ "source": "Grade 11 textbooks, zpw02-1",
+ "params": {
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "c2": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "cond": {
+   "pick": [
+    "≥",
+    "≤"
+   ]
+  },
+  "cond1": {
+   "pick": [
+    "≥",
+    "≤",
+    "<"
+   ]
+  },
+  "v": {
+   "pick": [
+    "a",
+    "b",
+    "x",
+    "y"
+   ]
+  },
+  "val": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "n !== m"
+ ],
+ "derive": {
+  "H": "(function base() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const k = g(p, q) || 1; p /= k; q /= k; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => c === \"/\" ? \"ᐟ\" : c === \"-\" ? \"⁻\" : S[+c]).join(\"\");\n  const sub = (k) => String(k).split(\"\").map((c) => c === \"-\" ? \"₋\" : \"₀₁₂₃₄₅₆₇₈₉\"[+c]).join(\"\");\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  // the right answer first, then the first three different wrong ones\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // sum of terms [coefficient, body]\n  const sum = (list) => list.map(([c, b], i) => (i === 0 ? (c < 0 ? \"−\" : \"\") : c < 0 ? \" − \" : \" + \") + (Math.abs(c) === 1 && b ? \"\" : n(Math.abs(c)) + (b && /^[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(b) ? \"·\" : \"\")) + b).join(\"\");\n  // k·body, for answers like 5∛3, −a, 0\n  const mul = (k, b) => (k === 0 ? \"0\" : k === 1 ? b : k === -1 ? \"−\" + b : n(k) + b);\n  return { g, n, fr, sup, sub, sign, opts, sum, mul };\n})()",
+  "R": "(k, v) => H.sign(k) + (k === 2 ? \"(\" + v + \"²)\" : \"(\" + v + H.sup(k) + \")\")",
+  "sg": "(k, c) => (k % 2 === 1 || c === \"≥\") ? 1 : -1",
+  "why": "(k, v, c) => R(k, v) + \" = \" + (k % 2 ? v + \" (тақ дәреже)\" : \"|\" + v + \"| = \" + (c === \"≥\" ? v : \"−\" + v) + \" (жұп дәреже)\")",
+  "V1": "(() => { const r = H.mul(sg(n, cond1), v); return { t: v + \" \" + cond1 + \" 0 болғанда \" + R(n, v) + \" өрнегін ықшамдаңдар.\",\n      o: H.opts(r, [H.mul(-sg(n, cond1), v), v + H.sup(n), \"0\", \"1\"]), e: why(n, v, cond1 === \"≥\" ? \"≥\" : \"≤\") + \".\" }; })()",
+  "V2": "(() => { const r = n % 2 ? v : \"|\" + v + \"|\"; return { t: \"Кез келген \" + v + \" саны үшін \" + R(n, v) + \" өрнегі неге тең?\",\n      o: H.opts(r, [n % 2 ? \"|\" + v + \"|\" : v, \"−\" + v, n % 2 ? \"−|\" + v + \"|\" : v + \"²\"]), e: n % 2 ? \"Тақ дәрежелі түбірде таңба сақталады.\" : \"Жұп дәрежелі арифметикалық түбір теріс болмайды, сондықтан модуль алынады.\" }; })()",
+  "k": "c1 * sg(n, cond) + s * c2 * sg(m, cond)",
+  "E": "H.sum([[c1, R(n, v)], [s * c2, R(m, v)]])",
+  "V3": "(() => ({ t: v + \" \" + cond + \" 0 болса, өрнекті ықшамдаңдар: \" + E,\n      o: H.opts(H.mul(k, v), [c1 + s * c2, -(c1 + s * c2), c1 - s * c2, s * c2 - c1, 0, k + 2, k - 2, k + 1, k - 1].map((z) => H.mul(z, v))),\n      e: why(n, v, cond) + \"; \" + why(m, v, cond) + \". Жауабы: \" + H.mul(k, v) + \".\" }))()",
+  "x": "(cond === \"≥\" ? 1 : -1) * val",
+  "V4": "(() => { const C = Math.max(0, -k * x) + val; return { t: E + \" + \" + C + \" өрнегінің \" + v + \" = \" + H.n(x) + \" болғандағы мәнін табыңдар.\", a: k * x + C, e: why(n, v, cond) + \"; \" + why(m, v, cond) + \". Өрнек \" + (k === 0 ? \"\" : H.mul(k, v) + \" + \") + C + \" болады.\" }; })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "answer": "V4.a"
+    }
+   ],
+   "explain": "{V4.e}"
+  }
+ ]
+}

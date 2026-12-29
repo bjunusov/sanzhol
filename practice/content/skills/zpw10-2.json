@@ -1,0 +1,176 @@
+{
+ "id": "zpw10-2",
+ "title": "Ығысқан дәрежелік функцияның мәндер жиынын табу",
+ "source": "Grade 11 textbooks, zpw10-2",
+ "params": {
+  "c": {
+   "pick": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     6,
+     1
+    ]
+   ]
+  },
+  "cs": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    1,
+    -1
+   ]
+  },
+  "p": {
+   "pick": [
+    "¹ᐟ²",
+    "¹ᐟ⁴",
+    "³ᐟ⁴",
+    "²ᐟ³",
+    "³,⁷",
+    "²,⁵",
+    "¹ᐟ⁵"
+   ]
+  },
+  "e": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "o": {
+   "pick": [
+    1,
+    3,
+    5,
+    7
+   ]
+  },
+  "c0": {
+   "int": [
+    1,
+    12
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function base() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const k = g(p, q) || 1; p /= k; q /= k; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => c === \"/\" ? \"ᐟ\" : c === \"-\" ? \"⁻\" : S[+c]).join(\"\");\n  const sub = (k) => String(k).split(\"\").map((c) => c === \"-\" ? \"₋\" : \"₀₁₂₃₄₅₆₇₈₉\"[+c]).join(\"\");\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  // the right answer first, then the first three different wrong ones\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // sum of terms [coefficient, body]\n  const sum = (list) => list.map(([c, b], i) => (i === 0 ? (c < 0 ? \"−\" : \"\") : c < 0 ? \" − \" : \" + \") + (Math.abs(c) === 1 && b ? \"\" : n(Math.abs(c)) + (b && /^[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(b) ? \"·\" : \"\")) + b).join(\"\");\n  // k·body, for answers like 5∛3, −a, 0\n  const mul = (k, b) => (k === 0 ? \"0\" : k === 1 ? b : k === -1 ? \"−\" + b : n(k) + b);\n  return { g, n, fr, sup, sub, sign, opts, sum, mul };\n})()",
+  "C": "H.fr(cs * c[0], c[1])",
+  "N": "H.fr(-cs * c[0], c[1])",
+  "tail": "(cs > 0 ? ' + ' : ' − ') + H.fr(c[0], c[1])",
+  "I": "(x, n) => ({ cl: \"[\" + x + \"; +∞)\", op: \"(\" + x + \"; +∞)\", dc: \"(−∞; \" + x + \"]\", dop: \"(−∞; \" + x + \")\", two: \"(−∞; \" + x + \") ∪ (\" + x + \"; +∞)\" })",
+  "Q": "(f) => \"f(x) = \" + f + \" функциясының мәндер жиынын табыңдар.\"",
+  "V1": "(() => { const i = I(C), j = I(N); const ans = s > 0 ? i.cl : i.dc;\n      return { t: Q((s > 0 ? \"\" : \"−\") + \"x\" + p + tail), o: H.opts(ans, [s > 0 ? i.op : i.dop, s > 0 ? j.cl : j.dc, s > 0 ? i.dc : i.cl, \"(−∞; +∞)\"]),\n      e: \"Көрсеткіш оң бөлшек болғанда x ≥ 0 және x\" + p + \" ≥ 0. Сондықтан \" + (s > 0 ? \"y ≥ \" : \"y ≤ \") + C + \".\" }; })()",
+  "V2": "(() => { const i = I(C), j = I(N); const ans = s > 0 ? i.op : i.dop;\n      return { t: Q((s > 0 ? \"\" : \"−\") + \"1/x\" + H.sup(e) + tail), o: H.opts(ans, [s > 0 ? i.cl : i.dc, s > 0 ? j.op : j.dop, i.two, s > 0 ? i.dop : i.op]),\n      e: \"Жұп дәрежеде 1/x\" + H.sup(e) + \" әрқашан оң және нөлге тең болмайды. Сондықтан \" + (s > 0 ? \"y > \" : \"y < \") + C + \".\" }; })()",
+  "V3": "(() => { const i = I(C), j = I(N); const x = o === 1 ? \"x\" : \"x\" + H.sup(o);\n      return { t: Q((s > 0 ? \"\" : \"−\") + \"1/\" + x + tail), o: H.opts(i.two, [i.op, i.dop, j.two, \"(−∞; +∞)\", \"(−∞; 0) ∪ (0; +∞)\"]),\n      e: \"Тақ дәрежеде 1/\" + x + \" нөлден басқа барлық мәнді қабылдайды. Сондықтан y ≠ \" + C + \".\" }; })()",
+  "V4": "(() => ({ t: \"f(x) = x\" + p + \" + \" + c0 + \" функциясының ең кіші мәнін табыңдар.\", a: c0, e: \"x ≥ 0 және x\" + p + \" ≥ 0, ең кіші мән x = 0 нүктесінде: \" + c0 + \".\" }))()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V4.t}",
+   "fields": [
+    {
+     "answer": "V4.a"
+    }
+   ],
+   "explain": "{V4.e}"
+  }
+ ]
+}

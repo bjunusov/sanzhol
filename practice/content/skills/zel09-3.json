@@ -1,0 +1,120 @@
+{
+ "id": "zel09-3",
+ "title": "Логарифмдік функция графигінің басқа графикпен қиылысу нүктелерінің санын анықтау",
+ "source": "Grade 11 textbooks, zel09-3",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5,
+    10
+   ]
+  },
+  "inv": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "e": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "w": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "!(inv == 1 && k == 5 && false)"
+ ],
+ "derive": {
+  "H": "(() => {\n const D=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n const Q=(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d===1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)};\n const tr=(s,to)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c===' '?'':c):to[i]}).join('');\n const SP=(s)=>tr(s,'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ');\n const SB=(s)=>tr(s,'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ');\n const SG=(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):'';\n const LB=(a,inv)=>a===10&&!inv?'lg ':'log'+(inv?'₁/'+SB(a):SB(a))+' ';\n const DOM=(pred,crit)=>{\n  const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-7);\n  if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';\n  const seq=[];\n  for(let i=0;i<=c.length;i++){seq.push(pred(i===0?c[0][0]-1.37:i===c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2));if(i<c.length)seq.push(pred(c[i][0]))}\n  const out=[];let i=0;\n  while(i<seq.length){\n   if(!seq[i]){i++;continue}\n   let j=i;while(j+1<seq.length&&seq[j+1])j++;\n   if(i===j&&i%2===1){out.push('x = '+c[(i-1)/2][1]);i++;continue}\n   const lp=i%2===1,rp=j%2===1,li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;\n   const L=li<0?'(−∞':(lp?'[':'(')+c[li][1],R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');\n   out.push(L+'; '+R);i=j+1}\n  return out.join(' ∪ ')||'∅'};\n const OPT=(c,w)=>{\n  const fl=[...w,'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)','(1; +∞)','(−∞; 1)'];\n  return [...new Set([c,...fl])].slice(0,4)};\n const holds=(v,o)=>Number.isFinite(v)&&(o==='<'?v<-1e-9:o==='>'?v>1e-9:o==='<='?v<=1e-9:v>=-1e-9);\n const FL=(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o];\n const TG=(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o];\n return {D,Q,SP,SB,SG,LB,DOM,OPT,holds,FL,TG};\n})()",
+  "CNT": "(f,g)=>{let n=0,prev=null;for(let i=0;i<=8000;i++){const x=Math.exp(-60+i*0.0094);const h=f(x)-g(x);if(Math.abs(h)<1e-12){continue}const s=h>0;if(prev!==null&&s!==prev)n++;prev=s}return n}",
+  "F": "H.LB(a,inv===1)",
+  "f": "(x)=>Math.log(x)/Math.log(inv?1/a:a)",
+  "G": "[['x',x=>x],['−x',x=>-x],['x'+H.SG(e+1),x=>x+e+1],['x − '+c,x=>x-c],[c+' − x',x=>c-x],[inv?'−x²':'x²',x=>inv?-x*x:x*x],[inv?'x²':'−x²',x=>inv?x*x:-x*x]]",
+  "g1": "G[k][0]",
+  "cnt": "CNT(f,G[k][1])",
+  "incSet": "['x − '+c, 'x + '+c, c+' − x', '−x²']",
+  "decSet": "[c+' − x', 'x − '+c, '−x²', 'x²']",
+  "set": "inv?decSet:incSet",
+  "fs": "inv?[x=>c-x,x=>x-c,x=>-x*x,x=>x*x]:[x=>x-c,x=>x+c,x=>c-x,x=>-x*x]",
+  "cs": "fs.map(g=>CNT(f,g))",
+  "two": "cs.indexOf(2)",
+  "none": "cs.indexOf(0)",
+  "one": "cs.indexOf(1)",
+  "o2": "set.map(s=>'y = '+s)",
+  "h": "w===0?c-4:w===1?e+1:-e"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {F}x және y = {g1} функцияларының графиктері неше нүктеде қиылысады?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "answerIndex": "cnt",
+   "shuffle": false,
+   "explain": "Екі графиктің эскизін салып, қиылысу нүктелерін сана. Логарифмдік функция тек x > 0 үшін анықталған."
+  },
+  {
+   "type": "text",
+   "text": "Қай функцияның графигі y = {F}x графигімен дәл екі нүктеде қиылысады?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "two",
+   "explain": "Графиктердің эскизін салып, x-тің 0-ге жақын және үлкен мәндеріндегі орналасуын салыстыр."
+  },
+  {
+   "type": "text",
+   "text": "Қай функцияның графигі y = {F}x графигімен қиылыспайды?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "inv ? 2 : none",
+   "explain": "Бірі екіншісінен әрқашан жоғары жататын жұпты ізде."
+  },
+  {
+   "type": "text",
+   "text": "y = {F}x графигі y = {h} түзуімен неше нүктеде қиылысады?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "answerIndex": "1",
+   "shuffle": false,
+   "explain": "Логарифмдік функция бірсарынды және барлық нақты мәнді қабылдайды, сондықтан кез келген горизонталь түзуді бір рет қияды."
+  }
+ ]
+}

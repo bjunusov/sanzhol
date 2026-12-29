@@ -1,0 +1,97 @@
+{
+ "id": "zpw07-3",
+ "title": "Түйіндес өрнектерден алынған түбірлерді көбейтіп есептеу",
+ "source": "Grade 11 textbooks, zpw07-3",
+ "params": {
+  "n": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    25
+   ]
+  },
+  "sw": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    15
+   ]
+  }
+ },
+ "where": [
+  "a * a - r ** n > 1",
+  "a * a - r ** n < 400",
+  "!Number.isInteger(Math.sqrt(a * a - r ** n))"
+ ],
+ "derive": {
+  "H": "(function base() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const k = g(p, q) || 1; p /= k; q /= k; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => c === \"/\" ? \"ᐟ\" : c === \"-\" ? \"⁻\" : S[+c]).join(\"\");\n  const sub = (k) => String(k).split(\"\").map((c) => c === \"-\" ? \"₋\" : \"₀₁₂₃₄₅₆₇₈₉\"[+c]).join(\"\");\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  // the right answer first, then the first three different wrong ones\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // sum of terms [coefficient, body]\n  const sum = (list) => list.map(([c, b], i) => (i === 0 ? (c < 0 ? \"−\" : \"\") : c < 0 ? \" − \" : \" + \") + (Math.abs(c) === 1 && b ? \"\" : n(Math.abs(c)) + (b && /^[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(b) ? \"·\" : \"\")) + b).join(\"\");\n  // k·body, for answers like 5∛3, −a, 0\n  const mul = (k, b) => (k === 0 ? \"0\" : k === 1 ? b : k === -1 ? \"−\" + b : n(k) + b);\n  return { g, n, fr, sup, sub, sign, opts, sum, mul };\n})()",
+  "b": "a * a - r ** n",
+  "V1": "(() => { const R = H.sign(n), l = sw ? \"√\" + b + \" + \" + a : a + \" + √\" + b;\n      return { t: \"Есептеңдер: \" + R + \"(\" + a + \" − √\" + b + \")·\" + R + \"(\" + l + \")\", a: r,\n      e: \"Түбір көрсеткіші бірдей, бір түбірге біріктіреміз: \" + R + \"(\" + a * a + \" − \" + b + \") = \" + R + r ** n + \" = \" + r + \".\" }; })()",
+  "V2": "(() => { const q = t * t + 1, c = \"(\" + t + \" + √\" + q + \")\";\n      return { t: \"Өрнектің мәнін табыңдар: −∛(\" + c + \"²) : ∛(\" + t + \" − √\" + q + \") − √\" + q, a: t,\n      e: \"(\" + t + \" − √\" + q + \")·(\" + t + \" + √\" + q + \") = −1. Сондықтан бірінші бөлігі ∛(\" + c + \"³) = \" + t + \" + √\" + q + \". Жауабы \" + t + \".\" }; })()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "answer": "V1.a"
+    }
+   ],
+   "explain": "{V1.e}",
+   "mistakes": [
+    {
+     "answer": "r ** n",
+     "msg": "Соңында түбірді де шығару керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "answer": "V1.a"
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "answer": "V1.a"
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V2.t}",
+   "fields": [
+    {
+     "answer": "V2.a"
+    }
+   ],
+   "explain": "{V2.e}"
+  }
+ ]
+}

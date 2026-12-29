@@ -307,3 +307,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Drawing and proof tasks are multiple-choice; 3D solids are mostly described in words; some exponents show with "^".
 - Open: new Kazakh wording needs a native check; teacher to confirm water pressure answers (g = 10, kN) and that "axes of symmetry" counts line axes only.
 - Social-humanities grade 11 books are not sorted.
+
+## Grade 11, social-humanities track (ҚГБ; built 2026-12-29)
+- Separate tile "11-сынып ҚГБ": 14 chapters `g11h-1..14`. 25 new skills (ids `z*`); everything else reuses existing skills.
+- Map (ids only): `practice/content/proposals/books-g11s-map.json`. New generators had an independent answer check.
+- Open: new Kazakh wording needs a native check; some book self-test questions have no correct option or broken data.

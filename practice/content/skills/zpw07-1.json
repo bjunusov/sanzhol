@@ -1,0 +1,352 @@
+{
+ "id": "zpw07-1",
+ "title": "n-ші дәрежелі түбірлерді ықшамдап, ұқсастарын біріктіріп есептеу",
+ "source": "Grade 11 textbooks, zpw07-1",
+ "params": {
+  "s": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "k1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "k2": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "k3": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "s2": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "s3": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "d": {
+   "pick": [
+    0.25,
+    0.5,
+    0.2,
+    0.4
+   ]
+  },
+  "z": {
+   "pick": [
+    5,
+    10
+   ]
+  },
+  "j1": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "j2": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "j3": {
+   "int": [
+    2,
+    10
+   ]
+  },
+  "cr": {
+   "pick": [
+    [
+     1,
+     0.6
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     1,
+     0.2
+    ],
+    [
+     1,
+     0.5
+    ]
+   ]
+  },
+  "u": {
+   "pick": [
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     5
+    ]
+   ]
+  },
+  "c1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "c2": {
+   "pick": [
+    -3,
+    -1,
+    1,
+    3,
+    5
+   ]
+  },
+  "c3": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "mu": {
+   "pick": [
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     2,
+     5
+    ]
+   ]
+  },
+  "e1": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ]
+  },
+  "e2": {
+   "pick": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     2
+    ]
+   ]
+  },
+  "e3": {
+   "pick": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ]
+   ]
+  }
+ },
+ "where": [
+  "new Set([k1, k2, k3]).size === 3",
+  "new Set([j1, j2, j3]).size === 3",
+  "a * k1 + s2 * b * k2 + s3 * c * k3 > 0",
+  "new Set([e1, e2, e3].map((e) => e[0] / e[1])).size === 3"
+ ],
+ "derive": {
+  "H": "(function base() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const k = g(p, q) || 1; p /= k; q /= k; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => c === \"/\" ? \"ᐟ\" : c === \"-\" ? \"⁻\" : S[+c]).join(\"\");\n  const sub = (k) => String(k).split(\"\").map((c) => c === \"-\" ? \"₋\" : \"₀₁₂₃₄₅₆₇₈₉\"[+c]).join(\"\");\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  // the right answer first, then the first three different wrong ones\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // sum of terms [coefficient, body]\n  const sum = (list) => list.map(([c, b], i) => (i === 0 ? (c < 0 ? \"−\" : \"\") : c < 0 ? \" − \" : \" + \") + (Math.abs(c) === 1 && b ? \"\" : n(Math.abs(c)) + (b && /^[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(b) ? \"·\" : \"\")) + b).join(\"\");\n  // k·body, for answers like 5∛3, −a, 0\n  const mul = (k, b) => (k === 0 ? \"0\" : k === 1 ? b : k === -1 ? \"−\" + b : n(k) + b);\n  return { g, n, fr, sup, sub, sign, opts, sum, mul };\n})()",
+  "fr3": "(e) => { const x = e[0] ** 3 * mu[1], y = e[1] ** 3 * mu[0], g = H.g(x, y); return y / g === 1 ? String(x / g) : \"(\" + (x / g) + \"/\" + (y / g) + \")\"; }",
+  "K": "a * k1 + s2 * b * k2 + s3 * c * k3",
+  "V1": "(() => { const br = H.sum([[a, \"√\" + k1 * k1 * s], [s2 * b, \"√\" + k2 * k2 * s], [s3 * c, \"√\" + k3 * k3 * s]]); const tail = d * z;\n      return { t: \"Есептеңдер: (\" + br + \")² + \" + H.n(d) + \"·∜\" + z ** 4, a: Math.round((K * K * s + tail) * 100) / 100,\n      e: \"Жақша ішінде \" + H.mul(K, \"√\" + s) + \" шығады, квадраты \" + K * K * s + \". ∜\" + z ** 4 + \" = \" + z + \". Жауабы \" + H.n(K * K * s + tail) + \".\" }; })()",
+  "V2": "(() => { const terms = [[a, \"∛\" + j1 ** 3 * s], [s2 * b, \"∛\" + j2 ** 3 * s], [s3 * c, \"∛\" + j3 ** 3 * s]]; const T = a * j1 + s2 * b * j2 + s3 * c * j3, rr = \"∛\" + s;\n      return { t: \"Өрнекті ықшамдаңдар: \" + H.sum(terms), o: H.opts(H.mul(T, rr), [a * j1 ** 3 + s2 * b * j2 ** 3 + s3 * c * j3 ** 3, a + s2 * b + s3 * c, a * j1 + b * j2 + c * j3, T + j2, T - j1, -T].map((x) => H.mul(x, rr))),\n      e: \"Әр түбірден толық кубты шығарамыз: \" + H.sum([[a * j1, rr], [s2 * b * j2, rr], [s3 * c * j3, rr]]) + \" = \" + H.mul(T, rr) + \".\" }; })()",
+  "V3": "(() => { const P = a * j1 + s2 * b * j2, q = cr[1], w = Math.round(q ** 4 * 10000) / 10000, rr = \"∛\" + s;\n      const br = H.sum([[a, \"∛\" + j1 ** 3 * s], [s2 * b, \"∛\" + j2 ** 3 * s]]);\n      const show = (x) => (x === 0 ? H.n(q) : H.mul(x, rr) + \" + \" + H.n(q));\n      return { t: \"Есептеңдер: \" + br + \" + ∜\" + H.n(w), o: H.opts(show(P), [show(a * j1 ** 3 + s2 * b * j2 ** 3), (P === 0 ? H.n(Math.round(q * q * 100) / 100) : H.mul(P, rr) + \" + \" + H.n(Math.round(q * q * 100) / 100)), show(a + s2 * b), show(a * j1 + b * j2), show(P + 1), show(P - 1)]),\n      e: \"∜\" + H.n(w) + \" = \" + H.n(q) + \". Кубтық түбірлер: \" + H.mul(P, rr) + \".\" }; })()",
+  "V4": "(() => { const p = a, q = b, w = c, E = (x, k) => x + H.sup(\"1/\" + k);\n      const t = H.sum([[1, E(j1 ** 3 * s, 3)], [-q, E(j2 ** 3 * s, 3)], [w, E(j3 ** 3 * s, 3)]]); const T = j1 - q * j2 + w * j3, rr = \"∛\" + s;\n      return { t: \"Өрнектің мәнін табыңдар: \" + t, o: H.opts(H.mul(T, rr), [j1 + q * j2 + w * j3, j1 - q * j2 - w * j3, 1 - q + w, T + j1, T - j2, T + 2].map((x) => H.mul(x, rr))),\n      e: E(s, 3) + \" = \" + rr + \". Түбірлерден толық кубты шығарсақ: \" + H.mul(T, rr) + \".\" }; })()",
+  "V5": "(() => { const br = H.sum([[c1, \"√(\" + u[0] + \"/\" + u[1] + \")\"], [c2, \"√(\" + u[0] + \"/\" + 4 * u[1] + \")\"], [c3 || 1, \"√(\" + 4 * u[0] + \"/\" + u[1] + \")\"]]);\n      const w = c3 || 1, val = r * (2 * c1 + c2 + 4 * w) / 2;\n      return { t: \"Есептеңдер: (\" + br + \")·\" + (r === 1 ? \"\" : r) + \"√(\" + u[1] + \"/\" + u[0] + \")\",\n      o: H.opts(H.n(val), [r * (c1 + c2 + w), r * (c1 + c2 / 4 + 4 * w), -val, val + r, val - r, val * 2].map(H.n)),\n      e: \"Үш түбірді √(\" + u[0] + \"/\" + u[1] + \") арқылы жазамыз. Көбейткенде √(\" + u[0] + \"/\" + u[1] + \")·√(\" + u[1] + \"/\" + u[0] + \") = 1, жауабы \" + H.n(val) + \".\" }; })()",
+  "V6": "(() => { const m1 = e1[0] / e1[1], m2 = e2[0] / e2[1], m3 = e3[0] / e3[1], val = m1 - m2 + m3, root = \"∛(\" + mu[0] + \"/\" + mu[1] + \")\";\n      const sh = (x) => Number.isInteger(x * 10) ? H.n(x) : H.fr(Math.round(x * 30), 30);\n      return { t: \"Өрнектің мәнін табыңдар: (∛\" + fr3(e1) + \" − ∛\" + fr3(e2) + \" + ∛\" + fr3(e3) + \")·\" + root,\n      o: H.opts(sh(val), [m1 + m2 + m3, -val, m1 - m2 - m3, val + 1, val - 1, val + 0.5].map(sh)),\n      e: \"Әр түбірді жақша сыртындағы түбірге көбейтсек, толық кубтар шығады: \" + H.n(m1) + \" − \" + H.n(m2) + \" + \" + H.n(m3) + \" = \" + sh(val) + \".\" }; })()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{V1.t}",
+   "fields": [
+    {
+     "answer": "V1.a"
+    }
+   ],
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V5.t}",
+   "options": [
+    "{V5.o.0}",
+    "{V5.o.1}",
+    "{V5.o.2}",
+    "{V5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V5.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V6.t}",
+   "options": [
+    "{V6.o.0}",
+    "{V6.o.1}",
+    "{V6.o.2}",
+    "{V6.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V6.e}"
+  }
+ ]
+}
