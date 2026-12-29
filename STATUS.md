@@ -284,4 +284,4 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 
 ## Grade 9 textbooks sorted (proposal, teacher review pending; 2026-12-28)
 - `practice/content/proposals/books-g9-map.json`: 15 chapters from all grade 9 algebra and geometry books (ids and skill names only).
-- No generators yet; nothing on the site. Printed pages 90-91 of the Abylkasymova vol. 1 scan are blank.
+- All 684 new skills have generators, a separate check pass was run, and they are arranged in 15 chapters (g9-1..15) on the session branch. NOT merged: not on the live site until the teacher says so. New Kazakh wording needs a native check. Printed pages 90-91 of the Abylkasymova vol. 1 scan are blank.
