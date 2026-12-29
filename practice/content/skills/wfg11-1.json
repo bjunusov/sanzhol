@@ -70,6 +70,26 @@
     1,
     -1
    ]
+  },
+  "ra": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "rk": {
+   "pick": [
+    -6,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
   }
  },
  "where": [
@@ -82,7 +102,7 @@
   "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
   "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
   "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
-  "CNT": "(f,lo,hi,pole)=>{const H=0.004;let cnt=0,x=lo,pp=null,p=null,px=null;for(let i=0;;i++){x=lo+i*H;if(x>hi)break;let v=f(x);if(pole!==null&&Math.abs(x-pole)<H/2)v=NaN;if(!Number.isFinite(v)){pp=p=null;continue}if(i==0&&Math.abs(v)<0.15)return -1;const cross=p!==null&&!(pole!==null&&(px-pole)*(x-pole)<0)&&(p<0)!==(v<0);if(cross)cnt++;if(pp!==null&&p!==null&&Math.abs(p)<0.12&&Math.abs(p)<=Math.abs(v)&&Math.abs(p)<=Math.abs(pp)&&(pp<0)===(v<0)&&(p<0)===(v<0))return -1;pp=p;p=v;px=x}return cnt}",
+  "CNT": "(f,lo,hi,pole)=>{const H=0.004;let cnt=0,x=lo,pp=null,p=null,px=null;for(let i=0;;i++){x=lo+i*H;if(x>hi)break;let v=f(x);if(pole!==null&&Math.abs(x-pole)<H/2)v=NaN;if(!Number.isFinite(v)){pp=p=null;continue}if(Math.abs(v)<1e-9){if(i==0)return -1;const l=f(x-H),rr=f(x+H);if(!Number.isFinite(l)||!Number.isFinite(rr)||(l<0)===(rr<0))return -1;continue}if(i==0&&Math.abs(v)<0.15)return -1;const cross=p!==null&&!(pole!==null&&(px-pole)*(x-pole)<0)&&(p<0)!==(v<0);if(cross)cnt++;if(pp!==null&&p!==null&&Math.abs(p)<0.12&&Math.abs(p)<=Math.abs(v)&&Math.abs(p)<=Math.abs(pp)&&(pp<0)===(v<0)&&(p<0)===(v<0))return -1;pp=p;p=v;px=x}return cnt}",
   "F": "P([[1,'x²'],[b,'x'],[c,'']])",
   "q": "x=>x*x+b*x+c",
   "n1": "CNT(x=>q(x)-Math.sqrt(Math.max(0,x+a)),-a,30,null)",
@@ -94,7 +114,12 @@
   "KT": "k<0?'('+D(k)+')':D(k)",
   "n4": "CNT(x=>s*(x*x+b*x+c)-(m*x+n)/(x-j),-40,40,j)",
   "F4": "P([[s,'x²'],[s*b,'x'],[s*c,'']])",
-  "H4": "'('+P([[m,'x'],[n,'']])+') : ('+X(j)+')'"
+  "H4": "'('+P([[m,'x'],[n,'']])+') : ('+X(j)+')'",
+  "n5": "CNT(x=>Math.sqrt(Math.max(0,x+ra))-rk/(x-h),-ra,60,h)",
+  "n6": "CNT(x=>Math.abs(x-h)-(m*x+n)/(x-j),-60,60,j)",
+  "RA": "X(-ra)",
+  "HD": "X(h)",
+  "AH": "X(h)"
  },
  "variants": [
   {
@@ -152,6 +177,34 @@
    "answerIndex": "n4",
    "shuffle": false,
    "explain": "Парабола мен гиперболаның екі тармағын салып, қиылысу нүктелерін санаймыз: {n4}."
+  },
+  {
+   "type": "text",
+   "text": "y = √({RA}) және y = {rk} : ({HD}) функцияларының графиктерінің неше ортақ нүктесі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "n5",
+   "shuffle": false,
+   "explain": "Түбір графигі мен гиперболаны салып, қиылысу нүктелерін санаймыз: {n5}."
+  },
+  {
+   "type": "text",
+   "text": "y = |{AH}| және y = {H4} функцияларының графиктерінің неше ортақ нүктесі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "n6",
+   "shuffle": false,
+   "explain": "«Бұрыш» тәрізді график пен гиперболаны салып, қиылысу нүктелерін санаймыз: {n6}."
   }
  ]
 }

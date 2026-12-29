@@ -75,7 +75,7 @@
   "c!=b",
   "b+u!=c",
   "b-u!=c",
-  "Math.abs(1/((va+w)||7)-1/w-vb)>1e-6"
+  "Math.abs((va+w?1/(va+w):vb)-1/w-vb)>1e-6"
  ],
  "derive": {
   "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
@@ -88,7 +88,7 @@
   "a": "[PT(t,p-t), PT(p,0), PT(t,t-p), PT(t,p+t===p-t?p-t+1:p+t)]",
   "m": "[PT(u,b-u), PT(-u,b+u), PT(u,c), PT(-u,c+1)]",
   "f": "(x)=>1/(x-va)+vb",
-  "h": "[PT(va+w,f(va+w)), PT(va+w,1/(va+w||7)), PT(va+w,f(va+w)-2*vb), PT(va-w,f(va+w))]",
+  "h": "[PT(va+w,f(va+w)), PT(va+w,va+w?1/(va+w):vb), PT(va+w,f(va+w)-2*vb), PT(va-w,f(va+w))]",
   "E": "'y = 1/('+X(va)+')'+K(vb)",
   "V": "PT(va,vb)",
   "XW": "Q(va+w)",
