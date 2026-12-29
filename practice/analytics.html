@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — аналитика</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:980px;margin:0 auto;padding:16px}
+  .hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#2f7de1,#1f5fb8);color:#fff;border-radius:20px;padding:16px 20px;margin:8px 0 14px;box-shadow:0 6px 0 #1a4f99}
+  .hero .mas{width:70px;height:70px;flex:none}.hero h1{margin:0;font-size:22px;color:#fff}.hero p{margin:4px 0 0;opacity:.95;font-size:15px;line-height:1.4}
+  .src{font-size:13px;color:#5b6b7c;margin:4px 0 10px}.stale{background:#fff4d6;border:2px solid #f0c36d;border-radius:12px;padding:8px 14px;margin:8px 0;font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 0 #e1e9f3}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi.g{border-color:#9bd3ac}.kpi.y{border-color:#f0c36d}.kpi.r{border-color:#e9a3a0}
+  h2{margin:22px 0 8px;font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .tl{display:flex;flex-direction:column;gap:3px;background:#fff;border:2px solid #dde5ee;border-top:6px solid var(--c,#2f7de1);border-radius:16px;padding:12px 14px;text-decoration:none;color:#1a2b3c;transition:transform .15s,box-shadow .15s}.tl:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.1)}
+  .tl i{font-style:normal;font-size:30px}.tl b{font-size:16px}.tl span{font-size:13px;color:#5b6b7c;line-height:1.35}.tl em{font-style:normal;font-size:12px;font-weight:800;color:var(--c,#2f7de1)}
+  .c-st{--c:#2fa35b}.c-cl{--c:#2f7de1}.c-sc{--c:#6a3fd1}.c-lv{--c:#e8a317}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px}
+  .att{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6;font-size:14px}.att small{color:#8a3a33}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <div class="hero"><div class="mas" id="mas"></div><div><h1>📈 Аналитика</h1><p id="say">Деректер жүктелуде…</p></div></div>
+  <div class="src" id="src"></div><div id="stale"></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="today"></div>
+  <h2>👤 Оқушы бойынша</h2>
+  <div class="grid">
+    <a class="tl c-st" href="student-report.html"><i>📄</i><b>Оқушы есебі</b><em>басып шығаруға болады</em><span>Өсу графигі, күшті және әлсіз жақтары, мұғалімге ұсыныс.</span></a>
+    <a class="tl c-st" href="early-warning.html"><i>🚨</i><b>Назар аудару</b><em>кімге көмек керек</em><span>Жаттықпағандар, нәтижесі түскендер, ата-анаға дайын хабарлама.</span></a>
+    <a class="tl c-st" href="parent-links.html"><i>👪</i><b>Ата-ана сілтемелері</b><em>әрдайым жаңа</em><span>Әр баланың жеке сілтемесі: ата-ана ашқанда соңғы жаттығуы көрінеді.</span></a>
+    <a class="tl c-st" href="results.html"><i>📈</i><b>Нәтижелер</b><em>кодтар, тесттер</em><span>Оқушы кодтарын жүктеу, ZipGrade, тест талдауы.</span></a>
+  </div>
+  <h2>👥 Сынып бойынша</h2>
+  <div class="grid">
+    <a class="tl c-lv" href="skill-report.html"><i>🎯</i><b>Дағдылар есебі</b><em>қай дағды қиын</em><span>Нақты нәтиже бойынша қиын, оңай және қиындығы сәйкес емес дағдылар.</span></a>
+    <a class="tl c-cl" href="class-heatmap.html"><i>🗺</i><b>Сынып картасы</b><em>оқушы × дағды</em><span>Кімге не қиын — бір қарағанда.</span></a>
+    <a class="tl c-cl" href="group-trends.html"><i>📊</i><b>Топтарды салыстыру</b><em>апталық өсу</em><span>Қай топ өсіп жатыр, қайсысы тоқтады.</span></a>
+    <a class="tl c-cl" href="live-results.html"><i>📱</i><b>Тікелей сабақ нәтижесі</b><em>телефон ойыны</em><span>Әлсіз дағдылар, оқушылар, ойындар.</span></a>
+    <a class="tl c-cl" href="class-report.html"><i>🏫</i><b>Сынып есебі</b><em>әкімшілікке бір бет</em><span>Белсенділік, мақсат, әлсіз дағдылар.</span></a>
+  </div>
+  <h2>🏛 Мектеп бойынша</h2>
+  <div class="grid">
+    <a class="tl c-sc" href="school-live.html"><i>🏫</i><b>Мектеп тақтасы</b><em>бұлттан, тікелей</em><span>Барлық топтар, жаңарып отырады.</span></a>
+    <a class="tl c-sc" href="school-monthly.html"><i>🗓</i><b>Айлық есеп</b><em>әкімшілікке, PDF</em><span>Қысқаша мәтін, көрсеткіштер, ұсыныстар.</span></a>
+    <a class="tl c-sc" href="school-report.html"><i>🏛</i><b>Мектеп шолуы</b><em>кодтардан</em><span>Барлық топ бір бетте.</span></a>
+  </div>
+  <p class="note">💡 Деректер екі жолмен келеді: оқушылар карточкамен кірсе — бұлттан («Кабинет»), әйтпесе — оқушы кодтарын «Нәтижелер» бетіне қойсаңыз.</p>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="mascot.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5), TITLE = {};
+const code = (id) => id.toUpperCase().replace(/-/g, ".");
+async function rows() { // newest report per student from the cloud (if signed in) merged with loaded codes
+  const out = []; let src = [];
+  for (const x of get("sanzhol.practice", [])) out.push({ id: x.key, name: x.name, group: x.group || "", d: x.date, p: x });
+  if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { const N = get("sanzhol.acct.names", {}); for (const r of await AuthAPI.rpc("acct_reports")) out.push({ id: "c-" + r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }); src.push("бұлт"); } catch (e) {} }
+  if (get("sanzhol.practice", []).length) src.push("жүктелген кодтар");
+  return { out, src };
+}
+async function init() {
+  $("mas").innerHTML = SanzholMascot.svg("happy");
+  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const { out, src } = await rows();
+  if (!out.length) { $("say").textContent = "Әзірге деректер жоқ. Төмендегі беттер деректер келгенде толады: оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін."; $("mas").innerHTML = SanzholMascot.svg("think"); return; }
+  $("src").textContent = "Дерек көзі: " + src.join(" + ");
+  const latest = {}; for (const r of out) if (!latest[r.id] || r.d > latest[r.id].d) latest[r.id] = r;
+  const L = Object.values(latest), newest = L.reduce((m, r) => (r.d > m ? r.d : m), "");
+  const last = (r) => (r.p.s || []).map((y) => y[3]).filter(Boolean).sort().pop() || r.d, idle = (r) => dd(today, last(r));
+  const act7 = L.filter((r) => idle(r) <= 7).length, att = L.filter((r) => idle(r) > 7).sort((a, b) => idle(b) - idle(a)), age = dd(today, newest);
+  const hard = {}; for (const r of L) for (const y of r.p.s || []) if (!y[2] && y[1] < 60) hard[y[0]] = (hard[y[0]] || 0) + 1;
+  const hardest = Object.entries(hard).sort((a, b) => b[1] - a[1])[0];
+  const byG = {}; for (const r of L) (byG[r.group || "(топсыз)"] ||= []).push(r);
+  const gs = Object.entries(byG).map(([g, a]) => [g, a.reduce((s, r) => s + (r.p.m || 0), 0) / a.length]).sort((a, b) => b[1] - a[1]);
+  const pc = Math.round((100 * act7) / L.length), tone = pc >= 60 ? "g" : pc >= 30 ? "y" : "r";
+  $("kpis").innerHTML = `<div class="kpi"><b>${L.length}</b><span>оқушы</span></div><div class="kpi ${tone}"><b>${pc}%</b><span>соңғы 7 күнде жаттықты</span></div><div class="kpi ${att.length ? "r" : "g"}"><b>${att.length}</b><span>назар керек</span></div><div class="kpi"><b>${Object.keys(byG).length}</b><span>топ</span></div><div class="kpi"><b style="font-size:19px;line-height:1.9">${esc(newest)}</b><span>соңғы есеп күні</span></div>`;
+  $("say").innerHTML = `${L.length} оқушының ${act7}-і соңғы аптада жаттықты. ${att.length ? `<b>${att.length}</b> оқушыға назар аудару керек.` : "Назар аударатын оқушы жоқ."} ${hardest ? `Ең қиын дағды: ${code(hardest[0])} (${hardest[1]} оқушы).` : ""}`;
+  $("mas").innerHTML = SanzholMascot.svg(att.length > L.length / 3 ? "think" : pc >= 60 ? "cheer" : "happy");
+  if (age > 7) $("stale").innerHTML = `<div class="stale">⏰ Соңғы есеп ${age} күн бұрын. Жаңа деректер үшін оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін.</div>`;
+  $("today").innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="note"><b>⚠️ Бүгінгі назар</b>${att.length ? att.slice(0, 6).map((r) => `<div class="att"><span>${esc(r.name)} · ${esc(r.group || "—")}</span><small>${idle(r)} күн жаттықпаған</small></div>`).join("") + (att.length > 6 ? `<div class="att"><span><a href="early-warning.html">…барлығы (${att.length}) →</a></span></div>` : "") : "<div class='att'><span>🎉 Бәрі жақында жаттыққан.</span></div>"}</div>
+    <div class="note"><b>🏆 Топтар (игерілген дағды, орта)</b>${gs.map(([g, v], i) => `<div class="att"><span>${i + 1}. ${esc(g)}</span><small style="color:#1d6b3a">${v.toFixed(1)}</small></div>`).join("")}${hardest ? `<div class="att"><span>🎯 ${esc(TITLE[hardest[0]] || code(hardest[0]))}</span><small>${hardest[1]} оқушы</small></div>` : ""}</div></div>`;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
