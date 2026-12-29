@@ -35,7 +35,7 @@ async function route() {
   const [, page, a] = location.hash.split("/");
   window.scrollTo(0, 0);
   try {
-    const index = await load("content/index.json");
+    const index = await load(SZ.p("index.json") + "");
     if (page === "cgrade") return cGradePage(index, a);
     if (page === "chapter") return chapterPage(index, a);
     if (page === "extra") return cGradePage(index, "6");
@@ -74,7 +74,7 @@ function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `<div class="greet"><div><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -88,9 +88,11 @@ function homePage(index) {
       ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
     </div>
     ${cfg().quests ? questBox() : ""}${rewardsBox()}
-    <h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/1"><b>1-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/2"><b>2-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/3"><b>3-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/4"><b>4-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/9"><b>9-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/10"><b>10-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 10"><b>10-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a><a class="tile big" href="#/cgrade/11"><b>11-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 11"><b>11-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a></div>
+    ${SZ.cur() === "math" ? `<h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/1"><b>1-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/2"><b>2-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/3"><b>3-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/4"><b>4-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/9"><b>9-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/10"><b>10-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 10"><b>10-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a><a class="tile big" href="#/cgrade/11"><b>11-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 11"><b>11-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a></div>` : `<h2>Сынып таңда</h2><div class="tiles two" id="subjgrades"></div>`}
     ${index.grades.map((g) => `<a class="plink" href="#/grade/${g.grade}">Барлық тақырыптар (${g.topics.filter((t) => t.skills.length).length}) →</a>`).join("")}
     <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
+  SZ.bindPicker(app);
+  if (SZ.cur() !== "math") loadCur().then(({ cur }) => { const el = document.getElementById("subjgrades"); if (el) el.innerHTML = cur.grades.map((g) => `<a class="tile big" href="#/cgrade/${g.grade}"><b>${g.grade}-сынып</b><small>${SZ.info().title}</small></a>`).join("") || `<p class="sub">Бұл пәннің мазмұны жақында қосылады.</p>`; }).catch(() => {});
   bindChest(); nextCard(index).catch(() => {}); showTour(false);
 }
 
@@ -169,7 +171,7 @@ function gradePage(index, grade) {
 }
 
 // ---------- Curriculum view: chapters of the grade 5/6 textbooks -> sections -> skills ----------
-async function loadCur() { return { cur: await load("content/curriculum.json"), map: (await load("content/curriculum-map.json")).map }; }
+async function loadCur() { return { cur: await load(SZ.p("curriculum.json") + ""), map: (await load(SZ.p("curriculum-map.json") + "")).map }; }
 function skillCardOf(s) {
   const p = progress[s.id] || { score: 0 };
   return `<a class="card" href="#/skill/${s.id}">
@@ -1128,7 +1130,7 @@ const norm = (t) => String(t).toLowerCase().replace(/[.\-_]/g, "");
 let searchData = null;
 async function loadSearch() {
   if (searchData) return searchData;
-  const index = await load("content/index.json"), { cur, map } = await loadCur();
+  const index = await load(SZ.p("index.json") + ""), { cur, map } = await loadCur();
   const secTitle = {}, secPath = {};
   for (const g of cur.grades) for (const c of g.chapters) for (const [id, t] of c.sections) { secTitle[id] = t; secPath[id] = `${g.grade}-сынып › ${c.title} › ${t}`; }
   for (const c of cur.extra.chapters) for (const [id, t] of c.sections) { secTitle[id] = t; secPath[id] = `Қосымша › ${c.title} › ${t}`; }
