@@ -1,0 +1,312 @@
+{
+  "id": "xda08-2",
+  "title": "Алмастыру арқылы тригонометриялық функцияның ең үлкен не ең кіші мәнін табу",
+  "source": "Grade 10 social-humanities textbooks, DA08-2",
+  "params": {
+    "A": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "B": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "w": {
+      "int": [
+        0,
+        1
+      ]
+    },
+    "form": {
+      "int": [
+        0,
+        1
+      ]
+    },
+    "cf": {
+      "int": [
+        0,
+        1
+      ]
+    },
+    "al": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "be": {
+      "pick": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "ga": {
+      "int": [
+        -5,
+        9
+      ]
+    },
+    "D": {
+      "pick": [
+        1,
+        2,
+        3,
+        -1,
+        -2,
+        -3
+      ]
+    },
+    "E": {
+      "pick": [
+        -8,
+        -6,
+        -4,
+        -3,
+        -2,
+        2,
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    "C": {
+      "int": [
+        1,
+        100
+      ]
+    },
+    "p": {
+      "pick": [
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "w3": {
+      "int": [
+        0,
+        1
+      ]
+    },
+    "cf3": {
+      "int": [
+        0,
+        1
+      ]
+    },
+    "e": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "s": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "c4": {
+      "int": [
+        -9,
+        12
+      ]
+    },
+    "w4": {
+      "int": [
+        0,
+        1
+      ]
+    },
+    "cf4": {
+      "int": [
+        0,
+        1
+      ]
+    },
+    "ks": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "kk": {
+      "int": [
+        1,
+        4
+      ]
+    },
+    "sg5": {
+      "pick": [
+        1,
+        -1
+      ]
+    },
+    "D5": {
+      "pick": [
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3
+      ]
+    },
+    "C5": {
+      "int": [
+        1,
+        9
+      ]
+    }
+  },
+  "where": [
+    "A!=B",
+    "2*D5!==ks*kk"
+  ],
+  "derive": {
+    "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+    "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+    "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+    "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+    "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+    "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+    "Ap": "A==1?'':String(A)",
+    "Bp": "B==1?'':String(B)",
+    "wn": "w?'ең үлкен':'ең кіші'",
+    "ans1": "w?Math.max(A,B):Math.min(A,B)",
+    "FQ": "(v)=>{let d=1;while(d<64&&Math.abs(v*d-Math.round(v*d))>1e-9)d++;return FR(Math.round(v*d),d)}",
+    "u": "cf?'cos':'sin'",
+    "K": "(n)=>Math.abs(n)==1?'':Math.abs(n)",
+    "al2": "form==0?al:(cf?2*D:-2*D)",
+    "be2": "form==0?be:E",
+    "ga2": "form==0?ga:(cf?C-D:C+D)",
+    "f": "form==0?(al<0?'−':'')+u+'² x'+(be>0?' + ':' − ')+K(be)+u+' x'+SG(ga):(D<0?'−':'')+K(D)+'cos 2x'+(E>0?' + ':' − ')+K(E)+u+' x + '+C",
+    "g": "(t)=>al2*t*t+be2*t+ga2",
+    "tv": "-be2/(2*al2)",
+    "cand": "Math.abs(tv)<=1?[-1,1,tv]:[-1,1]",
+    "mx": "Math.max(...cand.map(g))",
+    "mn": "Math.min(...cand.map(g))",
+    "res": "w?mx:mn",
+    "o2": "O(FQ(res),[FQ(w?mn:mx),FQ(g(1)),FQ(g(-1)),FQ(g(tv)),FQ(ga2),FQ(res+1),FQ(res-1)])",
+    "gs": "'g(t) = '+(Math.abs(al2)==1?(al2<0?'−':''):Z(al2))+'t²'+(be2>0?' + ':' − ')+K(be2)+'t'+SG(ga2)",
+    "u3": "cf3?'cos':'sin'",
+    "f3": "u3+'² x'+(p>0?' + ':' − ')+K(p)+u3+' x'",
+    "wn3": "w3?'ең үлкен':'ең кіші'",
+    "tt": "w3?(p>0?1:-1):(Math.abs(p)<=2?-p/2:(p>0?-1:1))",
+    "S": "(t)=>{const l=cf3?{'1':'x = 2πn','-1':'x = π + 2πn','0.5':'x = ±π/3 + 2πn','-0.5':'x = ±2π/3 + 2πn'}:{'1':'x = π/2 + 2πn','-1':'x = −π/2 + 2πn','0.5':'x = (−1)ⁿ·π/6 + πn','-0.5':'x = (−1)ⁿ⁺¹·π/6 + πn'};return l[String(t)]+', n ∈ Z'}",
+    "o3": "O(S(tt),(Math.abs(tt)==1?[S(-tt),S(tt/2),S(-tt/2)]:[S(-tt),S(2*tt),S(-2*tt)]))",
+    "ttx": "tt==1?'1':tt==-1?'−1':tt>0?'(1/2)':'−(1/2)'",
+    "u4": "cf4?'cos':'sin'",
+    "v4": "cf4?'sin':'cos'",
+    "f4": "(e<0?'−':'')+'4'+u4+'³ x'+(e*s>0?' + ':' − ')+'9'+v4+'² x'+(e>0?' + ':' − ')+'6'+u4+' x'+SG(c4)",
+    "h": "(t)=>e*(4*t*t*t+s*9*(1-t*t)+6*t)+c4",
+    "pts": "[-1,1,0.5*s,1*s]",
+    "M": "Math.max(...pts.map(h))",
+    "N": "Math.min(...pts.map(h))",
+    "wn4": "w4?'ең үлкен':'ең кіші'",
+    "r4": "w4?M:N",
+    "o4": "O(FQ(r4),[FQ(w4?N:M),FQ(h(1)),FQ(h(-1)),FQ(h(0.5*s)),FQ(h(0)),FQ(r4+1),FQ(r4-1)])",
+    "g4": "'g(t) = '+(e<0?'−(':'')+'4t³'+(s>0?' − ':' + ')+'9t² + 6t'+(s>0?' + 9':' − 9')+(e<0?')':'')+SG(c4)",
+    "F5": "2*D5-ks*kk",
+    "E5": "sg5*kk",
+    "f5": "(D5<0?'−':'')+K(D5)+'cos 2x'+(E5>0?' + ':' − ')+K(E5)+'√3 cos x'+(F5>0?' + ':' − ')+K(F5)+'sin² x + '+C5",
+    "wn5": "ks>0?'ең кіші':'ең үлкен'",
+    "t5": "-sg5*ks",
+    "o5": "O(t5>0?'x = ±π/6 + 2πn, n ∈ Z':'x = ±5π/6 + 2πn, n ∈ Z',[t5>0?'x = ±5π/6 + 2πn, n ∈ Z':'x = ±π/6 + 2πn, n ∈ Z',t5>0?'x = ±π/3 + 2πn, n ∈ Z':'x = ±2π/3 + 2πn, n ∈ Z','x = 2πn, n ∈ Z','x = π + 2πn, n ∈ Z'])",
+    "t5s": "t5>0?'√3/2':'−√3/2'",
+    "g5": "'g(t) = '+(ks<0?'−':'')+K(kk)+'t²'+(E5>0?' + ':' − ')+K(E5)+'√3t'+SG(F5-D5+C5)"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "f(x) = {Ap}sin² x + {Bp}cos² x функциясының {wn} мәнін табыңдар.",
+      "answer": "ans1",
+      "distractors": [
+        "A+B",
+        "w?Math.min(A,B):Math.max(A,B)",
+        "Math.abs(A-B)",
+        "(A+B)/2",
+        "ans1+1",
+        "ans1+2"
+      ],
+      "hints": [
+        "sin² x пен cos² x бір мезгілде 1-ге тең бола алмайды.",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "explain": "cos² x = 1 − sin² x. t = sin² x ∈ [0; 1] десек, мәндер {A} мен {B} аралығында болады."
+    },
+    {
+      "type": "text",
+      "text": "f(x) = {f} функциясының {wn} мәнін табыңдар.",
+      "options": [
+        "{o2.0}",
+        "{o2.1}",
+        "{o2.2}",
+        "{o2.3}"
+      ],
+      "answerIndex": "0",
+      "explain": "t = {u} x ∈ [−1; 1] алмастыруын жасаймыз: {gs}. Кесінді ұштары мен төбесіндегі мәндерді салыстырамыз."
+    },
+    {
+      "type": "text",
+      "text": "f(x) = {f3} функциясы {wn3} мәнін x-тің қандай мәндерінде қабылдайды?",
+      "options": [
+        "{o3.0}",
+        "{o3.1}",
+        "{o3.2}",
+        "{o3.3}"
+      ],
+      "answerIndex": "0",
+      "explain": "t = {u3} x ∈ [−1; 1] алмастыруынан кейін функция {wn3} мәнін t = {ttx} болғанда қабылдайды."
+    },
+    {
+      "type": "text",
+      "text": "f(x) = {f4} функциясының {wn4} мәнін табыңдар.",
+      "options": [
+        "{o4.0}",
+        "{o4.1}",
+        "{o4.2}",
+        "{o4.3}"
+      ],
+      "answerIndex": "0",
+      "explain": "t = {u4} x ∈ [−1; 1] алмастыруын жасаймыз: {g4}. g′(t) = 0 нүктелері мен кесінді ұштарын тексереміз."
+    },
+    {
+      "type": "text",
+      "text": "f(x) = {f5} функциясы {wn5} мәнін x-тің барлық қандай мәндерінде қабылдайды?",
+      "options": [
+        "{o5.0}",
+        "{o5.1}",
+        "{o5.2}",
+        "{o5.3}"
+      ],
+      "answerIndex": "0",
+      "explain": "cos 2x = 2cos² x − 1, sin² x = 1 − cos² x. t = cos x десек, {g5}. Функция {wn5} мәнін парабола төбесінде, яғни t = {t5s} болғанда қабылдайды."
+    }
+  ]
+}
