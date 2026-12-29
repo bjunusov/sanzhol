@@ -1,0 +1,444 @@
+{
+ "id": "rqa04-1",
+ "title": "Сурет бойынша мысал құрау",
+ "source": "Grade 1 textbook, rqa04-1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "z": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "G": "(function(){\n const one=(k,x,y)=>{\n  if(k==='box')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y]];\n  if(k==='cross')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y],[x,y],[x+1,y+1],[x,y+1],[x+1,y]];\n  if(k==='tri')return [[x,y],[x+0.5,y+1],[x+1,y]];\n  if(k==='rho')return [[x+0.5,y],[x,y+0.5],[x+0.5,y+1],[x+1,y+0.5],[x+0.5,y]];\n  if(k==='ball')return [-90,-120,-150,180,150,120,90,60,30,0,-30,-60,-90].map(a=>[x+0.5+0.5*Math.cos(a*Math.PI/180),y+0.5+0.5*Math.sin(a*Math.PI/180)]);\n  const st=[234,198,162,126,90,54,18,-18,-54,-90].map((a,i)=>{const r=i%2?0.27:0.62;return [x+0.5+r*Math.cos(a*Math.PI/180),y+0.5+r*Math.sin(a*Math.PI/180)];});\n  return st.concat([st[0]]);\n };\n const row=(k,n,x,y,s)=>{let p=[];for(let i=0;i<n;i++)p=p.concat(one(k,x+i*(s||1.5),y));return p;};\n const at=(k,i,n,x,y,s)=>{if(i<n)return one(k,x+i*(s||1.5),y);const p=one(k,x,y)[0];return [p,p,p];};\n return {one,row,at};\n})()",
+  "k": "Math.min(j,m-1)",
+  "s": "a+b",
+  "d": "m-k",
+  "t": "x+y+z",
+  "o0": "a+' + '+b+' = '+s",
+  "o1": "a+' + '+b+' = '+(s-1)",
+  "o2": "(a+1)+' + '+b+' = '+(s+1)",
+  "o3": "a+' + '+(b+1)+' = '+(s+1)",
+  "q0": "m+' − '+k+' = '+d",
+  "q1": "m+' + '+k+' = '+(m+k)",
+  "q2": "m+' − '+k+' = '+(d+1)",
+  "q3": "(m+1)+' − '+k+' = '+(d+1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Боялғаны мен боялмағанын қос. Суретке қай мысал сай?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       14,
+       1
+      ],
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Кейбір шаршы сызылды. Суретке қай мысал сай?",
+   "options": [
+    "{q0}",
+    "{q1}",
+    "{q2}",
+    "{q3}"
+   ],
+   "answerIndex": "0",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',5,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',0,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',1,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',2,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       1
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "Барлығы {m}, сызылғаны {k}."
+  },
+  {
+   "type": "number",
+   "text": "Суретке қарап мысалды толтыр: □ + □ = □",
+   "fields": [
+    {
+     "label": "Боялған",
+     "answer": "a"
+    },
+    {
+     "label": "Боялмаған",
+     "answer": "b"
+    },
+    {
+     "label": "Барлығы",
+     "answer": "s"
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,a,0,0,1.3)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,b,a*1.3+1,0,1.3)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       14,
+       1
+      ],
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретке қарап толтыр: □ − □ = □",
+   "fields": [
+    {
+     "label": "Барлығы",
+     "answer": "m"
+    },
+    {
+     "label": "Сызылған",
+     "answer": "k"
+    },
+    {
+     "label": "Қалды",
+     "answer": "d"
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',5,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',0,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',1,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',2,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       1
+      ],
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Шаршы, үшбұрыш, дөңгелек. Барлығы нешеу?",
+   "fields": [
+    {
+     "answer": "t"
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,x,0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,x,0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,x,0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,x,0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',0,y,0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',1,y,0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',2,y,0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',0,z,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',1,z,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',2,z,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       5.5,
+       4.7
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "{x} + {y} + {z} = {t}."
+  }
+ ]
+}

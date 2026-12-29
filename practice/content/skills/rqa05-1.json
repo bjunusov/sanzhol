@@ -1,0 +1,168 @@
+{
+ "id": "rqa05-1",
+ "title": "5 көлемінде қосу және азайту",
+ "source": "Grade 1 textbook, rqa05-1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "z": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "v": {
+   "pick": [
+    "z + 0",
+    "0 + z",
+    "z − 0"
+   ]
+  }
+ },
+ "derive": {
+  "G": "(function(){\n const one=(k,x,y)=>{\n  if(k==='box')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y]];\n  if(k==='cross')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y],[x,y],[x+1,y+1],[x,y+1],[x+1,y]];\n  if(k==='tri')return [[x,y],[x+0.5,y+1],[x+1,y]];\n  if(k==='rho')return [[x+0.5,y],[x,y+0.5],[x+0.5,y+1],[x+1,y+0.5],[x+0.5,y]];\n  if(k==='ball')return [-90,-120,-150,180,150,120,90,60,30,0,-30,-60,-90].map(a=>[x+0.5+0.5*Math.cos(a*Math.PI/180),y+0.5+0.5*Math.sin(a*Math.PI/180)]);\n  const st=[234,198,162,126,90,54,18,-18,-54,-90].map((a,i)=>{const r=i%2?0.27:0.62;return [x+0.5+r*Math.cos(a*Math.PI/180),y+0.5+r*Math.sin(a*Math.PI/180)];});\n  return st.concat([st[0]]);\n };\n const row=(k,n,x,y,s)=>{let p=[];for(let i=0;i<n;i++)p=p.concat(one(k,x+i*(s||1.5),y));return p;};\n const at=(k,i,n,x,y,s)=>{if(i<n)return one(k,x+i*(s||1.5),y);const p=one(k,x,y)[0];return [p,p,p];};\n return {one,row,at};\n})()",
+  "b": "1+(p-1)%(5-a)",
+  "s": "a+b",
+  "k": "1+(q-1)%(m-1)",
+  "d": "m-k",
+  "e": "v.replace('z',z)",
+  "z2": "z+z",
+  "z1": "z-1"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "{a} + {b} = ?",
+   "answer": "s",
+   "distractors": [
+    "s+1",
+    "s-1",
+    "s+2",
+    "s-2",
+    "s+3"
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{m} − {k} = □",
+   "fields": [
+    {
+     "answer": "d"
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Сызылғаны алынды. Неше шаршы қалды?",
+   "answer": "d",
+   "distractors": [
+    "m",
+    "d+1",
+    "d-1",
+    "d+2",
+    "d-2",
+    "d+3"
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,m-k,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',0,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',1,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',2,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('cross',3,k,(m-k)*1.4,0,1.4)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       1
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "{m} − {k} = {d}."
+  },
+  {
+   "type": "text",
+   "text": "{z} − {z} = ?",
+   "options": [
+    "0",
+    "{z}",
+    "1",
+    "{z2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Санның өзін азайтсақ, 0 қалады."
+  },
+  {
+   "type": "text",
+   "text": "{e} = ?",
+   "options": [
+    "{z}",
+    "0",
+    "{z1}",
+    "{z2}"
+   ],
+   "answerIndex": "0",
+   "explain": "0 санды өзгертпейді."
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "id": "rqa03-2",
+ "title": "Берілген санға дейін нешеу жетпейтінін табу",
+ "source": "Grade 1 textbook, rqa03-2",
+ "params": {
+  "n": {
+   "int": [
+    3,
+    10
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "derive": {
+  "G": "(function(){\n const one=(k,x,y)=>{\n  if(k==='box')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y]];\n  if(k==='cross')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y],[x,y],[x+1,y+1],[x,y+1],[x+1,y]];\n  if(k==='tri')return [[x,y],[x+0.5,y+1],[x+1,y]];\n  if(k==='rho')return [[x+0.5,y],[x,y+0.5],[x+0.5,y+1],[x+1,y+0.5],[x+0.5,y]];\n  if(k==='ball')return [-90,-120,-150,180,150,120,90,60,30,0,-30,-60,-90].map(a=>[x+0.5+0.5*Math.cos(a*Math.PI/180),y+0.5+0.5*Math.sin(a*Math.PI/180)]);\n  const st=[234,198,162,126,90,54,18,-18,-54,-90].map((a,i)=>{const r=i%2?0.27:0.62;return [x+0.5+r*Math.cos(a*Math.PI/180),y+0.5+r*Math.sin(a*Math.PI/180)];});\n  return st.concat([st[0]]);\n };\n const row=(k,n,x,y,s)=>{let p=[];for(let i=0;i<n;i++)p=p.concat(one(k,x+i*(s||1.5),y));return p;};\n const at=(k,i,n,x,y,s)=>{if(i<n)return one(k,x+i*(s||1.5),y);const p=one(k,x,y)[0];return [p,p,p];};\n return {one,row,at};\n})()",
+  "a": "1+(p-1)%(n-1)",
+  "c": "n-a"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "{n} шаршы болу үшін тағы нешеу керек?",
+   "answer": "c",
+   "distractors": [
+    "n",
+    "a",
+    "c+1",
+    "c-1",
+    "c+2",
+    "c-2",
+    "c+3"
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',5,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',6,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',7,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',8,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       14,
+       1
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "Бар шаршыны сана. {n} санына дейін толықтыр."
+  },
+  {
+   "type": "choice",
+   "text": "{n} үшбұрыш болу үшін тағы нешеу керек?",
+   "answer": "c",
+   "distractors": [
+    "n",
+    "a",
+    "c+1",
+    "c-1",
+    "c+2",
+    "c-2",
+    "c+3"
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',0,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',1,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',2,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',3,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',4,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',5,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',6,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',7,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',8,a,0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       14,
+       1
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "Бар үшбұрышты сана. Қалғанын тап."
+  },
+  {
+   "type": "number",
+   "text": "Сөреде {a} кітап бар. {n} болу үшін неше кітап қою керек?",
+   "fields": [
+    {
+     "answer": "c",
+     "unit": "кітап"
+    }
+   ],
+   "explain": "{a} + {c} = {n}."
+  },
+  {
+   "type": "number",
+   "text": "{a} + □ = {n}",
+   "fields": [
+    {
+     "answer": "c"
+    }
+   ],
+   "explain": "{a} санына {c} қосса, {n} болады."
+  }
+ ]
+}

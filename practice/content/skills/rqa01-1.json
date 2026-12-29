@@ -1,0 +1,433 @@
+{
+ "id": "rqa01-1",
+ "title": "Заттарды санап, санын айту",
+ "source": "Grade 1 textbook, rqa01-1",
+ "params": {
+  "n": {
+   "int": [
+    2,
+    10
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "ord": {
+   "pick": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     1,
+     2,
+     0
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     1,
+     0
+    ]
+   ]
+  }
+ },
+ "derive": {
+  "G": "(function(){\n const one=(k,x,y)=>{\n  if(k==='box')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y]];\n  if(k==='cross')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y],[x,y],[x+1,y+1],[x,y+1],[x+1,y]];\n  if(k==='tri')return [[x,y],[x+0.5,y+1],[x+1,y]];\n  if(k==='rho')return [[x+0.5,y],[x,y+0.5],[x+0.5,y+1],[x+1,y+0.5],[x+0.5,y]];\n  if(k==='ball')return [-90,-120,-150,180,150,120,90,60,30,0,-30,-60,-90].map(a=>[x+0.5+0.5*Math.cos(a*Math.PI/180),y+0.5+0.5*Math.sin(a*Math.PI/180)]);\n  const st=[234,198,162,126,90,54,18,-18,-54,-90].map((a,i)=>{const r=i%2?0.27:0.62;return [x+0.5+r*Math.cos(a*Math.PI/180),y+0.5+r*Math.sin(a*Math.PI/180)];});\n  return st.concat([st[0]]);\n };\n const row=(k,n,x,y,s)=>{let p=[];for(let i=0;i<n;i++)p=p.concat(one(k,x+i*(s||1.5),y));return p;};\n const at=(k,i,n,x,y,s)=>{if(i<n)return one(k,x+i*(s||1.5),y);const p=one(k,x,y)[0];return [p,p,p];};\n return {one,row,at};\n})()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Неше доп бар?",
+   "answer": "n",
+   "distractors": [
+    "n+1",
+    "n-1",
+    "n+2",
+    "n-2",
+    "n+3"
+   ],
+   "unit": "доп",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',0,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',1,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',2,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',3,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',4,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',0,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',1,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',2,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',3,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('ball',4,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       8.2,
+       2.8
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "Әр допты бір реттен сана."
+  },
+  {
+   "type": "choice",
+   "text": "Неше жұлдыз бар?",
+   "answer": "n",
+   "distractors": [
+    "n+1",
+    "n-1",
+    "n+2",
+    "n-2",
+    "n+3"
+   ],
+   "unit": "жұлдыз",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('star',0,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',1,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',2,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',3,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',4,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',0,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',1,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',2,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',3,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('star',4,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       8.2,
+       2.8
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "Жұлдыздарды ретімен сана."
+  },
+  {
+   "type": "number",
+   "text": "Шаршыларды сана. Нешеу?",
+   "fields": [
+    {
+     "answer": "n"
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,Math.ceil(n/2),0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,n-Math.ceil(n/2),0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       8.2,
+       2.8
+      ],
+      "text": ""
+     }
+    ]
+   },
+   "explain": "Екі қатарды да сана."
+  },
+  {
+   "type": "text",
+   "text": "Қай пішін {a} дана?",
+   "options": [
+    "Шаршы",
+    "Үшбұрыш",
+    "Дөңгелек"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр қатарды бөлек сана.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[0]],0,[a,b,c][ord[0]],0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[0]],1,[a,b,c][ord[0]],0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[0]],2,[a,b,c][ord[0]],0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[0]],3,[a,b,c][ord[0]],0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[0]],4,[a,b,c][ord[0]],0,3.6,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[1]],0,[a,b,c][ord[1]],0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[1]],1,[a,b,c][ord[1]],0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[1]],2,[a,b,c][ord[1]],0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[1]],3,[a,b,c][ord[1]],0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[1]],4,[a,b,c][ord[1]],0,1.8,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[2]],0,[a,b,c][ord[2]],0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[2]],1,[a,b,c][ord[2]],0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[2]],2,[a,b,c][ord[2]],0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[2]],3,[a,b,c][ord[2]],0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at(['box','tri','ball'][ord[2]],4,[a,b,c][ord[2]],0,0,1.5)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       7,
+       4.7
+      ],
+      "text": ""
+     }
+    ]
+   }
+  }
+ ],
+ "where": [
+  "a!==b",
+  "a!==c",
+  "b!==c"
+ ]
+}
