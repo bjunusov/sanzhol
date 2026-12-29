@@ -1,0 +1,99 @@
+{
+ "id": "oc03-3",
+ "title": "Жауабы бөлшек болатын натурал пропорция: шеткі мүше",
+ "source": "OC03.3 (3 кітап, қатынас және пропорция)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "pos": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "v": {
+   "pick": [
+    "x",
+    "b",
+    "y",
+    "n",
+    "z",
+    "c"
+   ]
+  }
+ },
+ "where": [
+  "a!==b && b!==c && a!==c",
+  "(()=>{const n=pos?b*c:a*b, d=pos?a:c; return n%d!==0 && n/d<=60})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;if(d===1)return ''+n;const w=Math.floor(n/d);return w?w+'('+(n-w*d)+'/'+d+')':'('+n+'/'+d+')'}",
+  "W": "(ans,list)=>{const out=[];for(const s of list){if(s&&!/(^| )(-\\S*|0)(;| |$)/.test(s)&&s!==ans&&!out.includes(s))out.push(s)}return out.slice(0,3)}",
+  "tn": "pos?b*c:a*b",
+  "td": "pos?a:c",
+  "e": "pos?a+' : '+b+' = '+c+' : '+v:v+' : '+a+' = '+b+' : '+c",
+  "how": "pos?b+' · '+c+' : '+a:a+' · '+b+' : '+c",
+  "o1n": "pos?a*b:a*c",
+  "o1d": "pos?c:b",
+  "o2n": "pos?a*c:b*c",
+  "o2d": "pos?b:a",
+  "g": "G(tn,td)",
+  "rn": "tn/g",
+  "rd": "td/g",
+  "ans": "F(tn,td)",
+  "w": "W(ans,[F(td,tn), F(o1n,o1d), F(o2n,o2d), F(tn,1), F(tn+td,td), F(rn,rd+1)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Пропорцияның белгісіз мүшесін тап:\n{e}",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v} = {how} = {ans}."
+  },
+  {
+   "type": "number",
+   "text": "Пропорцияның белгісіз мүшесін тап:\n{e}\nЖауабын қысқармайтын бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "answer": "rn",
+     "label": "Алымы"
+    },
+    {
+     "answer": "rd",
+     "label": "Бөлімі"
+    }
+   ],
+   "explain": "{v} = {how} = {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "rd",
+     "msg": "Бөлшектің алымы мен бөлімі орын ауысып кетті."
+    }
+   ]
+  }
+ ]
+}

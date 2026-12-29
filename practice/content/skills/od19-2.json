@@ -1,0 +1,85 @@
+{
+ "id": "od19-2",
+ "title": "Период алды бар санның периодын жақшаға алу",
+ "source": "3 кітап: OD19.2",
+ "params": {
+  "w": {
+   "pick": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    1,
+    2,
+    3
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    1,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    0,
+    999
+   ]
+  },
+  "b": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "u": {
+   "int": [
+    0,
+    9
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const shown=(w,pre,per)=>w+','+pre+per.repeat(per.length===1?4:per.length===2?3:2)+'…';if(a>=10**k||b>=10**m)return {ok:false};const pre=pad(a,k),per=pad(b,m);if(!prim(per)||per==='9'||per==='0'||pre[k-1]===per[m-1])return {ok:false};\nconst x=num(w,pre,per);const all=pre+per;const c=[[w+',('+all+')',val(w,'',all)],[w+',('+per+')',val(w,'',per)],[w+','+all,val(w,all,'')],[w+','+pre+'('+per+per[0]+')',val(w,pre,per+per[0])],[w+','+pre.slice(0,-1)+'('+pre.slice(-1)+per+')',val(w,pre.slice(0,-1),pre.slice(-1)+per)],[w+','+pre+per[0]+'('+(per.slice(1)||'0')+')',val(w,pre+per[0],per.slice(1)||'')]];\nconst o=opts(x.s,x.v,c,u);const inf=shown(w,pre,per);return {ok:!!o,o:o,s:x.s,inf:inf,pre:pre,per:per,k:k,m:m}})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const shown=(w,pre,per)=>w+','+pre+per.repeat(per.length===1?4:per.length===2?3:2)+'…';if(a>=10**k||b>=10**m)return {ok:false};const pre=pad(a,k),per=pad(b,m);if(!prim(per)||per==='9'||per==='0'||pre[k-1]===per[m-1])return {ok:false};\nconst x=num(w,pre,per);const all=pre+per;const c=[[w+',('+all+')',val(w,'',all)],[w+',('+per+')',val(w,'',per)],[w+','+all,val(w,all,'')],[w+','+pre+'('+per+per[0]+')',val(w,pre,per+per[0])],[w+','+pre.slice(0,-1)+'('+pre.slice(-1)+per+')',val(w,pre.slice(0,-1),pre.slice(-1)+per)],[w+','+pre+per[0]+'('+(per.slice(1)||'0')+')',val(w,pre+per[0],per.slice(1)||'')]];\nconst o=opts(x.s,x.v,c,u);const inf=shown(w,pre,per);return {ok:!!o,o:o,s:x.s,inf:inf,pre:pre,per:per,k:k,m:m}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{R.inf} санын периодты бөлшек түрінде жазыңдар.",
+   "options": [
+    "{R.o.0}",
+    "{R.o.1}",
+    "{R.o.2}",
+    "{R.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{R.pre} цифрлары қайталанбайды, {R.per} қайталанады. Жазылуы: {R.s}."
+  },
+  {
+   "type": "number",
+   "text": "{R.inf} санында үтірден кейін периодқа дейін неше цифр бар? Периодта неше цифр бар?",
+   "fields": [
+    {
+     "label": "Периодқа дейін",
+     "answer": "R.k"
+    },
+    {
+     "label": "Периодта",
+     "answer": "R.m"
+    }
+   ],
+   "explain": "Жазылуы: {R.s}."
+  }
+ ]
+}

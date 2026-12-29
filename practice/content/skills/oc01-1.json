@@ -1,0 +1,102 @@
+{
+ "id": "oc01-1",
+ "title": "Ондық бөлшектердің қатынасын бүтін сандар қатынасына келтіру",
+ "source": "OC01.1 (3 кітап, қатынас және пропорция)",
+ "params": {
+  "p": {
+   "int": [
+    1,
+    79
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    29
+   ]
+  },
+  "k": {
+   "pick": [
+    0.1,
+    0.1,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.6,
+    1.3,
+    1.7,
+    0.04,
+    0.05,
+    0.12,
+    0.15,
+    0.16,
+    0.25,
+    0.025
+   ]
+  }
+ },
+ "where": [
+  "p!==q",
+  "(()=>{let a=p,b=q;while(b){[a,b]=[b,a%b]}return a})()===1",
+  "Math.abs(p*k-Math.round(p*k))>1e-6 && Math.abs(q*k-Math.round(q*k))>1e-6",
+  "p*k<=30 && q*k<=15"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "R": "(...t)=>{const g=t.reduce((x,y)=>G(x,y));return t.map(x=>x/g).join(' : ')}",
+  "W": "(ans,list)=>{const out=[];for(const s of list){if(s&&!/(^| )(-\\S*|0)(;| |$)/.test(s)&&s!==ans&&!out.includes(s))out.push(s)}return out.slice(0,3)}",
+  "a": "Math.round(p*k*1000)/1000",
+  "b": "Math.round(q*k*1000)/1000",
+  "pl": "v=>String(v).split('.')[1].length",
+  "m": "Math.pow(10,Math.max(pl(a),pl(b)))",
+  "am": "Math.round(a*m)",
+  "bm": "Math.round(b*m)",
+  "ra": "Math.round(a*Math.pow(10,pl(a)))",
+  "rb": "Math.round(b*Math.pow(10,pl(b)))",
+  "ans": "p+' : '+q",
+  "red": "am===p?'':'. Қысқартсақ: '+ans",
+  "w": "W(ans,[R(ra,rb), q+' : '+p, R(10*p,q), R(p,10*q), R(100*p,q), (p+1)+' : '+q])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Ондық бөлшектердің қатынасын ең кіші бүтін сандардың қатынасымен жаз:\n{a} : {b}",
+   "fields": [
+    {
+     "answer": "p",
+     "label": "Бірінші мүше"
+    },
+    {
+     "answer": "q",
+     "label": "Екінші мүше"
+    }
+   ],
+   "explain": "Екі мүшені де {m} санына көбейтеміз: {am} : {bm}{red}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "q",
+     "msg": "Қатынас кері жазылды: мүшелердің ретін сақта."
+    },
+    {
+     "field": 0,
+     "answer": "ra/G(ra,rb)",
+     "msg": "Екі мүшені де бірдей санға (10, 100, 1000) көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{a} : {b} қатынасына тең бүтін сандар қатынасын таңда.",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі мүшені де {m} санына көбейтеміз: {am} : {bm}{red}."
+  }
+ ]
+}

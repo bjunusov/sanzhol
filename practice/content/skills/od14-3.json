@@ -1,0 +1,71 @@
+{
+ "id": "od14-3",
+ "title": "Бөліндісі 1-ден кіші кестелік бөлу",
+ "source": "OD14.3 (Бөліндісі 1-ден кіші кестелік бөлу)",
+ "params": {
+  "q": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "q>1||m==2||m==5"
+ ],
+ "derive": {
+  "ans": "q/10",
+  "sa": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(q*m,2)",
+  "sb": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m,1)",
+  "sc": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(q*m,1)",
+  "s0": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(q,1)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Бөліндіні тап: {sa} : {sb}",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "Екі санды да 10-ға көбейтеміз: {sa} : {sb} = {sc} : {m} = {s0}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "q",
+     "msg": "Үтірді екі санда да бірдей орынға жылжыт."
+    },
+    {
+     "field": 0,
+     "answer": "q/100",
+     "msg": "Үтірді екі санда да бірдей орынға жылжыт."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Бөліндіні тап: {sa} : {sb}",
+   "answer": "ans",
+   "distractors": [
+    "q",
+    "q/100",
+    "q*10",
+    "(q<9?q+1:q-1)/10"
+   ],
+   "explain": "Екі санды да 10-ға көбейтеміз: {sa} : {sb} = {sc} : {m} = {s0}.",
+   "hints": [
+    "Үтірді екі санда да бірдей орынға жылжыт.",
+    "Үтірді екі санда да бірдей орынға жылжыт.",
+    "Үтірді екі санда да бірдей орынға жылжыт.",
+    "Көбейту кестесін тексер."
+   ]
+  }
+ ]
+}

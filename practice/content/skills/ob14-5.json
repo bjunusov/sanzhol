@@ -1,0 +1,92 @@
+{
+ "id": "ob14-5",
+ "title": "Бөлімдері бірдей бөлшектерді қосып, бүтін бөлігін шығару",
+ "source": "3 кітап OB14.5 (Бөлімдері бірдей бөлшектерді қосып, бүтін бөлігін шығару)",
+ "params": {
+  "d": {
+   "pick": [
+    3,
+    5,
+    7,
+    9,
+    10,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    45
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    28
+   ]
+  }
+ },
+ "where": [
+  "a<2*d && b<d && a!=d",
+  "a+b>d",
+  "(a+b)%d!=0",
+  "(function g(x,y){return y?g(y,x%y):x})(a+b,d)==1"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "s": "a+b",
+  "rw": "Math.floor((a+b)/(d))",
+  "rn": "((a+b)%(d))/G((a+b)%(d),d)",
+  "rd": "(d)/G((a+b)%(d),d)",
+  "C": "S(a+b,d)",
+  "o": "W(a+b,d,[[a+b,2*d],[a+b-d,d],[a+b+d,d],[a+b+1,d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: ({a}/{d}) + ({b}/{d}). Жауабын аралас сан түрінде жаз.",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "({a}/{d}) + ({b}/{d}) = ({s}/{d}) = {C}.",
+   "mistakes": [
+    {
+     "field": 2,
+     "answer": "2*d",
+     "msg": "Бөлімдері қосылмайды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қосындыны тап: ({a}/{d}) + ({b}/{d})",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "({s}/{d}) бұрыс бөлшегінен бүтін бөлігін шығарамыз: {C}."
+  }
+ ]
+}

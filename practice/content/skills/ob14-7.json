@@ -1,0 +1,152 @@
+{
+ "id": "ob14-7",
+ "title": "Бөлімдері бірдей бөлшектерді қатар қосу және азайту",
+ "source": "3 кітап OB14.7 (Бөлімдері бірдей бөлшектерді қатар қосу және азайту)",
+ "params": {
+  "p": {
+   "pick": [
+    {
+     "s": [
+      1,
+      -1
+     ]
+    },
+    {
+     "s": [
+      -1,
+      1
+     ]
+    },
+    {
+     "s": [
+      -1,
+      1,
+      -1
+     ]
+    },
+    {
+     "s": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "s": [
+      1,
+      -1,
+      1
+     ]
+    },
+    {
+     "s": [
+      -1,
+      -1,
+      1
+     ]
+    }
+   ]
+  },
+  "d": {
+   "pick": [
+    5,
+    9,
+    12,
+    13,
+    17,
+    18,
+    21,
+    24,
+    29,
+    69,
+    231
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    230
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    230
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    230
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    230
+   ]
+  }
+ },
+ "where": [
+  "a<d && b<d && c<d && e<d",
+  "(function(){var x=[b,c,e],s=(function(x){var s=a,ok=true;for(var i=0;i<p.s.length;i++){s+=p.s[i]*x[i];ok=ok&&s>0}return ok?s:-1})([b,c,e]);return s>0 && s%d!=0})()"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "x": "[b,c,e]",
+  "q": "p.s.reduce(function(t,g,i){return t+(g>0?' + ':' − ')+'('+x[i]+'/'+d+')'},'('+a+'/'+d+')')",
+  "h": "p.s.reduce(function(t,g,i){return t+(g>0?' + ':' − ')+x[i]},''+a)",
+  "s": "(function(x){var s=a,ok=true;for(var i=0;i<p.s.length;i++){s+=p.s[i]*x[i];ok=ok&&s>0}return ok?s:-1})([b,c,e])",
+  "all": "p.s.reduce(function(t,g,i){return t+x[i]},a)",
+  "rn": "(s)/G(s,d)",
+  "rd": "(d)/G(s,d)",
+  "C": "S(s,d)",
+  "o": "W(s,d,[[all,d],[s+2*x[p.s.length-1],d],[s-2*x[0],d],[s,2*d],[s+1,d]])",
+  "J": "rn>rd?'('+rn+'/'+rd+') = '+C:C"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {q}. Жауабын қысқартылған жай бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Алымдарымен амалдарды ретімен орындаймыз: {h} = {s}. Жауабы {J}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тап: {q}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{h} = {s}, бөлімі {d}. Жауабы {C}."
+  },
+  {
+   "type": "choice",
+   "text": "{q} өрнегін есептегенде қысқартпағанда алымында қандай сан шығады?",
+   "answer": "s",
+   "distractors": [
+    "all",
+    "s+1",
+    "s+2*x[p.s.length-1]",
+    "s+10",
+    "s-1"
+   ],
+   "explain": "{h} = {s}."
+  }
+ ]
+}

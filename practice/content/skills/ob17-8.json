@@ -1,0 +1,189 @@
+{
+ "id": "ob17-8",
+ "title": "Бөлімдері бірдей бірнеше аралас санды қосу мен азайту",
+ "source": "3 кітап OB17.8 (Бөлімдері бірдей бірнеше аралас санды қосу мен азайту)",
+ "params": {
+  "p": {
+   "pick": [
+    {
+     "s": [
+      1,
+      -1
+     ],
+     "n": 0
+    },
+    {
+     "s": [
+      -1,
+      1
+     ],
+     "n": 0
+    },
+    {
+     "s": [
+      -1,
+      -1
+     ],
+     "n": 0
+    },
+    {
+     "s": [
+      -1,
+      -1,
+      -1
+     ],
+     "n": 0
+    },
+    {
+     "s": [
+      1,
+      -1,
+      -1
+     ],
+     "n": 0
+    },
+    {
+     "s": [
+      -1,
+      1,
+      -1
+     ],
+     "n": 0
+    },
+    {
+     "s": [
+      -1,
+      -1,
+      -1
+     ],
+     "n": 1
+    },
+    {
+     "s": [
+      -1,
+      1,
+      -1
+     ],
+     "n": 1
+    }
+   ]
+  },
+  "d": {
+   "pick": [
+    5,
+    7,
+    9,
+    10,
+    12,
+    13,
+    15,
+    20,
+    25
+   ]
+  },
+  "w0": {
+   "int": [
+    1,
+    45
+   ]
+  },
+  "a0": {
+   "int": [
+    1,
+    24
+   ]
+  },
+  "w1": {
+   "int": [
+    1,
+    45
+   ]
+  },
+  "a1": {
+   "int": [
+    1,
+    24
+   ]
+  },
+  "w2": {
+   "int": [
+    1,
+    45
+   ]
+  },
+  "a2": {
+   "int": [
+    1,
+    24
+   ]
+  },
+  "w3": {
+   "int": [
+    1,
+    45
+   ]
+  },
+  "a3": {
+   "int": [
+    1,
+    24
+   ]
+  }
+ },
+ "where": [
+  "a0<d && a1<d && a2<d && a3<d",
+  "(function(){var x=[[w0,p.n?0:a0],[w1,a1],[w2,a2],[w3,a3]].slice(0,p.s.length+1),t=(function(x){var s=x[0][0]*d+x[0][1];for(var i=0;i<p.s.length;i++){s+=p.s[i]*(x[i+1][0]*d+x[i+1][1]);if(s<0)return -1}return s})(x);return t>d&&t%d!=0})()"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "x": "[[w0,p.n?0:a0],[w1,a1],[w2,a2],[w3,a3]].slice(0,p.s.length+1)",
+  "q": "p.s.reduce(function(t,g,i){var y=x[i+1];return t+(g>0?' + ':' − ')+M(y[0],y[1],d)},p.n?''+w0:M(w0,a0,d))",
+  "t": "(function(x){var s=x[0][0]*d+x[0][1];for(var i=0;i<p.s.length;i++){s+=p.s[i]*(x[i+1][0]*d+x[i+1][1]);if(s<0)return -1}return s})(x)",
+  "W_": "p.s.reduce(function(t,g,i){return t+(g>0?' + ':' − ')+x[i+1][0]},''+x[0][0])",
+  "Wv": "p.s.reduce(function(t,g,i){return t+g*x[i+1][0]},x[0][0])",
+  "A_": "p.s.reduce(function(t,g,i){return t+(g>0?' + ':' − ')+x[i+1][1]},''+x[0][1])",
+  "Av": "t-Wv*d",
+  "nb": "Av<0?' Алым теріс, сондықтан бүтіннен 1 аламыз.':Av>=d?' Бөлшектен бүтін бөлігін шығарып, бүтінге қосамыз.':''",
+  "rw": "Math.floor((t)/(d))",
+  "rn": "((t)%(d))/G((t)%(d),d)",
+  "rd": "(d)/G((t)%(d),d)",
+  "C": "S(t,d)",
+  "o": "W(t,d,[[t+d,d],[t-d,d],[t+2*x[1][1],d],[t-2*x[x.length-1][1],d],[t+1,d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {q}. Жауабын аралас сан түрінде жаз (бөлшегін қысқарт).",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Бүтіндері: {W_} = {Wv}. Бөлшектерінің алымдары: {A_} = {Av}, бөлімі {d}.{nb} Жауабы {C}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тап: {q}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүтіндері мен бөлшектерін бөлек есептейміз. Жауабы {C}."
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "id": "ob17-4",
+ "title": "Бөлімдері бірдей үш аралас санды қосу",
+ "source": "3 кітап OB17.4 (Бөлімдері бірдей үш аралас санды қосу)",
+ "params": {
+  "d": {
+   "pick": [
+    3,
+    7,
+    9,
+    11,
+    13,
+    17,
+    23
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    22
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    22
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    22
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    15
+   ]
+  }
+ },
+ "where": [
+  "a<d && b<d && c<d",
+  "(a+b+c)%d!=0"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "A": "M(w,a,d)",
+  "B": "M(v,b,d)",
+  "E": "M(u,c,d)",
+  "T": "w+v+u",
+  "s": "a+b+c",
+  "t": "(w+v+u)*d+a+b+c",
+  "rw": "Math.floor((t)/(d))",
+  "rn": "((t)%(d))/G((t)%(d),d)",
+  "rd": "(d)/G((t)%(d),d)",
+  "C": "S(t,d)",
+  "o": "W(t,d,[[T*d+s,3*d],[t-d,d],[t+d,d],[T*d+s%d,d],[t-c,d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {A} + {B} + {E}. Жауабын аралас сан түрінде жаз.",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Бүтіндері: {T}. Бөлшектері: ({s}/{d}). Жауабы {C}."
+  },
+  {
+   "type": "text",
+   "text": "Қосындыны тап: {A} + {B} + {E}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүтіндері мен бөлшектерін топтап қосамыз: {T} + ({s}/{d}) = {C}."
+  }
+ ]
+}

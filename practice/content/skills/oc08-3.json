@@ -1,0 +1,109 @@
+{
+ "id": "oc08-3",
+ "title": "Шешімі жоқ |x| = -a теңдеуін тану",
+ "source": "OC08.3 (3 кітап)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    40
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "v": {
+   "pick": [
+    "x",
+    "x",
+    "y",
+    "b"
+   ]
+  },
+  "form": {
+   "pick": [
+    "|x|",
+    "|−x|"
+   ]
+  },
+  "kind": {
+   "int": [
+    0,
+    2
+   ]
+  }
+ },
+ "derive": {
+  "s": "(x)=>String(Math.round(x*1e4)/1e4).replace('.', ',').replace('-', '−')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const m=n<0?'−':'';n=Math.abs(n);if(d===1)return m+n;const w=Math.floor(n/d);return m+(w?w:'')+'('+(n%d)+'/'+d+')'}",
+  "R": "(n,d)=>{const v=n/d;return Math.abs(v*100-Math.round(v*100))<1e-7?s(v):fr(n,d)}",
+  "U": "(r)=>{const u=[];r.forEach(p=>{if(!u.some(q=>Math.abs(q[0]/q[1]-p[0]/p[1])<1e-9))u.push(p)});return u.sort((a,b)=>a[0]/a[1]-b[0]/b[1])}",
+  "L": "(r,v)=>{const u=U(r);return u.length?u.map(p=>(v||'x')+' = '+R(p[0],p[1])).join('; '):'Шешімі жоқ'}",
+  "O": "(c,a)=>{const o=[c];for(const x of a.concat(['Шешімі жоқ','x = 0','x = 1','x = −1; x = 1','x = 2'])){if(o.length<4&&!o.includes(x))o.push(x)}return o}",
+  "left": "kind===0?form:kind===1?'|'+k+'x|':'−|−x|'",
+  "right": "kind===2?s(a):s(-a)",
+  "o1": "O('Шешімі жоқ', kind===1?[L([[a,k],[-a,k]]),'x = '+fr(-a,k),'x = '+fr(a,k)]:[L([[a,1],[-a,1]]),'x = −'+a,'x = '+a])",
+  "o2": "['|'+v+'| = −'+a, '|'+v+'| = '+b, '|−'+v+'| = '+c, '|'+v+'| = 0']",
+  "o3": "['−|'+v+'| = '+a, '−|'+v+'| = −'+b, '|'+v+'| = '+c, '|−'+v+'| = '+d]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {left} = {right}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль ешқашан теріс болмайды. Алдында минус тұрса, екі жағын −1-ге көбейтеміз. Сонда модуль теріс санға тең болып шығады, шешімі жоқ."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеудің шешімі жоқ?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|{v}| = −{a}: модуль теріс санға тең бола алмайды."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеудің шешімі жоқ?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "−|{v}| = {a} болса, |{v}| = −{a}. Бұл мүмкін емес."
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "id": "oc09-2",
+ "title": "Модулі нөлге тең теңдеуді шешу",
+ "source": "OC09.2 (3 кітап)",
+ "params": {
+  "k": {
+   "pick": [
+    1,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    12
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "dec": {
+   "pick": [
+    1,
+    1,
+    1,
+    10
+   ]
+  }
+ },
+ "derive": {
+  "s": "(x)=>String(Math.round(x*1e4)/1e4).replace('.', ',').replace('-', '−')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const m=n<0?'−':'';n=Math.abs(n);if(d===1)return m+n;const w=Math.floor(n/d);return m+(w?w:'')+'('+(n%d)+'/'+d+')'}",
+  "R": "(n,d)=>{const v=n/d;return Math.abs(v*100-Math.round(v*100))<1e-7?s(v):fr(n,d)}",
+  "D": "(x)=>Math.round(x*1e4)",
+  "U": "(r)=>{const u=[];r.forEach(p=>{if(!u.some(q=>Math.abs(q[0]/q[1]-p[0]/p[1])<1e-9))u.push(p)});return u.sort((a,b)=>a[0]/a[1]-b[0]/b[1])}",
+  "L": "(r,v)=>{const u=U(r);return u.length?u.map(p=>(v||'x')+' = '+R(p[0],p[1])).join('; '):'Шешімі жоқ'}",
+  "O": "(c,a)=>{const o=[c];for(const x of a.concat(['Шешімі жоқ','x = 0','x = 1','x = −1; x = 1','x = 2'])){if(o.length<4&&!o.includes(x))o.push(x)}return o}",
+  "co": "(a,v)=>(a===1?'':a===-1?'−':s(a))+(v||'x')",
+  "lin": "(a,b,v)=>b===0?co(a,v):co(a,v)+(b>0?' + ':' − ')+s(Math.abs(b))",
+  "rev": "(b,a,v)=>s(b)+(a>0?' + ':' − ')+co(Math.abs(a),v)",
+  "bb": "dec===10?(b%10===0?b+1:b)/10:b",
+  "e": "['|'+lin(k,bb)+'|','|'+lin(k,-bb)+'|','|'+rev(bb,-k)+'|'][f]",
+  "sn": "f===0?-1:1",
+  "o1": "O('x = '+R(sn*D(bb),k*1e4), ['x = '+R(-sn*D(bb),k*1e4), L([[D(bb),k*1e4],[-D(bb),k*1e4]]), 'Шешімі жоқ', 'x = '+R(k*1e4,D(bb)), 'x = 0'])",
+  "o2": "['|'+lin(k,-k*b)+'| = 0', '|'+lin(k,k*b)+'| = 0', '|'+lin(1,-b*k-1)+'| = 0', '|'+lin(k,-b)+'| = '+k*b]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e} = 0",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль тек ішіндегі өрнек нөл болғанда ғана нөлге тең. Ішіндегіні нөлге теңейміз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e} = 0",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нөлдің ғана модулі нөл болады, сондықтан бір ғана түбір бар: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеудің жалғыз түбірі x = {b} болады?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жалғыз түбір болуы үшін модуль нөлге тең болуы керек, ал ішіндегі өрнек x = {b} болғанда нөлге айналуы керек."
+  }
+ ]
+}

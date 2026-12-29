@@ -1,0 +1,108 @@
+{
+ "id": "ob22-5",
+ "title": "Екі аралас санды көбейту (жауабы бөлшек)",
+ "source": "OB22.5 (3 кітап)",
+ "params": {
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    11,
+    12,
+    16
+   ]
+  },
+  "e": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    11,
+    12,
+    16
+   ]
+  },
+  "s": {
+   "int": [
+    0,
+    719
+   ]
+  },
+  "u": {
+   "int": [
+    0,
+    719
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const C=(()=>{const g=(a,b)=>b?g(b,a%b):a;return (d,s)=>{const l=[];for(let i=1;i<d;i++)if(g(i,d)===1)l.push(i);return l[s%l.length];}})();const N=(a*d+C(d,s))*(b*e+C(e,u));return N%(d*e)!==0})()"
+ ],
+ "derive": {
+  "G": "(()=>{const g=(a,b)=>b?g(b,a%b):a;return (a,b)=>g(Math.abs(a),Math.abs(b))})()",
+  "C": "(()=>{const g=(a,b)=>b?g(b,a%b):a;return (d,s)=>{const l=[];for(let i=1;i<d;i++)if(g(i,d)===1)l.push(i);return l[s%l.length];}})()",
+  "S": "(n,d)=>{const k=G(n,d)||1;const m=n<0?'−':'';const a=Math.abs(n)/k,b=d/k;const w=Math.floor(a/b),r=a%b;return m+(r===0?String(w):(w?w:'')+'('+r+'/'+b+')');}",
+  "W": "(n,d,c)=>{const u=[[n,d]],o=[];const f=[[n+d,d],[n-d,d],[n+1,d],[n-1,d],[n,d+1],[n+2*d,d],[2*n+1,2*d]];for(const [x,y] of c.concat(f)){if(o.length===3)break;if(!Number.isInteger(x)||!Number.isInteger(y)||y<=0||x===0||(n>0&&x<0))continue;if(u.some(([p,q])=>x*q===p*y||S(x,y)===S(p,q)))continue;u.push([x,y]);o.push(S(x,y));}return o;}",
+  "T": "(t)=>{const L=t.reduce((l,x)=>l*x[3]/G(l,x[3]),1);const n=t.reduce((s,x)=>s+x[0]*(x[1]*x[3]+x[2])*(L/x[3]),0);return {n:n/(G(n,L)||1),d:L/(G(n,L)||1),L:L};}",
+  "K": "(t)=>{const R=T(t);const wh=t.reduce((s,x)=>s+x[0]*x[1],0);const sn=t.reduce((s,x)=>s+x[0]*x[2],0),sd=t.reduce((s,x)=>s+x[0]*x[3],0);const fr=t.reduce((s,x)=>s+x[0]*x[2]*(R.L/x[3]),0);const ad=Math.abs(sd)||t[0][3];const c=[[wh*ad+sn,ad],[wh*R.L+sn,R.L],[wh*R.L+Math.abs(fr),R.L]];const last=t.map((x,i)=>i===t.length-1?[-x[0],x[1],x[2],x[3]]:x);const F=T(last);const e=[[R.n+R.d,R.d],[R.n-R.d,R.d],[F.n,F.d]];return (R.n<0?[[-R.n,R.d]]:[]).concat(c,e);}",
+  "n": "C(d,s)",
+  "m": "C(e,u)",
+  "P": "a*d+n",
+  "Q": "b*e+m",
+  "R": "T([[1,0,P*Q,d*e]])",
+  "ok": "S(R.n,R.d)",
+  "v": "W(R.n,R.d,[[a*b*d*e+n*m,d*e],[(a+b)*d*e+n*e+m*d,d*e],[a*b*d*e+n*e+m*d,d*e],[P*Q,d+e],[P*e,d*Q]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {a}({n}/{d}) · {b}({m}/{e})\nЖауабын қысқартылған аралас сан түрінде жаз.",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "Math.floor(R.n/R.d)"
+    },
+    {
+     "label": "Алымы",
+     "answer": "R.n%R.d"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "R.d"
+    }
+   ],
+   "explain": "{a}({n}/{d}) = ({P}/{d}), {b}({m}/{e}) = ({Q}/{e}). Қысқартып көбейтеміз: {ok}."
+  },
+  {
+   "type": "text",
+   "text": "{a}({n}/{d}) · {b}({m}/{e}) көбейтіндісі неге тең?",
+   "options": [
+    "{ok}",
+    "{v.0}",
+    "{v.1}",
+    "{v.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a}({n}/{d}) = ({P}/{d}), {b}({m}/{e}) = ({Q}/{e}). Қысқартып көбейтеміз: {ok}."
+  }
+ ]
+}

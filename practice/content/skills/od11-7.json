@@ -1,0 +1,152 @@
+{
+ "id": "od11-7",
+ "title": "Қолайлы жұпты тауып үш көбейткішті көбейту",
+ "source": "OD11.7 (Қолайлы жұпты тауып үш көбейткішті көбейту)",
+ "params": {
+  "pr": {
+   "pick": [
+    {
+     "a": 25,
+     "i": 1,
+     "b": 4,
+     "j": 0
+    },
+    {
+     "a": 125,
+     "i": 2,
+     "b": 8,
+     "j": 0
+    },
+    {
+     "a": 5,
+     "i": 1,
+     "b": 2,
+     "j": 0
+    },
+    {
+     "a": 2,
+     "i": 1,
+     "b": 5,
+     "j": 0
+    },
+    {
+     "a": 4,
+     "i": 1,
+     "b": 25,
+     "j": 1
+    },
+    {
+     "a": 25,
+     "i": 2,
+     "b": 4,
+     "j": 0
+    },
+    {
+     "a": 5,
+     "i": 2,
+     "b": 2,
+     "j": 1
+    },
+    {
+     "a": 125,
+     "i": 2,
+     "b": 8,
+     "j": 1
+    }
+   ]
+  },
+  "K": {
+   "int": [
+    3,
+    99
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "pos": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "sw": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "K%10!=0",
+  "pr.a*pr.b*K*100%Math.pow(10,pr.i+pr.j+k-2)==0||pr.i+pr.j+k<=4",
+  "K*pr.a*pr.b/Math.pow(10,pr.i+pr.j+k)>=0.1",
+  "pr.a*pr.b*K*10000%Math.pow(10,pr.i+pr.j+k)==0"
+ ],
+ "derive": {
+  "u": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(sw?pr.b:pr.a,sw?pr.j:pr.i)",
+  "v": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(sw?pr.a:pr.b,sw?pr.i:pr.j)",
+  "w": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(K,k)",
+  "e": "pos==0?w+' · '+u+' · '+v:(pos==1?u+' · '+w+' · '+v:u+' · '+v+' · '+w)",
+  "t": "pr.a*pr.b/Math.pow(10,pr.i+pr.j)",
+  "ans": "pr.a*pr.b*K/Math.pow(10,pr.i+pr.j+k)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Ыңғайлы жұпты тауып, есепте: {e}",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "{u} · {v} = {t}. Енді {t} · {w} = {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "ans*10",
+     "msg": "Үтірден кейін қалатын цифрлардың санын қайта сана."
+    },
+    {
+     "field": 0,
+     "answer": "ans/10",
+     "msg": "Үтірден кейін қалатын цифрлардың санын қайта сана."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Ыңғайлы жұпты тауып, есепте: {e}",
+   "answer": "ans",
+   "distractors": [
+    "ans*10",
+    "ans/10",
+    "ans*100",
+    "ans/100",
+    "t+K/Math.pow(10,k)"
+   ],
+   "explain": "{u} · {v} = {t}. Енді {t} · {w} = {ans}.",
+   "hints": [
+    "Үтірден кейін қалатын цифрлардың санын қайта сана.",
+    "Үтірден кейін қалатын цифрлардың санын қайта сана.",
+    "Үтірден кейін қалатын цифрлардың санын қайта сана.",
+    "Үтірден кейін қалатын цифрлардың санын қайта сана.",
+    "Үшінші санды қоспай, көбейту керек."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{e} есебінде қай екі санды алдымен көбейткен ыңғайлы?",
+   "options": [
+    "{u} · {v}",
+    "{u} · {w}",
+    "{v} · {w}"
+   ],
+   "answerIndex": "0",
+   "explain": "{u} · {v} = {t}. Енді {t} · {w} = {ans}."
+  }
+ ]
+}

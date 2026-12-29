@@ -1,0 +1,134 @@
+{
+ "id": "oc10-5",
+ "title": "Сыртында тағы амалы бар қабатты модуль теңдеуін шешу",
+ "source": "OC10.5 (3 кітап)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    0,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "sa": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sq": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "c+sq*q>=0",
+  "(b-w>0?b-w:b+w)<b"
+ ],
+ "derive": {
+  "s": "(x)=>String(Math.round(x*1e4)/1e4).replace('.', ',').replace('-', '−')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const m=n<0?'−':'';n=Math.abs(n);if(d===1)return m+n;const w=Math.floor(n/d);return m+(w?w:'')+'('+(n%d)+'/'+d+')'}",
+  "R": "(n,d)=>{const v=n/d;return Math.abs(v*100-Math.round(v*100))<1e-7?s(v):fr(n,d)}",
+  "U": "(r)=>{const u=[];r.forEach(p=>{if(!u.some(q=>Math.abs(q[0]/q[1]-p[0]/p[1])<1e-9))u.push(p)});return u.sort((a,b)=>a[0]/a[1]-b[0]/b[1])}",
+  "Q": "(h,a,c)=>{const z=[];if(c<0)return z;[a+c,a-c].forEach(t=>{if(t>=0){z.push([t-h,1]);z.push([-t-h,1])}});return U(z)}",
+  "L": "(r,v)=>{const u=U(r);return u.length?u.map(p=>(v||'x')+' = '+R(p[0],p[1])).join('; '):'Шешімі жоқ'}",
+  "O": "(c,a)=>{const o=[c];for(const x of a.concat(['Шешімі жоқ','x = 0','x = 1','x = −1; x = 1','x = 2'])){if(o.length<4&&!o.includes(x))o.push(x)}return o}",
+  "co": "(a,v)=>(a===1?'':a===-1?'−':s(a))+(v||'x')",
+  "lin": "(a,b,v)=>b===0?co(a,v):co(a,v)+(b>0?' + ':' − ')+s(Math.abs(b))",
+  "in1": "'|'+lin(1,sa*a)+'|'",
+  "tot": "c+sq*q",
+  "op": "sq>0?'+':'−'",
+  "rs": "Q(sa*a,b,c)",
+  "o1": "O(L(rs), [L(Q(sa*a,b,tot>=0?tot:c+1)), L([[b+c-sa*a,1],[-(b+c)-sa*a,1]]), L(Q(-sa*a,b,c)), L([[b+c-sa*a,1],[b-c-sa*a,1]]), 'Шешімі жоқ'])",
+  "n": "t+w",
+  "j1": "m*n",
+  "u3": "'|'+b+' + |x||'",
+  "ss": "b-w>0?b-w:b+w",
+  "p3": "c+1",
+  "q3": "2*ss+c+1",
+  "o3": "O('Шешімі жоқ', [L([[ss+b,1],[-ss-b,1]]), L([[Math.abs(ss-b),1],[-Math.abs(ss-b),1]]), 'x = 0', L([[ss,1],[-ss,1]])])",
+  "o2x": "O(L(Q(sa*a,b+q,m*n)), [L(Q(sa*a,b+q,n)), L(Q(sa*a,b-q>=0?b-q:b,m*n)), L(Q(sa*a,b,m*n)), 'Шешімі жоқ', L(Q(-sa*a,b+q,m*n))])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: |{b} − {in1}| {op} {q} = {tot}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сыртқы санды көшіреміз: |{b} − {in1}| = {c}. Содан соң екі модульді кезекпен ашамыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: |{b} − {in1} + {q}| : {m} = {n}",
+   "options": [
+    "{o2x.0}",
+    "{o2x.1}",
+    "{o2x.2}",
+    "{o2x.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен модульді табамыз: {m} · {n} = {j1}. Содан соң сыртынан ішке қарай ашамыз: {o2x.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {u3} + {p3} = {q3} − {u3}",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{u3} бар мүшелерді жинаймыз: {u3} = {ss}. Ал {b} + |x| кемінде {b}, сондықтан шешім жоқ."
+  }
+ ]
+}

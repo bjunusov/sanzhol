@@ -1,0 +1,125 @@
+{
+ "id": "oc09-7",
+ "title": "Модульді алдымен оқшаулап шешу (± сан)",
+ "source": "OC09.7 (3 кітап)",
+ "params": {
+  "k": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "w": {
+   "pick": [
+    -6,
+    -4,
+    1,
+    2,
+    3,
+    5,
+    7,
+    8,
+    9,
+    11,
+    14,
+    16,
+    32
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return Math.abs(x)})(k,((x,y)=>{while(y){[x,y]=[y,x%y]}return Math.abs(x)})(b,Math.abs(w)))===1"
+ ],
+ "derive": {
+  "s": "(x)=>String(Math.round(x*1e4)/1e4).replace('.', ',').replace('-', '−')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const m=n<0?'−':'';n=Math.abs(n);if(d===1)return m+n;const w=Math.floor(n/d);return m+(w?w:'')+'('+(n%d)+'/'+d+')'}",
+  "R": "(n,d)=>{const v=n/d;return Math.abs(v*100-Math.round(v*100))<1e-7?s(v):fr(n,d)}",
+  "U": "(r)=>{const u=[];r.forEach(p=>{if(!u.some(q=>Math.abs(q[0]/q[1]-p[0]/p[1])<1e-9))u.push(p)});return u.sort((a,b)=>a[0]/a[1]-b[0]/b[1])}",
+  "L": "(r,v)=>{const u=U(r);return u.length?u.map(p=>(v||'x')+' = '+R(p[0],p[1])).join('; '):'Шешімі жоқ'}",
+  "O": "(c,a)=>{const o=[c];for(const x of a.concat(['Шешімі жоқ','x = 0','x = 1','x = −1; x = 1','x = 2'])){if(o.length<4&&!o.includes(x))o.push(x)}return o}",
+  "co": "(a,v)=>(a===1?'':a===-1?'−':s(a))+(v||'x')",
+  "lin": "(a,b,v)=>b===0?co(a,v):co(a,v)+(b>0?' + ':' − ')+s(Math.abs(b))",
+  "e": "'|'+(f?lin(k,b,k===1&&b%2?'n':'x'):lin(k,-b,k===1&&b%2?'n':'x'))+'|'",
+  "v": "k===1&&b%2?'n':'x'",
+  "h": "f?-b:b",
+  "q": "sg*p+w",
+  "qs": "s(q)",
+  "op": "sg>0?'+':'−'",
+  "wrong": "q+sg*p",
+  "o1": "w<0?O('Шешімі жоқ', [L([[h-w,k],[h+w,k]],v), v+' = '+R(h-w,k), v+' = '+R(h+w,k)]):O(L([[h+w,k],[h-w,k]],v), [L([[h+wrong,k],[h-wrong,k]],v), v+' = '+R(h+w,k), L([[-h+w,k],[-h-w,k]],v), 'Шешімі жоқ'])",
+  "q2": "p-w",
+  "q2s": "s(q2)",
+  "q2p": "q2<0?'('+s(q2)+')':s(q2)",
+  "o2": "w<0?O('Шешімі жоқ', [L([[h-w,k],[h+w,k]],v), v+' = '+R(h-w,k), v+' = '+R(h+w,k)]):O(L([[h+w,k],[h-w,k]],v), [L([[h+p+q2,k],[h-p-q2,k]],v), v+' = '+R(h+w,k), L([[-h+w,k],[-h-w,k]],v), 'Шешімі жоқ'])",
+  "q3": "w-p",
+  "q3s": "s(q3)",
+  "o1x": "w<0?O('Шешімі жоқ', [L([[h-w,k],[h+w,k]],v), v+' = '+R(h-w,k), v+' = '+R(h+w,k)]):O(L([[h+w,k],[h-w,k]],v), [L([[h+q3-p,k],[h-q3+p,k]],v), v+' = '+R(h+w,k), L([[-h+w,k],[-h-w,k]],v), 'Шешімі жоқ'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e} {op} {p} = {qs}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен санды келесі жаққа шығарамыз: {e} = {w}. Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {p} − {e} = {q2s}",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e} = {p} − {q2p} = {w}. Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: −{p} + {e} = {q3s}",
+   "options": [
+    "{o1x.0}",
+    "{o1x.1}",
+    "{o1x.2}",
+    "{o1x.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e} = {q3s} + {p} = {w}. Жауабы: {o1x.0}."
+  }
+ ]
+}

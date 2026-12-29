@@ -1,0 +1,134 @@
+{
+ "id": "od21-2",
+ "title": "Аралас периодты екі санды қосу не азайту",
+ "source": "3 кітап: OD21.2",
+ "params": {
+  "w1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "w2": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "k1": {
+   "pick": [
+    1,
+    1,
+    2
+   ]
+  },
+  "m1": {
+   "pick": [
+    1,
+    1,
+    2
+   ]
+  },
+  "k2": {
+   "pick": [
+    1,
+    1,
+    2
+   ]
+  },
+  "m2": {
+   "pick": [
+    1,
+    1,
+    2
+   ]
+  },
+  "a1": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "b1": {
+   "int": [
+    1,
+    99
+   ]
+  },
+  "a2": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "b2": {
+   "int": [
+    1,
+    99
+   ]
+  },
+  "t": {
+   "pick": [
+    2,
+    2,
+    2,
+    1,
+    0
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    1,
+    -1
+   ]
+  },
+  "swap": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "u": {
+   "int": [
+    0,
+    9
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const term=(w,pre,per)=>num(w,pre,per);const mk=(kind,w,a,b,k,m)=>{const pre=pad(a%10**k,k),per=pad(b%(10**m),m);if(kind===1){if(per==='0'||!prim(per)||per==='9')return null;if(m===1&&per==='9')return null;return num(w,'',per)}if(kind===2){if(!prim(per)||per==='0'||pre[k-1]===per[m-1])return null;return num(w,pre,per)}if(a%10**k===0||pre[k-1]==='0')return null;return num(w,pre,'')};let A=mk(2,w1,a1,b1,k1,m1),B=mk(t,w2,a2,b2,k2,m2);if(!A||!B)return {ok:false};if(swap&&s>0){const z=A;A=B;B=z}\nconst r=s>0?add(A.v,B.v):sub(A.v,B.v);if(r[0]<=0||r[1]===1)return {ok:false};const D=dec(r);if(D.per.length>2||D.pre.length>2)return {ok:false};\nconst fin=(X)=>val(X.w,X.pre+X.per,'');const other=s>0?sub(A.v,B.v):add(A.v,B.v);const st=F(1,10**(D.pre.length+D.per.length)||10);const pure=(X)=>val(X.w,'',(X.pre+X.per));\nconst c=[s>0?add(fin(A),fin(B)):sub(fin(A),fin(B)),s>0?add(pure(A),pure(B)):sub(pure(A),pure(B)),add(r,F(1,90)),sub(r,F(1,90)),other,add(r,F(1,10)),sub(r,F(1,10))].map(y=>[y[0]>0?dec(y).s:'',y]).filter(e=>e[0]&&e[0].length<14);\nconst o=opts(D.s,r,c,u);const e=A.s+(s>0?' + ':' − ')+B.s;return {ok:!!o,o:o,e:e,a:D.s,n:r[0],d:r[1],st:mix(A.v)+(s>0?' + ':' − ')+mix(B.v)+' = '+mix(r)}})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const term=(w,pre,per)=>num(w,pre,per);const mk=(kind,w,a,b,k,m)=>{const pre=pad(a%10**k,k),per=pad(b%(10**m),m);if(kind===1){if(per==='0'||!prim(per)||per==='9')return null;if(m===1&&per==='9')return null;return num(w,'',per)}if(kind===2){if(!prim(per)||per==='0'||pre[k-1]===per[m-1])return null;return num(w,pre,per)}if(a%10**k===0||pre[k-1]==='0')return null;return num(w,pre,'')};let A=mk(2,w1,a1,b1,k1,m1),B=mk(t,w2,a2,b2,k2,m2);if(!A||!B)return {ok:false};if(swap&&s>0){const z=A;A=B;B=z}\nconst r=s>0?add(A.v,B.v):sub(A.v,B.v);if(r[0]<=0||r[1]===1)return {ok:false};const D=dec(r);if(D.per.length>2||D.pre.length>2)return {ok:false};\nconst fin=(X)=>val(X.w,X.pre+X.per,'');const other=s>0?sub(A.v,B.v):add(A.v,B.v);const st=F(1,10**(D.pre.length+D.per.length)||10);const pure=(X)=>val(X.w,'',(X.pre+X.per));\nconst c=[s>0?add(fin(A),fin(B)):sub(fin(A),fin(B)),s>0?add(pure(A),pure(B)):sub(pure(A),pure(B)),add(r,F(1,90)),sub(r,F(1,90)),other,add(r,F(1,10)),sub(r,F(1,10))].map(y=>[y[0]>0?dec(y).s:'',y]).filter(e=>e[0]&&e[0].length<14);\nconst o=opts(D.s,r,c,u);const e=A.s+(s>0?' + ':' − ')+B.s;return {ok:!!o,o:o,e:e,a:D.s,n:r[0],d:r[1],st:mix(A.v)+(s>0?' + ':' − ')+mix(B.v)+' = '+mix(r)}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңдер: {R.e}",
+   "options": [
+    "{R.o.0}",
+    "{R.o.1}",
+    "{R.o.2}",
+    "{R.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр периодты бөлшекті жай бөлшекке айналдырып есептейміз: {R.st}. Жауабы: {R.a}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңдер: {R.e}\nЖауабын қысқартылмайтын жай бөлшек түрінде жазыңдар (бұрыс бөлшек болуы мүмкін).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "R.n"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "R.d"
+    }
+   ],
+   "explain": "Әр периодты бөлшекті жай бөлшекке айналдырып есептейміз: {R.st}. Жауабы: {R.a}."
+  }
+ ]
+}

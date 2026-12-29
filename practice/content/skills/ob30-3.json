@@ -1,0 +1,144 @@
+{
+ "id": "ob30-3",
+ "title": "Бөлімдері бірдей теңдеуден белгісіз қосылғышты табу",
+ "source": "OB30.3 (3 кітап)",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "y",
+    "b"
+   ]
+  },
+  "d": {
+   "pick": [
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    21,
+    24,
+    180,
+    240,
+    300
+   ]
+  },
+  "r1": {
+   "int": [
+    1,
+    95
+   ]
+  },
+  "r2": {
+   "int": [
+    5,
+    97
+   ]
+  }
+ },
+ "where": [
+  "Math.floor(d*r1/100)>=1",
+  "Math.floor(d*r2/100)>Math.floor(d*r1/100)"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "a": "Math.floor(d*r1/100)",
+  "c": "Math.floor(d*r2/100)",
+  "u": "c-a",
+  "g": "G(u,d)",
+  "N": "u/g",
+  "D": "d/g",
+  "ans": "F(u,d)",
+  "mid": "g>1?'('+u+'/'+d+') = ':''",
+  "w": "W(u,d,[[a+c,d],[c,d],[u,2*d],[a+c,2*d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\n{v} + ({a}/{d}) = ({c}/{d})",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D"
+    }
+   ],
+   "explain": "{v} = ({c}/{d}) − ({a}/{d}) = {mid}{ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(a+c)/G(a+c,d)",
+     "msg": "Қосындыдан белгілі қосылғышты азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\n({c}/{d}) = {v} + ({a}/{d})",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D"
+    }
+   ],
+   "explain": "{v} = ({c}/{d}) − ({a}/{d}) = {mid}{ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(a+c)/G(a+c,d)",
+     "msg": "Қосындыдан белгілі қосылғышты азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\n({a}/{d}) + {v} = ({c}/{d})",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D"
+    }
+   ],
+   "explain": "{v} = ({c}/{d}) − ({a}/{d}) = {mid}{ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(a+c)/G(a+c,d)",
+     "msg": "Қосындыдан белгілі қосылғышты азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шеш:\n{v} + ({a}/{d}) = ({c}/{d})",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v} = ({c}/{d}) − ({a}/{d}) = {ans}."
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "id": "ob26-2",
+ "title": "Жай бөлшектің бөлімін натурал санға көбейтіп бөлу",
+ "source": "OB26.2 (3 кітап)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    13
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    100
+   ]
+  }
+ },
+ "where": [
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(a,b)===1",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(a,n)===1",
+  "a<b"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "d": "b*n",
+  "ans": "F(a,d)",
+  "w": "W(a,d,[[a*n,b],[d,a],[a,b+n],[b,a*n],[a,b]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте:\n({a}/{b}) : {n}",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "a"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "d"
+    }
+   ],
+   "explain": "Бөлімін {n} санына көбейтеміз: {b} · {n} = {d}. Жауабы {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a*n",
+     "msg": "Алымын емес, бөлімін көбейт."
+    },
+    {
+     "field": 1,
+     "answer": "b",
+     "msg": "Бөлімін {n} санына көбейтуді ұмыттың."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есепте:\n({a}/{b}) : {n}",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімін көбейтеміз: {b} · {n} = {d}. Жауабы {ans}."
+  }
+ ]
+}

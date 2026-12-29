@@ -1,0 +1,71 @@
+{
+ "id": "ob24-2",
+ "title": "Үлкен натуралды кішісіне бөліп, аралас сан жазу",
+ "source": "OB24.2 (3 кітап)",
+ "params": {
+  "b": {
+   "int": [
+    2,
+    17
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    16
+   ]
+  }
+ },
+ "where": [
+  "r<b",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(r,b)===1",
+  "c*b+r<=150"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "a": "c*b+r",
+  "ans": "F(a,b)",
+  "w": "W(a,b,[[b,a],[(c+1)*b+r,b],[c*b+b-r,b],[r*b+c,b],[r,b]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Бөліндіні аралас сан түрінде жаз:\n{a} : {b}",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "c"
+    },
+    {
+     "label": "Алымы",
+     "answer": "r"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "b"
+    }
+   ],
+   "explain": "{a} : {b} = {c} (қалдық {r}), сондықтан {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Бөліндіні аралас сан түрінде жаз:\n{a} : {b}",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a} : {b} = {c} (қалдық {r}), яғни {ans}."
+  }
+ ]
+}

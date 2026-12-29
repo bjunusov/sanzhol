@@ -1,0 +1,96 @@
+{
+ "id": "od14-4",
+ "title": "Үтірді жылжытып, екі цифрлы бөлінді алу",
+ "source": "OD14.4 (Үтірді жылжытып, екі цифрлы бөлінді алу)",
+ "params": {
+  "Q": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "Q%10!=0",
+  "t+j<=4",
+  "Q*m/Math.pow(10,t+j)<100"
+ ],
+ "derive": {
+  "ans": "Q/Math.pow(10,t)",
+  "sa": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(Q*m,t+j)",
+  "sb": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m,j)",
+  "sc": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(Q*m,t)",
+  "s0": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(Q,t)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Бөліндіні тап: {sa} : {sb}",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "Екі санда да үтірді {j} орынға оңға жылжытамыз: {sa} : {sb} = {sc} : {m} = {s0}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "ans*10",
+     "msg": "Үтірді екі санда да бірдей орынға жылжыт."
+    },
+    {
+     "field": 0,
+     "answer": "ans/10",
+     "msg": "Үтірді екі санда да бірдей орынға жылжыт."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Бөліндіні тап: {sa} : {sb}",
+   "answer": "ans",
+   "distractors": [
+    "ans*10",
+    "t<4?ans/10:ans*100",
+    "t<3?ans*100:ans*1000",
+    "(Q+10)/Math.pow(10,t)"
+   ],
+   "explain": "Екі санда да үтірді {j} орынға оңға жылжытамыз: {sa} : {sb} = {sc} : {m} = {s0}.",
+   "hints": [
+    "Үтірді екі санда да бірдей орынға жылжыт.",
+    "Үтірді екі санда да бірдей орынға жылжыт.",
+    "Үтірді екі санда да бірдей орынға жылжыт.",
+    "Бөлуді қайта тексер."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{sa} : {sb} бөліндісі қай өрнекке тең?",
+   "options": [
+    "{sc} : {m}",
+    "{sa} : {m}",
+    "{sc} : {sb}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі санда да үтірді {j} орынға оңға жылжытамыз: {sa} : {sb} = {sc} : {m} = {s0}."
+  }
+ ]
+}

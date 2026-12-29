@@ -1,0 +1,166 @@
+{
+ "id": "oc09-5",
+ "title": "Ондық не жай бөлшегі бар |ax ± b| = c теңдеуін шешу",
+ "source": "OC09.5 (3 кітап)",
+ "params": {
+  "k": {
+   "pick": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    1,
+    1.2,
+    1.5
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3.5,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "c": {
+   "pick": [
+    0.5,
+    1.2,
+    2.7,
+    3,
+    4,
+    4.8,
+    8
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "cn": {
+   "pick": [
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "cd": {
+   "pick": [
+    3,
+    6,
+    7
+   ]
+  },
+  "k2": {
+   "pick": [
+    2,
+    4,
+    5,
+    7
+   ]
+  },
+  "b2": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "pn": {
+   "pick": [
+    1,
+    3
+   ]
+  },
+  "pd": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  }
+ },
+ "where": [
+  "c!==b",
+  "cn<cd",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return Math.abs(x)})(cn,cd)===1",
+  "((x,y)=>{while(y){[x,y]=[y,x%y]}return Math.abs(x)})(pn,pd)===1"
+ ],
+ "derive": {
+  "s": "(x)=>String(Math.round(x*1e4)/1e4).replace('.', ',').replace('-', '−')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const m=n<0?'−':'';n=Math.abs(n);if(d===1)return m+n;const w=Math.floor(n/d);return m+(w?w:'')+'('+(n%d)+'/'+d+')'}",
+  "R": "(n,d)=>{const v=n/d;return Math.abs(v*100-Math.round(v*100))<1e-7?s(v):fr(n,d)}",
+  "D": "(x)=>Math.round(x*1e4)",
+  "U": "(r)=>{const u=[];r.forEach(p=>{if(!u.some(q=>Math.abs(q[0]/q[1]-p[0]/p[1])<1e-9))u.push(p)});return u.sort((a,b)=>a[0]/a[1]-b[0]/b[1])}",
+  "L": "(r,v)=>{const u=U(r);return u.length?u.map(p=>(v||'x')+' = '+R(p[0],p[1])).join('; '):'Шешімі жоқ'}",
+  "O": "(c,a)=>{const o=[c];for(const x of a.concat(['Шешімі жоқ','x = 0','x = 1','x = −1; x = 1','x = 2'])){if(o.length<4&&!o.includes(x))o.push(x)}return o}",
+  "co": "(a,v)=>(a===1?'':a===-1?'−':s(a))+(v||'x')",
+  "lin": "(a,b,v)=>b===0?co(a,v):co(a,v)+(b>0?' + ':' − ')+s(Math.abs(b))",
+  "rev": "(b,a,v)=>s(b)+(a>0?' + ':' − ')+co(Math.abs(a),v)",
+  "e": "['|'+lin(k,-b)+'|','|'+lin(k,b)+'|','|'+rev(b,-k)+'|'][f]",
+  "h": "f===1?-b:b",
+  "o1": "O(L([[D(h+c),D(k)],[D(h-c),D(k)]]), [L([[D(-h+c),D(k)],[D(-h-c),D(k)]]), 'x = '+R(D(h+c),D(k)), L([[D((h+c)*k),1e4],[D((h-c)*k),1e4]]), L([[D(c+h),1e4],[D(h-c),1e4]]), 'Шешімі жоқ'])",
+  "e2": "['|'+k2+'x − '+b2+'|','|'+rev(b2,-k2)+'|','|'+lin(k2,b2)+'|'][f]",
+  "h2": "f===2?-b2:b2",
+  "cf": "fr(cn,cd)",
+  "o2": "O(L([[h2*cd+cn,cd*k2],[h2*cd-cn,cd*k2]]), ['x = '+fr(h2*cd+cn,cd*k2), L([[-h2*cd+cn,cd*k2],[-h2*cd-cn,cd*k2]]), L([[h2+cn,k2],[h2-cn,k2]]), L([[(h2*cd+cn)*k2,cd],[(h2*cd-cn)*k2,cd]])])",
+  "rn": "r*pd+pn",
+  "pf": "fr(pn,pd)",
+  "rf": "fr(rn,pd)",
+  "o3": "O(L([[rn-pn,pd*m],[-rn-pn,pd*m]]), [L([[rn+pn,pd*m],[-rn+pn,pd*m]]), 'x = '+fr(rn-pn,pd*m), L([[rn,pd*m],[-rn,pd*m]]), L([[(rn-pn)*m,pd],[(-rn-pn)*m,pd]])])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e} = {c}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Өрнек = {c} немесе өрнек = −{c}. Ондық коэффициентке бөліп, екі түбірді табамыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e2} = {cf}",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Өрнек = {cf} немесе өрнек = −{cf}. Екі сызықтық теңдеуді шешеміз: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: |{m}x + {pf}| = {rf}",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{m}x + {pf} = {rf} немесе {m}x + {pf} = −{rf}. Жауабы: {o3.0}."
+  }
+ ]
+}

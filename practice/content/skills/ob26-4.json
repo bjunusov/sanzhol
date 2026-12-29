@@ -1,0 +1,90 @@
+{
+ "id": "ob26-4",
+ "title": "Алымы мен бөлгішті қысқартып бөлу",
+ "source": "OB26.4 (3 кітап)",
+ "params": {
+  "g": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    27
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "y": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    3,
+    35
+   ]
+  }
+ },
+ "where": [
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(x,y)===1",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(g*x,b)===1",
+  "g*x<=36",
+  "g*y<=90"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "sf": "({2:'ге',3:'ке',4:'ке',5:'ке',6:'ға',7:'ге',9:'ға',27:'ге'})[g]",
+  "a": "g*x",
+  "n": "g*y",
+  "d": "b*y",
+  "ans": "F(x,d)",
+  "w": "W(x,d,[[a*n,b],[x,b*n],[y,b*x],[d,x],[x,b]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте. Қысқартылған бөлшектің алымы мен бөлімін жаз.\n({a}/{b}) : {n}",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "x"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "d"
+    }
+   ],
+   "explain": "{a} және {n} сандарын {g}-{sf} қысқартамыз: {x} және {y}. Бөлімі: {b} · {y} = {d}. Жауабы {ans}.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "b*n",
+     "msg": "Алымы мен бөлгішті ортақ бөлгішке қысқарт."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есепте:\n({a}/{b}) : {n}",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a} және {n} сандарын {g}-{sf} қысқартамыз: {x} және {y}. Бөлімі: {b} · {y} = {d}. Жауабы {ans}."
+  }
+ ]
+}

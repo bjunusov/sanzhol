@@ -1,0 +1,118 @@
+{
+ "id": "oc11-10",
+ "title": "Модуль коэффициенті теріс теңсіздікті шешу",
+ "source": "OC11.10 (3 кітап)",
+ "params": {
+  "f": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "a": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "b": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    18
+   ]
+  },
+  "gt": {
+   "pick": [
+    0,
+    0,
+    1
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "f!==2||((q-m)%k===0&&q>m)"
+ ],
+ "derive": {
+  "S": "((v)=>String(Math.round(v*1e4)/1e4).replace('.',',').replace('-','−'))",
+  "Q": "((n,d)=>{if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}a=a||1;n=n/a;d=d/a;return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')})",
+  "LIN": "((a,b,x)=>(a===1?'':a===-1?'−':a<0?'−'+(-a):String(a))+x+(b>0?' + '+b:b<0?' − '+(-b):''))",
+  "IN": "((l,r,s)=>(s?'(':'[')+l+'; '+r+(s?')':']'))",
+  "OU": "((l,r,s)=>'(−∞; '+l+(s?')':']')+' ∪ '+(s?'(':'[')+r+'; +∞)')",
+  "UP": "((l,s)=>(s?'(':'[')+l+'; +∞)')",
+  "DN": "((r,s)=>'(−∞; '+r+(s?')':']'))",
+  "abs": "'|'+LIN(a,b,'x')+'|'",
+  "op": "gt?'>':'<'",
+  "rop": "gt?'<':'>'",
+  "e": "f===0?'−'+k+abs+' + '+m+' '+rop+' '+S(m-k*q) : f===1?m+' − '+k+abs+' '+rop+' '+S(m-k*q) : '('+m+' − '+abs+') : '+k+' '+rop+' '+S((m-q)/k)",
+  "q2": "f===2?q+m:k*q",
+  "lo": "(-q-b)/a",
+  "hi": "(q-b)/a",
+  "cnt": "gt?Math.floor(hi)-Math.ceil(lo)+1:Math.ceil(hi)-Math.floor(lo)-1",
+  "ok": "gt?OU(Q(-q-b,a),Q(q-b,a),true):IN(Q(-q-b,a),Q(q-b,a),true)",
+  "w1": "gt?IN(Q(-q-b,a),Q(q-b,a),true):OU(Q(-q-b,a),Q(q-b,a),true)",
+  "w2": "gt?OU(Q(-q2-b,a),Q(q2-b,a),true):IN(Q(-q2-b,a),Q(q2-b,a),true)",
+  "w3": "gt?UP(Q(q-b,a),true):DN(Q(q-b,a),true)",
+  "wt": "gt?'қанағаттандырмайтын':'қанағаттандыратын'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шеш: {e}",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{abs} модулін жалғыз қалдырамыз. Теріс санға бөлгенде таңба ауысады: {abs} {op} {q}. Жауабы: {ok}."
+  },
+  {
+   "type": "text",
+   "text": "{e} теңсіздігін түрлендіргенде қайсысы шығады?",
+   "options": [
+    "{abs} {op} {q}",
+    "{abs} {rop} {q}",
+    "{abs} {op} {q2}",
+    "{abs} {rop} {q2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Теріс санға бөлгенде теңсіздік таңбасы қарама-қарсыға ауысады."
+  },
+  {
+   "type": "number",
+   "text": "{e} теңсіздігін {wt} неше бүтін сан бар?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "{abs} {op} {q}. Бүтін сандар саны: {cnt}."
+  }
+ ]
+}

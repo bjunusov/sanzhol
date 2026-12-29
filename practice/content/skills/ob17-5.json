@@ -1,0 +1,116 @@
+{
+ "id": "ob17-5",
+ "title": "Аралас сандарды қосып, бөлшектен бүтін шығару",
+ "source": "3 кітап OB17.5 (Аралас сандарды қосып, бөлшектен бүтін шығару)",
+ "params": {
+  "d": {
+   "pick": [
+    3,
+    4,
+    5,
+    7,
+    9,
+    11,
+    19,
+    44,
+    56
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    55
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    55
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "z": {
+   "pick": [
+    0,
+    1,
+    2,
+    2,
+    2
+   ]
+  }
+ },
+ "where": [
+  "a<d && b<d",
+  "a+b>d"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "W1": "z==0?0:w",
+  "W2": "z==1?0:v",
+  "A": "M(W1,a,d)",
+  "B": "M(W2,b,d)",
+  "T": "W1+W2",
+  "s": "a+b",
+  "rm": "a+b-d",
+  "t": "(W1+W2)*d+a+b",
+  "rw": "Math.floor((t)/(d))",
+  "rn": "((t)%(d))/G((t)%(d),d)",
+  "rd": "(d)/G((t)%(d),d)",
+  "C": "S(t,d)",
+  "o": "W(t,d,[[t-d,d],[t+d,d],[T*d+s,2*d],[t-d+1,d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {A} + {B}. Жауабын аралас сан түрінде жаз (бөлшегін қысқарт).",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "({a}/{d}) + ({b}/{d}) = ({s}/{d}) = 1({rm}/{d}). Бүтінге 1 қосылады. Жауабы {C}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "T",
+     "msg": "Бөлшектерден шыққан 1-ді бүтінге қос."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қосындыны тап: {A} + {B}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлшектер қосындысы 1-ден артық, 1-ді бүтінге көшіреміз: {C}."
+  }
+ ]
+}

@@ -1,0 +1,214 @@
+{
+ "id": "ob15-1",
+ "title": "Бірі екіншісіне еселік бөлімді бөлшектерді қосу (жауабы қысқармайды)",
+ "source": "3 кітап OB15.1 (Бірі екіншісіне еселік бөлімді бөлшектерді қосу (жауабы қысқармайды))",
+ "params": {
+  "p": {
+   "pick": [
+    {
+     "d1": 2,
+     "d2": 8
+    },
+    {
+     "d1": 2,
+     "d2": 10
+    },
+    {
+     "d1": 4,
+     "d2": 8
+    },
+    {
+     "d1": 8,
+     "d2": 16
+    },
+    {
+     "d1": 5,
+     "d2": 15
+    },
+    {
+     "d1": 7,
+     "d2": 21
+    },
+    {
+     "d1": 10,
+     "d2": 20
+    },
+    {
+     "d1": 8,
+     "d2": 32
+    },
+    {
+     "d1": 9,
+     "d2": 27
+    },
+    {
+     "d1": 11,
+     "d2": 44
+    },
+    {
+     "d1": 5,
+     "d2": 25
+    },
+    {
+     "d1": 9,
+     "d2": 18
+    },
+    {
+     "d1": 6,
+     "d2": 24
+    },
+    {
+     "d1": 3,
+     "d2": 12
+    },
+    {
+     "d1": 7,
+     "d2": 35
+    },
+    {
+     "d1": 10,
+     "d2": 30
+    },
+    {
+     "d1": 17,
+     "d2": 51
+    },
+    {
+     "d1": 15,
+     "d2": 45
+    },
+    {
+     "d1": 21,
+     "d2": 63
+    },
+    {
+     "d1": 11,
+     "d2": 88
+    },
+    {
+     "d1": 6,
+     "d2": 18
+    },
+    {
+     "d1": 30,
+     "d2": 300
+    },
+    {
+     "d1": 9,
+     "d2": 36
+    },
+    {
+     "d1": 4,
+     "d2": 12
+    },
+    {
+     "d1": 3,
+     "d2": 15
+    },
+    {
+     "d1": 12,
+     "d2": 36
+    },
+    {
+     "d1": 50,
+     "d2": 100
+    }
+   ]
+  },
+  "k1": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "k2": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "op": {
+   "pick": [
+    1
+   ]
+  },
+  "sw": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "(function(){var d1=p.d1,d2=p.d2,s=(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d1,k1)*d2/d1+op*(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d2,k2);return s>0&&s%d2!=0&&(function g(x,y){return y?g(y,x%y):x})(s,d2)==1})()"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "d1": "p.d1",
+  "d2": "p.d2",
+  "a": "(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d1,k1)",
+  "b": "(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d2,k2)",
+  "k": "d2/d1",
+  "ak": "a*k",
+  "s": "(a*k+op*b)",
+  "z": "op>0?'+':'−'",
+  "q": "sw&&op>0?'('+b+'/'+d2+') + ('+a+'/'+d1+')':'('+a+'/'+d1+') '+z+' ('+b+'/'+d2+')'",
+  "rn": "(s)/G(s,d2)",
+  "rd": "(d2)/G(s,d2)",
+  "C": "S(s,d2)",
+  "o": "W(s,d2,[[a+op*b,d1+d2],[a+op*b,d2],[a+op*b,d1],[a*k-op*b,d2],[s+1,d2]])",
+  "J": "rn>rd?'('+rn+'/'+rd+') = '+C:C"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {q}. Жауабын қысқартылған жай бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Ортақ бөлім {d2}: ({a}/{d1}) = ({ak}/{d2}). Есептегенде ({s}/{d2}) шығады. Жауабы {J}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a+op*b",
+     "msg": "Алдымен ортақ бөлімге келтір: қосымша көбейткішті алымына да көбейт."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тап: {q}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлім {d2}: ({ak}/{d2}) {z} ({b}/{d2}) = ({s}/{d2}). Жауабы {C}."
+  },
+  {
+   "type": "choice",
+   "text": "{q} өрнегін есептеу үшін ({a}/{d1}) бөлшегінің қосымша көбейткіші қандай?",
+   "answer": "k",
+   "distractors": [
+    "d2-d1",
+    "d1",
+    "d2",
+    "k+1",
+    "k*2"
+   ],
+   "explain": "{d2} : {d1} = {k}."
+  }
+ ]
+}

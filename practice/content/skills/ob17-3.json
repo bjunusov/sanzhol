@@ -1,0 +1,96 @@
+{
+ "id": "ob17-3",
+ "title": "Бөлімдері бірдей аралас сандарды азайту (қарызсыз)",
+ "source": "3 кітап OB17.3 (Бөлімдері бірдей аралас сандарды азайту (қарызсыз))",
+ "params": {
+  "d": {
+   "pick": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    13,
+    19,
+    23
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    22
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    21
+   ]
+  },
+  "w": {
+   "int": [
+    3,
+    70
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    50
+   ]
+  }
+ },
+ "where": [
+  "a>b && a<d",
+  "w>v"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "A": "M(w,a,d)",
+  "B": "M(v,b,d)",
+  "T": "w-v",
+  "s": "a-b",
+  "rn": "(a-b)/G(a-b,d)",
+  "rd": "(d)/G(a-b,d)",
+  "rw": "w-v",
+  "C": "S((w-v)*d+a-b,d)",
+  "o": "W((w-v)*d+a-b,d,[[(w-v)*d+a+b,d],[(w+v)*d+a-b,d],[(w-v-1)*d+a-b,d],[(w-v+1)*d+a-b,d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {A} − {B}. Жауабын аралас сан түрінде жаз (бөлшегін қысқарт).",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Бүтіндері: {w} − {v} = {T}. Бөлшектері: ({a}/{d}) − ({b}/{d}) = ({s}/{d}). Жауабы {C}."
+  },
+  {
+   "type": "text",
+   "text": "Айырманы тап: {A} − {B}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүтіні мен бөлшегін бөлек азайтамыз: {C}."
+  }
+ ]
+}

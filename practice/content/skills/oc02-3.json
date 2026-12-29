@@ -1,0 +1,107 @@
+{
+ "id": "oc02-3",
+ "title": "Санды үш және одан көп бөлікке бөлу (жауабы бүтін)",
+ "source": "OC02.3 (3 кітап, қатынас және пропорция)",
+ "params": {
+  "len": {
+   "pick": [
+    3,
+    3,
+    3,
+    3,
+    4,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    10
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    30
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const t=[a,b,c,d,e].slice(0,len);const s=t.reduce((x,y)=>x+y,0); const G=(x,y)=>y?G(y,x%y):x; return t.reduce((x,y)=>G(x,y))===1 && new Set(t).size>=2 && s*k>=30 && s*k<=500})()"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){[a,b]=[b,a%b]}return a}",
+  "R": "(...t)=>{const g=t.reduce((x,y)=>G(x,y));return t.map(x=>x/g).join(' : ')}",
+  "W": "(ans,list)=>{const out=[];for(const s of list){if(s&&!/(^| )(-\\S*|0)(;| |$)/.test(s)&&s!==ans&&!out.includes(s))out.push(s)}return out.slice(0,3)}",
+  "t": "[a,b,c,d,e].slice(0,len)",
+  "r": "t.join(' : ')",
+  "s": "t.reduce((x,y)=>x+y,0)",
+  "N": "s*k",
+  "u": "t.map(x=>x*k)",
+  "ans": "u.join('; ')",
+  "hi": "Math.max(...t)*k",
+  "lo": "Math.min(...t)*k",
+  "plus": "t.join(' + ')",
+  "w": "W(ans,[t.map(x=>x*(k+1)).join('; '), u.slice().reverse().join('; '), t.map((x,i)=>i===0?x*k+k:i===1?x*k-k:x*k).join('; '), t.map((x,i)=>i===0?x*k+1:i===len-1?x*k-1:x*k).join('; '), u.map((x,i)=>u[(i+1)%len]).join('; '), t.map(x=>x*(k-1)).join('; ')])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{N} санын {r} қатынасында бөл. Бөліктерді ретімен көрсет.",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлығы {s} үлес. Бір үлес: {N} : {s} = {k}. Бөліктер: {ans}."
+  },
+  {
+   "type": "number",
+   "text": "{N} санын {r} қатынасында бөлді. Ең үлкен және ең кіші бөліктерді тап.",
+   "fields": [
+    {
+     "answer": "hi",
+     "label": "Ең үлкен бөлік"
+    },
+    {
+     "answer": "lo",
+     "label": "Ең кіші бөлік"
+    }
+   ],
+   "explain": "Бір үлес: {N} : ({plus}) = {k}. Ең үлкені {hi}, ең кішісі {lo}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Бір үлесті тауып қана қоймай, қатынастың мүшесіне көбейту керек."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "id": "ob25-4",
+ "title": "Натурал санды аралас санға бөлу",
+ "source": "OB25.4 (3 кітап)",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    20
+   ]
+  }
+ },
+ "where": [
+  "p<q",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(p,q)===1",
+  "(m*q+p)*t<=200",
+  "u%(m*q+p)!==0"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "I": "m*q+p",
+  "a": "I*t",
+  "s": "q*t",
+  "ans": "F(u*q,I)",
+  "w": "W(u*q,I,[[u*I,q],[I,u*q],[u,m],[u*q,m*q]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте:\n{a} : {m}({p}/{q})",
+   "fields": [
+    {
+     "answer": "s"
+    }
+   ],
+   "explain": "{m}({p}/{q}) = ({I}/{q}). {a} : ({I}/{q}) = {a} · ({q}/{I}) = {s}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t",
+     "msg": "{q} санына көбейтуді ұмыттың."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Есепте:\n{a} : {m}({p}/{q})",
+   "answer": "s",
+   "distractors": [
+    "a*I/q",
+    "a/m",
+    "t",
+    "s+q",
+    "a*q/(m*p+q)",
+    "s-1"
+   ],
+   "hints": [
+    "Аралас санды бұрыс бөлшекке айналдырып, аудар.",
+    "Бөлшек бөлігін де ескеру керек.",
+    "{q} санына көбейтуді ұмыттың."
+   ],
+   "explain": "{m}({p}/{q}) = ({I}/{q}), {a} · ({q}/{I}) = {s}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте:\n{u} : {m}({p}/{q})",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{m}({p}/{q}) = ({I}/{q}). {u} · ({q}/{I}) = {ans}."
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "id": "ob13-5",
+ "title": "Нәтижесі теріс болатын өрнекті есептеу",
+ "source": "3 кітап OB13.5 (Нәтижесі теріс болатын өрнекті есептеу)",
+ "params": {
+  "p": {
+   "pick": [
+    {
+     "d1": 15,
+     "d2": 5
+    },
+    {
+     "d1": 8,
+     "d2": 12
+    },
+    {
+     "d1": 12,
+     "d2": 15
+    },
+    {
+     "d1": 18,
+     "d2": 12
+    },
+    {
+     "d1": 3,
+     "d2": 6
+    },
+    {
+     "d1": 4,
+     "d2": 8
+    },
+    {
+     "d1": 9,
+     "d2": 6
+    },
+    {
+     "d1": 10,
+     "d2": 4
+    },
+    {
+     "d1": 5,
+     "d2": 10
+    },
+    {
+     "d1": 7,
+     "d2": 14
+    }
+   ]
+  },
+  "k1": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "k2": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "K": {
+   "int": [
+    12,
+    45
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "f": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "(function(){var d1=p.d1,d2=p.d2,n1=(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d1,k1),n2=(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d2,k2),L=(function(a,b){return a*b/(function g(x,y){return y?g(y,x%y):x})(a,b)})(d1,d2),v=(f==0? a*L+n1*L/d1+b*L+n2*L/d2-K*L : f==1? n1*L/d1-K*L+a*L+n2*L/d2 : f==2? -(a*L+n1*L/d1)+n2*L/d2-K*L : a*L+n1*L/d1-K*L+b*L+n2*L/d2);return v<-L&&(-v)%L!=0})()"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "d1": "p.d1",
+  "d2": "p.d2",
+  "n1": "(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d1,k1)",
+  "n2": "(function(d,k){var u=[];for(var i=1;i<d;i++)if((function g(x,y){return y?g(y,x%y):x})(i,d)==1)u.push(i);return u[k%u.length]})(d2,k2)",
+  "L": "(function(a,b){return a*b/(function g(x,y){return y?g(y,x%y):x})(a,b)})(d1,d2)",
+  "v": "(f==0? a*L+n1*L/d1+b*L+n2*L/d2-K*L : f==1? n1*L/d1-K*L+a*L+n2*L/d2 : f==2? -(a*L+n1*L/d1)+n2*L/d2-K*L : a*L+n1*L/d1-K*L+b*L+n2*L/d2)",
+  "e": "(f==0? M(a,n1,d1)+' + '+M(b,n2,d2)+' − '+K : f==1? '('+n1+'/'+d1+') − '+K+' + '+M(a,n2,d2) : f==2? '−'+M(a,n1,d1)+' + ('+n2+'/'+d2+') − '+K : M(a,n1,d1)+' − '+K+' + '+M(b,n2,d2))",
+  "z": "-v",
+  "rw": "Math.floor((z)/(L))",
+  "rn": "((z)%(L))/G((z)%(L),L)",
+  "rd": "(L)/G((z)%(L),L)",
+  "C": "S(v,L)",
+  "o": "W(v,L,[[-v,L],[v-L,L],[v+L,L],[v-2*n2*L/d2,L],[v+2*n2*L/d2,L]])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тап: {e}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Оң және теріс сандарды бөлек қосамыз. Теріс санның модулі үлкен, сондықтан жауабы теріс: {C}."
+  },
+  {
+   "type": "number",
+   "text": "{e} өрнегінің мәні теріс сан. Минус таңбасынан кейін тұрған аралас санды жаз.",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Өрнектің мәні {C}. Модулі үлкен санның таңбасы қойылады."
+  }
+ ]
+}

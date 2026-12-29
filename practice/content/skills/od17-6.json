@@ -1,0 +1,126 @@
+{
+ "id": "od17-6",
+ "title": "Төрт және одан көп ондық таңбалы санды айналдыру",
+ "source": "3 кітап (OD17.6)",
+ "params": {
+  "w": {
+   "int": [
+    1,
+    19
+   ]
+  },
+  "F": {
+   "int": [
+    1,
+    99999
+   ]
+  },
+  "k": {
+   "pick": [
+    4,
+    4,
+    5
+   ]
+  },
+  "G": {
+   "int": [
+    1,
+    999
+   ]
+  }
+ },
+ "where": [
+  "F%10!==0",
+  "F<Math.pow(10,k)",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t;}return a;})(F,Math.pow(10,k))>=(k===4?4:2)",
+  "G%10!==0",
+  "G<Math.pow(10,4)",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t;}return a;})(G,Math.pow(10,4))>1"
+ ],
+ "derive": {
+  "s": "(n,k) => k<=0 ? String(n*Math.pow(10,-k)) : (n/Math.pow(10,k)).toFixed(k).replace(/(\\.\\d*?)0+$/,'$1').replace(/\\.$/,'').replace('.', ',')",
+  "g": "(a,b) => { while (b) { const t=a%b; a=b; b=t; } return a; }",
+  "uq": "(l) => { const val = (x) => String(x).split(' + ').reduce((t,p) => { const m = p.match(/^(\\d+)?\\((\\d+)\\/(\\d+)\\)$/); return t + (m ? (+(m[1]||0)) + m[2]/m[3] : Number(p.replace(',','.'))); }, 0); const out=[]; for (const x of l) if (!out.some(y => Math.abs(val(y)-val(x)) < 1e-10 && (String(x).indexOf(' + ')<0 || y===x))) out.push(x); return out.slice(0,4); }",
+  "P": "Math.pow(10,k)",
+  "x": "s(w*Math.pow(10,k)+F,k)",
+  "c": "g(F,Math.pow(10,k))",
+  "a": "F/c",
+  "b": "P/c",
+  "W": "w>0 ? String(w) : ''",
+  "ans": "W+'('+a+'/'+b+')'",
+  "raw": "W+'('+F+'/'+P+')'",
+  "opts": "uq([ans, P>10 ? W+'('+F+'/'+(P/10)+')' : W+'('+a+'/'+(b+2)+')', W+'('+F+'/'+(P*10)+')', W+'('+a+'/'+(b*10)+')', w>0 ? '('+a+'/'+b+')' : '('+b+'/'+(b+a)+')', W+'('+a+'/'+(b+1)+')', W+'('+(a+1)+'/'+b+')'])",
+  "eqs": "opts.map(o => x+' = '+o)",
+  "mid": "c>1 ? raw+' = ' : ''",
+  "P2": "Math.pow(10,4)",
+  "x2": "s(G,4)",
+  "c2": "g(G,P2)",
+  "a2": "G/c2",
+  "b2": "P2/c2",
+  "opts2": "uq(['('+a2+'/'+b2+')', '('+G+'/'+(P2/10)+')', '('+G+'/'+(P2*10)+')', '('+a2+'/'+(b2*10)+')', '('+a2+'/'+(b2+1)+')', '('+(a2+1)+'/'+b2+')'])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Аралас санға айналдырып, бөлшек бөлігін қысқартыңыз: {x}",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "w"
+    },
+    {
+     "label": "Алымы",
+     "answer": "a"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "b"
+    }
+   ],
+   "explain": "{x} = {mid}{ans}.",
+   "mistakes": [
+    {
+     "field": 2,
+     "answer": "c>1 ? P : -1",
+     "msg": "Бөлшекті соңына дейін қысқартыңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{x} санына тең, қысқартылған аралас санды таңдаңыз.",
+   "options": [
+    "{opts.0}",
+    "{opts.1}",
+    "{opts.2}",
+    "{opts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x} = {mid}{ans}."
+  },
+  {
+   "type": "text",
+   "text": "Дұрыс теңдікті таңдаңыз.",
+   "options": [
+    "{eqs.0}",
+    "{eqs.1}",
+    "{eqs.2}",
+    "{eqs.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x} = {mid}{ans}."
+  },
+  {
+   "type": "text",
+   "text": "{x2} санына тең, қысқартылған жай бөлшекті таңдаңыз.",
+   "options": [
+    "{opts2.0}",
+    "{opts2.1}",
+    "{opts2.2}",
+    "{opts2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x2} = ({G}/{P2}) = ({a2}/{b2})."
+  }
+ ]
+}

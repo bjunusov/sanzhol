@@ -1,0 +1,152 @@
+{
+ "id": "ob27-3",
+ "title": "Бөлшекті бөлшекке бөліп, екі жұпты қысқарту",
+ "source": "OB27.3 (3 кітап)",
+ "params": {
+  "g": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "g2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "h2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "u2": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "y2": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "g*u<h*x",
+  "g*v<h*y",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(g*u,h*x)===1",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(g*v,h*y)===1",
+  "(u*y)%(x*v)!==0",
+  "g2*u2<h2",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(g2*u2,h2)===1",
+  "((a,b)=>{while(b){const t=a%b;a=b;b=t}return a})(g2,h2*y2)===1"
+ ],
+ "derive": {
+  "G": "(a,b)=>{while(b){const t=a%b;a=b;b=t}return a}",
+  "F": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r===0?String(w):(w?w:'')+'('+r+'/'+d+')'}",
+  "W": "(n,d,c)=>{const a=F(n,d),o=[];for(const [x,y] of c.concat([[n+1,d],[n,d+1],[n+d,d],[n+2,d],[n,d+2]])){if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y)))continue;const s=F(x,y);if(s!==a&&!o.includes(s))o.push(s);if(o.length===3)break}return o}",
+  "a": "g*u",
+  "b": "h*x",
+  "c": "g*v",
+  "d": "h*y",
+  "a2": "g2*u2",
+  "d2": "h2*y2",
+  "s": "u2*y2",
+  "g": "G(a*d,b*c)",
+  "N": "a*d/g",
+  "D": "b*c/g",
+  "ans": "F(N,D)",
+  "w": "W(N,D,[[a*c,b*d],[D,N],[b*d,a*c],[N,D*2]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте. Жауабын қысқартылған бөлшек түрінде жаз (бұрыс бөлшек болуы мүмкін).\n({a}/{b}) : ({c}/{d})",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "N"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "D"
+    }
+   ],
+   "explain": "({a}/{b}) · ({d}/{c}), екі жұпты қысқартып, {ans} шығады.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a*c/G(a*c,b*d)",
+     "msg": "Екінші бөлшекті аударып көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "D",
+     "msg": "Екінші бөлшекті ғана аудар, біріншісін емес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Есепте:\n({a}/{b}) : ({c}/{d})",
+   "options": [
+    "{ans}",
+    "{w.0}",
+    "{w.1}",
+    "{w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "({a}/{b}) · ({d}/{c}), екі жұпты қысқартып, {ans} шығады."
+  },
+  {
+   "type": "choice",
+   "text": "Есепте:\n({a2}/{h2}) : ({g2}/{d2})",
+   "answer": "s",
+   "distractors": [
+    "a2*g2/(h2*d2)",
+    "u2",
+    "y2",
+    "s+1",
+    "h2*g2/(a2*d2)",
+    "s*g2"
+   ],
+   "hints": [
+    "Екінші бөлшекті аударып көбейт."
+   ],
+   "explain": "({a2}/{h2}) · ({d2}/{g2}) = {s}."
+  }
+ ]
+}

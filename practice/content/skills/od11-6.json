@@ -1,0 +1,89 @@
+{
+ "id": "od11-6",
+ "title": "Ондық бөлшекті квадраттау",
+ "source": "OD11.6 (Ондық бөлшекті квадраттау)",
+ "params": {
+  "m": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    15,
+    25,
+    57
+   ]
+  },
+  "i": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "i<=3||m<10",
+  "m<10||i<=3",
+  "m!=2||i>1"
+ ],
+ "derive": {
+  "sa": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m,i)",
+  "q": "m*m",
+  "z": "2*i",
+  "s0": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*m,2*i)",
+  "s1": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*m,i)",
+  "s2": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*2,i)",
+  "s3": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*m,2*i+1)",
+  "s4": "((m,d)=>{if(d<=0)return String(m*Math.pow(10,-d));const s=String(m).padStart(d+1,'0');return (s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'')})(m*m,2*i-1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есепте: {sa}²",
+   "options": [
+    "{s0}",
+    "{s4}",
+    "{s3}",
+    "{s2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{sa}² = {sa} · {sa}. {m} · {m} = {q}, үтірден кейін {z} цифр болуы керек: {s0}."
+  },
+  {
+   "type": "number",
+   "text": "{sa}² мәнінде үтірден кейін неше цифр болады?",
+   "fields": [
+    {
+     "answer": "z"
+    }
+   ],
+   "explain": "{sa}² = {sa} · {sa}. {m} · {m} = {q}, үтірден кейін {z} цифр болуы керек: {s0}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "i",
+     "msg": "Квадраттағанда үтірден кейінгі цифрлар саны екі есе артады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{sa}² = {s0}",
+    "{sa}² = {s4}",
+    "{sa}² = {s3}",
+    "{sa}² = {s2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{sa}² = {sa} · {sa}. {m} · {m} = {q}, үтірден кейін {z} цифр болуы керек: {s0}."
+  }
+ ]
+}

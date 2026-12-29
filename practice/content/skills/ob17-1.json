@@ -1,0 +1,118 @@
+{
+ "id": "ob17-1",
+ "title": "Бөлімдері бірдей аралас сандарды қосу (бөлшегі 1-ден аспайды)",
+ "source": "3 кітап OB17.1 (Бөлімдері бірдей аралас сандарды қосу (бөлшегі 1-ден аспайды))",
+ "params": {
+  "d": {
+   "pick": [
+    3,
+    4,
+    5,
+    7,
+    9,
+    11,
+    12,
+    13,
+    15,
+    17,
+    19,
+    23,
+    57
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    50
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    50
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    99
+   ]
+  },
+  "v": {
+   "int": [
+    0,
+    99
+   ]
+  },
+  "big": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    100
+   ]
+  }
+ },
+ "where": [
+  "a+b<d",
+  "(function g(x,y){return y?g(y,x%y):x})(a+b,d)==1"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "W1": "w*big+(big>1?v:0)",
+  "W2": "v*big",
+  "A": "M(W1,a,d)",
+  "B": "M(W2,b,d)",
+  "s": "a+b",
+  "T": "W1+W2",
+  "rw": "W1+W2",
+  "rn": "a+b",
+  "rd": "d",
+  "C": "S((W1+W2)*d+a+b,d)",
+  "o": "W((W1+W2)*d+a+b,d,[[T*d+a+b,2*d],[(T+1)*d+a+b,d],[T*d+Math.abs(a-b),d],[(T-1)*d+a+b,d]])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {A} + {B}. Жауабын аралас сан түрінде жаз.",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "rw"
+    },
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Бүтіндері: {W1} + {W2} = {T}. Бөлшектері: ({a}/{d}) + ({b}/{d}) = ({s}/{d}). Жауабы {C}.",
+   "mistakes": [
+    {
+     "field": 2,
+     "answer": "2*d",
+     "msg": "Бөлімдері қосылмайды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қосындыны тап: {A} + {B}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүтіні мен бөлшегін бөлек қосамыз: {C}."
+  }
+ ]
+}

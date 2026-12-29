@@ -1,0 +1,102 @@
+{
+ "id": "ob14-8",
+ "title": "Бөлімдері бірдей бөлшектерді жақшамен есептеу",
+ "source": "3 кітап OB14.8 (Бөлімдері бірдей бөлшектерді жақшамен есептеу)",
+ "params": {
+  "f": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "d": {
+   "pick": [
+    4,
+    5,
+    6,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    30
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "one": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "(function(c2){var s=f==0?a-b-c2:f==1?a+b-c2:a-b+c2;return s>0&&s%d!=0&&a<2*d&&b<d&&c2<d&&(f!=2||b>c2)})(f==0&&one&&b<d?d-b:c)"
+ ],
+ "derive": {
+  "G": "(function g(x,y){return y?g(y,x%y):x})",
+  "S": "(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')})",
+  "M": "(function(w,n,d){return (w?w:'')+'('+n+'/'+d+')'})",
+  "W": "(function(cn,cd,c){var S=(function(n,d){var s=n<0?'−':'';n=Math.abs(n);var g=(function g(x,y){return y?g(y,x%y):x})(n,d);n/=g;d/=g;var w=Math.floor(n/d),r=n%d;return s+(r==0?''+w:(w?w:'')+'('+r+'/'+d+')')});var seen=[cn/cd],out=[];c=c.concat([[cn+1,cd],[cn+2,cd],[cn+cd,cd],[cn+3,cd]]);for(var i=0;i<c.length&&out.length<3;i++){var n=c[i][0],d=c[i][1];if(!n||!(d>0))continue;var v=n/d;if(seen.some(function(s){return Math.abs(s-v)<1e-9}))continue;seen.push(v);out.push(S(n,d))}return out})",
+  "c2": "f==0&&one&&b<d?d-b:c",
+  "A": "'('+a+'/'+d+')'",
+  "B": "'('+b+'/'+d+')'",
+  "C_": "'('+c2+'/'+d+')'",
+  "q": "(f==0? A+' − ('+B+' + '+C_+')' : f==1? '('+A+' + '+B+') − '+C_ : A+' − ('+B+' − '+C_+')')",
+  "s": "f==0?a-b-c2:f==1?a+b-c2:a-b+c2",
+  "in_": "f==0?b+c2:f==1?a+b:b-c2",
+  "h": "f==2?a+' − '+in_:f==1?in_+' − '+c2:a+' − '+in_",
+  "rn": "(s)/G(s,d)",
+  "rd": "(d)/G(s,d)",
+  "C": "S(s,d)",
+  "o": "W(s,d,[[a-b+c2,d],[a-b-c2,d],[a+b-c2,d],[a+b+c2,d],[s,2*d]])",
+  "J": "rn>rd?'('+rn+'/'+rd+') = '+C:C"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {q}. Жауабын қысқартылған жай бөлшек түрінде жаз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "Алдымен жақшаны есептейміз: ({in_}/{d}). Сонда алымы {h} = {s}. Жауабы {J}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін тап: {q}",
+   "options": [
+    "{C}",
+    "{o.0}",
+    "{o.1}",
+    "{o.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жақшаның ішінде ({in_}/{d}) шығады. Жауабы {C}."
+  }
+ ]
+}

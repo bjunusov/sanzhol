@@ -1,0 +1,75 @@
+{
+ "id": "od16-1",
+ "title": "Бөлімі 10, 100, 1000 болатын бөлшекті жазу",
+ "source": "3 кітап (OD16.1)",
+ "params": {
+  "k": {
+   "pick": [
+    1,
+    2,
+    3,
+    3,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    999
+   ]
+  }
+ },
+ "where": [
+  "n<Math.pow(10,k)",
+  "n%10!==0"
+ ],
+ "derive": {
+  "s": "(n,k) => k<=0 ? String(n*Math.pow(10,-k)) : (n/Math.pow(10,k)).toFixed(k).replace(/(\\.\\d*?)0+$/,'$1').replace(/\\.$/,'').replace('.', ',')",
+  "g": "(a,b) => { while (b) { const t=a%b; a=b; b=t; } return a; }",
+  "uq": "(l) => { const val = (x) => String(x).split(' + ').reduce((t,p) => { const m = p.match(/^(\\d+)?\\((\\d+)\\/(\\d+)\\)$/); return t + (m ? (+(m[1]||0)) + m[2]/m[3] : Number(p.replace(',','.'))); }, 0); const out=[]; for (const x of l) if (!out.some(y => Math.abs(val(y)-val(x)) < 1e-10 && (String(x).indexOf(' + ')<0 || y===x))) out.push(x); return out.slice(0,4); }",
+  "den": "Math.pow(10,k)",
+  "P": "Math.pow(10,k)",
+  "f": "'('+n+'/'+den+')'",
+  "opts": "uq([s(n,k), s(n,k-1), s(n,k+1), s(n,k-2), s(n,k+2)])",
+  "eqs": "opts.map(o => f+' = '+o)",
+  "ans": "s(n*P/den, k)",
+  "num": "n*P/den",
+  "mult": "P/den"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Ондық бөлшек түрінде жазыңыз: {f}",
+   "options": [
+    "{opts.0}",
+    "{opts.1}",
+    "{opts.2}",
+    "{opts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімінде неше нөл болса, үтірден кейін сонша цифр болады: {f} = {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Дұрыс теңдікті таңдаңыз.",
+   "options": [
+    "{eqs.0}",
+    "{eqs.1}",
+    "{eqs.2}",
+    "{eqs.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімінде неше нөл болса, үтірден кейін сонша цифр болады: {f} = {ans}."
+  },
+  {
+   "type": "number",
+   "text": "{f} бөлшегін ондық бөлшекпен жазғанда, үтірден кейін неше цифр болады?",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "Бөлімінде неше нөл болса, үтірден кейін сонша цифр болады: {f} = {ans}."
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "id": "od18-6",
+ "title": "10-ның дәрежесіне көбейтіп не бөліп (не азайтып), дөңгелектеу",
+ "source": "3 кітап (OD18.6)",
+ "params": {
+  "o": {
+   "pick": [
+    {
+     "t": "· 0,01",
+     "e": -2
+    },
+    {
+     "t": "· 0,1",
+     "e": -1
+    },
+    {
+     "t": "· 1000",
+     "e": 3
+    },
+    {
+     "t": "· 100",
+     "e": 2
+    },
+    {
+     "t": ": 0,01",
+     "e": 2
+    },
+    {
+     "t": ": 0,001",
+     "e": 3
+    },
+    {
+     "t": ": 0,00001",
+     "e": 5
+    },
+    {
+     "t": ": 100",
+     "e": -2
+    }
+   ]
+  },
+  "N": {
+   "int": [
+    1001,
+    999999
+   ]
+  },
+  "sx": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    -4,
+    6
+   ]
+  },
+  "M": {
+   "int": [
+    200001,
+    9999999
+   ]
+  },
+  "j": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    4
+   ]
+  }
+ },
+ "where": [
+  "N%10!==0",
+  "M%10!==0",
+  "p+sx-o.e>=1",
+  "N*Math.pow(10,o.e-sx)>=Math.pow(10,p)",
+  "N*Math.pow(10,o.e-sx)<Math.pow(10,p+5)",
+  "N/Math.pow(10,sx)<1000"
+ ],
+ "derive": {
+  "s": "(n,k) => k<=0 ? String(n*Math.pow(10,-k)) : (n/Math.pow(10,k)).toFixed(k).replace(/(\\.\\d*?)0+$/,'$1').replace(/\\.$/,'').replace('.', ',')",
+  "g": "(a,b) => { while (b) { const t=a%b; a=b; b=t; } return a; }",
+  "uq": "(l) => { const val = (x) => String(x).split(' + ').reduce((t,p) => { const m = p.match(/^(\\d+)?\\((\\d+)\\/(\\d+)\\)$/); return t + (m ? (+(m[1]||0)) + m[2]/m[3] : Number(p.replace(',','.'))); }, 0); const out=[]; for (const x of l) if (!out.some(y => Math.abs(val(y)-val(x)) < 1e-10 && (String(x).indexOf(' + ')<0 || y===x))) out.push(x); return out.slice(0,4); }",
+  "Q": "(N,D,p,m) => { const n = p<0 ? N*Math.pow(10,-p) : N, d = p<0 ? D : D*Math.pow(10,p); return m===0 ? Math.floor((2*n+d)/(2*d)) : m===1 ? Math.floor(n/d) : Math.ceil(n/d); }",
+  "fm": "(q,p) => p<0 ? (q/Math.pow(10,-p)).toFixed(-p).replace('.', ',') : String(q*Math.pow(10,p))",
+  "ro": "(N,D,p) => { const q = Q(N,D,p,0), other = Q(N,D,p,1)===q ? Q(N,D,p,2) : Q(N,D,p,1); return uq([fm(q,p), fm(other,p), fm(Q(N,D,p-1,0),p-1), fm(Q(N,D,p+1,0),p+1), fm(Q(N,D,p-1,1),p-1), fm(q+1,p), fm(q+2,p), fm(q+3,p)].filter(x => Number(x.replace(',','.'))!==0)); }",
+  "x": "s(N,sx)",
+  "sc": "sx-o.e",
+  "A": "N*Math.pow(10,Math.max(0,-sc))",
+  "B": "Math.pow(10,Math.max(0,sc))",
+  "res": "s(N,sc)",
+  "pl": "({'-4':'он мыңдық үлеске','-3':'мыңдық үлеске','-2':'жүздік үлеске','-1':'ондық үлеске','0':'бірлікке','1':'ондыққа','2':'жүздікке','3':'мыңдыққа','4':'он мыңдыққа','5':'жүз мыңдыққа','6':'миллиондыққа'})[String(p)]",
+  "opts": "ro(A,B,p)",
+  "ans": "opts[0]",
+  "sub": "[{t:'0,01',c:1000},{t:'0,1',c:10000},{t:'0,001',c:100},{t:'1',c:100000}][j]",
+  "y": "s(M,5)",
+  "M2": "M-sub.c",
+  "res2": "s(M2,5)",
+  "opts2": "ro(M2,100000,-q)",
+  "ans2": "opts2[0]",
+  "pl2": "({'-4':'он мыңдық үлеске','-3':'мыңдық үлеске','-2':'жүздік үлеске','-1':'ондық үлеске','0':'бірлікке','1':'ондыққа','2':'жүздікке','3':'мыңдыққа','4':'он мыңдыққа','5':'жүз мыңдыққа','6':'миллиондыққа'})[String((-q))]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{x} {o.t} өрнегінің мәнін {pl} дейін дөңгелектеңіз.",
+   "options": [
+    "{opts.0}",
+    "{opts.1}",
+    "{opts.2}",
+    "{opts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x} {o.t} = {res} ≈ {ans}."
+  },
+  {
+   "type": "text",
+   "text": "{x} {o.t} өрнегінің мәнін {pl} дейін дөңгелектеңіз.",
+   "options": [
+    "{opts.0}",
+    "{opts.1}",
+    "{opts.2}",
+    "{opts.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен үтірді жылжытамыз: {res}. Содан кейін дөңгелектейміз: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "{y} − {sub.t} өрнегінің мәнін {pl2} дейін дөңгелектеңіз.",
+   "options": [
+    "{opts2.0}",
+    "{opts2.1}",
+    "{opts2.2}",
+    "{opts2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{y} − {sub.t} = {res2} ≈ {ans2}."
+  }
+ ]
+}

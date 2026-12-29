@@ -1,0 +1,73 @@
+{
+ "id": "od20-3",
+ "title": "Бүтін бөлігі бар таза периодты бөлшекті айналдыру",
+ "source": "3 кітап: OD20.3",
+ "params": {
+  "w": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    1,
+    2,
+    2,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    998
+   ]
+  },
+  "u": {
+   "int": [
+    0,
+    9
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const pre='';if(p>=10**m-1)return {ok:false};const per=pad(p,m);if(!prim(per))return {ok:false};const x=num(w,pre,per);const all=Number(pre+per),head=Number(pre||0),K=pre.length,M=per.length;\nconst full=(a,b)=>F(w*b+a,b);\nconst c=[full(all,10**(K+M)),full(all,10**(K+M)-1),full(all-head,10**(K+M)-1),full(Number(per),10**M-1),full(all,Number('9'.repeat(M)+'0'.repeat(K))),full(all-head,Number('9'.repeat(M+K))),full(Number(per),10**(K+M)-10**K),full(Number(per),10**M),F(Number(String(w||'')+pre+per),10**M-1),full(all-head,10**(K+M)),F(w*(10**(M+1)-10**M)+Number(per),10**(M+1)-10**M),F(w*(10**M+1)+Number(per),10**M+1),F(Number('9'.repeat(M)),Number(per)),F(w*90+all,90)].map(y=>[mix(y),y]);\nconst o=opts(mix(x.v),x.v,c,u);const W=Math.floor(x.v[0]/x.v[1]),n=x.v[0]%x.v[1],d=x.v[1];\nconst rule=!K?'Алымына периодты ('+per+') жазамыз, бөліміне периодта неше цифр болса, сонша 9 жазамыз'+(w?', бүтін бөлігі сақталады.':'.'):'Алымы: '+all+' − '+head+' = '+(all-head)+'. Бөлімі: '+'9'.repeat(M)+'0'.repeat(K)+' (периодта '+M+' цифр, периодқа дейін '+K+' цифр).';return {ok:!!o&&n>0,o:o,s:x.s,ans:mix(x.v),rule:rule,W:W,n:n,d:d}})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const F=(n,d)=>{d=d===undefined?1:d;const k=g(n,d)||1;return [n/k,d/k]};const add=(x,y)=>F(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const sub=(x,y)=>F(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);const mul=(x,y)=>F(x[0]*y[0],x[1]*y[1]);const div=(x,y)=>F(x[0]*y[1],x[1]*y[0]);const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];const dec=(x)=>{const d=x[1];let r=x[0]%d,digs='';const at=new Map();while(r&&!at.has(r)&&digs.length<40){at.set(r,digs.length);r*=10;digs+=Math.floor(r/d);r%=d}const w=Math.floor(x[0]/d),i=r?at.get(r):digs.length,pre=digs.slice(0,i),per=r?digs.slice(i):'';return {w:w,pre:pre,per:per,s:w+(digs?',':'')+pre+(per?'('+per+')':'')}};const val=(w,pre,per)=>{const k=10**pre.length;if(!per)return F(w*k+Number(pre||0),k);const m=10**per.length-1;return F((w*k+Number(pre||0))*m+Number(per),k*m)};const num=(w,pre,per)=>({s:w+(pre||per?',':'')+pre+(per?'('+per+')':''),v:val(w,pre,per),w:w,pre:pre,per:per});const pad=(n,k)=>String(n).padStart(k,'0');const prim=(s)=>{for(let l=1;l<s.length;l++)if(s.length%l===0&&s.slice(0,l).repeat(s.length/l)===s)return false;return true};const mix=(x)=>x[1]===1?String(x[0]):(x[0]>x[1]?Math.floor(x[0]/x[1])+'('+(x[0]%x[1])+'/'+x[1]+')':'('+x[0]+'/'+x[1]+')');const opts=(s,v,c,rot)=>{const ok=[];for(const [t,y] of c){if(t===s||ok.includes(t))continue;if(y&&(eq(y,v)||y[0]<=0))continue;ok.push(t)}if(ok.length<3)return null;const a=rot%ok.length;const r=ok.slice(a).concat(ok.slice(0,a));return [s,r[0],r[1],r[2]]};const pre='';if(p>=10**m-1)return {ok:false};const per=pad(p,m);if(!prim(per))return {ok:false};const x=num(w,pre,per);const all=Number(pre+per),head=Number(pre||0),K=pre.length,M=per.length;\nconst full=(a,b)=>F(w*b+a,b);\nconst c=[full(all,10**(K+M)),full(all,10**(K+M)-1),full(all-head,10**(K+M)-1),full(Number(per),10**M-1),full(all,Number('9'.repeat(M)+'0'.repeat(K))),full(all-head,Number('9'.repeat(M+K))),full(Number(per),10**(K+M)-10**K),full(Number(per),10**M),F(Number(String(w||'')+pre+per),10**M-1),full(all-head,10**(K+M)),F(w*(10**(M+1)-10**M)+Number(per),10**(M+1)-10**M),F(w*(10**M+1)+Number(per),10**M+1),F(Number('9'.repeat(M)),Number(per)),F(w*90+all,90)].map(y=>[mix(y),y]);\nconst o=opts(mix(x.v),x.v,c,u);const W=Math.floor(x.v[0]/x.v[1]),n=x.v[0]%x.v[1],d=x.v[1];\nconst rule=!K?'Алымына периодты ('+per+') жазамыз, бөліміне периодта неше цифр болса, сонша 9 жазамыз'+(w?', бүтін бөлігі сақталады.':'.'):'Алымы: '+all+' − '+head+' = '+(all-head)+'. Бөлімі: '+'9'.repeat(M)+'0'.repeat(K)+' (периодта '+M+' цифр, периодқа дейін '+K+' цифр).';return {ok:!!o&&n>0,o:o,s:x.s,ans:mix(x.v),rule:rule,W:W,n:n,d:d}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{R.s} периодты бөлшегін жай бөлшекке айналдырыңдар.",
+   "options": [
+    "{R.o.0}",
+    "{R.o.1}",
+    "{R.o.2}",
+    "{R.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{R.rule} Жауабы: {R.ans}."
+  },
+  {
+   "type": "number",
+   "text": "{R.s} санын аралас сан түрінде жазыңдар. Бөлшек бөлігі қысқартылмайтын болсын.",
+   "fields": [
+    {
+     "label": "Бүтін бөлігі",
+     "answer": "R.W"
+    },
+    {
+     "label": "Алымы",
+     "answer": "R.n"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "R.d"
+    }
+   ],
+   "explain": "{R.rule} Жауабы: {R.ans}."
+  }
+ ]
+}
