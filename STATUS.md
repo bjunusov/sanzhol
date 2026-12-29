@@ -327,4 +327,9 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 ## Grade 2 (Оспанов 2022, parts 1-2; Акпаева 2019, parts 1-4)
 - 2144 exercises sorted (ids only in `content/sorting.json`), 135 new `s*` skills plus 6 reused, 12 chapters (g2-1..12).
 - Map of chapters to source ids: `content/proposals/books-g2-map.json`. Kazakh wording still needs a native check.
+- Live (merged in PR 189).
+
+## Grade 1 (Акпаева 2023, parts 1-2)
+- 647 exercise entries sorted (ids only in `content/sorting.json`), 69 new `r*` skills plus 1 reused, 11 chapters (g1-1..11).
+- Map of chapters to source ids: `content/proposals/books-g1-map.json`. Kazakh wording still needs a native check.
 - Not yet merged into `main`.

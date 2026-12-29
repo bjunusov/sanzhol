@@ -1,0 +1,116 @@
+{
+ "id": "rqd04-2",
+ "title": "Белгісіз санды табу (бір амалды теңдеу)",
+ "source": "Grade 1 textbooks, rqd04-2",
+ "params": {
+  "s": {
+   "pick": [
+    "unit",
+    "unit20",
+    "tens"
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "L": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  }
+ },
+ "where": [
+  "p+q<=(s==='tens'?10:9)",
+  "p!==q"
+ ],
+ "derive": {
+  "A": "s==='tens'?10*p:p",
+  "B": "s==='tens'?10*q:(s==='unit20'?10+q:q)",
+  "C": "A+B"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: {L} + {A} = {C}",
+   "fields": [
+    {
+     "answer": "B"
+    }
+   ],
+   "explain": "{C} − {A} = {B}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C+A",
+     "msg": "Қосылғышты табу үшін азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "□ орнына қай сан? {A} + □ = {C}",
+   "fields": [
+    {
+     "answer": "B"
+    }
+   ],
+   "explain": "{C} − {A} = {B}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: {L} − {A} = {B}",
+   "fields": [
+    {
+     "answer": "C"
+    }
+   ],
+   "explain": "{B} + {A} = {C}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(B-A)",
+     "msg": "Азайғышты табу үшін қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шеш: {C} − {L} = {B}",
+   "fields": [
+    {
+     "answer": "A"
+    }
+   ],
+   "explain": "{C} − {B} = {A}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C+B",
+     "msg": "Азайтқышты табу үшін азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "□ орнына қай сан? □ − {A} = {B}",
+   "answer": "C",
+   "distractors": [
+    "Math.abs(B-A)",
+    "s==='tens'?(C<100?C+10:C-20):C+1",
+    "C-(s==='tens'?10:1)",
+    "B"
+   ],
+   "explain": "{B} + {A} = {C}."
+  }
+ ]
+}

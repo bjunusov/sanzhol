@@ -1,0 +1,435 @@
+{
+ "id": "rqa02-1",
+ "title": "Заттар тобы мен сандарды салыстыру",
+ "source": "Grade 1 textbook, rqa02-1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    10
+   ]
+  },
+  "eq": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "other": {
+   "int": [
+    1,
+    10
+   ]
+  },
+  "x": {
+   "int": [
+    10,
+    90
+   ],
+   "step": 10
+  },
+  "y": {
+   "int": [
+    10,
+    90
+   ],
+   "step": 10
+  }
+ },
+ "derive": {
+  "G": "(function(){\n const one=(k,x,y)=>{\n  if(k==='box')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y]];\n  if(k==='cross')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y],[x,y],[x+1,y+1],[x,y+1],[x+1,y]];\n  if(k==='tri')return [[x,y],[x+0.5,y+1],[x+1,y]];\n  if(k==='rho')return [[x+0.5,y],[x,y+0.5],[x+0.5,y+1],[x+1,y+0.5],[x+0.5,y]];\n  if(k==='ball')return [-90,-120,-150,180,150,120,90,60,30,0,-30,-60,-90].map(a=>[x+0.5+0.5*Math.cos(a*Math.PI/180),y+0.5+0.5*Math.sin(a*Math.PI/180)]);\n  const st=[234,198,162,126,90,54,18,-18,-54,-90].map((a,i)=>{const r=i%2?0.27:0.62;return [x+0.5+r*Math.cos(a*Math.PI/180),y+0.5+r*Math.sin(a*Math.PI/180)];});\n  return st.concat([st[0]]);\n };\n const row=(k,n,x,y,s)=>{let p=[];for(let i=0;i<n;i++)p=p.concat(one(k,x+i*(s||1.5),y));return p;};\n const at=(k,i,n,x,y,s)=>{if(i<n)return one(k,x+i*(s||1.5),y);const p=one(k,x,y)[0];return [p,p,p];};\n return {one,row,at};\n})()",
+  "b": "eq===1?a:other",
+  "z": "eq===2?x:y"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қайсысы көп?",
+   "options": [
+    "Шаршы",
+    "Үшбұрыш",
+    "Екеуі тең"
+   ],
+   "answerIndex": "a>b?0:a<b?1:2",
+   "shuffle": false,
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',5,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',6,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',7,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',8,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',9,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',0,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',1,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',2,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',3,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',4,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',5,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',6,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',7,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',8,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',9,b,0,0,1.4)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       13.6,
+       2.9
+      ],
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Қайсысы аз?",
+   "options": [
+    "Шаршы",
+    "Үшбұрыш",
+    "Екеуі тең"
+   ],
+   "answerIndex": "a<b?0:a>b?1:2",
+   "shuffle": false,
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',5,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',6,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',7,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',8,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',9,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',0,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',1,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',2,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',3,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',4,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',5,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',6,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',7,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',8,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',9,b,0,0,1.4)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       13.6,
+       2.9
+      ],
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Шаршы саны {a}, үшбұрыш саны {b}. Қай белгі? {a} □ {b}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "a>b?0:a<b?1:2",
+   "shuffle": false,
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "G.at('box',0,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',1,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',2,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',3,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',4,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',5,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',6,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',7,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',8,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('box',9,a,0,1.8,1.4)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',0,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',1,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',2,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',3,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',4,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',5,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',6,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',7,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',8,b,0,0,1.4)"
+     },
+     {
+      "kind": "polygon",
+      "points": "G.at('tri',9,b,0,0,1.4)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       13.6,
+       2.9
+      ],
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {a} □ {b}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "a>b?0:a<b?1:2",
+   "shuffle": false,
+   "explain": "Санағанда кейін айтылатын сан үлкен."
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {x} □ {z}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "x>z?0:x<z?1:2",
+   "shuffle": false
+  }
+ ]
+}
