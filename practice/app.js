@@ -1030,7 +1030,13 @@ function reviewSummary(R) {
 function next(s) {
   const R = s.review, seed = R && R.duel ? R.duel.d.s : R && R.quiz ? R.quiz.d.s : null;
   if (seed !== null) { const orig = Math.random; Math.random = mulberry(seed + R.i * 9973); try { s.q = E.makeQuestion(s.skill); } finally { Math.random = orig; } }
-  else s.q = E.makeQuestion(s.skill);
+  else {
+    // redraw when this exact question was asked among the last few
+    const key = (q) => q.text + "|" + E.correctText(q);
+    s.seen = s.seen || [];
+    for (let i = 0; i < 15; i++) { s.q = E.makeQuestion(s.skill); if (!s.seen.includes(key(s.q))) break; }
+    s.seen = s.seen.concat(key(s.q)).slice(-8);
+  }
   s.done = false;
   draw(s);
   if (R && R.quiz) quizStartTimer(s);

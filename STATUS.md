@@ -5,6 +5,7 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 ## Kazakh language (started 2026-12-29)
 - Drive folder `kazakh language`: 58 textbooks, grades 1-11 (43 KK, 15 RU by file names), scanned PDFs in parts.
 - Grade 5 KK Атамура 2017, chapter 1 (book pages 4-23): 22 skills `kz01-1`…`kz10-2`, topic `kz-culture`, in `content/kazakh/`. Built and checked; subject hidden (`live:false`); teacher has not reviewed questions or Kazakh.
+- 2026-12-29 quality pass (branch, not yet merged): independent checks fixed wrong keys (e.g. plural after л), added wrong-answer hints for `text` variants (engine), no repeat of the last 8 questions, larger banks. New Kazakh wording (passages, proverb meanings, wishes, hints) still needs the teacher.
 - To confirm: assimilation type of қолхат, есейе келе, перзентхана, көп білген (left out); style sample texts (book gives only names); extra pronunciation words; proverb wording; у is listed both as consonant and in у/и/я/ю (book).
 - Open speaking/writing/listening tasks were not turned into questions.
 
