@@ -50,10 +50,17 @@
     4,
     9
    ]
+  },
+  "h3": {
+   "int": [
+    5,
+    12
+   ]
   }
  },
  "where": [
-  "k*2<N"
+  "k*2<N",
+  "N!=2*k+2"
  ],
  "derive": {
   "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
@@ -74,7 +81,8 @@
   "dif": "p",
   "rat": "(()=>{const G=(x,y)=>y?G(y,x%y):x;const g=G(2*a+1,a+2);return '('+(2*a+1)/g+'/'+(a+2)/g+')'})()",
   "w": "(b*(b-1))*(b*(b-1))/2",
-  "bb": "b*(b-1)"
+  "bb": "b*(b-1)",
+  "v3": "C(h3,3)"
  },
  "variants": [
   {
@@ -135,6 +143,23 @@
     }
    ],
    "explain": "Aₙ² = n(n−1), Cₙ² = n(n−1) : 2. Көбейтіндісі (n(n−1))² : 2 = {w}, n(n−1) = {bb}, n = {b}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: Cₙⁿ⁻³ = {v3}",
+   "fields": [
+    {
+     "answer": "h3"
+    }
+   ],
+   "explain": "Cₙⁿ⁻³ = Cₙ³ = n(n−1)(n−2) : 6 = {v3}. Бұдан n = {h3}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "h3-3",
+     "msg": "Бұл n − 3 мәні. n санының өзін табыңыз."
+    }
+   ]
   }
  ]
 }
