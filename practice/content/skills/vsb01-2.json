@@ -37,6 +37,24 @@
     160
    ],
    "step": 10
+  },
+  "u": {
+   "int": [
+    31,
+    65
+   ]
+  },
+  "ex": {
+   "int": [
+    55,
+    85
+   ]
+  },
+  "ey": {
+   "int": [
+    15,
+    40
+   ]
   }
  },
  "where": [
@@ -48,7 +66,10 @@
   "rest": "360-x-y",
   "hr": "(360-x-y)/2",
   "r2": "360-a-b",
-  "h2": "(360-a-b)/2"
+  "h2": "(360-a-b)/2",
+  "co": "180-m/2",
+  "u2": "2*u",
+  "mde": "ex-ey"
  },
  "variants": [
   {
@@ -311,6 +332,331 @@
    ],
    "answerIndex": "0",
    "explain": "Іштей сызылған бұрыштың төбесі шеңбердің бойында, қабырғалары хордалар болып келеді."
+  },
+  {
+   "type": "number",
+   "text": "Центрі O болатын шеңберде AOB центрлік бұрышы {m}°-қа тең. C нүктесі кіші AB доғасында жатыр. ACB бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "180-m/2",
+     "unit": "°"
+    }
+   ],
+   "explain": "ACB бұрышы үлкен AB доғасына тіреледі: (360° − {m}°) : 2 = {co}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m/2",
+     "msg": "C кіші доғада жатыр, бұрыш үлкен доғаға тіреледі."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 90
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "5*Math.cos((270-m/2)*Math.PI/180)",
+       "5*Math.sin((270-m/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "5*Math.cos((270+m/2)*Math.PI/180)",
+       "5*Math.sin((270+m/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((270)*Math.PI/180)",
+       "5*Math.sin((270)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((270-m/2)*Math.PI/180)",
+       "5*Math.sin((270-m/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((270)*Math.PI/180)",
+       "5*Math.sin((270)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((270+m/2)*Math.PI/180)",
+       "5*Math.sin((270+m/2)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((270-m/2)*Math.PI/180)",
+       "5*Math.sin((270-m/2)*Math.PI/180)"
+      ],
+      "label": "A",
+      "dir": "270-m/2"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((270+m/2)*Math.PI/180)",
+       "5*Math.sin((270+m/2)*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": "270+m/2"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((270)*Math.PI/180)",
+       "5*Math.sin((270)*Math.PI/180)"
+      ],
+      "label": "C",
+      "dir": 270
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "270-m/2",
+      "to": "270+m/2",
+      "label": "{m}°",
+      "size": 18
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((270)*Math.PI/180)",
+       "5*Math.sin((270)*Math.PI/180)"
+      ],
+      "from": "m/4",
+      "to": "180-m/4",
+      "label": "?",
+      "size": 22
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "A, B, C, D нүктелері шеңбер бойында, B мен C бір AD доғасында жатыр. ∠ABD = {u}°, O — центр. ∠ACD және ∠AOD бұрыштарын табыңыз.",
+   "fields": [
+    {
+     "label": "∠ACD",
+     "answer": "u",
+     "unit": "°"
+    },
+    {
+     "label": "∠AOD",
+     "answer": "2*u",
+     "unit": "°"
+    }
+   ],
+   "explain": "ACD мен ABD бір доғаға тіреледі, сондықтан тең: {u}°. AOD центрлік бұрышы 2 есе үлкен: {u2}°.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 90
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((130)*Math.PI/180)",
+       "5*Math.sin((130)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((270-u)*Math.PI/180)",
+       "5*Math.sin((270-u)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((130)*Math.PI/180)",
+       "5*Math.sin((130)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((270+u)*Math.PI/180)",
+       "5*Math.sin((270+u)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((50)*Math.PI/180)",
+       "5*Math.sin((50)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((270-u)*Math.PI/180)",
+       "5*Math.sin((270-u)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((50)*Math.PI/180)",
+       "5*Math.sin((50)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((270+u)*Math.PI/180)",
+       "5*Math.sin((270+u)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "5*Math.cos((270-u)*Math.PI/180)",
+       "5*Math.sin((270-u)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "5*Math.cos((270+u)*Math.PI/180)",
+       "5*Math.sin((270+u)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((270-u)*Math.PI/180)",
+       "5*Math.sin((270-u)*Math.PI/180)"
+      ],
+      "label": "A",
+      "dir": "270-u"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((270+u)*Math.PI/180)",
+       "5*Math.sin((270+u)*Math.PI/180)"
+      ],
+      "label": "D",
+      "dir": "270+u"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((130)*Math.PI/180)",
+       "5*Math.sin((130)*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": 130
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((50)*Math.PI/180)",
+       "5*Math.sin((50)*Math.PI/180)"
+      ],
+      "label": "C",
+      "dir": 50
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((130)*Math.PI/180)",
+       "5*Math.sin((130)*Math.PI/180)"
+      ],
+      "from": "290-u/2",
+      "to": "290+u/2",
+      "label": "{u}°",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((50)*Math.PI/180)",
+       "5*Math.sin((50)*Math.PI/180)"
+      ],
+      "from": "250-u/2",
+      "to": "250+u/2",
+      "label": "?",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "270-u",
+      "to": "270+u",
+      "label": "?",
+      "size": 18
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "M, R, D нүктелері осы ретпен бір түзудің бойында жатыр, E нүктесі ол түзуде жатпайды. ∠MRE = {ex}°, ∠RED = {ey}°. ∠MDE бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "ex-ey",
+     "unit": "°"
+    }
+   ],
+   "explain": "MRE — RED үшбұрышының сыртқы бұрышы: ∠MRE = ∠RED + ∠MDE. ∠MDE = {ex}° − {ey}° = {mde}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "ex+ey",
+     "msg": "Сыртқы бұрыш іргелес емес екі ішкі бұрыштың қосындысына тең."
+    }
+   ]
   }
  ]
 }

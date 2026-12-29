@@ -16,7 +16,8 @@
   "V1": "((K,r)=>{const f=(K,r)=>{let a,c;a=r.int(-8,8);do{c=r.int(-8,9)}while(c===a||c<=a);const S=K.S;const rad=K.lin(1,-a),den=K.lin(1,-c);\n const ans=`[${S(a)}; ${S(c)}) ∪ (${S(c)}; +∞)`;return K.q(`Функцияның анықталу облысын табыңдар: y = √(${rad}) + 1 : (${den})`,ans,[`[${S(a)}; +∞)`,`(${S(a)}; ${S(c)}) ∪ (${S(c)}; +∞)`,`(−∞; ${S(c)}) ∪ (${S(c)}; +∞)`,`(${S(c)}; +∞)`,`[${S(a)}; ${S(c)}]`],`Түбір астында: ${rad} ≥ 0, яғни x ≥ ${S(a)}. Бөлім: x ≠ ${S(c)}.`)};return f(K,r)})(K,K.rng(seed*7919+39585))",
   "V2": "((K,r)=>{const f=(K,r)=>{let p,s,q;do{p=r.int(-9,6);q=r.int(p+2,p+10);s=r.pick([1,-1])}while(p===0&&q===0);const S=K.S;\n const b=-(p+q),c=p*q;const ex=s>0?K.poly([1,b,c]):K.poly([-1,-b,-c]);\n const inside=`[${S(p)}; ${S(q)}]`,outside=`(−∞; ${S(p)}] ∪ [${S(q)}; +∞)`;const ans=s>0?outside:inside;\n return K.q(`x-тің қандай мәндерінде √(${ex}) өрнегінің мағынасы бар?`,ans,[s>0?inside:outside,`(${S(p)}; ${S(q)})`,`(−∞; ${S(p)}) ∪ (${S(q)}; +∞)`,`(−∞; ${S(-q)}] ∪ [${S(-p)}; +∞)`,`[${S(-q)}; ${S(-p)}]`,`[${S(q)}; +∞)`],`${ex} ≥ 0. Квадрат үшмүшенің түбірлері: ${S(p)} және ${S(q)}. Жауабы: ${ans}.`)};return f(K,r)})(K,K.rng(seed*7919+47302))",
   "V3": "((K,r)=>{const f=(K,r)=>{const k=r.int(2,9),top=r.pick([1,2,3,5]);const n=k*k;const t=r.int(0,1);\n const ex=t?`${top} : (√x − ${k})`:`√x : (x − ${n})`;const ans=`[0; ${n}) ∪ (${n}; +∞)`;\n return K.q(`Функцияның анықталу облысын табыңдар: y = ${ex}`,ans,[`[0; +∞)`,`(${n}; +∞)`,`[0; ${k}) ∪ (${k}; +∞)`,`(0; ${n}) ∪ (${n}; +∞)`,`(−∞; ${n}) ∪ (${n}; +∞)`],`x ≥ 0 және бөлім нөлге тең емес: x ≠ ${n}.`)};return f(K,r)})(K,K.rng(seed*7919+55019))",
-  "V4": "((K,r)=>{const f=(K,r)=>{let p,q;p=r.int(-6,2);q=r.int(p+3,p+11);const c=r.int(p+1,q-1);const n=q-p;return {t:`y = √(${K.poly([-1,p+q,-p*q])}) : (${K.lin(1,-c)}) функциясының анықталу облысында неше бүтін сан бар?`,a:n,e:`Түбір шарты: ${K.S(p)} ≤ x ≤ ${K.S(q)}, бұл ${q-p+1} бүтін сан. x = ${K.S(c)} болғанда бөлім нөл, оны алып тастаймыз: ${n}.`,w:q-p+1}};return f(K,r)})(K,K.rng(seed*7919+62736))"
+  "V4": "((K,r)=>{const f=(K,r)=>{let p,q;p=r.int(-6,2);q=r.int(p+3,p+11);const c=r.int(p+1,q-1);const n=q-p;return {t:`y = √(${K.poly([-1,p+q,-p*q])}) : (${K.lin(1,-c)}) функциясының анықталу облысында неше бүтін сан бар?`,a:n,e:`Түбір шарты: ${K.S(p)} ≤ x ≤ ${K.S(q)}, бұл ${q-p+1} бүтін сан. x = ${K.S(c)} болғанда бөлім нөл, оны алып тастаймыз: ${n}.`,w:q-p+1}};return f(K,r)})(K,K.rng(seed*7919+62736))",
+  "V5": "((K,r)=>{const f=(K,r)=>{let p,q;do{p=r.int(-7,6);q=r.int(p+1,p+9)}while(p===0||q===0);const S=K.S;\n const top=r.pick(['x','x + 1','5']);const ex=`(${top}) : (${K.poly([1,-(p+q),p*q])})`.replace('(x) :','x :').replace('(5) :','5 :');\n const ans=`(−∞; ${S(p)}) ∪ (${S(p)}; ${S(q)}) ∪ (${S(q)}; +∞)`;\n return K.q(`Функцияның анықталу облысын табыңдар: y = ${ex}`,ans,[`(−∞; ${S(p)}) ∪ (${S(q)}; +∞)`,`(${S(p)}; ${S(q)})`,`(−∞; ${S(q)}) ∪ (${S(q)}; +∞)`,`(−∞; ${S(p)}) ∪ (${S(p)}; +∞)`,`(−∞; +∞)`],`Бөлім нөлге тең болмауы керек. Квадрат үшмүшенің түбірлері: ${S(p)} және ${S(q)}, оларды алып тастаймыз.`)};return f(K,r)})(K,K.rng(seed*7919+803568))"
  },
  "variants": [
   {
@@ -72,6 +73,18 @@
     }
    ],
    "explain": "{V4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V5.t}",
+   "options": [
+    "{V5.o.0}",
+    "{V5.o.1}",
+    "{V5.o.2}",
+    "{V5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V5.e}"
   }
  ]
 }

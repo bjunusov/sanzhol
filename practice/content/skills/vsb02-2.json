@@ -49,6 +49,24 @@
     140
    ],
    "step": 2
+  },
+  "na": {
+   "int": [
+    20,
+    40
+   ]
+  },
+  "nb": {
+   "int": [
+    30,
+    55
+   ]
+  },
+  "ga": {
+   "int": [
+    15,
+    35
+   ]
   }
  },
  "derive": {
@@ -59,7 +77,11 @@
   "ab": "(t.y*t.y-t.x*t.x)/t.d",
   "ta": "2*Math.asin(t.x/t.d)*180/Math.PI",
   "r": "180-m",
-  "h": "(180-m)/2"
+  "h": "(180-m)/2",
+  "nf": "90-nb",
+  "hnr": "90-nb+na",
+  "fkm": "90+ga",
+  "fm": "180+2*ga"
  },
  "variants": [
   {
@@ -260,7 +282,10 @@
      },
      {
       "kind": "text",
-      "at": "[(6.4)*Math.cos((180-ta/2)*Math.PI/180),(6.4)*Math.sin((180-ta/2)*Math.PI/180)]",
+      "at": [
+       "(-5+5*Math.cos((180-ta)*Math.PI/180))/2-0.9",
+       "5*Math.sin((180-ta)*Math.PI/180)/2+0.5"
+      ],
       "text": "{x} см"
      },
      {
@@ -421,6 +446,301 @@
    ],
    "answerIndex": "0",
    "explain": "Тік іштей бұрыш диаметрге тіреледі. Екі диаметрдің қиылысуы — центр."
+  },
+  {
+   "type": "number",
+   "text": "NF — диаметр, H мен R нүктелері шеңбер бойында NF-тің екі жағында жатыр. ∠FNR = {na}°, ∠NRH = {nb}°. ∠HNR бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "90-nb+na",
+     "unit": "°"
+    }
+   ],
+   "explain": "∠NFH = ∠NRH = {nb}° (бір доға). NHF = 90°, сондықтан ∠HNF = {nf}°. ∠HNR = {nf}° + {na}° = {hnr}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "nb+na",
+     "msg": "∠HNF бұрышы ∠NRH-қа тең емес: ол 90°-қа дейін толықтырады."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 90
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((2*na)*Math.PI/180)",
+       "5*Math.sin((2*na)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180+2*nb)*Math.PI/180)",
+       "5*Math.sin((180+2*nb)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((2*na)*Math.PI/180)",
+       "5*Math.sin((2*na)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180+2*nb)*Math.PI/180)",
+       "5*Math.sin((180+2*nb)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "label": "N",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "label": "F",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((2*na)*Math.PI/180)",
+       "5*Math.sin((2*na)*Math.PI/180)"
+      ],
+      "label": "R",
+      "dir": "2*na"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180+2*nb)*Math.PI/180)",
+       "5*Math.sin((180+2*nb)*Math.PI/180)"
+      ],
+      "label": "H",
+      "dir": "180+2*nb"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "from": 0,
+      "to": "na",
+      "label": "{na}°",
+      "size": 48
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "from": "270+nb",
+      "to": "360+na",
+      "label": "?",
+      "size": 20
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((2*na)*Math.PI/180)",
+       "5*Math.sin((2*na)*Math.PI/180)"
+      ],
+      "from": "180+na",
+      "to": "180+na+nb",
+      "label": "{nb}°",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "GM — диаметр, FK ∥ GM хордасы жүргізілген (F нүктесі G жағында). ∠FKG = {ga}°. ∠FKM бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "90+ga",
+     "unit": "°"
+    }
+   ],
+   "explain": "∠GKM = 90° (диаметрге тірелген). ∠FKM = ∠FKG + ∠GKM = {ga}° + 90° = {fkm}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "90-ga",
+     "msg": "KG сәулесі FKM бұрышының ішінде жатыр: бұрыштарды қосыңыз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180-2*ga)*Math.PI/180)",
+       "5*Math.sin((180-2*ga)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((2*ga)*Math.PI/180)",
+       "5*Math.sin((2*ga)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((2*ga)*Math.PI/180)",
+       "5*Math.sin((2*ga)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((2*ga)*Math.PI/180)",
+       "5*Math.sin((2*ga)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "label": "G",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "label": "M",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180-2*ga)*Math.PI/180)",
+       "5*Math.sin((180-2*ga)*Math.PI/180)"
+      ],
+      "label": "F",
+      "dir": "180-2*ga"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((2*ga)*Math.PI/180)",
+       "5*Math.sin((2*ga)*Math.PI/180)"
+      ],
+      "label": "K",
+      "dir": "2*ga"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((2*ga)*Math.PI/180)",
+       "5*Math.sin((2*ga)*Math.PI/180)"
+      ],
+      "from": 180,
+      "to": "180+ga",
+      "label": "{ga}°",
+      "size": 48
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((2*ga)*Math.PI/180)",
+       "5*Math.sin((2*ga)*Math.PI/180)"
+      ],
+      "from": 180,
+      "to": "270+ga",
+      "label": "?",
+      "size": 18
+     }
+    ]
+   }
   }
  ]
 }
