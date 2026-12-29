@@ -1,0 +1,195 @@
+{
+ "id": "wda06-5",
+ "title": "Бөлшек, түбірлі және модульді функцияның кесіндідегі ең үлкен және ең кіші мәні",
+ "source": "Grade 10 textbooks, DA06.5",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "l": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "up": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "s": {
+   "pick": [
+    6,
+    8,
+    10,
+    12
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    -3,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "b": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    -2,
+    5
+   ]
+  },
+  "xl": {
+   "int": [
+    -1,
+    0
+   ]
+  },
+  "xr": {
+   "int": [
+    3,
+    5
+   ]
+  }
+ },
+ "where": [
+  "l<k",
+  "xl<b",
+  "b<xr"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "W": "(a,b)=>'ең үлкені '+a+', ең кішісі '+b",
+  "r": "k+up",
+  "lf": "Math.min(l,k-1)",
+  "p": "k*k",
+  "F": "(x)=>FR(x*x+p,x)",
+  "v": "(x)=>x+p/x",
+  "hi": "v(lf)>v(r)?F(lf):F(r)",
+  "lo": "v(lf)>v(r)?F(r):F(lf)",
+  "mn": "Z(2*k)",
+  "o1": "O(W(hi,mn),[W(F(r),F(lf)),W(F(lf),F(r)),W(hi,lo),W(lo,mn),W(mn,hi),W(hi,Z(k)),W(Z(v(lf)+v(r)),mn)])",
+  "T2": "t*t",
+  "h": "s/2",
+  "x1": "Math.min(t,h-1)",
+  "x2": "Math.min(h+n/2,s-1)",
+  "v1": "x1*(s-x1)",
+  "v2": "x2*(s-x2)",
+  "low": "SQ(Math.min(v1,v2))",
+  "oth": "SQ(Math.max(v1,v2))",
+  "o2": "O(W(Z(h),low),[W(oth,low),W(Z(h),oth),W(Z(h*h),Z(Math.min(v1,v2))),W(low,Z(h)),W(Z(s),low),W(Z(h),'0'),W(Z(h+1),low)])",
+  "A2": "a*a",
+  "M": "2*a*j",
+  "X": "a+n",
+  "top": "Z(c+j)",
+  "end": "FR(c*(X*X+A2)+M*X,X*X+A2)",
+  "o3": "O(W(top,Z(c)),[W(end,Z(c)),W(top,end),W(Z(c+M),Z(c)),W(Z(c),top),W(top,'0'),W(Z(c+j+1),Z(c))])",
+  "cc": "c",
+  "sc": "c<0?' − '+(-c):c>0?' + '+c:''",
+  "fm": "(x)=>x*x-2*m*x+q+Math.abs(x-b)",
+  "cand": "[xl,xr,b,m-0.5,m+0.5].filter(x=>x>=xl&&x<=xr).filter(x=>!(x==m-0.5&&x<b)&&!(x==m+0.5&&x>b))",
+  "vals": "cand.map(fm)",
+  "M4": "Math.max(...vals)",
+  "m4": "Math.min(...vals)",
+  "qf": "PL([1,-2*m,q])",
+  "ab": "b==0?'|x|':'|x − '+b+'|'",
+  "seg4": "'['+Z(xl)+'; '+Z(xr)+']'",
+  "o4": "O(W(Z(M4),Z(m4)),[W(Z(Math.max(fm(xl),fm(xr))),Z(Math.min(fm(xl),fm(xr)))),W(Z(M4),Z(fm(b))),W(Z(M4),Z(fm(m))),W(Z(m4),Z(M4)),W(Z(M4),Z(m4-1)),W(Z(M4+1),Z(m4)),W(Z(M4),Z(m4+1))])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = x + {p}/x функциясының [{lf}; {r}] кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = 1 − {p}/x² = 0, сонда кесіндіде x = {k}. y({k}) = {mn} — ең кіші мән; ұштардағы мәндердің үлкені {hi} — ең үлкен мән."
+  },
+  {
+   "type": "text",
+   "text": "y = √(x({s} − x)) функциясының [{x1}; {x2}] кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбір астындағы өрнектің туындысы {s} − 2x, ол x = {h} болғанда нөлге тең: ең үлкен мән {h}. Ең кіші мән кесіндінің бір ұшында: {low}."
+  },
+  {
+   "type": "text",
+   "text": "y = {M}x/(x² + {A2}){sc} функциясының [0; {X}] кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = {M}({A2} − x²)/(x² + {A2})², сондықтан x = {a} — максимум нүктесі. Ең үлкені y({a}) = {top}, ең кішісі y(0) = {c}."
+  },
+  {
+   "type": "text",
+   "text": "y = {qf} + {ab} функциясының {seg4} кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульді ашып, x = {b} нүктесінде екі бөлікке бөлеміз. Әр бөліктің төбесін, x = {b} нүктесін және кесінді ұштарын тексереміз: ең үлкені {M4}, ең кішісі {m4}."
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "id": "wda11-2",
+ "title": "Көпмүше функцияны туынды арқылы зерттеп, графигін салу",
+ "source": "Grade 10 textbooks, DA11.2",
+ "params": {
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "q": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "j": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "z": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "cu": "(x)=>s*(x*x*x-3*x)+q",
+  "g1": "CUT(cu,-3,3,-6,6)",
+  "CF": "(c,q)=>'y = '+PL([c[0],c[1],c[2],q])",
+  "o1": "O(CF([s,0,-3*s],q),[CF([-s,0,3*s],q),CF([s,0,3*s],q),CF([s,0,-3*s],-q),CF([-s,0,-3*s],q),CF([s,0,-3*s],q+1)])",
+  "qu": "(x)=>s*(x*x*x*x-2*x*x)+q",
+  "g2": "CUT(qu,-3,3,-4,4)",
+  "QF": "(a,b,c)=>'y = '+PL([a,0,b,0,c])",
+  "o2": "O(QF(s,-2*s,q),[QF(-s,2*s,q),QF(s,2*s,q),QF(-s,-2*s,q),QF(s,-2*s,-q),QF(s,-2*s,q+1)])",
+  "j3": "3*j/2",
+  "x3": "j/2",
+  "f3": "PL([1,-2*a*3,9*a*a,0])",
+  "t3": "a",
+  "M3": "4*a*a*a",
+  "o3": "O('максимум ('+a+'; '+M3+'), минимум ('+3*a+'; 0)',['минимум ('+a+'; '+M3+'), максимум ('+3*a+'; 0)','максимум (0; 0), минимум ('+3*a+'; 0)','максимум ('+a+'; '+M3+'), минимум ('+2*a+'; '+2*a*a*a+')','максимум ('+3*a+'; 0), минимум ('+a+'; '+M3+')'])",
+  "f4": "PL([-1,0,3*k*k,0])",
+  "o4": "O('(−'+k+'; '+k+')',['(−∞; −'+k+') ∪ ('+k+'; +∞)','(0; +∞)','(−'+3*k+'; '+3*k+')','('+k+'; +∞)'])",
+  "f5": "'y = (x − '+z+')²(x + '+z+')²'",
+  "m5": "z*z*z*z",
+  "o5": "O('минимум: x = ±'+z+', максимум: (0; '+m5+')',['максимум: x = ±'+z+', минимум: (0; '+m5+')','минимум: (0; '+m5+') ғана','минимум: x = ±'+z+', максимум: (0; '+z*z+')','экстремум нүктелері жоқ'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте көпмүше функцияның графигі берілген. Оның формуласын таңдаңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Экстремумдары x = ±1 нүктелерінде; өсу-кему реті мен Oy осімен қиылысу нүктесін (0; {q}) тексереміз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -3,
+     3
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "g1"
+     }
+    ],
+    "alt": "Функцияның графигі"
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте төртінші дәрежелі көпмүшенің графигі берілген. Оның формуласын таңдаңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тармақтарының бағыты жоғары дәреже алдындағы таңбаны, Oy осімен қиылысу нүктесі бос мүшені ({q}) береді.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -3,
+     3
+    ],
+    "y": [
+     -4,
+     4
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "g2"
+     }
+    ],
+    "alt": "Функцияның графигі"
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = {f3} функциясының графигін салу үшін экстремум нүктелерін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = 3(x − {a})(x − 3·{a}). Туынды таңбасы x = {a} нүктесінде «+» → «−», x = 3·{a} нүктесінде «−» → «+» болып өзгереді."
+  },
+  {
+   "type": "text",
+   "text": "y = {f4} функциясы қай аралықта өседі?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = −3x² + 3·{k}² > 0 болғанда −{k} < x < {k}."
+  },
+  {
+   "type": "text",
+   "text": "{f5} функциясының экстремумдары туралы дұрыс жауапты таңдаңдар.",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = (x² − {z}²)², y′ = 4x(x² − {z}²): x = ±{z} — минимум, x = 0 — максимум."
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "id": "wda10-1",
+ "title": "Анықталу облысы, мәндер жиыны, қиылысу нүктелері, асимптоталар",
+ "source": "Grade 10 textbooks, DA10.1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "kind": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "p": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "ak": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "A2": "a*a",
+  "df": "['(x + '+n+')/('+b+' − x)','√(x² − '+A2+')','x/('+A2+' − x²)'][kind]",
+  "da": "['(−∞; '+b+') ∪ ('+b+'; +∞)','(−∞; −'+a+'] ∪ ['+a+'; +∞)','x ≠ −'+a+', x ≠ '+a][kind]",
+  "dw": "[['(−∞; −'+b+') ∪ (−'+b+'; +∞)','(−∞; '+b+')','(−∞; +∞)','x ≠ −'+n],['[−'+a+'; '+a+']','['+a+'; +∞)','(−∞; −'+a+') ∪ ('+a+'; +∞)','(−∞; +∞)'],['x ≠ '+a,'x ≠ '+A2,'(−'+a+'; '+a+')','x — кез келген сан']][kind]",
+  "dom": "O(da,dw)",
+  "dh": "['Бөлшектің бөлімі нөлге тең болмауы керек.','Түбір астындағы өрнек теріс болмауы керек.','Бөлшектің бөлімі нөлге тең болмауы керек.'][kind]",
+  "rf": "kind==0?PL([1,-2*p,q]):kind==1?'√('+b+' − x)'+SG(q):q+' − '+m+'sin '+w+'x'",
+  "lo": "kind==0?q-p*p:kind==1?q:q-m",
+  "ra": "kind==0?'['+Z(lo)+'; +∞)':kind==1?'['+Z(q)+'; +∞)':'['+Z(q-m)+'; '+Z(q+m)+']'",
+  "ro": "O(ra,kind==0?['['+Z(q)+'; +∞)','(−∞; '+Z(lo)+']','['+Z(p)+'; +∞)','['+Z(lo+1)+'; +∞)','(−∞; +∞)']:kind==1?['(−∞; '+Z(q)+']','['+Z(b)+'; +∞)','(−∞; '+b+']','['+Z(q+b)+'; +∞)','(−∞; +∞)']:['[−'+m+'; '+m+']','[−1; 1]','['+Z(q-w)+'; '+Z(q+w)+']','['+Z(q)+'; '+Z(q+m)+']','['+Z(q-m-1)+'; '+Z(q+m+1)+']'])",
+  "rx": "r==1?'x':r+'x'",
+  "g4": "PL([r,0,-r*c*c,0])",
+  "xo": "O('(−'+c+'; 0), (0; 0), ('+c+'; 0)',['(0; 0), ('+c+'; 0)','(−'+c+'; 0), ('+c+'; 0)','(0; −'+c+'), (0; 0), (0; '+c+')','(−'+c*c+'; 0), (0; 0), ('+c*c+'; 0)'])",
+  "asf": "t?'y = '+m+'/x − x/'+m:'y = '+m+'x³/('+A2+' − x²)'",
+  "asa": "t?'x = 0 және y = −x/'+m:'x = ±'+a+' және y = −'+m+'x'",
+  "asw": "t?['x = 0 және y = 0','y = −x/'+m+' ғана','x = '+m+' және y = 0','x = 0 және y = x/'+m]:['x = ±'+a+' ғана','x = ±'+a+' және y = '+m+'x','x = ±'+a+' және y = −'+m,'y = −'+m+'x ғана']",
+  "ao": "O(asa,asw)",
+  "why": "t?'x → 0 болғанда функция шексіздікке ұмтылады, x → ∞ болғанда '+m+'/x → 0.':'Бөлім нөлге айналатын нүктелер — тік асимптоталар; алымды бөлімге бөлсек, y = −'+m+'x + (қалдық бөлшек).'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {df} функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{dom.0}",
+    "{dom.1}",
+    "{dom.2}",
+    "{dom.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{dh}"
+  },
+  {
+   "type": "text",
+   "text": "y = {rf} функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{ro.0}",
+    "{ro.1}",
+    "{ro.2}",
+    "{ro.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Функцияның ең кіші (не ең үлкен) мәнін анықтап, мәндер жиынын жазамыз: {ra}."
+  },
+  {
+   "type": "text",
+   "text": "y = {g4} функциясының графигі Ox осін қандай нүктелерде қияды?",
+   "options": [
+    "{xo.0}",
+    "{xo.1}",
+    "{xo.2}",
+    "{xo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = 0 теңдеуі: {rx}(x² − {c}²) = 0, түбірлері 0 және ±{c}."
+  },
+  {
+   "type": "text",
+   "text": "{asf} функциясы графигінің барлық асимптоталарын көрсетіңдер.",
+   "options": [
+    "{ao.0}",
+    "{ao.1}",
+    "{ao.2}",
+    "{ao.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why}"
+  }
+ ]
+}

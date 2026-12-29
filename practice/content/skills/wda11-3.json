@@ -1,0 +1,197 @@
+{
+ "id": "wda11-3",
+ "title": "Бөлшек-сызықтық функцияны зерттеп, графигін салу",
+ "source": "Grade 10 textbooks, DA11.3",
+ "params": {
+  "c": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "m": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "K": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "e": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "where": [
+  "c!=m",
+  "Math.abs(n)!=Math.abs(e)"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "HF": "(k,c,m)=>'y = '+Z(k)+'/(x'+SG(-c)+')'+SG(m)",
+  "h": "(x)=>K/(x-c)+m",
+  "g1": "CUT(h,-6,c-0.05,-6,6)",
+  "g2": "CUT(h,c+0.05,6,-6,6)",
+  "o1": "O(HF(K,c,m),[HF(-K,c,m),HF(K,-c,m),HF(K,c,-m),HF(K,m,c),HF(-K,-c,-m)])",
+  "A": "'x = −'+FR(1,w)+' және y = '+FR(1,w)",
+  "o2": "O(A,['x = '+FR(1,w)+' және y = '+FR(1,w),'x = −'+w+' және y = '+w,'x = −'+FR(1,w)+' және y = 0','x = 0 және y = '+FR(1,w)])",
+  "yy": "FR(n,e)",
+  "o3": "O('Ox: (−'+n+'; 0), Oy: (0; '+yy+')',['Ox: ('+n+'; 0), Oy: (0; '+yy+')','Ox: (−'+n+'; 0), Oy: (0; '+FR(-n,e)+')','Ox: ('+Z(-e)+'; 0), Oy: (0; '+yy+')','Ox: (−'+n+'; 0), Oy: (0; '+n+')','Ox: ('+n+'; 0), Oy: (0; '+FR(-n,e)+')'])",
+  "dir": "j%2?'өседі':'кемиді'",
+  "rev": "j%2?'кемиді':'өседі'",
+  "num": "j%2?j:-j",
+  "o4": "O('(−∞; '+r+') және ('+r+'; +∞) аралықтарының әрқайсысында '+dir,['(−∞; '+r+') және ('+r+'; +∞) аралықтарының әрқайсысында '+rev,'бүкіл сандық түзуде '+dir,'(−∞; −'+r+') және (−'+r+'; +∞) аралықтарының әрқайсысында '+dir,'x = '+r+' нүктесінде экстремумы бар'])",
+  "sgn": "j%2?'>':'<'",
+  "es": "SG(e)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте бөлшек-сызықтық функцияның графигі берілген (үзік сызықтар — асимптоталар). Оның формуласын таңдаңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тік асимптота x = {c}, көлденең асимптота y = {m}. Тармақтардың орналасуы алымның таңбасын көрсетеді.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "g1"
+     },
+     {
+      "points": "g2"
+     }
+    ],
+    "alt": "Функцияның графигі",
+    "lines": [
+     {
+      "through": [
+       [
+        "c",
+        0
+       ],
+       [
+        "c",
+        1
+       ]
+      ],
+      "dashed": true
+     },
+     {
+      "through": [
+       [
+        0,
+        "m"
+       ],
+       [
+        1,
+        "m"
+       ]
+      ],
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = x/({w}x + 1) функциясының графигін салу үшін асимптоталарын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлім нөлге тең болатын нүкте — тік асимптота; x → ∞ болғанда y → 1/{w}."
+  },
+  {
+   "type": "text",
+   "text": "y = (x + {n})/(x{es}) функциясы графигінің координаталар осьтерімен қиылысу нүктелерін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ox: алым нөлге тең, x = −{n}. Oy: x = 0 мәнін қоямыз, y = {yy}."
+  },
+  {
+   "type": "text",
+   "text": "y = {num}/({r} − x) функциясының бірсарындылығы туралы дұрыс тұжырымды таңдаңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = {num}/({r} − x)² {sgn} 0 (x ≠ {r}), сондықтан функция әр аралықта {dir}."
+  }
+ ]
+}

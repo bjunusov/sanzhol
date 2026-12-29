@@ -1,0 +1,148 @@
+{
+ "id": "wda13-1",
+ "title": "Шартқа сай жанаманың теңдеуін табу",
+ "source": "Grade 10 textbooks, DA13.1",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "p": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    1,
+    2,
+    3,
+    5
+   ]
+  }
+ },
+ "where": [
+  "n!=2*(m-1)*t"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "K": "(m-1)*t*t",
+  "b": "2*(m-1)*t",
+  "TW": "(a,b)=>'y = '+a+'x − '+b+' және y = '+a+'x + '+b",
+  "o1": "O(TW(m,b),['y = '+m+'x − '+b+' ғана','y = '+m+'x + '+b+' ғана',TW(m,(m-1)*t),TW(m,b+m),TW(m+1,b),'y = −'+m+'x − '+b+' және y = −'+m+'x + '+b])",
+  "cu": "PL([2,-3*p,w,0])",
+  "lin": "PL([w,-n])",
+  "yp": "PL([6,-6*p,w])",
+  "p3": "p*p*p",
+  "L": "(q)=>'y = '+PL([w,q])",
+  "o2": "O(L(0)+' және '+L(-p3),[L(0)+' және '+L(p3),L(-p3)+' ғана',L(0)+' ғана',L(-p3)+' және '+L(p3),L(0)+' және '+L(-2*p3)])",
+  "s2": "s*s",
+  "kk": "2*s*j",
+  "TL": "(a,b)=>'y = '+PL([a,b])",
+  "o3": "O(TL(-j,s),[TL(j,s),TL(-2*j*s,s),TL(-j,s*s),TL(-s,j),TL(-j,-s),TL(-2*j,s)])",
+  "area": "9*c*c/(2*(2*c-1))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = x − {K}/x функциясы графигіне жүргізілген, y = {m}x + {n} түзуіне параллель жанамалардың теңдеулерін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = 1 + {K}/x² = {m} теңдеуінен x = ±{t}. Екі жанасу нүктесінде екі жанама бар."
+  },
+  {
+   "type": "text",
+   "text": "y = {cu} қисығының y = {lin} түзуіне параллель жанамаларының теңдеулерін жазыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = {yp} = {w} теңдеуінен x = 0 және x = {p}."
+  },
+  {
+   "type": "text",
+   "text": "y = √({s2} − {kk}x) қисығына оның ординаталар осімен қиылысу нүктесінде жүргізілген жанаманың теңдеуін жазыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = 0 болғанда y = {s}; y′(0) = −{kk}/(2·{s}) = −{j}."
+  },
+  {
+   "type": "choice",
+   "text": "y = (x³ + {c})/x² функциясы графигіне абсциссасы 1 болатын нүктеде жүргізілген жанама мен координаталар осьтерімен шектелген үшбұрыштың ауданын табыңдар.",
+   "answer": "area",
+   "distractors": [
+    "2*area",
+    "area+1.5",
+    "9*c*c/2",
+    "area/2",
+    "area+3"
+   ],
+   "explain": "y = x + {c}/x², y(1) = 1 + {c}, y′(1) = 1 − 2·{c}. Жанама осьтерді қиятын нүктелерді тауып, катеттердің көбейтіндісінің жартысын аламыз: {area}.",
+   "hints": [
+    "Тікбұрышты үшбұрыштың ауданында катеттер көбейтіндісі екіге бөлінеді.",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ ]
+}

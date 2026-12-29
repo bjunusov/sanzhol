@@ -1,0 +1,126 @@
+{
+ "id": "wda12-1",
+ "title": "Туынды арқылы теңдеудің түбірлер санын анықтау",
+ "source": "Grade 10 textbooks, DA12.1",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "cas": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    -4,
+    9
+   ]
+  },
+  "cp": {
+   "int": [
+    1,
+    12
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "M": "2*k*k*k",
+  "d": "cas==0?sg*(M+e):cas==1?sg*M:sg*(e%M)",
+  "eq": "PL([1,0,-3*k*k,d])",
+  "cnt": "cas==0?'1':cas==1?'2':'3'",
+  "o1": "O(cnt,['1','2','3','0','4'])",
+  "hi": "d+M",
+  "lo": "d-M",
+  "k4": "k*k*k*k",
+  "fq": "PL([1,0,-2*k*k,0,c])",
+  "m": "c-k4",
+  "o2": "O('a < '+Z(m),['a > '+Z(m),'a < '+Z(c),'a ≤ '+Z(m),'a < '+Z(c+k4)])",
+  "gq": "PL([-1,0,2*k*k,0,cp])",
+  "top": "cp+k4",
+  "o4": "O(Z(m)+' < a < '+Z(c),['a > '+Z(m),Z(m)+' ≤ a ≤ '+Z(c),'a > '+Z(c),'a < '+Z(m),Z(c)+' < a < '+Z(c+k4)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{eq} = 0 теңдеуінің неше түбірі бар?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = 0 нүктелері x = ±{k}: f(−{k}) = {hi}, f({k}) = {lo}. Экстремум мәндерінің таңбасына қарап, түбірлер саны {cnt} екенін көреміз."
+  },
+  {
+   "type": "text",
+   "text": "a параметрінің қандай мәндерінде {fq} = a теңдеуінің түбірлері болмайды?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Функцияның ең кіші мәні x = ±{k} нүктелерінде: {m}. Түзу одан төмен болса, түбір жоқ."
+  },
+  {
+   "type": "choice",
+   "text": "a параметрінің қандай мәнінде {gq} = a теңдеуінің дәл үш түбірі болады?",
+   "answer": "cp",
+   "distractors": [
+    "top",
+    "cp+2*k4",
+    "cp+1",
+    "k4+2*cp",
+    "2*cp+3"
+   ],
+   "explain": "y = a түзуі графикті үш нүктеде тек жергілікті минимум арқылы өткенде қияды: a = f(0) = {cp}.",
+   "hints": [
+    "Бұл — максимум мәні: онда түбір саны екеу.",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "text",
+   "text": "a параметрінің қандай мәндерінде {fq} = a теңдеуінің дәл төрт түбірі болады?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f(±{k}) = {m} — минимум, f(0) = {c} — максимум. Төрт түбір осы екеуінің арасында."
+  }
+ ]
+}

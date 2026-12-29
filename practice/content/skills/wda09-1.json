@@ -1,0 +1,176 @@
+{
+ "id": "wda09-1",
+ "title": "Көпмүше графигінің дөңестік аралықтары мен иілу нүктелері",
+ "source": "Grade 10 textbooks, DA09.1",
+ "params": {
+  "x0": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "d": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "p": {
+   "int": [
+    -3,
+    1
+   ]
+  },
+  "g": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "trap": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "gp": {
+   "pick": [
+    -1,
+    0,
+    1
+   ]
+  },
+  "gq": {
+   "pick": [
+    -1,
+    0,
+    1
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "cs": "[sg,-3*sg*x0,c,d]",
+  "f": "PL(cs)",
+  "y2": "PL([6*sg,-6*sg*x0])",
+  "I1": "'('+Z(x0)+'; +∞)'",
+  "I2": "'(−∞; '+Z(x0)+')'",
+  "o1": "O(sg>0?I1:I2,[sg>0?I2:I1,'('+Z(-x0)+'; +∞)','(−∞; '+Z(-x0)+')','('+Z(3*x0)+'; +∞)'])",
+  "q": "p+g",
+  "h": "PL([1,-2*(p+q),6*p*q,m,d])",
+  "y2h": "PL([12,-12*(p+q),12*p*q])",
+  "o2": "O('('+Z(p)+'; '+Z(q)+')',['(−∞; '+Z(p)+') ∪ ('+Z(q)+'; +∞)','('+Z(-q)+'; '+Z(-p)+')','(−∞; '+Z(q)+')','('+Z(p)+'; +∞)','('+Z(p-1)+'; '+Z(q+1)+')'])",
+  "h3": "trap?PL([1,-4*k,6*k*k,0,0]):'(x − '+k+')⁵ + '+(m==1?'':m)+'x'",
+  "ans3": "trap?'иілу нүктесі жоқ':'x = '+k",
+  "o3": "O(ans3,['x = '+k,'иілу нүктесі жоқ','x = 0','x = −'+k,'x = '+2*k])",
+  "why3": "trap?'y″ = 12(x − '+k+')² ≥ 0, таңбасы өзгермейді, сондықтан иілу нүктесі жоқ.':'y″ = 20(x − '+k+')³ таңбасы x = '+k+' нүктесінде өзгереді.'",
+  "fx": "(x)=>sg*((x-gp)**3-3*(x-gp))+gq",
+  "pts": "CUT(fx,-5,5,-6,6)",
+  "o4": "O('('+Z(gp)+'; '+Z(gq)+')',['('+Z(gq)+'; '+Z(gp)+')','('+Z(gp-1)+'; '+Z(gq+2*sg)+')','('+Z(gp+1)+'; '+Z(gq-2*sg)+')','('+Z(gp)+'; '+Z(gq+1)+')','(0; 0)','('+Z(gp+1)+'; '+Z(gq)+')'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {f} функциясының графигі қай аралықта төмен дөңес болады? (f″(x) > 0 болатын аралықта график төмен дөңес, f″(x) < 0 болатын аралықта жоғары дөңес деп аталады.)",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y″ = {y2}. y″ > 0 теңсіздігін шешеміз. Иілу нүктесінің абсциссасы x = {x0}."
+  },
+  {
+   "type": "text",
+   "text": "y = {h} функциясының графигі қай аралықта жоғары дөңес болады? (f″(x) > 0 болатын аралықта график төмен дөңес, f″(x) < 0 болатын аралықта жоғары дөңес деп аталады.)",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y″ = {y2h}, түбірлері {p} және {q}. y″ < 0 болатын аралық: ({p}; {q})."
+  },
+  {
+   "type": "text",
+   "text": "y = {h3} функциясы графигінің иілу нүктесінің абсциссасын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why3}"
+  },
+  {
+   "type": "text",
+   "text": "Суретте үшінші дәрежелі көпмүшенің графигі берілген. Иілу нүктесінің координаталарын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кубтық параболаның иілу нүктесі — оның симметрия центрі: максимум мен минимум нүктелерінің дәл ортасы ({gp}; {gq}).",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "pts"
+     }
+    ],
+    "alt": "Функцияның графигі"
+   }
+  }
+ ]
+}

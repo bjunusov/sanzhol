@@ -1,0 +1,206 @@
+{
+ "id": "wda08-3",
+ "title": "Қозғалыс пен қашықтыққа қатысты оңтайлы есептер",
+ "source": "Grade 10 textbooks, DA08.3",
+ "params": {
+  "c": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "t0": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "rt": {
+   "pick": [
+    [
+     3,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "z": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "sp": {
+   "pick": [
+    [
+     3,
+     5,
+     3,
+     4
+    ],
+    [
+     4,
+     5,
+     4,
+     3
+    ],
+    [
+     8,
+     10,
+     4,
+     3
+    ],
+    [
+     6,
+     10,
+     3,
+     4
+    ],
+    [
+     12,
+     13,
+     12,
+     5
+    ]
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "ex": {
+   "int": [
+    2,
+    8
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "b": "c*t0",
+  "bt": "b==1?'':String(b)",
+  "c3": "c%3==0?(c==3?'':String(c/3)):'('+c+'/3)'",
+  "vm": "a+c*t0*t0",
+  "mm": "rt[0]",
+  "nn": "rt[1]",
+  "D": "(mm+nn)*z",
+  "p3": "mm*mm*mm",
+  "q3": "nn*nn*nn",
+  "near": "mm*z",
+  "u": "sp[0]",
+  "v": "sp[1]",
+  "h": "sp[3]*w",
+  "x": "sp[2]*w",
+  "L": "x+ex"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Материялық нүкте s(t) = {a}t + {bt}t² − {c3}t³ заңы бойынша түзу сызықпен қозғалады (s — метр, t — секунд). Қай уақыт мезетінде оның жылдамдығы ең үлкен болады?",
+   "fields": [
+    {
+     "label": "t, с",
+     "answer": "t0"
+    }
+   ],
+   "explain": "v(t) = s′(t). v′(t) = 0 болғанда t = {t0} с.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*t0",
+     "msg": "Жылдамдықтың туындысын (үдеуді) нөлге теңестір."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Материялық нүкте s(t) = {a}t + {bt}t² − {c3}t³ заңы бойынша түзу сызықпен қозғалады (s — метр, t — секунд). Оның ең үлкен жылдамдығын табыңдар.",
+   "fields": [
+    {
+     "label": "v, м/с",
+     "answer": "vm"
+    }
+   ],
+   "explain": "v(t) = s′(t) параболасы t = {t0} болғанда ең үлкен мәнге ие: v = {vm} м/с.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t0",
+     "msg": "Бұл — уақыт мезеті. Енді сол мезеттегі жылдамдықты есепте."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Жарық күштерінің қатынасы {p3} : {q3} болатын екі прожектордың арақашықтығы {D} м. Жарықталу жарық күшіне тура, қашықтықтың квадратына кері пропорционал. Оларды қосатын кесіндіде жарық ең аз түсетін нүкте күшті прожектордан неше метр қашықтықта?",
+   "fields": [
+    {
+     "label": "Қашықтық, м",
+     "answer": "near"
+    }
+   ],
+   "explain": "I(x) = {p3}/x² + {q3}/({D} − x)². I′(x) = 0 теңдеуінен x : ({D} − x) = {mm} : {nn}, x = {near} м.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D-near",
+     "msg": "Бұл — әлсіз прожектордан қашықтық."
+    },
+    {
+     "field": 0,
+     "answer": "D/2",
+     "msg": "Прожекторлардың күші әртүрлі, ортасы жауап емес."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Бұрғылау мұнарасынан түзу тас жолдың ең жақын A нүктесіне дейін {h} км, ал A нүктесінен жол бойымен ауылға дейін {L} км. Велосипедші жолсыз жерде {u} км/сағ, тас жолмен {v} км/сағ жылдамдықпен жүреді. Ауылға ең тез жету үшін ол тас жолға A нүктесінен неше километр жерде шығуы керек?",
+   "fields": [
+    {
+     "label": "Қашықтық, км",
+     "answer": "x"
+    }
+   ],
+   "explain": "t(x) = √(x² + {h}²)/{u} + ({L} − x)/{v}. t′(x) = 0 теңдеуінен x/√(x² + {h}²) = {u}/{v}, сонда x = {x} км.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "L-x",
+     "msg": "Бұл — тас жолмен жүретін бөлік. A нүктесінен бастап есепте."
+    }
+   ]
+  }
+ ]
+}
