@@ -72,10 +72,21 @@
     2,
     9
    ]
+  },
+  "np": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "pa": {
+   "int": [
+    2,
+    4
+   ]
   }
  },
  "where": [
-  "g!==h",
   "a!==b",
   "c!==d",
   "c!==d*d",
@@ -113,7 +124,17 @@
   "jx": "mo(e,'x')",
   "r4": "fr(-j,e)",
   "w10": "fr(j,e)",
-  "w11": "fr(-e,j)"
+  "w11": "fr(-e,j)",
+  "pk": "k===1?'π':k+'π'",
+  "gg": "g==='sin'||g==='arcsin'?'sin':'tg'",
+  "sup": "np===2?'²':'³'",
+  "pw": "Math.pow(pa,np)",
+  "pax": "mo(pa,'x')",
+  "exn": "mo(e,np===2?'x²':'x³')",
+  "p1": "fr(pw,e)",
+  "p2": "fr(pa,e)",
+  "p3": "fr(e,pw)",
+  "p4": "fr(np*pw,e)"
  },
  "variants": [
   {
@@ -150,7 +171,7 @@
     "{w9}"
    ],
    "answerIndex": "0",
-   "explain": "Бөлімі x(x + {k}π). sin {nx} : x → {n}, ал x + {k}π → {k}π. Шек {r3}."
+   "explain": "Бөлімі x(x + {pk}). sin {nx} : x → {n}, ал x + {pk} → {pk}. Шек {r3}."
   },
   {
    "type": "text",
@@ -163,6 +184,18 @@
    ],
    "answerIndex": "0",
    "explain": "sin(x + π) = −sin x. Сондықтан шек {r4}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) {gg}{sup} {pax} : ({exn})",
+   "options": [
+    "{p1}",
+    "{p2}",
+    "{p3}",
+    "{p4}"
+   ],
+   "answerIndex": "0",
+   "explain": "x → 0 болғанда {gg} {pax} ≈ {pax}. Коэффициентті де дәрежеге шығарамыз. Шек {p1}."
   }
  ]
 }

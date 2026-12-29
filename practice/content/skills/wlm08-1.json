@@ -56,6 +56,12 @@
     1,
     6
    ]
+  },
+  "w": {
+   "int": [
+    0,
+    2
+   ]
   }
  },
  "where": [
@@ -92,7 +98,17 @@
   "r4": "fr(t*t*t,2)",
   "w7": "fr(t*t*t,1)",
   "w8": "fr(t*t,2)",
-  "w9": "fr(t*t*t,6)"
+  "w9": "fr(t*t*t,6)",
+  "den": "['sin² '+mo(b,'x'),'tg² '+mo(b,'x'),'tg('+mo(b,'x²')+')'][w]",
+  "bb": "w===2?b:b*b",
+  "y1": "fr(a*a,2*bb)",
+  "y2": "fr(a*a,bb)",
+  "y3": "fr(a,2*bb)",
+  "y4": "fr(a*a,4*bb)",
+  "z1": "fr(n*n-m*m,1)",
+  "z2": "fr(m*m-n*n,1)",
+  "z3": "fr(n*n-m*m,2)",
+  "z4": "fr(n-m,1)"
  },
  "variants": [
   {
@@ -142,6 +158,30 @@
    ],
    "answerIndex": "0",
    "explain": "tg u − sin u = tg u·(1 − cos u) ≈ u³/2. Шек {r4}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) (1 − cos {ax}) : {den}",
+   "options": [
+    "{y1}",
+    "{y2}",
+    "{y3}",
+    "{y4}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 − cos u ≈ u²/2, ал бөлімдегі функцияны оның аргументімен алмастырамыз. Шек {y1}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) (cos {mx} − cos {nx}) : (1 − cos x)",
+   "options": [
+    "{z1}",
+    "{z2}",
+    "{z3}",
+    "{z4}"
+   ],
+   "answerIndex": "0",
+   "explain": "cos u ≈ 1 − u²/2. Алымы шамамен ({n}² − {m}²)·x²/2, бөлімі x²/2. Шек {z1}."
   }
  ]
 }
