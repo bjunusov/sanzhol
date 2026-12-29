@@ -1,0 +1,157 @@
+{
+ "id": "wfg11-1",
+ "title": "Графиктік тәсілмен ортақ нүктелердің (түбірлердің) санын табу",
+ "source": "Grade 10 textbooks, wfg11-1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    -6,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "k": {
+   "pick": [
+    -9,
+    -6,
+    -4,
+    -2,
+    -1,
+    1,
+    2,
+    4,
+    6,
+    8
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "j": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "b!=0",
+  "c!=0",
+  "m*j+n!=0"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
+  "CNT": "(f,lo,hi,pole)=>{const H=0.004;let cnt=0,x=lo,pp=null,p=null,px=null;for(let i=0;;i++){x=lo+i*H;if(x>hi)break;let v=f(x);if(pole!==null&&Math.abs(x-pole)<H/2)v=NaN;if(!Number.isFinite(v)){pp=p=null;continue}if(i==0&&Math.abs(v)<0.15)return -1;const cross=p!==null&&!(pole!==null&&(px-pole)*(x-pole)<0)&&(p<0)!==(v<0);if(cross)cnt++;if(pp!==null&&p!==null&&Math.abs(p)<0.12&&Math.abs(p)<=Math.abs(v)&&Math.abs(p)<=Math.abs(pp)&&(pp<0)===(v<0)&&(p<0)===(v<0))return -1;pp=p;p=v;px=x}return cnt}",
+  "F": "P([[1,'x²'],[b,'x'],[c,'']])",
+  "q": "x=>x*x+b*x+c",
+  "n1": "CNT(x=>q(x)-Math.sqrt(Math.max(0,x+a)),-a,30,null)",
+  "R": "X(-a)",
+  "n2": "CNT(x=>q(x)-Math.abs(x-h),-30,30,null)",
+  "AB": "X(h)",
+  "n3": "CNT(x=>x*x+b*x-k/x,-30,30,0)",
+  "F3": "P([[1,'x²'],[b,'x']])",
+  "KT": "k<0?'('+D(k)+')':D(k)",
+  "n4": "CNT(x=>s*(x*x+b*x+c)-(m*x+n)/(x-j),-40,40,j)",
+  "F4": "P([[s,'x²'],[s*b,'x'],[s*c,'']])",
+  "H4": "'('+P([[m,'x'],[n,'']])+') : ('+X(j)+')'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {F} және y = √({R}) функцияларының графиктерінің неше ортақ нүктесі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "n1",
+   "shuffle": false,
+   "explain": "Парабола мен түбір графигін бір жазықтықта салып, қиылысу нүктелерін санаймыз: {n1}."
+  },
+  {
+   "type": "text",
+   "text": "y = {F} және y = |{AB}| функцияларының графиктерінің неше ортақ нүктесі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "n2",
+   "shuffle": false,
+   "explain": "Парабола мен «бұрыш» тәрізді графикті салып, қиылысу нүктелерін санаймыз: {n2}."
+  },
+  {
+   "type": "text",
+   "text": "Графиктік тәсілмен анықтаңдар: {F3} = {KT} : x теңдеуінің неше түбірі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "n3",
+   "shuffle": false,
+   "explain": "y = {F3} параболасы мен гиперболаның қиылысу нүктелерінің саны: {n3}."
+  },
+  {
+   "type": "text",
+   "text": "y = {F4} және y = {H4} функцияларының графиктерінің неше ортақ нүктесі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "n4",
+   "shuffle": false,
+   "explain": "Парабола мен гиперболаның екі тармағын салып, қиылысу нүктелерін санаймыз: {n4}."
+  }
+ ]
+}

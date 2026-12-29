@@ -1,0 +1,118 @@
+{
+ "id": "wtf02-1",
+ "title": "Тригонометриялық функцияның жұп, тақ немесе жалпы түрде екенін анықтау",
+ "source": "Grade 10 textbooks, wtf02-1",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "C": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "cl": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    8
+   ]
+  },
+  "j": {
+   "int": [
+    0,
+    8
+   ]
+  },
+  "l": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    0,
+    8
+   ]
+  }
+ },
+ "where": [
+  "i!==j"
+ ],
+ "derive": {
+  "sub": "(s)=>s.replace(/K/g,k).replace(/C/g,C)",
+  "E": "([\"x² + sin² Kx\",\"x⁴·cos Kx\",\"x·sin³ x + cos Kx\",\"(sin x)/(x³ − Kx)\",\"x²·tg² Kx\",\"x·tg³ Kx\",\"(K − x²)·sin² x − C\",\"cos x − (sin Kx)/(x⁵ − Cx)\",\"x⁴·ctg² Kx\"]).map(sub)",
+  "O": "([\"x³ + sin Kx\",\"x⁵·cos² Kx\",\"x⁵·sin² Kx\",\"cos x·sin Kx\",\"x − sin³ Kx\",\"(K − x²)·tg³ x\",\"(sin Kx)/(x² − C)\",\"x·cos³ Kx + x\",\"x³ + ctg Kx\"]).map(sub)",
+  "Z": "([\"x³ + cos Kx\",\"x⁵ − cos² Kx\",\"(K − x)·cos³ x\",\"x² + sin Kx\",\"cos Kx + tg x\",\"x·sin x + x\",\"x⁴ − tg Kx\"]).map(sub)",
+  "e": "[E[i],O[i],Z[l]][cl]",
+  "ev": "E[i]",
+  "od": "O[i]",
+  "ne1": "O[j]",
+  "ne2": "Z[l]",
+  "ne3": "O[(j+1+n%8)%9]",
+  "pe1": "E[j]",
+  "pe3": "E[(j+1+n%8)%9]",
+  "why": "['f(−x) = f(x), сондықтан функция жұп.','f(−x) = −f(x), сондықтан функция тақ.','f(−x) өрнегі f(x)-ке де, −f(x)-ке де тең емес.'][cl]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {e} функциясы жұп па, тақ па?",
+   "options": [
+    "Жұп",
+    "Тақ",
+    "Жұп та емес, тақ та емес",
+    "Жұп та, тақ та"
+   ],
+   "answerIndex": "cl",
+   "shuffle": false,
+   "explain": "{why}"
+  },
+  {
+   "type": "text",
+   "text": "Жұп функцияны көрсетіңдер.",
+   "options": [
+    "f(x) = {ev}",
+    "f(x) = {ne1}",
+    "f(x) = {ne2}",
+    "f(x) = {ne3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жұп функция үшін f(−x) = f(x). Мұндай функция: f(x) = {ev}."
+  },
+  {
+   "type": "text",
+   "text": "Тақ функцияны көрсетіңдер.",
+   "options": [
+    "f(x) = {od}",
+    "f(x) = {pe1}",
+    "f(x) = {ne2}",
+    "f(x) = {pe3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тақ функция үшін f(−x) = −f(x). Мұндай функция: f(x) = {od}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {ev} функциясының жұп екенін дәлелдеу үшін (анықталу облысы нөлге қарағанда симметриялы) нені көрсету керек?",
+   "options": [
+    "f(−x) = f(x)",
+    "f(−x) = −f(x)",
+    "f(0) = 0",
+    "f(x + π) = f(x)"
+   ],
+   "answerIndex": "0",
+   "explain": "Жұптықтың анықтамасы: f(−x) = f(x)."
+  }
+ ]
+}

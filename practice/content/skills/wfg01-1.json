@@ -1,0 +1,138 @@
+{
+ "id": "wfg01-1",
+ "title": "Формула бойынша функцияның мәнін және аргументін табу",
+ "source": "Grade 10 textbooks, wfg01-1",
+ "params": {
+  "a": {
+   "pick": [
+    1.5,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    -12,
+    12
+   ]
+  },
+  "r1": {
+   "int": [
+    -7,
+    4
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    -20,
+    20
+   ]
+  }
+ },
+ "where": [
+  "c!=0",
+  "r1!=0",
+  "r1+g!=0",
+  "2*r1+g!=0"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "v": "a*t*t+b*t",
+  "S": "a*t*t+b*t",
+  "q": "m*m-b*m+c",
+  "r2": "r1+g",
+  "p": "-(r1+r2)",
+  "w": "r1*r2+h",
+  "A": "D(a)",
+  "E": "P([[1,'x²'],[-b,'x'],[c,'']])",
+  "o": "[Q(q), Q(m*m+b*m+c), Q(-m*m-b*m+c), Q(q-2*c)]",
+  "E2": "P([[1,'x²'],[p,'x'],[w,'']])",
+  "pr": "(a,b)=>'x = '+Q(Math.min(a,b))+' және x = '+Q(Math.max(a,b))",
+  "z": "[pr(r1,r2), pr(-r1,-r2), pr(r1,-r2), pr(r1-1,r2+1)]",
+  "Hs": "D(h)",
+  "z1": "Q(r1)",
+  "z2": "Q(r2)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Дененің жүрген жолы s(t) = {A}t² + {b}t формуласымен берілген. s({t}) мәнін табыңдар.",
+   "fields": [
+    {
+     "answer": "v"
+    }
+   ],
+   "explain": "t орнына {t} қоямыз: {A} · {t}² + {b} · {t} = {v}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a*t*2+b*t",
+     "msg": "t² дегеніміз t · t, ол 2t емес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {E} функциясы берілген. f({m}) мәнін табыңдар.",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x орнына {m} қоямыз, сонда f({m}) = {o.0}."
+  },
+  {
+   "type": "number",
+   "text": "s(t) = {A}t² + {b}t, мұндағы t ≥ 0. s = {S} болатын t-ның мәнін табыңдар.",
+   "fields": [
+    {
+     "label": "t =",
+     "answer": "t"
+    }
+   ],
+   "explain": "{A}t² + {b}t = {S} теңдеуін шешеміз. Теріс емес түбірі: t = {t}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {E2} функциясы берілген. x-тің қандай мәндерінде f(x) = {Hs} болады?",
+   "options": [
+    "{z.0}",
+    "{z.1}",
+    "{z.2}",
+    "{z.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f(x) = {Hs} теңдеуін шешеміз: түбірлері {z1} және {z2}."
+  }
+ ]
+}

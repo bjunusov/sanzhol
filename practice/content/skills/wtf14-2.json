@@ -1,0 +1,116 @@
+{
+ "id": "wtf14-2",
+ "title": "Кері тригонометриялық функцияның мәндер жиыны мен жұптылығын анықтау",
+ "source": "Grade 10 textbooks, WTF14-2",
+ "params": {
+  "c": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "sg": {
+   "pick": [
+    {
+     "v": 1,
+     "t": "+"
+    },
+    {
+     "v": -1,
+     "t": "−"
+    }
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    9
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}",
+  "P": "(n,d)=>{if(n===0)return '0';if(d<0){n=-n;d=-d;}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const a=Math.abs(n);return s+(a===1?'':a)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>[c,...[...new Set(l)].filter(x=>x!==c).slice(0,3)]",
+  "E": "(c,n)=>{if(n===0)return (c<0?'−':'')+Math.abs(c);if(c===0)return P(n,2);const p=P(Math.abs(n),2);if(n>0)return c>0?c+' + '+p:p+' − '+(-c);return (c<0?'−'+(-c):c)+' − '+p;}",
+  "I": "(l,r,a,z)=>l+a+'; '+r+z",
+  "seg": "(x,y)=>'['+x+'; '+y+']'",
+  "open": "(x,y)=>'('+x+'; '+y+')'",
+  "lo1": "sg.v>0?0:-2",
+  "o1": "U(seg(E(c,lo1),E(c,lo1+2)),[seg(E(c,-1),E(c,1)),seg(E(c,-2-lo1),E(c,-lo1)),open(E(c,lo1),E(c,lo1+2)),seg(E(0,lo1),E(0,lo1+2)),seg(E(-c,lo1),E(-c,lo1+2))])",
+  "o2": "U(seg(E(c,-m),E(c,m)),[seg(E(c,-1),E(c,1)),seg(E(c,0),E(c,2*m)),seg(E(0,-m),E(0,m)),open(E(c,-m),E(c,m)),seg(E(-c,-m),E(-c,m))])",
+  "o3": "U(open(E(c,-2*m),E(c,0)),[seg(E(c,-2*m),E(c,0)),open(E(c,-m),E(c,m)),'('+E(c,-2*m)+'; '+E(c,0)+']',seg(E(c,0),E(c,2*m)),open(E(c,0),E(c,2*m))])",
+  "fs": "[['y = '+m+'x² − arcsin(x²)',x=>m*x*x-Math.asin(x*x),0.6],['y = x · arcsin x',x=>x*Math.asin(x),0.6],['y = arccos('+m+'/(x² + '+m+'))',x=>Math.acos(m/(x*x+m)),0.6],['y = x · arctg('+m+'x)',x=>x*Math.atan(m*x),0.6],['y = '+m+'x − arcsin x',x=>m*x-Math.asin(x),0.6],['y = arctg(x³) + '+m+'x',x=>Math.atan(x**3)+m*x,0.6],['y = arcsin(x/'+m+')',x=>Math.asin(x/m),0.6],['y = '+c+' − arcsin(1/x)',x=>c-Math.asin(1/x),1.5],['y = '+m+'arccos x',x=>m*Math.acos(x),0.6],['y = arctg x + '+c,x=>Math.atan(x)+c,0.6]]",
+  "fn": "fs[i][0]",
+  "par": "Math.abs(fs[i][1](fs[i][2])-fs[i][1](-fs[i][2]))<1e-9?0:(Math.abs(fs[i][1](fs[i][2])+fs[i][1](-fs[i][2]))<1e-9?1:2)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Функцияның мәндер жиынын табыңдар: y = {c} {sg.t} arccos({k}x − {b})",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "arccos мәндері [0; π] аралығында, оны {c} санына түрлендіреміз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның мәндер жиынын табыңдар: y = {c} − {m}arcsin(x − {b})",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "arcsin мәндері [−π/2; π/2]. −{m}-ге көбейтіп, {c} қосамыз: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәндер жиынын табыңдар: {c} − {m}arcctg x",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "0 < arcctg x < π, бұл теңсіздікті −{m}-ге көбейтіп (таңбасы ауысады), {c} қосамыз: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияны жұптылыққа зерттеңдер: {fn}",
+   "options": [
+    "Жұп",
+    "Тақ",
+    "Жұп та, тақ та емес"
+   ],
+   "answerIndex": "par",
+   "explain": "f(−x) мәнін f(x) және −f(x) мәндерімен салыстырамыз.",
+   "shuffle": false
+  }
+ ]
+}

@@ -1,0 +1,243 @@
+{
+ "id": "wfp06-2",
+ "title": "График бойынша экстремум нүктелері мен экстремумдарды табу",
+ "source": "Grade 10 textbooks, wfp06-2",
+ "params": {
+  "xs": {
+   "pick": [
+    [
+     -5,
+     -2,
+     1,
+     5
+    ],
+    [
+     -5,
+     -1,
+     2,
+     5
+    ],
+    [
+     -5,
+     -3,
+     0,
+     3,
+     5
+    ],
+    [
+     -5,
+     -2,
+     0,
+     2,
+     5
+    ],
+    [
+     -5,
+     -3,
+     -1,
+     2,
+     5
+    ],
+    [
+     -5,
+     -3,
+     -1,
+     1,
+     3,
+     5
+    ]
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "h1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "h2": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "h3": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "l1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "l2": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "l3": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "q": {
+   "pick": [
+    {
+     "w": "максимум",
+     "k": 1
+    },
+    {
+     "w": "минимум",
+     "k": 0
+    }
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "XM": "(a)=>a==0?'x':'x'+SG(-a)",
+  "K": "(k)=>k==1?'':k==-1?'−':Z(k)",
+  "LIN": "(k,b)=>k==0?Z(b):K(k)+'x'+SG(b)",
+  "QU": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "SEG": "(p,q)=>'['+Z(p)+'; '+Z(q)+']'",
+  "UP": "(p)=>'['+Z(p)+'; +∞)'",
+  "DN": "(p)=>'(−∞; '+Z(p)+']'",
+  "JN": "(l)=>l.map(s=>SEG(s[0],s[1])).join(', ')",
+  "CL": "(f,lo,hi,n)=>Array.from({length:n+1},(_,i)=>{const x=lo+(hi-lo)*i/n;return [Math.round(x*10000)/10000,Math.round(f(x)*10000)/10000]})",
+  "HY": "(k,a,b,W,md)=>[-1,1].map(s=>{const up=s*k>0,t0=Math.abs(k)/(up?W-b:W+b),t1=s>0?W-a:a+W,ts=Array.from({length:41},(_,i)=>t0*Math.pow(t1/t0,i/40));if(md&&b!=0){const tz=-s*k/b;if(tz>t0&&tz<t1)ts.push(tz)}ts.sort((p,q)=>p-q);if(s<0)ts.reverse();return ts.map(t=>{let y=b+s*k/t;if(md)y=Math.abs(y);if(md&&y>W)y=W;return [Math.round((a+s*t)*10000)/10000,Math.max(-W,Math.min(W,Math.round(y*10000)/10000))]})})",
+  "z": "(() => {\n  const hi = [h1, h2, h3], lo = [-l1, -l2, -l3];\n  const pts = xs.map((x, i) => { const top = (i % 2 === 0) === (s < 0); return [x, top ? hi[i >> 1] : lo[i >> 1]]; });\n  const inc = [], dec = [];\n  for (let i = 0; i + 1 < pts.length; i++) (pts[i + 1][1] > pts[i][1] ? inc : dec).push([pts[i][0], pts[i + 1][0]]);\n  const inner = pts.slice(1, -1);\n  const mx = inner.filter((p, i) => p[1] > pts[i][1]), mn = inner.filter((p, i) => p[1] < pts[i][1]);\n  return { pts, inc, dec, mx, mn };\n})()",
+  "a": "(() => {\n      const good = q.k ? z.mx : z.mn, bad = q.k ? z.mn : z.mx;\n      const xl = (l) => l.map((p) => \"x = \" + Z(p[0])).join(\"; \");\n      const yl = (l, i) => [...new Set(l.map((p) => p[i]))].map(Z).join(\"; \");\n      const pl = [xl(good), xl(bad), xl(z.mx.concat(z.mn).sort((u, v) => u[0] - v[0])), \"y = \" + yl(good, 1)];\n      const vals = [yl(good, 1), yl(bad, 1), yl(good, 0), yl(good.map((p) => [p[0], -p[1]]), 1)];\n      return { pl, vals, n: z.mx.length + z.mn.length };\n    })()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Суретте [−5; 5] кесіндісінде y = f(x) функциясының графигі берілген. Функцияның неше экстремум нүктесі бар?",
+   "fields": [
+    {
+     "answer": "a.n"
+    }
+   ],
+   "explain": "Экстремум нүктелері — график өсуден кемуге не кемуден өсуге ауысатын ішкі нүктелер. Саны: {a.n}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -5,
+     5
+    ],
+    "graphs": [
+     {
+      "points": "z.pts"
+     }
+    ],
+    "points": [
+     {
+      "x": -5,
+      "y": "z.pts[0][1]"
+     },
+     {
+      "x": 5,
+      "y": "z.pts[z.pts.length-1][1]"
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "a.n+2",
+     "msg": "Кесіндінің ұштары экстремум нүктесі болмайды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = f(x) функциясының графигі берілген. Функцияның {q.w} нүктелерін табыңдар.",
+   "options": [
+    "{a.pl.0}",
+    "{a.pl.1}",
+    "{a.pl.2}",
+    "{a.pl.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Экстремум нүктесі — x-тің мәні. График бойынша {q.w} нүктелерінің абсциссаларын оқимыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -5,
+     5
+    ],
+    "graphs": [
+     {
+      "points": "z.pts"
+     }
+    ],
+    "points": [
+     {
+      "x": -5,
+      "y": "z.pts[0][1]"
+     },
+     {
+      "x": 5,
+      "y": "z.pts[z.pts.length-1][1]"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = f(x) функциясының графигі берілген. Функцияның {q.w} мәндерін (экстремумдарын) көрсетіңдер.",
+   "options": [
+    "{a.vals.0}",
+    "{a.vals.1}",
+    "{a.vals.2}",
+    "{a.vals.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Экстремум — функцияның экстремум нүктесіндегі мәні, яғни y-тің мәні: {a.vals.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -5,
+     5
+    ],
+    "graphs": [
+     {
+      "points": "z.pts"
+     }
+    ],
+    "points": [
+     {
+      "x": -5,
+      "y": "z.pts[0][1]"
+     },
+     {
+      "x": 5,
+      "y": "z.pts[z.pts.length-1][1]"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "id": "wcb06-2",
+ "title": "P, A, C қатысқан өрнектің мәнін табу",
+ "source": "Grade 10 textbooks, CB06-2",
+ "params": {
+  "a": {
+   "int": [
+    6,
+    11
+   ]
+  },
+  "b": {
+   "int": [
+    4,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "m": {
+   "int": [
+    6,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "a>b"
+ ],
+ "derive": {
+  "F": "(n)=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r}",
+  "A": "(n,k)=>{let r=1;for(let i=0;i<k;i++)r*=n-i;return r}",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "FR": "(p,q)=>{const G=(a,b)=>b?G(b,a%b):a;const g=G(p,q);return q/g===1?String(p/g):'('+(p/g)+'/'+(q/g)+')'}",
+  "SUB": "(n)=>String(n).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[d]).join('')",
+  "SUP": "(n)=>String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')",
+  "sa": "SUB(a)",
+  "sa2": "SUB(a-2)",
+  "sb": "SUB(b)",
+  "sb2": "SUB(b-2)",
+  "a1": "a-1",
+  "b1": "b-1",
+  "u": "a*(a-1)",
+  "v": "b*(b-1)",
+  "dif": "a*(a-1)-b*(b-1)",
+  "sb1": "SUB(b-1)",
+  "sa1": "SUB(a-1)",
+  "sm1": "a+b",
+  "sn": "SUB(n)",
+  "n2": "n-2",
+  "c3": "C(n,3)",
+  "c2": "C(n,2)",
+  "fd": "F(n-2)",
+  "f": "FR(C(n,3)*C(n,2),F(n-2))",
+  "w1": "FR(C(n,3)*C(n,2),F(n))",
+  "w2": "FR(C(n,3)+C(n,2),F(n-2))",
+  "w3": "FR(C(n,3)*C(n,2),F(n-1))",
+  "w4": "FR(2*C(n,3)*C(n,2),F(n-2))",
+  "sm": "SUB(m)",
+  "x": "C(m,3)",
+  "y": "C(m,2)",
+  "num": "C(m,3)-C(m,2)",
+  "sk": "SUB(k)",
+  "den": "F(k)*A(m,2)",
+  "pk": "F(k)",
+  "am": "A(m,2)",
+  "r": "FR(C(m,3)-C(m,2),F(k)*A(m,2))",
+  "r1": "FR(C(m,3)+C(m,2),F(k)*A(m,2))",
+  "r2": "FR(C(m,3)-C(m,2),A(m,2))",
+  "r3": "FR(C(m,3)-C(m,2),k*A(m,2))",
+  "r4": "FR(C(m,3)-C(m,2),F(k)*C(m,2))"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есептеңіз: P{sa} : P{sa2} − P{sb} : P{sb2}",
+   "fields": [
+    {
+     "answer": "dif"
+    }
+   ],
+   "explain": "P{sa} : P{sa2} = {a}·{a1} = {u}; P{sb} : P{sb2} = {b}·{b1} = {v}. Айырмасы {dif}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: P{sa} : P{sa1} + P{sb} : P{sb1}",
+   "fields": [
+    {
+     "answer": "sm1"
+    }
+   ],
+   "explain": "P{sa} : P{sa1} = {a}, P{sb} : P{sb1} = {b}. Қосындысы {sm1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a*b",
+     "msg": "Екі бөліндіні қосу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "f(n) = (Cₙ³ · Cₙ²) : (n − 2)! функциясы берілген. f({n}) мәні неге тең?",
+   "options": [
+    "{f}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C{sn}³={c3}, C{sn}²={c2}, {n2}!={fd}. f({n})={f}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: (C{sm}³ − C{sm}²) : (P{sk} · A{sm}²)",
+   "options": [
+    "{r}",
+    "{r1}",
+    "{r2}",
+    "{r4}"
+   ],
+   "answerIndex": "0",
+   "explain": "C{sm}³={x}, C{sm}²={y}, P{sk}={pk}, A{sm}²={am}. Нәтиже: {num} : {den} = {r}."
+  }
+ ]
+}

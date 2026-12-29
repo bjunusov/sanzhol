@@ -1,0 +1,156 @@
+{
+ "id": "wfp07-3",
+ "title": "Бөлікті берілген функцияны зерттеп, графигін салу",
+ "source": "Grade 10 textbooks, wfp07-3",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "w": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "t": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "side": {
+   "pick": [
+    {
+     "x": -1
+    },
+    {
+     "x": 0
+    },
+    {
+     "x": 1
+    }
+   ]
+  },
+  "j": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "XM": "(a)=>a==0?'x':'x'+SG(-a)",
+  "K": "(k)=>k==1?'':k==-1?'−':Z(k)",
+  "LIN": "(k,b)=>k==0?Z(b):K(k)+'x'+SG(b)",
+  "QU": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "SEG": "(p,q)=>'['+Z(p)+'; '+Z(q)+']'",
+  "UP": "(p)=>'['+Z(p)+'; +∞)'",
+  "DN": "(p)=>'(−∞; '+Z(p)+']'",
+  "JN": "(l)=>l.map(s=>SEG(s[0],s[1])).join(', ')",
+  "CL": "(f,lo,hi,n)=>Array.from({length:n+1},(_,i)=>{const x=lo+(hi-lo)*i/n;return [Math.round(x*10000)/10000,Math.round(f(x)*10000)/10000]})",
+  "HY": "(k,a,b,W,md)=>[-1,1].map(s=>{const up=s*k>0,t0=Math.abs(k)/(up?W-b:W+b),t1=s>0?W-a:a+W,ts=Array.from({length:41},(_,i)=>t0*Math.pow(t1/t0,i/40));if(md&&b!=0){const tz=-s*k/b;if(tz>t0&&tz<t1)ts.push(tz)}ts.sort((p,q)=>p-q);if(s<0)ts.reverse();return ts.map(t=>{let y=b+s*k/t;if(md)y=Math.abs(y);if(md&&y>W)y=W;return [Math.round((a+s*t)*10000)/10000,Math.max(-W,Math.min(W,Math.round(y*10000)/10000))]})})",
+  "b": "a+w",
+  "hi": "(a+w)*(a+w)-a*a",
+  "s": "(() => \"y = x² − \" + Z(a * a) + \", егер \" + Z(a) + \" < |x| ≤ \" + Z(b) + \"; y = \" + Z(a) + \" − |x|, егер |x| ≤ \" + Z(a))()",
+  "inc": "(() => [SEG(-a, 0) + \" және \" + SEG(a, b), SEG(-b, -a) + \" және \" + SEG(0, a), UP(0).replace(\"+∞)\", Z(b) + \"]\"), SEG(a, b)])()",
+  "rng": "(() => [SEG(0, hi), SEG(0, a), SEG(-a * a, hi), SEG(a, hi)])()",
+  "c": "t<a?t:(t==a?a:a+1)",
+  "cnt": "c<a?4:(c==a?3:2)",
+  "x0": "side.x",
+  "pw": "(() => {\n      const f = (x) => (x < -1 ? x + k + 3 : x < 1 ? x * x - j : Math.sqrt(x + 3) + k);\n      const ex = x0 < 0 ? -1 : x0 === 0 ? 0 : 1;\n      const val = f(ex);\n      const all = [val, ex + k + 3, ex * ex - j, Math.sqrt(ex + 3) + k, val + 1, val - 1, val + 2];\n      const o = [];\n      for (const v of all) if (Number.isInteger(v) && o.length < 4 && !o.includes(Z(v))) o.push(Z(v));\n      return { ex, o, line: LIN(1, k + 3) };\n    })()",
+  "g": "(() => CL((x) => Math.abs(x) > a ? x * x - a * a : a - Math.abs(x), -b, b, 12 * b))()",
+  "sy": "(() => {\n      const F = (i, o) => \"y = \" + o + \", егер |x| > \" + Z(a) + \"; y = \" + i + \", егер |x| ≤ \" + Z(a);\n      const out = \"x² − \" + Z(a * a), inn = Z(a) + \" − |x|\";\n      return [F(inn, out), F(\"|x| − \" + Z(a), out), F(inn, Z(a * a) + \" − x²\"), F(Z(a * a) + \" − |x|\", out)];\n    })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Функция берілген: {s}. Графигін салып, өсу аралықтарын табыңдар.",
+   "options": [
+    "{inc.0}",
+    "{inc.1}",
+    "{inc.2}",
+    "{inc.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр бөлікті өз аралығында саламыз да, солдан оңға қарай көтерілетін бөліктерді табамыз."
+  },
+  {
+   "type": "text",
+   "text": "Функция берілген: {s}. Графигін салып, мәндер жиынын табыңдар.",
+   "options": [
+    "{rng.0}",
+    "{rng.1}",
+    "{rng.2}",
+    "{rng.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ең кіші мәні 0 (x = ±{a}), ең үлкен мәні x = ±{b} нүктелерінде: {hi}."
+  },
+  {
+   "type": "number",
+   "text": "Функция берілген: {s}. y = {c} түзуі оның графигімен неше нүктеде қиылысады?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "Графикті салып, y = {c} горизонталь түзуін жүргіземіз: {cnt} ортақ нүкте шығады."
+  },
+  {
+   "type": "text",
+   "text": "Функция берілген: y = {pw.line}, егер x < −1; y = x² − {j}, егер −1 ≤ x < 1; y = √(x + 3) + {k}, егер x ≥ 1. f({pw.ex}) мәнін табыңдар.",
+   "options": [
+    "{pw.o.0}",
+    "{pw.o.1}",
+    "{pw.o.2}",
+    "{pw.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен x = {pw.ex} қай аралыққа жататынын анықтап, сол бөліктің формуласын қолданамыз."
+  },
+  {
+   "type": "text",
+   "text": "Суретте бөлікті берілген функцияның графигі салынған. Оның формуласы қайсы?",
+   "options": [
+    "{sy.0}",
+    "{sy.1}",
+    "{sy.2}",
+    "{sy.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортадағы бөлік — сынық сызық (модуль), шеткі бөліктер — парабола доғалары. x = 0 нүктесіндегі мәнін тексереміз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -2,
+     18
+    ],
+    "graphs": [
+     {
+      "points": "g"
+     }
+    ]
+   }
+  }
+ ]
+}

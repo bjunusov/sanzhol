@@ -1,0 +1,159 @@
+{
+ "id": "wfp08-3",
+ "title": "Модулі бар бөлшек-сызықтық функцияның графигін салу",
+ "source": "Grade 10 textbooks, wfp08-3",
+ "params": {
+  "a": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "b": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "lv": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "k-a*s*b!=0",
+  "Math.abs(a-k/(s*b))<8"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "XM": "(a)=>a==0?'x':'x'+SG(-a)",
+  "K": "(k)=>k==1?'':k==-1?'−':Z(k)",
+  "LIN": "(k,b)=>k==0?Z(b):K(k)+'x'+SG(b)",
+  "QU": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "SEG": "(p,q)=>'['+Z(p)+'; '+Z(q)+']'",
+  "UP": "(p)=>'['+Z(p)+'; +∞)'",
+  "DN": "(p)=>'(−∞; '+Z(p)+']'",
+  "JN": "(l)=>l.map(s=>SEG(s[0],s[1])).join(', ')",
+  "CL": "(f,lo,hi,n)=>Array.from({length:n+1},(_,i)=>{const x=lo+(hi-lo)*i/n;return [Math.round(x*10000)/10000,Math.round(f(x)*10000)/10000]})",
+  "HY": "(k,a,b,W,md)=>[-1,1].map(s=>{const up=s*k>0,t0=Math.abs(k)/(up?W-b:W+b),t1=s>0?W-a:a+W,ts=Array.from({length:41},(_,i)=>t0*Math.pow(t1/t0,i/40));if(md&&b!=0){const tz=-s*k/b;if(tz>t0&&tz<t1)ts.push(tz)}ts.sort((p,q)=>p-q);if(s<0)ts.reverse();return ts.map(t=>{let y=b+s*k/t;if(md)y=Math.abs(y);if(md&&y>W)y=W;return [Math.round((a+s*t)*10000)/10000,Math.max(-W,Math.min(W,Math.round(y*10000)/10000))]})})",
+  "B": "s*b",
+  "d": "k-a*s*b",
+  "zero": "a-k/(s*b)",
+  "frac": "(() => \"|(\" + LIN(B, d) + \")/(\" + XM(a) + \")|\")()",
+  "as": "(() => {\n      const F = (x, y) => \"x = \" + Z(x) + \" және y = \" + Z(y);\n      return [F(a, b), F(-a, b), F(a, B === b ? -b : B), F(b, a)];\n    })()",
+  "m": "lv==0?0:(lv==1?b:b+t)",
+  "cnt": "lv==2?2:1",
+  "br": "(() => HY(k, a, B, 8, true))()",
+  "br0": "br[0]",
+  "br1": "br[1]",
+  "op": "(() => {\n      const F = (K0, A, C) => Z(K0) + \"/(\" + XM(A) + \")\" + SG(C);\n      return [\"y = |\" + F(k, a, B) + \"|\", \"y = \" + F(k, a, B), \"y = |\" + F(k, -a, B) + \"|\", \"y = |\" + F(k, a, -B) + \"|\"];\n    })()",
+  "x1": "a+c",
+  "y1": "t",
+  "kk": "t*c",
+  "xm": "XM(a)",
+  "sub": "Z(x1)+SG(-a)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {frac} функциясы графигінің асимптоталарын табыңдар.",
+   "options": [
+    "{as.0}",
+    "{as.1}",
+    "{as.2}",
+    "{as.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен модульсіз гиперболаны саламыз, сосын Ox осінен төмен бөлігін жоғары шағылыстырамыз. Горизонталь асимптота y = |{B}| = {b} болады."
+  },
+  {
+   "type": "number",
+   "text": "y = {frac} функциясының графигін салыңдар. y = {m} түзуі графикпен неше нүктеде қиылысады?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "y = 0 және y = {b} (асимптота деңгейі) түзулері графикпен бір нүктеде, ал басқа оң деңгейлер екі нүктеде қиылысады."
+  },
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{op.0}",
+    "{op.1}",
+    "{op.2}",
+    "{op.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "График Ox осінен төмен түспейді. Вертикаль асимптотасы мен горизонталь асимптотасын оқимыз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -2,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "br0"
+     },
+     {
+      "points": "br1"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "y = k/|{xm}| (k > 0) функциясының графигі A({x1}; {y1}) нүктесі арқылы өтеді. k-ны табыңдар.",
+   "fields": [
+    {
+     "answer": "kk"
+    }
+   ],
+   "explain": "Нүктенің координаталарын қоямыз: {y1} = k/|{sub}|, бұдан k = {kk}."
+  }
+ ]
+}

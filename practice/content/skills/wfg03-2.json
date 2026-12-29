@@ -1,0 +1,172 @@
+{
+ "id": "wfg03-2",
+ "title": "Бөлімі квадрат үшмүше болатын функцияның анықталу облысын табу",
+ "source": "Grade 10 textbooks, wfg03-2",
+ "params": {
+  "r1": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "r2": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "r3": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "u": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "v": {
+   "pick": [
+    0.3,
+    0.7,
+    0.5,
+    1.5,
+    -0.3,
+    -0.5,
+    0.6
+   ]
+  },
+  "p": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "r1!=r2",
+  "r1!=0",
+  "r2!=0",
+  "r3!=0",
+  "r3!=r1",
+  "r3!=r2",
+  "r1!=-r2",
+  "r3!=-r1"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "PD": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':D(a);const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;if(lp&&i==j)out.push('{'.length&&'｛'+Q(c[li])+'｝');else{const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R)}i=j+1}return out.join(' ∪ ')||'∅'}",
+  "no": "(l)=>DOM(x=>l.every(r=>Math.abs(x-r)>1e-9),l)",
+  "F1": "P([[1,'x²'],[p,'x']])",
+  "o1": "[no([0,-p]), no([-p]), no([0,p]), no([0])]",
+  "C": "e*e+b*b",
+  "F2": "P([[1,'x²'],[b,'x'],[b*b+e,'']])",
+  "o2": "['(−∞; +∞)', no([-b]), no([0]), no([-b,b])]",
+  "F3": "P([[1,'x²'],[-(r1+r2),'x'],[r1*r2,'']])",
+  "F4": "X(r3)",
+  "o3": "[no([r1,r2,r3]), no([r1,r2]), no([-r1,-r2,r3]), no([r3])]",
+  "F5": "PD([[1,'x²'],[-(u+v),'x'],[u*v,'']])",
+  "o4": "[no([u,v]), no([-u,-v]), no([u]), '(−∞; +∞)']",
+  "S1": "Q(u)",
+  "S2": "Q(v)",
+  "Z1": "Q(r1)",
+  "Z2": "Q(r2)",
+  "Z3": "Q(r3)",
+  "P2": "Q(-p)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {k} : ({F1}) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлім нөлге тең болмауы керек: x ≠ 0 және x ≠ {P2}."
+  },
+  {
+   "type": "text",
+   "text": "y = {k} : ({F2}) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімнің дискриминанты теріс, ол ешқашан нөлге тең болмайды."
+  },
+  {
+   "type": "text",
+   "text": "y = {k} : (({F4})({F3})) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр көбейткішті нөлге теңестіреміз: x = {Z3}, x = {Z1}, x = {Z2} мәндерін шығарамыз."
+  },
+  {
+   "type": "text",
+   "text": "y = x : ({F5}) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімнің түбірлері {S1} және {S2}, оларды шығарамыз."
+  }
+ ]
+}

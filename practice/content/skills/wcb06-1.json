@@ -1,0 +1,154 @@
+{
+ "id": "wcb06-1",
+ "title": "P, A, C мәндерін есептеу",
+ "source": "Grade 10 textbooks, CB06-1",
+ "params": {
+  "p": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    5,
+    10
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "a": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "k<n",
+  "j<m"
+ ],
+ "derive": {
+  "F": "(n)=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r}",
+  "A": "(n,k)=>{let r=1;for(let i=0;i<k;i++)r*=n-i;return r}",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "SUB": "(n)=>String(n).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[d]).join('')",
+  "SUP": "(n)=>String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')",
+  "sp": "SUB(p)",
+  "sn": "SUB(n)",
+  "sk": "SUP(k)",
+  "sa": "SUB(a)",
+  "sb": "SUP(b)",
+  "sm": "SUB(m)",
+  "sj": "SUP(j)",
+  "P": "F(p)",
+  "An": "A(n,k)",
+  "last": "n-k+1",
+  "R": "a**b",
+  "Cv": "C(m,j)",
+  "Am": "A(m,j)",
+  "fj": "F(j)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есептеңіз: P{sp}",
+   "fields": [
+    {
+     "answer": "P"
+    }
+   ],
+   "explain": "P{sp} = {p}! = {P}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p*p",
+     "msg": "{p}! — 1-ден {p}-ге дейінгі сандардың көбейтіндісі."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: A{sn}{sk}",
+   "fields": [
+    {
+     "answer": "An"
+    }
+   ],
+   "explain": "{n}-нен бастап {k} көбейткіш (соңғысы {last}): {An}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C(n,k)",
+     "msg": "Бұл теру саны. Орналастыруда k!-ға бөлмейміз."
+    },
+    {
+     "field": 0,
+     "answer": "n**k",
+     "msg": "Бұл қайталанатын орналастыру."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз (қайталанатын орналастыру): Ā{sa}{sb}",
+   "fields": [
+    {
+     "answer": "R"
+    }
+   ],
+   "explain": "Ā{sa}{sb} — {a} санының {b}-дәрежесі: {R}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a*b",
+     "msg": "Бұл көбейту емес, дәреже."
+    },
+    {
+     "field": 0,
+     "answer": "b**a",
+     "msg": "Негіз бен дәреже орны ауысып кетті."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: C{sm}{sj}",
+   "fields": [
+    {
+     "answer": "Cv"
+    }
+   ],
+   "explain": "C{sm}{sj} = {Am} : {fj} = {Cv}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Am",
+     "msg": "Теруде {j}! санына бөлу керек."
+    }
+   ]
+  }
+ ]
+}

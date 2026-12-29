@@ -1,0 +1,478 @@
+{
+ "id": "wtf07-4",
+ "title": "Модулі бар және күрделі өрнекті графиктерді салу",
+ "source": "Grade 10 textbooks, wtf07-4",
+ "params": {
+  "i": {
+   "int": [
+    0,
+    7
+   ]
+  },
+  "o": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "sm": {
+   "pick": [
+    {
+     "e": "y = tg x·ctg x",
+     "a": "y = 1, x ≠ πn/2, n∈Z",
+     "w": [
+      "y = 1, барлық x",
+      "y = 1, x ≠ πn, n∈Z",
+      "y = x, x ≠ πn/2, n∈Z"
+     ]
+    },
+    {
+     "e": "y = |cos x|/(cos x)",
+     "a": "y = 1 не y = −1, x ≠ π/2 + πn, n∈Z",
+     "w": [
+      "y = 1, x ≠ π/2 + πn, n∈Z",
+      "y = |x|, барлық x",
+      "y = cos x, барлық x"
+     ]
+    },
+    {
+     "e": "y = tg x·cos x",
+     "a": "y = sin x, x ≠ π/2 + πn, n∈Z",
+     "w": [
+      "y = sin x, барлық x",
+      "y = sin x, x ≠ πn, n∈Z",
+      "y = cos x, x ≠ πn, n∈Z"
+     ]
+    },
+    {
+     "e": "y = tg² x − 1/(cos² x)",
+     "a": "y = −1, x ≠ π/2 + πn, n∈Z",
+     "w": [
+      "y = −1, барлық x",
+      "y = 1, x ≠ π/2 + πn, n∈Z",
+      "y = 0, x ≠ π/2 + πn, n∈Z"
+     ]
+    },
+    {
+     "e": "y = 4(cos⁴(x/2) + sin⁴(x/2))",
+     "a": "y = 3 + cos 2x",
+     "w": [
+      "y = 4",
+      "y = 2 + 2cos x",
+      "y = 3 − cos 2x"
+     ]
+    },
+    {
+     "e": "y = ctg x·|sin x|",
+     "a": "y = cos x (sin x > 0), y = −cos x (sin x < 0)",
+     "w": [
+      "y = cos x, x ≠ πn, n∈Z",
+      "y = |cos x|, x ≠ πn, n∈Z",
+      "y = sin x, x ≠ πn, n∈Z"
+     ]
+    }
+   ]
+  },
+  "mn": {
+   "pick": [
+    {
+     "e": "x + sin x",
+     "a": 0
+    },
+    {
+     "e": "x − sin x",
+     "a": 0
+    },
+    {
+     "e": "x + cos x",
+     "a": 0
+    },
+    {
+     "e": "x − cos x",
+     "a": 0
+    },
+    {
+     "e": "−x + sin x",
+     "a": 1
+    },
+    {
+     "e": "−x − cos x",
+     "a": 1
+    }
+   ]
+  },
+  "md": {
+   "pick": [
+    {
+     "e": "cos x + |cos x|",
+     "p": "2cos x",
+     "n": "0",
+     "c": "cos x ≥ 0"
+    },
+    {
+     "e": "cos x − |cos x|",
+     "p": "0",
+     "n": "2cos x",
+     "c": "cos x ≥ 0"
+    },
+    {
+     "e": "sin x + |sin x|",
+     "p": "2sin x",
+     "n": "0",
+     "c": "sin x ≥ 0"
+    },
+    {
+     "e": "sin x − |sin x|",
+     "p": "0",
+     "n": "2sin x",
+     "c": "sin x ≥ 0"
+    }
+   ]
+  }
+ },
+ "derive": {
+  "L": "([\"|sin x|\",\"|cos x|\",\"sin x + |sin x|\",\"sin x − |sin x|\",\"cos x + |cos x|\",\"cos x − |cos x|\",\"|sin 2x|\",\"sin x + cos x\"])",
+  "FS": "[(x)=>Math.abs(Math.sin(x)),(x)=>Math.abs(Math.cos(x)),(x)=>Math.sin(x)+Math.abs(Math.sin(x)),(x)=>Math.sin(x)-Math.abs(Math.sin(x)),(x)=>Math.cos(x)+Math.abs(Math.cos(x)),(x)=>Math.cos(x)-Math.abs(Math.cos(x)),(x)=>Math.abs(Math.sin(2*x)),(x)=>Math.sin(x)+Math.cos(x)]",
+  "F": "FS[i]",
+  "cur": "(fn,a,b)=>{const P=[];for(let i=0;i<=32;i++){const X=a+(b-a)*i/32;P.push([X,Math.round(fn(X*Math.PI/2)*1000)/1000])}return P.concat(P.slice(1,-1).reverse())}",
+  "p1": "cur(F,-4,0)",
+  "p2": "cur(F,0,4)",
+  "ix": "[1,2,3,4,5,6,7].map(j=>(i+j)%8)",
+  "c0": "L[i]",
+  "c1": "L[ix[o%7]]",
+  "c2": "L[ix[(o+2)%7]]",
+  "c3": "L[ix[(o+4)%7]]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "y = {c0}",
+    "y = {c1}",
+    "y = {c2}",
+    "y = {c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Графиктің теріс емес не оң емес болуын, нөлдерін және периодын тексереміз.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       -4.6,
+       0
+      ],
+      "angle": 0,
+      "length": 9.4
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       -4.4
+      ],
+      "angle": 90,
+      "length": 8.9
+     },
+     {
+      "kind": "text",
+      "at": [
+       4.9,
+       0.35
+      ],
+      "text": "x"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.35,
+       4.6
+      ],
+      "text": "y"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -4,
+       -0.12
+      ],
+      "to": [
+       -4,
+       0.12
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -4,
+       -0.45
+      ],
+      "text": "−2π"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       -0.12
+      ],
+      "to": [
+       -2,
+       0.12
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2,
+       -0.45
+      ],
+      "text": "−π"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       2,
+       -0.12
+      ],
+      "to": [
+       2,
+       0.12
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       -0.45
+      ],
+      "text": "π"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4,
+       -0.12
+      ],
+      "to": [
+       4,
+       0.12
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       -0.45
+      ],
+      "text": "2π"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -3,
+       -0.08
+      ],
+      "to": [
+       -3,
+       0.08
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       -0.08
+      ],
+      "to": [
+       -1,
+       0.08
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       -0.08
+      ],
+      "to": [
+       1,
+       0.08
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       3,
+       -0.08
+      ],
+      "to": [
+       3,
+       0.08
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -0.1,
+       -3
+      ],
+      "to": [
+       0.1,
+       -3
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.4,
+       -3
+      ],
+      "text": "−3"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -0.1,
+       -2
+      ],
+      "to": [
+       0.1,
+       -2
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.4,
+       -2
+      ],
+      "text": "−2"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -0.1,
+       -1
+      ],
+      "to": [
+       0.1,
+       -1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.4,
+       -1
+      ],
+      "text": "−1"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -0.1,
+       1
+      ],
+      "to": [
+       0.1,
+       1
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.4,
+       1
+      ],
+      "text": "1"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -0.1,
+       2
+      ],
+      "to": [
+       0.1,
+       2
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.4,
+       2
+      ],
+      "text": "2"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -0.1,
+       3
+      ],
+      "to": [
+       0.1,
+       3
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.4,
+       3
+      ],
+      "text": "3"
+     },
+     {
+      "kind": "polygon",
+      "points": "p1"
+     },
+     {
+      "kind": "polygon",
+      "points": "p2"
+     }
+    ],
+    "alt": "Функцияның графигі"
+   }
+  },
+  {
+   "type": "text",
+   "text": "{sm.e} функциясының графигін салу үшін оны қалай ықшамдаймыз?",
+   "options": [
+    "{sm.a}",
+    "{sm.w.0}",
+    "{sm.w.1}",
+    "{sm.w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен анықталу облысын жазып, сосын өрнекті түрлендіреміз."
+  },
+  {
+   "type": "text",
+   "text": "y = {md.e} графигін салу үшін модульді ашыңдар.",
+   "options": [
+    "{md.c} болса y = {md.p}, ал кері жағдайда y = {md.n}",
+    "{md.c} болса y = {md.n}, ал кері жағдайда y = {md.p}",
+    "Барлық x үшін y = {md.p}",
+    "Барлық x үшін y = 0"
+   ],
+   "answerIndex": "0",
+   "explain": "Модуль: |a| = a, егер a ≥ 0; |a| = −a, егер a < 0."
+  },
+  {
+   "type": "text",
+   "text": "y = {mn.e} функциясы бүкіл сандық түзуде қалай өзгереді?",
+   "options": [
+    "Өседі (кемімейді)",
+    "Кемиді (өспейді)",
+    "Периодты түрде өсіп-кемиді",
+    "Тұрақты"
+   ],
+   "answerIndex": "mn.a",
+   "explain": "Екі нүктедегі мәндердің айырмасында x-тің өзгерісі синус (косинус) өзгерісінен кем болмайды, сондықтан таңба x алдындағы коэффициентпен анықталады."
+  }
+ ]
+}
