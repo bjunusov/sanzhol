@@ -125,7 +125,7 @@
   "I": "(...rs)=>rs.map(r=>[r,N(r)])",
   "FR": "(n,d)=>[n/d,Q(n,d)]",
   "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
-  "sq": "(x)=>{if(x<0)return [];const q=Math.round(Math.sqrt(x));if(q*q===x)return I(-q,q);let f=1;for(let i=2;i*i<=x;i++)if(x%(i*i)===0)f=i;return [[0.5*Math.sqrt(x),'±'+(f===1?'':f)+'√'+x/(f*f)]]}",
+  "sq": "(x)=>{if(x<0)return [];const q=Math.round(Math.sqrt(x));if(q*q===x)return [[q,'±'+q]];let f=1;for(let i=2;i*i<=x;i++)if(x%(i*i)===0)f=i;return [[Math.sqrt(x),'±'+(f===1?'':f)+'√'+x/(f*f)]]}",
   "e1": "P([1,0,-(m+n),0,m*n])",
   "a0": "L([...sq(m),...sq(n)])",
   "a1": "L(I(m,n))",
@@ -172,7 +172,7 @@
     "{a3}"
    ],
    "answerIndex": "0",
-   "explain": "t = x² деп белгілейміз: t = {m} немесе t = {n}. x² теріс бола алмайды."
+   "explain": "t = x² (t ≥ 0) деп белгілейміз: t = {m} немесе t = {n}. Теріс t мәнінен нақты түбір шықпайды."
   },
   {
    "type": "text",
