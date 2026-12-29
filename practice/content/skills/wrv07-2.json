@@ -71,12 +71,37 @@
     1,
     5
    ]
+  },
+  "h2": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "h3": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "q1": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q2": {
+   "int": [
+    1,
+    6
+   ]
   }
  },
  "where": [
   "a+b<=9",
   "r+s+py<=9",
-  "(()=>{const y2=2*((10-py-r-s)*e+s*c)/(10-py)-y;return y2>0&&Math.abs(y2-y)>0.5&&y2!==c&&y2!==e&&Math.abs(y2*100-Math.round(y2*100))<1e-6})()"
+  "(()=>{const y2=2*((10-py-r-s)*e+s*c)/(10-py)-y;return y2>0&&Math.abs(y2-y)>0.5&&y2!==c&&y2!==e&&Math.abs(y2*100-Math.round(y2*100))<1e-6})()",
+  "q1+q2<=9"
  ],
  "derive": {
   "R": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b]}const s=n*d<0?'−':'';const x=Math.abs(n)/a,y=Math.abs(d)/a;return n===0?'0':s+(y===1?String(x):'('+x+'/'+y+')')}",
@@ -112,7 +137,18 @@
   "o0": "two(lo,hi)",
   "o1": "'тек y = '+D(y)",
   "o2": "two(lo+1,hi+1)",
-  "o3": "two(y,y+c)"
+  "o3": "two(y,y+c)",
+  "z2": "1+h2",
+  "z3": "1+h2+h3",
+  "q3": "10-q1-q2",
+  "g1": "D(q1/10)",
+  "g2": "D(q2/10)",
+  "g3": "D((10-q1-q2)/10)",
+  "zm": "q1+q2*(1+h2)+(10-q1-q2)*(1+h2+h3)",
+  "zs": "q1+q2*(1+h2)*(1+h2)+(10-q1-q2)*(1+h2+h3)*(1+h2+h3)",
+  "ZM": "D(zm/10)",
+  "ZS": "D(zs/10)",
+  "ZV": "D((10*zs-zm*zm)/100)"
  },
  "variants": [
   {
@@ -186,6 +222,21 @@
    ],
    "answerIndex": "0",
    "explain": "D(X) = M(X²) − (M(X))² теңдігінен y бойынша квадрат теңдеу шығады. Түбірлері: {o0}."
+  },
+  {
+   "type": "number",
+   "text": "X кездейсоқ шамасы x₁ = 1, x₂, x₃ (x₁ < x₂ < x₃) мәндерін қабылдайды. p₁ = {g1}, p₂ = {g2}, M(X) = {ZM}, D(X) = {ZV}. x₂ мен x₃-ті табыңыз.",
+   "fields": [
+    {
+     "label": "x₂",
+     "answer": "z2"
+    },
+    {
+     "label": "x₃",
+     "answer": "z3"
+    }
+   ],
+   "explain": "p₃ = {g3}. M(X²) = D(X) + (M(X))² = {ZS}. M(X) және M(X²) теңдеулерінен, x₂ < x₃ шартымен: x₂ = {z2}, x₃ = {z3}."
   }
  ]
 }
