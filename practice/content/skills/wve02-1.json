@@ -1,0 +1,86 @@
+{
+ "id": "wve02-1",
+ "title": "Көпжақтағы вектордың ұзындығын табу",
+ "source": "Grade 10 textbooks, wve02-1",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "RT": "(n,s)=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i}k*=s;return n===1?String(k):(k===1?'':k)+'√'+n}",
+  "s": "RI(1,9)",
+  "cu": "PK([['AB',1],['AD',1],['AA₁',1],['AB₁',2],['AC',2],['BD',2],['A₁D',2],['BC₁',2],['AC₁',3],['BD₁',3],['CA₁',3],['DB₁',3]])",
+  "co": "U(RT(cu[1],s),[String(s),RT(2,s),RT(3,s),String(2*s),String(3*s),RT(5,s),RT(6,s)])",
+  "hx": "PK([['AB',1],['AC',3],['AE',3],['AD',4],['AB₁',2],['AC₁',4],['AD₁',5],['BE',4],['BF₁',4],['CF₁',5],['BD₁',4]])",
+  "ho": "U(RT(hx[1],s),[String(s),RT(2,s),RT(3,s),String(2*s),RT(5,s),RT(6,s),RT(7,s),String(3*s)])",
+  "bx": "PK([[1,2,2,3],[2,3,6,7],[1,4,8,9],[4,4,7,9],[2,6,9,11],[6,6,7,11],[3,4,12,13],[2,10,11,15]])",
+  "t": "PK([1,1,2,3])",
+  "p": "SH([bx[0]*t,bx[1]*t,bx[2]*t])",
+  "dg": "bx[3]*t",
+  "m": "(()=>{const x=RI(3,15),y=RI(3,15);const q=PK([['PQ','AC',x],['QR','BD',y],['RT','AC',x],['TP','BD',y]]);return {x:x*2,y:y*2,v:q[0],d:q[1],r:q[2]}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCDA₁B₁C₁D₁ кубының қыры {s}-ге тең. |{cu.0}⃗| неге тең?",
+   "options": [
+    "{co.0}",
+    "{co.1}",
+    "{co.2}",
+    "{co.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қыр — {s}, жақ диагоналі — қыр·√2, куб диагоналі — қыр·√3. |{cu.0}⃗| = {co.0}."
+  },
+  {
+   "type": "text",
+   "text": "ABCDEFA₁B₁C₁D₁E₁F₁ дұрыс алтыбұрышты призмасының барлық қырлары {s}-ге тең. |{hx.0}⃗| неге тең?",
+   "options": [
+    "{ho.0}",
+    "{ho.1}",
+    "{ho.2}",
+    "{ho.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Табанда: AB = a, AC = a√3, AD = 2a. Бүйір қырымен бірге Пифагор теоремасы қолданылады: |{hx.0}⃗| = {ho.0}."
+  },
+  {
+   "type": "number",
+   "text": "ABCDA₁B₁C₁D₁ тікбұрышты параллелепипедінде AB = {p.0} см, AD = {p.1} см, AA₁ = {p.2} см. |AC₁⃗| табыңдар.",
+   "fields": [
+    {
+     "answer": "dg",
+     "unit": "см"
+    }
+   ],
+   "explain": "|AC₁⃗|² = {p.0}² + {p.1}² + {p.2}², сондықтан |AC₁⃗| = {dg} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p[0]+p[1]+p[2]",
+     "msg": "Қырларды жай қоспай, квадраттарының қосындысынан түбір алыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "ABCD тетраэдрінде P, Q, R, T — сәйкесінше AB, BC, CD, AD қырларының орталары. AC = {m.x} см, BD = {m.y} см болса, |{m.v}⃗| табыңдар.",
+   "fields": [
+    {
+     "answer": "m.r",
+     "unit": "см"
+    }
+   ],
+   "explain": "{m.v} — үшбұрыштың орта сызығы, ол {m.d} қырының жартысына тең: {m.r} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m.r*2",
+     "msg": "Орта сызық қабырғаның жартысына тең."
+    }
+   ]
+  }
+ ]
+}

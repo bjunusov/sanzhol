@@ -1,0 +1,72 @@
+{
+ "id": "wve06-3",
+ "title": "Белгісіз нүктенің (төбенің) координаталарын вектор теңдігінен табу",
+ "source": "Grade 10 textbooks, wve06-3",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "PT": "(p)=>'('+p.map(N).join('; ')+')'",
+  "R": "(m)=>[RI(-m,m),RI(-m,m),RI(-m,m)]",
+  "SB": "(a,b)=>b.map((x,i)=>x-a[i])",
+  "AD": "(a,b,k)=>a.map((x,i)=>x+(k===undefined?1:k)*b[i])",
+  "W": "(c,l)=>U(PT(c),[...l.map(PT),PT(c.map(x=>-x)),PT([c[0]+1,c[1],c[2]]),PT([c[0],c[1]-1,c[2]]),PT([c[0],c[1],c[2]+2])])",
+  "p": "(()=>{for(;;){const A=R(5),B=R(5),C=R(5),D=AD(A,SB(B,C));return {A:PT(A),B:PT(B),C:PT(C),o:W(D,[AD(B,SB(A,C)),AD(A,SB(C,B)),AD(A,AD(B,C))])}}})()",
+  "t": "(()=>{const A=R(4),B=R(4),v=[RI(-2,2),RI(1,2),RI(-2,2)],C=AD(B,v),n=PK([2,3,4,5]),D=AD(A,v,n);return {A:PT(A),B:PT(B),C:PT(C),n:n,o:W(D,[AD(A,v),AD(A,v,-n),AD(C,v,n),AD(A,v,n-1)])}})()",
+  "q": "(()=>{const A=R(4),B=R(4),E=R(4),D=R(5),u=SB(A,B),w=SB(A,D),h=SB(A,E),C=AD(B,w),B1=AD(A,AD(u,h)),C1=AD(C,h),D1=AD(D,h);const z=PK([['C',C,[C1,D1,B1]],['C₁',C1,[C,D1,B1]],['D₁',D1,[C1,D,B1]],['B₁',B1,[B,C1,D1]]]);return {A:PT(A),B:PT(B),E:PT(E),D:PT(D),v:z[0],o:W(z[1],z[2])}})()",
+  "m": "(()=>{const M=R(6),N0=R(6),d=SB(M,N0),K=AD(N0,d);const s=(x,y,z)=>'x = '+N(x)+', y = '+N(y)+', z = '+N(z);const x=M[0],y=N0[1],z=K[2];return {M:'(x; '+N(M[1])+'; '+N(M[2])+')',N:'('+N(N0[0])+'; y; '+N(N0[2])+')',K:'('+N(K[0])+'; '+N(K[1])+'; z)',o:U(s(x,y,z),[s(-x,y,z),s(x,-y,z),s(x,y,-z),s(x+2,y,z),s(x,y+1,z),s(x,y,z-2),s(2*N0[0]-K[0]+2,y,z)])}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCD параллелограмының A{p.A}, B{p.B}, C{p.C} төбелері берілген. D төбесін табыңдар.",
+   "options": [
+    "{p.o.0}",
+    "{p.o.1}",
+    "{p.o.2}",
+    "{p.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AD⃗ = BC⃗, сондықтан D = A + (C − B) = {p.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "ABCD трапециясында AD ∥ BC, AD = {t.n}·BC, A{t.A}, B{t.B}, C{t.C}. D төбесін табыңдар.",
+   "options": [
+    "{t.o.0}",
+    "{t.o.1}",
+    "{t.o.2}",
+    "{t.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AD⃗ = {t.n}·BC⃗, сондықтан D = A + {t.n}·(C − B) = {t.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "ABCDA₁B₁C₁D₁ параллелепипедінде A{q.A}, B{q.B}, A₁{q.E}, D{q.D}. {q.v} төбесінің координаталарын табыңдар.",
+   "options": [
+    "{q.o.0}",
+    "{q.o.1}",
+    "{q.o.2}",
+    "{q.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қарсы қырлар тең векторлар береді: BC⃗ = AD⃗, BB₁⃗ = CC₁⃗ = DD₁⃗ = AA₁⃗. {q.v} = {q.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "M{m.M}, N{m.N}, K{m.K} және MN⃗ = NK⃗. x, y, z мәндерін табыңдар.",
+   "options": [
+    "{m.o.0}",
+    "{m.o.1}",
+    "{m.o.2}",
+    "{m.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тең векторлардың сәйкес координаталары тең. Әр координата бойынша теңдеу құрып шешеміз: {m.o.0}."
+  }
+ ]
+}

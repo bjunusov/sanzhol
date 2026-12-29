@@ -1,0 +1,80 @@
+{
+ "id": "wve01-3",
+ "title": "Векторлардың компланарлығын фигурадан анықтау",
+ "source": "Grade 10 textbooks, wve01-3",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "FR": "(x)=>{let d=1;while(d<60&&Math.abs(x*d-Math.round(x*d))>1e-7)d++;const n=Math.round(x*d);return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')}",
+  "L": "(co,nm)=>{let s='';co.forEach((c,i)=>{if(Math.abs(c)<1e-9)return;const a=Math.abs(c),t=(Math.abs(a-1)<1e-9?'':FR(a))+nm[i]+'\\u20d7';s+=s===''?(c<0?'−':'')+t:(c<0?' − ':' + ')+t});return s===''?'0\\u20d7':s}",
+  "S": "(t)=>{const h=Math.sqrt(3)/2,up=(b,w)=>{const P={};b.forEach(([n,p])=>P[n]=p);b.forEach(([n,p])=>P[n+'₁']=p.map((x,i)=>x+w[i]));return P};if(t==='cube')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[1,1,0]],['D',[0,1,0]]],[0,0,1]);if(t==='par')return up([['A',[0,0,0]],['B',[2,0,0]],['C',[2.6,1,0]],['D',[0.6,1,0]]],[0.3,0.4,1.5]);if(t==='tri')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[0.5,h,0]]],[0,0,1]);if(t==='hex')return up([['A',[-0.5,-h,0]],['B',[0.5,-h,0]],['C',[1,0,0]],['D',[0.5,h,0]],['E',[-0.5,h,0]],['F',[-1,0,0]]],[0,0,1]);const k=Math.sqrt(1/8);return {A:[k,k,k],B:[k,-k,-k],C:[-k,k,-k],D:[-k,-k,k]}}",
+  "NM": "({cube:'ABCDA₁B₁C₁D₁ кубында',par:'ABCDA₁B₁C₁D₁ параллелепипедінде',tri:'ABCA₁B₁C₁ үшбұрышты призмасында',hex:'ABCDEFA₁B₁C₁D₁E₁F₁ дұрыс алтыбұрышты призмасында',tet:'ABCD тетраэдрінде'})",
+  "V": "(P,a,b)=>({n:a+b+'\\u20d7',a:a,b:b,v:P[b].map((x,i)=>x-P[a][i])})",
+  "ALL": "(P)=>{const k=Object.keys(P),r=[];for(const a of k)for(const b of k)if(a!==b)r.push(V(P,a,b));return r}",
+  "EQ": "(u,v)=>u.every((x,i)=>Math.abs(x-v[i])<1e-6)",
+  "NEG": "(u)=>u.map(x=>-x)",
+  "COL": "(u,v)=>Math.abs(u[1]*v[2]-u[2]*v[1])+Math.abs(u[2]*v[0]-u[0]*v[2])+Math.abs(u[0]*v[1]-u[1]*v[0])<1e-6",
+  "DET": "(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])",
+  "TR": "(want)=>{const t=PK(['cube','par','tri']),P=S(t),k=Object.keys(P),pool=[];for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++)pool.push(V(P,k[i],k[j]));const get=(cop)=>{for(;;){const[a,b,c]=SH(pool);if(COL(a.v,b.v)||COL(a.v,c.v)||COL(b.v,c.v))continue;if((Math.abs(DET(a.v,b.v,c.v))<1e-6)===cop)return [a.n,b.n,c.n].join(', ')}};const o=[get(want)];while(o.length<4){const s=get(!want);if(!o.includes(s))o.push(s)}return {s:NM[t],o:o}}",
+  "y": "TR(true)",
+  "x": "TR(false)",
+  "r": "(()=>{const m=RI(1,5),n=RI(1,5),c=(a,b)=>L([a/(m+n),b/(m+n)],['CA','DB']);return {m:m,n:n===m?m+1:n}})()",
+  "w": "(()=>{const m=r.m,n=r.n,s=m+n,c=(a,b)=>L([a,b],['CA','DB']);return U(c(n/s,m/s),[c(m/s,n/s),c(n/s,-m/s),c(-n/s,m/s),c(1,m/n),c(n/s,1),c(1/2,1/2)])})()",
+  "k": "PK([{s:'ABCDA₁B₁C₁D₁ параллелепипедінде E және F нүктелері — сәйкесінше AB және C₁D₁ қырларының орталары. CE⃗, AF⃗, BB₁⃗ векторларының компланар екенін қай теңдік дәлелдейді?',a:'AF⃗ = BB₁⃗ − CE⃗',b:'AF⃗ = BB₁⃗ + CE⃗',c:'AF⃗ = CE⃗ − BB₁⃗',d:'AF⃗ = (1/2)BB₁⃗ − CE⃗',e:'CE⃗ = −(1/2)AB⃗ − AD⃗, AF⃗ = (1/2)AB⃗ + AD⃗ + AA₁⃗, ал AA₁⃗ = BB₁⃗.'},{s:'PABC тетраэдрінде M және N — сәйкесінше PAB және PAC жақтары медианаларының қиылысу нүктелері. MN⃗ векторы қалай өрнектеледі?',a:'MN⃗ = (1/3)BC⃗',b:'MN⃗ = (1/2)BC⃗',c:'MN⃗ = (2/3)BC⃗',d:'MN⃗ = (1/3)AP⃗',e:'PM⃗ = (1/3)(PA⃗ + PB⃗), PN⃗ = (1/3)(PA⃗ + PC⃗), сондықтан MN⃗ = (1/3)BC⃗: MN⃗, AB⃗, AC⃗ компланар.'},{s:'Бір жазықтықта жатпайтын ABCD және ABMK параллелограмдары берілген. BM⃗, CM⃗, DK⃗ векторларының компланар екенін қай теңдік бірден көрсетеді?',a:'CM⃗ = DK⃗',b:'CM⃗ = BM⃗',c:'DK⃗ = BM⃗',d:'CM⃗ + DK⃗ = 0⃗',e:'DC⃗ = AB⃗ = KM⃗, демек DCMK — параллелограмм. Екеуі тең болса, үш вектор компланар.'},{s:'ABCDA₁B₁C₁D₁ кубында AB⃗, AD⃗ және AC⃗ векторлары неге компланар?',a:'AC⃗ = AB⃗ + AD⃗',b:'AC⃗ = AB⃗ − AD⃗',c:'ұзындықтары тең болғандықтан',d:'бәрі өзара перпендикуляр болғандықтан',e:'Бір вектор қалған екеуі арқылы жіктелсе, үшеуі компланар.'}])",
+  "ko": "[k.a,k.b,k.c,k.d]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{y.s} қай үш вектор компланар (бір жазықтыққа параллель)?",
+   "options": [
+    "{y.o.0}",
+    "{y.o.1}",
+    "{y.o.2}",
+    "{y.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Компланар үштік: {y.o.0}. Олардың бәрі бір жазықтыққа параллель."
+  },
+  {
+   "type": "text",
+   "text": "{x.s} қай үш вектор компланар емес?",
+   "options": [
+    "{x.o.0}",
+    "{x.o.1}",
+    "{x.o.2}",
+    "{x.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x.o.0} векторларын бір жазықтыққа параллель етіп орналастыру мүмкін емес."
+  },
+  {
+   "type": "text",
+   "text": "ABCD тетраэдрінің AB қырында AM : MB = {r.m} : {r.n}, CD қырында CN : ND = {r.m} : {r.n} болатын M және N нүктелері алынған. NM⃗ векторын CA⃗ және DB⃗ арқылы өрнектеңдер (бұл NM⃗, CA⃗, DB⃗ векторларының компланарлығын көрсетеді).",
+   "options": [
+    "{w.0}",
+    "{w.1}",
+    "{w.2}",
+    "{w.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "NM⃗ = {w.0}. NM⃗ екі вектор арқылы жіктелді, демек үшеуі компланар."
+  },
+  {
+   "type": "text",
+   "text": "{k.s}",
+   "options": [
+    "{ko.0}",
+    "{ko.1}",
+    "{ko.2}",
+    "{ko.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k.e}"
+  }
+ ]
+}

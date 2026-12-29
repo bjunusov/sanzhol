@@ -1,0 +1,79 @@
+{
+ "id": "wve03-2",
+ "title": "Векторлар қосындысы мен айырымының ұзындығын табу",
+ "source": "Grade 10 textbooks, wve03-2",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "RT": "(n,s)=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i}k*=s;return n===1?String(k):(k===1?'':k)+'√'+n}",
+  "S": "(t)=>{const h=Math.sqrt(3)/2,up=(b,w)=>{const P={};b.forEach(([n,p])=>P[n]=p);b.forEach(([n,p])=>P[n+'₁']=p.map((x,i)=>x+w[i]));return P};if(t==='cube')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[1,1,0]],['D',[0,1,0]]],[0,0,1]);if(t==='par')return up([['A',[0,0,0]],['B',[2,0,0]],['C',[2.6,1,0]],['D',[0.6,1,0]]],[0.3,0.4,1.5]);if(t==='tri')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[0.5,h,0]]],[0,0,1]);if(t==='hex')return up([['A',[-0.5,-h,0]],['B',[0.5,-h,0]],['C',[1,0,0]],['D',[0.5,h,0]],['E',[-0.5,h,0]],['F',[-1,0,0]]],[0,0,1]);const k=Math.sqrt(1/8);return {A:[k,k,k],B:[k,-k,-k],C:[-k,k,-k],D:[-k,-k,k]}}",
+  "NM": "({cube:'ABCDA₁B₁C₁D₁ кубында',par:'ABCDA₁B₁C₁D₁ параллелепипедінде',tri:'ABCA₁B₁C₁ үшбұрышты призмасында',hex:'ABCDEFA₁B₁C₁D₁E₁F₁ дұрыс алтыбұрышты призмасында',tet:'ABCD тетраэдрінде'})",
+  "V": "(P,a,b)=>({n:a+b+'\\u20d7',a:a,b:b,v:P[b].map((x,i)=>x-P[a][i])})",
+  "ALL": "(P)=>{const k=Object.keys(P),r=[];for(const a of k)for(const b of k)if(a!==b)r.push(V(P,a,b));return r}",
+  "EQ": "(u,v)=>u.every((x,i)=>Math.abs(x-v[i])<1e-6)",
+  "NEG": "(u)=>u.map(x=>-x)",
+  "COL": "(u,v)=>Math.abs(u[1]*v[2]-u[2]*v[1])+Math.abs(u[2]*v[0]-u[0]*v[2])+Math.abs(u[0]*v[1]-u[1]*v[0])<1e-6",
+  "DET": "(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])",
+  "s": "RI(1,8)",
+  "G": "(t,ops)=>{const P=S(t),all=ALL(P);for(let g=0;g<20000;g++){const terms=[PK(all)],sg=[1];let sum=terms[0].v;for(const op of ops){const u=PK(all);terms.push(u);sg.push(op);sum=sum.map((x,i)=>x+op*u.v[i])}if(terms.some((x,i)=>terms.some((y,j)=>j>i&&COL(x.v,y.v))))continue;const w=all.find(z=>z.a===terms[0].a&&EQ(z.v,sum))||all.find(z=>EQ(z.v,sum));if(!w)continue;const n=Math.round(sum.reduce((q,x)=>q+x*x,0));let ex=terms[0].n;terms.slice(1).forEach((x,i)=>ex+=(sg[i+1]>0?' + ':' − ')+x.n);const r=RT(n,s);return {s:NM[t],x:ex,w:w.n,o:U(r,[String(s),RT(2,s),RT(3,s),String(2*s),RT(5,s),RT(6,s),RT(7,s),String(3*s)])}}throw new Error('no sum')}",
+  "a": "G('cube',[PK([1,-1])])",
+  "b": "G('cube',[1,PK([1,-1])])",
+  "h": "G(PK(['hex','tri']),[PK([1,-1])])",
+  "r": "RI(1,12)",
+  "fo": "U(RT(3,2*r),[RT(3,r),RT(3,3*r),String(2*r),RT(2,2*r),String(3*r),RT(5,r)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCDA₁B₁C₁D₁ кубының қыры {s}-ге тең. |{a.x}| неге тең?",
+   "options": [
+    "{a.o.0}",
+    "{a.o.1}",
+    "{a.o.2}",
+    "{a.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a.x} = {a.w}, ал оның ұзындығы {a.o.0}-ге тең."
+  },
+  {
+   "type": "text",
+   "text": "ABCDA₁B₁C₁D₁ кубының қыры {s}-ге тең. |{b.x}| неге тең?",
+   "options": [
+    "{b.o.0}",
+    "{b.o.1}",
+    "{b.o.2}",
+    "{b.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{b.x} = {b.w}, ал оның ұзындығы {b.o.0}-ге тең."
+  },
+  {
+   "type": "text",
+   "text": "{h.s} барлық қырлар {s}-ге тең. |{h.x}| неге тең?",
+   "options": [
+    "{h.o.0}",
+    "{h.o.1}",
+    "{h.o.2}",
+    "{h.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{h.x} = {h.w}, ал оның ұзындығы {h.o.0}-ге тең."
+  },
+  {
+   "type": "text",
+   "text": "Қыры {r}-ге тең ABCDA₁B₁C₁D₁ кубы AC₁⃗ векторына параллель көшірілді. Екі кубтың бір-бірінен ең қашық нүктелерінің арақашықтығы неге тең?",
+   "options": [
+    "{fo.0}",
+    "{fo.1}",
+    "{fo.2}",
+    "{fo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ең қашық нүктелер — A мен C₁ нүктесінің бейнесі: арақашықтық 2·|AC₁⃗| = {fo.0}."
+  }
+ ]
+}
