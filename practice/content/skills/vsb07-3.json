@@ -1,0 +1,408 @@
+{
+ "id": "vsb07-3",
+ "title": "Жанама мен қиюшы арқылы кесіндіні табу",
+ "source": "Grade 9 textbooks, SB07-3",
+ "params": {
+  "g": {
+   "pick": [
+    {
+     "e": 2,
+     "c": 6,
+     "t": 4
+    },
+    {
+     "e": 4,
+     "c": 5,
+     "t": 6
+    },
+    {
+     "e": 3,
+     "c": 9,
+     "t": 6
+    },
+    {
+     "e": 4,
+     "c": 12,
+     "t": 8
+    },
+    {
+     "e": 5,
+     "c": 15,
+     "t": 10
+    },
+    {
+     "e": 8,
+     "c": 10,
+     "t": 12
+    },
+    {
+     "e": 9,
+     "c": 7,
+     "t": 12
+    },
+    {
+     "e": 6,
+     "c": 18,
+     "t": 12
+    },
+    {
+     "e": 9,
+     "c": 16,
+     "t": 15
+    },
+    {
+     "e": 8,
+     "c": 24,
+     "t": 16
+    },
+    {
+     "e": 3,
+     "c": 24,
+     "t": 9
+    },
+    {
+     "e": 4,
+     "c": 21,
+     "t": 10
+    }
+   ]
+  },
+  "q": {
+   "pick": [
+    {
+     "e": 2,
+     "c": 5
+    },
+    {
+     "e": 3,
+     "c": 4
+    },
+    {
+     "e": 3,
+     "c": 7
+    },
+    {
+     "e": 4,
+     "c": 3
+    },
+    {
+     "e": 5,
+     "c": 3
+    },
+    {
+     "e": 2,
+     "c": 4
+    },
+    {
+     "e": 5,
+     "c": 7
+    },
+    {
+     "e": 6,
+     "c": 5
+    },
+    {
+     "e": 2,
+     "c": 7
+    },
+    {
+     "e": 7,
+     "c": 3
+    }
+   ]
+  }
+ },
+ "derive": {
+  "e": "g.e",
+  "cw": "g.e+g.c",
+  "tn": "g.t",
+  "ch": "g.c",
+  "K": "[(g.t)*Math.cos((25)*Math.PI/180),(g.t)*Math.sin((25)*Math.PI/180)]",
+  "B": "[(g.e)*Math.cos((-20)*Math.PI/180),(g.e)*Math.sin((-20)*Math.PI/180)]",
+  "Cf": "[(g.e+g.c)*Math.cos((-20)*Math.PI/180),(g.e+g.c)*Math.sin((-20)*Math.PI/180)]",
+  "cc": "((A,B,C)=>{const d=2*(A[0]*(B[1]-C[1])+B[0]*(C[1]-A[1])+C[0]*(A[1]-B[1]));const q=p=>p[0]*p[0]+p[1]*p[1];const x=(q(A)*(B[1]-C[1])+q(B)*(C[1]-A[1])+q(C)*(A[1]-B[1]))/d,y=(q(A)*(C[0]-B[0])+q(B)*(A[0]-C[0])+q(C)*(B[0]-A[0]))/d;return [x,y,Math.hypot(A[0]-x,A[1]-y)]})(K,B,Cf)",
+  "n": "q.e*(q.e+q.c)",
+  "root": "((n)=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i}return n===1?String(k):(k>1?k:'')+'√'+n})(n)",
+  "alt": "((n)=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i}return n===1?String(k):(k>1?k:'')+'√'+n})(q.e*q.c)",
+  "qe": "q.e",
+  "qc": "q.c",
+  "qw": "q.e+q.c"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "A нүктесінен шеңберге AK жанамасы мен ABC қиюшысы жүргізілген (B нүктесі A-ға жақын). AK = {tn} см, AB = {e} см. AC-ны табыңыз.",
+   "fields": [
+    {
+     "answer": "g.e+g.c",
+     "unit": "см"
+    }
+   ],
+   "explain": "AK² = AB · AC, AC = {tn}² : {e} = {cw} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "g.c",
+     "msg": "Бұл BC хордасы. AC бүкіл қиюшы."
+    },
+    {
+     "field": 0,
+     "answer": "g.t*g.e",
+     "msg": "Жанаманы квадраттап, сыртқы бөлікке бөліңіз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": "cc.slice(0,2)",
+      "r": "cc[2]"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": "K"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": "Cf"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "A",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": "K",
+      "label": "K",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": -100
+     },
+     {
+      "kind": "point",
+      "at": "Cf",
+      "label": "C",
+      "dir": -45
+     },
+     {
+      "kind": "text",
+      "at": "[(g.t/2)*Math.cos((36)*Math.PI/180),(g.t/2)*Math.sin((36)*Math.PI/180)]",
+      "text": "{tn}"
+     },
+     {
+      "kind": "text",
+      "at": "[(g.e/2)*Math.cos((-33)*Math.PI/180),(g.e/2)*Math.sin((-33)*Math.PI/180)]",
+      "text": "{e}"
+     },
+     {
+      "kind": "text",
+      "at": "[(g.e+g.c/2)*Math.cos((-29)*Math.PI/180),(g.e+g.c/2)*Math.sin((-29)*Math.PI/180)]",
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "A нүктесінен шеңберге AK жанамасы мен ABC қиюшысы жүргізілген. AB = {e} см, BC = {ch} см. AK жанамасын табыңыз.",
+   "fields": [
+    {
+     "answer": "g.t",
+     "unit": "см"
+    }
+   ],
+   "explain": "AK² = AB · AC = {e} · {cw}, AK = {tn} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.sqrt(g.e*g.c)",
+     "msg": "Сыртқы бөлікті бүкіл қиюшыға (AC) көбейтіңіз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": "cc.slice(0,2)",
+      "r": "cc[2]"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": "K"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": "Cf"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "A",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": "K",
+      "label": "K",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": -100
+     },
+     {
+      "kind": "point",
+      "at": "Cf",
+      "label": "C",
+      "dir": -45
+     },
+     {
+      "kind": "text",
+      "at": "[(g.t/2)*Math.cos((36)*Math.PI/180),(g.t/2)*Math.sin((36)*Math.PI/180)]",
+      "text": "?"
+     },
+     {
+      "kind": "text",
+      "at": "[(g.e/2)*Math.cos((-33)*Math.PI/180),(g.e/2)*Math.sin((-33)*Math.PI/180)]",
+      "text": "{e}"
+     },
+     {
+      "kind": "text",
+      "at": "[(g.e+g.c/2)*Math.cos((-29)*Math.PI/180),(g.e+g.c/2)*Math.sin((-29)*Math.PI/180)]",
+      "text": "{ch}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "A нүктесінен шеңберге AK жанамасы мен ABC қиюшысы жүргізілген. AK = {tn} см, BC = {ch} см. Қиюшының сыртқы бөлігі AB-ны табыңыз.",
+   "fields": [
+    {
+     "answer": "g.e",
+     "unit": "см"
+    }
+   ],
+   "explain": "AB = x: x(x + {ch}) = {tn}². x = {e} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "g.e+g.c",
+     "msg": "Бұл AC. Сыртқы бөлік сұралып тұр."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": "cc.slice(0,2)",
+      "r": "cc[2]"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": "K"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": "Cf"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "A",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": "K",
+      "label": "K",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": -100
+     },
+     {
+      "kind": "point",
+      "at": "Cf",
+      "label": "C",
+      "dir": -45
+     },
+     {
+      "kind": "text",
+      "at": "[(g.t/2)*Math.cos((36)*Math.PI/180),(g.t/2)*Math.sin((36)*Math.PI/180)]",
+      "text": "{tn}"
+     },
+     {
+      "kind": "text",
+      "at": "[(g.e/2)*Math.cos((-33)*Math.PI/180),(g.e/2)*Math.sin((-33)*Math.PI/180)]",
+      "text": "?"
+     },
+     {
+      "kind": "text",
+      "at": "[(g.e+g.c/2)*Math.cos((-29)*Math.PI/180),(g.e+g.c/2)*Math.sin((-29)*Math.PI/180)]",
+      "text": "{ch}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "E нүктесінен шеңберге EA жанамасы мен ECB қиюшысы жүргізілген (C нүктесі E мен B арасында). EC = {qe} см, CB = {qc} см. EA-ны табыңыз.",
+   "options": [
+    "{root} см",
+    "{alt} см",
+    "{qw} см",
+    "{n} см"
+   ],
+   "answerIndex": "0",
+   "explain": "EA² = EC · EB = {qe} · {qw} = {n}, EA = {root} см."
+  }
+ ]
+}

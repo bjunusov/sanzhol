@@ -1,0 +1,139 @@
+{
+ "id": "vtr04-4",
+ "title": "Теріс бұрыштың функция мәнін табу",
+ "source": "Grade 9 textbooks, TR04.4",
+ "params": {
+  "f": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150
+   ]
+  },
+  "g": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150,
+    210,
+    225,
+    240,
+    300,
+    315,
+    330,
+    390,
+    420
+   ]
+  },
+  "n": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "d": {
+   "pick": [
+    7,
+    8,
+    9,
+    11,
+    13
+   ]
+  },
+  "h": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  }
+ },
+ "where": [
+  "!((g==='tg'&&(b===90))||(g==='ctg'&&b%180===0))",
+  "n<d"
+ ],
+ "derive": {
+  "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "x": "T(f,-a)",
+  "y": "T(g,-b)",
+  "rb": "P(b,180)",
+  "even": "h==='cos'",
+  "v": "'('+n+'/'+d+')'",
+  "ans": "h==='cos'?v:'−'+v",
+  "opp": "h==='cos'?'−'+v:v",
+  "inv": "n===1?''+d:'('+d+'/'+n+')'",
+  "why": "h==='cos'?'Косинус — жұп функция: cos(−α) = cos α':'Синус, тангенс, котангенс — тақ функциялар: f(−α) = −f(α)'",
+  "o1": "U(R(x),[R(-x),R(1/x),R(-1/x),'(1/2)','−(1/2)','(√3)/2','−(√3)/2','(√2)/2','√3','−√3'])",
+  "o2": "U(R(y),[R(-y),R(y===0?1:1/y),R(y===0?-1:-1/y),'0','1','−1','(1/2)','−(1/2)','(√3)/2','−(√3)/2','√3','−√3'])",
+  "o3": "U(ans,[opp,inv,'−'+inv,'1 − '+v,v+' − 1'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{f}(−{a}°) мәнін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "cos жұп, ал sin, tg, ctg тақ функция. {f}(−{a}°) = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{g}(−{rb}) мәнін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "Алдымен жұп-тақтық қасиетін қолданамыз: {rb} = {b}°. Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "{h} α = {v} болса, {h}(−α) неге тең?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "{why}."
+  }
+ ]
+}

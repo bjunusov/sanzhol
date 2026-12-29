@@ -1,0 +1,109 @@
+{
+ "id": "vrv12-3",
+ "title": "Модульді, бөлікті және үзілісті графиктер",
+ "source": "Grade 9 textbooks, RV12-3",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function LIB(){\nconst S=x=>{const v=Math.round(x*10000)/10000;return (v<0?'−':'')+String(Math.abs(v)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};n();n();\nconst R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},\nshuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nconst q=(t,ans,c,e,x)=>Object.assign({t,o:opts(ans,c),e},x||{});\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\nconst poly=(cs,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i,a=Math.abs(c);const body=(a===1&&d>0?'':S(a))+(d>0?v+(d>1?SUP(d):''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst lin=(k,b,v)=>poly([k,b],v);\n/* exact sums of p/q*sqrt(n): a surd is {n: [num, den]} */\nconst sq=n=>{let s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}return [s,n]};\nconst V=(p,d,n)=>{d=d===undefined?1:d;const [s,m]=sq(n===undefined?1:n);const o={};if(p)o[m]=[p*s,d];return o};\nconst add=(a,b)=>{const o=Object.assign({},a);for(const k in b){const x=o[k]||[0,1];let num=x[0]*b[k][1]+b[k][0]*x[1],den=x[1]*b[k][1];const c=g(num,den)||1;if(num)o[k]=[num/c,den/c];else delete o[k]}return o};\nconst mul=(a,b)=>{let o={};for(const i in a)for(const j in b){const [s,m]=sq(i*j);const num=a[i][0]*b[j][0]*s,den=a[i][1]*b[j][1],c=g(num,den)||1;o=add(o,{[m]:[num/c,den/c]})}return o};\nconst show=a=>{const ks=Object.keys(a).map(Number).sort((x,y)=>x-y);if(!ks.length)return '0';let s='';for(const k of ks){let [num,den]=a[k];const c=g(num,den)*(den<0?-1:1);num/=c;den/=c;const m=Math.abs(num);let body;if(k===1)body=den===1?''+m:'('+m+'/'+den+')';else{const t=(m===1?'':m)+'√'+k;body=den===1?t:'('+t+')/'+den}s+=s?(num<0?' − ':' + ')+body:(num<0?'−':'')+body}return s};\nconst val=a=>Object.keys(a).reduce((t,k)=>t+a[k][0]/a[k][1]*Math.sqrt(k),0);\nconst C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};\nconst ord=n=>n+'-'+(([6,9].includes(n%10)||[10,20,30,40,60,90].includes(n%100))?'шы':'ші');\nconst range=(f,a,b,m)=>{const p=[];m=m||40;for(let i=0;i<=m;i++){const x=a+(b-a)*i/m;p.push([Math.round(x*1000)/1000,Math.round(f(x)*1000)/1000])}return p};\n/* a curve cut to the window |y|<=Y */\nconst curve=(f,a,b,Y)=>{const p=[];for(let i=0;i<=300;i++){const x=a+(b-a)*i/300,y=f(x);if(Math.abs(y)<=Y+1e-9)p.push([Math.round(x*1000)/1000,Math.round(y*1000)/1000])}const m=Math.max(1,Math.ceil((p.length-1)/70));return p.filter((_,i)=>i%m===0||i===p.length-1)};\nreturn {S,g,F,rng,opts,q,J,SUP,poly,lin,sq,V,add,mul,show,val,C,range,curve,ord};\n})()",
+  "V1": "((K,r)=>{const f=(K,r)=>{const p=r.int(1,3),kind=r.int(0,2);let f,ans,w,e;const s=`x² − ${2*p}|x|`,sp=`x² + ${2*p}|x|`;\n const list=[[`y = |x² − ${p*p}|`,x=>Math.abs(x*x-p*p)],[`y = x² − ${p*p}`,x=>x*x-p*p],[`y = x² − ${2*p}|x|`,x=>x*x-2*p*Math.abs(x)],[`y = |x² − ${2*p}x|`,x=>Math.abs(x*x-2*p*x)],[`y = x² − ${2*p}x`,x=>x*x-2*p*x],[`y = x · |x| − ${2*p}x`,x=>x*Math.abs(x)-2*p*x]];\n const i=r.pick([0,2,3,5]);return K.q('Суретте қай функцияның графигі салынған?',list[i][0],r.shuf(list.filter((_,j)=>j!==i).map(x=>x[0])),'x = 0 және x-тің бірнеше мәніндегі y-ті есептеп, графикпен салыстырыңдар. Модуль графиктің төменгі бөлігін жоғары шағылыстырады немесе оны Oy осіне симметриялы етеді.',{g:K.curve(list[i][1],-7,7,10)})};return f(K,r)})(K,K.rng(seed*7919+193925))",
+  "V2": "((K,r)=>{const f=(K,r)=>{let p,q;do{p=r.nz(-4,4);q=r.int(-4,4)}while(p===q||p-q===0);const S=K.S;const ans=`(${S(p)}; ${S(p-q)})`;\n return K.q(`y = (${K.poly([1,-(p+q),p*q])}) : (${K.lin(1,-p)}) функциясының графигі — бір нүктесі алынып тасталған түзу. Сол нүктенің координаталарын табыңдар.`,ans,[`(${S(p)}; 0)`,`(${S(q)}; 0)`,`(${S(-p)}; ${S(p-q)})`,`(${S(p)}; ${S(q-p)})`,`(${S(p)}; ${S(p+q)})`,`(0; ${S(p)})`],`Бөлшек қысқарады: y = ${K.lin(1,-q)}, мұнда x ≠ ${S(p)}. x = ${S(p)} орнына қойсақ: ${S(p-q)}.`)};return f(K,r)})(K,K.rng(seed*7919+201642))",
+  "V3": "((K,r)=>{const f=(K,r)=>{const h=r.int(2,5),d=r.int(1,h*h-1),c=h*h-d;const m=r.pick([d,d+r.int(1,4),r.int(1,Math.max(1,d-1))]);const n=m<d?4:m===d?3:2;\n return {t:`y = |x² − ${2*h}x + ${c}| функциясының графигі мен y = ${m} түзуінің неше ортақ нүктесі бар?`,a:n,e:`Параболаның төбесі (${h}; −${d}), Ox осінен төменгі бөлігі жоғары шағылысып, төбесі (${h}; ${d}) болады. Сондықтан y = ${m} түзуімен ${n} ортақ нүкте бар.`,w:2}};return f(K,r)})(K,K.rng(seed*7919+209359))",
+  "V4": "((K,r)=>{const f=(K,r)=>{let a,b;do{a=r.int(-4,1);b=r.int(a+2,a+5)}while(b>4||a===-b);const f=(A,B,s)=>{if(s==='+'&&A>B){const T=A;A=B;B=T}return `y = |x${K.J(-A)}| ${s} |x${K.J(-B)}|`};\n return K.q('Суретте қай функцияның графигі салынған?',f(a,b,'+'),r.shuf([f(-a,-b,'+'),f(a,b,'−'),f(b,a,'−'),f(a+1,b+1,'+'),f(a-1,b,'+'),f(a,b+1,'+')]),`x = ${K.S(a)} мен x = ${K.S(b)} аралығында функция тұрақты: y = ${b-a}.`,{g:K.curve(x=>Math.abs(x-a)+Math.abs(x-b),-7,7,12)})};return f(K,r)})(K,K.rng(seed*7919+217076))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     -10,
+     10
+    ],
+    "graphs": [
+     {
+      "points": "V1.g"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "number",
+   "text": "{V3.t}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "V3.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V3.w",
+     "msg": "Модуль графиктің төменгі бөлігін жоғары шағылыстыратынын ескеріңдер."
+    }
+   ],
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     0,
+     12
+    ],
+    "graphs": [
+     {
+      "points": "V4.g"
+     }
+    ]
+   }
+  }
+ ]
+}

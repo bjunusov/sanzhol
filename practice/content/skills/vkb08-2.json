@@ -1,0 +1,944 @@
+{
+ "id": "vkb08-2",
+ "title": "Нүктелерден кесінді, хорда, бұрыш санын табу",
+ "source": "Grade 9 textbooks, KB08",
+ "params": {
+  "n": {
+   "int": [
+    13,
+    25
+   ]
+  },
+  "g": {
+   "int": [
+    8,
+    15
+   ]
+  },
+  "r": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "a": {
+   "int": [
+    32,
+    42
+   ]
+  },
+  "b": {
+   "int": [
+    25,
+    33
+   ]
+  },
+  "c": {
+   "int": [
+    25,
+    31
+   ]
+  }
+ },
+ "derive": {
+  "sb": "(s)=>String(s).replace(/./g,c=>({0:'₀',1:'₁',2:'₂',3:'₃',4:'₄',5:'₅',6:'₆',7:'₇',8:'₈',9:'₉'}[c]||c))",
+  "ch": "n*(n-1)/2",
+  "dg": "g*(g-3)/2",
+  "gs": "g*(g-1)/2",
+  "rc": "(r+2)*(r+1)/2",
+  "r2": "r+2",
+  "spn": "sb(n)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Шеңбердің бойынан {n} нүкте белгіленген. Ұштары осы нүктелерде болатын неше хорда жүргізуге болады?",
+   "fields": [
+    {
+     "answer": "ch"
+    }
+   ],
+   "explain": "Әр хорда — екі нүктенің жұбы: C²{spn} = {n}·({n} − 1) : 2 = {ch}.",
+   "mistakes": [
+    {
+     "answer": "n*(n-1)",
+     "msg": "AB мен BA — бір хорда, 2-ге бөліңіз."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Дөңес {g}-бұрыштың неше диагоналі бар?",
+   "answer": "g*(g-3)/2",
+   "distractors": [
+    "g*(g-1)/2",
+    "g*(g-3)",
+    "g*(g-2)",
+    "g-3"
+   ],
+   "explain": "Төбелер жұбынан ({gs}) қабырғаларды ({g}) азайтамыз: {dg}."
+  },
+  {
+   "type": "number",
+   "text": "Жазыңқы бұрыштың төбесінен оның ішінде жататын {r} сәуле жүргізілді. Жазыңқы бұрыштан үлкен емес неше бұрыш пайда болды?",
+   "fields": [
+    {
+     "answer": "rc"
+    }
+   ],
+   "explain": "Барлығы {r2} сәуле (қабырғаларымен бірге). Әр екі сәуле бір бұрыш құрайды: {rc}.",
+   "mistakes": [
+    {
+     "answer": "r*(r-1)/2",
+     "msg": "Жазыңқы бұрыштың екі қабырғасын да санаңыз."
+    },
+    {
+     "answer": "r+1",
+     "msg": "Тек көрші сәулелердің арасындағы бұрыштарды емес, барлығын санаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте AB кесіндісінде ішкі нүктелер белгіленген. Суретте барлығы неше кесінді бар?",
+   "fields": [
+    {
+     "answer": "10"
+    }
+   ],
+   "explain": "Кез келген екі нүкте бір кесіндіні анықтайды: 5 · 4 : 2 = 10.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       12,
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "A",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       3,
+       0
+      ],
+      "label": "C",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       6,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       9,
+       0
+      ],
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       12,
+       0
+      ],
+      "label": "B",
+      "dir": 270
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "4",
+     "msg": "Бірнеше бөліктен тұратын кесінділерді де санаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте AB кесіндісінде ішкі нүктелер белгіленген. Суретте барлығы неше кесінді бар?",
+   "fields": [
+    {
+     "answer": "15"
+    }
+   ],
+   "explain": "Кез келген екі нүкте бір кесіндіні анықтайды: 6 · 5 : 2 = 15.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       12,
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "A",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       2.4,
+       0
+      ],
+      "label": "C",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       4.8,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       7.2,
+       0
+      ],
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       9.6,
+       0
+      ],
+      "label": "F",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       12,
+       0
+      ],
+      "label": "B",
+      "dir": 270
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "5",
+     "msg": "Бірнеше бөліктен тұратын кесінділерді де санаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте AB кесіндісінде ішкі нүктелер белгіленген. Суретте барлығы неше кесінді бар?",
+   "fields": [
+    {
+     "answer": "21"
+    }
+   ],
+   "explain": "Кез келген екі нүкте бір кесіндіні анықтайды: 7 · 6 : 2 = 21.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       12,
+       0
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "A",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       2,
+       0
+      ],
+      "label": "C",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       4,
+       0
+      ],
+      "label": "D",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       6,
+       0
+      ],
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       8,
+       0
+      ],
+      "label": "F",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       10,
+       0
+      ],
+      "label": "K",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": [
+       12,
+       0
+      ],
+      "label": "B",
+      "dir": 270
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "6",
+     "msg": "Бірнеше бөліктен тұратын кесінділерді де санаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте O төбесіндегі бұрыш сәулелермен тең 3 бөлікке бөлінген. Суретте барлығы неше бұрыш бар?",
+   "fields": [
+    {
+     "answer": "6"
+    }
+   ],
+   "explain": "4 сәуленің әр жұбы бір бұрыш құрайды: 4 · 3 : 2 = 6.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "0*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "1*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "2*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "3*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(0*a*Math.PI/180)",
+       "9*Math.sin(0*a*Math.PI/180)"
+      ],
+      "text": "A"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(1*a*Math.PI/180)",
+       "9*Math.sin(1*a*Math.PI/180)"
+      ],
+      "text": "B"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(2*a*Math.PI/180)",
+       "9*Math.sin(2*a*Math.PI/180)"
+      ],
+      "text": "C"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(3*a*Math.PI/180)",
+       "9*Math.sin(3*a*Math.PI/180)"
+      ],
+      "text": "D"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 250
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "0*a",
+      "to": "1*a",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "1*a",
+      "to": "2*a",
+      "size": 36
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "2*a",
+      "to": "3*a",
+      "size": 30
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "3",
+     "msg": "Бірнеше бөліктен тұратын бұрыштарды да санаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте O төбесіндегі бұрыш сәулелермен тең 4 бөлікке бөлінген. Суретте барлығы неше бұрыш бар?",
+   "fields": [
+    {
+     "answer": "10"
+    }
+   ],
+   "explain": "5 сәуленің әр жұбы бір бұрыш құрайды: 5 · 4 : 2 = 10.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "0*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "1*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "2*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "3*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "4*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(0*a*Math.PI/180)",
+       "9*Math.sin(0*a*Math.PI/180)"
+      ],
+      "text": "A"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(1*a*Math.PI/180)",
+       "9*Math.sin(1*a*Math.PI/180)"
+      ],
+      "text": "B"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(2*a*Math.PI/180)",
+       "9*Math.sin(2*a*Math.PI/180)"
+      ],
+      "text": "C"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(3*a*Math.PI/180)",
+       "9*Math.sin(3*a*Math.PI/180)"
+      ],
+      "text": "D"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(4*a*Math.PI/180)",
+       "9*Math.sin(4*a*Math.PI/180)"
+      ],
+      "text": "E"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 250
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "0*a",
+      "to": "1*a",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "1*a",
+      "to": "2*a",
+      "size": 36
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "2*a",
+      "to": "3*a",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "3*a",
+      "to": "4*a",
+      "size": 36
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "4",
+     "msg": "Бірнеше бөліктен тұратын бұрыштарды да санаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте O төбесіндегі бұрыш сәулелермен тең 3 бөлікке бөлінген. Суретте өзара тең бұрыштардың неше жұбы бар?",
+   "fields": [
+    {
+     "answer": "4"
+    }
+   ],
+   "explain": "Кіші 3 бұрыштан 3 жұп, екі бөліктен тұратын 2 бұрыштан 1 жұп: 4.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "0*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "1*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "2*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "3*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(0*a*Math.PI/180)",
+       "9*Math.sin(0*a*Math.PI/180)"
+      ],
+      "text": "A"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(1*a*Math.PI/180)",
+       "9*Math.sin(1*a*Math.PI/180)"
+      ],
+      "text": "B"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(2*a*Math.PI/180)",
+       "9*Math.sin(2*a*Math.PI/180)"
+      ],
+      "text": "C"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(3*a*Math.PI/180)",
+       "9*Math.sin(3*a*Math.PI/180)"
+      ],
+      "text": "D"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 250
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "0*a",
+      "to": "1*a",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "1*a",
+      "to": "2*a",
+      "size": 36
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "2*a",
+      "to": "3*a",
+      "size": 30
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "3",
+     "msg": "Екі бөліктен тұратын бұрыштарды да салыстырыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Суретте O төбесіндегі бұрыш сәулелермен тең 4 бөлікке бөлінген. Суретте өзара тең бұрыштардың неше жұбы бар?",
+   "fields": [
+    {
+     "answer": "10"
+    }
+   ],
+   "explain": "1 бөлікті 4 бұрыш (6 жұп), 2 бөлікті 3 бұрыш (3 жұп), 3 бөлікті 2 бұрыш (1 жұп): 10.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "0*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "1*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "2*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "3*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "4*a",
+      "length": 8,
+      "label": ""
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(0*a*Math.PI/180)",
+       "9*Math.sin(0*a*Math.PI/180)"
+      ],
+      "text": "A"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(1*a*Math.PI/180)",
+       "9*Math.sin(1*a*Math.PI/180)"
+      ],
+      "text": "B"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(2*a*Math.PI/180)",
+       "9*Math.sin(2*a*Math.PI/180)"
+      ],
+      "text": "C"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(3*a*Math.PI/180)",
+       "9*Math.sin(3*a*Math.PI/180)"
+      ],
+      "text": "D"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "9*Math.cos(4*a*Math.PI/180)",
+       "9*Math.sin(4*a*Math.PI/180)"
+      ],
+      "text": "E"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 250
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "0*a",
+      "to": "1*a",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "1*a",
+      "to": "2*a",
+      "size": 36
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "2*a",
+      "to": "3*a",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "3*a",
+      "to": "4*a",
+      "size": 36
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "answer": "6",
+     "msg": "Үлкен бұрыштардың арасындағы жұптарды да санаңыз."
+    }
+   ]
+  }
+ ]
+}

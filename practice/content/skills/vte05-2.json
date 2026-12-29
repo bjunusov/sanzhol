@@ -1,0 +1,153 @@
+{
+ "id": "vte05-2",
+ "title": "Шеңбердің графигін салу және тану",
+ "source": "Grade 9 textbooks, TE05.2",
+ "params": {
+  "a": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "b": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "a!=-b"
+ ],
+ "derive": {
+  "N": "x=>String(Math.round(x*1000)/1000).replace('.',',').replace('-','−')",
+  "T": "(c,v)=>v===''?(c==0?'':N(c)):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+  "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+  "SG": "c=>c==0?'':c>0?'+'+N(c):N(c)",
+  "Q": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "PS": "a=>a.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(p=>Q(p[0],p[1])).filter((s,i,r)=>r.indexOf(s)===i).join(', ')",
+  "BR": "(v,a)=>a==0?v:'('+v+SG(-a)+')'",
+  "FR": "(n,d)=>{const g=(a,b)=>b?g(b,a%b):a;const k=g(Math.abs(n),Math.abs(d))||1;const s=n*d<0?'−':'';n=Math.abs(n)/k;d=Math.abs(d)/k;return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "C": "(a,b,r)=>Array.from({length:73},(_,i)=>[Math.round((a+r*Math.cos(i*Math.PI/36))*1000)/1000,Math.round((b+r*Math.sin(i*Math.PI/36))*1000)/1000])",
+  "X": "(a,b,r)=>PL([[1,'x²'],[1,'y²'],[-2*a,'x'],[-2*b,'y'],[a*a+b*b-r*r,'']])+'=0'",
+  "S": "(a,b,w)=>BR('x',a)+'²+'+BR('y',b)+'²='+w",
+  "G": "C(a,b,r)",
+  "r2": "r*r",
+  "D": "(a,b,r)=>'Центрі '+Q(a,b)+', радиусы '+r",
+  "d0": "D(a,b,r)",
+  "d1": "D(-a,-b,r)",
+  "d2": "D(a,b,r*r)",
+  "d3": "D(b,a,r)",
+  "x0": "X(a,b,r)",
+  "x1": "X(-a,-b,r)",
+  "x2": "X(b,a,r)",
+  "x3": "X(a,b,r+1)",
+  "s0": "S(a,b,r*r)",
+  "s1": "S(-a,-b,r*r)",
+  "s2": "S(b,a,r*r)",
+  "s3": "S(a,b,r)",
+  "o0": "D(0,0,r)",
+  "o1": "D(0,0,r*r)",
+  "o2": "D(0,0,r==2?3*r*r:2*r)",
+  "o3": "D(r,r,r)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі шеңбер қай теңдеудің графигі?",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "{s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Центрі мен радиусын суреттен анықтаймыз: {d0}. Теңдеуі {s0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "G"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеудің графигі суретте салынған?",
+   "options": [
+    "{x0}",
+    "{x1}",
+    "{x2}",
+    "{x3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{s0} теңдеуінде жақшаларды ашсақ, {x0} шығады.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "G"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{x0} шеңберінің центрі мен радиусын табыңдар.",
+   "options": [
+    "{d0}",
+    "{d1}",
+    "{d2}",
+    "{d3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Толық квадраттарға келтіреміз: {s0}. {d0}."
+  },
+  {
+   "type": "text",
+   "text": "x²+y²={r2} теңдеуінің графигі қандай шеңбер болады?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x²+y²=R² шеңберінің центрі координаталар басында, R={r}."
+  }
+ ]
+}

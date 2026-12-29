@@ -1,0 +1,155 @@
+{
+ "id": "vte11-1",
+ "title": "Квадраттарды қосу арқылы жою",
+ "source": "Grade 9 textbooks, TE11.1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "u": {
+   "pick": [
+    -9,
+    -4,
+    -1,
+    1,
+    4,
+    9,
+    16,
+    25
+   ]
+  },
+  "v": {
+   "pick": [
+    1,
+    4,
+    9,
+    16
+   ]
+  },
+  "j": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a!=b"
+ ],
+ "derive": {
+  "N": "x=>String(Math.round(x*1000)/1000).replace('.',',').replace('-','−')",
+  "T": "(c,v)=>v===''?(c==0?'':N(c)):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+  "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+  "SG": "c=>c==0?'':c>0?'+'+N(c):N(c)",
+  "Q": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "PS": "a=>a.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(p=>Q(p[0],p[1])).filter((s,i,r)=>r.indexOf(s)===i).join(', ')",
+  "BR": "(v,a)=>a==0?v:'('+v+SG(-a)+')'",
+  "FR": "(n,d)=>{const g=(a,b)=>b?g(b,a%b):a;const k=g(Math.abs(n),Math.abs(d))||1;const s=n*d<0?'−':'';n=Math.abs(n)/k;d=Math.abs(d)/k;return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "A": "a*a",
+  "B": "b*b",
+  "sm": "A+B",
+  "df": "A-B",
+  "e1": "'x²+y²='+sm",
+  "e2": "'x²−y²='+N(df)",
+  "P": "(x,y)=>'x=±'+x+'; y=±'+y",
+  "p0": "P(a,b)",
+  "p1": "P(b,a)",
+  "p2": "'x='+a+'; y='+b",
+  "p3": "P(A,B)",
+  "g1": "k+'x²+y²='+(k*A+B)",
+  "g2": "'y²−x²='+N(B-A)",
+  "w1": "j+'x²+'+k+'y²='+N(j*u+k*v)",
+  "w2": "'x²+'+k+'y²='+N(u+k*v)",
+  "su": "Math.sqrt(Math.abs(u))",
+  "sv": "Math.sqrt(v)",
+  "m0": "u>0?P(su,sv):'Шешімі жоқ'",
+  "m1": "u>0?'Шешімі жоқ':P(su,sv)",
+  "m2": "P(sv,su)==P(su,sv)?P(su+1,sv):P(sv,su)",
+  "m3": "'x='+su+'; y='+sv",
+  "why": "u>0?'x²='+u+', y²='+v:'x²='+N(u)+' шығады, ал квадрат теріс болмайды'",
+  "df2": "N(df)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шешіңдер:\n{e1}\n{e2}",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қосқанда 2x² шығады: x²={A}, y²={B}. Барлығы төрт жұп: {p0}."
+  },
+  {
+   "type": "text",
+   "text": "Алгебралық қосу тәсілімен шешіңдер:\n{g1}\n{g2}",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Теңдеулерді азайтып y² мүшесін жоямыз: x²={A}, y²={B}. Жауабы: {p0}."
+  },
+  {
+   "type": "text",
+   "text": "Жүйені шешіңдер:\n{w1}\n{w2}",
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екінші теңдеуді біріншісінен азайтамыз: {why}."
+  },
+  {
+   "type": "number",
+   "text": "Жүйенің натурал шешімін табыңдар:\nx²+y²={sm}\nx²−y²={df2}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "a"
+    },
+    {
+     "label": "y =",
+     "answer": "b"
+    }
+   ],
+   "explain": "Қосып x²={A}, азайтып y²={B} аламыз: x={a}, y={b}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "A",
+     "msg": "Бұл x² мәні; түбірін табу керек."
+    },
+    {
+     "field": 1,
+     "answer": "B",
+     "msg": "Бұл y² мәні; түбірін табу керек."
+    }
+   ]
+  }
+ ]
+}

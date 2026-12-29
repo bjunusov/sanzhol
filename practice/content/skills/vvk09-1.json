@@ -1,0 +1,204 @@
+{
+ "id": "vvk09-1",
+ "title": "Координаталармен берілген векторларға амалдар қолдану",
+ "source": "Grade 9 textbooks, vvk09-1",
+ "params": {
+  "ax": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "ay": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "bx": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "by": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "cx": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "cy": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "ex": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "ey": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "l": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "m": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4
+   ]
+  },
+  "two": {
+   "pick": [
+    {
+     "t": "2 есе үлкен",
+     "f": "2",
+     "k": 2
+    },
+    {
+     "t": "2 есе кіші",
+     "f": "(1/2)",
+     "k": 0.5
+    },
+    {
+     "t": "3 есе үлкен",
+     "f": "3",
+     "k": 3
+    }
+   ]
+  }
+ },
+ "where": [
+  "ax!==0&&ay!==0",
+  "bx!==0||by!==0",
+  "ax%2===0&&ay%2===0"
+ ],
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "PT": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "U": "(l)=>[...new Set(l)].slice(0,4)",
+  "op": "sg>0?'+':'−'",
+  "va": "PT(ax,ay)",
+  "vb": "PT(bx,by)",
+  "vc": "PT(cx,cy)",
+  "vd": "PT(ex,ey)",
+  "mt": "N(m)",
+  "o1": "U([PT(ax+sg*bx,ay+sg*by),PT(ax-sg*bx,ay-sg*by),PT((ax+sg*bx)+1,ay+sg*by),PT(ax+sg*bx,(ay+sg*by)-1),PT(-(ax+sg*bx),-(ay+sg*by)),PT(ay+sg*by,ax+sg*bx),PT((ax+sg*bx)+2,(ay+sg*by)+1)])",
+  "o2": "U([PT(k*ax+sg*l*bx,k*ay+sg*l*by),PT(k*ax-sg*l*bx,k*ay-sg*l*by),PT(ax+sg*bx,ay+sg*by),PT((k*ax+sg*l*bx)+1,k*ay+sg*l*by),PT(k*ax+sg*l*bx,(k*ay+sg*l*by)-1),PT(-(k*ax+sg*l*bx),-(k*ay+sg*l*by)),PT(k*ay+sg*l*by,k*ax+sg*l*bx),PT((k*ax+sg*l*bx)+2,(k*ay+sg*l*by)+1)])",
+  "o3": "U([PT(m*ax,m*ay),PT(ax+m,ay+m),PT(m*ax,ay),PT((m*ax)+1,m*ay),PT(m*ax,(m*ay)-1),PT(-(m*ax),-(m*ay)),PT(m*ay,m*ax),PT((m*ax)+2,(m*ay)+1)])",
+  "ab": "PT(bx-ax,by-ay)",
+  "cd": "PT(ex-cx,ey-cy)",
+  "o4": "U([PT(k*(bx-ax)+sg*l*(ex-cx),k*(by-ay)+sg*l*(ey-cy)),PT(k*(ax-bx)+sg*l*(cx-ex),k*(ay-by)+sg*l*(cy-ey)),PT(k*(bx-ax)-sg*l*(ex-cx),k*(by-ay)-sg*l*(ey-cy)),PT((k*(bx-ax)+sg*l*(ex-cx))+1,k*(by-ay)+sg*l*(ey-cy)),PT(k*(bx-ax)+sg*l*(ex-cx),(k*(by-ay)+sg*l*(ey-cy))-1),PT(-(k*(bx-ax)+sg*l*(ex-cx)),-(k*(by-ay)+sg*l*(ey-cy))),PT(k*(by-ay)+sg*l*(ey-cy),k*(bx-ax)+sg*l*(ex-cx)),PT((k*(bx-ax)+sg*l*(ex-cx))+2,(k*(by-ay)+sg*l*(ey-cy))+1)])",
+  "o5": "U([PT(two.k*ax,two.k*ay),PT(ax/two.k,ay/two.k),PT(ax+two.k,ay+two.k),PT(-two.k*ax,-two.k*ay),PT((two.k*ax)+1,two.k*ay),PT(two.k*ax,(two.k*ay)-1),PT(-(two.k*ax),-(two.k*ay)),PT(two.k*ay,two.k*ax),PT((two.k*ax)+2,(two.k*ay)+1)])",
+  "h1": "PT(2*cx,2*cy)",
+  "h2": "PT(4*ex,4*ey)",
+  "o6": "U([PT(cx-ex,cy-ey),PT(cx+ex,cy+ey),PT(2*cx-4*ex,2*cy-4*ey),PT(ex-cx,ey-cy),PT(cx-ex+1,cy-ey),PT(cx-ex,cy-ey-1),PT(cx-ex+2,cy-ey+1)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a⃗ = {va}, b⃗ = {vb}. a⃗ {op} b⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сәйкес координаталарды бөлек есептейміз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = {va}, b⃗ = {vb}. {k}a⃗ {op} {l}b⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен санға көбейтеміз, содан соң қосамыз не азайтамыз: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = {va}. {mt}a⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр координатаны санға көбейтеміз: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "A{va}, B{vb}, C{vc}, D{vd}. {k}AB⃗ {op} {l}CD⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AB⃗ = {ab}, CD⃗ = {cd}, нәтижесі {o4.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = {va}. a⃗ векторымен бағыттас және ұзындығы {two.t} вектордың координаталары қандай?",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бағыттас болса, оң санға көбейтеміз: {two.f}a⃗ = {o5.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = {h1}, b⃗ = {h2}. (1/2)a⃗ − (1/4)b⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(1/2)a⃗ = {vc}, (1/4)b⃗ = {vd}, айырымы {o6.0}."
+  }
+ ]
+}

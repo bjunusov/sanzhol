@@ -1,0 +1,166 @@
+{
+ "id": "vgp09-1",
+ "title": "Қосынды берілгенде b1, q, n немесе мүшені табу",
+ "source": "Grade 9 textbooks, vgp09-1",
+ "params": {
+  "b": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "o": {
+   "pick": [
+    5,
+    7
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "SB": "(i)=>String(i).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[+c]).join('')",
+  "F": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}const g=a||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}",
+  "S": "b*(q**n-1)/(q-1)",
+  "bn": "b*q**(n-1)",
+  "ns": "SB(n)",
+  "big": "c*d**(n-1)",
+  "S2": "c*(d**n-1)/(d-1)",
+  "qs": "F(1,d)",
+  "ng": "-2",
+  "S3": "b*(1-(-2)**o)/3",
+  "last": "b*(-2)**(o-1)",
+  "nq": "-d",
+  "S4": "b*(1-(-d)**n)/(1+d)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда q = {q}, алғашқы {n} мүшесінің қосындысы {S}. b₁-ді тап.",
+   "fields": [
+    {
+     "label": "b₁",
+     "answer": "b"
+    }
+   ],
+   "explain": "S{ns} = b₁(qⁿ − 1) : (q − 1), бұдан b₁ = {b}."
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда b₁ = {b}, q = {q}, Sₙ = {S}. n мен bₙ-ді тап.",
+   "fields": [
+    {
+     "label": "n",
+     "answer": "n"
+    },
+    {
+     "label": "bₙ",
+     "answer": "bn"
+    }
+   ],
+   "explain": "qⁿ = Sₙ(q − 1) : b₁ + 1. Бұдан n = {n}, bₙ = {bn}."
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда b₁ = {b}, bₙ = {bn}, Sₙ = {S}. q мен n-ді тап.",
+   "fields": [
+    {
+     "label": "q",
+     "answer": "q"
+    },
+    {
+     "label": "n",
+     "answer": "n"
+    }
+   ],
+   "explain": "Sₙ = (bₙq − b₁) : (q − 1) формуласынан q = {q}, содан кейін n = {n}."
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда q = {qs}, bₙ = {c}, Sₙ = {S2}. b₁ мен n-ді тап.",
+   "fields": [
+    {
+     "label": "b₁",
+     "answer": "big"
+    },
+    {
+     "label": "n",
+     "answer": "n"
+    }
+   ],
+   "explain": "Sₙ = (b₁ − bₙq) : (1 − q) формуласынан b₁ = {big}, ал bₙ = b₁qⁿ⁻¹ теңдігінен n = {n}."
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда b₁ = {b}, q = {ng}, Sₙ = {S3}. n мен bₙ-ді тап (bₙ > 0).",
+   "fields": [
+    {
+     "label": "n",
+     "answer": "o"
+    },
+    {
+     "label": "bₙ",
+     "answer": "last"
+    }
+   ],
+   "explain": "{S3} = {b}(1 − qⁿ) : 3, бұдан qⁿ табылады: n = {o}, bₙ = {last}."
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда q = {q}, S{ns} = {S}. {n}-мүшесін тап.",
+   "fields": [
+    {
+     "answer": "bn"
+    }
+   ],
+   "explain": "Алдымен b₁ = {b}, сосын bₙ = b₁qⁿ⁻¹ = {bn}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b",
+     "msg": "Бұл b₁. Енді n-ші мүшені тап."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда q = {nq}, алғашқы {n} мүшесінің қосындысы {S4}. b₁-ді тап.",
+   "fields": [
+    {
+     "label": "b₁",
+     "answer": "b"
+    }
+   ],
+   "explain": "S{ns} = b₁(1 − qⁿ) : (1 − q), бұдан b₁ = {b}."
+  }
+ ]
+}

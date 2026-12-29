@@ -1,0 +1,140 @@
+{
+ "id": "vkb09-1",
+ "title": "Cₙᵏ мәнін есептеу",
+ "source": "Grade 9 textbooks, KB09",
+ "params": {
+  "n": {
+   "int": [
+    7,
+    12
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "m": {
+   "int": [
+    12,
+    18
+   ]
+  },
+  "a": {
+   "int": [
+    12,
+    18
+   ]
+  },
+  "b": {
+   "int": [
+    8,
+    11
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    6,
+    15
+   ]
+  }
+ },
+ "where": [
+  "a*(a-1)*(a-2)/6-x*b*(b-1)/2>0"
+ ],
+ "derive": {
+  "A": "(n,k)=>{let r=1;for(let i=0;i<k;i++)r*=n-i;return r}",
+  "C": "(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "sb": "(s)=>String(s).replace(/./g,c=>({0:'₀',1:'₁',2:'₂',3:'₃',4:'₄',5:'₅',6:'₆',7:'₇',8:'₈',9:'₉'}[c]||c))",
+  "sp": "(s)=>String(s).replace(/./g,c=>({0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'}[c]||c))",
+  "v": "C(n,k)",
+  "sn": "sb(n)",
+  "sk": "sp(k)",
+  "big": "C(m,m-2)",
+  "sm": "sb(m)",
+  "sm2": "sp(m-2)",
+  "d": "C(a,3)-x*C(b,b-2)",
+  "sa": "sb(a)",
+  "av": "C(a,3)",
+  "sbb": "sb(b)",
+  "sb2": "sp(b-2)",
+  "bv": "C(b,2)",
+  "sh": "sb(h)",
+  "sum": "h+2",
+  "shh": "sp(h)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есептеңіз: C{sn}{sk}",
+   "fields": [
+    {
+     "answer": "v"
+    }
+   ],
+   "explain": "C{sn}{sk} = {n}! : ({k}! · ({n} − {k})!) = {v}.",
+   "mistakes": [
+    {
+     "answer": "A(n,k)",
+     "msg": "Бұл орналастыру саны, k!-ға бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "C{sn}{sk} неге тең?",
+   "answer": "C(n,k)",
+   "distractors": [
+    "A(n,k)",
+    "n*k",
+    "C(n,k-1)",
+    "C(n+1,k)",
+    "C(n-1,k)"
+   ],
+   "explain": "C{sn}{sk} = A{sn}{sk} : {k}! = {v}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: C{sm}{sm2}",
+   "fields": [
+    {
+     "answer": "big"
+    }
+   ],
+   "explain": "C{sm}{sm2} = C{sm}² = {big}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: C{sa}³ − {x} · C{sbb}{sb2}",
+   "fields": [
+    {
+     "answer": "d"
+    }
+   ],
+   "explain": "C{sa}³ = {av}, C{sbb}{sb2} = C{sbb}² = {bv}. Нәтиже {d}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: C{sh}⁰ + C{sh}¹ + C{sh}{shh}",
+   "fields": [
+    {
+     "answer": "sum"
+    }
+   ],
+   "explain": "C⁰ = 1, C¹ = {h}, Cⁿₙ = 1. Қосындысы {sum}.",
+   "mistakes": [
+    {
+     "answer": "h+1",
+     "msg": "C⁰ = 1 екенін ескеріңіз: ол 0 емес."
+    }
+   ]
+  }
+ ]
+}

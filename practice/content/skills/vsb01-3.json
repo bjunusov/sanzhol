@@ -1,0 +1,347 @@
+{
+ "id": "vsb01-3",
+ "title": "Центрлік және іштей сызылған бұрыштарды байланысы бойынша табу",
+ "source": "Grade 9 textbooks, SB01-3",
+ "params": {
+  "d": {
+   "int": [
+    18,
+    84
+   ],
+   "step": 1
+  },
+  "a": {
+   "int": [
+    25,
+    65
+   ],
+   "step": 1
+  },
+  "s": {
+   "int": [
+    60,
+    240
+   ],
+   "step": 3
+  }
+ },
+ "where": [
+  "a!==45"
+ ],
+ "derive": {
+  "d2": "2*d",
+  "t": "s/3",
+  "t2": "2*s/3",
+  "a2": "2*a",
+  "r": "180-2*a",
+  "m": "180-2*a"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Бір доғаға тірелген центрлік бұрыш іштей сызылған бұрыштан {d}°-қа үлкен. Екі бұрышты да табыңыз.",
+   "fields": [
+    {
+     "label": "Іштей сызылған бұрыш",
+     "answer": "d",
+     "unit": "°"
+    },
+    {
+     "label": "Центрлік бұрыш",
+     "answer": "2*d",
+     "unit": "°"
+    }
+   ],
+   "explain": "Іштей бұрыш x болса, центрлік бұрыш 2x. 2x − x = {d}°, сондықтан x = {d}°, ал центрлік бұрыш {d2}°."
+  },
+  {
+   "type": "number",
+   "text": "Бір доғаға тірелген центрлік және іштей сызылған бұрыштардың қосындысы {s}°. Екі бұрышты да табыңыз.",
+   "fields": [
+    {
+     "label": "Іштей сызылған бұрыш",
+     "answer": "s/3",
+     "unit": "°"
+    },
+    {
+     "label": "Центрлік бұрыш",
+     "answer": "2*s/3",
+     "unit": "°"
+    }
+   ],
+   "explain": "x + 2x = {s}°, x = {t}°. Центрлік бұрыш {t2}°."
+  },
+  {
+   "type": "number",
+   "text": "Центрі O болатын шеңбердің екі диаметрі — AB мен CD. Іштей сызылған ∠ABC = {a}°. AOD центрлік бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "180-2*a",
+     "unit": "°"
+    }
+   ],
+   "explain": "AOC = 2 · {a}° = {a2}°. COD жазық бұрыш, сондықтан AOD = 180° − {a2}° = {r}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2*a",
+     "msg": "Бұл AOC бұрышы. AOD онымен сыбайлас."
+    },
+    {
+     "field": 0,
+     "answer": "180-a",
+     "msg": "AOC бұрышы ABC бұрышынан 2 есе үлкен."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180-2*a)*Math.PI/180)",
+       "5*Math.sin((180-2*a)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((360-2*a)*Math.PI/180)",
+       "5*Math.sin((360-2*a)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180-2*a)*Math.PI/180)",
+       "5*Math.sin((180-2*a)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "label": "A",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180-2*a)*Math.PI/180)",
+       "5*Math.sin((180-2*a)*Math.PI/180)"
+      ],
+      "label": "C",
+      "dir": "180-2*a"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((360-2*a)*Math.PI/180)",
+       "5*Math.sin((360-2*a)*Math.PI/180)"
+      ],
+      "label": "D",
+      "dir": "360-2*a"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "from": "180-a",
+      "to": "180",
+      "label": "{a}°",
+      "size": 34
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "180",
+      "to": "360-2*a",
+      "label": "?",
+      "size": 18
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Центрі O болатын шеңберде AB және CD — диаметрлер, AOD центрлік бұрышы {m}°. Іштей сызылған ABC бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "a",
+     "unit": "°"
+    }
+   ],
+   "explain": "AOC = 180° − {m}° = {a2}°. ABC бұрышы AC доғасына тіреледі: {a2}° : 2 = {a}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(180-2*a)/2",
+     "msg": "Алдымен AOC бұрышын табыңыз: ол AOD-мен сыбайлас."
+    },
+    {
+     "field": 0,
+     "answer": "2*a",
+     "msg": "Іштей бұрыш центрлік бұрыштың жартысы."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((180-2*a)*Math.PI/180)",
+       "5*Math.sin((180-2*a)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((360-2*a)*Math.PI/180)",
+       "5*Math.sin((360-2*a)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "to": [
+       "5*Math.cos((180-2*a)*Math.PI/180)",
+       "5*Math.sin((180-2*a)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180)*Math.PI/180)",
+       "5*Math.sin((180)*Math.PI/180)"
+      ],
+      "label": "A",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((180-2*a)*Math.PI/180)",
+       "5*Math.sin((180-2*a)*Math.PI/180)"
+      ],
+      "label": "C",
+      "dir": "180-2*a"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos((360-2*a)*Math.PI/180)",
+       "5*Math.sin((360-2*a)*Math.PI/180)"
+      ],
+      "label": "D",
+      "dir": "360-2*a"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "5*Math.cos((0)*Math.PI/180)",
+       "5*Math.sin((0)*Math.PI/180)"
+      ],
+      "from": "180-a",
+      "to": "180",
+      "label": "?",
+      "size": 34
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "180",
+      "to": "360-2*a",
+      "label": "{m}°",
+      "size": 18
+     }
+    ]
+   }
+  }
+ ]
+}

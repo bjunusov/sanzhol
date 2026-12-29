@@ -1,0 +1,501 @@
+{
+ "id": "vsb05-2",
+ "title": "Екі қиюшы арасындағы бұрышты табу",
+ "source": "Grade 9 textbooks, SB05-2",
+ "params": {
+  "f": {
+   "int": [
+    100,
+    160
+   ],
+   "step": 2
+  },
+  "n": {
+   "int": [
+    30,
+    80
+   ],
+   "step": 2
+  }
+ },
+ "where": [
+  "(f-n)/2>=22",
+  "(f-n)/2<=55"
+ ],
+ "derive": {
+  "A": "[(5)*Math.cos((180-f/2)*Math.PI/180),(5)*Math.sin((180-f/2)*Math.PI/180)]",
+  "B": "[(5)*Math.cos((180+f/2)*Math.PI/180),(5)*Math.sin((180+f/2)*Math.PI/180)]",
+  "D": "[(5)*Math.cos((n/2)*Math.PI/180),(5)*Math.sin((n/2)*Math.PI/180)]",
+  "E": "[(5)*Math.cos((-n/2)*Math.PI/180),(5)*Math.sin((-n/2)*Math.PI/180)]",
+  "C": "[D[0]+D[1]*(D[0]-A[0])/(A[1]-D[1]),0]",
+  "an": "(f-n)/2",
+  "al": "f/2",
+  "be": "n/2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Шеңбердің сыртындағы C нүктесінен CDA және CEB екі қиюшы жүргізілген (D мен E нүктелері C жағында). AB доғасы {f}°, DE доғасы {n}°. ACB бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "(f-n)/2",
+     "unit": "°"
+    }
+   ],
+   "explain": "Төбесі шеңбер сыртында: ({f}° − {n}°) : 2 = {an}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(f+n)/2",
+     "msg": "Төбе сыртта болса, доғалардың айырымы алынады."
+    },
+    {
+     "field": 0,
+     "answer": "f-n",
+     "msg": "Айырымның жартысын алыңыз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "segment",
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "kind": "segment",
+      "from": "B",
+      "to": "C"
+     },
+     {
+      "kind": "point",
+      "at": "A",
+      "label": "A",
+      "dir": "180-f/2"
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": "180+f/2"
+     },
+     {
+      "kind": "point",
+      "at": "D",
+      "label": "D",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "E",
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": "C",
+      "label": "C",
+      "dir": 0
+     },
+     {
+      "kind": "angle",
+      "at": "C",
+      "from": "180-(f-n)/4",
+      "to": "180+(f-n)/4",
+      "label": "?",
+      "size": 30
+     },
+     {
+      "kind": "text",
+      "at": [
+       "6.3*Math.cos((180)*Math.PI/180)",
+       "6.3*Math.sin((180)*Math.PI/180)"
+      ],
+      "text": "{f}°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "3.2*Math.cos((0)*Math.PI/180)",
+       "3.2*Math.sin((0)*Math.PI/180)"
+      ],
+      "text": "{n}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Шеңбердің сыртындағы C нүктесінен CDA және CEB екі қиюшы жүргізілген (D мен E нүктелері C жағында). ACB бұрышы {an}°, AB доғасы {f}°. DE доғасын табыңыз.",
+   "fields": [
+    {
+     "answer": "n",
+     "unit": "°"
+    }
+   ],
+   "explain": "DE = {f}° − 2 · {an}° = {n}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "f-an",
+     "msg": "Бұрышты алдымен 2-ге көбейтіңіз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "segment",
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "kind": "segment",
+      "from": "B",
+      "to": "C"
+     },
+     {
+      "kind": "point",
+      "at": "A",
+      "label": "A",
+      "dir": "180-f/2"
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": "180+f/2"
+     },
+     {
+      "kind": "point",
+      "at": "D",
+      "label": "D",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "E",
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": "C",
+      "label": "C",
+      "dir": 0
+     },
+     {
+      "kind": "angle",
+      "at": "C",
+      "from": "180-(f-n)/4",
+      "to": "180+(f-n)/4",
+      "label": "{an}°",
+      "size": 30
+     },
+     {
+      "kind": "text",
+      "at": [
+       "6.3*Math.cos((180)*Math.PI/180)",
+       "6.3*Math.sin((180)*Math.PI/180)"
+      ],
+      "text": "{f}°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "3.2*Math.cos((0)*Math.PI/180)",
+       "3.2*Math.sin((0)*Math.PI/180)"
+      ],
+      "text": "?"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Шеңбердің сыртындағы C нүктесінен CDA және CEB екі қиюшы жүргізілген (D мен E нүктелері C жағында). Іштей сызылған ADB бұрышы {al}°, DBE бұрышы {be}°. ACB бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "(f-n)/2",
+     "unit": "°"
+    }
+   ],
+   "explain": "AB доғасы {f}°, DE доғасы {n}°. ACB = ({f}° − {n}°) : 2 = {an}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(f+n)/2",
+     "msg": "Бұрыштарды азайтыңыз: DCB = ADB − DBE."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "segment",
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "kind": "segment",
+      "from": "B",
+      "to": "C"
+     },
+     {
+      "kind": "point",
+      "at": "A",
+      "label": "A",
+      "dir": "180-f/2"
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": "180+f/2"
+     },
+     {
+      "kind": "point",
+      "at": "D",
+      "label": "D",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "E",
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": "C",
+      "label": "C",
+      "dir": 0
+     },
+     {
+      "kind": "angle",
+      "at": "C",
+      "from": "180-(f-n)/4",
+      "to": "180+(f-n)/4",
+      "label": "?",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "Шеңбердің сыртындағы C нүктесінен CDA және CEB екі қиюшы жүргізілген (D мен E нүктелері C жағында). ACB бұрышы {an}°, DE доғасы {n}°. AB доғасына тірелетін іштей сызылған ADB бұрышын табыңыз.",
+   "answer": "f/2",
+   "distractors": [
+    "f",
+    "an+n",
+    "(an+n)/2",
+    "an+n/2+10",
+    "n/2"
+   ],
+   "hints": [
+    "Бұл доғаның өзі, іштей бұрыш оның жартысы.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "AB = 2 · {an}° + {n}° = {f}°, ADB = {al}°.",
+   "unit": "°",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "segment",
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "kind": "segment",
+      "from": "B",
+      "to": "C"
+     },
+     {
+      "kind": "point",
+      "at": "A",
+      "label": "A",
+      "dir": "180-f/2"
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": "180+f/2"
+     },
+     {
+      "kind": "point",
+      "at": "D",
+      "label": "D",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "E",
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": "C",
+      "label": "C",
+      "dir": 0
+     },
+     {
+      "kind": "angle",
+      "at": "C",
+      "from": "180-(f-n)/4",
+      "to": "180+(f-n)/4",
+      "label": "{an}°",
+      "size": 30
+     },
+     {
+      "kind": "text",
+      "at": [
+       "3.2*Math.cos((0)*Math.PI/180)",
+       "3.2*Math.sin((0)*Math.PI/180)"
+      ],
+      "text": "{n}°"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Шеңбердің сыртындағы C нүктесінен CDA және CEB екі қиюшы жүргізілген (D мен E нүктелері C жағында). ACB бұрышы {an}°, AB доғасы {f}°. Іштей сызылған DBE бұрышын табыңыз.",
+   "fields": [
+    {
+     "answer": "n/2",
+     "unit": "°"
+    }
+   ],
+   "explain": "DE доғасы: {f}° − 2 · {an}° = {n}°. DBE бұрышы оның жартысы: {be}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n",
+     "msg": "Бұл DE доғасы. Іштей бұрыш оның жартысы."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "segment",
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "kind": "segment",
+      "from": "B",
+      "to": "C"
+     },
+     {
+      "kind": "point",
+      "at": "A",
+      "label": "A",
+      "dir": "180-f/2"
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": "180+f/2"
+     },
+     {
+      "kind": "point",
+      "at": "D",
+      "label": "D",
+      "dir": 90
+     },
+     {
+      "kind": "point",
+      "at": "E",
+      "label": "E",
+      "dir": 270
+     },
+     {
+      "kind": "point",
+      "at": "C",
+      "label": "C",
+      "dir": 0
+     },
+     {
+      "kind": "angle",
+      "at": "C",
+      "from": "180-(f-n)/4",
+      "to": "180+(f-n)/4",
+      "label": "{an}°",
+      "size": 30
+     },
+     {
+      "kind": "text",
+      "at": [
+       "6.3*Math.cos((180)*Math.PI/180)",
+       "6.3*Math.sin((180)*Math.PI/180)"
+      ],
+      "text": "{f}°"
+     },
+     {
+      "kind": "segment",
+      "from": "B",
+      "to": "D"
+     },
+     {
+      "kind": "angle",
+      "at": "B",
+      "from": "(540+f/2-n/2)/2+90",
+      "to": "(540+f/2+n/2)/2+90",
+      "label": "?",
+      "size": 34
+     }
+    ]
+   }
+  }
+ ]
+}

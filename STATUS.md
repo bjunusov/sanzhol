@@ -281,3 +281,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - All grade 8 books in the Drive folder (2018 editions, no newer ones there): 14 topics sorted into 603 skills, 603 generators (ids q..), 14 chapters in the grade 8 view, home page has a 8-сынып button. Proposal map: proposals/books-g8-map.json.
 - Grades 6, 7 and 8 have all had a separate "check every question" pass. Teacher review and native Kazakh check are still needed.
 - Scans gsm pages 104-105 are blank (start of the Smirnov area section is lost). Several book misprints and ambiguous exercises were not copied.
+
+## Grade 9 textbooks sorted (proposal, teacher review pending; 2026-12-28)
+- `practice/content/proposals/books-g9-map.json`: 15 chapters from all grade 9 algebra and geometry books (ids and skill names only).
+- All 684 new skills have generators, a separate check pass was run, and they are arranged in 15 chapters (g9-1..15) on the session branch. NOT merged: not on the live site until the teacher says so. New Kazakh wording needs a native check. Printed pages 90-91 of the Abylkasymova vol. 1 scan are blank.

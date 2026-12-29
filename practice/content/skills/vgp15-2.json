@@ -1,0 +1,224 @@
+{
+ "id": "vgp15-2",
+ "title": "Шексіз қосынды тұрған теңдеуді шешу",
+ "source": "Grade 9 textbooks, vgp15-2",
+ "params": {
+  "pr": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     3,
+     8
+    ]
+   ]
+  },
+  "c": {
+   "pick": [
+    [
+     1,
+     4
+    ],
+    [
+     -3,
+     5
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     -3,
+     4
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     -4,
+     5
+    ],
+    [
+     -5,
+     8
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "nd": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ]
+   ]
+  },
+  "t": {
+   "int": [
+    4,
+    12
+   ]
+  }
+ },
+ "where": [
+  "pr[0]!==pr[1]"
+ ],
+ "derive": {
+  "p": "pr[0]",
+  "r": "pr[1]",
+  "A": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(pr[0],pr[0]+pr[1])",
+  "W1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(pr[0],pr[1]-pr[0])",
+  "W2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(pr[1],pr[0]+pr[1])",
+  "cs": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(c[0],c[1])",
+  "ok": "Math.abs(c[0]/(c[1]-c[0]))<1",
+  "av": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(c[0],c[1]-c[0])",
+  "Y": "ok?'Иә, a = '+av:'Жоқ, өйткені |a| < 1 шарты орындалмайды'",
+  "N": "ok?'Жоқ, өйткені |a| < 1 шарты орындалмайды':'Иә, a = '+av",
+  "Z": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(c[0],c[1]+c[0])",
+  "Z2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-c[0],c[1]-c[0])",
+  "why": "ok?'|a| < 1, сондықтан бола алады.':'Бірақ |a| ≥ 1, сондықтан бола алмайды.'",
+  "rhs": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(nd[0]*nd[1],nd[1]*nd[1]-nd[0]*nd[0])",
+  "xv": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(nd[0],nd[1])",
+  "x1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(nd[0],nd[1]+nd[0])",
+  "x2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(nd[0],nd[1]-nd[0])",
+  "m": "t*t-1",
+  "sq": "t*t",
+  "t1": "t+1"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз (|x| < 1): x + x² + x³ + … = ({p}/{r})",
+   "options": [
+    "x = {A}",
+    "x = {W1}",
+    "x = {W2}",
+    "x = −{A}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сол жағы x : (1 − x). x : (1 − x) = ({p}/{r}) теңдеуінен x = {A}."
+  },
+  {
+   "type": "text",
+   "text": "a − a² + a³ − a⁴ + … қатарының қосындысы {cs} бола ала ма? (|a| < 1)",
+   "options": [
+    "{Y}",
+    "{N}",
+    "Иә, a = {Z}",
+    "Иә, a = {Z2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қосынды a : (1 + a) = {cs}, осыдан a = {av}. {why}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз (|x| < 1): x + x³ + x⁵ + … = {rhs}",
+   "options": [
+    "x = {xv}",
+    "x = −{xv}",
+    "x = {x1}",
+    "x = {x2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сол жағы x : (1 − x²). Теңдеудің |x| < 1 болатын түбірі x = {xv}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: 1/x² + 1/x⁴ + 1/x⁶ + … = (1/{m})",
+   "options": [
+    "x = ±{t}",
+    "x = {t}",
+    "x = ±{m}",
+    "x = ±{t1}"
+   ],
+   "answerIndex": "0",
+   "explain": "Еселігі 1/x², |x| > 1. Сол жағы 1 : (x² − 1) = (1/{m}), x² = {sq}, x = ±{t}."
+  }
+ ]
+}

@@ -1,0 +1,190 @@
+{
+ "id": "vvk11-1",
+ "title": "Ұзындықтары мен бұрышы бойынша скаляр көбейтіндіні табу",
+ "source": "Grade 9 textbooks, vvk11-1",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    4,
+    6,
+    8,
+    10
+   ]
+  },
+  "ang": {
+   "pick": [
+    {
+     "a": 30,
+     "k": 1,
+     "d": 2,
+     "r": 3
+    },
+    {
+     "a": 45,
+     "k": 1,
+     "d": 2,
+     "r": 2
+    },
+    {
+     "a": 60,
+     "k": 1,
+     "d": 2,
+     "r": 1
+    },
+    {
+     "a": 90,
+     "k": 0,
+     "d": 1,
+     "r": 1
+    },
+    {
+     "a": 120,
+     "k": -1,
+     "d": 2,
+     "r": 1
+    },
+    {
+     "a": 135,
+     "k": -1,
+     "d": 2,
+     "r": 2
+    },
+    {
+     "a": 150,
+     "k": -1,
+     "d": 2,
+     "r": 3
+    },
+    {
+     "a": 180,
+     "k": -1,
+     "d": 1,
+     "r": 1
+    },
+    {
+     "a": 0,
+     "k": 1,
+     "d": 1,
+     "r": 1
+    }
+   ]
+  },
+  "g": {
+   "pick": [
+    {
+     "a": 30,
+     "s": 1,
+     "r": 3
+    },
+    {
+     "a": 150,
+     "s": -1,
+     "r": 3
+    },
+    {
+     "a": 45,
+     "s": 1,
+     "r": 2
+    },
+    {
+     "a": 135,
+     "s": -1,
+     "r": 2
+    }
+   ]
+  },
+  "c": {
+   "pick": [
+    0.6,
+    0.8,
+    -0.6,
+    -0.8,
+    0.5,
+    -0.5,
+    0.2
+   ]
+  },
+  "L": {
+   "pick": [
+    5,
+    10,
+    15,
+    20
+   ]
+  },
+  "K": {
+   "pick": [
+    2,
+    4,
+    6,
+    8
+   ]
+  }
+ },
+ "derive": {
+  "v": "ang.k*m*n/ang.d",
+  "L0": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return ([...new Set([(R(v,ang.r)),(R(-v,ang.r)),(R(m*n,1)),(R(m*n/2,ang.r==1?3:1)),(R(m+n,1)),('0')])])})()",
+  "o0_0": "L0[0]===undefined?'-0':L0[0]",
+  "o0_1": "L0[1]===undefined?'-1':L0[1]",
+  "o0_2": "L0[2]===undefined?'-2':L0[2]",
+  "o0_3": "L0[3]===undefined?'-3':L0[3]",
+  "w": "g.s*(g.r==3 ? 3*m*n/2 : m*n)",
+  "bl": "n+'√'+g.r",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return ([...new Set([(F(w)),(F(-w)),(R(g.s*m*n,g.r)),(R(g.s*m*n/2,g.r)),(R(m*n,g.r==3?2:3))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "z": "L*K*c",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([(F(z)),(F(-z)),(F(L*K)),(F(L+K+c)),(F(L*K*(1-Math.abs(c))))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "|a⃗| = {m}, |b⃗| = {n}, a⃗ мен b⃗ арасындағы бұрыш {ang.a}°. a⃗·b⃗ скаляр көбейтіндісін табыңыз.",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "L0.length>=4?0:-1",
+   "explain": "a⃗·b⃗ = |a⃗|·|b⃗|·cos {ang.a}° = {m} · {n} · cos {ang.a}° = {o0_0}."
+  },
+  {
+   "type": "text",
+   "text": "|a⃗| = {m}, |b⃗| = {bl}, (a⃗, b⃗) = {g.a}°. a⃗·b⃗ неге тең?",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "a⃗·b⃗ = {m} · {bl} · cos {g.a}°. Түбірлер көбейтілгенде жауап {w} болады."
+  },
+  {
+   "type": "text",
+   "text": "|a⃗| = {L}, |b⃗| = {K}, cos(a⃗, b⃗) = {c}. a⃗·b⃗ неге тең?",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "a⃗·b⃗ = |a⃗|·|b⃗|·cos(a⃗, b⃗) = {L} · {K} · ({c}) = {z}."
+  }
+ ]
+}

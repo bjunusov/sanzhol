@@ -1,0 +1,268 @@
+{
+ "id": "vsb07-1",
+ "title": "Екі қиюшының кесіндісін табу",
+ "source": "Grade 9 textbooks, SB07-1",
+ "params": {
+  "e1": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "w1": {
+   "int": [
+    9,
+    30
+   ]
+  },
+  "e2": {
+   "int": [
+    4,
+    12
+   ]
+  }
+ },
+ "where": [
+  "(e1*w1)%e2===0",
+  "w1>=e1+4",
+  "e1*w1/e2>=e2+4",
+  "e1*w1/e2<=36",
+  "e1!==e2",
+  "Math.max(w1,e1*w1/e2)/Math.min(e1,e2)<=4.5"
+ ],
+ "derive": {
+  "w2": "e1*w1/e2",
+  "Pp": "[0,0]",
+  "A": "[(w1)*Math.cos((22)*Math.PI/180),(w1)*Math.sin((22)*Math.PI/180)]",
+  "Cn": "[(e1)*Math.cos((22)*Math.PI/180),(e1)*Math.sin((22)*Math.PI/180)]",
+  "B": "[(w2)*Math.cos((-22)*Math.PI/180),(w2)*Math.sin((-22)*Math.PI/180)]",
+  "D": "[(e2)*Math.cos((-22)*Math.PI/180),(e2)*Math.sin((-22)*Math.PI/180)]",
+  "cc": "((A,B,C)=>{const d=2*(A[0]*(B[1]-C[1])+B[0]*(C[1]-A[1])+C[0]*(A[1]-B[1]));const q=p=>p[0]*p[0]+p[1]*p[1];const x=(q(A)*(B[1]-C[1])+q(B)*(C[1]-A[1])+q(C)*(A[1]-B[1]))/d,y=(q(A)*(C[0]-B[0])+q(B)*(A[0]-C[0])+q(C)*(B[0]-A[0]))/d;return [x,y,Math.hypot(A[0]-x,A[1]-y)]})(A,Cn,D)",
+  "i1": "w1-e1",
+  "i2": "w2-e2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "E нүктесінен шеңберге екі қиюшы жүргізілген: біріншісі шеңберді C, A нүктелерінде, екіншісі D, B нүктелерінде қияды (C мен D — E-ге жақын). EA = {w1} см, EC = {e1} см, ED = {e2} см. EB-ні табыңыз.",
+   "fields": [
+    {
+     "answer": "e1*w1/e2",
+     "unit": "см"
+    }
+   ],
+   "explain": "EC · EA = ED · EB, сондықтан EB = {e1} · {w1} : {e2} = {w2} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w1+e2-e1",
+     "msg": "Айырым емес, көбейтінділер тең."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": "cc.slice(0,2)",
+      "r": "cc[2]"
+     },
+     {
+      "kind": "segment",
+      "from": "Pp",
+      "to": "A"
+     },
+     {
+      "kind": "segment",
+      "from": "Pp",
+      "to": "B"
+     },
+     {
+      "kind": "point",
+      "at": "Pp",
+      "label": "E",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": "A",
+      "label": "A",
+      "dir": 45
+     },
+     {
+      "kind": "point",
+      "at": "Cn",
+      "label": "C",
+      "dir": 100
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": -45
+     },
+     {
+      "kind": "point",
+      "at": "D",
+      "label": "D",
+      "dir": -100
+     },
+     {
+      "kind": "text",
+      "at": "[(e1/2)*Math.cos((34)*Math.PI/180),(e1/2)*Math.sin((34)*Math.PI/180)]",
+      "text": "{e1}"
+     },
+     {
+      "kind": "text",
+      "at": "[((e1+w1)/2)*Math.cos((30)*Math.PI/180),((e1+w1)/2)*Math.sin((30)*Math.PI/180)]",
+      "text": ""
+     },
+     {
+      "kind": "text",
+      "at": "[(e2/2)*Math.cos((-34)*Math.PI/180),(e2/2)*Math.sin((-34)*Math.PI/180)]",
+      "text": "{e2}"
+     },
+     {
+      "kind": "text",
+      "at": "[((e2+w2)/2)*Math.cos((-30)*Math.PI/180),((e2+w2)/2)*Math.sin((-30)*Math.PI/180)]",
+      "text": "?"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "E нүктесінен екі қиюшы жүргізілген. Біріншісінің сыртқы бөлігі EC = {e1} см, ішкі бөлігі CA = {i1} см. Екіншісінің сыртқы бөлігі ED = {e2} см. DB хордасын табыңыз.",
+   "fields": [
+    {
+     "answer": "e1*w1/e2-e2",
+     "unit": "см"
+    }
+   ],
+   "explain": "EA = {w1}. EB = {e1} · {w1} : {e2} = {w2}. DB = {w2} − {e2} = {i2} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "e1*w1/e2",
+     "msg": "Бұл бүкіл EB қиюшысы. Сыртқы бөлігін азайтыңыз."
+    },
+    {
+     "field": 0,
+     "answer": "e1*i1/e2",
+     "msg": "Сыртқы бөлікті бүкіл қиюшыға көбейтіңіз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": "cc.slice(0,2)",
+      "r": "cc[2]"
+     },
+     {
+      "kind": "segment",
+      "from": "Pp",
+      "to": "A"
+     },
+     {
+      "kind": "segment",
+      "from": "Pp",
+      "to": "B"
+     },
+     {
+      "kind": "point",
+      "at": "Pp",
+      "label": "E",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": "A",
+      "label": "A",
+      "dir": 45
+     },
+     {
+      "kind": "point",
+      "at": "Cn",
+      "label": "C",
+      "dir": 100
+     },
+     {
+      "kind": "point",
+      "at": "B",
+      "label": "B",
+      "dir": -45
+     },
+     {
+      "kind": "point",
+      "at": "D",
+      "label": "D",
+      "dir": -100
+     },
+     {
+      "kind": "text",
+      "at": "[(e1/2)*Math.cos((34)*Math.PI/180),(e1/2)*Math.sin((34)*Math.PI/180)]",
+      "text": "{e1}"
+     },
+     {
+      "kind": "text",
+      "at": "[((e1+w1)/2)*Math.cos((30)*Math.PI/180),((e1+w1)/2)*Math.sin((30)*Math.PI/180)]",
+      "text": "{i1}"
+     },
+     {
+      "kind": "text",
+      "at": "[(e2/2)*Math.cos((-34)*Math.PI/180),(e2/2)*Math.sin((-34)*Math.PI/180)]",
+      "text": "{e2}"
+     },
+     {
+      "kind": "text",
+      "at": "[((e2+w2)/2)*Math.cos((-30)*Math.PI/180),((e2+w2)/2)*Math.sin((-30)*Math.PI/180)]",
+      "text": "?"
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "E нүктесінен екі қиюшы жүргізілген. Бірінші қиюшы: бүкіл ұзындығы {w1} см, сыртқы бөлігі {e1} см. Екінші қиюшының бүкіл ұзындығы {w2} см. Оның сыртқы бөлігін табыңыз.",
+   "answer": "e2",
+   "distractors": [
+    "w2-w1+e1",
+    "w2-e2",
+    "w1-e1",
+    "e2+2",
+    "e2+5",
+    "e1"
+   ],
+   "hints": [
+    "Көбейтінділерді теңестіріңіз.",
+    "Бұл ішкі бөлігі.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "{e1} · {w1} = x · {w2}, x = {e2} см.",
+   "unit": "см"
+  },
+  {
+   "type": "number",
+   "text": "E нүктесінен екі қиюшы жүргізілген. Біріншісінің сыртқы бөлігі EC = {e1} см, ішкі бөлігі CA = {i1} см. Екіншісінің ішкі бөлігі DB = {i2} см. Оның сыртқы бөлігі ED-ны табыңыз.",
+   "fields": [
+    {
+     "answer": "e2",
+     "unit": "см"
+    }
+   ],
+   "explain": "ED = x: x(x + {i2}) = {e1} · {w1}. Оң түбірі x = {e2} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w2",
+     "msg": "Бұл бүкіл EB қиюшысы. Сыртқы бөлігі сұралып тұр."
+    }
+   ]
+  }
+ ]
+}

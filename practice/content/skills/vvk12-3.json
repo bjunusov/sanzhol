@@ -1,0 +1,222 @@
+{
+ "id": "vvk12-3",
+ "title": "Перпендикулярлықты тексеру және параметрді табу",
+ "source": "Grade 9 textbooks, vvk12-3",
+ "params": {
+  "p": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "q": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "r": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "r1": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "r2": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "a1": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "a2": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "b1": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "b2": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(p)!=Math.abs(q)",
+  "r1<r2",
+  "r1+r2!=0",
+  "Math.abs(r1*r2)>1",
+  "b1*(a1+b1)+b2*(a2+b2)!=0",
+  "a1*(a1+b1)+a2*(a2+b2)!=0"
+ ],
+ "derive": {
+  "L0": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return ([...new Set([(Q(-q*r,p)),(Q(q*r,p)),(Q(-p*r,q)),(Q(-p,q*r)),(F(-q*r-p))])])})()",
+  "o0_0": "L0[0]===undefined?'-0':L0[0]",
+  "o0_1": "L0[1]===undefined?'-1':L0[1]",
+  "o0_2": "L0[2]===undefined?'-2':L0[2]",
+  "o0_3": "L0[3]===undefined?'-3':L0[3]",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const P=(x,y)=>'('+F(x)+'; '+F(y)+')';return ([...new Set([(P(p,q)+' және '+P(-k*q,k*p)),(P(p,q)+' және '+P(k*q,k*p)),(P(p,q)+' және '+P(k*p,k*q)),(P(p,q)+' және '+P(-k*p,k*q))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "sm": "r1+r2",
+  "c": "r1*r2",
+  "A": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ('(x; '+F(c)+')')})()",
+  "B": "'(x'+(sm<0?' + '+(-sm):' − '+sm)+'; 1)'",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([('x = '+F(Math.min(r1,r2))+' немесе x = '+F(Math.max(r1,r2))),('x = '+F(Math.min(-r1,-r2))+' немесе x = '+F(Math.max(-r1,-r2))),('x = '+F(Math.min(r1,-r2))+' немесе x = '+F(Math.max(r1,-r2))),('x = '+F(Math.min(-r1,r2))+' немесе x = '+F(Math.max(-r1,r2))),('тек x = '+F(r2))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]",
+  "S1": "a1+b1",
+  "S2": "a2+b2",
+  "den": "b1*(a1+b1)+b2*(a2+b2)",
+  "nu": "-2*(a1*(a1+b1)+a2*(a2+b2))",
+  "L3": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return ([...new Set([(Q(nu,den)),(Q(-nu,den)),(Q(den,nu)),(Q(nu,2*den)),(Q(2*nu,den))])])})()",
+  "o3_0": "L3[0]===undefined?'-0':L3[0]",
+  "o3_1": "L3[1]===undefined?'-1':L3[1]",
+  "o3_2": "L3[2]===undefined?'-2':L3[2]",
+  "o3_3": "L3[3]===undefined?'-3':L3[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a⃗({p}; {q}) және b⃗(m; {r}) векторлары m-нің қандай мәнінде перпендикуляр болады?",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "L0.length>=4?0:-1",
+   "explain": "a⃗ ⊥ b⃗ ⇔ a⃗·b⃗ = 0: {p}·m + ({q})·({r}) = 0."
+  },
+  {
+   "type": "text",
+   "text": "Векторлардың қай жұбы өзара перпендикуляр?",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "Перпендикуляр векторлардың скаляр көбейтіндісі нөл: x₁x₂ + y₁y₂ = 0."
+  },
+  {
+   "type": "text",
+   "text": "a⃗{A} және b⃗{B} векторлары перпендикуляр болатын x-тің барлық мәнін табыңыз.",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "a⃗·b⃗ = 0 теңдеуі квадрат теңдеуге келеді, оның түбірлері: {r1} және {r2}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗({a1}; {a2}), b⃗({b1}; {b2}). t-ның қандай мәнінде 2a⃗ + tb⃗ және a⃗ + b⃗ векторлары перпендикуляр болады?",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "L3.length>=4?0:-1",
+   "explain": "(2a⃗ + tb⃗)·(a⃗ + b⃗) = 0. a⃗ + b⃗ = ({S1}; {S2}), бұдан t-ға қатысты сызықтық теңдеу шығады."
+  }
+ ]
+}

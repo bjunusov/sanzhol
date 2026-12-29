@@ -1,0 +1,339 @@
+{
+ "id": "vrv08-7",
+ "title": "Модульді теңсіздіктер және жүйелер",
+ "source": "Grade 9 textbooks, vrv08-7",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    -3,
+    7
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "sign": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "strict": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "mr": {
+   "pick": [
+    {
+     "a": 1,
+     "b": 2,
+     "s": 3,
+     "p": 1
+    },
+    {
+     "a": 1,
+     "b": 4,
+     "s": 5,
+     "p": 2
+    },
+    {
+     "a": 1,
+     "b": 6,
+     "s": 7,
+     "p": 3
+    },
+    {
+     "a": 1,
+     "b": 8,
+     "s": 9,
+     "p": 4
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "s": 5,
+     "p": 3
+    },
+    {
+     "a": 2,
+     "b": 4,
+     "s": 6,
+     "p": 4
+    },
+    {
+     "a": 2,
+     "b": 5,
+     "s": 7,
+     "p": 5
+    },
+    {
+     "a": 2,
+     "b": 6,
+     "s": 8,
+     "p": 6
+    },
+    {
+     "a": 2,
+     "b": 7,
+     "s": 9,
+     "p": 7
+    },
+    {
+     "a": 2,
+     "b": 8,
+     "s": 10,
+     "p": 8
+    },
+    {
+     "a": 2,
+     "b": 9,
+     "s": 11,
+     "p": 9
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "s": 7,
+     "p": 6
+    },
+    {
+     "a": 3,
+     "b": 6,
+     "s": 9,
+     "p": 9
+    },
+    {
+     "a": 3,
+     "b": 8,
+     "s": 11,
+     "p": 12
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "s": 9,
+     "p": 10
+    },
+    {
+     "a": 4,
+     "b": 6,
+     "s": 10,
+     "p": 12
+    },
+    {
+     "a": 4,
+     "b": 7,
+     "s": 11,
+     "p": 14
+    },
+    {
+     "a": 4,
+     "b": 8,
+     "s": 12,
+     "p": 16
+    },
+    {
+     "a": 4,
+     "b": 9,
+     "s": 13,
+     "p": 18
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "s": 11,
+     "p": 15
+    },
+    {
+     "a": 5,
+     "b": 8,
+     "s": 13,
+     "p": 20
+    },
+    {
+     "a": 6,
+     "b": 7,
+     "s": 13,
+     "p": 21
+    },
+    {
+     "a": 6,
+     "b": 8,
+     "s": 14,
+     "p": 24
+    },
+    {
+     "a": 6,
+     "b": 9,
+     "s": 15,
+     "p": 27
+    }
+   ]
+  }
+ },
+ "where": [
+  "(()=>{let s=0;for(let x=-60;x<=60;x++)if(Math.abs(2*x-c)<=w&&x*x+k*x>0)s+=x;return s>0})()",
+  "Math.abs(c)+k<=9",
+  "c!=0"
+ ],
+ "derive": {
+  "H": "(function () {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const paren = (x) => (x < 0 ? \"(\" + n(x) + \")\" : n(x));\n  const sg = (c) => (c < 0 ? \" − \" : \" + \") + n(Math.abs(c));\n  const lin = (v, c) => (c === 0 ? v : v + sg(c));\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const sq = (r) => { let c = 1; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return [c, r]; };\n  // c·√r with the square factor taken out\n  const rt = (c, r) => { if (!c || !r) return \"0\"; const [k, s] = sq(r); const v = c * k, m = Math.abs(v), g = v < 0 ? \"−\" : \"\"; return g + (s === 1 ? n(m) : (m === 1 ? \"\" : n(m)) + \"√\" + s); };\n  // (c·√r)/d reduced\n  const rfr = (c, r, d) => { const [k, s] = sq(r); c *= k; if (s === 1) return fr(c, d); if (d < 0) { c = -c; d = -d; } const g = gcd(c, d) || 1; c /= g; d /= g; const t = rt(c, s); return d === 1 ? t : (c < 0 ? \"−\" : \"\") + \"(\" + rt(Math.abs(c), s) + \") : \" + d; };\n  const supc = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => supc[c]).join(\"\");\n  const pw = (v, k) => (k === 0 ? \"1\" : k === 1 ? v : v + sup(k));\n  // v to the power p/q\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // polynomial from coefficients, highest power first\n  const poly = (cs, v) => { v = v || \"x\"; let out = \"\"; const d = cs.length - 1; cs.forEach((c, i) => { if (!c) return; const k = d - i, a = Math.abs(c); const t = (a === 1 && k ? \"\" : n(a)) + (k ? pw(v, k) : \"\"); out += out ? (c < 0 ? \" − \" : \" + \") + t : (c < 0 ? \"−\" : \"\") + t; }); return out || \"0\"; };\n  const set = (arr) => [...new Set(arr)].sort((a, b) => a - b).map(n).join(\"; \");\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, paren, sg, lin, fr, sq, rt, rfr, sup, pw, pq, poly, set, opts };\n})()",
+  "v1": "((p, H) => {\n    const { a, d } = p; const q = a + d; // |x| >= a, x + q > 0\n    return { t: `Теңсіздіктер жүйесін шешіңдер: |x| ≥ ${a} және ${q} + x > 0.`, o: H.opts(`(−${q}; −${a}] ∪ [${a}; +∞)`, [`[${a}; +∞)`, `(−${q}; +∞)`, `(−${q}; −${a}) ∪ (${a}; +∞)`, `[−${a}; ${a}]`]), e: `|x| ≥ ${a}: x ≤ −${a} немесе x ≥ ${a}. Екінші теңсіздік: x > −${q}. Ортақ бөлігін аламыз.` };\n  })({a,d,c,w,k,m,q,sign,strict,u,v}, H)",
+  "v2": "((p, H) => {\n    const { c, w, k } = p; // |2x - c| <= w, x^2 + kx > 0\n    const xs = []; for (let x = -60; x <= 60; x++) if (Math.abs(2 * x - c) <= w && x * x + k * x > 0) xs.push(x);\n    const s = xs.reduce((m, x) => m + x, 0);\n    return { t: `|${H.lin(\"2x\", -c)}| ≤ ${w} және x² + ${k}x > 0 жүйесін қанағаттандыратын бүтін сандардың қосындысын табыңдар.`, a: s, m: xs.length, mm: \"Санын емес, қосындысын табу керек.\", e: `Жүйені қанағаттандыратын бүтін сандар: ${xs.join(\", \")}. Қосындысы ${s}.` };\n  })({a,d,c,w,k,m,q,sign,strict,u,v}, H)",
+  "v3": "((p, H) => {\n    const { m, q, c, w } = p; // |x+m| >= q, |c - x| < w\n    const lp = -m - q, rp = -m + q, L = c - w, R = c + w;\n    const parts = []; if (L < lp) parts.push(`(${H.n(L)}; ${H.n(Math.min(lp, R))}${R <= lp ? \")\" : \"]\"}`); if (R > rp) parts.push(`${L >= rp ? \"(\" : \"[\"}${H.n(Math.max(rp, L))}; ${H.n(R)})`);\n    const right = parts.join(\" ∪ \") || \"шешімі жоқ\";\n    return { t: `Жүйені шешіңдер: |${H.lin(\"x\", m)}| ≥ ${q} және |${H.n(c)} − x| < ${w}.`, o: H.opts(right, [`(${H.n(L)}; ${H.n(R)})`, `[${H.n(lp)}; ${H.n(rp)}]`, `(−∞; ${H.n(lp)}] ∪ [${H.n(rp)}; +∞)`, `[${H.n(rp)}; ${H.n(R)})`, `(${H.n(L)}; ${H.n(lp)}]`, \"шешімі жоқ\"]), e: `Бірінші: x ≤ ${H.n(lp)} немесе x ≥ ${H.n(rp)}. Екінші: ${H.n(L)} < x < ${H.n(R)}. Ортақ бөлігі: ${right}.` };\n  })({a,d,c,w,k,m,q,sign,strict,u,v}, H)",
+  "v4": "((p, H) => {\n    const { k, sign } = p; const K = `|x² − ${k}x|`;\n    const le = `x = 0 немесе x ∈ [${k - 1}; ${k + 1}]`, gt = `(−∞; 0) ∪ (0; ${k - 1}) ∪ (${k + 1}; +∞)`;\n    const right = sign ? gt : le;\n    return { t: `Теңсіздікті шешіңдер: ${K} ${sign ? \">\" : \"≤\"} x.`, o: H.opts(right, sign ? [`(−∞; ${k - 1}) ∪ (${k + 1}; +∞)`, `(${k + 1}; +∞)`, `(${k - 1}; ${k + 1})`, `(−∞; 0) ∪ (${k + 1}; +∞)`] : [`[${k - 1}; ${k + 1}]`, `[0; ${k + 1}]`, `(−∞; ${k + 1}]`, `x = 0 немесе x ∈ [${k}; ${k + 1}]`]), e: sign ? `x < 0 болса теңсіздік орындалады. x > 0 болса |x − ${k}| > 1. x = 0 болса 0 > 0 жалған.` : `x ≥ 0 болуы керек. x = 0 жарайды, x > 0 болса |x − ${k}| ≤ 1.` };\n  })({a,d,c,w,k,m,q,sign,strict,u,v}, H)",
+  "v5": "((p, H) => {\n    const { k, c, strict } = p; const s = strict ? \"<\" : \"≤\";\n    const X = c === 0 ? \"√(x²)\" : `|${H.lin(\"x\", -c)}|`;\n    const right = `${X} ${s} ${k}`;\n    return { t: \"Суретте қандай теңсіздіктің шешімдер жиыны көрсетілген?\", o: H.opts(right, [`${X} ${strict ? \"≤\" : \"<\"} ${k}`, `${X} ${strict ? \">\" : \"≥\"} ${k}`, c === 0 ? `√(x²) ${s} ${k * k}` : `|${H.lin(\"x\", c)}| ${s} ${k}`, `${X} ${s} ${k + 1}`]), e: `Штрихталған аралық ортасы ${H.n(c)}, радиусы ${k}. Ұштары ${strict ? \"кірмейді (бос дөңгелек)\" : \"кіреді (боялған дөңгелек)\"}.`, A: c - k, B: c + k, o1: !!strict };\n  })({a,d,c,w,k,m,q,sign,strict,u,v}, H)",
+  "v6": "((p, H) => {\n    const { u, v } = p; // x^2 + |x| < u(u+v)... |x| < u\n    const prod = u * (u + 1);\n    return { t: `Теңсіздікті шешіңдер: x² + √(x²) < ${prod}.`, o: H.opts(`(−${u}; ${u})`, [`(−${u + 1}; ${u})`, `[−${u}; ${u}]`, `(−∞; ${u})`, `(−${u + 1}; ${u + 1})`]), e: `t = |x| ≥ 0: t² + t − ${prod} < 0, яғни t < ${u}. Демек |x| < ${u}.` };\n  })({a,d,c,w,k,m,q,sign,strict,u,v}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "number",
+   "text": "{v2.t}",
+   "fields": [
+    {
+     "answer": "v2.a"
+    }
+   ],
+   "explain": "{v2.e}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "v2.m",
+     "msg": "{v2.mm}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v5.t}",
+   "options": [
+    "{v5.o.0}",
+    "{v5.o.1}",
+    "{v5.o.2}",
+    "{v5.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v5.e}",
+   "figure": {
+    "type": "numberline",
+    "from": -10,
+    "to": 10,
+    "intervals": [
+     {
+      "from": "v5.A",
+      "to": "v5.B",
+      "fromOpen": "v5.o1",
+      "toOpen": "v5.o1"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{v6.t}",
+   "options": [
+    "{v6.o.0}",
+    "{v6.o.1}",
+    "{v6.o.2}",
+    "{v6.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v6.e}"
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: |x² − {mr.s}x + {mr.p}| ≤ {mr.p}.",
+   "options": [
+    "[0; {mr.a}] ∪ [{mr.b}; {mr.s}]",
+    "[0; {mr.s}]",
+    "[{mr.a}; {mr.b}]",
+    "(−∞; {mr.a}] ∪ [{mr.b}; +∞)"
+   ],
+   "answerIndex": "0",
+   "explain": "Қос теңсіздік: −{mr.p} ≤ x² − {mr.s}x + {mr.p} ≤ {mr.p}. Оң жағынан 0 ≤ x ≤ {mr.s}, сол жағынан x ≤ {mr.a} немесе x ≥ {mr.b}."
+  }
+ ]
+}

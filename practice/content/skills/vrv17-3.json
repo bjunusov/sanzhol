@@ -1,0 +1,71 @@
+{
+ "id": "vrv17-3",
+ "title": "Бір функция бойынша қалғандарын табу",
+ "source": "Grade 9 textbooks, RV17-3",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "K": "(function LIB(){\nconst S=x=>{const v=Math.round(x*10000)/10000;return (v<0?'−':'')+String(Math.abs(v)).replace('.',',')};\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\nconst F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'};\nconst rng=seed=>{let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};n();n();\nconst R={int:(l,h)=>l+Math.floor(n()*(h-l+1)),pick:arr=>arr[Math.floor(n()*arr.length)],nz:(l,h)=>{let v=0;while(!v)v=R.int(l,h);return v},\nshuf:arr=>{const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(n()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}};return R};\nconst opts=(ans,c)=>{const r=[ans];for(const x of c){if(r.length===4)break;if(x!==undefined&&x!==''&&!r.includes(x))r.push(x)}if(r.length<4)throw new Error('few options '+ans+' | '+c.join(' | '));return r};\nconst q=(t,ans,c,e,x)=>Object.assign({t,o:opts(ans,c),e},x||{});\nconst J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\nconst SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\nconst poly=(cs,v)=>{v=v||'x';const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const d=n-i,a=Math.abs(c);const body=(a===1&&d>0?'':S(a))+(d>0?v+(d>1?SUP(d):''):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};\nconst lin=(k,b,v)=>poly([k,b],v);\n/* exact sums of p/q*sqrt(n): a surd is {n: [num, den]} */\nconst sq=n=>{let s=1;for(let k=2;k*k<=n;k++)while(n%(k*k)===0){n/=k*k;s*=k}return [s,n]};\nconst V=(p,d,n)=>{d=d===undefined?1:d;const [s,m]=sq(n===undefined?1:n);const o={};if(p)o[m]=[p*s,d];return o};\nconst add=(a,b)=>{const o=Object.assign({},a);for(const k in b){const x=o[k]||[0,1];let num=x[0]*b[k][1]+b[k][0]*x[1],den=x[1]*b[k][1];const c=g(num,den)||1;if(num)o[k]=[num/c,den/c];else delete o[k]}return o};\nconst mul=(a,b)=>{let o={};for(const i in a)for(const j in b){const [s,m]=sq(i*j);const num=a[i][0]*b[j][0]*s,den=a[i][1]*b[j][1],c=g(num,den)||1;o=add(o,{[m]:[num/c,den/c]})}return o};\nconst show=a=>{const ks=Object.keys(a).map(Number).sort((x,y)=>x-y);if(!ks.length)return '0';let s='';for(const k of ks){let [num,den]=a[k];const c=g(num,den)*(den<0?-1:1);num/=c;den/=c;const m=Math.abs(num);let body;if(k===1)body=den===1?''+m:'('+m+'/'+den+')';else{const t=(m===1?'':m)+'√'+k;body=den===1?t:'('+t+')/'+den}s+=s?(num<0?' − ':' + ')+body:(num<0?'−':'')+body}return s};\nconst val=a=>Object.keys(a).reduce((t,k)=>t+a[k][0]/a[k][1]*Math.sqrt(k),0);\nconst C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};\nconst ord=n=>n+'-'+(([6,9].includes(n%10)||[10,20,30,40,60,90].includes(n%100))?'шы':'ші');\nconst range=(f,a,b,m)=>{const p=[];m=m||40;for(let i=0;i<=m;i++){const x=a+(b-a)*i/m;p.push([Math.round(x*1000)/1000,Math.round(f(x)*1000)/1000])}return p};\n/* a curve cut to the window |y|<=Y */\nconst curve=(f,a,b,Y)=>{const p=[];for(let i=0;i<=300;i++){const x=a+(b-a)*i/300,y=f(x);if(Math.abs(y)<=Y+1e-9)p.push([Math.round(x*1000)/1000,Math.round(y*1000)/1000])}const m=Math.max(1,Math.ceil((p.length-1)/70));return p.filter((_,i)=>i%m===0||i===p.length-1)};\nreturn {S,g,F,rng,opts,q,J,SUP,poly,lin,sq,V,add,mul,show,val,C,range,curve,ord};\n})()",
+  "V1": "((K,r)=>{const f=(K,r)=>{const [a0,b0,c]=r.pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]);const [a,b]=r.shuf([a0,b0]);const qd=r.int(2,4);const rng=['','','(π/2) < α < π','π < α < (3π/2)','(3π/2) < α < 2π'][qd];\n const ss=qd===2?1:-1,cs=qd===4?1:-1;const F=K.F;const given=r.pick(['sin','cos']),ask=r.pick(given==='sin'?['cos','tg']:['sin','tg']);\n const s=ss*a,co=cs*b;const v={sin:F(s,c),cos:F(co,c),tg:F(s,co)};const n={sin:[s,c],cos:[co,c],tg:[s,co]}[ask];\n return K.q(`${given} α = ${v[given]}, ${rng}. ${ask} α мәнін табыңдар.`,v[ask],[F(-n[0],n[1]),F(n[1],n[0]),F(-n[1],n[0]),F(Math.abs(s),c),F(Math.abs(co),c),F(c,n[1])],`sin²α + cos²α = 1, ал таңбасы ${qd}-ширекке қарай алынады.`)};return f(K,r)})(K,K.rng(seed*7919+533473))",
+  "V2": "((K,r)=>{const f=(K,r)=>{const [a0,b0,c]=r.pick([[3,4,5],[5,12,13],[1,0,3],[2,0,3]]);const F=K.F;let s,c2n,co;\n if(b0){const [a,b]=r.shuf([a0,b0]);const ask=r.int(0,1);const sin2=F(2*a*b,c*c),cos2=F(b*b-a*a,c*c);\n  return K.q(`sin α = ${F(a,c)}, 0° < α < 90°. ${ask?'cos 2α':'sin 2α'} мәнін табыңдар.`,ask?cos2:sin2,[ask?sin2:cos2,F(2*a,c),F(a*b,c*c),F(a*a-b*b,c*c),F(-2*a*b,c*c),F(2*b,c)],ask?'cos 2α = 1 − 2sin²α.':'Алдымен cos α табамыз, сонда sin 2α = 2 sin α cos α.')}\n const q=c,p=a0;const den=q*q;const c2=F(den-2*p*p,den),c4=F(2*(den-2*p*p)**2-den*den,den*den);\n return K.q(`sin α = ${F(p,q)}, 0° < α < 90°. cos 4α мәнін табыңдар.`,c4,[c2,F(-(2*(den-2*p*p)**2-den*den),den*den),F(2*(den-2*p*p),den),F((den-2*p*p)**2,den*den),F(4*p,q)],`cos 2α = 1 − 2sin²α = ${c2}, cos 4α = 2cos²2α − 1 = ${c4}.`)};return f(K,r)})(K,K.rng(seed*7919+541190))",
+  "V3": "((K,r)=>{const f=(K,r)=>{const [u,v]=r.pick([[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5]]);\n const x=v*v-2*u*u,y=v*v;\n const ask=r.int(0,1);const F=K.F;const V=K.V;const sinh=F(u,v);const cosh=K.show(V(1,v,v*v-u*u));\n return K.q(`cos α = ${F(x,y)}, 0° < α < 180°. ${ask?'cos (α/2)':'sin (α/2)'} мәнін табыңдар.`,ask?cosh:sinh,[ask?sinh:cosh,F((y-x),2*y),F(y+x,2*y),F(x,2*y),K.show(V(-1,v,v*v-u*u)),F(-u,v),F(u,2*v)],`sin²(α/2) = (1 − cos α) : 2, cos²(α/2) = (1 + cos α) : 2. α/2 — сүйір бұрыш, сондықтан мәндері оң.`)};return f(K,r)})(K,K.rng(seed*7919+548907))",
+  "V4": "((K,r)=>{const f=(K,r)=>{const n=r.pick([2,3,5,6,7,10]),k=r.pick([1,2,3]);const V=K.V;const num=V(2*k,1-k*k*n,n);const ans=K.show(num);\n const t=(k===1?'':k)+'√'+n;return K.q(`tg (α/2) = ${t} болса, tg α мәнін табыңдар.`,ans,[K.show(V(-2*k,1-k*k*n,n)),K.show(V(2*k,1+k*k*n,n)),K.show(V(k,1-k*k*n,n)),K.show(V(2*k,1,n)),K.show(V(1-k*k*n,2*k*n,n))],`tg α = 2 tg(α/2) : (1 − tg²(α/2)) = 2 · ${t} : (1 − ${k*k*n}).`)};return f(K,r)})(K,K.rng(seed*7919+556624))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{V1.t}",
+   "options": [
+    "{V1.o.0}",
+    "{V1.o.1}",
+    "{V1.o.2}",
+    "{V1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V2.t}",
+   "options": [
+    "{V2.o.0}",
+    "{V2.o.1}",
+    "{V2.o.2}",
+    "{V2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V3.t}",
+   "options": [
+    "{V3.o.0}",
+    "{V3.o.1}",
+    "{V3.o.2}",
+    "{V3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{V4.t}",
+   "options": [
+    "{V4.o.0}",
+    "{V4.o.1}",
+    "{V4.o.2}",
+    "{V4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{V4.e}"
+  }
+ ]
+}

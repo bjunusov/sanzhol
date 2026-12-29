@@ -1,0 +1,216 @@
+{
+ "id": "vgp14-4",
+ "title": "Мүшелердің квадраттары, кубтары, тақ-жұп орындары бойынша есептеу",
+ "source": "Grade 9 textbooks, vgp14-4",
+ "params": {
+  "d": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "nd": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     5
+    ]
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "F": {
+   "pick": [
+    {
+     "e": "a₁² + a₂² + a₃² + …",
+     "a": "a² : (1 − q²)",
+     "w0": "a² : (1 − q)²",
+     "w1": "a : (1 − q²)",
+     "w2": "a² : (1 − q)",
+     "h": "Квадраттар: бірінші мүшесі a², еселігі q²."
+    },
+    {
+     "e": "a₁³ + a₂³ + a₃³ + …",
+     "a": "a³ : (1 − q³)",
+     "w0": "a³ : (1 − q)³",
+     "w1": "a : (1 − q³)",
+     "w2": "a³ : (1 − q)",
+     "h": "Кубтар: бірінші мүшесі a³, еселігі q³."
+    },
+    {
+     "e": "(a₁ + a₂)² + (a₃ + a₄)² + …",
+     "a": "a²(1 + q)² : (1 − q⁴)",
+     "w0": "a²(1 + q)² : (1 − q²)",
+     "w1": "a²(1 + q²) : (1 − q⁴)",
+     "w2": "a²(1 + q)² : (1 − q)",
+     "h": "Бірінші мүшесі a²(1 + q)², еселігі q⁴."
+    },
+    {
+     "e": "(a₁ − a₂)² + (a₃ − a₄)² + …",
+     "a": "a²(1 − q)² : (1 − q⁴)",
+     "w0": "a²(1 − q)² : (1 − q²)",
+     "w1": "a²(1 − q²) : (1 − q⁴)",
+     "w2": "a²(1 − q)² : (1 − q)",
+     "h": "Бірінші мүшесі a²(1 − q)², еселігі q⁴."
+    },
+    {
+     "e": "a₁ + a₂/2 + a₃/4 + …",
+     "a": "2a : (2 − q)",
+     "w0": "a : (2 − q)",
+     "w1": "2a : (1 − q)",
+     "w2": "a : (1 − 2q)",
+     "h": "Бірінші мүшесі a, еселігі q : 2."
+    },
+    {
+     "e": "a₂/a₁ + a₄/a₂ + a₆/a₃ + …",
+     "a": "q : (1 − q)",
+     "w0": "q : (1 − q²)",
+     "w1": "1 : (1 − q)",
+     "w2": "q² : (1 − q²)",
+     "h": "Мүшелері q, q², q³, …"
+    }
+   ]
+  },
+  "Q": {
+   "int": [
+    3,
+    12
+   ]
+  }
+ },
+ "where": [
+  "!(nd[1]===4&&nd[0]===3&&j===2)"
+ ],
+ "derive": {
+  "A": "k*d*d",
+  "B": "k*d",
+  "b1": "k*(d*d-1)",
+  "bw": "k*d*(d-1)",
+  "dd": "d*d",
+  "n": "nd[0]",
+  "m": "nd[1]",
+  "c": "j*(m-n)*(m+n)",
+  "S": "j*m*(m+n)",
+  "T": "j*j*(m-n)*(m+n)*m*m",
+  "ratio": "j*(m-n)*m/1*1===0?0:j*(m-n)*m",
+  "cw": "j*(m-n)*m",
+  "qq": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q-1,Q)",
+  "U": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q*Q,2*Q-1)",
+  "U1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q*Q,1)",
+  "U2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q,2*Q-1)",
+  "U3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q*Q,2*Q+1)",
+  "K": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q*Q*Q,3*Q*Q-3*Q+1)",
+  "K1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q*Q*Q,1)",
+  "K2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q*Q*Q,3*Q*Q+3*Q+1)",
+  "K3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(Q,3*Q*Q-3*Q+1)",
+  "Sc": "j*nd[1]",
+  "Cc": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(j*j*j*nd[1]*nd[1]*nd[1]*(nd[1]-nd[0])*(nd[1]-nd[0]),nd[1]*nd[1]+nd[1]*nd[0]+nd[0]*nd[0])",
+  "c1": "j*(nd[1]-nd[0])",
+  "c2": "j*(nd[1]+nd[0])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Шексіз кемімелі прогрессияда тақ орындағы мүшелердің қосындысы {A}, жұп орындағы мүшелердің қосындысы {B}. b₁ мен q-ды табыңыз.",
+   "options": [
+    "b₁ = {b1}, q = (1/{d})",
+    "b₁ = {A}, q = (1/{d})",
+    "b₁ = {b1}, q = (1/{dd})",
+    "b₁ = {bw}, q = (1/{d})"
+   ],
+   "answerIndex": "0",
+   "explain": "q = S(жұп) : S(тақ) = (1/{d}). b₁ = S(тақ)·(1 − q²) = {b1}."
+  },
+  {
+   "type": "text",
+   "text": "Шексіз кемімелі прогрессияның қосындысы {S}, мүшелерінің квадраттарының қосындысы {T}. b₁ мен q-ды табыңыз.",
+   "options": [
+    "b₁ = {c}, q = ({n}/{m})",
+    "b₁ = {c}, q = −({n}/{m})",
+    "b₁ = {cw}, q = ({n}/{m})",
+    "b₁ = {S}, q = ({n}/{m})"
+   ],
+   "answerIndex": "0",
+   "explain": "b₁ : (1 − q) = {S}, b₁² : (1 − q²) = {T}. Бөлсек, b₁ : (1 + q) = {ratio}. Осыдан q = ({n}/{m}), b₁ = {c}."
+  },
+  {
+   "type": "text",
+   "text": "Шексіз кемімелі прогрессияның бірінші мүшесі a, еселігі q. {F.e} қосындысы неге тең?",
+   "options": [
+    "{F.a}",
+    "{F.w0}",
+    "{F.w1}",
+    "{F.w2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{F.h} Сонда қосынды {F.a}."
+  },
+  {
+   "type": "text",
+   "text": "Бірінші мүшесі 1-ге тең шексіз кемімелі прогрессияның қосындысы {Q}. Мүшелерінің квадраттарының қосындысын табыңыз.",
+   "options": [
+    "{U}",
+    "{U1}",
+    "{U2}",
+    "{U3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 : (1 − q) = {Q}, q = {qq}. Квадраттар қосындысы 1 : (1 − q²) = {U}."
+  },
+  {
+   "type": "text",
+   "text": "Бірінші мүшесі 1-ге тең шексіз кемімелі прогрессияның қосындысы {Q}. Мүшелерінің кубтарының қосындысын табыңыз.",
+   "options": [
+    "{K}",
+    "{K1}",
+    "{K2}",
+    "{K3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 : (1 − q) = {Q}, q = {qq}. Кубтар қосындысы 1 : (1 − q³) = {K}."
+  },
+  {
+   "type": "text",
+   "text": "Шексіз кемімелі прогрессияның қосындысы {Sc}, ал мүшелерінің кубтарының қосындысы {Cc}. b₁ мен q-ды табыңыз.",
+   "options": [
+    "b₁ = {c1}, q = ({n}/{m})",
+    "b₁ = {c1}, q = −({n}/{m})",
+    "b₁ = {Sc}, q = ({n}/{m})",
+    "b₁ = {c2}, q = ({n}/{m})"
+   ],
+   "answerIndex": "0",
+   "explain": "b₁ : (1 − q) = {Sc}, b₁³ : (1 − q³) = {Cc}. Біріншісінің кубын екіншісіне бөліп q-ды табамыз: q = ({n}/{m}), b₁ = {c1}."
+  }
+ ]
+}

@@ -1,0 +1,412 @@
+{
+ "id": "vvk11-2",
+ "title": "Координаталары бойынша скаляр көбейтіндіні табу",
+ "source": "Grade 9 textbooks, vvk11-2",
+ "params": {
+  "a": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "c": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "d": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "p": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "ux": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "uy": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "vx": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "vy": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "da": {
+   "pick": [
+    0.5,
+    1.2,
+    1.5,
+    2.5,
+    3.5
+   ]
+  },
+  "db": {
+   "pick": [
+    0.2,
+    0.3,
+    0.4,
+    0.6,
+    1.4
+   ]
+  },
+  "fa": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "fb": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "fn": {
+   "pick": [
+    1,
+    3,
+    5
+   ]
+  },
+  "fm": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "lit": {
+   "pick": [
+    {
+     "u": "(a; 0)",
+     "v": "(b; 0)",
+     "o": [
+      "ab",
+      "0",
+      "a + b",
+      "a²b²"
+     ]
+    },
+    {
+     "u": "(a; 0)",
+     "v": "(0; b)",
+     "o": [
+      "0",
+      "ab",
+      "a + b",
+      "a² + b²"
+     ]
+    },
+    {
+     "u": "(a; b)",
+     "v": "(a; b)",
+     "o": [
+      "a² + b²",
+      "2ab",
+      "a²b²",
+      "(a + b)²"
+     ]
+    },
+    {
+     "u": "(a; b)",
+     "v": "(−a; −b)",
+     "o": [
+      "−a² − b²",
+      "a² − b²",
+      "0",
+      "−2ab"
+     ]
+    }
+   ]
+  }
+ },
+ "where": [
+  "!(ux==vx && uy==vy)",
+  "p*q+1!=0"
+ ],
+ "derive": {
+  "v": "a*c+b*d",
+  "L0": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([(F(v)),(F(a*c-b*d)),(F(a*d+b*c)),(F(-v)),(F((a+b)*(c+d))),(F(a+c+b+d))])])})()",
+  "o0_0": "L0[0]===undefined?'-0':L0[0]",
+  "o0_1": "L0[1]===undefined?'-1':L0[1]",
+  "o0_2": "L0[2]===undefined?'-2':L0[2]",
+  "o0_3": "L0[3]===undefined?'-3':L0[3]",
+  "ea": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return (TM([[a,'i⃗'],[b,'j⃗']]))})()",
+  "eb": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return (TM([[c,'i⃗'],[d,'j⃗']]))})()",
+  "sq": "a*a+b*b",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([(F(v)),(F(a*c-b*d)),(F(a*d+b*c)),(F(-v)),(F(sq))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "Bx": "ux",
+  "By": "uy",
+  "w": "ux*vx+uy*vy",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return ([...new Set([(F(w)),(F(-w)),(F(ux*vy+uy*vx)),(F(ux*vx-uy*vy)),(F(Math.abs(ux*vx)+Math.abs(uy*vy)+1))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]",
+  "z": "p*q+1",
+  "pr": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return (R(p,r))})()",
+  "mr": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return (R(-1,r))})()",
+  "L3": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return ([...new Set([(R(z,r)),(R(p*q-1,r)),(R(p*q,r)),(R(-z,r)),(F(p*q+r))])])})()",
+  "o3_0": "L3[0]===undefined?'-0':L3[0]",
+  "o3_1": "L3[1]===undefined?'-1':L3[1]",
+  "o3_2": "L3[2]===undefined?'-2':L3[2]",
+  "o3_3": "L3[3]===undefined?'-3':L3[3]",
+  "Zs": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return [...new Set([F(da*da+db*db),F(da*da-db*db),F((da-db)*(da-db)),F(da+db),F((da+db)*(da+db))])]})()",
+  "Zf": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return [...new Set([Q(fn*fb+fm*fa,4*fa*fb),Q(fn*fb-fm*fa,4*fa*fb),Q(fn+fm,4*(fa+fb)),Q(fn*fb+fm*fa,2*fa*fb),Q(fn*fm,16*fa*fb)])]})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a⃗({a}; {b}) және b⃗({c}; {d}) векторларының скаляр көбейтіндісін табыңыз.",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "L0.length>=4?0:-1",
+   "explain": "a⃗·b⃗ = x₁x₂ + y₁y₂ = {a}·({c}) + {b}·({d}) = {v}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = {ea} және b⃗ = {eb}. a⃗·b⃗ көбейтіндісін табыңыз.",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "Координаталары: a⃗({a}; {b}), b⃗({c}; {d}). a⃗·b⃗ = {v}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте торкөздің қабырғасы 1-ге тең. OA⃗ және OB⃗ векторларының скаляр көбейтіндісін табыңыз.",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "Суреттен OA⃗({ux}; {uy}), OB⃗({vx}; {vy}). Скаляр көбейтінді: {w}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -5,
+     5
+    ],
+    "y": [
+     -5,
+     5
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ux",
+       "uy"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "vx",
+       "vy"
+      ]
+     }
+    ],
+    "points": [
+     {
+      "x": 0,
+      "y": 0,
+      "label": "O"
+     },
+     {
+      "x": "ux",
+      "y": "uy",
+      "label": "A"
+     },
+     {
+      "x": "vx",
+      "y": "vy",
+      "label": "B"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "a⃗({pr}; −1) және b⃗({q}; {mr}) векторларының скаляр көбейтіндісін табыңыз.",
+   "options": [
+    "{o3_0}",
+    "{o3_1}",
+    "{o3_2}",
+    "{o3_3}"
+   ],
+   "answerIndex": "L3.length>=4?0:-1",
+   "explain": "a⃗·b⃗ = {pr}·({q}) + (−1)·({mr}). Ұқсас мүшелерді қосамыз."
+  },
+  {
+   "type": "text",
+   "text": "c⃗ = {da}i⃗ − {db}j⃗ векторының скаляр квадратын (c⃗²) табыңыз.",
+   "options": [
+    "{Zs.0}",
+    "{Zs.1}",
+    "{Zs.2}",
+    "{Zs.3}"
+   ],
+   "answerIndex": "Zs.length>=4?0:-1",
+   "explain": "c⃗² = x² + y² = {da}² + {db}² = {Zs.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗((1/{fa}); (2/{fb})) және b⃗(({fn}/4); ({fm}/8)) векторларының скаляр көбейтіндісін табыңыз.",
+   "options": [
+    "{Zf.0}",
+    "{Zf.1}",
+    "{Zf.2}",
+    "{Zf.3}"
+   ],
+   "answerIndex": "Zf.length>=4?0:-1",
+   "explain": "a⃗·b⃗ = x₁x₂ + y₁y₂ — сәйкес координаталарды көбейтіп, бөлшектерді қосамыз. Жауабы: {Zf.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗{lit.u} және b⃗{lit.v} векторларының скаляр көбейтіндісі неге тең?",
+   "options": [
+    "{lit.o.0}",
+    "{lit.o.1}",
+    "{lit.o.2}",
+    "{lit.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a⃗·b⃗ = x₁x₂ + y₁y₂ = {lit.o.0}."
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "id": "vrv04-2",
+ "title": "Қысқаша көбейту формулалары",
+ "source": "Grade 9 textbooks, vrv04-2",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    10,
+    11,
+    13,
+    14,
+    15
+   ]
+  },
+  "L": {
+   "pick": [
+    "x",
+    "a",
+    "y",
+    "b"
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "n": {
+   "pick": [
+    3,
+    4,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "qv5": {
+   "pick": [
+    {
+     "t": "(a − b)³ өрнегінің дұрыс жіктелуін таңдаңдар.",
+     "o0": "a³ − 3a²b + 3ab² − b³",
+     "o1": "a³ − 3a²b − 3ab² − b³",
+     "o2": "a³ − 3a²b + 3ab² + b³",
+     "o3": "a³ − b³",
+     "e": "(a − b)²(a − b) көбейтіндісін ашып тексеруге болады."
+    },
+    {
+     "t": "a³ − b³ = (a − b)(…) теңдігіндегі екінші жақшаны табыңдар.",
+     "o0": "a² + ab + b²",
+     "o1": "a² − ab + b²",
+     "o2": "a⁴ + ab + b²",
+     "o3": "a² + 2ab + b²",
+     "e": "Көбейтіндіні ашқанда ортадағы мүшелер жойылады."
+    },
+    {
+     "t": "(a + b + c)² өрнегі неге тең?",
+     "o0": "a² + b² + c² + 2ab + 2ac + 2bc",
+     "o1": "a² + b² + c² + ab + ac + bc",
+     "o2": "a² + b² + c²",
+     "o3": "a² + b² + c² + 2abc",
+     "e": "Әр мүше әр мүшеге көбейтіледі."
+    },
+    {
+     "t": "aⁿ − 1 = (a − 1)(…) теңдігіндегі екінші жақша қандай?",
+     "o0": "aⁿ⁻¹ + aⁿ⁻² + … + a + 1",
+     "o1": "aⁿ⁻¹ − aⁿ⁻² + … − a + 1",
+     "o2": "aⁿ⁻¹ + 1",
+     "o3": "aⁿ + aⁿ⁻¹ + … + 1",
+     "e": "Ашқанда барлық ортаңғы мүшелер жойылады."
+    },
+    {
+     "t": "(a + b)² = a² + 2ab + b² формуласын қалай дәлелдейді?",
+     "o0": "(a + b)(a + b) көбейтіндісін ашып, ұқсас мүшелерді біріктіреді",
+     "o1": "a = 1, b = 1 мәндерін қойып тексереді",
+     "o2": "Екі жағынан түбір алады",
+     "o3": "a² + b² өрнегіне ab қосады",
+     "e": "Бір ғана мәнді тексеру дәлел болмайды."
+    }
+   ]
+  }
+ },
+ "where": [
+  "!(s>0 && n%2==0)",
+  "a>1"
+ ],
+ "derive": {
+  "H": "(function () {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const paren = (x) => (x < 0 ? \"(\" + n(x) + \")\" : n(x));\n  const sg = (c) => (c < 0 ? \" − \" : \" + \") + n(Math.abs(c));\n  const lin = (v, c) => (c === 0 ? v : v + sg(c));\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const sq = (r) => { let c = 1; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; c *= i; } return [c, r]; };\n  // c·√r with the square factor taken out\n  const rt = (c, r) => { if (!c || !r) return \"0\"; const [k, s] = sq(r); const v = c * k, m = Math.abs(v), g = v < 0 ? \"−\" : \"\"; return g + (s === 1 ? n(m) : (m === 1 ? \"\" : n(m)) + \"√\" + s); };\n  // (c·√r)/d reduced\n  const rfr = (c, r, d) => { const [k, s] = sq(r); c *= k; if (s === 1) return fr(c, d); if (d < 0) { c = -c; d = -d; } const g = gcd(c, d) || 1; c /= g; d /= g; const t = rt(c, s); return d === 1 ? t : (c < 0 ? \"−\" : \"\") + \"(\" + rt(Math.abs(c), s) + \") : \" + d; };\n  const supc = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => supc[c]).join(\"\");\n  const pw = (v, k) => (k === 0 ? \"1\" : k === 1 ? v : v + sup(k));\n  // v to the power p/q\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // polynomial from coefficients, highest power first\n  const poly = (cs, v) => { v = v || \"x\"; let out = \"\"; const d = cs.length - 1; cs.forEach((c, i) => { if (!c) return; const k = d - i, a = Math.abs(c); const t = (a === 1 && k ? \"\" : n(a)) + (k ? pw(v, k) : \"\"); out += out ? (c < 0 ? \" − \" : \" + \") + t : (c < 0 ? \"−\" : \"\") + t; }); return out || \"0\"; };\n  const set = (arr) => [...new Set(arr)].sort((a, b) => a - b).map(n).join(\"; \");\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, paren, sg, lin, fr, sq, rt, rfr, sup, pw, pq, poly, set, opts };\n})()",
+  "v1": "((p, H) => {\n    const { k, r, L } = p; const K = k === 1 ? \"\" : String(k), rr = \"√\" + r; const A = `${K}${L}`;\n    return { t: `Көбейткіштерге жіктеңдер: ${k === 1 ? \"\" : k * k}${L}² − ${r}`, o: H.opts(`(${A} − ${rr})(${A} + ${rr})`, [`(${A} − ${rr})²`, `(${A} − ${r})(${A} + ${r})`, `(${k * k === 1 ? \"\" : k * k}${L} − ${rr})(${L} + ${rr})`, `(${A} + ${rr})²`]), e: `${r} = (${rr})², сондықтан квадраттар айырымы формуласы қолданылады.` };\n  })({k,r,L,m,a,b,f,c,n,s}, H)",
+  "v2": "((p, H) => {\n    const { m, a, b } = p;\n    const f = (c1, d1, c2, d2) => `(${H.lin(c1 === 1 ? \"x\" : c1 + \"x\", d1)})(${H.lin(c2 === 1 ? \"x\" : c2 + \"x\", d2)})`;\n    const right = f(m - 1, m * a + b, m + 1, m * a - b);\n    return { t: `Көбейткіштерге жіктеңдер: ${m * m}(x + ${a})² − (x − ${b})²`, o: H.opts(right, [f(m - 1, m * a - b, m + 1, m * a + b), f(m * m - 1, m * m * a + b, 1, a - b), f(m - 1, a + b, m + 1, a - b), f(m - 1, m * a - b, m + 1, m * a - b)]), e: `A² − B², A = ${m}(x + ${a}), B = x − ${b}. (A − B)(A + B) = ${right}.` };\n  })({k,r,L,m,a,b,f,c,n,s}, H)",
+  "v3": "((p, H) => {\n    const { a: k, f } = p;\n    if (f === 0) return { t: `Көбейткіштерге жіктеңдер: ${H.poly([1, k, -1, -k])}`, o: H.opts(`(x − 1)(x + 1)(x + ${k})`, [`(x − 1)(x + 1)(x − ${k})`, `(x² + 1)(x + ${k})`, `(x − 1)²(x + ${k})`, `x(x − 1)(x + ${k})`]), e: `Топтаймыз: x²(x + ${k}) − (x + ${k}) = (x + ${k})(x² − 1).` };\n    if (f === 1) return { t: `Көбейткіштерге жіктеңдер: ${H.poly([1, -2 * k, k * k, 0])}`, o: H.opts(`x(x − ${k})²`, [`x(x − ${k})(x + ${k})`, `x(x + ${k})²`, `x²(x − ${k})`, `x(x − ${k * k})²`]), e: `x-ті жақша сыртына шығарып, толық квадрат формуласын қолданамыз.` };\n    return { t: `Көбейткіштерге жіктеңдер: x³ + ${k * k * k}`, o: H.opts(`(x + ${k})(x² − ${k}x + ${k * k})`, [`(x + ${k})(x² + ${k}x + ${k * k})`, `(x + ${k})(x² − ${2 * k}x + ${k * k})`, `(x − ${k})(x² + ${k}x + ${k * k})`, `(x + ${k})³`]), e: `Кубтар қосындысы: a³ + b³ = (a + b)(a² − ab + b²).` };\n  })({k,r,L,m,a,b,f,c,n,s}, H)",
+  "v4": "((p, H) => {\n    const { c, n: nn, s } = p; const cx = (e) => { const v = c ** e; return e === 0 ? \"\" : String(v); };\n    const terms = []; for (let i = nn - 1; i >= 0; i--) terms.push((s > 0 ? (nn - 1 - i) % 2 : 0) ? -(c ** i) : c ** i);\n    const long = H.poly(terms);\n    const first = `${c}x ${s > 0 ? \"+\" : \"−\"} 1`;\n    const res = (coef, e, sg) => `${coef}${H.pw(\"x\", e)} ${sg > 0 ? \"+\" : \"−\"} 1`;\n    return { t: `Екімүше түрінде жазыңдар: (${first})(${long})`, o: H.opts(res(c ** nn, nn, s), [res(c ** nn, nn, -s), res(c, nn, s), res(c ** (nn - 1), nn - 1, s), res(c ** nn, nn - 1, s), res(c * nn, nn, s)]), e: `aⁿ ${s > 0 ? \"+\" : \"−\"} 1 формуласы, мұндағы a = ${c}x, n = ${nn}.` };\n  })({k,r,L,m,a,b,f,c,n,s}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{qv5.t}",
+   "options": [
+    "{qv5.o0}",
+    "{qv5.o1}",
+    "{qv5.o2}",
+    "{qv5.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{qv5.e}"
+  }
+ ]
+}

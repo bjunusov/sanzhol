@@ -1,0 +1,156 @@
+{
+ "id": "vte04-1",
+ "title": "Түзудің теңдеуі және графигі",
+ "source": "Grade 9 textbooks, TE04.1",
+ "params": {
+  "p": {
+   "pick": [
+    1,
+    2,
+    3,
+    -1,
+    -2,
+    -3
+   ]
+  },
+  "q": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "b": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(p)!=q",
+  "(()=>{const g=(x,y)=>y?g(y,x%y):x;return g(Math.abs(p),q)==1})()",
+  "Math.abs(b)!=Math.abs(p)"
+ ],
+ "derive": {
+  "N": "x=>String(Math.round(x*1000)/1000).replace('.',',').replace('-','−')",
+  "T": "(c,v)=>v===''?(c==0?'':N(c)):c==0?'':c==1?v:c==-1?'−'+v:N(c)+v",
+  "PL": "(arr)=>{let s='';for(const [c,v] of arr){const t=T(c,v);if(!t)continue;s+=(s&&!t.startsWith('−'))?'+'+t:t}return s||'0'}",
+  "SG": "c=>c==0?'':c>0?'+'+N(c):N(c)",
+  "Q": "(x,y)=>'('+N(x)+'; '+N(y)+')'",
+  "PS": "a=>a.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(p=>Q(p[0],p[1])).filter((s,i,r)=>r.indexOf(s)===i).join(', ')",
+  "BR": "(v,a)=>a==0?v:'('+v+SG(-a)+')'",
+  "FR": "(n,d)=>{const g=(a,b)=>b?g(b,a%b):a;const k=g(Math.abs(n),Math.abs(d))||1;const s=n*d<0?'−':'';n=Math.abs(n)/k;d=Math.abs(d)/k;return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "E": "(p,q,b)=>{const g=p<0?-1:1;return PL([[g*p,'x'],[-g*q,'y'],[g*q*b,'']])+'=0'}",
+  "e0": "E(p,q,b)",
+  "e1": "E(-p,q,b)",
+  "e2": "E(p,q,-b)",
+  "e3": "E(q*(p>0?1:-1),Math.abs(p),b)",
+  "L": "[[0,b],[q,b+p]]",
+  "k0": "FR(p,q)",
+  "k1": "FR(-p,q)",
+  "k2": "FR(q,p)",
+  "k3": "N(b)",
+  "bS": "N(b)",
+  "g": "PL([[p,'x'],[-q,'y']])+'='+N(-q*b)",
+  "t0": "[-q,0,q].map(x=>Q(x,p*x/q+b)).join(', ')",
+  "t1": "[-q,0,q].map(x=>Q(x,-p*x/q+b)).join(', ')",
+  "t2": "[-q,0,q].map(x=>Q(x,p*x/q-b)).join(', ')",
+  "t3": "[-q,0,q].map(x=>Q(p*x/q+b,x)).join(', ')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі түзу қай теңдеумен берілген?",
+   "options": [
+    "{e0}",
+    "{e1}",
+    "{e2}",
+    "{e3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түзу Oy осін {bS} нүктесінде қияды, бұрыштық коэффициенті {k0}. Бұл — {e0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "lines": [
+     {
+      "through": "L"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі түзудің бұрыштық коэффициенті неге тең?",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бұрыштық коэффициент — y өзгерісінің x өзгерісіне қатынасы: {k0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "lines": [
+     {
+      "through": "L"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{g} түзуінің графигін салу үшін қай нүктелер үштігін белгілеуге болады?",
+   "options": [
+    "{t0}",
+    "{t1}",
+    "{t2}",
+    "{t3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Теңдеуден y-ті өрнектеп, x мәндерін қоямыз. Дұрыс нүктелер: {t0}."
+  },
+  {
+   "type": "text",
+   "text": "{g} теңдеуімен берілген түзудің бұрыштық коэффициенті неге тең?",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Теңдеуден y-ті өрнектеп, y=kx+b түріне келтіреміз. x алдындағы коэффициент: k={k0}."
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+ "id": "vtr04-9",
+ "title": "Кез келген бұрыштар қатысқан қосынды өрнекті есептеу",
+ "source": "Grade 9 textbooks, TR04.9",
+ "params": {
+  "f": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150,
+    210,
+    240,
+    300,
+    330,
+    -30,
+    -45,
+    -60,
+    180,
+    -180,
+    90,
+    -90
+   ]
+  },
+  "g": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "b": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150,
+    210,
+    240,
+    300,
+    330,
+    -30,
+    -45,
+    -60,
+    180,
+    -180,
+    90,
+    -90
+   ]
+  },
+  "h": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "c": {
+   "pick": [
+    30,
+    45,
+    60,
+    120,
+    135,
+    150,
+    210,
+    240,
+    300,
+    330,
+    -30,
+    -45,
+    -60,
+    180,
+    -180,
+    90,
+    -90
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "p": {
+   "pick": [
+    120,
+    135,
+    150,
+    210,
+    225,
+    240,
+    300,
+    315,
+    330
+   ]
+  },
+  "j": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "!(g==='tg'&&Math.abs(b)%180===90)",
+  "!(g==='ctg'&&b%180===0)"
+ ],
+ "derive": {
+  "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "ra": "P(a,180)",
+  "rb": "P(b,180)",
+  "rc": "P(c,180)",
+  "rp": "P(p,180)",
+  "op": "j>0?'+':'−'",
+  "x": "m*T(f,a)+j*n*T(g,b)",
+  "y": "m*T(f,a)*T(h,c)+j*T(g,b)",
+  "z": "T('sin',p)**2+j*m*T('cos',p)+n*T('tg',p)**2",
+  "ok": "l=>l.filter(s=>s!=='?')",
+  "o1": "U(R(x),ok([R(-x),R(m*T(f,a)-j*n*T(g,b)),R(-m*T(f,a)+j*n*T(g,b)),R(m*T(f,a)+j*n*T(g,-b)),R(m*T(f,-a)+j*n*T(g,b)),R(x+1),R(x-1),R(x+m),R(x-n)]))",
+  "o2": "U(R(y),ok([R(-y),R(m*T(f,a)*T(h,c)-j*T(g,b)),R(-m*T(f,a)*T(h,c)+j*T(g,b)),R(m*(T(f,a)+T(h,c))+j*T(g,b)),R(y+1),R(y-1),R(y+m),R(2*y)]))",
+  "o3": "U(R(z),ok([R(T('sin',p)**2-j*m*T('cos',p)+n*T('tg',p)**2),R(-(T('sin',p)**2)+j*m*T('cos',p)+n*T('tg',p)**2),R(T('sin',p)+j*m*T('cos',p)+n*T('tg',p)),R(z+1),R(z-1),R(z+m),R(z+n),R(2*z)]))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңдер: {m}{f}({ra}) {op} {n}{g}({rb})",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "Әр мәнді таңбасымен тауып қоямыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңдер: {m}{f}({ra})·{h}({rc}) {op} {g}({rb})",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "Алдымен көбейтіндіні, сосын қосуды орындаймыз: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "α = {rp} болса, sin²α {op} {m}cos α + {n}tg²α мәнін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "Квадраттағанда таңба жойылады, ал cos α таңбасы ширекке байланысты: {o3.0}."
+  }
+ ]
+}

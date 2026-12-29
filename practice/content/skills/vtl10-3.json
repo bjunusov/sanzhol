@@ -1,0 +1,303 @@
+{
+ "id": "vtl10-3",
+ "title": "Трапецияның диагональдары мен бүйір қабырғаларының созындыларындағы ұқсастықты қолдану",
+ "source": "Grade 9 textbooks, TL10.3",
+ "params": {
+  "p": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "u": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "ad": {
+   "pick": [
+    {
+     "a": 9,
+     "d": 6
+    },
+    {
+     "a": 8,
+     "d": 4
+    },
+    {
+     "a": 12,
+     "d": 6
+    },
+    {
+     "a": 16,
+     "d": 12
+    },
+    {
+     "a": 18,
+     "d": 12
+    },
+    {
+     "a": 25,
+     "d": 10
+    },
+    {
+     "a": 20,
+     "d": 10
+    },
+    {
+     "a": 27,
+     "d": 18
+    }
+   ]
+  },
+  "bd": {
+   "pick": [
+    {
+     "b": 4,
+     "a": 9
+    },
+    {
+     "b": 5,
+     "a": 7.2
+    },
+    {
+     "b": 8,
+     "a": 18
+    },
+    {
+     "b": 9,
+     "a": 16
+    },
+    {
+     "b": 4,
+     "a": 16
+    },
+    {
+     "b": 12,
+     "a": 27
+    },
+    {
+     "b": 5,
+     "a": 20
+    }
+   ]
+  },
+  "kb": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "h": {
+   "pick": [
+    1.2,
+    2,
+    2.4,
+    3,
+    4
+   ]
+  },
+  "lw": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "lv": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p>q",
+  "(p+q)*u%2===0",
+  "(ad.d*ad.d*10)%ad.a===0",
+  "Math.abs((h*p*10/kb)-Math.round(h*p*10/kb))<1e-6",
+  "(((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(p,q))===1",
+  "(((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(kb,p))===1"
+ ],
+ "derive": {
+  "ms": "(p+q)*u/2",
+  "bc": "ad.d*ad.d/ad.a",
+  "sum": "kb+p",
+  "AD": "(kb+p)*u",
+  "x": "Math.round(Math.sqrt(bd.a*bd.b)*100)/100",
+  "lab": "p*lw",
+  "lcd": "p*lv"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "ABCD трапециясында (AD ∥ BC) диагональдар O нүктесінде қиылысады, AO : OC = {p} : {q}. Орта сызығы {ms} см. Табандарын табыңыз.",
+   "fields": [
+    {
+     "answer": "p*u",
+     "label": "AD =",
+     "unit": "см"
+    },
+    {
+     "answer": "q*u",
+     "label": "BC =",
+     "unit": "см"
+    }
+   ],
+   "explain": "△AOD ~ △COB: AD : BC = {p} : {q}. AD + BC = 2 · {ms}."
+  },
+  {
+   "type": "choice",
+   "text": "ABCD трапециясының AC диагоналі оны екі ұқсас үшбұрышқа бөледі: △ABC ~ △DCA. Үлкен табаны AD = {ad.a} см, AC = {ad.d} см. Кіші табаны BC-ны табыңыз.",
+   "answer": "Math.round((bc)*100)/100",
+   "distractors": [
+    "ad.a-ad.d",
+    "(ad.a+ad.d)/2",
+    "ad.d/2+1"
+   ],
+   "explain": "BC : AC = AC : AD, сондықтан BC = AC² : AD.",
+   "unit": "см"
+  },
+  {
+   "type": "number",
+   "text": "ABCD трапециясының (BC ∥ AD) AB және DC бүйір қабырғаларының созындылары K нүктесінде қиылысады. KC : CD = {kb} : {p}, AD = {AD} см, △BKC-ның K төбесінен түсірілген биіктігі {h} см. BC табанын және трапеция биіктігін табыңыз.",
+   "fields": [
+    {
+     "answer": "kb*u",
+     "label": "BC =",
+     "unit": "см"
+    },
+    {
+     "answer": "h*p/kb",
+     "label": "Биіктігі",
+     "unit": "см"
+    }
+   ],
+   "explain": "KC : KD = {kb} : {sum}, сондықтан BC : AD = {kb} : {sum}. Биіктіктер де KC : CD қатынасында.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        12,
+        0
+       ],
+       [
+        "6+6*kb/(kb+p)",
+        "10*p/(kb+p)"
+       ],
+       [
+        "6*p/(kb+p)",
+        "10*p/(kb+p)"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "D",
+       "C",
+       "B"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "6*p/(kb+p)",
+       "10*p/(kb+p)"
+      ],
+      "to": [
+       6,
+       10
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "6+6*kb/(kb+p)",
+       "10*p/(kb+p)"
+      ],
+      "to": [
+       6,
+       10
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       6,
+       10
+      ],
+      "label": "K",
+      "dir": 90
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "AD*kb/p",
+     "msg": "BC : AD қатынасы KC : KD-ға тең, мұнда KD = KC + CD."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "ABCD трапециясында BC ∥ AD, BC = {bd.b} см, AD = {bd.a} см және ∠ABD = ∠BCD. BD диагоналін табыңыз.",
+   "answer": "Math.round((x)*100)/100",
+   "distractors": [
+    "(bd.a+bd.b)/2",
+    "bd.a-bd.b",
+    "bd.a*bd.b/10"
+   ],
+   "explain": "△ABD ~ △DCB, сондықтан AD : BD = BD : BC, BD² = BC · AD.",
+   "unit": "см",
+   "hints": [
+    "Бұл орта сызық.",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "number",
+   "text": "ABCD трапециясының (BC ∥ AD) AB және DC бүйір қабырғаларының созындылары K нүктесінде қиылысады. KC : CD = {kb} : {p}, AB = {lab} см, CD = {lcd} см. KB мен KC-ны табыңыз.",
+   "fields": [
+    {
+     "answer": "kb*lw",
+     "label": "KB =",
+     "unit": "см"
+    },
+    {
+     "answer": "kb*lv",
+     "label": "KC =",
+     "unit": "см"
+    }
+   ],
+   "explain": "BC ∥ AD болғандықтан KB : BA = KC : CD = {kb} : {p}."
+  }
+ ]
+}

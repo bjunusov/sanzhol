@@ -1,0 +1,140 @@
+{
+ "id": "vgp02-2",
+ "title": "b1 мен q бойынша n-ші мүшені табу",
+ "source": "Grade 9 textbooks, vgp02-2",
+ "params": {
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    5,
+    8
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "e<n-2"
+ ],
+ "derive": {
+  "SB": "(i)=>String(i).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[+c]).join('')",
+  "F": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}const g=a||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}",
+  "R": "(c,r)=>(c<0?'−':'')+(r===1?String(Math.abs(c)):(Math.abs(c)===1?'':Math.abs(c))+'√'+r)",
+  "sub": "SB(n)",
+  "ans": "b*q**(n-1)",
+  "t": "c*d**e",
+  "qs": "F(sg,d)",
+  "z": "sg**(n-1)",
+  "x": "F(z*c*d**e,d**(n-1))",
+  "w1": "F(-z*c*d**e,d**(n-1))",
+  "w2": "F(z*sg*c*d**e,d**n)",
+  "w3": "F(z*sg*c*d**e,d**(n-2))",
+  "msub": "SB(m)",
+  "qr": "(sg<0?'−':'')+'√'+r",
+  "term": "(k)=>{const s=sg**(k-1),h=Math.floor((k-1)/2);return (k-1)%2?R(s*a*r**h,r):R(s*a*r**h,1)}",
+  "y": "term(m)",
+  "y1": "(y[0]==='−'?y.slice(1):'−'+y)",
+  "y2": "term(m+1)",
+  "y3": "term(m-1)",
+  "nm": "n-1"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда b₁ = {b}, q = {q}. b{sub} мүшесін тап.",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "bₙ = b₁·qⁿ⁻¹: {b} санын {q} санына {nm} рет көбейтеміз, сонда b{sub} = {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b*q**n",
+     "msg": "Дәреже көрсеткіші n емес, n−1 болуы керек."
+    },
+    {
+     "field": 0,
+     "answer": "b*q*(n-1)",
+     "msg": "Дәрежеге шығарудың орнына көбейтіп жібердің."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Геометриялық прогрессияда b₁ = {t}, q = {qs}. b{sub} мүшесін тап.",
+   "options": [
+    "{x}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "b{sub} = b₁·qⁿ⁻¹ = {x}. Еселікке {n}−1 рет көбейтеміз."
+  },
+  {
+   "type": "text",
+   "text": "Геометриялық прогрессияда b₁ = {a}, q = {qr}. b{msub} мүшесін тап.",
+   "options": [
+    "{y}",
+    "{y1}",
+    "{y2}",
+    "{y3}"
+   ],
+   "answerIndex": "0",
+   "explain": "b{msub} = b₁·qᵏ, мұнда k = {m}−1. (√{r})² = {r} екенін қолданамыз: {y}."
+  }
+ ]
+}

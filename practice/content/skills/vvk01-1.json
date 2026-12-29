@@ -1,0 +1,374 @@
+{
+ "id": "vvk01-1",
+ "title": "Фигурадан тең және коллинеар векторларды табу",
+ "source": "Grade 9 textbooks, vvk01-1",
+ "params": {
+  "pg": {
+   "pick": [
+    {
+     "A": [
+      0,
+      0
+     ],
+     "B": [
+      2,
+      4
+     ],
+     "C": [
+      9,
+      4
+     ],
+     "D": [
+      7,
+      0
+     ],
+     "O": [
+      4.5,
+      2
+     ]
+    },
+    {
+     "A": [
+      0,
+      0
+     ],
+     "B": [
+      1,
+      3
+     ],
+     "C": [
+      7,
+      3
+     ],
+     "D": [
+      6,
+      0
+     ],
+     "O": [
+      3.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  "t1": {
+   "pick": [
+    "AB",
+    "BA",
+    "BC",
+    "CB",
+    "AD",
+    "DA",
+    "DC",
+    "CD",
+    "AO",
+    "OC",
+    "CO",
+    "BO",
+    "OD",
+    "DO"
+   ]
+  },
+  "t2": {
+   "pick": [
+    "AB",
+    "BC",
+    "CD",
+    "DA",
+    "AO",
+    "BO",
+    "CO",
+    "DO"
+   ]
+  },
+  "t3": {
+   "pick": [
+    "AB",
+    "BC",
+    "CD",
+    "AD",
+    "AO",
+    "BO"
+   ]
+  },
+  "t4": {
+   "pick": [
+    "AB",
+    "BC",
+    "CD",
+    "DE",
+    "EF",
+    "FA",
+    "AO",
+    "BO",
+    "CO",
+    "OD"
+   ]
+  }
+ },
+ "derive": {
+  "U": "(l)=>[...new Set(l)].slice(0,4)",
+  "R": "(a,n)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]).slice(0,n)",
+  "EQ": "(P,names,t)=>{const v=(s)=>[P[s[1]][0]-P[s[0]][0],P[s[1]][1]-P[s[0]][1]],a=v(t),all=[];for(const i of names)for(const j of names)if(i!==j&&i+j!==t)all.push(i+j);const cr=(s)=>{const b=v(s);return Math.abs(a[0]*b[1]-a[1]*b[0])<1e-6},eq=(s)=>{const b=v(s);return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])<1e-6},op=(s)=>{const b=v(s);return Math.abs(a[0]+b[0])+Math.abs(a[1]+b[1])<1e-6};return {eq:all.filter(eq),op:all.filter(op),col:all.filter(cr),non:all.filter(s=>!cr(s)),ne:all.filter(s=>!eq(s)),nop:all.filter(s=>!op(s))}}",
+  "HX": "({\"A\": [-2, 0], \"B\": [-1, 1.732], \"C\": [1, 1.732], \"D\": [2, 0], \"E\": [1, -1.732], \"F\": [-1, -1.732], \"O\": [0, 0]})",
+  "s1": "EQ(pg,'ABCDO',t1)",
+  "o1": "U([R(s1.eq,1)[0],...R(s1.op,1),...R(s1.ne.filter(s=>!s1.op.includes(s)),5)]).map(s=>s+'\\u20d7')",
+  "s2": "EQ(pg,'ABCDO',t2)",
+  "o2": "U([R(s2.op,1)[0],...R(s2.eq,1),...R(s2.nop.filter(s=>!s2.eq.includes(s)),5)]).map(s=>s+'\\u20d7')",
+  "s3": "EQ(pg,'ABCDO',t3)",
+  "o3": "U([R(s3.non,1)[0],...R(s3.col,3)]).map(s=>s+'\\u20d7')",
+  "s4": "EQ(HX,'ABCDEFO',t4)",
+  "o4": "U([R(s4.eq,1)[0],...R(s4.op,1),...R(s4.ne.filter(s=>!s4.op.includes(s)),5)]).map(s=>s+'\\u20d7')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCD — параллелограмм, O — диагональдарының қиылысу нүктесі. Қай вектор {t1}⃗ векторына тең?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тең векторлар бағыттас және ұзындықтары бірдей: {t1}⃗ = {o1.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       "pg.A",
+       "pg.B",
+       "pg.C",
+       "pg.D"
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": "pg.A",
+      "to": "pg.C",
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": "pg.B",
+      "to": "pg.D",
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": "pg.O",
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD — параллелограмм, O — диагональдарының қиылысу нүктесі. Қай вектор {t2}⃗ векторына қарама-қарсы?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қарама-қарсы векторлардың ұзындықтары тең, бағыттары қарсы: {o2.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       "pg.A",
+       "pg.B",
+       "pg.C",
+       "pg.D"
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": "pg.A",
+      "to": "pg.C",
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": "pg.B",
+      "to": "pg.D",
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": "pg.O",
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD — параллелограмм. Қай вектор {t3}⃗ векторына коллинеар емес?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коллинеар векторлар бір түзудің не параллель түзулердің бойында жатады. {o3.0} олай емес.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       "pg.A",
+       "pg.B",
+       "pg.C",
+       "pg.D"
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": "pg.A",
+      "to": "pg.C",
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": "pg.B",
+      "to": "pg.D",
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": "pg.O",
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCDEF — дұрыс алтыбұрыш, O — оның центрі. Қай вектор {t4}⃗ векторына тең?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бағыты да, ұзындығы да бірдей вектор: {o4.0}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        -2,
+        0
+       ],
+       [
+        -1,
+        1.732
+       ],
+       [
+        1,
+        1.732
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        1,
+        -1.732
+       ],
+       [
+        -1,
+        -1.732
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       0
+      ],
+      "to": [
+       2,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       1.732
+      ],
+      "to": [
+       1,
+       -1.732
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       1.732
+      ],
+      "to": [
+       -1,
+       -1.732
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 250
+     }
+    ]
+   }
+  }
+ ]
+}

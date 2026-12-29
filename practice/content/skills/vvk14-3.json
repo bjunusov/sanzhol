@@ -1,0 +1,231 @@
+{
+ "id": "vvk14-3",
+ "title": "Түзу теңдеуінен бағыттаушы, нормаль векторды және k-ны анықтау",
+ "source": "Grade 9 textbooks, vvk14-3",
+ "params": {
+  "a": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "c": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "n": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "ax": {
+   "pick": [
+    {
+     "v": "y",
+     "d": "(1; 0)",
+     "w1": "(0; 1)",
+     "p": "Ox өсіне параллель",
+     "q": "Oy өсіне параллель"
+    },
+    {
+     "v": "x",
+     "d": "(0; 1)",
+     "w1": "(1; 0)",
+     "p": "Oy өсіне параллель",
+     "q": "Ox өсіне параллель"
+    }
+   ]
+  },
+  "x1": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "y1": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "du": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "dv": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(a)!=Math.abs(b)",
+  "c!=a",
+  "c!=b",
+  "c!=-a",
+  "Math.abs(du)!=Math.abs(dv)"
+ ],
+ "derive": {
+  "e": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};const L=(a,b,c)=>TM([[a,'x'],[b,'y'],[c,'']])+' = 0';return (L(a,b,c))})()",
+  "mb": "-b",
+  "ma": "-a",
+  "L0": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const P=(x,y)=>'('+F(x)+'; '+F(y)+')';return ([...new Set([(P(a,b)),(P(-b,a)),(P(b,a)),(P(a,c)),(P(a,-b))])])})()",
+  "o0_0": "L0[0]===undefined?'-0':L0[0]",
+  "o0_1": "L0[1]===undefined?'-1':L0[1]",
+  "o0_2": "L0[2]===undefined?'-2':L0[2]",
+  "o0_3": "L0[3]===undefined?'-3':L0[3]",
+  "L1": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const P=(x,y)=>'('+F(x)+'; '+F(y)+')';return ([...new Set([(P(-b,a)),(P(a,b)),(P(b,a)),(P(a,-b)),(P(b,c))])])})()",
+  "o1_0": "L1[0]===undefined?'-0':L1[0]",
+  "o1_1": "L1[1]===undefined?'-1':L1[1]",
+  "o1_2": "L1[2]===undefined?'-2':L1[2]",
+  "o1_3": "L1[3]===undefined?'-3':L1[3]",
+  "L2": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return ([...new Set([(Q(-a,b)),(Q(a,b)),(Q(-b,a)),(Q(b,a)),(Q(-c,b))])])})()",
+  "o2_0": "L2[0]===undefined?'-0':L2[0]",
+  "o2_1": "L2[1]===undefined?'-1':L2[1]",
+  "o2_2": "L2[2]===undefined?'-2':L2[2]",
+  "o2_3": "L2[3]===undefined?'-3':L2[3]",
+  "x2": "x1+du",
+  "y2": "y1+dv",
+  "Zk": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return [...new Set([Q(dv,du),Q(-dv,du),Q(du,dv),Q(-du,dv),Q(y1+y2,du),Q(dv,du+dv)])]})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e} түзуінің нормаль векторын көрсетіңіз.",
+   "options": [
+    "{o0_0}",
+    "{o0_1}",
+    "{o0_2}",
+    "{o0_3}"
+   ],
+   "answerIndex": "L0.length>=4?0:-1",
+   "explain": "ax + by + c = 0 түзуінің нормаль векторы n⃗(a; b), яғни {o0_0}."
+  },
+  {
+   "type": "text",
+   "text": "{e} түзуінің бағыттаушы векторын көрсетіңіз.",
+   "options": [
+    "{o1_0}",
+    "{o1_1}",
+    "{o1_2}",
+    "{o1_3}"
+   ],
+   "answerIndex": "L1.length>=4?0:-1",
+   "explain": "Бағыттаушы вектор нормальға перпендикуляр: p⃗(−b; a) = {o1_0}."
+  },
+  {
+   "type": "text",
+   "text": "{e} түзуінің бұрыштық коэффициентін табыңыз.",
+   "options": [
+    "{o2_0}",
+    "{o2_1}",
+    "{o2_2}",
+    "{o2_3}"
+   ],
+   "answerIndex": "L2.length>=4?0:-1",
+   "explain": "y-ті өрнектейміз: k = −a : b = {o2_0}."
+  },
+  {
+   "type": "text",
+   "text": "{ax.v} = {n} түзуінің бағыттаушы векторы қайсы?",
+   "options": [
+    "{ax.d}",
+    "{ax.w1}",
+    "(1; 1)",
+    "({n}; {n})"
+   ],
+   "answerIndex": "0",
+   "explain": "{ax.v} = {n} түзуі {ax.p}."
+  },
+  {
+   "type": "text",
+   "text": "A({x1}; {y1}) және B({x2}; {y2}) нүктелері арқылы өтетін түзудің бұрыштық коэффициентін табыңыз.",
+   "options": [
+    "{Zk.0}",
+    "{Zk.1}",
+    "{Zk.2}",
+    "{Zk.3}"
+   ],
+   "answerIndex": "Zk.length>=4?0:-1",
+   "explain": "k = (y₂ − y₁) : (x₂ − x₁) = {dv} : ({du}) = {Zk.0}."
+  }
+ ]
+}

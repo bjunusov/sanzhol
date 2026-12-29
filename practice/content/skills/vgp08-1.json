@@ -1,0 +1,139 @@
+{
+ "id": "vgp08-1",
+ "title": "b1, q және n бойынша қосындыны табу",
+ "source": "Grade 9 textbooks, vgp08-1",
+ "params": {
+  "b": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "g": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "F": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}const g=a||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}",
+  "N": "(x)=>(x<0?'−':'')+String(Math.round(Math.abs(x)*1e6)/1e6).replace('.',',')",
+  "S": "b*(q**n-1)/(q-1)",
+  "sum": "(x,y,k)=>Array.from({length:k},(_,i)=>x*y**i).reduce((s,v)=>s+v,0)",
+  "fr": "(s,k)=>F(c*Array.from({length:k},(_,i)=>s**i*d**(k-1-i)).reduce((t,v)=>t+v,0),d**(k-1))",
+  "qs": "F(sg,d)",
+  "A": "fr(sg,n)",
+  "B": "fr(sg,n-1)",
+  "C": "fr(sg,n+1)",
+  "D": "fr(-sg,n)",
+  "nq": "-g",
+  "X": "N(sum(sg*b,-g,n))",
+  "X1": "N(sum(sg*b,g,n))",
+  "X2": "N(sum(sg*b,-g,n-1))",
+  "X3": "N(-sum(sg*b,-g,n))",
+  "K": "b*(1+r+r*r)",
+  "Y": "K+'(1 + √'+r+')'",
+  "Y1": "K+'(√'+r+' − 1)'",
+  "Y2": "b*(1+r)+'(1 + √'+r+')'",
+  "Y3": "K+'√'+r"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Геометриялық прогрессияда b₁ = {b}, q = {q}. Алғашқы {n} мүшесінің қосындысын тап.",
+   "fields": [
+    {
+     "answer": "S"
+    }
+   ],
+   "explain": "Sₙ = b₁(qⁿ − 1) : (q − 1) = {S}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b*q**(n-1)",
+     "msg": "Бұл n-ші мүше, ал сұралғаны қосынды."
+    },
+    {
+     "field": 0,
+     "answer": "b*(q**(n-1)-1)/(q-1)",
+     "msg": "Дәреже n болуы керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Геометриялық прогрессияда b₁ = {c}, q = {qs}. Алғашқы {n} мүшесінің қосындысын тап.",
+   "options": [
+    "{A}",
+    "{B}",
+    "{C}",
+    "{D}"
+   ],
+   "answerIndex": "0",
+   "explain": "Sₙ = b₁(1 − qⁿ) : (1 − q) = {A}."
+  },
+  {
+   "type": "text",
+   "text": "Геометриялық прогрессияда b₁ = {b}, q = {nq}. Алғашқы {n} мүшесінің қосындысын тап.",
+   "options": [
+    "{X}",
+    "{X1}",
+    "{X2}",
+    "{X3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Sₙ = b₁(1 − qⁿ) : (1 − q) = {X}. Теріс санның дәрежесінің таңбасына мән бер."
+  },
+  {
+   "type": "text",
+   "text": "Геометриялық прогрессияда b₁ = {b}, q = √{r}. Алғашқы алты мүшесінің қосындысын тап.",
+   "options": [
+    "{Y}",
+    "{Y1}",
+    "{Y2}",
+    "{Y3}"
+   ],
+   "answerIndex": "0",
+   "explain": "S₆ = b₁(1 + q²+ q⁴)(1 + q) = {Y}."
+  }
+ ]
+}

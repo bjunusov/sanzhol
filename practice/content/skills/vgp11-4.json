@@ -1,0 +1,158 @@
+{
+ "id": "vgp11-4",
+ "title": "Соңғы мүшесі белгілі не бөлігі алынған қосындыны табу",
+ "source": "Grade 9 textbooks, vgp11-4",
+ "params": {
+  "k": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    5,
+    20
+   ]
+  },
+  "len": {
+   "int": [
+    4,
+    10
+   ]
+  },
+  "D": {
+   "pick": [
+    7,
+    11,
+    13,
+    15,
+    17
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    5,
+    10
+   ]
+  },
+  "g": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    2
+   ]
+  }
+ },
+ "derive": {
+  "k2": "2*k",
+  "k3": "3*k",
+  "r": "p+len",
+  "ap": "a+d*(p-1)",
+  "ar": "a+d*(p+len-1)",
+  "cnt": "len+1",
+  "S": "(ap+ar)*cnt/2",
+  "pi": "String(p).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "ri": "String(p+len).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "t2": "1+s",
+  "t3": "1+2*s",
+  "L": "1+(m-1)*s",
+  "sum": "(1+L)*m/2",
+  "A": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(sum,D)",
+  "W1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})((1+L)*(m-1),2*D)",
+  "W2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(sum*2,D)",
+  "W3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(sum,D*m)",
+  "o1": "g-h",
+  "o2": "2*g-h",
+  "o3": "3*g-h",
+  "e": "g-2*h",
+  "es": "g-2*h>0?'+ '+(g-2*h):'− '+(2*h-g)",
+  "ms": "g-2*h>0?'− '+(g-2*h):'+ '+(2*h-g)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қосындыны n арқылы өрнектеңіз: {k} + {k2} + {k3} + … + {k}n",
+   "options": [
+    "{k}n(n + 1) : 2",
+    "{k}n(n − 1) : 2",
+    "{k}n(n + 1)",
+    "(n + {k}n) : 2"
+   ],
+   "answerIndex": "0",
+   "explain": "Мүше саны n, бірінші мүшесі {k}, соңғысы {k}n. S = ({k} + {k}n)·n : 2 = {k}n(n + 1) : 2."
+  },
+  {
+   "type": "number",
+   "text": "Арифметикалық прогрессияда a₁ = {a}, d = {d}. {p}-мүшесінен {r}-мүшесіне дейінгі (екеуін қоса) мүшелердің қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "S"
+    }
+   ],
+   "explain": "a{pi} = {ap}, a{ri} = {ar}, мүше саны {cnt}. S = ({ap} + {ar})·{cnt} : 2 = {S}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(ap+ar)*(r-p)/2",
+     "msg": "Мүше саны {r} − {p} + 1."
+    },
+    {
+     "field": 0,
+     "answer": "(2*a+d*(r-1))*r/2",
+     "msg": "Бұл — бірінші мүшеден бастап қосынды; алдыңғы мүшелерді азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қосындыны есептеңіз: (1/{D}) + ({t2}/{D}) + ({t3}/{D}) + … + ({L}/{D})",
+   "options": [
+    "{A}",
+    "{W1}",
+    "{W2}",
+    "{W3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымдары: 1, {t2}, …, {L} — айырымы {s}, мүше саны {m}. Алымдар қосындысы (1 + {L})·{m} : 2 = {sum}. Оны {D}-ге бөлеміз."
+  },
+  {
+   "type": "text",
+   "text": "Қосындыны n арқылы өрнектеңіз: {o1} + {o2} + {o3} + … + ({g}n − {h})",
+   "options": [
+    "n({g}n {es}) : 2",
+    "n({g}n − {h}) : 2",
+    "n({g}n {es})",
+    "n({g}n {ms}) : 2"
+   ],
+   "answerIndex": "0",
+   "explain": "a₁ = {o1}, aₙ = {g}n − {h}. S = (a₁ + aₙ)·n : 2 = n({g}n {es}) : 2."
+  }
+ ],
+ "where": [
+  "g!==2*h"
+ ]
+}

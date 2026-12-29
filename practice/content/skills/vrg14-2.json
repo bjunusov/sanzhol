@@ -1,0 +1,302 @@
+{
+ "id": "vrg14-2",
+ "title": "Фигурадағы векторлардың қосындысы мен айырымының ұзындығын табу",
+ "source": "Grade 9 textbooks, RG14-2",
+ "params": {
+  "t": {
+   "pick": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     6,
+     8,
+     10
+    ],
+    [
+     5,
+     12,
+     13
+    ],
+    [
+     9,
+     12,
+     15
+    ],
+    [
+     8,
+     15,
+     17
+    ]
+   ]
+  },
+  "o": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "ro": {
+   "pick": [
+    [
+     0,
+     "AB + AD"
+    ],
+    [
+     1,
+     "AB − AD"
+    ],
+    [
+     2,
+     "AB − AC"
+    ],
+    [
+     3,
+     "AO + BO"
+    ],
+    [
+     4,
+     "AO − BO"
+    ]
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "eo": {
+   "pick": [
+    [
+     0,
+     "AB + AC"
+    ],
+    [
+     1,
+     "AB − AC"
+    ],
+    [
+     2,
+     "OA + OB"
+    ],
+    [
+     3,
+     "OA − OB"
+    ],
+    [
+     4,
+     "OA + OB + OC"
+    ]
+   ]
+  },
+  "co": {
+   "pick": [
+    [
+     "AO + BO",
+     1
+    ],
+    [
+     "AO − BO",
+     0
+    ],
+    [
+     "AC − AB",
+     1
+    ],
+    [
+     "AC",
+     2
+    ]
+   ]
+  }
+ },
+ "derive": {
+  "f": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "rt": "(n)=>{let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;const m=n/(k*k);return m===1?String(k):(k===1?'':k)+'√'+m}",
+  "a": "t[0]",
+  "b": "t[1]",
+  "dg": "t[2]",
+  "p": "2*t[1]",
+  "q": "2*t[0]",
+  "s": "t[2]",
+  "nm": "['AB + AD','AB − AD','AB + AC','AB − AC'][o]",
+  "ans": "[String(dg),String(dg),rt(4*a*a+b*b),String(b)][o]",
+  "d1": "[String(a+b),String(Math.abs(a-b)),String(a+dg),String(dg-a)][o]",
+  "d2": "[String(Math.abs(a-b)),String(a+b),rt(a*a+4*b*b),String(a)][o]",
+  "d3": "[rt(4*a*a+b*b),String(b),String(dg+b),String(dg)][o]",
+  "why": "['AB + AD = AC, яғни диагональ','AB − AD = DB, яғни диагональ','AB + AC векторының координаталары ('+(2*a)+'; '+b+')','AB − AC = CB, яғни тіктөртбұрыштың қабырғасы'][o]",
+  "rans": "[p,q,s,s,s][ro[0]]",
+  "rwhy": "['AB + AD = AC','AB − AD = DB','AB − AC = CB, ол ромбтың қабырғасы','AO ⊥ BO, сондықтан ұзындығы √(AO² + BO²)','AO ⊥ BO, сондықтан ұзындығы √(AO² + BO²)'][ro[0]]",
+  "side": "3*k",
+  "e3": "(k===1?'':k)+'√3'",
+  "s3": "(3*k)+'√3'",
+  "eans": "[s3,String(side),e3,String(side),\"0\"][eo[0]]",
+  "e1": "[String(2*side),s3,String(side),e3,String(side)][eo[0]]",
+  "e2": "[String(side),String(2*side),String(2*side),String(2*k),e3][eo[0]]",
+  "e4": "[e3,\"0\",s3,\"0\",s3][eo[0]]",
+  "ewhy": "['Қосынды медиананың екі еселенгені: a√3','AB − AC = CB, ұзындығы a','OA + OB = −OC, ұзындығы R = a : √3','OA − OB = BA, ұзындығы a','O — медианалардың қиылысу нүктесі, сондықтан қосынды нөлдік вектор'][eo[0]]",
+  "e0_": "f(p+q)",
+  "cr": "[a,b,dg][co[1]]",
+  "c1": "[b,dg,a][co[1]]",
+  "c2": "[dg,a,b][co[1]]",
+  "c3": "a+b"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCD тіктөртбұрышында AB = {a}, AD = {b}. {nm} векторының ұзындығын табыңыз.",
+   "options": [
+    "{ans}",
+    "{d1}",
+    "{d2}",
+    "{d3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why}. Ұзындығы {ans}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "b",
+        0
+       ],
+       [
+        "b",
+        "a"
+       ],
+       [
+        0,
+        "a"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "D",
+       "C",
+       "B"
+      ],
+      "sides": [
+       "{b}",
+       "",
+       "",
+       "{a}"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD ромбының диагональдары AC = {p}, BD = {q}, олар O нүктесінде қиылысады. {ro.1} векторының ұзындығын табыңыз.",
+   "options": [
+    "{p}",
+    "{q}",
+    "{s}",
+    "{e0_}"
+   ],
+   "answerIndex": "ro[0]<2?ro[0]:2",
+   "explain": "{rwhy}. Ұзындығы {rans}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "-p/2",
+        0
+       ],
+       [
+        0,
+        "-q/2"
+       ],
+       [
+        "p/2",
+        0
+       ],
+       [
+        0,
+        "q/2"
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "-p/2",
+       0
+      ],
+      "to": [
+       "p/2",
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "-q/2"
+      ],
+      "to": [
+       0,
+       "q/2"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 45
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Қабырғасы {side}-ге тең ABC дұрыс үшбұрышы берілген, O — оған сырттай сызылған шеңбердің центрі. {eo.1} векторының ұзындығын табыңыз.",
+   "options": [
+    "{eans}",
+    "{e1}",
+    "{e2}",
+    "{e4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{ewhy}. Жауабы {eans}."
+  },
+  {
+   "type": "text",
+   "text": "ABCD тіктөртбұрышында AB = {a}, AD = {b}, диагональдары O нүктесінде қиылысады. {co.0} векторының ұзындығын табыңыз.",
+   "options": [
+    "{cr}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Векторды фигураның кесіндісіне келтіреміз: AO + BO = AD, AO − BO = AB, AC − AB = BC, ал AC — диагональ. Ұзындығы {cr}."
+  }
+ ]
+}

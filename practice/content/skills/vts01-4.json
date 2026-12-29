@@ -1,0 +1,103 @@
+{
+ "id": "vts01-4",
+ "title": "Теңсіздіктің (жүйенің) шешімі болатын сандар жұбын табу",
+ "source": "Grade 9 textbooks, vts01-4",
+ "params": {
+  "a": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "b": {
+   "int": [
+    -4,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "form": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "sys": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "PT": "(p)=>'('+N(p[0])+'; '+N(p[1])+')'",
+  "SQ": "(v,c)=>c===0?v+'²':'('+v+(c>0?' − ':' + ')+N(Math.abs(c))+')²'",
+  "R": "(a,n)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]).slice(0,n)",
+  "ALL": "Array.from({length:225},(_,i)=>[i%15-7,Math.floor(i/15)-7])",
+  "ONE": "(t,near)=>{const yes=R(ALL.filter(t),1),no=ALL.filter(p=>!t(p)),close=near?no.filter(near):no;return yes.concat(R(close.length>=3?close:no,3)).map(PT)}",
+  "t": "(p)=>{const [x,y]=p;return form===0?(x-a)**2+(y-b)**2<=r*r:form===1?x!==0&&1/x-y>0:form===2?x*x-y*y>k:-q*x*x+y>=0}",
+  "E": "form===0?SQ('x',a)+' + '+SQ('y',b)+' ≤ '+r*r:form===1?'(1/x) − y > 0':form===2?'x² − y² > '+k:'−'+q+'x² + y ≥ 0'",
+  "O": "ONE(t,form===0?(p)=>(p[0]-a)**2+(p[1]-b)**2<=(r+3)**2:form===1?(p)=>p[0]!==0&&Math.abs(p[0])<5&&Math.abs(p[1])<5:(p)=>Math.abs(p[0])<5)",
+  "c1": "(p)=>sys===0?p[0]**2+p[1]**2<=r*r+m:sys===1?p[0]**2-p[1]**2>=m:sys===2?p[0]>1&&p[0]<n:p[1]>=-n-1&&p[1]<=-m+1",
+  "c2": "(p)=>sys===0?p[1]>=0:sys===1?p[0]<0:sys===2?p[1]>=p[0]**2:p[0]**2<=p[1]**2",
+  "S": "sys===0?'x² + y² ≤ '+(r*r+m)+'; y ≥ 0':sys===1?'x² − y² ≥ '+m+'; x < 0':sys===2?'1 < x < '+n+'; y ≥ x²':'−'+(n+1)+' ≤ y ≤ −'+(m-1)+'; x² ≤ y²'",
+  "both": "(p)=>sys===2?c1(p)&&p[1]>=p[0]**2:c1(p)&&c2(p)",
+  "U": "(()=>{const all=[];for(let x=-7;x<=7;x++)for(let y=-10;y<=27;y++)all.push([x,y]);const yes=all.filter(both),half=all.filter(p=>!both(p)&&(c1(p)||c2(p))&&Math.abs(p[0])<6&&Math.abs(p[1])<12);return R(yes,1).concat(R(half,3)).map(PT)})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{E} теңсіздігінің шешімі болатын сандар жұбын таңдаңыз.",
+   "options": [
+    "{O.0}",
+    "{O.1}",
+    "{O.2}",
+    "{O.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жұптарды кезекпен қойып тексереміз. Тура теңсіздік тек {O.0} жұбында шығады."
+  },
+  {
+   "type": "text",
+   "text": "Жүйенің шешімі болатын сандар жұбын таңдаңыз. Жүйе: {S}.",
+   "options": [
+    "{U.0}",
+    "{U.1}",
+    "{U.2}",
+    "{U.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Шешім жүйенің барлық шартын қанағаттандыруы керек: {U.0}."
+  }
+ ]
+}

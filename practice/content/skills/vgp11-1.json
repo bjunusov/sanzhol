@@ -1,0 +1,191 @@
+{
+ "id": "vgp11-1",
+ "title": "a₁, d немесе мүшелер бойынша Sₙ табу",
+ "source": "Grade 9 textbooks, vgp11-1",
+ "params": {
+  "a": {
+   "int": [
+    -30,
+    30
+   ]
+  },
+  "d": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    8,
+    20
+   ]
+  },
+  "x": {
+   "pick": [
+    3,
+    4,
+    5,
+    6.5,
+    8,
+    2.5,
+    10.5,
+    1.5
+   ]
+  },
+  "y": {
+   "pick": [
+    12,
+    17,
+    21,
+    24.5,
+    30,
+    19.5,
+    42
+   ]
+  },
+  "f": {
+   "int": [
+    -20,
+    20
+   ]
+  },
+  "e": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "p": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "gap": {
+   "int": [
+    4,
+    15
+   ]
+  },
+  "neg": {
+   "int": [
+    14,
+    60
+   ]
+  },
+  "e2": {
+   "pick": [
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "a!==0",
+  "neg%e2!==0",
+  "neg>2*e2"
+ ],
+ "derive": {
+  "ni": "String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "t1": "String(a).replace('-','−').replace('.',',')",
+  "t2": "String(a+d).replace('-','−').replace('.',',')",
+  "t3": "String(a+2*d).replace('-','−').replace('.',',')",
+  "ds": "String(d).replace('-','−').replace('.',',')",
+  "S": "(2*a+d*(n-1))*n/2",
+  "A": "String(S).replace('-','−').replace('.',',')",
+  "W1": "String((2*a+d*n)*n/2).replace('-','−').replace('.',',')",
+  "W2": "String((2*a+d*(n-1))*n).replace('-','−').replace('.',',')",
+  "W3": "String((a+d*(n-1))*n).replace('-','−').replace('.',',')",
+  "r": "p+gap",
+  "pi": "String(p).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "ri": "String(p+gap).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c]}).join('')",
+  "ap": "String(f+e*(p-1)).replace('-','−').replace('.',',')",
+  "ar": "String(f+e*(p+gap-1)).replace('-','−').replace('.',',')",
+  "ds2": "String(e).replace('-','−').replace('.',',')",
+  "B": "String((2*f+14*e)*15/2).replace('-','−').replace('.',',')",
+  "B1": "String((2*f+15*e)*15/2).replace('-','−').replace('.',',')",
+  "B2": "String((2*f+14*e)*15).replace('-','−').replace('.',',')",
+  "B3": "String(15*f+e*14).replace('-','−').replace('.',',')",
+  "m1": "'−'+neg",
+  "m2": "String(e2-neg).replace('-','−').replace('.',',')",
+  "m3": "String(2*e2-neg).replace('-','−').replace('.',',')",
+  "k": "Math.ceil(neg/e2)",
+  "lastn": "String(-neg+(Math.ceil(neg/e2)-1)*e2).replace('-','−').replace('.',',')",
+  "sum": "(-2*neg+(k-1)*e2)*k/2",
+  "M": "String(sum).replace('-','−').replace('.',',')",
+  "MW1": "String(sum+(-neg+k*e2)).replace('-','−').replace('.',',')",
+  "MW2": "String(sum*2).replace('-','−').replace('.',',')",
+  "MW3": "String(sum-(-neg+(k-1)*e2)).replace('-','−').replace('.',',')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Арифметикалық прогрессия: {t1}; {t2}; {t3}; … Алғашқы {n} мүшесінің қосындысын табыңыз.",
+   "options": [
+    "{A}",
+    "{W1}",
+    "{W2}",
+    "{W3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a₁ = {t1}, d = {ds}. Sₙ = (2a₁ + d(n − 1))·n : 2 = {A}."
+  },
+  {
+   "type": "number",
+   "text": "Арифметикалық прогрессияда a₁ = {x}, a{ni} = {y}. S{ni} қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "(x+y)*n/2"
+    }
+   ],
+   "explain": "S = (a₁ + aₙ)·n : 2 = ({x} + {y})·{n} : 2.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(x+y)*n",
+     "msg": "Қосындыны 2-ге бөлуді ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Арифметикалық прогрессияда a{pi} = {ap}, a{ri} = {ar}. S₁₅-ті табыңыз.",
+   "options": [
+    "{B}",
+    "{B1}",
+    "{B2}",
+    "{B3}"
+   ],
+   "answerIndex": "0",
+   "explain": "d = (a{ri} − a{pi}) : ({r} − {p}) = {ds2}, a₁ = {f}. S₁₅ = (2a₁ + 14d)·15 : 2 = {B}."
+  },
+  {
+   "type": "text",
+   "text": "Арифметикалық прогрессияның барлық теріс мүшелерінің қосындысын табыңыз: {m1}; {m2}; {m3}; …",
+   "options": [
+    "{M}",
+    "{MW1}",
+    "{MW2}",
+    "{MW3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Теріс мүшелер саны {k}, соңғысы {lastn}. Қосынды: ({m1} + ({lastn}))·{k} : 2 = {M}."
+  }
+ ]
+}

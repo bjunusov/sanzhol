@@ -1,0 +1,131 @@
+{
+ "id": "vgp13-1",
+ "title": "b₁ мен q бойынша шексіз қосындыны табу",
+ "source": "Grade 9 textbooks, vgp13-1",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "b": {
+   "pick": [
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    30
+   ]
+  },
+  "qv": {
+   "pick": [
+    0.5,
+    0.6,
+    0.75,
+    0.8,
+    0.875,
+    0.9,
+    0.4,
+    0.25
+   ]
+  }
+ },
+ "where": [
+  "b*m%(m-1)===0",
+  "Math.abs(b/(1-qv)*10-Math.round(b/(1-qv)*10))<1e-9"
+ ],
+ "derive": {
+  "nb": "'−'+c",
+  "A": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-c*m,m-1)",
+  "W1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-c*m,m+1)",
+  "W2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(c*m,m-1)",
+  "W3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-c*(m-1),m)",
+  "B": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(c*m,m+1)",
+  "V1": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(c*m,m-1)",
+  "V2": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(-c*m,m+1)",
+  "V3": "(function(n,d){if(d<0){n=-n;d=-d}var g=(function g(a,b){return b?g(b,a%b):a})(Math.abs(n),d);n/=g;d/=g;var s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'})(c*(m+1),m)",
+  "qd": "String(qv).replace('-','−').replace('.',',')",
+  "rest": "String(Math.round((1-qv)*1000)/1000).replace('-','−').replace('.',',')",
+  "Sd": "Math.round(b/(1-qv)*10)/10"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "b₁ = {b}, q = (1/{m}). Шексіз кемімелі геометриялық прогрессияның қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "b*m/(m-1)"
+    }
+   ],
+   "explain": "S = b₁ : (1 − q) = {b} : (1 − (1/{m})).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b*m/(m+1)",
+     "msg": "Бөлімінде 1 − q, ал 1 + q емес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "b₁ = {nb}, q = (1/{m}). Шексіз кемімелі геометриялық прогрессияның қосындысын табыңыз.",
+   "options": [
+    "{A}",
+    "{W1}",
+    "{W2}",
+    "{W3}"
+   ],
+   "answerIndex": "0",
+   "explain": "S = b₁ : (1 − q) = {A}."
+  },
+  {
+   "type": "text",
+   "text": "b₁ = {c}, q = −(1/{m}). Шексіз кемімелі геометриялық прогрессияның қосындысын табыңыз.",
+   "options": [
+    "{B}",
+    "{V1}",
+    "{V2}",
+    "{V3}"
+   ],
+   "answerIndex": "0",
+   "explain": "S = b₁ : (1 − q) = {c} : (1 + (1/{m})) = {B}."
+  },
+  {
+   "type": "choice",
+   "text": "b₁ = {b}, q = {qd}. Шексіз кемімелі геометриялық прогрессияның қосындысын табыңыз.",
+   "answer": "Sd",
+   "distractors": [
+    "b/(1+qv)",
+    "b*(1+qv)",
+    "b/qv",
+    "Sd*qv",
+    "b+b*qv"
+   ],
+   "explain": "S = b₁ : (1 − q) = {b} : {rest} = {Sd}.",
+   "hints": [
+    "Бөлімі 1 − q болуы керек.",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ ]
+}

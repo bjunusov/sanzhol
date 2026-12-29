@@ -1,0 +1,204 @@
+{
+ "id": "vtr03-2",
+ "title": "Бірлік шеңбердегі нүктенің координаталары мен функция мәндерін байланыстыру",
+ "source": "Grade 9 textbooks, TR03.2",
+ "params": {
+  "a": {
+   "pick": [
+    30,
+    45,
+    60,
+    90,
+    120,
+    135,
+    150,
+    180,
+    210,
+    225,
+    240,
+    270,
+    300,
+    315,
+    330,
+    360
+   ]
+  },
+  "t": {
+   "pick": [
+    {
+     "p": 3,
+     "q": 4,
+     "h": 5
+    },
+    {
+     "p": 4,
+     "q": 3,
+     "h": 5
+    },
+    {
+     "p": 5,
+     "q": 12,
+     "h": 13
+    },
+    {
+     "p": 12,
+     "q": 5,
+     "h": 13
+    },
+    {
+     "p": 8,
+     "q": 15,
+     "h": 17
+    },
+    {
+     "p": 15,
+     "q": 8,
+     "h": 17
+    },
+    {
+     "p": 7,
+     "q": 24,
+     "h": 25
+    }
+   ]
+  },
+  "sx": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sy": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos",
+    "tg",
+    "ctg"
+   ]
+  },
+  "u": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+   ]
+  },
+  "v": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "w": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "u!==v"
+ ],
+ "derive": {
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "R": "(x)=>{if(Math.abs(x)>1e6)return 'анықталмаған';for(const d of [1,2,3,4,6,12]){for(const k of [1,2,3]){for(let j=0;j<=24;j++){const b=k===1?0:(j%2?(j+1)/2:-j/2);if(k>1&&b===0)continue;const a=Math.round(x*d-b*Math.sqrt(k));if(Math.abs(x*d-b*Math.sqrt(k)-a)>1e-9)continue;const g=(p,q)=>q?g(q,p%q):p;if(g(g(Math.abs(a),Math.abs(b)),d)!==1)continue;const s=v=>v<0?'−':'';const rt=m=>(Math.abs(m)===1?'':Math.abs(m))+'√'+k;if(b===0)return d===1?s(a)+Math.abs(a):s(a)+'('+Math.abs(a)+'/'+d+')';if(a===0)return d===1?s(b)+rt(b):s(b)+'('+rt(b)+')/'+d;const e=s(a)+Math.abs(a)+(b<0?' − ':' + ')+rt(b);return d===1?e:'('+e+')/'+d;}}}return '?';}",
+  "T": "(f,a)=>{const r=a*Math.PI/180,z=v=>Math.abs(v)<1e-9?0:v,s=z(Math.sin(r)),c=z(Math.cos(r));return f==='sin'?s:f==='cos'?c:f==='tg'?(c===0?1e12:s/c):(s===0?1e12:c/s);}",
+  "g": "(x,y)=>y?g(y,x%y):x",
+  "F": "(n,d)=>{const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);let a=n,b=d;while(b){[a,b]=[b,a%b];}n/=a;d/=a;return d===1?s+n:s+'('+n+'/'+d+')';}",
+  "pr": "(x,y)=>'('+R(x)+'; '+R(y)+')'",
+  "c": "T('cos',a)",
+  "sn": "T('sin',a)",
+  "X": "sx*t.p",
+  "Y": "sy*t.q",
+  "bx": "F(X,t.h)",
+  "by": "F(Y,t.h)",
+  "N": "({sin:Y,cos:X,tg:Y,ctg:X})[f]",
+  "M": "({sin:t.h,cos:t.h,tg:X,ctg:Y})[f]",
+  "ux": "w*u",
+  "o1": "U(pr(c,sn),[pr(sn,c),pr(-c,sn),pr(c,-sn),pr(-c,-sn),pr(-sn,c),pr(sn,-c)])",
+  "o2": "U(F(N,M),[F(-N,M),F(M,N),F(-M,N),F(X,t.h),F(Y,t.h),F(Y,X),F(X,Y)])",
+  "o3": "U(F(v,ux),[F(ux,v),F(-v,ux),F(-ux,v),F(v,u+v),F(u,u+v)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "A нүктесі (1; 0) нүктесін {a}° бұрышқа бұрғанда алынды. A нүктесінің координаталарын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "o1.includes('§')||o1.includes('?')?-1:0",
+   "explain": "A нүктесінің координаталары (cos {a}°; sin {a}°) = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Бірлік шеңбердегі α бұрышына сәйкес нүкте B({bx}; {by}). {f} α мәнін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "o2.includes('§')||o2.includes('?')?-1:0",
+   "explain": "cos α = x, sin α = y, tg α = y/x, ctg α = x/y. Сонда {f} α = {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "A({ux}; {v}) нүктесі берілген. OA сәулесі мен Ox осінің оң бағыты жасайтын бұрыштың тангенсін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "o3.includes('§')||o3.includes('?')?-1:0",
+   "explain": "tg α = ордината : абсцисса = {o3.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -1,
+     8
+    ],
+    "points": [
+     {
+      "x": "ux",
+      "y": "v",
+      "label": "A"
+     }
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ux",
+       "v"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
