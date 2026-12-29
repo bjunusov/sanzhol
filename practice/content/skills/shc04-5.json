@@ -1,0 +1,228 @@
+{
+ "id": "shc04-5",
+ "title": "Көбейту мен бөлуі бар өрнектерді есептеп салыстыру",
+ "source": "Grade 2 textbooks, shc04-5",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "md": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "q1": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d1": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "tt": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "off": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "H": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "G": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "eq": {
+   "int": [
+    -1,
+    1
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n1": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "n2": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "mx": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "my": {
+   "int": [
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "b!==c",
+  "q1*d1<=81",
+  "q2*d2<=81",
+  "H>G",
+  "H-G+eq>0"
+ ],
+ "derive": {
+  "e": "md===0?b:a",
+  "f": "md===0?a:(md===1?b:c)",
+  "ab": "a*b",
+  "ef": "e*f",
+  "v1": "q1*d1",
+  "v2": "q2*d2",
+  "st": "s*tt",
+  "rv": "s*tt+off",
+  "m": "Math.min(15,s*tt-1)",
+  "l": "s*tt+off+Math.min(15,s*tt-1)",
+  "pb": "H*100",
+  "pc": "G*100",
+  "rr": "pb-pc",
+  "pa": "rr+eq*100",
+  "n3": "Math.min(n2,n1-1)",
+  "u1": "k*n1",
+  "u2": "k*n3",
+  "df": "u1-u2",
+  "mp": "mx*my"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Салыстыр: {a} · {b} ○ {e} · {f}",
+   "options": [
+    "<",
+    ">",
+    "="
+   ],
+   "answerIndex": "(a*b)<(e*f)?0:(a*b)>(e*f)?1:2",
+   "explain": "{a} · {b} = {ab}, {e} · {f} = {ef}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {v1} : {d1} ○ {v2} : {d2}",
+   "options": [
+    "<",
+    ">",
+    "="
+   ],
+   "answerIndex": "(q1)<(q2)?0:(q1)>(q2)?1:2",
+   "explain": "{v1} : {d1} = {q1}, {v2} : {d2} = {q2}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {mx} · {my} ○ {v1} : {d1}",
+   "options": [
+    "<",
+    ">",
+    "="
+   ],
+   "answerIndex": "(mx*my)<q1?0:(mx*my)>q1?1:2",
+   "explain": "{mx} · {my} = {mp}, {v1} : {d1} = {q1}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {s} · {tt} ○ {l} − {m}",
+   "options": [
+    "<",
+    ">",
+    "="
+   ],
+   "answerIndex": "(s*tt)<(s*tt+off)?0:(s*tt)>(s*tt+off)?1:2",
+   "explain": "{s} · {tt} = {st}, {l} − {m} = {rv}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {pa} тг ○ {pb} тг − {pc} тг",
+   "options": [
+    "<",
+    ">",
+    "="
+   ],
+   "answerIndex": "(pa)<(pb-pc)?0:(pa)>(pb-pc)?1:2",
+   "explain": "Оң жақта: {pb} − {pc} = {rr}. Сонда {pa} мен {rr} салыстырылады.",
+   "shuffle": false
+  },
+  {
+   "type": "number",
+   "text": "{k} · {n1} және {k} · {n3} көбейтінділерін тап. Біріншісі екіншісінен қанша артық?",
+   "fields": [
+    {
+     "answer": "k*(n1-n3)"
+    }
+   ],
+   "explain": "{k} · {n1} = {u1}, {k} · {n3} = {u2}. Айырмасы: {u1} − {u2} = {df}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n1-n3",
+     "msg": "Алдымен екі көбейтіндіні тап."
+    }
+   ]
+  }
+ ]
+}

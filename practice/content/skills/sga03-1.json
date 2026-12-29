@@ -1,0 +1,149 @@
+{
+ "id": "sga03-1",
+ "title": "Бір таңбалы санды разрядтан аттамай қосу және азайту",
+ "source": "Grade 2 textbooks, sga03-1",
+ "params": {
+  "t": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "where": [
+  "u+k<=9",
+  "k!==u"
+ ],
+ "derive": {
+  "n": "10*t+u",
+  "p": "n+k",
+  "hi": "10*t+u+k",
+  "w1": "n+k+1",
+  "w2": "n+10*k<=100?n+10*k:p-1",
+  "w3": "n-k"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {n} + {k}",
+   "fields": [
+    {
+     "answer": "p"
+    }
+   ],
+   "explain": "Бірліктерді қосамыз: {u} + {k}. Жауабы {p}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n+10*k",
+     "msg": "{k} — бірлік. Оны ондыққа қоспа."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {hi} − {k}",
+   "fields": [
+    {
+     "answer": "n"
+    }
+   ],
+   "explain": "Бірліктерден азайтамыз. Жауабы {n}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "hi-10*k",
+     "msg": "{k} санын бірліктерден азайт."
+    },
+    {
+     "field": 0,
+     "answer": "hi+k",
+     "msg": "Мұнда азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{n} + □ = {p}. Қандай сан жоқ?",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "{p} − {n} = {k}."
+  },
+  {
+   "type": "number",
+   "text": "{hi} − □ = {n}. Қандай сан жоқ?",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "{hi} − {k} = {n}."
+  },
+  {
+   "type": "text",
+   "text": "Қай өрнектің мәні {p}?",
+   "options": [
+    "{n} + {k}",
+    "{n} − {k}",
+    "{n} + {k} + 1",
+    "{p} + {k}"
+   ],
+   "answerIndex": "0",
+   "explain": "{n} + {k} = {p}."
+  },
+  {
+   "type": "choice",
+   "text": "Есепте: {n} + {k}",
+   "answer": "p",
+   "distractors": [
+    "w1",
+    "w2",
+    "w3",
+    "p+10"
+   ],
+   "explain": "Ондықтар өзгермейді, бірліктер қосылады."
+  },
+  {
+   "type": "number",
+   "text": "Дүкенде {hi} шар болды. {k} шар сатылды. Неше шар қалды?",
+   "fields": [
+    {
+     "answer": "n"
+    }
+   ],
+   "explain": "{hi} − {k} = {n}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "hi+k",
+     "msg": "Сатылса, азаяды."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{t} ондық пен {u} бірліктен тұратын санға {k} қос.",
+   "fields": [
+    {
+     "answer": "p"
+    }
+   ],
+   "explain": "Сан — {n}. {n} + {k} = {p}."
+  }
+ ]
+}

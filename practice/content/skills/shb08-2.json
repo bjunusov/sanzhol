@@ -1,0 +1,195 @@
+{
+ "id": "shb08-2",
+ "title": "Ұзындық бірліктерін түрлендіру",
+ "source": "Grade 2 textbooks, shb08-2",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "cut": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "jd": {
+   "int": [
+    5,
+    9
+   ]
+  },
+  "jc": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "d!==c",
+  "m!==d"
+ ],
+ "derive": {
+  "md": "m*10+d",
+  "dc": "d*10+c",
+  "mc": "m*100",
+  "left": "jd*10+jc-cut*10",
+  "L": "jd*10+jc",
+  "keep": "t*10",
+  "cc": "cut*10"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{m} м {d} дм = □ дм",
+   "fields": [
+    {
+     "answer": "md",
+     "unit": "дм"
+    }
+   ],
+   "explain": "1 м = 10 дм. {m} м {d} дм = {md} дм.",
+   "mistakes": [
+    {
+     "answer": "m+d",
+     "msg": "Алдымен метрді дециметрге айналдыр."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{d} дм {c} см = □ см",
+   "fields": [
+    {
+     "answer": "dc",
+     "unit": "см"
+    }
+   ],
+   "explain": "1 дм = 10 см. {d} дм {c} см = {dc} см.",
+   "mistakes": [
+    {
+     "answer": "d+c",
+     "msg": "Алдымен дециметрді сантиметрге айналдыр."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{dc} см = □ дм □ см",
+   "fields": [
+    {
+     "answer": "d",
+     "unit": "дм"
+    },
+    {
+     "answer": "c",
+     "unit": "см"
+    }
+   ],
+   "explain": "{dc} см = {d} дм {c} см."
+  },
+  {
+   "type": "number",
+   "text": "{md} дм = □ м □ дм",
+   "fields": [
+    {
+     "answer": "m",
+     "unit": "м"
+    },
+    {
+     "answer": "d",
+     "unit": "дм"
+    }
+   ],
+   "explain": "10 дм = 1 м."
+  },
+  {
+   "type": "number",
+   "text": "{m} м = □ см",
+   "fields": [
+    {
+     "answer": "mc",
+     "unit": "см"
+    }
+   ],
+   "explain": "1 м = 100 см.",
+   "mistakes": [
+    {
+     "answer": "m*10",
+     "msg": "1 метрде 100 сантиметр бар."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{mc} см = □ м",
+   "fields": [
+    {
+     "answer": "m",
+     "unit": "м"
+    }
+   ],
+   "explain": "100 см = 1 м."
+  },
+  {
+   "type": "number",
+   "text": "1 метрлік таспаны неше сантиметрге қысқартса, {t} дм қалады?",
+   "fields": [
+    {
+     "answer": "100-keep",
+     "unit": "см"
+    }
+   ],
+   "explain": "1 м = 100 см, {t} дм = {keep} см. 100 см − {keep} см."
+  },
+  {
+   "type": "number",
+   "text": "Жіптің ұзындығы {jd} дм {jc} см. Одан {cut} дм қиып алды. Неше сантиметр жіп қалды?",
+   "fields": [
+    {
+     "answer": "left",
+     "unit": "см"
+    }
+   ],
+   "explain": "{jd} дм {jc} см = {L} см, {cut} дм = {cc} см. {L} − {cc} = {left} см.",
+   "mistakes": [
+    {
+     "answer": "L-cut",
+     "msg": "Дециметрді сантиметрге айналдыр."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдік дұрыс?",
+   "options": [
+    "{m} м = {m}0 дм",
+    "{d} дм = {d}00 см",
+    "{m} м = {m}0 см",
+    "{d} дм {c} см = {c}{d} см"
+   ],
+   "answerIndex": "0"
+  }
+ ]
+}

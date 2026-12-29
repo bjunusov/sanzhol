@@ -1,0 +1,172 @@
+{
+ "id": "shd04-3",
+ "title": "Үш-төрт амалды ұзын өрнектің мәнін табу",
+ "source": "Grade 2 textbooks, shd04-3",
+ "params": {
+  "a": {
+   "int": [
+    60,
+    100
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    10,
+    40
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "b!==c",
+  "b*c-c<=9",
+  "(b*c-c)*d+h<=100",
+  "a-b*c+d<=100",
+  "b*d<=9",
+  "m*b*d+h<=100",
+  "e*m<=45",
+  "h>c",
+  "(b*c-c)*d+h<=90",
+  "a-b*c+d<=90",
+  "a-b-c+d<=100"
+ ],
+ "derive": {
+  "bc": "b*c",
+  "k": "b*c-c",
+  "kd": "(b*c-c)*d",
+  "r1": "(b*c-c)*d+h",
+  "abc": "a-b*c",
+  "r2": "a-b*c+d",
+  "w": "b+c",
+  "bd": "b*d",
+  "r3": "a-b*d",
+  "ed": "e*d",
+  "em": "e*m",
+  "r4": "e*m+c",
+  "x": "Math.floor(e*d/2)+1",
+  "y": "e*d-Math.floor(e*d/2)-1",
+  "r5": "h+e",
+  "r6": "h-c+e*d",
+  "mbd": "m*b*d",
+  "r7": "m*b*d+h"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Есепте: ({bc} − {c}) · {d} + {h}",
+   "answer": "(bc-c)*d+h",
+   "distractors": [
+    "bc-c*d+h",
+    "bc-c+d+h",
+    "(bc-c)*d",
+    "(bc-c)*d+h+10",
+    "(bc-c)*d+h-10"
+   ],
+   "hints": [
+    "Алдымен жақша ішіндегі амалды орында.",
+    "Көбейтудің орнына қосып жібердің.",
+    "Соңғы қосуды ұмыттың.",
+    "",
+    ""
+   ],
+   "explain": "{bc} − {c} = {k}, {k} · {d} = {kd}, {kd} + {h} = {r1}."
+  },
+  {
+   "type": "choice",
+   "text": "Есепте: {a} − {b} · {c} + {d}",
+   "answer": "a-b*c+d",
+   "distractors": [
+    "a-b-c+d",
+    "a-b*c-d",
+    "a-b*c",
+    "a-b*c+d+10"
+   ],
+   "hints": [
+    "Көбейтудің орнына азайтып жібердің.",
+    "Соңғы амал — қосу.",
+    "Соңғы қосуды ұмыттың.",
+    ""
+   ],
+   "explain": "{b} · {c} = {bc}, {a} − {bc} = {abc}, {abc} + {d} = {r2}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {a} − ({w} − {c}) · {d}",
+   "fields": [
+    {
+     "answer": "a-b*d"
+    }
+   ],
+   "explain": "{w} − {c} = {b}, {b} · {d} = {bd}, {a} − {bd} = {r3}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {ed} : {d} · {m} + {bc} : {b}",
+   "fields": [
+    {
+     "answer": "e*m+c"
+    }
+   ],
+   "explain": "{ed} : {d} = {e}, {e} · {m} = {em}, {bc} : {b} = {c}, {em} + {c} = {r4}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {h} + ({x} + {y}) : {d}",
+   "fields": [
+    {
+     "answer": "h+e"
+    }
+   ],
+   "explain": "{x} + {y} = {ed}, {ed} : {d} = {e}, {h} + {e} = {r5}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {h} − {bc} : ({w} − {c}) + {e} · {d}",
+   "fields": [
+    {
+     "answer": "h-c+e*d"
+    }
+   ],
+   "explain": "{w} − {c} = {b}, {bc} : {b} = {c}, {e} · {d} = {ed}. Солдан оңға: {h} − {c} + {ed} = {r6}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {m} · ({b} · {d}) + {h}",
+   "fields": [
+    {
+     "answer": "m*b*d+h"
+    }
+   ],
+   "explain": "{b} · {d} = {bd}, {m} · {bd} = {mbd}, {mbd} + {h} = {r7}."
+  }
+ ]
+}

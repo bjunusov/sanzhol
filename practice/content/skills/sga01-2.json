@@ -1,0 +1,480 @@
+{
+ "id": "sga01-2",
+ "title": "Графикалық модель бойынша санды табу",
+ "source": "Grade 2 textbooks, sga01-2",
+ "params": {
+  "t": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "t!==u"
+ ],
+ "derive": {
+  "S": "(x,on)=>{const p=[];for(let k=0;k<10;k++){p.push([x,k],[x+1,k],[x+1,k+1],[x,k+1]);}return on?p:[[0,0],[0,0],[0,0]];}",
+  "Q": "(x,y,on)=>on?[[x,y],[x+1,y],[x+1,y+1],[x,y+1]]:[[0,0],[0,0],[0,0]]",
+  "n": "10*t+u",
+  "r": "10*u+t",
+  "a": "10*t",
+  "b": "10*u"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Бір жолақта 10 шаршы бар. Суретте қандай сан көрсетілген?",
+   "answer": "n",
+   "distractors": [
+    "r",
+    "t<9?n+10:n-10",
+    "n-1",
+    "n+1",
+    "t+u"
+   ],
+   "explain": "{t} жолақ — {t} ондық. Тағы {u} шаршы. Барлығы {n}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "S(0+0*1.5,0<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+1*1.5,1<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+2*1.5,2<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+3*1.5,3<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+4*1.5,4<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+5*1.5,5<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+6*1.5,6<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+7*1.5,7<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+8*1.5,8<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(0/5)*1.5,(0%5)*1.5,0<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(1/5)*1.5,(1%5)*1.5,1<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(2/5)*1.5,(2%5)*1.5,2<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(3/5)*1.5,(3%5)*1.5,3<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(4/5)*1.5,(4%5)*1.5,4<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(5/5)*1.5,(5%5)*1.5,5<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(6/5)*1.5,(6%5)*1.5,6<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(7/5)*1.5,(7%5)*1.5,7<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(8/5)*1.5,(8%5)*1.5,8<u)",
+      "fill": true
+     }
+    ],
+    "alt": "Ондық жолақтар мен бірлік шаршылар"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Жолақтар — ондықтар. Жеке шаршылар — бірліктер. Неше ондық, неше бірлік бар?",
+   "fields": [
+    {
+     "label": "Ондық",
+     "answer": "t"
+    },
+    {
+     "label": "Бірлік",
+     "answer": "u"
+    }
+   ],
+   "explain": "{t} ондық, {u} бірлік.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "u",
+     "msg": "Ондық — ұзын жолақ."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "S(0+0*1.5,0<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+1*1.5,1<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+2*1.5,2<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+3*1.5,3<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+4*1.5,4<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+5*1.5,5<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+6*1.5,6<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+7*1.5,7<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+8*1.5,8<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(0/5)*1.5,(0%5)*1.5,0<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(1/5)*1.5,(1%5)*1.5,1<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(2/5)*1.5,(2%5)*1.5,2<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(3/5)*1.5,(3%5)*1.5,3<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(4/5)*1.5,(4%5)*1.5,4<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(5/5)*1.5,(5%5)*1.5,5<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(6/5)*1.5,(6%5)*1.5,6<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(7/5)*1.5,(7%5)*1.5,7<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(8/5)*1.5,(8%5)*1.5,8<u)",
+      "fill": true
+     }
+    ],
+    "alt": "Ондық жолақтар мен бірлік шаршылар"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суреттегі барлық шаршы саны қанша?",
+   "fields": [
+    {
+     "answer": "n"
+    }
+   ],
+   "explain": "Ондап сана, сосын бірлікті қос: {n}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t+u",
+     "msg": "Әр жолақта 10 шаршы бар."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "S(0+0*1.5,0<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+1*1.5,1<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+2*1.5,2<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+3*1.5,3<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+4*1.5,4<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+5*1.5,5<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+6*1.5,6<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+7*1.5,7<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+8*1.5,8<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(0/5)*1.5,(0%5)*1.5,0<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(1/5)*1.5,(1%5)*1.5,1<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(2/5)*1.5,(2%5)*1.5,2<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(3/5)*1.5,(3%5)*1.5,3<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(4/5)*1.5,(4%5)*1.5,4<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(5/5)*1.5,(5%5)*1.5,5<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(6/5)*1.5,(6%5)*1.5,6<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(7/5)*1.5,(7%5)*1.5,7<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(8/5)*1.5,(8%5)*1.5,8<u)",
+      "fill": true
+     }
+    ],
+    "alt": "Ондық жолақтар мен бірлік шаршылар"
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретке қай қосынды сәйкес келеді?",
+   "options": [
+    "{a} + {u}",
+    "{b} + {t}",
+    "{t} + {u}",
+    "{a} + {b}"
+   ],
+   "answerIndex": "0",
+   "explain": "{t} ондық — {a}. Тағы {u} бірлік: {a} + {u}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "S(0+0*1.5,0<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+1*1.5,1<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+2*1.5,2<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+3*1.5,3<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+4*1.5,4<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+5*1.5,5<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+6*1.5,6<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+7*1.5,7<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+8*1.5,8<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(0/5)*1.5,(0%5)*1.5,0<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(1/5)*1.5,(1%5)*1.5,1<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(2/5)*1.5,(2%5)*1.5,2<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(3/5)*1.5,(3%5)*1.5,3<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(4/5)*1.5,(4%5)*1.5,4<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(5/5)*1.5,(5%5)*1.5,5<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(6/5)*1.5,(6%5)*1.5,6<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(7/5)*1.5,(7%5)*1.5,7<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(8/5)*1.5,(8%5)*1.5,8<u)",
+      "fill": true
+     }
+    ],
+    "alt": "Ондық жолақтар мен бірлік шаршылар"
+   }
+  }
+ ]
+}
