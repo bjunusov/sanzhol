@@ -1,0 +1,185 @@
+{
+ "id": "wre06-1",
+ "title": "Түзу мен шеңбердің теңдеуінен коэффициентті, центр мен радиусты табу",
+ "source": "Grade 10 textbooks, wre06-1",
+ "params": {
+  "a": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    -6,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "R": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "A": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "B": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "C": {
+   "pick": [
+    -8,
+    -6,
+    -5,
+    -4,
+    -1,
+    1,
+    3,
+    4,
+    7
+   ]
+  },
+  "lk": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "lb": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "lk!==lb"
+ ],
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "cx": "(u,v)=>(u===0?'x²':'(x'+H.s(-u)+')²')+' + '+(v===0?'y²':'(y'+H.s(-v)+')²')",
+  "o1": "H.opt(cx(a,b)+' = '+R*R, cx(-a,-b)+' = '+R*R, cx(a,b)+' = '+R, cx(b,a)+' = '+R*R, cx(-a,-b)+' = '+R)",
+  "line": "H.P([A,'x'],[B,'y'],[C,''])+' = 0'",
+  "o2": "H.opt('k = '+H.q(-A,B), 'k = '+H.q(A,B), 'k = '+H.q(-B,A), 'k = '+H.q(-C,B), 'k = '+H.q(B,A), 'k = '+H.n(A), 'k = '+H.n(B), 'k = '+H.n(-A), 'k = '+H.q(C,B))",
+  "D": "-2*a",
+  "E": "-2*b",
+  "F": "a*a+b*b-R*R",
+  "circ": "H.P([1,'x²'],[1,'y²'],[D,'x'],[E,'y'],[F,''])+' = 0'",
+  "pt": "(u,v,r)=>'O('+H.n(u)+'; '+H.n(v)+'), R = '+r",
+  "o3": "H.opt(pt(a,b,R), pt(-a,-b,R), pt(a,b,R*R), pt(2*a,2*b,R), pt(b,a,R), pt(-a,-b,R*R))",
+  "ln": "(k,m)=>'y = '+H.P([k,'x'],[m,''])",
+  "o4": "H.opt(ln(lk,lb), ln(-lk,lb), ln(lk,-lb), ln(lb,lk), ln(-lk,-lb), ln(lk,lb+1))",
+  "g": "[[0,lb],[1,lb+lk]]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Центрі ({a}; {b}) нүктесінде жатқан, радиусы {R}-ге тең шеңбердің теңдеуін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Шеңбер теңдеуі: (x − x₀)² + (y − y₀)² = R². Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{line} түзуінің бұрыштық коэффициентін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y-ті өрнектейміз: y = kx + b. x-тің алдындағы коэффициент: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "{circ} теңдеуімен берілген шеңбердің центрі мен радиусын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Толық квадраттарға келтіреміз: (x − x₀)² + (y − y₀)² = R². Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте түзу салынған. Оның теңдеуі қайсы?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түзу Oy осін y = {lb} нүктесінде қиады, x бірлікке артқанда y {lk} өзгереді: {o4.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -7,
+     7
+    ],
+    "lines": [
+     {
+      "through": "g"
+     }
+    ]
+   }
+  }
+ ]
+}

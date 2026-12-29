@@ -1,0 +1,171 @@
+{
+ "id": "wre10-4",
+ "title": "Тригонометриялық теңдеуді түрлендіріп шешу",
+ "source": "Grade 10 textbooks, wre10-4",
+ "params": {
+  "c": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "half": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "tt": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "A": {
+   "pick": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "sq": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "al": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "pp": {
+   "pick": [
+    2,
+    4,
+    8
+   ]
+  },
+  "qq": {
+   "pick": [
+    1,
+    3,
+    5,
+    7
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "cc": "['(1/2)','−(1/2)','0'][c]",
+  "ang": "[[2,3],[1,3],[1,2]][c]",
+  "xa": "half===2?'(x/2)':'x'",
+  "X": "(a,b,per)=>'x = ±'+H.pi(a,b)+' + '+per",
+  "per1": "half===2?'2πn':'πn'",
+  "o1": "H.opt(X(ang[0]*half,ang[1]*2,per1), X(ang[0]*half,ang[1],per1), X((ang[1]-ang[0])*half||1,ang[1]*2,per1), X(ang[0]*half,ang[1]*2,half===2?'πn':'2πn'), X(ang[0]*half,ang[1]*4,per1), X(ang[0]*half,ang[1]*2,half===2?'4πn':'πn/2'))",
+  "co": "['√3/3','1','√3'][tt]",
+  "T": "tt",
+  "tsin": "['(√3/3)·','','√3·'][tt]",
+  "eq2": "A+'sin² x '+(s>0?'+ ':'− ')+tsin+'sin x·cos x + '+(A+1)+'cos² x − '+A+' = 0'",
+  "root": "H.pi([1,1,1][0]*(tt===0?1:tt===1?1:1), [3,4,6][tt])",
+  "sgn": "s>0?'−':''",
+  "o2": "H.opt('x = π/2 + πn; x = '+(s>0?'−':'')+H.pi(1,[3,4,6][tt])+' + πn', 'x = π/2 + πn; x = '+(s>0?'':'−')+H.pi(1,[3,4,6][tt])+' + πn', 'x = '+(s>0?'−':'')+H.pi(1,[3,4,6][tt])+' + πn', 'x = πn; x = '+(s>0?'−':'')+H.pi(1,[3,4,6][tt])+' + πn', 'x = π/2 + πn; x = '+(s>0?'−':'')+H.pi(1,[6,3,3][tt])+' + πn')",
+  "M": "(k)=>k===1?'':k",
+  "m1": "M(m)",
+  "m2": "2*m",
+  "m5": "5*m",
+  "eq3": "sq+'² '+M(m)+'x − '+sq+'² '+2*m+'x + '+sq+'² '+3*m+'x − '+sq+'² '+4*m+'x = 0'",
+  "Y": "(a,b)=>'x = '+H.pi(1,a)+' + '+H.pi(1,b).replace('π','πn')",
+  "Z": "(b)=>b===1?'x = πn':'x = πn/'+b",
+  "o3": "H.opt(Y(4*m,2*m)+'; '+Z(5*m), Y(4*m,2*m)+'; '+Z(m), Y(2*m,m)+'; '+Z(5*m), Y(4*m,2*m)+'; '+Z(2*m), Y(4*m,2*m), Z(5*m))",
+  "rad": "'√('+2*k+'x/(x² + '+k*k+')) + 1'",
+  "o4": "H.opt('x = '+k+', y = (1/4) + n/2', 'x = '+k+', y = (1/4) + n', 'x = −'+k+', y = (1/4) + n/2', 'x = '+k+', y = πn/2', 'x = '+k+', y = (1/2) + n', 'x = 1, y = π/4 + πn/2')",
+  "lhs": "k",
+  "d": "[6,4,3][al]",
+  "qs": "qq===1?'':qq",
+  "c2": "[[3,4],[1,2],[1,4]][al]",
+  "s2": "[[1,4],[1,2],[3,4]][al]",
+  "av": "H.red(pp*c2[0]*c2[0]*s2[1]-qq*s2[0]*c2[1]*c2[1], c2[1]*c2[1]*s2[1])",
+  "aS": "H.q(av[0],av[1])",
+  "o5": "H.opt('x = ±π/'+d+' + πn', 'x = ±π/'+d+' + 2πn', 'x = π/'+d+' + πn', 'x = ±π/'+[3,3,6][al]+' + πn', 'x = ±π/'+d+' + πn/2')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: sin⁴ {xa} − cos⁴ {xa} = {cc}.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "sin⁴t − cos⁴t = sin²t − cos²t = −cos 2t. Жауабы: {o1.0}, n ∈ Z."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {eq2}.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{A} = {A}(sin² x + cos² x) деп жазсақ, cos x жақша сыртына шығады. Жауабы: {o2.0}, n ∈ Z."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {eq3}.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Дәрежені төмендетіп, қосындыны көбейтіндіге айналдырсақ, cos {m2}x · sin {m5}x · sin {m1}x = 0 түріне келеді. Жауабы: {o3.0}, n ∈ Z."
+  },
+  {
+   "type": "text",
+   "text": "tg² π(x + y) + ctg² π(x + y) = {rad} теңдеуін шешіңдер (n ∈ Z).",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сол жағы ≥ 2, оң жағы ≤ 2. Теңдік тек x = {k} және tg² π(x + y) = 1 болғанда орындалады: {o4.0}."
+  }
+ ]
+}

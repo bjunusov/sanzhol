@@ -1,0 +1,219 @@
+{
+ "id": "wre13-3",
+ "title": "Функция графигіне жүргізілген жанаманың теңдеуін жазу",
+ "source": "Grade 10 textbooks, wre13-3",
+ "params": {
+  "m": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+   ]
+  },
+  "c": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "a": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "pm": {
+   "pick": [
+    [
+     1,
+     1,
+     2
+    ],
+    [
+     2,
+     3,
+     1
+    ],
+    [
+     3,
+     4,
+     1
+    ],
+    [
+     4,
+     2,
+     1
+    ],
+    [
+     6,
+     3,
+     1
+    ],
+    [
+     6,
+     2,
+     2
+    ],
+    [
+     8,
+     4,
+     1
+    ],
+    [
+     10,
+     5,
+     2
+    ],
+    [
+     2,
+     1,
+     3
+    ],
+    [
+     4,
+     1,
+     1
+    ]
+   ]
+  },
+  "bb": {
+   "pick": [
+    -3,
+    -2,
+    0,
+    1,
+    3,
+    4
+   ]
+  },
+  "hh": {
+   "pick": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     7,
+     5
+    ]
+   ]
+  }
+ },
+ "where": [
+  "pm[1]*pm[1]+bb!==2*pm[1]*pm[0]"
+ ],
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "ln": "(p,q,r,s)=>{const k=H.fc(p,q,'x');const [u,v]=H.red(r,s);const t=u===0?'':(u<0?' − ':' + ')+H.q(Math.abs(u),v);return 'y = '+k+t}",
+  "rad": "k+'x + '+m*m",
+  "o1": "H.opt(ln(k,2*m,m,1), ln(k,m,m,1), ln(k,2*m,m*m,1), ln(-k,2*m,m,1), ln(1,2*m,m,1), ln(k,2*m,-m,1))",
+  "y2": "'1/(x + '+a+')'+H.s(c)",
+  "o2": "H.opt(ln(-1,a*a,1+c*a,a), ln(1,a*a,1+c*a,a), ln(-1,a,1+c*a,a), ln(-1,a*a,c,1), ln(-1,a*a,1-c*a,a), ln(-1,a*a,1,a))",
+  "sk": "pm[0]",
+  "sm": "pm[1]",
+  "kk": "2*sm*pm[2]",
+  "slope": "pm[2]",
+  "x0n": "sm*sm-bb",
+  "x0": "H.red(sm*sm-bb,kk)",
+  "cst": "H.red(sm*kk-slope*(sm*sm-bb), kk)",
+  "f3": "'√('+kk+'x'+H.s(bb)+')'",
+  "par": "H.fc(slope,1,'x')+H.s(sk)",
+  "o3": "H.opt(ln(slope,1,cst[0],cst[1]), ln(slope,1,sm,1), ln(slope,1,sk,1), ln(slope,1,-cst[0],cst[1]), ln(slope,1,cst[0]+cst[1],cst[1]), ln(-slope,1,cst[0],cst[1]))",
+  "h": "hh[0]",
+  "u": "hh[1]",
+  "area": "(h*h-u*u)*(h-u)/4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = √({rad}) функциясының графигіне абсциссасы x₀ = 0 нүктесінде жүргізілген жанаманың теңдеуін жазыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y(0) = {m}, y′(0) = {k}/(2·{m}). Жанама: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "y = {y2} функциясының графигіне абсциссасы x₀ = 0 нүктесінде жүргізілген жанаманың теңдеуін жазыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = −1/(x + {a})², жанама y = y(0) + y′(0)·x: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f3} функциясының графигіне y = {par} түзуіне параллель жүргізілген жанаманың теңдеуін жазыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Параллель болғандықтан f′(x₀) = {slope}. Осыдан f(x₀) = {sm}. Жанама: {o3.0}."
+  },
+  {
+   "type": "number",
+   "text": "y = {h}·2x − x² параболасына екі жанама жүргізілген: біреуі абсциссасы x₀ = −{u} нүктесінде, екіншісі параболаның төбесінде. Осы екі жанама мен ордината осі шектеген үшбұрыштың ауданын табыңдар.",
+   "fields": [
+    {
+     "answer": "area"
+    }
+   ],
+   "explain": "Жанамалардың Oy осін қию нүктелері y = {u}² және y = {h}², қиылысу нүктесінің абсциссасы ({h} − {u})/2. Аудан: {area}."
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "id": "wre07-6",
+ "title": "Заңдылықпен берілген қосындының мәнін табу",
+ "source": "Grade 10 textbooks, wre07-6",
+ "params": {
+  "r": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "Nn": {
+   "int": [
+    51,
+    99
+   ]
+  },
+  "k": {
+   "pick": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    20
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    8,
+    30
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "r2": "r*r",
+  "nm": "Nn-1",
+  "nms": "H.sup(Nn-1)",
+  "np": "Nn+1",
+  "o1": "r===2 ? H.opt((Nn-1)+'·2'+H.sup(Nn)+' + 1', Nn+'·2'+H.sup(Nn)+' − 1', (Nn-1)+'·2'+H.sup(Nn)+' − 1', (Nn+1)+'·2'+H.sup(Nn)+' + 1', Nn+'·2'+H.sup(Nn-1)) : H.opt('('+(2*Nn-1)+'·3'+H.sup(Nn)+' + 1)/4', '('+(2*Nn+1)+'·3'+H.sup(Nn)+' − 1)/4', '('+(2*Nn-1)+'·3'+H.sup(Nn)+' − 1)/2', Nn+'·3'+H.sup(Nn)+' − 1', '('+(2*Nn-1)+'·3'+H.sup(Nn)+' − 1)/4')",
+  "k1": "k+1",
+  "o2": "H.opt('1 − 1/'+k1+'!', '1 − 1/'+k+'!', '1/'+k1+'!', '1 + 1/'+k1+'!', k+'/'+k1+'!')",
+  "o3": "H.opt(k1+'! − 1', k+'! − 1', k1+'!', k+'·'+k+'!', k1+'! + 1')",
+  "last": "1+(m-1)*d",
+  "nxt": "1+m*d",
+  "o4": "H.opt(H.q(m,nxt), H.q(m,last), H.q(1,nxt), H.q(m*d,nxt), H.q(m-1,nxt), H.q(m+1,nxt))",
+  "d1": "1+d",
+  "d2": "1+2*d"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "S = 1 + 2·{r} + 3·{r}² + 4·{r}³ + … + {Nn}·{r}{nms} қосындысының мәнін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{r}S − S айырымын құрсақ, геометриялық прогрессияның қосындысы шығады. S = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "1/2! + 2/3! + 3/4! + … + {k}/{k1}! қосындысының мәнін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "n/(n + 1)! = 1/n! − 1/(n + 1)!. Ортадағы мүшелер қысқарады: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "1·1! + 2·2! + 3·3! + … + {k}·{k}! қосындысының мәнін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "n·n! = (n + 1)! − n!. Ортадағы мүшелер қысқарады: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "1/(1·{d1}) + 1/({d1}·{d2}) + … + 1/({last}·{nxt}) қосындысының мәнін табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр бөлшекті 1/(a(a + {d})) = (1/{d})(1/a − 1/(a + {d})) түрінде жазамыз. Қосынды: (1/{d})(1 − 1/{nxt}) = {o4.0}."
+  }
+ ]
+}

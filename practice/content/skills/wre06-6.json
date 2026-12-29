@@ -1,0 +1,416 @@
+{
+ "id": "wre06-6",
+ "title": "График, жылжыту не шарт бойынша функцияның формуласын жазу",
+ "source": "Grade 10 textbooks, wre06-6",
+ "params": {
+  "base": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "v": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "sx": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sy": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "vx": {
+   "pick": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     -3
+    ],
+    [
+     2,
+     -2
+    ],
+    [
+     2,
+     -1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     -6
+    ],
+    [
+     3,
+     -5
+    ],
+    [
+     3,
+     -4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     3,
+     -2
+    ],
+    [
+     3,
+     -1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     4,
+     -6
+    ],
+    [
+     4,
+     -5
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     4,
+     -2
+    ],
+    [
+     4,
+     -1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     5,
+     -6
+    ],
+    [
+     5,
+     -5
+    ],
+    [
+     5,
+     -4
+    ],
+    [
+     5,
+     -3
+    ],
+    [
+     5,
+     -2
+    ],
+    [
+     5,
+     -1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ]
+  },
+  "gk": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "gh": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "gv": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "fx": {
+   "pick": [
+    2,
+    3,
+    -1,
+    4,
+    -2,
+    5
+   ]
+  },
+  "fk": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "fm": {
+   "pick": [
+    0,
+    2,
+    4
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "bs": "['y = '+k+'x²','y = '+k+'/x','y = '+k+'√x'][base]",
+  "xa": "(u)=>'x'+H.s(-u)",
+  "F": "(u,w)=>'y = '+[k+'('+xa(u)+')²', k+'/('+xa(u)+')', k+'√('+xa(u)+')'][base]+H.s(w)",
+  "dx": "sx*h",
+  "dy": "sy*v",
+  "wx": "sx>0?'оңға':'солға'",
+  "wy": "sy>0?'жоғары':'төмен'",
+  "o1": "H.opt(F(dx,dy), F(-dx,dy), F(dx,-dy), F(-dx,-dy), F(dy,dx))",
+  "m": "vx[0]",
+  "nn": "vx[1]",
+  "P2": "2*m",
+  "Q2": "m*m+nn",
+  "G": "(x)=>gk===0 ? Math.sqrt(x-gh)+gv : null",
+  "g1": "gk===0 ? Array.from({length:41},(_,i)=>{const t=i*Math.sqrt(8-gh)/40;return [gh+t*t, gv+t]}) : Array.from({length:40},(_,i)=>{const t=0.25*Math.pow((8-gh)/0.25,i/39);return [gh+t, gv+2/t]}).filter(z=>Math.abs(z[1])<=8)",
+  "g2": "gk===0 ? [] : Array.from({length:40},(_,i)=>{const t=0.25*Math.pow((8+gh)/0.25,i/39);return [gh-t, gv-2/t]}).filter(z=>Math.abs(z[1])<=8&&z[0]>=-8)",
+  "g2b": "gk===0 ? g1.slice(0,2) : g2",
+  "as1": "gk===0 ? g1.slice(0,2) : [[gh,-8],[gh,8]]",
+  "as2": "gk===0 ? g1.slice(0,2) : [[-8,gv],[8,gv]]",
+  "K": "(u,w)=>'y = '+(gk===0?'√('+xa(u)+')':'2/('+xa(u)+')')+H.s(w)",
+  "o3": "H.opt(K(gh,gv), K(-gh,gv), K(gh,-gv), K(-gh,-gv), K(gv,gh))",
+  "g_x": "1/(1-fx)",
+  "val": "(t,s2,s3)=>{ const x=[t,1], gx=[1,1-t], ggx=[t-1,t]; let n=0,d=1; for(const [z,sg] of [[x,1],[gx,s2],[ggx,s3]]){n=n*z[1]+sg*z[0]*d; d=d*z[1];} return [fk*n+fm*d, 2*d]; }",
+  "Q": "z=>H.q(z[0],z[1])",
+  "o4": "H.opt(Q(val(fx,-1,1)), Q(val(fx,1,1)), Q(val(fx,1,-1)), Q(val(fx,-1,-1)), Q([fk*fx+fm,2]), Q([val(fx,-1,1)[0]*2,val(fx,-1,1)[1]]))",
+  "rhs": "H.P([fk,'x'],[fm,''])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{bs} функциясының графигін Ox осі бойымен {wx} {h} бірлікке, Oy осі бойымен {wy} {v} бірлікке жылжытты. Шыққан графиктің формуласы қайсы?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Оңға a бірлік: x орнына x − a; жоғары b бірлік: + b. Жауабы: {o1.0}."
+  },
+  {
+   "type": "number",
+   "text": "y = x² − px + q параболасының төбесі ({m}; {nn}) нүктесінде. p мен q-ді табыңдар.",
+   "fields": [
+    {
+     "label": "p",
+     "answer": "P2"
+    },
+    {
+     "label": "q",
+     "answer": "Q2"
+    }
+   ],
+   "explain": "Төбенің абсциссасы p/2 = {m}, сондықтан p = {P2}. y({m}) = {nn} шартынан q = {Q2}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте жылжытылған түбір функциясының немесе гиперболаның графигі салынған. Оның формуласы қайсы?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Графиктің бастапқы нүктесі немесе асимптоталары жылжуды көрсетеді: {o3.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "as1",
+      "dashed": true
+     },
+     {
+      "points": "as2",
+      "dashed": true
+     },
+     {
+      "points": "g1"
+     },
+     {
+      "points": "g2b"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "x ≠ 0 және x ≠ 1 болатын барлық x үшін f(x) + f(1/(1 − x)) = {rhs} теңдігі орындалады. f({fx}) мәнін табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x орнына 1/(1 − x), одан кейін (x − 1)/x қойып, үш теңдеу аламыз. Бірінші мен үшіншіні қосып, екіншісін азайтып, 2f(x)-ті табамыз: f({fx}) = {o4.0}."
+  }
+ ]
+}
