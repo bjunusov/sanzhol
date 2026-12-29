@@ -8,10 +8,13 @@ const dir = path.join(__dirname, "..", "content");
 const S = JSON.parse(fs.readFileSync(path.join(dir, "sorting.json"), "utf8"));
 const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
 const registered = new Set(idx.grades.flatMap((g) => g.topics.flatMap((t) => t.skills.map((s) => s.id))));
+// Skills replaced by a deeper sorting are kept as a backup in content/archive/.
+const arch = path.join(dir, "archive");
+const archived = new Set(fs.existsSync(arch) ? fs.readdirSync(arch).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(fs.readFileSync(path.join(arch, f), "utf8")).topic.skills.map((s) => s.id)) : []);
 let current = 0, stale = [], todo = [], problems = [];
 for (const s of S.skills) {
   if (!s.generator) { todo.push(s); continue; }
-  if (!registered.has(s.generator)) problems.push(`${s.code}: generator ${s.generator} is not registered in content/index.json`);
+  if (!registered.has(s.generator) && !archived.has(s.generator)) problems.push(`${s.code}: generator ${s.generator} is not registered in content/index.json`);
   if (!fs.existsSync(path.join(dir, "skills", s.generator + ".json"))) problems.push(`${s.code}: file skills/${s.generator}.json is missing`);
   const built = new Set(s.builtFromIds || []), now = new Set(s.questionIds);
   const added = [...now].filter((x) => !built.has(x)), removed = [...built].filter((x) => !now.has(x));

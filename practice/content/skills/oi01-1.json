@@ -1,0 +1,114 @@
+{
+ "id": "oi01-1",
+ "title": "x + a = b және kx − b = c түріндегі қарапайым теңдеуді шешу",
+ "source": "oi01-1 (x + a = b және kx − b = c түріндегі қарапайым теңдеуді шешу)",
+ "params": {
+  "r0": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r1": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r2": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r3": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r4": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r5": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r6": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r7": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r8": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r9": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r10": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r11": {
+   "int": [
+    0,
+    720719
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const rs=[r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11];\nlet k=0;const pick=a=>a[rs[k++]%a.length];const int=(lo,hi)=>lo+rs[k++]%(hi-lo+1);\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(...a)=>a.reduce((x,y)=>N(x[0]*y[0],x[1]*y[1]),[1,1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(...a)=>a.reduce((x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]),[0,1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst W=(n)=>[n,1];\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst val=x=>x[0]/x[1];\nconst S=x=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst fr=(d,w)=>{const c=[];for(let n=1;n<d;n++)if(G(n,d)===1)c.push(n);return N((w||0)*d+pick(c),d)};\nconst good=(x,mn,md)=>x[0]>0&&x[0]<=mn&&x[1]<=md;\nconst no={ok:false};\nconst finish=(x,q,ex,cands,extra,show)=>{const sh=show||S;const out=[sh(x)];for(const c of cands.concat([P(x,[1,1]),M(x,[2,1]),V(x,[2,1]),P(x,[1,2]),P(x,[2,1])])){if(out.length===4)break;if(!c||!Number.isFinite(c[0])||!c[1]||c[0]<=0||c[1]>5000||c[0]>100000)continue;const s=sh(c);if(!out.includes(s))out.push(s)}return Object.assign({ok:true,x,q,ex,s0:out[0],s1:out[1],s2:out[2],s3:out[3]},extra||{})};\nconst ds=[2,3,4,5,6,8,9,10,12,15,16,18,20,24];\nconst form=int(0,3);\nif(form<2){const a=fr(pick(ds),0),b=fr(pick(ds),int(1,4));const x=Q(b,a);if(!good(x,200,40)||x[1]===1||a[1]===b[1])return no;\n const q=(form===0?S(a)+' + x':'x + '+S(a))+' = '+S(b);\n return finish(x,q,'Белгісіз қосылғышты табу үшін қосындыдан белгілі қосылғышты азайтамыз: x = '+S(b)+' − '+S(a)+' = '+S(x),[P(b,a),N(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])),V(b,a),M(b,a)]);}\nif(form===2){const d=pick([3,4,5,6,7,8,9]);const kk=fr(d,0),c=fr(d,0),m=pick([1,1,2,3]);const r=P(c,W(m)),x=V(r,kk);if(!good(x,60,9))return no;\n return finish(x,S(kk)+'x − '+m+' = '+S(c),'Алдымен '+S(kk)+'x = '+S(c)+' + '+m+' = '+S(r)+'. Сосын x = '+S(r)+' : '+S(kk)+' = '+S(x),[M(r,kk),V(Q(W(m),c),kk),r,V(c,kk)]);}\nconst kk=int(2,9),c=fr(pick([6,8,9,12,15,16,18,24]),0),m=int(1,6);const r=P(W(m),c),x=V(r,W(kk));if(!good(x,200,200))return no;\nreturn finish(x,kk+'x − '+S(c)+' = '+m,'Алдымен '+kk+'x = '+m+' + '+S(c)+' = '+S(r)+'. Сосын x = '+S(r)+' : '+kk+' = '+S(x),[V(Q(W(m),c),W(kk)),r,M(r,W(kk)),P(V(W(m),W(kk)),c)]);\n})().ok"
+ ],
+ "derive": {
+  "o": "(()=>{const rs=[r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11];\nlet k=0;const pick=a=>a[rs[k++]%a.length];const int=(lo,hi)=>lo+rs[k++]%(hi-lo+1);\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(...a)=>a.reduce((x,y)=>N(x[0]*y[0],x[1]*y[1]),[1,1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(...a)=>a.reduce((x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]),[0,1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst W=(n)=>[n,1];\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst val=x=>x[0]/x[1];\nconst S=x=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst fr=(d,w)=>{const c=[];for(let n=1;n<d;n++)if(G(n,d)===1)c.push(n);return N((w||0)*d+pick(c),d)};\nconst good=(x,mn,md)=>x[0]>0&&x[0]<=mn&&x[1]<=md;\nconst no={ok:false};\nconst finish=(x,q,ex,cands,extra,show)=>{const sh=show||S;const out=[sh(x)];for(const c of cands.concat([P(x,[1,1]),M(x,[2,1]),V(x,[2,1]),P(x,[1,2]),P(x,[2,1])])){if(out.length===4)break;if(!c||!Number.isFinite(c[0])||!c[1]||c[0]<=0||c[1]>5000||c[0]>100000)continue;const s=sh(c);if(!out.includes(s))out.push(s)}return Object.assign({ok:true,x,q,ex,s0:out[0],s1:out[1],s2:out[2],s3:out[3]},extra||{})};\nconst ds=[2,3,4,5,6,8,9,10,12,15,16,18,20,24];\nconst form=int(0,3);\nif(form<2){const a=fr(pick(ds),0),b=fr(pick(ds),int(1,4));const x=Q(b,a);if(!good(x,200,40)||x[1]===1||a[1]===b[1])return no;\n const q=(form===0?S(a)+' + x':'x + '+S(a))+' = '+S(b);\n return finish(x,q,'Белгісіз қосылғышты табу үшін қосындыдан белгілі қосылғышты азайтамыз: x = '+S(b)+' − '+S(a)+' = '+S(x),[P(b,a),N(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])),V(b,a),M(b,a)]);}\nif(form===2){const d=pick([3,4,5,6,7,8,9]);const kk=fr(d,0),c=fr(d,0),m=pick([1,1,2,3]);const r=P(c,W(m)),x=V(r,kk);if(!good(x,60,9))return no;\n return finish(x,S(kk)+'x − '+m+' = '+S(c),'Алдымен '+S(kk)+'x = '+S(c)+' + '+m+' = '+S(r)+'. Сосын x = '+S(r)+' : '+S(kk)+' = '+S(x),[M(r,kk),V(Q(W(m),c),kk),r,V(c,kk)]);}\nconst kk=int(2,9),c=fr(pick([6,8,9,12,15,16,18,24]),0),m=int(1,6);const r=P(W(m),c),x=V(r,W(kk));if(!good(x,200,200))return no;\nreturn finish(x,kk+'x − '+S(c)+' = '+m,'Алдымен '+kk+'x = '+m+' + '+S(c)+' = '+S(r)+'. Сосын x = '+S(r)+' : '+kk+' = '+S(x),[V(Q(W(m),c),W(kk)),r,M(r,W(kk)),P(V(W(m),W(kk)),c)]);\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {o.q}",
+   "options": [
+    "{o.s0}",
+    "{o.s1}",
+    "{o.s2}",
+    "{o.s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{o.ex}"
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {o.q}\nЖауабын қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "o.x[0]"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "o.x[1]"
+    }
+   ],
+   "explain": "{o.ex}"
+  }
+ ]
+}

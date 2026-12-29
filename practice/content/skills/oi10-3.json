@@ -1,0 +1,96 @@
+{
+ "id": "oi10-3",
+ "title": "Жақша алдында минус тұрған екі айнымалылы не бөлшек сызықты өрнекті ықшамдау",
+ "source": "OI10.3 (Бөлшектер, терең сұрыптау)",
+ "params": {
+  "sh": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "u1": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u2": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u3": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u4": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u5": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u6": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u7": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u8": {
+   "int": [
+    0,
+    99999
+   ]
+  }
+ },
+ "where": [
+  "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst D=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst NG=(x)=>[-x[0],x[1]];\nconst INV=(x)=>N(x[1],x[0]);\nconst ABS=(x)=>[Math.abs(x[0]),x[1]];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst CO=(q)=>{const l=[];for(let p=1;p<q;p++)if(G(p,q)===1)l.push(p);return l};\nconst PF=(u,fam)=>{const q=fam[u%fam.length];const c=CO(q);return [c[Math.floor(u/7)%c.length],q]};\nconst MX=(u,fam,lo,hi)=>{const f=PF(u,fam);const w=lo+Math.floor(u/53)%(hi-lo+1);return [w*f[1]+f[0],f[1]]};\nconst nice=(x,a,b)=>Math.abs(x[0])<=a&&x[1]<=b;\nconst FIN=(o,ans,wr,extra)=>{const s=S(ans);const l=[];for(const w of wr){if(!w||!Number.isFinite(w[0])||!Number.isFinite(w[1])||!w[1])continue;if(Math.abs(w[0])>100000||w[1]>100000)continue;const t=S(w);if(t!==s&&!l.includes(t))l.push(t)}\no.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.an=Math.abs(ans[0]);o.ad=ans[1];o.neg=ans[0]<0;o.ok=o.ok!==false&&l.length>=3&&ans[0]!==0;return o};\nconst PAD=(a)=>[INV(a[0]?a:[1,1]),P(a,[1,1]),N(a[0]+1,a[1]),N(a[0],a[1]+1),M(a,[2,1])];\n\nconst TM=(c,v,first)=>{const a=ABS(c);const body=v?((a[0]===1&&a[1]===1)?v:S(a)+v):S(a);return first?(c[0]<0?'−':'')+body:(c[0]<0?' − ':' + ')+body};\nconst LIN=(l)=>{const t=l.filter(x=>x[0][0]!==0);return t.length?t.map((x,i)=>TM(x[0],x[1],!i)).join(''):'0'};\nconst LF=(o,terms,cands)=>{const s=LIN(terms);const l=[];for(const c of cands){if(c.some(x=>x[0][1]>600||Math.abs(x[0][0])>6000))continue;const t=LIN(c);if(t!==s&&!l.includes(t))l.push(t)}o.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.ok=o.ok!==false&&l.length>=3;return o};\nconst V2=(t,i,f)=>t.map((x,j)=>j===i?[f(x[0]),x[1]]:x);\nconst SIGNS=(t)=>t.map((x,i)=>V2(t,i,NG));\n\nlet o={},terms,cands;\nif(sh<2){const set=[[3,4,5,7],[4,7,9,14],[5,6,8,9],[7,8,9,12]][u1%4];\n const k=PF(u2,[9,15,21,28,14,35]),c=PF(u3,[8,16,36,12,24]),e=PF(u4,[6,8,12,4,9]);\n const v=sh===0?'x':'y';const s=sh===0?-1:1;\n o.e=sh===0?'−'+S(k)+' · ('+S(c)+' − x) − (x + '+S(e)+')':'−'+S(k)+' · ('+S(c)+' + y) − ('+S(e)+' + y)';\n const kc=M(k,c);const cv=sh===0?Q(k,[1,1]):NG(P(k,[1,1]));const c0=NG(P(kc,e));terms=[[cv,v],[c0,'']];\n o.ex='Жақшаларды ашамыз: −'+S(kc)+(sh===0?' + '+S(k)+'x − x − ':' − '+S(k)+'y − y − ')+S(e)+'.';\n cands=[[[sh===0?NG(P(k,[1,1])):Q(k,[1,1]),v],[c0,'']],[[cv,v],[Q(e,kc),'']],[[cv,v],[Q(kc,e),'']],[[sh===0?P(k,[1,1]):Q([1,1],k),v],[c0,'']],[[cv,v],[NG(P(c,e)),'']]];\n o.ok=nice(cv,60,40)&&nice(c0,400,300);o.xn=Math.abs(cv[0]);o.xd=cv[1];o.v=v;\n}else{const L=[[2,4,6],[2,3,6],[3,4,6],[2,6,4],[4,6,3],[5,2,10]][u1%6];\n const a=1+u2%5,b=1+u3%5,c=1+u4%6,d=1+u5%4,f=1+u6%5,g=1+u7%5,h=1+u8%5;const t=(n)=>n===1?'':n;\n o.e='('+t(a)+'x + '+t(b)+'y + '+c+') : '+L[0]+' − ('+t(d)+'x − '+t(f)+'y) : '+L[1]+' − ('+t(g)+'x + '+t(h)+'y + 1) : '+L[2];\n const cx=Q(Q(N(a,L[0]),N(d,L[1])),N(g,L[2])),cy=Q(P(N(b,L[0]),N(f,L[1])),N(h,L[2])),c0=Q(N(c,L[0]),N(1,L[2]));terms=[[cx,'x'],[cy,'y'],[c0,'']];\n o.ex='Бөлшек алдындағы минус алымның барлық таңбасын өзгертеді. x: '+S(cx)+', y: '+S(cy)+', сан: '+S(c0)+'.';\n const cy2=Q(Q(N(b,L[0]),N(f,L[1])),N(h,L[2])),cy3=P(P(N(b,L[0]),N(f,L[1])),N(h,L[2])),c2=P(N(c,L[0]),N(1,L[2]));\n cands=[[[cx,'x'],[cy2,'y'],[c0,'']],[[cx,'x'],[cy,'y'],[c2,'']],[[cx,'x'],[cy3,'y'],[c0,'']],[[cx,'x'],[cy3,'y'],[c2,'']],[[P(Q(N(a,L[0]),N(d,L[1])),N(g,L[2])),'x'],[cy,'y'],[c0,'']]];\n o.ok=cx[0]!==0&&cy[0]!==0&&c0[0]!==0;o.xn=Math.abs(cx[0]);o.xd=cx[1];o.v='x';\n}\nreturn LF(o,terms,cands);\n})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst D=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst NG=(x)=>[-x[0],x[1]];\nconst INV=(x)=>N(x[1],x[0]);\nconst ABS=(x)=>[Math.abs(x[0]),x[1]];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst CO=(q)=>{const l=[];for(let p=1;p<q;p++)if(G(p,q)===1)l.push(p);return l};\nconst PF=(u,fam)=>{const q=fam[u%fam.length];const c=CO(q);return [c[Math.floor(u/7)%c.length],q]};\nconst MX=(u,fam,lo,hi)=>{const f=PF(u,fam);const w=lo+Math.floor(u/53)%(hi-lo+1);return [w*f[1]+f[0],f[1]]};\nconst nice=(x,a,b)=>Math.abs(x[0])<=a&&x[1]<=b;\nconst FIN=(o,ans,wr,extra)=>{const s=S(ans);const l=[];for(const w of wr){if(!w||!Number.isFinite(w[0])||!Number.isFinite(w[1])||!w[1])continue;if(Math.abs(w[0])>100000||w[1]>100000)continue;const t=S(w);if(t!==s&&!l.includes(t))l.push(t)}\no.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.an=Math.abs(ans[0]);o.ad=ans[1];o.neg=ans[0]<0;o.ok=o.ok!==false&&l.length>=3&&ans[0]!==0;return o};\nconst PAD=(a)=>[INV(a[0]?a:[1,1]),P(a,[1,1]),N(a[0]+1,a[1]),N(a[0],a[1]+1),M(a,[2,1])];\n\nconst TM=(c,v,first)=>{const a=ABS(c);const body=v?((a[0]===1&&a[1]===1)?v:S(a)+v):S(a);return first?(c[0]<0?'−':'')+body:(c[0]<0?' − ':' + ')+body};\nconst LIN=(l)=>{const t=l.filter(x=>x[0][0]!==0);return t.length?t.map((x,i)=>TM(x[0],x[1],!i)).join(''):'0'};\nconst LF=(o,terms,cands)=>{const s=LIN(terms);const l=[];for(const c of cands){if(c.some(x=>x[0][1]>600||Math.abs(x[0][0])>6000))continue;const t=LIN(c);if(t!==s&&!l.includes(t))l.push(t)}o.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.ok=o.ok!==false&&l.length>=3;return o};\nconst V2=(t,i,f)=>t.map((x,j)=>j===i?[f(x[0]),x[1]]:x);\nconst SIGNS=(t)=>t.map((x,i)=>V2(t,i,NG));\n\nlet o={},terms,cands;\nif(sh<2){const set=[[3,4,5,7],[4,7,9,14],[5,6,8,9],[7,8,9,12]][u1%4];\n const k=PF(u2,[9,15,21,28,14,35]),c=PF(u3,[8,16,36,12,24]),e=PF(u4,[6,8,12,4,9]);\n const v=sh===0?'x':'y';const s=sh===0?-1:1;\n o.e=sh===0?'−'+S(k)+' · ('+S(c)+' − x) − (x + '+S(e)+')':'−'+S(k)+' · ('+S(c)+' + y) − ('+S(e)+' + y)';\n const kc=M(k,c);const cv=sh===0?Q(k,[1,1]):NG(P(k,[1,1]));const c0=NG(P(kc,e));terms=[[cv,v],[c0,'']];\n o.ex='Жақшаларды ашамыз: −'+S(kc)+(sh===0?' + '+S(k)+'x − x − ':' − '+S(k)+'y − y − ')+S(e)+'.';\n cands=[[[sh===0?NG(P(k,[1,1])):Q(k,[1,1]),v],[c0,'']],[[cv,v],[Q(e,kc),'']],[[cv,v],[Q(kc,e),'']],[[sh===0?P(k,[1,1]):Q([1,1],k),v],[c0,'']],[[cv,v],[NG(P(c,e)),'']]];\n o.ok=nice(cv,60,40)&&nice(c0,400,300);o.xn=Math.abs(cv[0]);o.xd=cv[1];o.v=v;\n}else{const L=[[2,4,6],[2,3,6],[3,4,6],[2,6,4],[4,6,3],[5,2,10]][u1%6];\n const a=1+u2%5,b=1+u3%5,c=1+u4%6,d=1+u5%4,f=1+u6%5,g=1+u7%5,h=1+u8%5;const t=(n)=>n===1?'':n;\n o.e='('+t(a)+'x + '+t(b)+'y + '+c+') : '+L[0]+' − ('+t(d)+'x − '+t(f)+'y) : '+L[1]+' − ('+t(g)+'x + '+t(h)+'y + 1) : '+L[2];\n const cx=Q(Q(N(a,L[0]),N(d,L[1])),N(g,L[2])),cy=Q(P(N(b,L[0]),N(f,L[1])),N(h,L[2])),c0=Q(N(c,L[0]),N(1,L[2]));terms=[[cx,'x'],[cy,'y'],[c0,'']];\n o.ex='Бөлшек алдындағы минус алымның барлық таңбасын өзгертеді. x: '+S(cx)+', y: '+S(cy)+', сан: '+S(c0)+'.';\n const cy2=Q(Q(N(b,L[0]),N(f,L[1])),N(h,L[2])),cy3=P(P(N(b,L[0]),N(f,L[1])),N(h,L[2])),c2=P(N(c,L[0]),N(1,L[2]));\n cands=[[[cx,'x'],[cy2,'y'],[c0,'']],[[cx,'x'],[cy,'y'],[c2,'']],[[cx,'x'],[cy3,'y'],[c0,'']],[[cx,'x'],[cy3,'y'],[c2,'']],[[P(Q(N(a,L[0]),N(d,L[1])),N(g,L[2])),'x'],[cy,'y'],[c0,'']]];\n o.ok=cx[0]!==0&&cy[0]!==0&&c0[0]!==0;o.xn=Math.abs(cx[0]);o.xd=cx[1];o.v='x';\n}\nreturn LF(o,terms,cands);\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңыз: {R.e}",
+   "options": [
+    "{R.o0}",
+    "{R.o1}",
+    "{R.o2}",
+    "{R.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{R.ex} Жауабы: {R.o0}."
+  },
+  {
+   "type": "number",
+   "text": "Өрнекті ықшамдаңыз: {R.e}\nЖауаптағы {R.v} алдындағы коэффициенттің модулін (таңбасыз) қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Коэффициент алымы",
+     "answer": "R.xn"
+    },
+    {
+     "label": "Коэффициент бөлімі",
+     "answer": "R.xd"
+    }
+   ],
+   "explain": "{R.ex} Жауабы: {R.o0}."
+  }
+ ]
+}
