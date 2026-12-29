@@ -312,3 +312,9 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Separate tile "11-сынып ҚГБ": 14 chapters `g11h-1..14`. 25 new skills (ids `z*`); everything else reuses existing skills.
 - Map (ids only): `practice/content/proposals/books-g11s-map.json`. New generators had an independent answer check.
 - Open: new Kazakh wording needs a native check; some book self-test questions have no correct option or broken data.
+
+## Grade 4 (built 2026-12-29; Акпаева 2023, Kazakh)
+- 4-сынып tile, 14 chapters `g4-1..14`, 135 new skills (ids `u*`), plus reused older skills. Map (ids only): `practice/content/proposals/books-g4-map.json`.
+- Every batch got a separate answer check. Open puzzles, drawing and "make up your own problem" tasks are not asked.
+- Open: new Kazakh wording needs a native check (clock phrases especially); several book exercises are misprinted or unsolvable.
+- `practice/figure.js` can clip shape side labels of about 5+ characters (platform file, not changed here).

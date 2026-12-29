@@ -1,0 +1,182 @@
+{
+ "id": "umc03-1",
+ "title": "Бөліндіде неше цифр болатынын анықтау",
+ "source": "4-сынып, umc03-1",
+ "params": {
+  "A": {
+   "int": [
+    10002,
+    999999
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "B": {
+   "int": [
+    10000,
+    999999
+   ],
+   "step": 10
+  },
+  "m": {
+   "pick": [
+    12,
+    18,
+    24,
+    32,
+    36,
+    45,
+    50,
+    64,
+    75,
+    86
+   ]
+  },
+  "C": {
+   "int": [
+    100000,
+    999999
+   ],
+   "step": 100
+  },
+  "n": {
+   "pick": [
+    125,
+    148,
+    200,
+    236,
+    320,
+    415,
+    500,
+    640
+   ]
+  },
+  "X": {
+   "int": [
+    1000,
+    9999
+   ],
+   "step": 5
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "Y": {
+   "int": [
+    1000,
+    99999
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "A": "A-A%a",
+  "B": "B-B%m",
+  "C": "C-C%n",
+  "X": "X-X%k",
+  "Y": "Y-Y%w",
+  "cA": "String(Math.floor(A/a)).length",
+  "cB": "String(Math.floor(B/m)).length",
+  "cC": "String(Math.floor(C/n)).length",
+  "fA": "Number(String(A).slice(0,String(a).length))>=a?Number(String(A).slice(0,String(a).length)):Number(String(A).slice(0,String(a).length+1))",
+  "fB": "Number(String(B).slice(0,String(m).length))>=m?Number(String(B).slice(0,String(m).length)):Number(String(B).slice(0,String(m).length+1))",
+  "fpB": "Number(String(B).slice(0,String(m).length))>=m?Number(String(B).slice(0,String(m).length)):Number(String(B).slice(0,String(m).length+1))",
+  "posA": "String(A).length-String(fA).length",
+  "cx": "String(Math.floor(X/k)).length",
+  "cy": "String(Math.floor(Y/w)).length"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Бөлуді орындамай анықта: {A} : {a} бөліндісінде неше цифр болады?",
+   "answer": "cA",
+   "distractors": [
+    "cA-1",
+    "cA+1",
+    "cA+2",
+    "cA-2"
+   ],
+   "explain": "Бірінші толымсыз бөлінгіш {fA}. Одан кейін тағы {posA} цифр бар, сондықтан бөліндіде 1 + {posA} = {cA} цифр.",
+   "unit": "цифр"
+  },
+  {
+   "type": "choice",
+   "text": "Бөлуді орындамай анықта: {B} : {m} бөліндісінде неше цифр болады?",
+   "answer": "cB",
+   "distractors": [
+    "cB-1",
+    "cB+1",
+    "cB+2",
+    "cB-2"
+   ],
+   "explain": "Бірінші толымсыз бөлінгіш {fB}. Цифр саны: {cB}.",
+   "unit": "цифр"
+  },
+  {
+   "type": "number",
+   "text": "{C} : {n} бөліндісі неше цифрлы сан болады?",
+   "fields": [
+    {
+     "answer": "cC",
+     "unit": "цифр"
+    }
+   ],
+   "explain": "Бірінші толымсыз бөлінгішті анықтап, қалған цифрларды санаймыз: {cC}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "cC+1",
+     "msg": "Бірінші толымсыз бөлінгіш бөлгіштен кіші болмауы керек."
+    },
+    {
+     "field": 0,
+     "answer": "String(C).length",
+     "msg": "Бөлінгіштегі цифрлар емес, бөліндідегі цифрлар керек."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "{B} : {m} бөлуінде бірінші толымсыз бөлінгішті тап.",
+   "answer": "fpB",
+   "distractors": [
+    "Math.floor(fpB/10)",
+    "Number(String(B).slice(0,String(fpB).length+1))",
+    "fpB+10",
+    "fpB+1"
+   ],
+   "explain": "Бірінші толымсыз бөлінгіш: {fpB}.",
+   "hints": [
+    "Бұл сан бөлгіштен кіші.",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай бөліндінің мәнінде цифр көбірек?",
+   "options": [
+    "{X} : {k}",
+    "{Y} : {w}",
+    "Цифр саны бірдей"
+   ],
+   "answerIndex": "cx>cy?0:(cy>cx?1:2)",
+   "explain": "Біріншісінде {cx} цифр, екіншісінде {cy} цифр.",
+   "shuffle": false
+  }
+ ]
+}

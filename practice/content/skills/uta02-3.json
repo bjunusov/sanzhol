@@ -1,0 +1,238 @@
+{
+ "id": "uta02-3",
+ "title": "Үшбұрыштың белгісіз бұрышын табу",
+ "source": "Grade 4 textbooks, uta02-3",
+ "params": {
+  "a": {
+   "int": [
+    25,
+    110
+   ],
+   "step": 5
+  },
+  "b": {
+   "int": [
+    25,
+    90
+   ],
+   "step": 5
+  },
+  "x": {
+   "pick": [
+    "a",
+    "b",
+    "d",
+    "x"
+   ]
+  },
+  "r": {
+   "int": [
+    20,
+    70
+   ]
+  }
+ },
+ "where": [
+  "a+b<=150",
+  "a+b>=60",
+  "a!==b",
+  "r!==45",
+  "a+b!==95",
+  "a+b!==90"
+ ],
+ "derive": {
+  "g": "180-a-b",
+  "s": "a+b",
+  "X": "10*Math.sin(b*Math.PI/180)/Math.sin((a+b)*Math.PI/180)*Math.cos(a*Math.PI/180)",
+  "Y": "10*Math.sin(b*Math.PI/180)/Math.sin((a+b)*Math.PI/180)*Math.sin(a*Math.PI/180)",
+  "r2": "90-r"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Транспортирсіз {x} бұрышының шамасын тап.",
+   "fields": [
+    {
+     "answer": "g",
+     "label": "{x} =",
+     "unit": "°"
+    }
+   ],
+   "explain": "Үшбұрыш бұрыштарының қосындысы 180°. {x} = 180° − {a}° − {b}° = {g}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a+b",
+     "msg": "Бұл екі бұрыштың қосындысы. Оны 180°-тан азайт."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "X",
+        "Y"
+       ]
+      ],
+      "fill": true,
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "label": "{a}°",
+      "size": 20
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-b",
+      "to": 180,
+      "label": "{b}°",
+      "size": 20
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "X",
+       "Y"
+      ],
+      "from": "180+a",
+      "to": "360-b",
+      "label": "{x}",
+      "size": 20
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "ABC үшбұрышында A бұрышы {a}°, B бұрышы {b}°. C бұрышы неше градус?",
+   "answer": "g",
+   "distractors": [
+    "a+b",
+    "180-a-b+10",
+    "360-a-b"
+   ],
+   "hints": [
+    "Қосындыны 180°-тан азайт.",
+    "Азайтуды қайта тексер.",
+    "Үшбұрышта қосынды 180°."
+   ],
+   "explain": "C = 180° − ({a}° + {b}°) = {g}°.",
+   "unit": "°"
+  },
+  {
+   "type": "number",
+   "text": "Тікбұрышты үшбұрыштың бір сүйір бұрышы {r}°. Екінші сүйір бұрышы неше градус?",
+   "fields": [
+    {
+     "answer": "r2",
+     "unit": "°"
+    }
+   ],
+   "explain": "180° − 90° − {r}° = {r2}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "180-r",
+     "msg": "Тік бұрышты (90°) да азайт."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        "10*Math.tan(r*Math.PI/180)"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-r",
+      "to": 180,
+      "label": "{r}°"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       "10*Math.tan(r*Math.PI/180)"
+      ],
+      "from": 270,
+      "to": "360-r",
+      "label": "?",
+      "size": 20
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Үшбұрыштың екі бұрышы {a}° және {b}°. Осы екі бұрыштың қосындысы мен үшінші бұрышты тап.",
+   "fields": [
+    {
+     "label": "Қосындысы",
+     "unit": "°",
+     "answer": "s"
+    },
+    {
+     "label": "Үшінші бұрыш",
+     "unit": "°",
+     "answer": "g"
+    }
+   ],
+   "explain": "{a}° + {b}° = {s}°. 180° − {s}° = {g}°."
+  }
+ ]
+}
