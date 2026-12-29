@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — мұғалім кабинеті</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input,.row textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
+  table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e5ebf2;padding:6px 8px;text-align:left;font-size:15px}th{background:#f2f6fb}
+  .err{color:#c0392b}.ok{color:#2fa35b}
+  #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:14px;z-index:50}#sheet.open{display:block}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lc{border:2px dashed #7a8794;border-radius:10px;padding:10px 14px;break-inside:avoid;font-size:15px;line-height:1.5}.lc b.big{font-size:22px;letter-spacing:.05em}
+  @media print{.top,#app,.noprint,#tnav{display:none!important}#sheet.open{position:static;padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">мұғалім кабинеті</span></header>
+<main id="app"><h1>👩‍🏫 Мұғалім кабинеті</h1><div id="out"><p class="sub">Жүктелуде…</p></div></main>
+<div id="sheet"></div>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NK = "sanzhol.acct.names"; // student id -> name, kept only in THIS browser unless the teacher chooses to save names in the cloud
+const names = () => { try { return JSON.parse(localStorage.getItem(NK)) || {}; } catch (e) { return {}; } };
+const setName = (id, n) => { const m = names(); m[id] = n; localStorage.setItem(NK, JSON.stringify(m)); };
+const OUT = $("out");
+const msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
+
+function loginForm(note) {
+  OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">E-mail және құпиясөз (кемінде 8 таңба). Алғаш рет келсеңіз «Тіркелу» басыңыз.</p>
+    <div class="row"><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="құпиясөз" autocomplete="current-password"></div>
+    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button></div><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
+  const go = async (fn) => { const e = $("em").value.trim(), p = $("pw").value; if (!e || p.length < 8) return msg("E-mail мен 8+ таңбалы құпиясөз керек", 1);
+    try { if (fn === "up") { const r = await AuthAPI.signUp(e, p); if (r === "confirm") return msg("Поштаңызға хат жіберілді: ішіндегі сілтемені басып, кейін «Кіру» басыңыз.", 0); } else await AuthAPI.signIn(e, p); start(); }
+    catch (x) { msg(/Invalid login/i.test(x.message) ? "E-mail немесе құпиясөз дұрыс емес (немесе пошта расталмаған)" : /already/i.test(x.message) ? "Бұл e-mail тіркелген — «Кіру» басыңыз" : "Қате: " + x.message, 1); } };
+  $("in").onclick = () => go("in"); $("up").onclick = () => go("up");
+}
+function setupForm() {
+  OUT.innerHTML = `<div class="card"><h2>Алғашқы баптау</h2><p class="sub">Орталығыңыздың атын және өз атыңызды жазыңыз. Сіз осы орталықтың әкімшісі боласыз.</p>
+    <div class="row"><input id="sn" placeholder="Орталық / мектеп атауы" style="min-width:260px"><input id="nm" placeholder="Сіздің атыңыз"></div>
+    <div class="row"><button class="dbtn solid" id="go">Жалғастыру</button><button class="dbtn" id="so">Шығу</button></div><p id="m"></p></div>`;
+  $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
+  $("go").onclick = async () => { try { await AuthAPI.rpc("acct_setup", { p_school: $("sn").value, p_name: $("nm").value }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
+}
+function home(d) {
+  const nm = names();
+  OUT.innerHTML = `<p class="sub">🏫 <b>${esc(d.me.school)}</b> · ${esc(d.me.name)} (${d.me.role === "admin" ? "әкімші" : "мұғалім"}) · ${esc(AuthAPI.email())} <button class="dbtn" id="so" style="margin-left:10px">Шығу</button></p>
+    <div class="card"><h2>Топтар</h2><div class="row"><input id="gn" placeholder="Топ атауы, мыс. 7А" maxlength="40"><button class="dbtn solid" id="ga">+ Топ қосу</button></div><p id="m"></p></div>
+    ${d.groups.map((g) => `<div class="card" data-g="${g.id}"><h2>${esc(g.name)} <small class="sub">(${g.students.length} оқушы)</small></h2>
+      ${g.students.length ? `<table><tr><th>№</th><th>Аты</th><th>Логин</th><th>Алғашқы код</th><th>Күйі</th></tr>${g.students.map((s) => `<tr><td>${s.num}</td><td>${esc(s.name || nm[s.id] || "—")}</td><td><b>${esc(s.username)}</b></td><td>${s.claimed ? "—" : esc(s.activation)}</td><td>${s.claimed ? "✅ кірді" : "күтуде"}</td></tr>`).join("")}</table>
+        <div class="row"><button class="dbtn" data-print="${g.id}">🖨 Логин карталарын басып шығару</button></div>` : '<p class="sub">Әзірге оқушы жоқ.</p>'}
+      <details><summary><b>Оқушылар қосу</b></summary><p class="sub">Әр жолға бір оқушының аты. Аттар бұлтқа жіберілмейді — тек осы компьютерде сақталады және карталарға басылады.</p>
+        <textarea rows="6" style="width:100%;box-sizing:border-box" placeholder="Айгүл Нұрланқызы&#10;Асхат Бекұлы&#10;…" data-ta="${g.id}"></textarea>
+        <label class="sub"><input type="checkbox" data-keep="${g.id}"> Аттарды бұлтта да сақтау (заңгер тексергеннен кейін ғана)</label>
+        <div class="row"><button class="dbtn solid" data-add="${g.id}">Қосу</button></div></details></div>`).join("")}`;
+  $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
+  $("ga").onclick = async () => { const n = $("gn").value.trim(); if (!n) return; try { await AuthAPI.rpc("acct_group_add", { p_name: n }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
+  OUT.querySelectorAll("[data-add]").forEach((b) => (b.onclick = async () => {
+    const gid = b.dataset.add, lines = OUT.querySelector(`[data-ta="${gid}"]`).value.split("\n").map((x) => x.trim()).filter(Boolean), keep = OUT.querySelector(`[data-keep="${gid}"]`).checked;
+    if (!lines.length) return msg("Алдымен аттарын жазыңыз", 1); if (lines.length > 60) return msg("Бір рет ең көбі 60 оқушы", 1);
+    try { const r = await AuthAPI.rpc("acct_roster_add", { p_group: gid, p_count: lines.length, p_names: keep ? lines : null }); r.forEach((s, i) => setName(s.id, lines[i])); start(); } catch (e) { msg("Қате: " + e.message, 1); }
+  }));
+  OUT.querySelectorAll("[data-print]").forEach((b) => (b.onclick = () => printCards(d, b.dataset.print)));
+}
+function printCards(d, gid) {
+  const g = d.groups.find((x) => x.id === gid), nm = names(), base = location.href.replace(/account\.html.*$/, "");
+  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" onclick="window.print()">🖨 Басып шығару</button><button class="dbtn" id="cx">Жабу</button><span class="sub">Карталарды кесіп оқушыларға беріңіз. Алғашқы код тек бір рет қолданылады.</span></div>
+    <div class="cards">${g.students.filter((s) => !s.claimed).map((s) => `<div class="lc"><b>Санжол</b> · ${esc(d.me.school)} · ${esc(g.name)}<br>👤 ${esc(s.name || nm[s.id] || "№" + s.num)}<br>Логин: <b class="big">${esc(s.username)}</b><br>Алғашқы код: <b class="big">${esc(s.activation)}</b><br><small>${esc(base)}</small></div>`).join("")}</div>`;
+  $("sheet").classList.add("open"); $("cx").onclick = () => $("sheet").classList.remove("open");
+}
+async function start() {
+  if (!AuthAPI.ok) return (OUT.innerHTML = '<p class="err">Бұлт баптауы жоқ.</p>');
+  if (!AuthAPI.signedIn()) return loginForm();
+  try { const d = await AuthAPI.rpc("acct_overview"); if (!d) { const me = await AuthAPI.rpc("acct_me"); if (!me) return setupForm(); OUT.innerHTML = '<p class="err">Бұл аккаунт мұғалім емес.</p>'; return; } home(d); }
+  catch (e) { if (/not signed in|JWT/i.test(e.message)) { AuthAPI.signOut(); loginForm(); } else OUT.innerHTML = `<p class="err">Қате: ${esc(e.message)}</p>`; }
+}
+start();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
