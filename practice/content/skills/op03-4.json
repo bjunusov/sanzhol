@@ -1,0 +1,58 @@
+{
+ "id": "op03-4",
+ "title": "Екі тобында да таңбалары әртүрлі екі әріпті мүшелерді біріктіру",
+ "source": "OP03.4 (Екі тобында да таңбалары әртүрлі екі әріпті мүшелерді біріктіру)",
+ "params": {},
+ "derive": {
+  "L": "(() => {\n  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));\n  const P = (x) => x[R(0, x.length - 1)];\n  const SH = (x) => x.map((e) => [Math.random(), e]).sort((a, b) => a[0] - b[0]).map((e) => e[1]);\n  const r4 = (x) => Math.round(x * 10000) / 10000;\n  const num = (x) => String(r4(x)).replace(\"-\", \"−\").replace(\".\", \",\");\n  const body = (c, v) => (v && Math.abs(c) === 1 ? v : num(Math.abs(c)) + v);\n  const str = (t) => (t.length ? t.map((x, i) => (i ? (x[0] < 0 ? \" − \" : \" + \") : x[0] < 0 ? \"−\" : \"\") + body(x[0], x[1])).join(\"\") : \"0\");\n  const comb = (t) => {\n    const keys = [], sum = {};\n    for (const x of t) { if (!(x[1] in sum)) { keys.push(x[1]); sum[x[1]] = 0; } sum[x[1]] = r4(sum[x[1]] + x[0]); }\n    return keys.filter((k) => sum[k] !== 0).map((k) => [sum[k], k]);\n  };\n  const key = (t) => comb(t).map((x) => x[1] + \":\" + x[0]).sort().join(\";\");\n  const sig = (t) => t.map((x) => x[1] + (x[0] < 0 ? \"-\" : \"+\")).sort().join(\",\");\n  const flips = (t) => t.map((_, i) => t.map((x, j) => (i === j ? [-x[0], x[1]] : x)));\n  // four options: the right one first, then three mistakes (at least one with the same signs as the right one)\n  const opts = (right, mistakes, extra) => {\n    const c = comb(right), used = new Set([key(c)]), out = [str(c)];\n    const near = [];\n    c.forEach((x, i) => [1, -1, 2, -2].forEach((d) => { const n = r4(x[0] + d); if (n * x[0] > 0) near.push(c.map((y, j) => (i === j ? [n, y[1]] : y))); }));\n    const real = SH(mistakes.map(comb));\n    const add = (t) => { if (out.length < 4 && !used.has(key(t))) { used.add(key(t)); out.push(str(comb(t))); return true; } return false; };\n    if (c.length) for (const t of real.filter((t) => sig(t) === sig(c)).concat(SH(near))) if (add(t)) break;\n    real.filter((t) => sig(t) !== sig(c)).forEach(add);\n    real.forEach(add);\n    SH(flips(c).concat(near, extra || [])).forEach(add);\n    return out.length === 4 ? out : null;\n  };\n  // hide the size of one coefficient of a result; needs a coefficient other than 1\n  const blank = (res) => {\n    const ok = res.map((x, i) => i).filter((i) => Math.abs(res[i][0]) !== 1);\n    if (!ok.length) return null;\n    const i = P(ok);\n    const rhs = res.map((x, j) => (j ? (x[0] < 0 ? \" − \" : \" + \") : x[0] < 0 ? \"−\" : \"\") + (j === i ? \"□\" + x[1] : body(x[0], x[1]))).join(\"\");\n    return { rhs, ans: Math.abs(res[i][0]), v: res[i][1] };\n  };\n  const mis = (x, ans) => { const y = r4(Math.abs(x)); return y > 0 && y !== ans ? y : -1; };\n  const groups = (t) => {\n    const keys = [...new Set(t.map((x) => x[1]))];\n    return keys.map((k) => t.filter((x) => x[1] === k)).filter((g) => g.length > 1).map((g) => str(g) + \" = \" + str(comb(g))).join(\"; \");\n  };\n  const grouped = (t) => [...new Set(t.map((x) => x[1]))].flatMap((k) => t.filter((x) => x[1] === k));\n  // two-line solution with a mistake in line 1 (si=0), in line 2 (si=1) or nowhere (si=2)\n  const steps = (flat, mistakes) => {\n    const si = R(0, 2), g = grouped(flat), right = comb(flat);\n    let l1 = g, l2 = right;\n    if (si === 0) { const i = R(0, g.length - 1); l1 = g.map((x, j) => (i === j ? [-x[0], x[1]] : x)); l2 = comb(l1); }\n    if (si === 1) {\n      const bad = mistakes.map(comb).concat(flips(right)).filter((t) => key(t) !== key(right));\n      if (!bad.length) return null;\n      l2 = P(bad);\n    }\n    return { si, l1: str(l1), l2: str(l2) };\n  };\n  const exps = { \"²\": 2, \"³\": 3, \"⁴\": 4 };\n  const mono = (v1, v2) => {\n    const e = {};\n    for (const m of (v1 + v2).matchAll(/([a-z])([²³⁴]?)/g)) e[m[1]] = (e[m[1]] || 0) + (exps[m[2]] || 1);\n    return Object.keys(e).sort().map((k) => k + ([\"\", \"\", \"²\", \"³\", \"⁴\"][e[k]])).join(\"\");\n  };\n  // open k·(terms). mode: how a student may get it wrong\n  const open = (k, terms, mode) => terms.map((t, i) => {\n    const full = [r4(k[0] * t[0]), mono(k[1], t[1])];\n    if (mode === \"first\") return i ? t : full;\n    if (mode === \"nosign\") return i ? [r4(Math.abs(k[0]) * t[0]), full[1]] : full;\n    if (mode === \"abs\") return [r4(Math.abs(k[0]) * t[0]), full[1]];\n    if (mode === \"inner\") return i ? [r4(k[0] * Math.abs(t[0])), full[1]] : full;\n    if (mode === \"nonum\") return t[1] === \"\" && i ? t : full;\n    if (mode === \"add\") return t[1] === \"\" ? [r4(k[0] + t[0]) || t[0], full[1]] : full;\n    return full;\n  });\n  // \"which term of the opened bracket is wrong?\"  index = terms.length means no mistake\n  const badTerm = (terms, res, k) => {\n    const n = res.length, wi = Math.random() < 0.2 ? n : R(0, n - 1);\n    if (wi === n) return { wi, line: str(res) };\n    const cands = [[-res[wi][0], res[wi][1]]];\n    if (Math.abs(k[0]) !== 1 || k[1]) { cands.push(terms[wi]); }\n    const bad = P(cands.filter((b) => b[0] !== res[wi][0] || b[1] !== res[wi][1]));\n    return { wi, line: str(res.map((x, j) => (j === wi ? bad : x))) };\n  };\n  return { R, P, SH, r4, num, body, str, comb, key, opts, blank, mis, groups, steps, mono, open, badTerm, flips };\n})()",
+  "G": "(() => { for (;;) {\nconst nz = (a,b) => L.R(a,b) * (Math.random() < 0.5 ? -1 : 1);\nconst [p,q] = L.P([[\"a\",\"b\"],[\"m\",\"n\"],[\"x\",\"y\"],[\"a\",\"c\"],[\"s\",\"t\"],[\"k\",\"p\"],[\"c\",\"d\"]]);\nconst M = () => (Math.random() < 0.25 ? 1 : L.R(2, Math.random() < 0.3 ? 25 : 9));\n\nconst A = M(), B = M(), C = M(), D = M(), s = L.P([1,-1]), t = L.P([1,-1]);\nif (A === B || C === D) continue;\nconst U1 = [s*A, p], U2 = [-s*B, p], W1 = [t*C, q], W2 = [-t*D, q];\nconst flat = L.P([[U1,W1,W2,U2],[U1,W1,U2,W2],[W1,U1,W2,U2]]);\n\nconst res = L.comb(flat);\nif (L.str(flat) === L.str(res)) continue;\nconst ab = (t) => t.map((x) => [Math.abs(x[0]), x[1]]);\nconst loseOne = flat.filter((x) => !(x[1] && Math.abs(x[0]) === 1));\nconst signs = flat.map((x, i) => [i, x]).filter((p) => p[1][0] < 0).map((p) => flat.map((x, j) => (j === p[0] ? [-x[0], x[1]] : x)));\nconst mist = signs.concat(L.flips(flat), [loseOne, ab(flat)]);\nconst o = L.opts(res, mist);\nconst bl = L.blank(res);\nconst st = L.steps(flat, mist);\nif (!o || !bl || !st) continue;\nconst same = flat.filter((x) => x[1] === bl.v);\nreturn { e: L.str(flat), o0:o[0], o1:o[1], o2:o[2], o3:o[3], rhs: bl.rhs, ans: bl.ans, si: st.si, l1: st.l1, l2: st.l2, ex: L.groups(flat), res: L.str(res),\n  m1: L.mis(same.reduce((q,x) => q + Math.abs(x[0]), 0), bl.ans),\n  m2: L.mis(same.filter((x) => Math.abs(x[0]) !== 1 || !x[1]).reduce((q,x) => q + x[0], 0), bl.ans) };\n} })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңыз:\n{G.e}",
+   "options": [
+    "{G.o0}",
+    "{G.o1}",
+    "{G.o2}",
+    "{G.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ұқсас мүшелерді біріктіреміз: {G.ex}. Жауабы: {G.res}."
+  },
+  {
+   "type": "number",
+   "text": "Бос орынға қандай сан жазылады?\n{G.e} = {G.rhs}",
+   "fields": [
+    {
+     "answer": "G.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "G.m1",
+     "msg": "Таңбаларды тексеріңіз: әр мүшені алдындағы таңбасымен бірге алу керек."
+    },
+    {
+     "field": 0,
+     "answer": "G.m2",
+     "msg": "Коэффициенті жазылмаған мүшенің коэффициенті 1-ге тең екенін ескеріңіз."
+    }
+   ],
+   "explain": "Ұқсас мүшелерді біріктіреміз: {G.ex}. Жауабы: {G.res}."
+  },
+  {
+   "type": "text",
+   "text": "Оқушы өрнекті екі жолмен ықшамдады. Қате қай жолда?\n1) {G.e} = {G.l1}\n2) = {G.l2}",
+   "options": [
+    "1-жолда қате бар",
+    "2-жолда қате бар",
+    "Қате жоқ"
+   ],
+   "answerIndex": "G.si",
+   "shuffle": false,
+   "explain": "Ұқсас мүшелерді біріктіреміз: {G.ex}. Жауабы: {G.res}."
+  }
+ ]
+}

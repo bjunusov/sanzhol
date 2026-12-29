@@ -1,0 +1,113 @@
+{
+ "id": "om12-2",
+ "title": "Теріс сандары бар жұптарды координаталап азайту",
+ "source": "OM12-2 (Теріс сандары бар жұптарды координаталап азайту)",
+ "params": {
+  "a": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "b": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "c": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "d": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "[a,b,c,d].filter(v=>v<0).length>=1&&[a,b,c,d].filter(v=>v<0).length<=3",
+  "a*b*c*d!=0",
+  "a!=c&&b!=d",
+  "a-c!=c-a",
+  "(()=>{const s=[[a-c,b-d],[c-a,d-b],[a-b,c-d],[a+c,b+d]].map(String);return new Set(s).size==4})()"
+ ],
+ "derive": {
+  "F": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*1e6)/1e6).replace('.',',')",
+  "B": "(n)=>n<0?'('+F(n)+')':F(n)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "Q": "(n,d)=>{const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);const g=G(n,d)||1;n/=g;d/=g;const w=Math.floor(n/d),r=n-w*d;return s+(r==0?String(w):(w?w:'')+'('+r+'/'+d+')')}",
+  "DQ": "(n,d)=>{let e=d/(G(n,d)||1);while(e%2==0)e/=2;while(e%5==0)e/=5;return e==1?F(n/d):Q(n,d)}",
+  "PM": "(r,ws,t,f,step)=>{const ok=ws.map(Math.abs).filter(x=>x>1e-9&&Math.abs(x-Math.abs(r))>1e-9);const w=ok.length?ok[t%ok.length]:Math.abs(r)+step;return [f(r),f(-r),f(w),f(-w)]}",
+  "V": "(x,y)=>'('+F(x)+'; '+F(y)+')'",
+  "x": "a-c",
+  "y": "b-d",
+  "p": "V(a,b)",
+  "q": "V(c,d)",
+  "res": "V(a-c,b-d)",
+  "bx": "B(x)",
+  "by": "B(y)",
+  "oL": "(()=>{const out=[],seen=[];for(const [u,v] of [[x,y],[-x,-y],t%2?[x,-y]:[-x,y],[a+c,b+d],t%2?[-x,y]:[x,-y],[x+1,y],[x,y-1]]){const s=V(u,v);if(out.length<4&&!out.includes(s))out.push(s)}return out})()",
+  "o0": "oL[0]",
+  "o1": "oL[1]",
+  "o2": "oL[2]",
+  "o3": "oL[3]",
+  "m0": "q",
+  "mL": "(()=>{const out=[];for(const [u,v] of [[c,d],[-c,-d],[x-a,y-b],[c,-d],[-c,d],[c+1,d],[c,d+1]]){const s=V(u,v);if(out.length<4&&!out.includes(s))out.push(s)}return out})()",
+  "m1": "mL[1]",
+  "m2": "mL[2]",
+  "m3": "mL[3]",
+  "kL": "['('+F(a)+' − '+B(c)+'; '+F(b)+' − '+B(d)+')', '('+F(c)+' − '+B(a)+'; '+F(d)+' − '+B(b)+')', '('+F(a)+' − '+B(b)+'; '+F(c)+' − '+B(d)+')', '('+F(a)+' + '+B(c)+'; '+F(b)+' + '+B(d)+')']",
+  "k0": "kL[0]",
+  "k1": "kL[1]",
+  "k2": "kL[2]",
+  "k3": "kL[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жұптарды координаталап азайтыңыз: {p} − {q}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші координатадан біріншісін, екіншісінен екіншісін азайтамыз: {res}."
+  },
+  {
+   "type": "text",
+   "text": "Бос орынға қандай жұп келеді? Жұптар координаталап азайтылады: {p} − □ = {res}",
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші сан: {a} − {bx} = {c}. Екінші сан: {b} − {by} = {d}. Жауабы: {q}."
+  },
+  {
+   "type": "text",
+   "text": "{p} − {q} айырмасын координаталап табудың дұрыс жазылуы қайсы?",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(a; b) − (c; d) = (a − c; b − d)."
+  }
+ ]
+}

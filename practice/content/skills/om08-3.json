@@ -1,0 +1,128 @@
+{
+ "id": "om08-3",
+ "title": "Теріс ондық бөлшектен разрядтары бірдей санды азайту",
+ "source": "OM08-3 (Теріс ондық бөлшектен разрядтары бірдей санды азайту)",
+ "params": {
+  "ai": {
+   "int": [
+    0,
+    19
+   ]
+  },
+  "bi": {
+   "int": [
+    0,
+    19
+   ]
+  },
+  "z1": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "z2": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    11
+   ]
+  }
+ },
+ "where": [
+  "(ai*1000+z1*100)!=(bi*1000+z2*100)"
+ ],
+ "derive": {
+  "F": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*1e6)/1e6).replace('.',',')",
+  "B": "(n)=>n<0?'('+F(n)+')':F(n)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "Q": "(n,d)=>{const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);const g=G(n,d)||1;n/=g;d/=g;const w=Math.floor(n/d),r=n-w*d;return s+(r==0?String(w):(w?w:'')+'('+r+'/'+d+')')}",
+  "DQ": "(n,d)=>{let e=d/(G(n,d)||1);while(e%2==0)e/=2;while(e%5==0)e/=5;return e==1?F(n/d):Q(n,d)}",
+  "PM": "(r,ws,t,f,step)=>{const ok=ws.map(Math.abs).filter(x=>x>1e-9&&Math.abs(x-Math.abs(r))>1e-9);const w=ok.length?ok[t%ok.length]:Math.abs(r)+step;return [f(r),f(-r),f(w),f(-w)]}",
+  "A": "(ai*1000+z1*100)",
+  "Bn": "(bi*1000+z2*100)",
+  "S": "A+Bn",
+  "a": "F(A/1000)",
+  "b": "F(Bn/1000)",
+  "s": "F(S/1000)",
+  "d": "F(Math.abs(A-Bn)/1000)",
+  "pa": "(''+a).split(',')[1]?(''+a).split(',')[1].length:0",
+  "pb": "(''+b).split(',')[1]?(''+b).split(',')[1].length:0",
+  "mis": "pa==pb?S-1000:A/Math.pow(10,3-pa)*Math.pow(10,3-Math.max(pa,pb))+Bn/Math.pow(10,3-pb)*Math.pow(10,3-Math.max(pa,pb))",
+  "oL": "PM(-S/1000,[Math.abs(A-Bn)/1000,mis/1000,(S-100)/1000,(S+1000)/1000],t,F,0.1)",
+  "o0": "oL[0]",
+  "o1": "oL[1]",
+  "o2": "oL[2]",
+  "o3": "oL[3]",
+  "wL": "['−('+a+' + '+b+') = −'+s, a+' + '+b+' = '+s, '−('+(A>Bn?a+' − '+b:b+' − '+a)+') = −'+d, (A>Bn?a+' − '+b:b+' − '+a)+' = '+d]",
+  "w0": "wL[0]",
+  "w1": "wL[1]",
+  "w2": "wL[2]",
+  "w3": "wL[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: −{a} − {b}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "−a − b = −(a + b): модульдерді қосып, минус қоямыз. −{a} − {b} = −({a} + {b}) = −{s}."
+  },
+  {
+   "type": "number",
+   "text": "Бос орынға қандай сан келеді? −{a} − □ = −{s}",
+   "fields": [
+    {
+     "answer": "Bn/1000"
+    }
+   ],
+   "explain": "Модульдер қосылады: {a} + □ = {s}, сонда □ = {b}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(S+A)/1000",
+     "msg": "Модульдерді қоспай, {s} санынан {a} санын азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Бос орынға қандай сан келеді? −□ − {b} = −{s}",
+   "fields": [
+    {
+     "answer": "A/1000"
+    }
+   ],
+   "explain": "□ + {b} = {s}, сонда □ = {a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(S+Bn)/1000",
+     "msg": "{s} санынан {b} санын азайту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "−{a} − {b} өрнегін есептеудің қай жолы дұрыс?",
+   "options": [
+    "{w0}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі сан да теріс бағытта: модульдер қосылады, жауаптың алдына минус қойылады."
+  }
+ ]
+}

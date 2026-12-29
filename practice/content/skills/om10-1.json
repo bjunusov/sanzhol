@@ -1,0 +1,180 @@
+{
+ "id": "om10-1",
+ "title": "Таңбалы жай бөлшектерді қосу және азайту",
+ "source": "OM10-1 (Таңбалы жай бөлшектерді қосу және азайту)",
+ "params": {
+  "n1": {
+   "int": [
+    1,
+    23
+   ]
+  },
+  "d1": {
+   "pick": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    12,
+    16
+   ]
+  },
+  "n2": {
+   "int": [
+    1,
+    23
+   ]
+  },
+  "d2": {
+   "pick": [
+    4,
+    6,
+    8,
+    9,
+    10,
+    15,
+    18,
+    21,
+    24
+   ]
+  },
+  "sg": {
+   "pick": [
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ]
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  "wh": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    11
+   ]
+  }
+ },
+ "where": [
+  "n1<d1",
+  "n2<d2",
+  "d1!=d2",
+  "(n1%2!=0||d1%2!=0)&&(n1%3!=0||d1%3!=0)&&(n1%5!=0||d1%5!=0)",
+  "(n2%2!=0||d2%2!=0)&&(n2%3!=0||d2%3!=0)&&(n2%5!=0||d2%5!=0)&&(n2%7!=0||d2%7!=0)",
+  "d1*d2<=200||d2%d1==0||(d1%2==0&&d2%2==0)",
+  "kind!=1||sg[0]<0",
+  "(()=>{let p=d1,r=d2;while(r){[p,r]=[r,p%r]}return d1*d2/p<=72})()",
+  "n1*d2!=n2*d1",
+  "(()=>{const g=(a,b)=>b?g(b,a%b):a,D1=kind==1?1:d1,N1=kind==1?wh:n1,l=D1*d2/g(D1,d2),x=sg[0]*N1*l/D1,N2=(kind==2?wh*d2:0)+n2,y=sg[1]*N2*l/d2,v=[x+y,sg[0]*N1+sg[1]*N2,x-y,y+Math.abs(x)*(-sg[0])];return x+y!=0&&new Set(v).size==4})()"
+ ],
+ "derive": {
+  "F": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*1e6)/1e6).replace('.',',')",
+  "B": "(n)=>n<0?'('+F(n)+')':F(n)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "Q": "(n,d)=>{const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);const g=G(n,d)||1;n/=g;d/=g;const w=Math.floor(n/d),r=n-w*d;return s+(r==0?String(w):(w?w:'')+'('+r+'/'+d+')')}",
+  "DQ": "(n,d)=>{let e=d/(G(n,d)||1);while(e%2==0)e/=2;while(e%5==0)e/=5;return e==1?F(n/d):Q(n,d)}",
+  "PM": "(r,ws,t,f,step)=>{const ok=ws.map(Math.abs).filter(x=>x>1e-9&&Math.abs(x-Math.abs(r))>1e-9);const w=ok.length?ok[t%ok.length]:Math.abs(r)+step;return [f(r),f(-r),f(w),f(-w)]}",
+  "dd1": "kind==1?1:d1",
+  "nn1": "kind==1?wh:n1",
+  "w": "kind==2?wh:0",
+  "Lc": "(dd1*d2/G(dd1,d2))",
+  "f1": "Lc/dd1",
+  "f2": "Lc/d2",
+  "X": "sg[0]*nn1*f1",
+  "Y": "sg[1]*(w*d2+n2)*f2",
+  "R": "X+Y",
+  "t1": "Q(sg[0]*nn1,dd1)",
+  "a2": "Q(w*d2+n2,d2)",
+  "e": "(kind==1?F(sg[0]*wh):(sg[0]<0?'−':'')+'('+n1+'/'+d1+')')+(sg[1]<0?' − ':' + ')+a2",
+  "r": "Q(R,Lc)",
+  "oL": "PM(R,[Math.abs(Math.abs(X)-Math.abs(Y)),Math.abs(X)+Math.abs(Y),Math.abs(nn1+sg[0]*sg[1]*(w*d2+n2))*Lc/(dd1+d2),Math.abs(R)+1],t,(v)=>Q(Math.round(v*(dd1+d2)),Lc*(dd1+d2)),1)",
+  "o0": "oL[0]",
+  "o1": "oL[1]",
+  "o2": "oL[2]",
+  "o3": "oL[3]",
+  "mL": "PM(Y,[Math.abs(R+X),Math.abs(R),Math.abs(Y)+f2],t,(v)=>Q(v,Lc),1)",
+  "m0": "mL[0]",
+  "m1": "mL[1]",
+  "m2": "mL[2]",
+  "m3": "mL[3]",
+  "c1": "'('+Math.abs(X)+'/'+Lc+')'",
+  "c2": "'('+Math.abs(Y)+'/'+Lc+')'",
+  "u1": "'('+nn1+'/'+Lc+')'",
+  "u2": "'('+(w*d2+n2)+'/'+Lc+')'",
+  "s1": "sg[0]<0?'−':''",
+  "s2": "sg[1]<0?' − ':' + '",
+  "z2": "sg[1]<0?' + ':' − '",
+  "kL": "[s1+c1+s2+c2, s1+u1+s2+u2, s1+c1+z2+c2, (sg[0]<0?'':'−')+c1+s2+c2]",
+  "k0": "kL[0]",
+  "k1": "kL[1]",
+  "k2": "kL[2]",
+  "k3": "kL[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {e}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлім {Lc}. Бөлшектерді сол бөлімге келтіріп, таңбасын ескеріп есептейміз. Жауабы: {r}."
+  },
+  {
+   "type": "text",
+   "text": "Бос орынға қандай сан келеді? {t1} + □ = {r}",
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "□ = {r} − ({t1}). Ортақ бөлім {Lc}."
+  },
+  {
+   "type": "text",
+   "text": "{e} өрнегін {Lc} бөліміне дұрыс келтірген нұсқаны табыңыз.",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлім неше есе өссе, алымы да сонша есе өседі, таңбалар өзгермейді."
+  }
+ ]
+}

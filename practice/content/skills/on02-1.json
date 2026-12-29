@@ -1,0 +1,121 @@
+{
+ "id": "on02-1",
+ "title": "Ондық бөлшекті бір таңбалы санға көбейту (таңбалары әртүрлі)",
+ "source": "ON02-1 (Ондық бөлшекті бір таңбалы санға көбейту (таңбалары әртүрлі))",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    39
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    6,
+    7,
+    8,
+    80
+   ]
+  },
+  "sw": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    11
+   ]
+  }
+ },
+ "where": [
+  "a%10!=0"
+ ],
+ "derive": {
+  "F": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*1e6)/1e6).replace('.',',')",
+  "B": "(n)=>n<0?'('+F(n)+')':F(n)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "Q": "(n,d)=>{const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);const g=G(n,d)||1;n/=g;d/=g;const w=Math.floor(n/d),r=n-w*d;return s+(r==0?String(w):(w?w:'')+'('+r+'/'+d+')')}",
+  "DQ": "(n,d)=>{let e=d/(G(n,d)||1);while(e%2==0)e/=2;while(e%5==0)e/=5;return e==1?F(n/d):Q(n,d)}",
+  "PM": "(r,ws,t,f,step)=>{const ok=ws.map(Math.abs).filter(x=>x>1e-9&&Math.abs(x-Math.abs(r))>1e-9);const w=ok.length?ok[t%ok.length]:Math.abs(r)+step;return [f(r),f(-r),f(w),f(-w)]}",
+  "U": "a/10",
+  "W": "b",
+  "sx": "(sw==0?[-1,1]:[1,-1])[0]",
+  "sy": "(sw==0?[-1,1]:[1,-1])[1]",
+  "X": "sx*U",
+  "Y": "sy*W",
+  "pr": "Math.round(U*W*1e4)/1e4",
+  "R": "sx*sy*pr",
+  "u": "F(U)",
+  "w2": "F(W)",
+  "x": "F(X)",
+  "y": "F(Y)",
+  "r": "F(R)",
+  "p": "F(pr)",
+  "e": "x+' · '+B(Y)",
+  "oL": "PM(R,[pr*10,pr/10,pr+1,pr+0.1,pr-0.2],t,F,0.1)",
+  "o0": "oL[0]",
+  "o1": "oL[1]",
+  "o2": "oL[2]",
+  "o3": "oL[3]",
+  "kL": "[x+' · '+B(Y), x+' · '+B(-Y), F(X/10)+' · '+B(Y), F(X*10)+' · '+B(Y)]",
+  "k0": "kL[0]",
+  "k1": "kL[1]",
+  "k2": "kL[2]",
+  "k3": "kL[3]",
+  "h1": "x+' · '+(sy<0?'(−□)':'□')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {e}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульдерін көбейтеміз (үтірден кейінгі таңбалар саны сақталады), сонан соң таңбасын қоямыз: {e} = {r}."
+  },
+  {
+   "type": "number",
+   "text": "Бос орынға қандай сан келеді? {h1} = {r}",
+   "fields": [
+    {
+     "answer": "W"
+    }
+   ],
+   "explain": "Белгісіз көбейткіш: {p} : {u} = {w2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "pr-U",
+     "msg": "Белгісіз көбейткішті табу үшін бөлу керек, азайту емес."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай көбейтіндінің мәні {r} санына тең?",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Үтірдің орнын және таңбаны тексереміз: {e} = {r}."
+  }
+ ]
+}
