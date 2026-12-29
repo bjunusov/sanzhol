@@ -1,0 +1,154 @@
+{
+ "id": "wdr06-4",
+ "title": "Туындысы бар теңсіздікті шешу",
+ "source": "Grade 10 textbooks, wdr06-4",
+ "params": {
+  "b": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "k": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "R": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "p": {
+   "int": [
+    -3,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    -4,
+    3
+   ]
+  },
+  "m": {
+   "pick": [
+    6,
+    8
+   ]
+  },
+  "n": {
+   "pick": [
+    3,
+    5
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "b!==0",
+  "p!==r"
+ ],
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const fr=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=fr(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const sup=(e)=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  const x=(e)=>e===0?'':e===1?'x':'x'+sup(e);\n  const join=(list)=>{let s='';for(const [neg,t] of list){if(!s)s=(neg?'−':'')+t;else s+=(neg?' − ':' + ')+t}return s||'0'};\n  // terms [num, body, den]\n  const P=(...terms)=>join(terms.filter(t=>t[0]!==0).map(([a,body,den])=>{const [p,d]=fr(a,den);const m=Math.abs(p);\n    let t;if(!body)t=d===1?String(m):'('+m+'/'+d+')';else if(d===1)t=(m===1?'':m)+body;else t='('+m+'/'+d+')'+body;return [p<0,t]}));\n  const lin=(a,b)=>P([a,'x'],[b,'']);\n  const par=(s)=>/ /.test(s)?'('+s+')':s;\n  const pw=(e)=>e===1?'':sup(e);\n  const opt=(...c)=>{const o=[];for(const v of c)if(o.length<4&&!o.includes(v))o.push(v);let i=1;while(o.length<4){const v=c[0]+' + '+i++;if(!o.includes(v))o.push(v)}return o};\n  // exact values: object {key: [num, den]} over basis 1, √2, √3, π, 1/π, 1/π²\n  const V=(...parts)=>{const m={};for(const [a,d,k] of parts){const key=k||'1';const [p,qq]=m[key]||[0,1];m[key]=fr(p*d+a*qq,qq*d)}return m};\n  const add=(...vs)=>V(...vs.flatMap(v=>Object.entries(v).map(([k,[a,d]])=>[a,d,k])));\n  const mul=(v,a,d)=>V(...Object.entries(v).map(([k,[p,qq]])=>[p*a,qq*(d||1),k]));\n  const prodK={'1,1':[1,'1'],'√2,√2':[2,'1'],'√3,√3':[3,'1'],'√2,√3':[1,'√6'],'√3,√2':[1,'√6']};\n  const times=(u,w)=>V(...Object.entries(u).flatMap(([k,[a,d]])=>Object.entries(w).map(([l,[b,e]])=>{\n    let c=1,key;if(k==='1')key=l;else if(l==='1')key=k;else if(prodK[k+','+l])[c,key]=prodK[k+','+l];else key=l==='π'?l+k:k+l;return [a*b*c,d*e,key]})));\n  const S=(v)=>{const order=['π²','π²√2','π²√3','π','π√2','π√3','1','√2','√3','√6','1/π','1/π²','√3/π','√3/π²'];\n    const l=Object.entries(v).filter(([k,[a]])=>a!==0).sort((u,w)=>order.indexOf(u[0])-order.indexOf(w[0]));\n    return join(l.map(([k,[a,d]])=>{const m=Math.abs(a);let t;\n      if(k==='1')t=d===1?String(m):'('+m+'/'+d+')';\n      else if(k.includes('/')){const [top,bot]=k.split('/');const num=(m===1&&top!=='1'?'':m)+(top==='1'?'':top);t=num+'/'+(d===1?bot:'('+d+bot+')')}\n      else{t=(m===1?'':m)+k;if(d!==1)t=k.includes('√')?'('+t+')/'+d:t+'/'+d}\n      return [a<0,t]}))};\n  // table angles [label, sin, cos] as exact values\n  const h=[1,2,'1'],r2=[1,2,'√2'],r3=[1,2,'√3'];\n  const neg=([a,d,k])=>[-a,d,k];\n  const A={'π/6':{s:V(h),c:V(r3),x:V([1,6,'π']),x2:[36,1],ix:[6,1]},\n    'π/4':{s:V(r2),c:V(r2),x:V([1,4,'π']),x2:[16,1],ix:[4,1]},\n    'π/3':{s:V(r3),c:V(h),x:V([1,3,'π']),x2:[9,1],ix:[3,1]},\n    'π/2':{s:V([1,1]),c:V([0,1]),x:V([1,2,'π']),x2:[4,1],ix:[2,1]},\n    '2π/3':{s:V(r3),c:V(neg(h)),x:V([2,3,'π']),x2:[9,4],ix:[3,2]},\n    '3π/4':{s:V(r2),c:V(neg(r2)),x:V([3,4,'π']),x2:[16,9],ix:[4,3]},\n    'π':{s:V([0,1]),c:V([-1,1]),x:V([1,1,'π']),x2:[1,1],ix:[1,1]}};\n  return {g,n,fr,q,sup,x,P,lin,par,pw,opt,V,add,mul,times,S,A};\n})()",
+  "fd": "H.P([3,'x²'],[6*k,'x'])",
+  "f1": "H.P([1,'x²'],[2*b,'x'])+' − 2√'+R",
+  "o1": "['['+H.n(-b)+'; +∞)', '(−∞; '+H.n(-b)+']', '['+H.n(b)+'; +∞)', '('+H.n(-b)+'; +∞)']",
+  "f2": "H.P([1,'x³'],[3*k,'x²'])+' − √'+R",
+  "lo": "Math.min(0,-2*k)",
+  "hi": "Math.max(0,-2*k)",
+  "U": "(x,y)=>'(−∞; '+x+'] ∪ ['+y+'; +∞)'",
+  "o2": "H.opt(U(H.n(lo),H.n(hi)), '['+H.n(lo)+'; '+H.n(hi)+']', U(H.n(-hi),H.n(-lo)), '(−∞; '+H.n(lo)+') ∪ ('+H.n(hi)+'; +∞)', '['+H.n(hi)+'; +∞)')",
+  "t": "H.fr(m*r-n*p,m-n)",
+  "tv": "t[0]/t[1]",
+  "num": "t[1]===1?H.n(t[0]):H.q(t[0],t[1])",
+  "pn": "H.n(p)",
+  "rn": "H.n(r)",
+  "L": "tv<p?num:pn",
+  "M": "tv<p?pn:num",
+  "f3": "'('+H.lin(1,-p)+')'+H.sup(m)+'/('+H.lin(1,-r)+')'+H.sup(n)",
+  "o3": "H.opt('('+L+'; '+rn+') ∪ ('+rn+'; '+M+')', '('+L+'; '+M+')', '(−∞; '+L+') ∪ ('+M+'; +∞)', '('+(p<r?pn+'; '+rn:rn+'; '+pn)+')', '['+L+'; '+rn+') ∪ ('+rn+'; '+M+']')",
+  "f4": "'−'+u+'x + '+v+'/x³'",
+  "w": "3*v",
+  "o4": "['f′(x) = −'+u+' − '+w+'/x⁴, x ≠ 0 болғанда екі қосылғыш та теріс', 'f(x) функциясының өзі барлық x үшін теріс', 'f′(x) = −'+u+' + '+w+'/x⁴, ал '+w+'/x⁴ < '+u, 'f′(1) < 0 болғаны жеткілікті']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f1} болса, f′(x) ≥ 0 теңсіздігін шешіңіз.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = 2x + 2 · ({b}) ≥ 0, бұдан шешім: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f2} функциясы үшін f′(x) ≥ 0 теңсіздігін шешіңіз.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = {fd}. Түбірлері {lo} және {hi}; квадрат үшмүше түбірлерінен тыс теріс емес."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f3} функциясы берілген. f′(x) < 0 теңсіздігін шешіңіз.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) өрнегін көбейткіштерге жіктеп, аралықтар әдісін қолданамыз. x = {rn} нүктесі анықталу облысына кірмейді. Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f4} функциясының туындысы анықталу облысында тек теріс мән қабылдайтынын қалай негіздеуге болады?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(x⁻³)′ = −3x⁻⁴, ал x⁴ > 0."
+  }
+ ]
+}

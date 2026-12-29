@@ -1,0 +1,152 @@
+{
+ "id": "wte08-1",
+ "title": "Дәрежені төмендетіп, квадраттар қосындысы бар теңдеуді шешу",
+ "source": "Grade 10 textbooks, wte08-1",
+ "params": {
+  "qd": {
+   "pick": [
+    [
+     1,
+     3,
+     5,
+     7
+    ],
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     1,
+     4,
+     5,
+     8
+    ],
+    [
+     1,
+     2,
+     4,
+     5
+    ],
+    [
+     2,
+     3,
+     5,
+     6
+    ],
+    [
+     1,
+     3,
+     4,
+     6
+    ]
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "bd": {
+   "pick": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  }
+ },
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}",
+  "Q": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d;}const g=G(n,d);return [n/g,d/g];}",
+  "val": "a=>a[0]/a[1]",
+  "P": "a=>{const n=a[0],d=a[1];if(n===0)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "Pn": "p=>(p[0]===1?'':p[0])+'πn'+(p[1]===1?'':'/'+p[1])",
+  "X": "(c,p)=>({t:'x = '+(c[0]===0?'':P(c)+' + ')+Pn(p),f:[[val(c),val(p)]]})",
+  "PM": "(c,p)=>({t:'x = ±'+P([Math.abs(c[0]),c[1]])+' + '+Pn(p),f:[[val(c),val(p)],[-val(c),val(p)]]})",
+  "SUB": "(a,b)=>{const k=a[1]/b[1],m=(a[0]-b[0])/b[1];return Math.abs(k-Math.round(k))<1e-9&&Math.abs(m-Math.round(m))<1e-9;}",
+  "J": "(...os)=>{const l=os.filter((o,i)=>!os.some((q,j)=>j!==i&&o.f.every(a=>q.f.some(b=>SUB(a,b)))&&(j<i||!q.f.every(a=>o.f.some(b=>SUB(a,b))))));return {t:l.map(o=>o.t).join('; '),f:[].concat(...l.map(o=>o.f))};}",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "p": "k*qd[0]",
+  "q": "k*qd[1]",
+  "r": "k*qd[2]",
+  "s": "k*qd[3]",
+  "A1": "f+'² '+(p===1?'':p)+'x + '+f+'² '+q+'x'",
+  "A2": "f+'² '+r+'x + '+f+'² '+s+'x'",
+  "d": "q-p",
+  "A": "p+q",
+  "B": "r+s",
+  "C": "m=>X(Q(1,2*m),Q(1,m))",
+  "Z": "m=>X([0,1],Q(2,m))",
+  "so": "U(J(C(d),Z(A+B),Z(B-A)),[J(Z(A+B),Z(B-A)),J(C(d),Z(A+B)),J(C(d),Z(B-A)),J(C(A),Z(B-A)),J(Z(d),Z(A),Z(B)),C(d),J(C(d),C(A),C(B))])",
+  "b": "bd[0]",
+  "h": "bd[1]",
+  "b2": "2*bd[0]",
+  "h2": "2*bd[1]",
+  "l1": "(b-h===1?'x':(b-h)+'x')",
+  "l2": "b+'x'",
+  "l3": "(b+h)+'x'",
+  "PMh": "PM(Q(1,3*h),Q(1,h))",
+  "to": "U(J(C(2*b),PMh),[PMh,C(2*b),J(C(2*b),PM(Q(1,6*h),Q(1,h))),J(C(b),PMh),J(C(2*b),PM(Q(2,3*h),Q(2,h))),J(Z(2*b),PMh)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {A1} = {A2} (n — бүтін сан).",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "OK(so)",
+   "explain": "Дәрежені төмендетіп, екі жағын да косинустардың қосындысына келтіреміз, содан кейін көбейтіндіге түрлендіреміз. Жауабы: {so.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {f}² {l1} + {f}² {l2} + {f}² {l3} = (3/2) (n — бүтін сан).",
+   "options": [
+    "{to.0}",
+    "{to.1}",
+    "{to.2}",
+    "{to.3}"
+   ],
+   "answerIndex": "OK(to)",
+   "explain": "Дәрежені төмендетсек, косинустардың қосындысы нөлге тең болады: cos {b2}x(2cos {h2}x + 1) = 0. Жауабы: {to.0}."
+  }
+ ]
+}

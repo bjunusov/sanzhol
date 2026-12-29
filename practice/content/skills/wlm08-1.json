@@ -1,0 +1,147 @@
+{
+ "id": "wlm08-1",
+ "title": "1 − cos x және түбірі бар тригонометриялық шектерді табу",
+ "source": "Grade 10 textbooks, LM08-1",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "m!==n",
+  "u!==v"
+ ],
+ "derive": {
+  "f": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*100)/100).replace('.',',')",
+  "gcd": "(m,n)=>{m=Math.abs(m);n=Math.abs(n);while(n){[m,n]=[n,m%n]}return m}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}",
+  "mo": "(k,v)=>(k<0?'−':'')+(Math.abs(k)===1?'':Math.abs(k))+v",
+  "poly": "(...c)=>{let s='';const n=c.length-1;c.forEach((k,i)=>{if(!k)return;const p=n-i,v=p===0?'':p===1?'x':p===2?'x²':'x³',m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':m)+v});return s||'0'}",
+  "lin": "(a,b)=>(a<0&&b>0)?f(b)+' − '+mo(-a,'x'):poly(a,b)",
+  "xm": "(p)=>p===0?'x':p>0?'x − '+p:'x + '+(-p)",
+  "yl": "(k,b)=>'y = '+poly(k,b)",
+  "pif": "(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;if(!n)return '0';const s=n<0?'−':'',m=Math.abs(n);return s+(m===1?'':m)+'π'+(d===1?'':'/'+d)}",
+  "ax": "mo(a,'x')",
+  "bxx": "mo(b,'x²')",
+  "mx": "mo(m,'x')",
+  "nx": "mo(n,'x')",
+  "ux": "mo(u,'x')",
+  "vx": "mo(v,'x')",
+  "tx": "mo(t,'x')",
+  "r1": "fr(a*a,2*b)",
+  "w1": "fr(a*a,b)",
+  "w2": "fr(a,2*b)",
+  "w3": "fr(a*a,4*b)",
+  "r2": "fr(n*n-m*m,2)",
+  "w4": "fr(m*m-n*n,2)",
+  "w5": "fr(n-m,2)",
+  "w6": "fr(n*n-m*m,1)",
+  "E": "[['(√('+(k*k)+' + x) − '+k+') : tg '+mo(v,'x'), fr(1,2*k*v), fr(1,k*v), fr(v,2*k), fr(2*k,v), 'Алымы мен бөлімін түйіндес өрнекке көбейтеміз: √('+(k*k)+' + x) + '+k+' → '+(2*k)+'.'],['(1 − √(cos '+mo(u,'x')+')) : (x·sin '+mo(v,'x')+')', fr(u*u,4*v), fr(u*u,2*v), fr(u,4*v), fr(-u*u,4*v), 'Түйіндес өрнекке көбейтеміз: (1 − cos u) : (1 + √(cos u)), бөлім 2-ге ұмтылады.'],['(√(1 + sin '+mo(u,'x')+') − √(1 − sin '+mo(u,'x')+')) : tg '+mo(v,'x'), fr(u,v), fr(u,2*v), fr(2*u,v), '0', 'Түйіндес өрнекке көбейтсек, алымы 2·sin '+mo(u,'x')+', ал түбірлердің қосындысы 2-ге ұмтылады.']][i]",
+  "r4": "fr(t*t*t,2)",
+  "w7": "fr(t*t*t,1)",
+  "w8": "fr(t*t,2)",
+  "w9": "fr(t*t*t,6)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) (1 − cos {ax}) : ({bxx})",
+   "options": [
+    "{r1}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 − cos u = 2·sin²(u/2) ≈ u²/2. Сондықтан шек {r1}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) (cos {mx} − cos {nx}) : x²",
+   "options": [
+    "{r2}",
+    "{w4}",
+    "{w5}",
+    "{w6}"
+   ],
+   "answerIndex": "0",
+   "explain": "cos u ≈ 1 − u²/2 (не косинустар айырымының формуласы). Шек ({n}² − {m}²) : 2 = {r2}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) {E.0}",
+   "options": [
+    "{E.1}",
+    "{E.2}",
+    "{E.3}",
+    "{E.4}"
+   ],
+   "answerIndex": "0",
+   "explain": "{E.5} Шек {E.1}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) (tg {tx} − sin {tx}) : x³",
+   "options": [
+    "{r4}",
+    "{w7}",
+    "{w8}",
+    "{w9}"
+   ],
+   "answerIndex": "0",
+   "explain": "tg u − sin u = tg u·(1 − cos u) ≈ u³/2. Шек {r4}."
+  }
+ ]
+}

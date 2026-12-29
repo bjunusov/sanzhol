@@ -1,0 +1,127 @@
+{
+ "id": "wte06-1",
+ "title": "Бір функцияға келтіріп, квадрат теңдеу шешу",
+ "source": "Grade 10 textbooks, wte06-1",
+ "params": {
+  "e": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    -1,
+    2,
+    -2,
+    3,
+    -3
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "r1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "r2": {
+   "pick": [
+    2,
+    3,
+    4,
+    -2,
+    -3,
+    -4
+   ]
+  }
+ },
+ "derive": {
+  "val": "a=>a[0]/a[1]",
+  "P": "a=>{const n=a[0],d=a[1];if(n===0)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "Pn": "p=>(p[0]===1?'':p[0])+'πn'+(p[1]===1?'':'/'+p[1])",
+  "X": "(c,p)=>({t:'x = '+(c[0]===0?'':P(c)+' + ')+Pn(p),f:[[val(c),val(p)]]})",
+  "PM": "(c,p)=>({t:'x = ±'+P([Math.abs(c[0]),c[1]])+' + '+Pn(p),f:[[val(c),val(p)],[-val(c),val(p)]]})",
+  "AL": "(c,p,e)=>{e=e||[0,1];const s=c[0]<0?'ⁿ⁺¹':'ⁿ',a=[Math.abs(c[0]),c[1]];const h=val(c),w=val(p),z=val(e);return {t:'x = (−1)'+s+'·'+P(a)+(e[0]===0?'':(e[0]<0?' − ':' + ')+P([Math.abs(e[0]),e[1]]))+' + '+Pn(p),f:[[h+z,2*w],[-h+z+w,2*w]]};}",
+  "R": "(t,f)=>({t:t,f:f})",
+  "SUB": "(a,b)=>{const k=a[1]/b[1],m=(a[0]-b[0])/b[1];return Math.abs(k-Math.round(k))<1e-9&&Math.abs(m-Math.round(m))<1e-9;}",
+  "J": "(...os)=>{const l=os.filter((o,i)=>!os.some((q,j)=>j!==i&&o.f.every(a=>q.f.some(b=>SUB(a,b)))&&(j<i||!q.f.every(a=>o.f.some(b=>SUB(a,b))))));return {t:l.map(o=>o.t).join('; '),f:[].concat(...l.map(o=>o.f))};}",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "TERM": "(c,s)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1&&s?'':Math.abs(c))+(s?(Math.abs(c)===1||s==='t'?'':' ')+s:'')",
+  "ATG": "(t,per)=>{per=per||1;const n=t[0],d=t[1];if(d===1&&Math.abs(n)===1)return X([n,4],[1,1]);return R('x = '+(n<0?'−':'')+'arctg('+(d===1?Math.abs(n):'('+Math.abs(n)+'/'+d+')')+') + πn',[[Math.atan(n/d)/Math.PI,per]]);}",
+  "g": "f==='sin'?'cos':'sin'",
+  "fx": "f+' x'",
+  "B": "2*m+e",
+  "C": "e*m",
+  "HALF": "(fn,v)=>fn==='sin'?AL([v,6],[1,1]):PM([v>0?1:2,3],[2,1])",
+  "ONE": "(fn,v)=>fn==='sin'?X([v,2],[2,1]):X([v>0?0:1,1],[2,1])",
+  "ANS": "(fn,a,b)=>Math.abs(b)===1?J(ONE(fn,b),HALF(fn,a)):HALF(fn,a)",
+  "so": "U(ANS(f,e,m),[ANS(f,-e,-m),ANS(g,e,m),HALF(f,e),J(ONE(f,Math.sign(m)),HALF(f,e)),J(ONE(f,-Math.sign(m)),HALF(f,e)),J(ONE(f,Math.sign(m)),HALF(f,-e)),ANS(f,-e,m),HALF(g,e)])",
+  "q1": "'2'+f+'² x'+TERM(-B,fx)+TERM(C,'')+' = 0'",
+  "q2": "'2'+g+'² x'+TERM(f==='sin'?B:-B,fx)+TERM(f==='sin'?-(C+2):-(C+2),'')+' = 0'",
+  "q3": "'cos 2x'+TERM(f==='sin'?B:-B,fx)+TERM(f==='sin'?-(C+1):C+1,'')+' = 0'",
+  "q2b": "'2'+g+'² x'+TERM(B,fx)+TERM(-(C+2),'')+' = 0'",
+  "A1": "[r1,1]",
+  "A2": "[r2,1]",
+  "q4": "'tg² x'+TERM(-(r1+r2),'tg x')+TERM(r1*r2,'')+' = 0'",
+  "to": "U(J(ATG(A1),ATG(A2)),[J(ATG([-r1,1]),ATG([-r2,1])),J(ATG(A1),ATG([-r2,1])),J(ATG([-r1,1]),ATG(A2)),ATG(A1),ATG(A2),J(ATG(A1),ATG([1,r2]))])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {q1} (n — бүтін сан).",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "OK(so)",
+   "explain": "t = {f} x белгілеп, квадрат теңдеу шешеміз. −1 ≤ t ≤ 1 шартына сәйкес келмейтін түбірді алып тастаймыз. Жауабы: {so.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {q2b} (n — бүтін сан).",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "OK(so)",
+   "explain": "{g}² x = 1 − {f}² x тепе-теңдігімен бір функцияға келтіреміз, содан кейін t = {f} x алмастыруын жасаймыз. Жауабы: {so.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {q3} (n — бүтін сан).",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "OK(so)",
+   "explain": "cos 2x-ті {f} x арқылы өрнектеп, квадрат теңдеуге келтіреміз. Жауабы: {so.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {q4} (n — бүтін сан).",
+   "options": [
+    "{to.0}",
+    "{to.1}",
+    "{to.2}",
+    "{to.3}"
+   ],
+   "answerIndex": "OK(to)",
+   "explain": "t = tg x белгілесек, t = {r1} және t = {r2} шығады. Жауабы: {to.0}."
+  }
+ ]
+}

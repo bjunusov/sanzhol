@@ -1,0 +1,152 @@
+{
+ "id": "wte05-4",
+ "title": "Аттас функциялардың теңдігі әдісімен шешу",
+ "source": "Grade 10 textbooks, wte05-4",
+ "params": {
+  "pr": {
+   "pick": [
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     3
+    ]
+   ]
+  },
+  "tq": {
+   "pick": [
+    [
+     2,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ]
+  },
+  "o": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}",
+  "Q": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d;}const g=G(n,d);return [n/g,d/g];}",
+  "add": "(a,b)=>Q(a[0]*b[1]+b[0]*a[1],a[1]*b[1])",
+  "val": "a=>a[0]/a[1]",
+  "P": "a=>{const n=a[0],d=a[1];if(n===0)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "Pn": "p=>(p[0]===1?'':p[0])+'πn'+(p[1]===1?'':'/'+p[1])",
+  "X": "(c,p)=>({t:'x = '+(c[0]===0?'':P(c)+' + ')+Pn(p),f:[[val(c),val(p)]]})",
+  "NX": "(c,p)=>{const k=Math.ceil(val(c)/val(p)-0.5-1e-9);return X(add(c,Q(-k*p[0],p[1])),p);}",
+  "SUB": "(a,b)=>{const k=a[1]/b[1],m=(a[0]-b[0])/b[1];return Math.abs(k-Math.round(k))<1e-9&&Math.abs(m-Math.round(m))<1e-9;}",
+  "J": "(...os)=>{const l=os.filter((o,i)=>!os.some((q,j)=>j!==i&&o.f.every(a=>q.f.some(b=>SUB(a,b)))&&(j<i||!q.f.every(a=>o.f.some(b=>SUB(a,b))))));return {t:l.map(o=>o.t).join('; '),f:[].concat(...l.map(o=>o.f))};}",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "a": "pr[0]",
+  "b": "pr[1]",
+  "ax": "pr[0]===1?'x':pr[0]+'x'",
+  "bx": "pr[1]===1?'x':pr[1]+'x'",
+  "tx": "tq.map(n=>n===1?'x':n+'x')",
+  "d": "pr[0]-pr[1]",
+  "s": "pr[0]+pr[1]",
+  "op": "o>0?'+':'−'",
+  "Z": "k=>X([0,1],Q(2,k))",
+  "W": "(c,k)=>NX(Q(c,k),Q(2,k))",
+  "so": "U(J(Z(d),W(1,s)),[J(Z(d),Z(s)),J(Z(s),W(1,d)),Z(d),W(1,s),J(X([0,1],Q(1,d)),X(Q(1,s),Q(1,s))),J(Z(d),X([0,1],Q(1,s)))])",
+  "co": "U(J(Z(d),Z(s)),[J(Z(d),W(1,s)),Z(d),Z(s),J(X([0,1],Q(1,d)),X([0,1],Q(1,s))),J(W(1,d),W(1,s)),J(Z(a),Z(b))])",
+  "V": "(c,m,k)=>NX(Q(c,2*m),Q(2,k===undefined?m:k))",
+  "sc": "J(V(o,d),V(o>0?1:3,s))",
+  "sco": "U(sc,[J(V(-o,d),V(o>0?3:1,s)),J(V(o,s),V(o>0?1:3,d)),V(o,d),V(o>0?1:3,s),J(NX(Q(o,2*d),Q(1,d)),NX(Q(1,2*s),Q(1,s))),J(W(1,d),W(1,s))])",
+  "u": "tq[0]+tq[1]",
+  "tg": "U(X(Q(1,2*u),Q(1,u)),[X([0,1],Q(1,u)),X(Q(1,u),Q(1,u)),X(Q(1,2*u),Q(2,u)),X(Q(1,2*Math.abs(tq[0]-tq[1])),Q(1,Math.abs(tq[0]-tq[1]))),X(Q(1,4*u),Q(1,u)),X(Q(1,2*tq[0]),Q(1,tq[1]))])",
+  "m": "o>0?'':'−'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: sin {ax} = sin {bx} (n — бүтін сан).",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "OK(so)",
+   "explain": "Синустар тең болса: {ax} = {bx} + 2πn немесе {ax} = π − {bx} + 2πn. Жауабы: {so.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: cos {ax} = cos {bx} (n — бүтін сан).",
+   "options": [
+    "{co.0}",
+    "{co.1}",
+    "{co.2}",
+    "{co.3}"
+   ],
+   "answerIndex": "OK(co)",
+   "explain": "Косинустар тең болса: {ax} = ±{bx} + 2πn. Жауабы: {co.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: sin {ax} = {m}cos {bx} (n — бүтін сан).",
+   "options": [
+    "{sco.0}",
+    "{sco.1}",
+    "{sco.2}",
+    "{sco.3}"
+   ],
+   "answerIndex": "OK(sco)",
+   "explain": "Оң жағын келтіру формуласымен синусқа айналдырып, аргументтерді теңестіреміз. Жауабы: {sco.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: tg {tx.0} = ctg {tx.1} (n — бүтін сан).",
+   "options": [
+    "{tg.0}",
+    "{tg.1}",
+    "{tg.2}",
+    "{tg.3}"
+   ],
+   "answerIndex": "OK(tg)",
+   "explain": "ctg β = tg(π/2 − β), сондықтан {tx.0} = π/2 − {tx.1} + πn. Жауабы: {tg.0}."
+  }
+ ]
+}

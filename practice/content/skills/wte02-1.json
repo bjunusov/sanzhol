@@ -1,0 +1,242 @@
+{
+ "id": "wte02-1",
+ "title": "Аргументі kx болатын қарапайым теңдеуді шешу",
+ "source": "Grade 10 textbooks, wte02-1",
+ "params": {
+  "m": {
+   "pick": [
+    {
+     "k": 2,
+     "d": 1,
+     "s": "2x"
+    },
+    {
+     "k": 3,
+     "d": 1,
+     "s": "3x"
+    },
+    {
+     "k": 4,
+     "d": 1,
+     "s": "4x"
+    },
+    {
+     "k": 5,
+     "d": 1,
+     "s": "5x"
+    },
+    {
+     "k": 1,
+     "d": 2,
+     "s": "(x/2)"
+    },
+    {
+     "k": 1,
+     "d": 3,
+     "s": "(x/3)"
+    },
+    {
+     "k": 1,
+     "d": 4,
+     "s": "(x/4)"
+    },
+    {
+     "k": -2,
+     "d": 1,
+     "s": "(−2x)"
+    },
+    {
+     "k": -3,
+     "d": 1,
+     "s": "(−3x)"
+    }
+   ]
+  },
+  "e": {
+   "pick": [
+    {
+     "s": "(1/2)",
+     "v": 0.5,
+     "as": [
+      1,
+      6
+     ],
+     "ac": [
+      1,
+      3
+     ]
+    },
+    {
+     "s": "(√2)/2",
+     "v": 0.7071067811865476,
+     "as": [
+      1,
+      4
+     ],
+     "ac": [
+      1,
+      4
+     ]
+    },
+    {
+     "s": "(√3)/2",
+     "v": 0.8660254037844386,
+     "as": [
+      1,
+      3
+     ],
+     "ac": [
+      1,
+      6
+     ]
+    }
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "et": {
+   "pick": [
+    {
+     "s": "(√3)/3",
+     "v": 0.5773502691896258,
+     "at": [
+      1,
+      6
+     ]
+    },
+    {
+     "s": "1",
+     "v": 1,
+     "at": [
+      1,
+      4
+     ]
+    },
+    {
+     "s": "√3",
+     "v": 1.7320508075688772,
+     "at": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "g": {
+   "pick": [
+    "tg",
+    "ctg"
+   ]
+  },
+  "z": {
+   "pick": [
+    {
+     "f": "sin",
+     "a": 0
+    },
+    {
+     "f": "cos",
+     "a": 0
+    },
+    {
+     "f": "sin",
+     "a": 1
+    },
+    {
+     "f": "cos",
+     "a": -1
+    }
+   ]
+  }
+ },
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}",
+  "Q": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d;}const g=G(n,d);return [n/g,d/g];}",
+  "add": "(a,b)=>Q(a[0]*b[1]+b[0]*a[1],a[1]*b[1])",
+  "neg": "a=>[-a[0],a[1]]",
+  "val": "a=>a[0]/a[1]",
+  "P": "a=>{const n=a[0],d=a[1];if(n===0)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "Pn": "p=>(p[0]===1?'':p[0])+'πn'+(p[1]===1?'':'/'+p[1])",
+  "X": "(c,p)=>({t:'x = '+(c[0]===0?'':P(c)+' + ')+Pn(p),f:[[val(c),val(p)]]})",
+  "PM": "(c,p)=>({t:'x = ±'+P([Math.abs(c[0]),c[1]])+' + '+Pn(p),f:[[val(c),val(p)],[-val(c),val(p)]]})",
+  "AL": "(c,p,e)=>{e=e||[0,1];const s=c[0]<0?'ⁿ⁺¹':'ⁿ',a=[Math.abs(c[0]),c[1]];const h=val(c),w=val(p),z=val(e);return {t:'x = (−1)'+s+'·'+P(a)+(e[0]===0?'':(e[0]<0?' − ':' + ')+P([Math.abs(e[0]),e[1]]))+' + '+Pn(p),f:[[h+z,2*w],[-h+z+w,2*w]]};}",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "a": "(sg<0?'−':'')+e.s",
+  "K": "Math.abs(m.k)",
+  "sk": "Math.sign(m.k)",
+  "W": "c=>Q(c[0]*m.d,c[1]*K)",
+  "V": "c=>Q(c[0]*K,c[1]*m.d)",
+  "pi1": "W([1,1])",
+  "pi2": "W([2,1])",
+  "sa": "[sg*e.as[0],e.as[1]]",
+  "s2": "[sk*sa[0],sa[1]]",
+  "ca": "sg>0?[e.ac[0],e.ac[1]]:[e.ac[1]-e.ac[0],e.ac[1]]",
+  "so": "U(AL(W(s2),pi1),[AL(W(s2),[1,1]),AL(s2,pi1),AL(V(s2),V([1,1])),AL(W(neg(s2)),pi1),PM(W(sa),pi2),AL(W(s2),pi2)])",
+  "co": "U(PM(W(ca),pi2),[PM(W(ca),[2,1]),PM(ca,pi2),PM(V(ca),V([2,1])),PM(W(add([1,1],neg(ca))),pi2),PM(W(ca),pi1),X(W(ca),pi2)])",
+  "ta": "Q(sg*et.at[0],et.at[1])",
+  "tt": "g==='tg'?ta:add([1,2],neg(ta))",
+  "tk": "[sk*tt[0],tt[1]]",
+  "tv": "(sg<0?'−':'')+et.s",
+  "to": "U(X(W(tk),pi1),[X(W(tk),[1,1]),X(tk,pi1),X(V(tk),V([1,1])),X(W(neg(tk)),pi1),X(W(add([1,2],neg(tk))),pi1),X(W(tk),pi2)])",
+  "BASE": "(f,a)=>a===0?(f==='sin'?X([0,1],[1,1]):X([1,2],[1,1])):a===1?X([1,2],[2,1]):X([1,1],[2,1])",
+  "SC": "(o,fn)=>{const c=Q(Math.round(o.f[0][0]*12),12),p=Q(Math.round(o.f[0][1]*12),12);return X(fn([sk*c[0],c[1]]),fn(p));}",
+  "zb": "BASE(z.f,z.a)",
+  "zz": "U(SC(zb,W),[zb,SC(zb,V),SC(BASE(z.f==='sin'?'cos':'sin',0),W),SC(BASE('cos',1),W),SC(X([0,1],[2,1]),W),SC(BASE('sin',1),W)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: sin {m.s} = {a} (n — бүтін сан).",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "OK(so)",
+   "explain": "Алдымен аргументті бүтіндей табамыз, содан кейін x-ті өрнектейміз: бұрыш та, период та x-тің коэффициентіне бөлінеді. Жауабы: {so.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: cos {m.s} = {a} (n — бүтін сан).",
+   "options": [
+    "{co.0}",
+    "{co.1}",
+    "{co.2}",
+    "{co.3}"
+   ],
+   "answerIndex": "OK(co)",
+   "explain": "cos косинус — жұп функция; аргументті тауып, x-тің коэффициентіне бөлеміз. Жауабы: {co.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {g} {m.s} = {tv} (n — бүтін сан).",
+   "options": [
+    "{to.0}",
+    "{to.1}",
+    "{to.2}",
+    "{to.3}"
+   ],
+   "answerIndex": "OK(to)",
+   "explain": "Аргумент = arc{g} a + πn; одан x-ті өрнектеп, бұрыш пен периодты бірдей бөлеміз: {to.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {z.f} {m.s} = {z.a} (n — бүтін сан).",
+   "options": [
+    "{zz.0}",
+    "{zz.1}",
+    "{zz.2}",
+    "{zz.3}"
+   ],
+   "answerIndex": "OK(zz)",
+   "explain": "Дербес формуланы аргументке қолданып, x-тің коэффициентіне бөлеміз: {zz.0}."
+  }
+ ]
+}
