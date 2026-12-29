@@ -318,3 +318,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - Every batch got a separate answer check. Open puzzles, drawing and "make up your own problem" tasks are not asked.
 - Open: new Kazakh wording needs a native check (clock phrases especially); several book exercises are misprinted or unsolvable.
 - `practice/figure.js` can clip shape side labels of about 5+ characters (platform file, not changed here).
+
+## Grade 3 (built 2026-12-29; all 2026 Kazakh books: Кененбаева 1-2, Оспанов 1-2, Каинбаева)
+- 3-сынып tile, 14 chapters `g3-1..14`, 150 new skills (ids `t*`) plus 39 reused. Map (ids only): `practice/content/proposals/books-g3-map.json`.
+- Every batch got a separate answer check. Drawing, measuring and "make up your own problem" tasks are not asked.
+- Open: new Kazakh wording needs a native check; several book exercises are misprinted or have no single answer.
