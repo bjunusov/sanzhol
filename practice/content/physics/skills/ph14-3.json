@@ -1,0 +1,130 @@
+{
+ "strict": true, "id": "ph14-3",
+ "title": "Стандарт түрдегі сандарды қосу және азайту",
+ "source": "F7-S5Q-11",
+ "params": {
+  "A": {
+   "int": [
+    21,
+    98
+   ]
+  },
+  "B": {
+   "int": [
+    12,
+    95
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "p": {
+   "int": [
+    -4,
+    9
+   ]
+  }
+ },
+ "where": [
+  "A%10!==0",
+  "B%10!==0",
+  "A!==B",
+  "p!==0",
+  "p!==d"
+ ],
+ "derive": {
+  "S": "A*10**d+B",
+  "T": "A*10**d-B",
+  "a": "S/10**(String(S).length-1)",
+  "e": "p+String(S).length-2-d",
+  "f": "p+String(T).length-2-d",
+  "sm": "B/10**(d+1)",
+  "smS": "'0,'+'0'.repeat(d-1)+String(B)",
+  "low": "p-d",
+  "x": "String(A).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "y": "String(B).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "ys": "String(B).replace(/^(\\d)(?=\\d)/,'$1,')",
+  "xs": "String(A).replace(/^(\\d)(?=\\d)/,'$1,')",
+  "ok": "String(S).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p+String(S).length-2-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w1": "String(A+B).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p+String(A+B).length-2).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w2": "String(S).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(2*p-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w3": "String(S).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p+String(S).length-1-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "m": "String(T).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p+String(T).length-2-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "m1": "String(Math.abs(A-B)).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p+String(Math.abs(A-B)).length-2).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "m2": "String(T).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "m3": "String(T).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(p+String(T).length-1-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "ps": "String(p).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "ls": "String(p-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "es": "String(p+String(S).length-2-d).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қос: {x} + {y}",
+   "options": [
+    "{ok}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен бірдей дәрежеге келтіреміз: {y} = {smS} · 10{ps}. Сосын алдыңғы сандарды қосамыз: {ok}."
+  },
+  {
+   "type": "text",
+   "text": "Азайт: {x} − {y}",
+   "options": [
+    "{m}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен бірдей дәрежеге келтіреміз: {y} = {smS} · 10{ps}. Сосын азайтамыз: {m}."
+  },
+  {
+   "type": "number",
+   "text": "Қосу үшін {y} санын x · 10{ps} түрінде жаз. x неге тең?",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "sm"
+    }
+   ],
+   "explain": "Көрсеткіш {d} бірлікке артады, сондықтан үтір {d} орын солға жылжиды: x = {smS}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "B/10",
+     "msg": "Көрсеткіш өзгерсе, үтірді де жылжыту керек."
+    },
+    {
+     "field": 0,
+     "answer": "B*10**d/10",
+     "msg": "Үтір солға жылжуы керек: көрсеткіш артса, сан кішірейеді."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "{x} + {y} = a · 10{es}. a неге тең?",
+   "answer": "a",
+   "distractors": [
+    "(A+B)/10",
+    "a*10",
+    "a/10",
+    "S/10**d"
+   ],
+   "hints": [
+    "Алдымен екі санды бірдей дәрежеге келтір.",
+    "a саны 10-нан кіші болуы керек.",
+    "Үтірдің орнын тексер.",
+    "a саны 10-нан кіші болуы керек."
+   ],
+   "explain": "{y} = {smS} · 10{ps}, сондықтан қосынды {ok}."
+  }
+ ]
+}

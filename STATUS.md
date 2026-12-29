@@ -2,6 +2,13 @@
 
 _Update this file whenever something is finished or decided. Last updated: 2026-12-23 (after the platform features below)._
 
+## Physics (started 2026-12-29)
+- Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
+- Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics is still hidden (`live:false`); the teacher has not reviewed the questions or Kazakh. Not merged.
+- Tools take `SZ_SUBJECT=physics` (sorting-tool, check-skills, check-coverage). Skills with typed numbers use `"strict": true` (exact answer).
+- To confirm: textbook p26 figure (opposite vectors labelled a1 - b1); percentage difference (ph10-5) is defined by us; the first-visit welcome text still says mathematics.
+- Flag: p24 task 9 prints мм² for a volume.
+
 ## Live on the site
 | Topic | Skills | Notes |
 |---|---|---|

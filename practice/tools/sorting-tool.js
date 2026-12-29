@@ -7,7 +7,9 @@
 //        and links the generator in content/sorting.json.
 // The sorting file must have: topic, sections[{title, groups[{id,title}]}], skills[{code,title,family,difficulty 1-5}].
 const fs = require("fs"), path = require("path");
-const dir = path.join(__dirname, "..", "content");
+// SZ_SUBJECT=physics works on content/physics/ (default: math, directly in content/).
+const sub = process.env.SZ_SUBJECT && process.env.SZ_SUBJECT !== "math" ? process.env.SZ_SUBJECT : "";
+const dir = path.join(__dirname, "..", "content", sub);
 const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const write = (f, o) => fs.writeFileSync(f, JSON.stringify(o, null, 1) + "\n");
 const SF = path.join(dir, "sorting.json"), IF = path.join(dir, "index.json");
@@ -54,7 +56,7 @@ if (cmd === "import") {
     if (!rec.difficulty) fail(`${code} has no difficulty`);
     const group = (rec.family || id.split("-")[0]).toLowerCase();
     if (!(t.groups || []).some((x) => x.id === group)) fail(`${code}: group "${group}" is not defined for topic ${topicId}`);
-    const entry = { id, title: read(f).title || rec.title, file: "skills/" + id + ".json", group, difficulty: rec.difficulty };
+    const entry = { id, title: read(f).title || rec.title, file: (sub ? sub + "/" : "") + "skills/" + id + ".json", group, difficulty: rec.difficulty };
     const i = t.skills.findIndex((x) => x.id === id);
     if (i >= 0) t.skills[i] = entry; else t.skills.push(entry);
     rec.generator = id; rec.builtFromIds = [...rec.questionIds];

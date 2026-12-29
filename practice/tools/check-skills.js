@@ -5,7 +5,9 @@ const fs = require("fs"), path = require("path");
 const E = require("../engine.js");
 const F = require("../figure.js");
 const root = path.join(__dirname, "..", "content");
-const index = JSON.parse(fs.readFileSync(path.join(root, "index.json"), "utf8"));
+// SZ_SUBJECT=physics checks the skills listed in content/physics/index.json ("file" is always relative to content/).
+const sub = process.env.SZ_SUBJECT && process.env.SZ_SUBJECT !== "math" ? process.env.SZ_SUBJECT : "";
+const index = JSON.parse(fs.readFileSync(path.join(root, sub, "index.json"), "utf8"));
 let bad = 0, total = 0;
 const files = process.argv.slice(2).map((f) => path.resolve(f));
 const targets = files.length ? files : index.grades.flatMap((g) => g.topics.flatMap((t) => t.skills.map((s) => path.join(root, s.file))));

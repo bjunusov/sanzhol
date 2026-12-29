@@ -1,0 +1,251 @@
+{
+ "strict": true, "id": "ph13-2",
+ "title": "Есептелген шаманы мәнді цифрлармен стандарт түрде жазу",
+ "source": "F7-E22-7, F7-E22-9",
+ "params": {
+  "N": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    29
+   ]
+  },
+  "h": {
+   "int": [
+    61,
+    89
+   ]
+  },
+  "v": {
+   "int": [
+    12,
+    48
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "[d*86400,h*1440*d,v*3600*g].every(x=>{const r=Math.round(x/10**(String(x).length-N));return r<10**N&&r%10!==0;})"
+ ],
+ "derive": {
+  "Sa": "d*86400",
+  "FA": "d*1440",
+  "LA": "String(Sa).length",
+  "rA": "Math.round(Sa/10**(LA-N))",
+  "tA": "Math.floor(Sa/10**(LA-N))",
+  "oA": "tA!==rA?tA:rA+1",
+  "eA": "LA-1+(rA>=10**N?1:0)",
+  "msA": "String(String(rA).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')",
+  "aA": "Number(String(rA).slice(0,N))/10**(N-1)",
+  "okA": "msA+' · 10'+String(eA).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w1A": "String(String(oA).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(eA).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w2A": "msA+' · 10'+String(eA-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w3A": "String(String(Math.round(FA/10**(String(FA).length-N))).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(String(FA).length-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "esA": "String(eA).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "Sb": "h*1440*d",
+  "FB": "h*60*d",
+  "LB": "String(Sb).length",
+  "rB": "Math.round(Sb/10**(LB-N))",
+  "tB": "Math.floor(Sb/10**(LB-N))",
+  "oB": "tB!==rB?tB:rB+1",
+  "eB": "LB-1+(rB>=10**N?1:0)",
+  "msB": "String(String(rB).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')",
+  "aB": "Number(String(rB).slice(0,N))/10**(N-1)",
+  "okB": "msB+' · 10'+String(eB).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w1B": "String(String(oB).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(eB).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w2B": "msB+' · 10'+String(eB-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w3B": "String(String(Math.round(FB/10**(String(FB).length-N))).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(String(FB).length-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "esB": "String(eB).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "Sc": "v*3600*g",
+  "FC": "v*60*g",
+  "LC": "String(Sc).length",
+  "rC": "Math.round(Sc/10**(LC-N))",
+  "tC": "Math.floor(Sc/10**(LC-N))",
+  "oC": "tC!==rC?tC:rC+1",
+  "eC": "LC-1+(rC>=10**N?1:0)",
+  "msC": "String(String(rC).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')",
+  "aC": "Number(String(rC).slice(0,N))/10**(N-1)",
+  "okC": "msC+' · 10'+String(eC).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w1C": "String(String(oC).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(eC).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w2C": "msC+' · 10'+String(eC-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w3C": "String(String(Math.round(FC/10**(String(FC).length-N))).slice(0,N)).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(String(FC).length-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "esC": "String(eC).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{d} тәулікте неше секунд бар? Жауабын {N} мәнді цифрмен стандарт түрде жаз.",
+   "options": [
+    "{okA} с",
+    "{w1A} с",
+    "{w2A} с",
+    "{w3A} с"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен есептейміз: {d} · 24 · 60 · 60 = {Sa}. Сосын дөңгелектейміз: {okA} с."
+  },
+  {
+   "type": "choice",
+   "text": "{d} тәулікте неше секунд бар? Жауабын {N} мәнді цифрмен a · 10{esA} с түрінде жаздық. a неге тең?",
+   "answer": "aA",
+   "distractors": [
+    "Number(String(oA).slice(0,N))/10**(N-1)",
+    "FA/10**(String(FA).length-1)",
+    "rA",
+    "Sa/10**(LA-1)",
+    "aA+1"
+   ],
+   "hints": [
+    "Дөңгелектеу ережесін тексер: келесі цифрға қара.",
+    "Уақытты толық түрлендірдің бе? Тексер.",
+    "a саны 10-нан кіші болуы керек.",
+    "Нәтижені берілген мәнді цифрға дейін дөңгелекте.",
+    ""
+   ],
+   "explain": "{d} · 24 · 60 · 60 = {Sa}, яғни {okA} с."
+  },
+  {
+   "type": "number",
+   "text": "{d} тәулікте неше секунд бар? Жауабын стандарт түрде a · 10ⁿ деп жазсақ, n неге тең?",
+   "fields": [
+    {
+     "label": "n =",
+     "answer": "eA"
+    }
+   ],
+   "explain": "{d} · 24 · 60 · 60 = {Sa} = {msA} · 10{esA} (шамамен).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "eA+1",
+     "msg": "Бірінші цифрды санама: одан кейінгі цифрларды ғана сана."
+    },
+    {
+     "field": 0,
+     "answer": "String(FA).length-1",
+     "msg": "Уақытты түрлендіргенде бір көбейткіш қалып қойды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Жүрек минутына {h} рет соғады. Ол {d} тәулікте неше рет соғады? Жауабын {N} мәнді цифрмен стандарт түрде жаз.",
+   "options": [
+    "{okB}",
+    "{w1B}",
+    "{w2B}",
+    "{w3B}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен есептейміз: {h} · 60 · 24 · {d} = {Sb}. Сосын дөңгелектейміз: {okB}."
+  },
+  {
+   "type": "choice",
+   "text": "Жүрек минутына {h} рет соғады. Ол {d} тәулікте неше рет соғады? Жауабын {N} мәнді цифрмен a · 10{esB} түрінде жаздық. a неге тең?",
+   "answer": "aB",
+   "distractors": [
+    "Number(String(oB).slice(0,N))/10**(N-1)",
+    "FB/10**(String(FB).length-1)",
+    "rB",
+    "Sb/10**(LB-1)",
+    "aB+1"
+   ],
+   "hints": [
+    "Дөңгелектеу ережесін тексер: келесі цифрға қара.",
+    "Уақытты толық түрлендірдің бе? Тексер.",
+    "a саны 10-нан кіші болуы керек.",
+    "Нәтижені берілген мәнді цифрға дейін дөңгелекте.",
+    ""
+   ],
+   "explain": "{h} · 60 · 24 · {d} = {Sb}, яғни {okB}."
+  },
+  {
+   "type": "number",
+   "text": "Жүрек минутына {h} рет соғады. Ол {d} тәулікте неше рет соғады? Жауабын стандарт түрде a · 10ⁿ деп жазсақ, n неге тең?",
+   "fields": [
+    {
+     "label": "n =",
+     "answer": "eB"
+    }
+   ],
+   "explain": "{h} · 60 · 24 · {d} = {Sb} = {msB} · 10{esB} (шамамен).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "eB+1",
+     "msg": "Бірінші цифрды санама: одан кейінгі цифрларды ғана сана."
+    },
+    {
+     "field": 0,
+     "answer": "String(FB).length-1",
+     "msg": "Уақытты түрлендіргенде бір көбейткіш қалып қойды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Дене {v} м/с жылдамдықпен {g} сағат қозғалды. Ол неше метр жол жүрді? Жауабын {N} мәнді цифрмен стандарт түрде жаз.",
+   "options": [
+    "{okC} м",
+    "{w1C} м",
+    "{w2C} м",
+    "{w3C} м"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен есептейміз: {v} · {g} · 3600 = {Sc}. Сосын дөңгелектейміз: {okC} м."
+  },
+  {
+   "type": "choice",
+   "text": "Дене {v} м/с жылдамдықпен {g} сағат қозғалды. Ол неше метр жол жүрді? Жауабын {N} мәнді цифрмен a · 10{esC} м түрінде жаздық. a неге тең?",
+   "answer": "aC",
+   "distractors": [
+    "Number(String(oC).slice(0,N))/10**(N-1)",
+    "FC/10**(String(FC).length-1)",
+    "rC",
+    "Sc/10**(LC-1)",
+    "aC+1"
+   ],
+   "hints": [
+    "Дөңгелектеу ережесін тексер: келесі цифрға қара.",
+    "Уақытты толық түрлендірдің бе? Тексер.",
+    "a саны 10-нан кіші болуы керек.",
+    "Нәтижені берілген мәнді цифрға дейін дөңгелекте.",
+    ""
+   ],
+   "explain": "{v} · {g} · 3600 = {Sc}, яғни {okC} м."
+  },
+  {
+   "type": "number",
+   "text": "Дене {v} м/с жылдамдықпен {g} сағат қозғалды. Ол неше метр жол жүрді? Жауабын стандарт түрде a · 10ⁿ деп жазсақ, n неге тең?",
+   "fields": [
+    {
+     "label": "n =",
+     "answer": "eC"
+    }
+   ],
+   "explain": "{v} · {g} · 3600 = {Sc} = {msC} · 10{esC} (шамамен).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "eC+1",
+     "msg": "Бірінші цифрды санама: одан кейінгі цифрларды ғана сана."
+    },
+    {
+     "field": 0,
+     "answer": "String(FC).length-1",
+     "msg": "Уақытты түрлендіргенде бір көбейткіш қалып қойды."
+    }
+   ]
+  }
+ ]
+}
