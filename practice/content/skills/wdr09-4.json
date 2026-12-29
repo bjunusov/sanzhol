@@ -76,7 +76,10 @@
   "Q": "['−'+k+' : sin²('+arg+')', k+' : sin²('+arg+')', '−1 : sin²('+arg+')', '−'+k+' : cos²('+arg+')']",
   "H": "[FR(1,d)+' · cos(x/'+d+')', 'cos(x/'+d+')', K(d,'cos(x/'+d+')'), '−'+FR(1,d)+' · cos(x/'+d+')']",
   "val": "A*k",
-  "Hf": "FR(1,d)"
+  "Hf": "FR(1,d)",
+  "ad": "'x/'+d+sg.s+sh.t",
+  "CD": "['−'+FR(1,d)+' · sin('+ad+')', FR(1,d)+' · sin('+ad+')', '−sin('+ad+')', K(-d,'sin('+ad+')')]",
+  "TD": "['1 : ('+d+' cos²('+ad+'))', d+' : cos²('+ad+')', '1 : cos²('+ad+')', '−1 : ('+d+' cos²('+ad+'))']"
  },
  "variants": [
   {
@@ -180,6 +183,30 @@
     ""
    ],
    "explain": "f′(x) = {val} cos {k}x, cos 0 = 1."
+  },
+  {
+   "type": "text",
+   "text": "y = cos({ad}) функциясының туындысын табыңдар.",
+   "options": [
+    "{CD.0}",
+    "{CD.1}",
+    "{CD.2}",
+    "{CD.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(cos u)′ = −sin u · u′, мұндағы u′ = {Hf}."
+  },
+  {
+   "type": "text",
+   "text": "y = tg({ad}) функциясының туындысын табыңдар.",
+   "options": [
+    "{TD.0}",
+    "{TD.1}",
+    "{TD.2}",
+    "{TD.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(tg u)′ = u′ : cos²u, мұндағы u′ = {Hf}."
   }
  ]
 }
