@@ -13,8 +13,9 @@
   // Exact decimals up to 4 places are kept (46,4 · 0,001 = 0,0464); anything longer is rounded to 2.
   const exact = (x, k) => Math.abs(x * k - Math.round(x * k)) < 1e-6;
   const round2 = (x) => (exact(x, 1e4) ? Math.round(x * 1e4) / 1e4 : Math.round(x * 100) / 100);
-  // typed answers: a loose margin for rounded values, a strict one for exact 3-4 place decimals
-  const tol = (a, strict) => (strict || (!exact(a, 100) && exact(a, 1e4)) ? 0.00005 : 0.011);
+  // typed answers: a margin of half a hundredth for rounded values (0,05 must not pass for 0,04),
+  // a strict one for exact 3-4 place decimals
+  const tol = (a, strict) => (strict || (!exact(a, 100) && exact(a, 1e4)) ? 0.00005 : 0.005);
   function fmt(x) {
     if (typeof x !== "number") return String(x);
     return String(round2(x)).replace(".", ",");
