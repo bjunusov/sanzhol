@@ -709,6 +709,23 @@ function recordPractice(right) {
   const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400));
   checkBadges();
 }
+function buildReport(n, g) {
+  const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
+  const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), rw: Object.keys(store.get("sanzhol.rewards", {})), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
+    s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
+  return rep;
+}
+// ---- cloud sync: a logged-in student's report is saved to the school database at most every 10 minutes (no name is sent)
+async function cloudSync(force) {
+  try {
+    const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || !window.AuthAPI || !AuthAPI.signedIn()) return;
+    const last = +localStorage.getItem("sanzhol.cloud.last") || 0; if (!force && Date.now() - last < 600000) return;
+    const rep = buildReport("", pr.g || ""); delete rep.n; delete rep.pl;
+    await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now()));
+  } catch (e) {}
+}
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") cloudSync(); });
+setTimeout(() => cloudSync(), 4000);
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1><div class="sumhd"><div class="mas">${MAS(Object.keys(got).length ? "cheer" : "think")}</div><div class="bub" style="margin:0;flex:1">${Object.keys(got).length ? `${Object.keys(got).length} жетістік жинадың — тамаша! Келесісіне бірге ұмтыламыз.` : "Бірінші жетістікке аз қалды. Бүгін аз-ақ жаттығайық!"}</div></div>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}${gameMedalsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -727,9 +744,7 @@ function mePage(index) {
     const n = document.getElementById("pn").value.trim(), g = document.getElementById("pg").value.trim(), out = document.getElementById("repout");
     if (!n) { out.innerHTML = '<p class="sub" style="color:#c0392b">Алдымен аты-жөнінді жаз.</p>'; return; }
     store.set("sanzhol.profile", { n, g });
-    const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
-    const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), rw: Object.keys(store.get("sanzhol.rewards", {})), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
-      s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
+    const rep = buildReport(n, g);
     const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(rep))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
     const code = "SP1." + b64u(new Uint8Array(await r.arrayBuffer())), msg = `Санжол · жаттығу есебі · ${n}\n${code}`;
     out.innerHTML = `<p class="sub">Мына кодты мұғалімге жібер:</p><textarea id="repcode" readonly style="width:100%;height:100px;font:12px monospace;box-sizing:border-box">${esc(code)}</textarea>
@@ -1120,6 +1135,7 @@ function answer(s, response, el) {
 }
 
 function summary(s, mastered) {
+  cloudSync();
   const report = `Санжол | ${s.back.grade}-сынып | ${s.back.title} | ${s.meta.title}\nЕсеп: ${s.asked}, дұрыс: ${s.right}, деңгей: ${s.score}/100${mastered ? " (игерілді)" : ""}\nҚателер:\n${s.wrong.join("\n") || "жоқ"}`;
   const pc = s.asked ? s.right / s.asked : 0, stars = mastered || pc >= 0.9 ? 3 : pc >= 0.6 ? 2 : 1;
   const say = mastered ? "Керемет! Дағдыны игердің! 🏅" : pc >= 0.9 ? "Тамаша жұмыс! Қыран сенімен мақтанады!" : pc >= 0.6 ? "Жақсы! Тағы бір рет — және одан да жақсы болады." : "Қателесу — үйрену жолы. Қайталайық, міндетті түрде шығады!";

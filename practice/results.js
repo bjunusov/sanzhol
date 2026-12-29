@@ -541,6 +541,23 @@ $("pimp").addEventListener("click", async () => {
   $("pmsg").textContent = `Жүктелді: ${ok} есеп.` + (bad ? ` Оқылмаған код: ${bad}.` : ""); if (ok) $("pcodes").value = "";
   renderPractice(); bkInfo();
 });
+// ---- cloud: students who signed in with their card save progress to the school database; the teacher pulls it here
+$("pcloud").addEventListener("click", async () => {
+  const m = $("pmsg");
+  if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) { m.innerHTML = 'Алдымен <a href="account.html">Кабинетке</a> кіріңіз.'; return; }
+  m.textContent = "Жүктелуде…";
+  try {
+    const rows = await AuthAPI.rpc("acct_reports"), NK = JSON.parse(localStorage.getItem("sanzhol.acct.names") || "{}"); let L = pracList(), n = 0, stu = new Set();
+    for (const x of rows) {
+      const p = x.p || {}, key = "cloud-" + x.id, name = (x.name || NK[x.id] || "").trim() || "Оқушы №" + x.num;
+      L = L.filter((y) => !(y.key === key && y.date === x.d));
+      L.push({ key, pl: {}, name, group: x.group || "", date: x.d, st: p.st || 0, a30: p.a30 || 0, r: p.r || 0, q: p.q || 0, m: p.m || 0, rv: p.rv || 0, xp: p.xp || 0, mn: p.mn || 0, rw: p.rw || [], hw: p.hw || {}, s: Array.isArray(p.s) ? p.s : [] }); n++; stu.add(x.id);
+    }
+    store.set("sanzhol.practice", L);
+    m.textContent = rows.length ? `Бұлттан жүктелді: ${stu.size} оқушы, ${n} есеп.` : "Бұлтта әзірге есеп жоқ. Оқушылар карточкамен кіріп жаттықсын.";
+    renderPractice(); bkInfo();
+  } catch (e) { m.textContent = "Қате: " + e.message; }
+});
 function renderPractice() {
   const all = pracList(), latest = {};
   for (const x of all) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
