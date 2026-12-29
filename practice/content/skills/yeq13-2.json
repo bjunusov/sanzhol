@@ -1,0 +1,166 @@
+{
+ "id": "yeq13-2",
+ "title": "a^x = t алмастыруымен квадрат теңсіздік шешу",
+ "source": "Grade 11 textbooks, yeq13-2",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "B": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "op2": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    }
+   ]
+  }
+ },
+ "where": [
+  "q!=Math.pow(a,n)",
+  "a!=5||m+g<=3"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "M": "m+g",
+  "Am": "Math.pow(a,m)",
+  "AM": "Math.pow(a,m+g)",
+  "S1": "Am+AM",
+  "Pr": "Am*AM",
+  "f1": "(x)=>(Math.pow(a,x)-Am)*(Math.pow(a,x)-AM)",
+  "An": "Math.pow(a,n)",
+  "b2": "q-An",
+  "c2": "q*An",
+  "mid": "b2>0?' + '+(b2==1?'':b2+' · ')+a+'ˣ':' − '+(-b2==1?'':(-b2)+' · ')+a+'ˣ'",
+  "f2": "(x)=>(Math.pow(a,x)-An)*(Math.pow(a,x)+q)",
+  "lq": "[Math.log(q)/Math.log(a),'log'+SB(a)+' '+q]",
+  "AA": "B*Math.pow(a,2*j)",
+  "f3": "(x)=>AA*Math.pow(a,k-x)-B*Math.pow(a,x-k)",
+  "r": "k+j",
+  "e1": "SP(k)+'⁻ˣ'",
+  "e2": "'ˣ'+SP('−'+k)",
+  "o1": "OPT(DOM(Rel(f1,op.o),[m,M]),[DOM(Rel((x)=>(x-Am)*(x-AM),op.o),[Am,AM]),DOM(Rel(f1,FL(op.o)),[m,M]),DOM(Rel(f1,TG(op.o)),[m,M]),DOM(Rel((x)=>(x+m)*(x+M),op.o),[-M,-m])])",
+  "o2": "OPT(DOM(Rel(f2,op.o),[n]),[DOM(Rel(f2,FL(op.o)),[n]),DOM(Rel((x)=>(x-An)*(x+q),op.o),[-q,An]),DOM(Rel((x)=>(x-n)*(x-lq[0]),op.o),[n,lq]),DOM(Rel(f2,TG(op.o)),[n])])",
+  "o3": "OPT(DOM(Rel(f3,op2.o),[r]),[DOM(Rel(f3,FL(op2.o)),[r]),DOM(Rel((x)=>f3(x-j),op2.o),[r+j]),DOM(Rel((x)=>f3(x+2*j),op2.o),[k-j]),DOM(Rel(f3,TG(op2.o)),[r])])",
+  "J2": "SP(2*j)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {a}²ˣ − {S1} · {a}ˣ + {Pr} {op.s} 0",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = {a}ˣ > 0 алмастыруы: t² − {S1}t + {Pr} {op.s} 0, түбірлері {Am} және {AM}. x-ке оралғанда: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {a}²ˣ{mid} − {c2} {op.s} 0",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = {a}ˣ > 0, сондықтан t + {q} > 0 әрқашан орындалады. Тек t мен {An} санын салыстыру қалады: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {AA} · {a}{e1} − {B} · {a}{e2} {op2.s} 0",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = {a}{e2} > 0 десек, {AA} : t − {B}t {op2.s} 0, мұнда t² санын {a}{J2} санымен салыстырамыз. Жауабы: {o3.0}."
+  }
+ ]
+}

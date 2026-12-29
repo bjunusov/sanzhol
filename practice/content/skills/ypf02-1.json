@@ -1,0 +1,200 @@
+{
+ "id": "ypf02-1",
+ "title": "Дәрежелік функцияның өсу және кему аралықтарын анықтау",
+ "source": "Grade 11 textbooks, ypf02-1",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "s": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "tp": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "fr": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "rn": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "b": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "want": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "ir": {
+   "pick": [
+    "√2",
+    "√3",
+    "√5",
+    "π"
+   ]
+  },
+  "ir2": {
+   "pick": [
+    "√(2/3)",
+    "√(1/3)",
+    "√(3/7)"
+   ]
+  }
+ },
+ "where": [
+  "b!==0"
+ ],
+ "derive": {
+  "H": "(function mkH() {\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };\n  const red = (a, b) => { if (b === undefined) b = 1; const k = g(a, b); a /= k; b /= k; if (b < 0) { a = -a; b = -b; } return [a, b]; };\n  const num = (v) => (v < 0 ? \"−\" : \"\") + String(Math.abs(Math.round(v * 10000) / 10000)).replace(\".\", \",\");\n  const q = (a, b) => { const [p, d] = red(a, b); const s = p < 0 ? \"−\" : \"\"; return d === 1 ? s + Math.abs(p) : s + \"(\" + Math.abs(p) + \"/\" + d + \")\"; };\n  const SUP = { 0: \"⁰\", 1: \"¹\", 2: \"²\", 3: \"³\", 4: \"⁴\", 5: \"⁵\", 6: \"⁶\", 7: \"⁷\", 8: \"⁸\", 9: \"⁹\", \"-\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (a, b) => { const [p, d] = red(a, b); return String(d === 1 ? p : p + \"/\" + d).split(\"\").map((c) => SUP[c]).join(\"\"); };\n  // v to the power a/b\n  const pw = (a, b, v) => { v = v || \"x\"; const [p, d] = red(a, b); return p === 0 ? \"1\" : p === 1 && d === 1 ? v : v + sup(p, d); };\n  const root = (n, s) => ({ 2: \"√\", 3: \"∛\", 4: \"∜\", 5: \"⁵√\", 6: \"⁶√\", 7: \"⁷√\", 8: \"⁸√\", 9: \"⁹√\", 10: \"¹⁰√\" })[n] + s;\n  const join = (list) => { let s = \"\"; for (const [neg, t] of list) s += s ? (neg ? \" − \" : \" + \") + t : (neg ? \"−\" : \"\") + t; return s || \"0\"; };\n  // one term: coefficient cn/cd and a body (\"\" = a number)\n  const term = (cn, cd, body) => { const [p, d] = red(cn, cd); const m = Math.abs(p); if (!body) return [p < 0, q(m, d)]; return [p < 0, (d === 1 ? (m === 1 ? \"\" : String(m)) : \"(\" + m + \"/\" + d + \")\") + body]; };\n  // terms [cn, cd, en, ed]  =  (cn/cd)·x^(en/ed)\n  const F = (terms, v) => join(terms.filter((t) => t[0] !== 0).map(([a, b, c, d]) => term(a, b, c === 0 ? \"\" : pw(c, d, v))));\n  const C = (terms) => F(terms) + \" + C\";\n  const D = ([a, b, c, d]) => [...red(a * c, b * d), ...red(c - d, d)];\n  const I = ([a, b, c, d]) => [...red(a * d, b * (c + d)), ...red(c + d, d)];\n  const shuf = (a) => a.map((x) => [Math.random(), x]).sort((u, w) => u[0] - w[0]).map((x) => x[1]);\n  // correct option first, then three different wrong ones\n  const opts = (c, wrong) => { const o = [c]; const key = (s) => s.replace(\" + C\", \"\").replace(/ − /g, \" + −\").split(\" + \").sort().join(\";\"); for (const w of shuf(wrong)) if (o.length < 4 && !o.some((x) => key(x) === key(w))) o.push(w); let i = 1; while (o.length < 4) o.push(c + \" + \" + i++); return o; };\n  const dRaw = [\n    ([a, b, c, d]) => [a * c, b * d, c, d],\n    ([a, b, c, d]) => [a * c, b * d, c + d, d],\n    ([a, b, c, d]) => [a, b, c - d, d],\n    ([a, b, c, d]) => [a * Math.abs(c), b * d, c - d, d],\n    ([a, b, c, d]) => [a * d, b * (c || 1), c - d, d],\n    ([a, b, c, d]) => [a * c, b * d, d - c, d],\n  ];\n  const iRaw = [\n    ([a, b, c, d]) => [a * c, b * d, c - d, d],\n    ([a, b, c, d]) => [a, b, c + d, d],\n    ([a, b, c, d]) => [a * (c + d), b * d, c + d, d],\n    ([a, b, c, d]) => [a * d, b * (c || d), c + d, d],\n    ([a, b, c, d]) => [a * d, b * (c + d), c, d],\n    ([a, b, c, d]) => [a * d, b * Math.abs(c + d), c + d, d],\n  ];\n  const dOpts = (T) => opts(F(T.map(D)), dRaw.map((m) => F(T.map(m))));\n  const iOpts = (T) => opts(C(T.map(I)), iRaw.map((m) => C(T.map(m))));\n  // exact rational arithmetic on [n, d]\n  const add = (x, y) => red(x[0] * y[1] + y[0] * x[1], x[1] * y[1]);\n  const sub = (x, y) => add(x, [-y[0], y[1]]);\n  const mul = (x, y) => red(x[0] * y[0], x[1] * y[1]);\n  const S = (x) => q(x[0], x[1]);\n  // four different numbers as text: the right one and typical wrong ones\n  const nOpts = (c, wrong) => {\n    const o = [S(c)];\n    const extra = [mul(c, [2, 1]), mul(c, [1, 2]), add(c, [1, 1]), add(c, [2, 1])];\n    for (const w of shuf(wrong.filter((w) => w[1] !== 0 && Number.isFinite(w[0]))).concat(extra)) { const t = S(w); if (o.length < 4 && !o.includes(t)) o.push(t); }\n    return o;\n  };\n  // points of a curve that lie inside the window (denser near the left end)\n  const curve = (f, a, b, lo, hi, n) => { n = n || 80; const out = []; for (let i = 0; i <= n; i++) { const x = a + (b - a) * (i / n) * (i / n); const y = f(x); if (Number.isFinite(y) && y >= lo && y <= hi) out.push([Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); } return out; };\n  const curveL = (f, a, b, lo, hi, n) => { n = n || 80; const out = []; for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n; const y = f(x); if (Number.isFinite(y) && y >= lo && y <= hi) out.push([Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); } return out; };\n  return { g, red, num, q, sup, pw, root, join, term, F, C, D, I, shuf, opts, dOpts, iOpts, add, sub, mul, S, nOpts, curve, curveL };\n})()",
+  "M": "{\"U\":\"[0; +∞) аралығында өседі\",\"u\":\"[0; +∞) аралығында кемиді\",\"V\":\"(0; +∞) аралығында өседі\",\"v\":\"(0; +∞) аралығында кемиді\",\"R\":\"(−∞; +∞) аралығында өседі\",\"r\":\"(−∞; +∞) аралығында кемиді\",\"A\":\"(−∞; 0) аралығында өседі, (0; +∞) аралығында кемиді\",\"B\":\"(−∞; 0) аралығында кемиді, (0; +∞) аралығында өседі\"}",
+  "body": "tp===0 ? H.pw(2*n+1,1) : tp===1 ? H.pw(-2*n,1) : tp===2 ? H.pw(fr[0],fr[1]) : H.pw(-fr[0],fr[1])",
+  "f": "s>0 ? k+' + '+body : k+' − '+body",
+  "key": "tp===0 ? (s>0?'R':'r') : tp===1 ? (s>0?'A':'B') : tp===2 ? (s>0?'U':'u') : (s>0?'v':'V')",
+  "o1": "H.opts(M[key], tp===0?[M.r,M.R,M.B,M.A,M.U]:tp===1?[M.A,M.B,M.r,M.R,M.v]:tp===2?[M.U,M.u,M.R,M.r,M.V]:[M.V,M.v,M.R,M.r,M.U])",
+  "why1": "(tp===0?'Тақ натурал көрсеткішті дәреже бүкіл сан түзуінде өседі.':tp===1?'Жұп теріс көрсеткішті дәреже x < 0 болғанда өседі, x > 0 болғанда кемиді.':tp===2?'Оң бөлшек көрсеткішті дәреже [0; +∞) аралығында өседі.':'Теріс бөлшек көрсеткішті дәреже (0; +∞) аралығында кемиді.')+(s<0?' Алдындағы минус бағытты керісінше өзгертеді.':' Тұрақты санды қосу бағытты өзгертпейді.')",
+  "u": "b===0?'−x':b+' − x'",
+  "f2": "H.pw(rn?-fr[0]:fr[0],fr[1],'('+u+')')",
+  "end": "H.num(b)",
+  "good2": "rn ? '(−∞; '+end+') аралығында өседі' : '(−∞; '+end+'] аралығында кемиді'",
+  "o2": "H.opts(good2, ['(−∞; '+end+') аралығында өседі', '(−∞; '+end+') аралығында кемиді', '(−∞; '+end+'] аралығында өседі', '(−∞; '+end+'] аралығында кемиді', '('+end+'; +∞) аралығында өседі', '('+end+'; +∞) аралығында кемиді'].filter(x => !(rn===0 && x==='(−∞; '+end+') аралығында кемиді') && !(rn===1 && x==='(−∞; '+end+'] аралығында өседі')))",
+  "why2": "rn ? 'Анықталу облысы x < '+end+'. x өскенде негіз кемиді, ал теріс дәреже кеміген негізден өседі.' : 'Анықталу облысы x ≤ '+end+'. x өскенде негіз кемиді, оң дәреже де кемиді.'",
+  "inc": "[H.pw(fr[0],fr[1]), 'x^'+ir, 'x^'+ir2, H.pw(2*n+1,1)][tp]",
+  "dec": "[H.pw(-fr[0],fr[1]), 'x^(−'+ir+')', 'x^(−'+ir2+')', H.pw(-2*n+1-2,1)][tp]",
+  "o3": "want===0 ? H.opts(inc, [H.pw(-fr[0],fr[1]), 'x^(−'+ir+')', 'x^(−'+ir2+')', H.pw(-2*n-1,1)]) : H.opts(dec, [H.pw(fr[0],fr[1]), 'x^'+ir, 'x^'+ir2, H.pw(2*n+1,1)])",
+  "w": "want===0?'өспелі':'кемімелі'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f} функциясының өсу және кему аралықтарын анықтаңыз.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why1}"
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f2} функциясы туралы қай тұжырым дұрыс?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why2}"
+  },
+  {
+   "type": "text",
+   "text": "x > 0 аралығында төмендегі функциялардың қайсысы {w}?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x > 0 болғанда дәрежелік функция оң көрсеткіште өседі, теріс көрсеткіште кемиді."
+  }
+ ]
+}

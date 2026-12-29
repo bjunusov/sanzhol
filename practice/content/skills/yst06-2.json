@@ -1,0 +1,144 @@
+{
+ "id": "yst06-2",
+ "title": "Жиілік кестесі бойынша орта мән, мода, медиана және құлашты табу",
+ "source": "Grade 11 textbooks, ST06-2",
+ "params": {
+  "ctx": {
+   "pick": [
+    "Жұмысшылардың тарифтік разрядтары",
+    "Оқушылардың бақылау жұмысынан алған ұпайлары",
+    "Масақтағы дәндер саны",
+    "Бір сағатта сатылған тауар саны"
+   ]
+  }
+ },
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h,ctx)=>{\n  const expand=(v,n)=>v.flatMap((x,i)=>Array(n[i]).fill(x)).sort((a,b)=>a-b);\n  const med=e=>e.length%2?e[(e.length-1)/2]:(e[e.length/2-1]+e[e.length/2])/2;\n  const uniq=n=>n.filter(c=>c===Math.max(...n)).length===1;\n  const mode=(v,n)=>v[n.indexOf(Math.max(...n))];\n  const s=a=>a.join('; ');\n  const dat=n=>{ const u=n%10; if(u) return ['','ге','ге','ке','ке','ке','ға','ге','ге','ға'][u]; return {10:'ға',20:'ға',30:'ға',40:'қа',50:'ге',60:'қа',70:'ке',80:'ге',90:'ға'}[n%100]||'ге'; };\n  let A;\n  while(true){\n    const x0=h.r(1,6), d=h.pick([1,1,2]), v=h.seq(0,4).map(i=>x0+i*d), n=v.map(()=>h.r(1,9));\n    const e=expand(v,n), N=e.length, S=e.reduce((a,b)=>a+b,0), mean=S/N;\n    if((N===20||N===25)&&uniq(n)&&Math.abs(mean*10-Math.round(mean*10))<1e-9){ A={x:s(v),n:s(n),N,S,mean:Math.round(mean*10)/10,mode:mode(v,n),med:med(e),maxn:Math.max(...n)}; break; }\n  }\n  let B;\n  while(true){\n    const v=[h.r(3,7)]; v.push(v[0]+h.r(2,4)); v.push(v[1]+h.r(3,9));\n    const x=v[2]+h.r(2,9), n=[h.r(5,18),h.r(5,18),h.r(5,19),h.r(2,8)], all=v.concat(x);\n    const e=expand(all,n), S=e.reduce((a,b)=>a+b,0);\n    if(uniq(n)&&S%e.length===0){ B={x:s(v),n:s(n),M:S/e.length,Ms:dat(S/e.length),val:x,N:e.length,R:x-v[0],mode:mode(all,n),med:med(e),part:v.reduce((a,q,i)=>a+q*n[i],0),k:n[3]}; break; }\n  }\n  let C;\n  while(true){\n    const v=[h.r(2,6)]; v.push(v[0]+h.r(2,5)); v.push(v[1]+h.r(2,5));\n    const n=[h.r(2,9),h.r(2,9),h.r(2,12)];\n    const e=expand(v,n), S=e.reduce((a,b)=>a+b,0);\n    if(uniq(n)&&S%e.length===0){ C={x:s(v),a:n[0],b:n[1],c:n[2],M:S/e.length,Ms:dat(S/e.length),v3:v[2],R:v[2]-v[0],mode:mode(v,n),med:med(e),part:v[0]*n[0]+v[1]*n[1],t:n[0]+n[1]}; if(C.M<v[2]) break; }\n  }\n  let F;\n  while(true){\n    const v=[h.r(1,4)]; while(v.length<5) v.push(v[v.length-1]+h.r(1,2));\n    const w=v.map(()=>h.r(1,4));\n    if(w.reduce((a,b)=>a+b,0)!==10) continue;\n    const m10=v.reduce((a,q,i)=>a+q*w[i],0), plain=v.reduce((a,b)=>a+b,0)/5;\n    if(Math.abs(m10/10-plain)<0.05) continue;\n    F={x:s(v),p:s(w.map(c=>h.D(c/10))),M:m10/10,plain:Math.round(plain*100)/100,sum:v.map((q,i)=>q+' · '+h.D(w[i]/10)).join(' + ')};\n    break;\n  }\n  const poly=(a,len)=>{ const peak=h.r(1,len-2); return h.seq(0,len-1).map(i=>[a+i, Math.max(2, 24-6*Math.abs(i-peak)+h.r(0,3))]); };\n  let l1=h.r(6,10), l2=h.r(6,10); if(h.r(0,3)===0) l2=l1;\n  const a1=h.r(1,4), a2=h.r(1,4);\n  const P1=poly(a1,l1), P2=poly(a2,l2);\n  const hi=Math.max(a1+l1,a2+l2);\n  return {A,B,C,F,P1,P2,hi,idx:l1>l2?0:l2>l1?1:2,R1:l1-1,R2:l2-1,a1,b1:a1+l1-1,a2,b2:a2+l2-1};\n})(h,ctx)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{ctx}: x — {d.A.x}; жиіліктері — {d.A.n}. Орта мәнді, модасын және медианасын табыңдар.",
+   "fields": [
+    {
+     "label": "Орта мән",
+     "answer": "d.A.mean"
+    },
+    {
+     "label": "Мода",
+     "answer": "d.A.mode"
+    },
+    {
+     "label": "Медиана",
+     "answer": "d.A.med"
+    }
+   ],
+   "explain": "Көлемі {d.A.N}. Орта мән: {d.A.S} : {d.A.N} = {d.A.mean}. Мода — ең жиі кездесетін мән: {d.A.mode}. Медиана — реттелген қатардың ортасы: {d.A.med}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.A.S/5",
+     "msg": "Қосындыны кестедегі бағандар санына емес, жиіліктер қосындысына бөліңіз."
+    },
+    {
+     "field": 1,
+     "answer": "d.A.maxn",
+     "msg": "Мода — ең үлкен жиілік емес, сол жиілікке сәйкес мән."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Варианта: {d.B.x}; x, еселігі (жиілігі): {d.B.n}. Орта мәні {d.B.M}-{d.B.Ms} тең. Үлестірімнің құлашын, модасын және медианасын табыңдар.",
+   "fields": [
+    {
+     "label": "Құлаш",
+     "answer": "d.B.R"
+    },
+    {
+     "label": "Мода",
+     "answer": "d.B.mode"
+    },
+    {
+     "label": "Медиана",
+     "answer": "d.B.med"
+    }
+   ],
+   "explain": "Алдымен x табамыз: ({d.B.part} + {d.B.k}x) : {d.B.N} = {d.B.M}, x = {d.B.val}. Содан кейін құлаш, мода және медиана табылады."
+  },
+  {
+   "type": "number",
+   "text": "Варианта: {d.C.x}. Еселіктері: {d.C.a}; {d.C.b}; k. Орта мәні {d.C.M}-{d.C.Ms} тең. k санын және үлестірімнің медианасын табыңдар.",
+   "fields": [
+    {
+     "label": "k",
+     "answer": "d.C.c"
+    },
+    {
+     "label": "Медиана",
+     "answer": "d.C.med"
+    }
+   ],
+   "explain": "({d.C.part} + {d.C.v3}k) : ({d.C.t} + k) = {d.C.M} теңдеуінен k = {d.C.c}. Медиана: {d.C.med}."
+  },
+  {
+   "type": "choice",
+   "text": "Салыстырмалы жиіліктің вариациялық қатары берілген. X: {d.F.x}; салыстырмалы жиіліктері: {d.F.p}. Орта мәнді табыңдар.",
+   "answer": "d.F.M",
+   "distractors": [
+    "d.F.plain",
+    "d.F.M+0.2",
+    "d.F.M-0.2",
+    "d.F.M+0.5",
+    "d.F.M*10"
+   ],
+   "hints": [
+    "Мәндердің жай ортасы емес: әр мәнді өз салыстырмалы жиілігіне көбейтіңіз.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Орта мән: {d.F.sum} = {d.F.M}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте екі таңдалымның (А және Ә) жиілік полигондары берілген. Қай таңдалымның құлашы кең?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     "d.hi"
+    ],
+    "y": [
+     0,
+     30
+    ],
+    "xStep": 1,
+    "yStep": 3,
+    "xName": "x",
+    "yName": "n",
+    "graphs": [
+     {
+      "points": "d.P1",
+      "label": "А"
+     },
+     {
+      "points": "d.P2",
+      "label": "Ә",
+      "dashed": true
+     }
+    ],
+    "alt": "Екі жиілік полигоны"
+   },
+   "options": [
+    "А таңдалымының",
+    "Ә таңдалымының",
+    "Екеуінің құлашы тең"
+   ],
+   "answerIndex": "d.idx",
+   "explain": "А: {d.b1} − {d.a1} = {d.R1}. Ә: {d.b2} − {d.a2} = {d.R2}."
+  }
+ ]
+}

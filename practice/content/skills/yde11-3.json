@@ -1,0 +1,165 @@
+{
+ "id": "yde11-3",
+ "title": "Комплекс түбірлі теңдеудің дербес шешімін табу",
+ "source": "Grade 11 textbooks, yde11-3",
+ "params": {
+  "w": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "A": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "B": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "al": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "be": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "c": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "C": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "s3": {
+   "pick": [
+    2,
+    3,
+    5,
+    12
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    6
+   ]
+  }
+ },
+ "where": [
+  "A!==B && A+B!==0"
+ ],
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*10000)/10000).replace('.',',')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "U": "(s)=>{s=String(s);return /^[0-9xt−]+$/.test(s)?s.split('').map(c=>({'−':'⁻',x:'ˣ',t:'ᵗ'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):'^('+s+')'}",
+  "E": "(n,d,v)=>{v=v||'x';d=d||1;if(d<0){n=-n;d=-d}if(!n)return '';const g=G(n,d);n/=g;d/=g;const m=Math.abs(n);const s=(n<0?'−':'')+(m===1?'':m)+v;return 'e'+U(d===1?s:s+'/'+d)}",
+  "Sq": "(m)=>{let c=1,r=m;for(let i=2;i*i<=r;i++){while(r%(i*i)===0){r/=i*i;c*=i}}return [c,r]}",
+  "Rt": "(m)=>{const [c,r]=Sq(m);return r===1?String(c):(c===1?'':c)+'√'+r}",
+  "Ar": "(m,v)=>{const s=Rt(m);return (s==='1'?'':s)+(v||'x')}",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "DE": "(a,b,c)=>P([[a,'y″'],[b,'y′'],[c,'y']])+' = 0'",
+  "T": "(a,b,v)=>P([[a,'cos '+v],[b,'sin '+v]])",
+  "d": "DE(1,0,w*w)",
+  "wv": "w*B",
+  "wx": "w+'x'",
+  "o1": "['y = '+T(A,B,wx), 'y = '+T(B,A,wx), 'y = '+T(A,w*B,wx), 'y = '+T(A,-B,wx)]",
+  "hp": "w===1?'π/2':'π/'+2*w",
+  "o2": "['y = '+T(A,B,wx), 'y = '+T(B,A,wx), 'y = '+T(A,-B,wx), 'y = '+T(-A,B,wx)]",
+  "d3": "DE(1,-2*al,al*al+be*be)",
+  "y1": "al*A+be*c",
+  "bx": "be===1?'x':be+'x'",
+  "W": "(x,y,k)=>'y = '+E(k,1)+'('+T(x,y,bx)+')'",
+  "o3": "[W(A,c,al), W(A,y1,al), W(A,c,-al), W(c,A,al)]",
+  "d4": "DE(1,0,s3)",
+  "ar": "Ar(s3,'t')",
+  "rs": "Rt(s3)",
+  "d4x": "'x″ + '+s3+'x = 0'",
+  "o4": "['x = '+n+'sin '+ar+' / sin '+rs, 'x = '+n+'sin '+ar, 'x = '+n+'cos '+ar+' / cos '+rs, 'x = sin '+ar+' / sin '+rs]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{d}, y(0) = {A}, y′(0) = {wv}. Дербес шешімді табыңыз.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = C₁cos {w}x + C₂sin {w}x. C₁ = y(0), ал y′(0) = {w}·C₂."
+  },
+  {
+   "type": "text",
+   "text": "{d}, y(0) = {A}, y({hp}) = {B}. Дербес шешімді табыңыз.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = 0 болғанда y = C₁. x = {hp} болғанда cos {w}x = 0, sin {w}x = 1."
+  },
+  {
+   "type": "text",
+   "text": "{d3}, y(0) = {A}, y′(0) = {y1}. Дербес шешімді табыңыз.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = e^(αx)(C₁cos βx + C₂sin βx). C₁ = y(0), y′(0) = αC₁ + βC₂."
+  },
+  {
+   "type": "text",
+   "text": "Коши есебін шешіңіз: {d4x}, x(0) = 0, x(1) = {n}.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = C₁cos + C₂sin. x(0) = 0 болса, C₁ = 0. C₂ мәнін x(1) шартынан табамыз."
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "id": "yrv27-1",
+ "title": "Бірінші ретті дифференциалдық теңдеуді шешу",
+ "source": "Grade 11 textbooks, RV27-1",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const F=h.F;\n  const sg=n=>n<0?' − '+(-n):' + '+n;\n  const co=(n,d,body)=>{ const s=n*d<0?'−':''; const f=F(Math.abs(n),Math.abs(d)); return s+(f==='1'?'':f)+body; };\n  const join=(...t)=>t.reduce((o,x)=>!o?x:x.startsWith('−')?o+' − '+x.slice(1):o+' + '+x,'');\n  // y' = (b x^4 - a)/x^3\n  const b=2*h.r(1,4), a=2*h.r(1,5);\n  const P={a,b:b===1?'':b,\n    ok:'y = '+join(co(b,2,'x²'),(a/2)+'/x²','C'), w1:'y = '+join(co(b,2,'x²'),'−'+(a/2)+'/x²','C'),\n    w2:'y = '+join(co(b,2,'x²'),a+'/x²','C'), w3:'y = '+join(co(b,2,'x²'),F(a,4)+'/x⁴','C')};\n  const k=h.r(1,6), K=k===1?'':k;\n  const Q={k:K,\n    ok:'arctg y = '+join(co(k,1,'x'),co(k,3,'x³'),'C'), w1:'y = '+join(co(k,1,'x'),co(k,3,'x³'),'C'),\n    w2:'arctg y = '+join(co(k,1,'x'),co(k,1,'x³'),'C'), w3:'ln(1 + y²) = '+join(co(k,1,'x'),co(k,3,'x³'),'C')};\n  const U={k:K, ok:'arctg y = '+join(co(k,1,'arctg x'),'C'), w1:'y = '+join(co(k,1,'arctg x'),'C'),\n    w2:'arctg y = '+join(co(k,1,'ln(1 + x²)'),'C'), w3:'ln(1 + y²) = '+join(co(k,1,'ln(1 + x²)'),'C')};\n  const m=h.r(1,9), M={rhs:'−'+(m===1?'':m)+'x', ok:'y·sin y + cos y = '+join(co(-m,2,'x²'),'C'), w1:'y·sin y − cos y = '+join(co(-m,2,'x²'),'C'),\n    w2:'y·sin y = '+join(co(-m,2,'x²'),'C'), w3:'y·sin y + cos y = '+join(co(-m,1,'x²'),'C')};\n  // x^2 y' = -y^2, y(x0)=y0 : 1/y = C - 1/x\n  let V;\n  while(true){\n    const x0=h.pick([-3,-2,-1,1,2,3]), y0=h.pick([-3,-2,-1,1,2,3]);\n    const cn=x0+y0, cd=x0*y0; // C = 1/y0 + 1/x0\n    // y = x/(Cx - 1) = cd*x/(cn*x - cd)\n    const form=(n,d)=>{ // y = x/((n/d)x - 1)\n      if(n===0) return 'y = −x';\n      let g=h.g(n,d); n/=g; d/=g; if(d<0){n=-n;d=-d;}\n      const top=d===1?'x':d+'x', bot=(n===1?'':n===-1?'−':n<0?'−'+(-n):n)+'x';\n      return 'y = '+top+' / ('+bot+' − '+d+')';\n    };\n    const ans=form(cn,cd);\n    const w=[...new Set([form(y0-x0,cd),form(-cn,cd),'y = '+F(y0*x0,1)+' / x','y = x / '+(x0*1/y0<0?'('+F(x0,y0)+')':F(x0,y0)),'y = −x','y = x'])].filter(s=>s!==ans);\n    if(cn===0&&Math.random()<0.5) continue;\n    V={x0,y0,ok:ans,w1:w[0],w2:w[1],w3:w[2],C:F(cn,cd)};\n    // keep only options that differ as functions\n    const val=s=>{ const x=7.3; const e=s.slice(4).replace(/−/g,'-').replace(/(\\d)x/g,'$1*x').replace(/-x/g,'-x'); try{ return Function('x','return '+e)(x); }catch(z){ return s; } };\n    const vals=[V.ok,V.w1,V.w2,V.w3].map(val);\n    if(w.length>=3&&new Set(vals.map(v=>Math.round(v*1e6))).size===4) break;\n  }\n  // (1+e^x) y y' = (n/2) e^x, y(0)=c\n  const n=h.r(1,5), c=h.r(1,4), nn=n===1?'':n;\n  const W={c, lhs:n===2?'eˣ':h.D(n/2)+'eˣ',\n    ok:'y² = '+join(nn+'ln((1 + eˣ)/2)',String(c*c)), w1:'y² = '+join(nn+'ln(1 + eˣ)',String(c*c)),\n    w2:'y² = '+join(co(n,2,'ln((1 + eˣ)/2)'),String(c*c)), w3:'y² = '+join(nn+'ln((1 + eˣ)/2)',String(c))+''};\n  if(c===1) W.w3='y = '+nn+'ln((1 + eˣ)/2) + 1';\n  // y dx + ctg x dy = 0 : y = y0/cos(x0) * cos x\n  const ang=h.pick([{s:'π/3',c:0.5},{s:'π',c:-1},{s:'2π/3',c:-0.5}]), y0=h.pick([-4,-3,-2,-1,1,2,3,4]), A=y0/ang.c;\n  const cx=(v,f)=>'y = '+(v===1?'':v===-1?'−':h.D(v).replace(/^−/,'−'))+f;\n  const Y={x0:ang.s,y0, ok:cx(A,'cos x'), w1:cx(-A,'cos x'), w2:cx(A,'sin x'), w3:cx(A,'/cos x').replace('y = /','y = 1/').replace('−/','−1/').replace(/(\\d)\\/cos/,'$1/cos')};\n  // cos²x ln y dy = y dx, y(π)=e^k\n  const j=h.r(1,4), ek=['e','e²','e³','e⁴'][j-1];\n  const Z={y:ek, ok:'ln²y = 2tg x + '+j*j, w1:'ln²y = tg x + '+j*j, w2:'ln y = tg x + '+j, w3:'ln²y = 2ctg x + '+j*j};\n  // y' - y ctg x = r sin x\n  const r=h.r(1,7), rr=r===1?'':r;\n  const G={r:rr, ok:'y = ('+rr+'x + C)·sin x', w1:'y = ('+rr+'x + C)·cos x', w2:'y = '+rr+'x·sin x + C', w3:'y = (C − '+rr+'cos x)·sin x'};\n  // y' - p y = q e^{px}\n  const p=h.r(1,4), q=h.r(1,6), sup=m=>(m===1?'':String(m).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''))+'ˣ', ex='e'+sup(p), ex2='e'+sup(2*p), qq=q===1?'':q;\n  const H2={lhs:p===1?'y':p+'y', rhs:qq+ex, ok:'y = ('+qq+'x + C)·'+ex, w1:'y = '+qq+'x·'+ex+' + C', w2:'y = ('+qq+'x + C)·e⁻'+sup(p), w3:'y = C·'+ex+' + '+qq+ex2};\n  // (1+x^2) y' + 4x y = 3s\n  const s=h.r(1,5), mm=3*s, core=join(mm+'x',co(s,1,'x³'),'C');\n  const I={m:mm, ok:'y = ('+core+') / (1 + x²)²', w1:'y = ('+core+') / (1 + x²)', w2:'y = ('+join(mm+'x','C')+') / (1 + x²)²', w3:'y = ('+join(mm+'x',co(mm,1,'x³'),'C')+') / (1 + x²)²'};\n  // y y' = a + b x ln x\n  const u=h.r(1,5), v=2*h.r(1,4);\n  const J={u,v:v===1?'':v, ok:'y² = '+join(2*u+'x',v+'x²·ln x','−'+co(v,2,'x²'),'C'),\n    w1:'y² = '+join(2*u+'x',v+'x²·ln x','C'), w2:'y² = '+join(co(u,1,'x'),co(v,2,'x²·ln x'),'−'+co(v,4,'x²'),'C'),\n    w3:'y² = '+join(2*u+'x',v+'x²·ln x',co(v,2,'x²'),'C')};\n  return {P,Q,U,M,V,W,Y,Z,G,H2,I,J};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y′ = ({d.P.b}x⁴ − {d.P.a}) : x³ теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{d.P.ok}",
+    "{d.P.w1}",
+    "{d.P.w2}",
+    "{d.P.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Оң жағын мүшелеп бөліп, интегралдаймыз: {d.P.ok}."
+  },
+  {
+   "type": "text",
+   "text": "y′ = {d.Q.k}(1 + x²)(1 + y²) теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{d.Q.ok}",
+    "{d.Q.w1}",
+    "{d.Q.w2}",
+    "{d.Q.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Айнымалыларды ажыратамыз: dy/(1 + y²) = {d.Q.k}(1 + x²)dx. Интегралдаймыз: {d.Q.ok}."
+  },
+  {
+   "type": "text",
+   "text": "y′ = {d.U.k}(1 + y²)/(1 + x²) теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{d.U.ok}",
+    "{d.U.w1}",
+    "{d.U.w2}",
+    "{d.U.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "dy/(1 + y²) = {d.U.k}dx/(1 + x²). Жауабы: {d.U.ok}."
+  },
+  {
+   "type": "text",
+   "text": "y·cos y·y′ = {d.M.rhs} теңдеуінің жалпы интегралын табыңдар.",
+   "options": [
+    "{d.M.ok}",
+    "{d.M.w1}",
+    "{d.M.w2}",
+    "{d.M.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "∫y·cos y dy бөліктеп интегралданады: y·sin y + cos y. Жауабы: {d.M.ok}."
+  },
+  {
+   "type": "text",
+   "text": "x²·y′ = −y², y({d.V.x0}) = {d.V.y0} шартын қанағаттандыратын дербес шешімді табыңдар.",
+   "options": [
+    "{d.V.ok}",
+    "{d.V.w1}",
+    "{d.V.w2}",
+    "{d.V.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "dy/y² = −dx/x², бұдан 1/y = C − 1/x. Шарттан C = {d.V.C}. Жауабы: {d.V.ok}."
+  },
+  {
+   "type": "text",
+   "text": "(1 + eˣ)·y·y′ = {d.W.lhs}, y(0) = {d.W.c} шартын қанағаттандыратын дербес шешімді табыңдар.",
+   "options": [
+    "{d.W.ok}",
+    "{d.W.w1}",
+    "{d.W.w2}",
+    "{d.W.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Айнымалыларды ажыратып интегралдаймыз, C-ны бастапқы шарттан табамыз: {d.W.ok}."
+  },
+  {
+   "type": "text",
+   "text": "y dx + ctg x dy = 0, y({d.Y.x0}) = {d.Y.y0} шартын қанағаттандыратын дербес шешімді табыңдар.",
+   "options": [
+    "{d.Y.ok}",
+    "{d.Y.w1}",
+    "{d.Y.w2}",
+    "{d.Y.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "dy/y = −tg x dx, бұдан y = C·cos x. Шарттан: {d.Y.ok}."
+  },
+  {
+   "type": "text",
+   "text": "cos²x·ln y dy = y dx, y(π) = {d.Z.y} шартын қанағаттандыратын дербес шешімді табыңдар.",
+   "options": [
+    "{d.Z.ok}",
+    "{d.Z.w1}",
+    "{d.Z.w2}",
+    "{d.Z.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(ln y / y) dy = dx/cos²x, бұдан ln²y/2 = tg x + C. Жауабы: {d.Z.ok}."
+  },
+  {
+   "type": "text",
+   "text": "y′ − y·ctg x = {d.G.r}sin x теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{d.G.ok}",
+    "{d.G.w1}",
+    "{d.G.w2}",
+    "{d.G.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = u·sin x деп алсақ, u′·sin x = {d.G.r}sin x. Жауабы: {d.G.ok}."
+  },
+  {
+   "type": "text",
+   "text": "y′ − {d.H2.lhs} = {d.H2.rhs} теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{d.H2.ok}",
+    "{d.H2.w1}",
+    "{d.H2.w2}",
+    "{d.H2.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Біртекті шешімге u(x) енгізіп, u′ табамыз. Жауабы: {d.H2.ok}."
+  },
+  {
+   "type": "text",
+   "text": "(1 + x²)·y′ + 4x·y = {d.I.m} теңдеуінің жалпы шешімін табыңдар.",
+   "options": [
+    "{d.I.ok}",
+    "{d.I.w1}",
+    "{d.I.w2}",
+    "{d.I.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын (1 + x²)-қа көбейтсек, сол жағы ((1 + x²)²·y)′ болады. Жауабы: {d.I.ok}."
+  },
+  {
+   "type": "text",
+   "text": "y·y′ = {d.J.u} + {d.J.v}x·ln x теңдеуінің жалпы интегралын табыңдар (x > 0).",
+   "options": [
+    "{d.J.ok}",
+    "{d.J.w1}",
+    "{d.J.w2}",
+    "{d.J.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y dy = ({d.J.u} + {d.J.v}x·ln x) dx. x·ln x бөліктеп интегралданады. Жауабы: {d.J.ok}."
+  }
+ ]
+}

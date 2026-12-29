@@ -1,0 +1,141 @@
+{
+ "id": "ypw14-2",
+ "title": "Бөлшек көрсеткішті алгебралық бөлшектерді ықшамдау",
+ "source": "Grade 11 textbooks, ypw14-2",
+ "params": {
+  "z": {
+   "pick": [
+    "a",
+    "x",
+    "m",
+    "b"
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "w": {
+   "pick": [
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "m": {
+   "pick": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "k": {
+   "pick": [
+    3,
+    4,
+    5
+   ]
+  },
+  "pw": {
+   "pick": [
+    3,
+    6,
+    9
+   ]
+  },
+  "K": {
+   "pick": [
+    2,
+    4,
+    5
+   ]
+  },
+  "mm": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "nn": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "ex": {
+   "pick": [
+    2,
+    4
+   ]
+  }
+ },
+ "derive": {
+  "H": "(() => {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"−\": \"⁻\", \"-\": \"⁻\", \"/\": \"ᐟ\", \",\": \"’\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  const red = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; return [p / g, q / g]; };\n  // v to the power p/q\n  const pw = (v, p, q) => { [p, q] = red(p, q === undefined ? 1 : q); if (p === 0) return \"1\"; if (q === 1) return p === 1 ? v : v + sup(p); return v + sup(p + \"/\" + q); };\n  // a number p/q written in a line of text\n  const fr = (p, q) => { [p, q] = red(p, q); return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const R = (i) => (i === 2 ? \"√\" : i === 3 ? \"∛\" : i === 4 ? \"∜\" : sup(i) + \"√\");\n  const k = (c) => (c === 1 ? \"\" : n(c));\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, sup, red, pw, fr, R, k, opts };\n})()",
+  "v1": "(() => {\n  const t1 = H.pw(z, s, 8), t2 = H.pw(z, 2 * s, 8), t4 = H.pw(z, 4 * s, 8);\n  const qs = `${w} : (${t2} + ${t1} + 1) + ${w} : (${t2} − ${t1} + 1) − (${2 * w}${t2} − ${2 * w}) : (${t4} − ${t2} + 1)`;\n  const hi = H.pw(z, s), mid = H.pw(z, s, 2);\n  const f = (n, d) => `${n} : (${d})`;\n  return { t: `Ықшамдаңдар (${z} > 0): ${qs}`, q: qs,\n    o: H.opts(f(4 * w, `${hi} + ${mid} + 1`), [f(4 * w, `${hi} − ${mid} + 1`), f(2 * w, `${hi} + ${mid} + 1`), f(4 * w, `${t4} + ${t2} + 1`), f(`${4 * w}${t2}`, `${hi} + ${mid} + 1`)]),\n    e: `t = ${t1} деп алсақ, алғашқы екі бөлшектің қосындысы ${2 * w}(t² + 1) : (t⁴ + t² + 1). Үшіншісін азайтқанда алымда ${4 * w}, бөлімде t⁸ + t⁴ + 1 қалады.` };\n})()",
+  "v2": "(() => {\n  const d = c - (m - 2); // numerator: m − 2 − c\n  const num = m - 2 - c;\n  const a3 = H.pw(z, -1, 3), a23 = H.pw(z, 2, 3), a53 = H.pw(z, 5, 3);\n  const qs = `2${a3} : (${a23} − ${m}${a3}) − ${a23} : (${a53} − ${a23}) − (${z} + ${c}) : (${z}² − ${m + 1}${z} + ${m})`;\n  const den = `((${z} − 1)(${z} − ${m}))`;\n  const f = (v) => (v === 0 ? \"0\" : (v < 0 ? \"−\" : \"\") + Math.abs(v) + \" : \" + den);\n  return { t: `Ықшамдаңдар (${z} > 0, ${z} ≠ 1, ${z} ≠ ${m}): ${qs}`, q: qs,\n    o: H.opts(f(num), [f(m + 2 - c), f(-num), f(m - 2 + c), f(m - c), f(0), f(1)]),\n    e: `Алғашқы бөлшек 2 : (${z} − ${m}), екіншісі 1 : (${z} − 1). Ортақ бөлімге келтірсек, алымда ${m} − 2 − ${c} = ${H.n(num)} қалады.` };\n})()",
+  "v3": "(() => {\n  const x3 = \"∛x\", y3 = \"∛y\", xy = \"∛(xy)\";\n  const K3 = k * k * k;\n  const qs = `((${H.pw(\"x\", 4, 3)} + ${K3}${H.pw(\"x\", 1, 3)}y) : (${H.pw(\"x\", 2, 3)} − ${k}${xy} + ${k * k}${H.pw(\"y\", 2, 3)}) − ${k}${xy})${H.sup(pw)}`;\n  const n = (2 * pw) / 3;\n  return { t: `Ықшамдаңдар (x > 0, y > 0): ${qs}`, q: qs,\n    o: H.opts(H.pw(\"x\", n), [H.pw(\"x\", pw), H.pw(\"x\", n / 2 + n), `${H.pw(\"x\", n)} + ${H.pw(\"y\", n)}`, H.pw(\"y\", n), H.pw(\"x\", pw / 3)]),\n    e: `Алымы ∛x · (x + ${K3}y), бөлімге қысқартқанда ∛x(∛x + ${k}∛y) қалады. Айырма ${H.pw(\"x\", 2, 3)} болады, оны ${pw}-дәрежеге шығарамыз.` };\n})()",
+  "v4": "(() => {\n  const a1 = H.pw(z, -1, 2), a3 = H.pw(z, -3, 2), i1 = H.pw(z, -1), i2 = H.pw(z, -2);\n  const mid = nn - mm;\n  const term = mid === 0 ? \"\" : (mid > 0 ? \" + \" : \" − \") + (Math.abs(mid) === 1 ? \"\" : Math.abs(mid)) + i1;\n  const qs = `((${K * K} − ${mm * mm}${i2}) : (${K}${a1} + ${mm}${a3}) − (1${term} − ${mm * nn}${i2}) : (${a1} + ${nn}${a3}))${H.sup(ex)}`;\n  const co = (K - 1) ** ex, p = ex / 2;\n  const f = (c, e) => (c === 1 ? \"\" : c) + H.pw(z, e);\n  return { t: `Ықшамдаңдар (${z} > 0): ${qs}`, q: qs,\n    o: H.opts(f(co, p), [f((K + 1) ** ex, p), f(K - 1, p), f(co, -p), f(co, ex), f(K ** ex, p), f((K - 1) * ex, p)]),\n    e: `t = ${a1} деп алсақ, жақшадағы айырма ${K - 1} : t = ${K - 1 === 1 ? \"\" : K - 1}√${z}. Оны ${ex}-дәрежеге шығарамыз.` };\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  }
+ ]
+}

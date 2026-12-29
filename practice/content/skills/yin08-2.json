@@ -1,0 +1,131 @@
+{
+ "id": "yin08-2",
+ "title": "Алғашқы функциясы бойынша f(x)-ті табу",
+ "source": "Grade 11 textbooks, yin08-2",
+ "params": {
+  "n1": {
+   "int": [
+    4,
+    9
+   ]
+  },
+  "a1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "k1": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k2": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "a2": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "n3": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k3": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m3": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "a4": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b4": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "derive": {
+  "H": "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst S=(n)=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');\nconst P=(n)=>n<2?'':S(n);\nconst M=(n)=>(n<0?'−':'')+Math.abs(n);\nconst R=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);return[n/g,d/g]};\nconst FR=(n,d)=>{const[a,b]=R(n,d||1);return(a<0?'−':'')+(b===1?Math.abs(a):'('+Math.abs(a)+'/'+b+')')};\nconst J=(ts)=>{let s='';for(const t of ts){let[n,d,body,den]=t;body=body||'';if(!n)continue;const[a,b]=R(n,d);const m=Math.abs(a);let p;\nif(den){const num=(m===1&&body?'':m)+body;const plain=/^(x[²³⁴⁵⁶]?|\\([^()]*\\)[²³⁴⁵⁶]?|√x|√\\([^()]*\\)|cos²x|sin²x)$/.test(den);p=(num||'1')+' : '+(b>1?'('+b+den+')':plain?den:'('+den+')')}\nelse if(!body)p=b===1?String(m):'('+m+'/'+b+')';\nelse p=(b===1?(m===1?'':m):'('+m+'/'+b+')')+body;\nif(/^(sin|cos|tg|ctg|arc)/.test(body)&&!den&&!(b===1&&m===1))p=p.slice(0,p.length-body.length)+' '+body;p=p.trim();\ns+=s?(a<0?' − ':' + ')+p:(a<0?'−':'')+p}return s||'0'};\nconst PI=(n,d)=>{if(!n)return'0';const[a,b]=R(n,d||1);const m=Math.abs(a);return(a<0?'−':'')+(m===1?'':m)+'π'+(b===1?'':' : '+b)};\nconst L=(k,b,x)=>J([[k,1,x||'x'],[b,1,'']]);\nreturn{S,P,M,FR,J,PI,L,G};})()",
+  "F1": "H.J([[1,n1,'x'+H.S(n1)],[a1,1,' cos '+k1+'x']])",
+  "e1": "'x'+H.S(n1-1)",
+  "O0": "['f(x) = '+H.J([[1,1,e1],[-a1*k1,1,' sin '+k1+'x']]),\n'f(x) = '+H.J([[1,1,e1],[a1*k1,1,' sin '+k1+'x']]),\n'f(x) = '+H.J([[1,1,e1],[-a1,1,' sin '+k1+'x']]),\n'f(x) = '+H.J([[1,1,'x'+H.S(n1+1)],[a1,k1,' sin '+k1+'x']])]",
+  "F2": "H.J([[a2,1,'arctg² '+k2+'x']])",
+  "d2": "'1 + '+k2*k2+'x²'",
+  "O1": "['f(x) = '+(2*a2*k2)+' arctg '+k2+'x : ('+d2+')',\n'f(x) = '+(2*a2)+' arctg '+k2+'x : ('+d2+')',\n'f(x) = '+(2*a2*k2)+' arctg '+k2+'x',\n'f(x) = '+(2*a2*k2)+' arctg '+k2+'x : (1 + x²)']",
+  "F3": "'tg'+H.S(n3)+' '+k3+'x − cos '+m3+'x'",
+  "tp": "'tg'+H.P(n3-1)+' '+k3+'x'",
+  "O2": "['f(x) = '+(n3*k3)+' '+tp+' : cos² '+k3+'x + '+m3+' sin '+m3+'x',\n'f(x) = '+(n3*k3)+' '+tp+' : cos² '+k3+'x − '+m3+' sin '+m3+'x',\n'f(x) = '+n3+' '+tp+' : cos² '+k3+'x + '+m3+' sin '+m3+'x',\n'f(x) = '+(n3*k3)+' '+tp+' + '+m3+' sin '+m3+'x']",
+  "F4": "H.J([[a4,1,' cos √x'],[-1,1,' sin('+b4+'x²)']])",
+  "O3": "['f(x) = '+H.J([[-a4,2,' sin √x','√x'],[-2*b4,1,'x cos('+b4+'x²)']]),\n'f(x) = '+H.J([[-a4,1,' sin √x'],[-1,1,' cos('+b4+'x²)']]),\n'f(x) = '+H.J([[a4,2,' sin √x','√x'],[-2*b4,1,'x cos('+b4+'x²)']]),\n'f(x) = '+H.J([[-a4,2,' sin √x','√x'],[-b4,1,'x cos('+b4+'x²)']])]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "F(x) = {F1} функциясы f(x) функциясының алғашқы функциясы. f(x)-ті табыңдар.",
+   "options": [
+    "{O0.0}",
+    "{O0.1}",
+    "{O0.2}",
+    "{O0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f(x) = F′(x). cos {k1}x туындысы −{k1} sin {k1}x."
+  },
+  {
+   "type": "text",
+   "text": "F(x) = {F2} функциясы f(x) функциясының алғашқы функциясы. f(x)-ті табыңдар.",
+   "options": [
+    "{O1.0}",
+    "{O1.1}",
+    "{O1.2}",
+    "{O1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(u²)′ = 2u · u′, ал (arctg {k2}x)′ = {k2} : ({d2})."
+  },
+  {
+   "type": "text",
+   "text": "F(x) = {F3} функциясы f(x) функциясының алғашқы функциясы. f(x)-ті табыңдар.",
+   "options": [
+    "{O2.0}",
+    "{O2.1}",
+    "{O2.2}",
+    "{O2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Күрделі функция: алдымен дәреже, содан кейін tg, соңында {k3}x туындысы алынады. (−cos {m3}x)′ = {m3} sin {m3}x."
+  },
+  {
+   "type": "text",
+   "text": "F(x) = {F4} функциясы f(x) функциясының алғашқы функциясы. f(x)-ті табыңдар.",
+   "options": [
+    "{O3.0}",
+    "{O3.1}",
+    "{O3.2}",
+    "{O3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(cos √x)′ = −sin √x : (2√x), (sin({b4}x²))′ = 2 · {b4}x · cos({b4}x²)."
+  }
+ ]
+}

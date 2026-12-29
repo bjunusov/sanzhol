@@ -1,0 +1,148 @@
+{
+ "id": "yin01-1",
+ "title": "Көпмүшенің алғашқы функциясын табу",
+ "source": "Grade 11 textbooks, yin01-1",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "u": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "A": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "B": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "j": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "l": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function helper() {\n  const S = \"⁰¹²³⁴⁵⁶⁷⁸⁹\";\n  const sup = (k) => String(k).split(\"\").map((c) => S[+c]).join(\"\");\n  const g = (a, b) => (b ? g(b, a % b) : Math.abs(a));\n  // term: coefficient n/d, numerator body, denominator body\n  const t = (n, d = 1, num = \"\", den = \"\") => { if (d < 0) { n = -n; d = -d; } const r = g(n, d) || 1; return { n: n / r, d: d / r, num, den }; };\n  const s = (m) => {\n    const a = Math.abs(m.n);\n    if (m.den) return a + \"/\" + (m.d === 1 ? m.den : \"(\" + m.d + (m.two ? m.den.slice(1, -1) : m.den) + \")\");\n    if (m.d === 1) return (a === 1 && m.num ? \"\" : a) + m.num;\n    return \"(\" + a + \"/\" + m.d + \")\" + m.num;\n  };\n  const L = (list) => list.filter((m) => m.n !== 0).map((m, i) => (i === 0 ? (m.n < 0 ? \"−\" : \"\") : m.n < 0 ? \" − \" : \" + \") + s(m)).join(\"\") || \"0\";\n  const F = (list) => L(list) + \" + C\";\n  const w = (v) => (v.length > 1 ? \"(\" + v + \")\" : v);\n  // body of v^(p/q), p > 0\n  const pw = (p, q, v) => {\n    const m = Math.floor(p / q), r = p % q;\n    const base = m ? w(v) + (m > 1 ? sup(m) : \"\") : \"\";\n    let root = \"\";\n    if (r) root = q === 2 ? \"√\" + w(v) : r === 1 ? \"∛\" + w(v) : \"∛(\" + w(v) + \"²)\";\n    return { str: base + root, two: base !== \"\" && root !== \"\" };\n  };\n  // (n/d)·v^(p/q)\n  const mono = (n, d, p, q = 1, v = \"x\") => {\n    if (p === 0) return t(n, d);\n    const b = pw(Math.abs(p), q, v);\n    return p > 0 ? t(n, d, b.str) : { ...t(n, d, \"\", b.two ? \"(\" + b.str + \")\" : b.str), two: b.two };\n  };\n  // antiderivative of (n/d)·v^(p/q), where v = kx + b\n  const int = (n, d, p, q = 1, v = \"x\", k = 1) => mono(n * q, d * (p + q) * k, p + q, q, v);\n  // derivative of (n/d)·v^(p/q)\n  const dif = (n, d, p, q = 1, v = \"x\", k = 1) => mono(n * p * k, d * q, p - q, q, v);\n  const lin = (k, b, v = \"x\") => {\n    const kx = (Math.abs(k) === 1 ? \"\" : Math.abs(k)) + v;\n    if (k < 0) return b + \" − \" + kx;\n    return kx + (b > 0 ? \" + \" + b : b < 0 ? \" − \" + -b : \"\");\n  };\n  // fn(arg) with an optional power: sin x, cos 3x, sin(2x − 1), cos²4x\n  const tr = (fn, arg, p = 1) => {\n    const simple = /^\\d*x$/.test(arg);\n    return fn + (p > 1 ? sup(p) : \"\") + (simple ? (p > 1 ? \"\" : \" \") + arg : \"(\" + arg + \")\");\n  };\n  return { sup, t, L, F, mono, int, dif, lin, tr, g };\n})()",
+  "f1": "H.L([H.mono(a,1,m), H.mono(s*b,1,n), H.t(u*c)])",
+  "V1": "[H.F([H.int(a,1,m), H.int(s*b,1,n), H.t(u*c,1,'x')]), H.F([H.dif(a,1,m), H.dif(s*b,1,n)]), H.F([H.mono(a,1,m+1), H.mono(s*b,1,n+1), H.t(u*c,1,'x')]), H.F([H.mono(a,m,m+1), H.mono(s*b,n,n+1), H.t(u*c,1,'x')])]",
+  "f2": "H.L([H.mono(a,1,1), H.t(u*b)])",
+  "V2": "[H.F([H.int(a,1,1), H.t(u*b,1,'x')]), H.F([H.mono(a,1,2), H.t(u*b,1,'x')]), H.F([H.int(a,1,1), H.t(u*b)]), H.F([H.t(a)])]",
+  "p": "A*(j+1)",
+  "q": "B*(l+1)",
+  "f3": "H.L([H.mono(p,1,j), H.mono(q,1,l), H.t(k)])",
+  "g3": "'A·x' + H.sup(j+1) + ' + B·x' + H.sup(l+1) + ' + ' + k + 'x'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f1} функциясының алғашқы функцияларының жалпы түрін табыңыз.",
+   "options": [
+    "{V1.0}",
+    "{V1.1}",
+    "{V1.2}",
+    "{V1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр қосылғышқа дәреже формуласын қолданамыз: дәрежеге 1 қосып, шыққан көрсеткішке бөлеміз. Тұрақты санға x көбейтіледі."
+  },
+  {
+   "type": "text",
+   "text": "Анықталмаған интегралды табыңыз: ∫({f2}) dx",
+   "options": [
+    "{V2.0}",
+    "{V2.1}",
+    "{V2.2}",
+    "{V2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "∫x dx = x²/2 + C, ал тұрақты санның интегралы сол сан мен x-тің көбейтіндісі."
+  },
+  {
+   "type": "number",
+   "text": "∫({f3}) dx = {g3} + C. A мен B сандарын табыңыз.",
+   "fields": [
+    {
+     "label": "A =",
+     "answer": "A"
+    },
+    {
+     "label": "B =",
+     "answer": "B"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p",
+     "msg": "Коэффициентті жаңа дәреже көрсеткішіне бөлу керек."
+    },
+    {
+     "field": 0,
+     "answer": "p*j",
+     "msg": "Бұл туынды алу; интегралдағанда дәреже артады."
+    },
+    {
+     "field": 1,
+     "answer": "q",
+     "msg": "Коэффициентті жаңа дәреже көрсеткішіне бөлу керек."
+    }
+   ],
+   "explain": "Коэффициентті жаңа көрсеткішке бөлеміз: A = {p} : ({j} + 1) = {A}, B = {q} : ({l} + 1) = {B}."
+  }
+ ]
+}

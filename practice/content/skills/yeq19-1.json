@@ -1,0 +1,173 @@
+{
+ "id": "yeq19-1",
+ "title": "Логарифмі бар функцияның анықталу облысын табу",
+ "source": "Grade 11 textbooks, yeq19-1",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    8
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "b3": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "c4": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "(q+m)%4==0||(q+m)%4==2",
+  "(q+m)/4<q",
+  "3*q>m",
+  "r<q&&r!=(q+m)/4",
+  "c+t-1<=c+b3-1",
+  "c+t>c+1"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "la": "'log'+SB(1)+'/'+SB(a)",
+  "kx": "k+'x'",
+  "lb": "'log'+SB(b)",
+  "f1": "(x)=>{if(Math.abs(x-p)<1e-9)return false;const z=k*x/(x-p);return z>1e-11&&z<=1+1e-9}",
+  "x1": "-p/(k-1)",
+  "cr1": "[x1,0,p]",
+  "x2": "(q+m)/4",
+  "f2": "(x)=>{if(Math.abs(q-x)<1e-9)return false;const z=(3*x-m)/(q-x);return z>=1-1e-9&&x>=r-1e-9}",
+  "cr2": "[m/3,x2,q,r]",
+  "d": "c+t",
+  "d2": "d*d",
+  "l3": "'log'+SB(b3)",
+  "f3": "(x)=>x-c>1+1e-9&&x-c<=b3+1e-9&&x*x>=d*d-1e-9",
+  "cr3": "[c,c+1,c+b3,d,-d]",
+  "in4": "'x'+SG(-c4)",
+  "f4": "(x)=>{const z=Math.abs(x-c4);return z>1+1e-9&&z<=b3+1e-9}",
+  "cr4": "[c4-b3,c4-1,c4,c4+1,c4+b3]",
+  "o1": "OPT(DOM(f1,cr1),[DOM((x)=>Math.abs(x-p)>1e-9&&k*x/(x-p)<=1+1e-9,cr1),DOM((x)=>x>p||x<0,cr1),DOM((x)=>x>p||x<=x1+1e-9,cr1),DOM((x)=>x>=x1-1e-9&&x<p,cr1)])",
+  "o2": "OPT(DOM(f2,cr2),[DOM((x)=>x>m/3&&x<q&&x>=r,cr2),DOM((x)=>x>=x2-1e-9&&x<q-1e-9,cr2),DOM((x)=>x>=r,cr2),DOM((x)=>f2(x)||Math.abs(x-q)<1e-9,cr2)])",
+  "o3": "OPT(DOM(f3,cr3),[DOM((x)=>x>c+1+1e-9&&x<=c+b3+1e-9,cr3),DOM((x)=>x*x>=d*d-1e-9,cr3),DOM((x)=>x>c+1e-9&&x<=c+b3+1e-9&&x*x>=d*d-1e-9,cr3),DOM((x)=>x>=d,cr3)])",
+  "o4": "OPT(DOM(f4,cr4),[DOM((x)=>Math.abs(x-c4)<=b3+1e-9&&Math.abs(x-c4)>1e-9,cr4),DOM((x)=>x-c4>1+1e-9&&x-c4<=b3+1e-9,cr4),DOM((x)=>Math.abs(x-c4)>=b3-1e-9,cr4),DOM((x)=>Math.abs(x-c4)<=b3+1e-9,cr4)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({la}({kx}/(x − {p})))",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Негіз 1-ден кіші: 0 < {kx}/(x − {p}) ≤ 1. Екі теңсіздікті де шешіп қиылыстырамыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({lb}((3x − {m})/({q} − x))) + √(x − {r})",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Шарттар: (3x − {m})/({q} − x) ≥ 1 және x ≥ {r}. Қиылысуы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({la} {l3}(x − {c})) + √(x² − {d2})",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "0 < {l3}(x − {c}) ≤ 1, яғни 1 < x − {c} ≤ {b3}; сонымен бірге x² ≥ {d2}. Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({la} {l3}|{in4}|)",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{l3}|{in4}| > 0 және ≤ 1, яғни 1 < |{in4}| ≤ {b3}. Жауабы: {o4.0}."
+  }
+ ]
+}

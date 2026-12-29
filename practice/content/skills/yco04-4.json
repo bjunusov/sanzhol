@@ -1,0 +1,185 @@
+{
+ "id": "yco04-4",
+ "title": "Нүктелер арқылы өтетін жазықтыққа дейінгі қашықтықты табу",
+ "source": "Grade 11 textbooks, yco04-4",
+ "params": {
+  "ax": {
+   "int": [
+    -2,
+    2
+   ]
+  },
+  "ay": {
+   "int": [
+    -2,
+    3
+   ]
+  },
+  "az": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "u1": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "u2": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "u3": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "v1": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "v2": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "v3": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "w1": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "w2": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "w3": {
+   "int": [
+    -3,
+    3
+   ]
+  }
+ },
+ "where": [
+  "(u2*v3-u3*v2)**2+(u3*v1-u1*v3)**2+(u1*v2-u2*v1)**2>0",
+  "(u2*v3-u3*v2)**2+(u3*v1-u1*v3)**2+(u1*v2-u2*v1)**2<=90",
+  "[u2*v3-u3*v2,u3*v1-u1*v3,u1*v2-u2*v1].filter(k=>k!=0).length>=2"
+ ],
+ "derive": {
+  "N": "(n) => (n < 0 ? \"−\" + (-n) : \"\" + n)",
+  "G": "(a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }",
+  "F": "(n, d) => { if (d < 0) { n = -n; d = -d; } const g = G(n, d) || 1; n /= g; d /= g; const s = n < 0 ? \"−\" : \"\"; n = Math.abs(n); return s + (d === 1 ? \"\" + n : \"(\" + n + \"/\" + d + \")\"); }",
+  "R": "(n, d, r) => { if (n === 0 || r === 0) return \"0\"; let k = 1; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; k *= i; } n *= k; if (d < 0) { n = -n; d = -d; } if (r === 1) return F(n, d); const g = G(n, d); n /= g; d /= g; return (n < 0 ? \"−\" : \"\") + (Math.abs(n) === 1 ? \"\" : Math.abs(n)) + \"√\" + r + (d === 1 ? \"\" : \"/\" + d); }",
+  "P": "(v) => \"(\" + v.map(N).join(\"; \") + \")\"",
+  "T": "(a, names) => { let s = \"\"; a.forEach((c, i) => { if (!c) return; const m = Math.abs(c); s += (s ? (c < 0 ? \" − \" : \" + \") : (c < 0 ? \"−\" : \"\")) + (names[i] ? (m === 1 ? \"\" : m) + names[i] : m); }); return s || \"0\"; }",
+  "E": "(p) => T(p, [\"x\", \"y\", \"z\", \"\"]) + \" = 0\"",
+  "L": "(p) => { let g = 0; p.forEach((c) => (g = G(g, c))); g = g || 1; const f = p.slice(0, 3).find((c) => c !== 0) < 0 ? -g : g; return E(p.map((c) => c / f + 0)); }",
+  "Pm": "(p, e) => [\"x\", \"y\", \"z\"].map((n, i) => (p[i] === 0 ? n : \"(\" + n + (p[i] > 0 ? \" − \" + p[i] : \" + \" + (-p[i])) + \")\") + \"/\" + (e[i] < 0 ? \"(\" + N(e[i]) + \")\" : e[i])).join(\" = \")",
+  "X": "(p, e) => [\"x\", \"y\", \"z\"].map((n, i) => n + \" = \" + T([p[i], e[i]], [\"\", \"t\"])).join(\", \")",
+  "D": "(a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]",
+  "Pt": "(a, b) => [a[1] * b[2] - a[2] * b[1] + 0, a[2] * b[0] - a[0] * b[2] + 0, a[0] * b[1] - a[1] * b[0] + 0]",
+  "AS": "(n, d) => { if (n === 0) return \"0°\"; if (n === d) return \"90°\"; if (4 * n === d) return \"30°\"; if (2 * n === d) return \"45°\"; if (4 * n === 3 * d) return \"60°\"; return \"arcsin(\" + R(1, d, n * d) + \")\"; }",
+  "AC": "(n, d) => { if (n === 0) return \"90°\"; if (n === d) return \"0°\"; if (4 * n === d) return \"60°\"; if (2 * n === d) return \"45°\"; if (4 * n === 3 * d) return \"30°\"; return \"arccos(\" + R(1, d, n * d) + \")\"; }",
+  "A": "(a,b,k)=>a.map((x,i)=>x+(k===undefined?1:k)*b[i])",
+  "Ap": "[ax,ay,az]",
+  "u": "[u1,u2,u3]",
+  "v": "[v1,v2,v3]",
+  "w": "[w1,w2,w3]",
+  "Bp": "A(Ap,u)",
+  "C": "A(Ap,v)",
+  "Dp": "A(Ap,w)",
+  "n": "Pt(u,v)",
+  "nsum": "D(n,n)",
+  "h": "Math.abs(D(n,w))",
+  "h0": "Math.abs(D(n,Ap))",
+  "As": "P(Ap)",
+  "Bs": "P(Bp)",
+  "Cs": "P(C)",
+  "Ds": "P(Dp)",
+  "us": "P(u)",
+  "vs": "P(v)",
+  "Ws": "P(w)",
+  "ns": "P(n)",
+  "h1": "Math.abs(D(n,w))",
+  "s1": "Pm([0,0,0],u)",
+  "s2": "Pm([0,0,0],v)",
+  "Za0": "R(h,nsum,nsum)",
+  "Za1": "F(h,nsum)",
+  "Za2": "R(h,3*nsum,nsum)",
+  "Za3": "R(2*h,nsum,nsum)",
+  "Zb0": "R(h0,nsum,nsum)",
+  "Zb1": "F(h0,nsum)",
+  "Zb2": "R(1,1,D(Ap,Ap))",
+  "Zb3": "R(h0,2*nsum,nsum)",
+  "Zc0": "R(h,nsum,nsum)",
+  "Zc1": "F(h,nsum)",
+  "Zc2": "R(1,1,D(w,w))",
+  "Zc3": "R(2*h,nsum,nsum)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "ABCD пирамидасының төбелері: A{As}, B{Bs}, C{Cs}, D{Ds}. D төбесінен түсірілген биіктіктің ұзындығын табыңдар.",
+   "options": [
+    "{Za0}",
+    "{Za1}",
+    "{Za2}",
+    "{Za3}"
+   ],
+   "answerIndex": "(h!=0)?0:-1",
+   "explain": "ABC жазықтығының нормалі n⃗ = AB × AC = {ns}. h = |n⃗ · AD| : |n⃗| = {h} : √{nsum}."
+  },
+  {
+   "type": "text",
+   "text": "A{As}, B{Bs}, C{Cs} нүктелері арқылы жазықтық өтеді. Координаталар басынан осы жазықтыққа дейінгі қашықтықты табыңдар.",
+   "options": [
+    "{Zb0}",
+    "{Zb1}",
+    "{Zb2}",
+    "{Zb3}"
+   ],
+   "answerIndex": "(h0!=0)?0:-1",
+   "explain": "n⃗ = AB × AC = {ns}. d = |n⃗ · OA| : |n⃗| = {h0} : √{nsum}."
+  },
+  {
+   "type": "text",
+   "text": "ABCDA₁B₁C₁D₁ параллелепипедінде A{As}, B{Bs}, C{Cs}, A₁{Ds}. Табандарының арақашықтығын (биіктігін) табыңдар.",
+   "options": [
+    "{Za0}",
+    "{Za1}",
+    "{Za2}",
+    "{Za3}"
+   ],
+   "answerIndex": "(h!=0)?0:-1",
+   "explain": "ABC жазықтығын құрып, A₁ нүктесінен оған дейінгі қашықтықты есептейміз: {h} : √{nsum}."
+  },
+  {
+   "type": "text",
+   "text": "{s1} және {s2} түзулері арқылы жазықтық өтеді. M{Ws} нүктесінен осы жазықтыққа дейінгі қашықтықты табыңдар.",
+   "options": [
+    "{Zc0}",
+    "{Zc1}",
+    "{Zc2}",
+    "{Zc3}"
+   ],
+   "answerIndex": "(h!=0&&u.every(k=>k!=0)&&v.every(k=>k!=0))?0:-1",
+   "explain": "Екі түзу де координаталар басынан өтеді, n⃗ = e⃗₁ × e⃗₂ = {ns}. d = {h} : √{nsum}."
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "id": "yrv01-2",
+ "title": "Бөлінгіштік белгілері, ЕҮОБ және ЕКОЕ есептерін шешу",
+ "source": "Grade 11 textbooks, RV01-2",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  // digit puzzle\n  let A,B,C,k,ans;\n  do{ [A,B,C]=h.shuf([1,3,5,7,9]); k=h.pick([1,2,4]); ans=(C+B)/(k*A); }while(Math.abs(ans*10-Math.round(ans*10))>1e-9);\n  const num=100*A+10*B+C;\n  const P={num,sq:num*num,k:k===1?'':String(k),ans:Math.round(ans*10)/10,w1:(C+B)/k*A,w2:(A+B)/(k*C),w3:(C+A)/(k*B),w4:(C+B)/A*k,w5:ans+1,w6:ans*2};\n  // Kazakh dative ending of a number\n  const dat=n=>{ const u=n%10; if(u) return ['','ге','ге','ке','ке','ке','ға','ге','ге','ға'][u]; return {10:'ға',20:'ға',30:'ға',40:'қа',50:'ге',60:'қа',70:'ке',80:'ге',90:'ға'}[n%100]||'ге'; };\n  // missing digit\n  let M;\n  while(true){\n    const d=h.pick([2,3,4,5,6,9,10,11]), pre=h.r(1000,9999), mx=h.pick([0,1]);\n    const ok=h.seq(0,9).filter(a=>(pre*10+a)%d===0);\n    if((ok.length<2&&d!==11)||ok.length<1||Math.max(...ok)===0) continue;\n    const mn=Math.min(...ok.filter(a=>a>0));\n    M={d,ds:dat(d),pre,word:ok.length<2?'':mx?'ең үлкен ':'ең кіші (нөлден өзгеше) ',ans:mx?Math.max(...ok):mn,list:ok.join('; ')}; break;\n  }\n  // divisibility sign\n  const S=h.pick([\n    {k:'12',a:'3-ке де, 4-ке де бөлінуі керек',w:['2-ге де, 6-ға да бөлінуі керек','соңғы цифры 2 болуы керек','цифрларының қосындысы 12-ге бөлінуі керек']},\n    {k:'15',a:'3-ке де, 5-ке де бөлінуі керек',w:['соңғы цифры 5 болуы керек','цифрларының қосындысы 15-ке бөлінуі керек','соңғы екі цифры 15-ке бөлінуі керек']},\n    {k:'18',a:'2-ге де, 9-ға да бөлінуі керек',w:['3-ке де, 6-ға да бөлінуі керек','соңғы цифры 8 болуы керек','цифрларының қосындысы 18-ге бөлінуі керек']},\n    {k:'25',a:'соңғы екі цифрынан құралған сан 25-ке бөлінуі керек',w:['соңғы цифры 5 болуы керек','цифрларының қосындысы 25-ке бөлінуі керек','соңғы цифры 0 немесе 5 болуы керек']},\n    {k:'45',a:'5-ке де, 9-ға да бөлінуі керек',w:['3-ке де, 15-ке де бөлінуі керек','соңғы цифры 5 болуы керек','цифрларының қосындысы 45-ке бөлінуі керек']},\n    {k:'75',a:'3-ке де, 25-ке де бөлінуі керек',w:['5-ке де, 15-ке де бөлінуі керек','соңғы екі цифры 75 болуы керек','цифрларының қосындысы 75-ке бөлінуі керек']}]);\n  const D={k:S.k,ok:S.a,w1:S.w[0],w2:S.w[1],w3:S.w[2]};\n  // ratio + gcd\n  let m,n; do{ m=h.r(2,9); n=h.r(3,11); }while(m>=n||h.g(m,n)!==1);\n  const g=h.r(3,15);\n  const R={m,n,g,a:m*g,b:n*g};\n  // product + lcm, two pairs\n  const [p,q]=h.pick([[2,3],[2,5],[3,4],[3,5],[2,7],[4,5],[3,7],[2,9]]), t=h.r(2,9);\n  const pr=(x,y)=>x+' және '+y;\n  const L={ab:t*t*p*q, l:t*p*q, ok:pr(t,t*p*q)+'; '+pr(t*p,t*q), w1:'тек '+pr(t,t*p*q), w2:'тек '+pr(t*p,t*q), w3:pr(1,t*p*q)+'; '+pr(p,q), g:t, pq:p*q};\n  // gcd + lcm\n  const gg=h.r(3,35), k2=h.pick([2,3,4,5,7,8,9]);\n  const G={g:gg,l:gg*k2,k:k2,b:gg*k2};\n  // two-digit count\n  let u,v; do{ u=h.pick([2,3,4,5]); v=h.pick([3,5,7,9,11]); }while(h.g(u,v)!==1);\n  const l=u*v, cnt=h.seq(10,99).filter(x=>x%l===0).length;\n  return {P,M,D,R,L,G,u,v,l,us:dat(u),vs:dat(v),ls:dat(l),cnt,all:Math.floor(99/l)};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "A, B, C — әртүрлі тақ цифрлар. ABC · ABC = {d.P.sq} (ABC — үштаңбалы сан). (C + B) : ({d.P.k}A) өрнегінің мәнін табыңдар.",
+   "answer": "d.P.ans",
+   "distractors": [
+    "d.P.w1",
+    "d.P.w2",
+    "d.P.w3",
+    "d.P.w4",
+    "d.P.w5",
+    "d.P.w6"
+   ],
+   "explain": "ABC = √{d.P.sq} = {d.P.num}. Цифрларды өрнекке қоямыз: {d.P.ans}."
+  },
+  {
+   "type": "number",
+   "text": "{d.M.pre}* саны {d.M.d}-{d.M.ds} бөлінуі үшін жұлдызшаның орнына қоюға болатын {d.M.word}цифрды табыңдар.",
+   "fields": [
+    {
+     "answer": "d.M.ans"
+    }
+   ],
+   "explain": "Жарайтын цифрлар: {d.M.list}."
+  },
+  {
+   "type": "text",
+   "text": "Бүтін санның {d.D.k} санына бөлінгіштік белгісі қайсы?",
+   "options": [
+    "{d.D.ok}",
+    "{d.D.w1}",
+    "{d.D.w2}",
+    "{d.D.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Дұрыс белгі: {d.D.ok}. Құрама санға бөлінгіштік өзара жай көбейткіштер арқылы, ал 25 саны соңғы екі цифр арқылы тексеріледі."
+  },
+  {
+   "type": "number",
+   "text": "a : b = {d.R.m} : {d.R.n} және ЕҮОБ(a; b) = {d.R.g}. a мен b сандарын табыңдар.",
+   "fields": [
+    {
+     "label": "a",
+     "answer": "d.R.a"
+    },
+    {
+     "label": "b",
+     "answer": "d.R.b"
+    }
+   ],
+   "explain": "{d.R.m} мен {d.R.n} өзара жай, сондықтан a = {d.R.m} · {d.R.g}, b = {d.R.n} · {d.R.g}."
+  },
+  {
+   "type": "number",
+   "text": "ЕҮОБ(a; b) = {d.G.g}, ЕКОЕ(a; b) = {d.G.l} және a < b. a мен b сандарын табыңдар.",
+   "fields": [
+    {
+     "label": "a",
+     "answer": "d.G.g"
+    },
+    {
+     "label": "b",
+     "answer": "d.G.b"
+    }
+   ],
+   "explain": "a = {d.G.g}x, b = {d.G.g}y, мұндағы x пен y өзара жай және x · y = {d.G.k}. Сондықтан x = 1, y = {d.G.k}."
+  },
+  {
+   "type": "text",
+   "text": "a · b = {d.L.ab} және ЕКОЕ(a; b) = {d.L.l}. Шартты қанағаттандыратын барлық (a; b) жұптарын (a < b) көрсетіңдер.",
+   "options": [
+    "{d.L.ok}",
+    "{d.L.w1}",
+    "{d.L.w2}",
+    "{d.L.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "ЕҮОБ = ab : ЕКОЕ = {d.L.g}. a = {d.L.g}x, b = {d.L.g}y, мұндағы x · y = {d.L.pq}, x пен y өзара жай."
+  },
+  {
+   "type": "number",
+   "text": "Әрі {d.u}-{d.us}, әрі {d.v}-{d.vs} бөлінетін неше екі таңбалы сан бар?",
+   "fields": [
+    {
+     "answer": "d.cnt"
+    }
+   ],
+   "explain": "Мұндай сан {d.l}-{d.ls} бөлінеді. Екі таңбалы еселіктердің саны: {d.cnt}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.all",
+     "msg": "Бір таңбалы еселікті санамаңыз: тек екі таңбалы сандар керек."
+    }
+   ]
+  }
+ ]
+}

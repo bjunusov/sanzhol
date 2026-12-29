@@ -1,0 +1,376 @@
+{
+ "id": "yel07-2",
+ "title": "Логарифмді берілген логарифмдер арқылы өрнектеу",
+ "source": "Grade 11 textbooks, yel07-2",
+ "params": {
+  "i": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "B": {
+   "pick": [
+    {
+     "v": 100,
+     "k": 2
+    },
+    {
+     "v": 1000,
+     "k": 3
+    }
+   ]
+  },
+  "ci": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "cj": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "yes": {
+   "pick": [
+    45,
+    48,
+    60,
+    72,
+    75,
+    90,
+    96,
+    54,
+    80,
+    36
+   ]
+  },
+  "w1": {
+   "pick": [
+    14,
+    22,
+    28,
+    44,
+    55
+   ]
+  },
+  "w2": {
+   "pick": [
+    26,
+    39,
+    52,
+    65,
+    13
+   ]
+  },
+  "w3": {
+   "pick": [
+    33,
+    35,
+    49,
+    77,
+    91
+   ]
+  },
+  "f7": {
+   "pick": [
+    {
+     "t": "122,5",
+     "f": "5 · 7² : 2",
+     "r": "2a + 2b − 1",
+     "w": [
+      "a + 2b − 1",
+      "2a + 2b + 1",
+      "a + 2b + 1"
+     ]
+    },
+    {
+     "t": "24,5",
+     "f": "7² : 2",
+     "r": "a + 2b − 1",
+     "w": [
+      "2b − a",
+      "a + 2b + 1",
+      "2a + 2b − 1"
+     ]
+    },
+    {
+     "t": "17,5",
+     "f": "5 · 7 : 2",
+     "r": "2a + b − 1",
+     "w": [
+      "a + b − 1",
+      "2a + b + 1",
+      "a + b + 1"
+     ]
+    },
+    {
+     "t": "3,5",
+     "f": "7 : 2",
+     "r": "a + b − 1",
+     "w": [
+      "b − a",
+      "a + b + 1",
+      "b − a − 1"
+     ]
+    },
+    {
+     "t": "245",
+     "f": "5 · 7²",
+     "r": "a + 2b",
+     "w": [
+      "2a + b",
+      "2ab",
+      "a + b²"
+     ]
+    },
+    {
+     "t": "175",
+     "f": "5² · 7",
+     "r": "2a + b",
+     "w": [
+      "a + 2b",
+      "2ab",
+      "a² + b"
+     ]
+    }
+   ]
+  },
+  "lc": {
+   "pick": [
+    {
+     "c": "₂₂",
+     "cn": 22,
+     "n": 46
+    },
+    {
+     "c": "₁₄",
+     "cn": 14,
+     "n": 35
+    },
+    {
+     "c": "₁₅",
+     "cn": 15,
+     "n": 26
+    },
+    {
+     "c": "₃₀",
+     "cn": 30,
+     "n": 14
+    },
+    {
+     "c": "₂₆",
+     "cn": 26,
+     "n": 15
+    }
+   ]
+  },
+  "mm": {
+   "pick": [
+    {
+     "s": 9,
+     "b": 81,
+     "sb": "₈₁"
+    },
+    {
+     "s": 4,
+     "b": 16,
+     "sb": "₁₆"
+    },
+    {
+     "s": 5,
+     "b": 25,
+     "sb": "₂₅"
+    },
+    {
+     "s": 7,
+     "b": 49,
+     "sb": "₄₉"
+    }
+   ]
+  }
+ },
+ "where": [
+  "x!=u||y!=v",
+  "x*v!=u*y",
+  "!(m===s && n===0)"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "co": "(c,x)=>c==0?'':(Math.abs(c)==1?'':Math.abs(c))+x",
+  "sum": "(l)=>{let t='';for(const [c,x] of l){if(!c)continue;const a=Math.abs(c);const body=x?(a==1?'':a)+x:String(a);t+=t?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return t||'0'}",
+  "N1": "Math.pow(2,i)*Math.pow(3,j)*Math.pow(5,k)",
+  "o1": "U4([sum([[i,'p'],[j,'q'],[k,'r']]), (i==1?'':i+'·')+'p·'+(j==1?'':j+'·')+'q·'+(k==1?'':k+'·')+'r', sum([[j,'p'],[i,'q'],[k,'r']]), sum([[1,'p'],[1,'q'],[1,'r']]), sum([[i+1,'p'],[j,'q'],[k,'r']]), sum([[k,'p'],[j,'q'],[i,'r']]), sum([[i,'p'],[j+1,'q'],[k,'r']]), sum([[i,'p'],[j,'q'],[k+1,'r']]), sum([[i,'p'],[j,'q'],[k,'r'],[1,'']])])",
+  "N2": "Math.pow(5,s)*Math.pow(2,m)*Math.pow(3,n)",
+  "o2": "U4([sum([[s,''],[m-s,'a'],[n,'b']]), sum([[s+m,'a'],[n,'b']]), sum([[s,''],[m+s,'a'],[n,'b']]), sum([[10*s,''],[m-s,'a'],[n,'b']]), sum([[s,'a'],[m,'a'],[n,'b'],[s,'']]), sum([[s,''],[m,'a'],[n,'b']]), sum([[s,''],[m-s,'a'],[n+1,'b']]), sum([[s+1,''],[m-s,'a'],[n,'b']])])",
+  "base": "Math.pow(2,x)*Math.pow(3,y)",
+  "num": "Math.pow(2,u)*Math.pow(3,v)",
+  "lb": "SB(Math.pow(2,x)*Math.pow(3,y))",
+  "PB": "(t)=>t.includes(' ')?'('+t+')':t",
+  "F": "(U,V,X,Y)=>PB(sum([[V,''],[U-V,'m']]))+' : '+PB(sum([[Y,''],[X-Y,'m']]))",
+  "UV": "(l)=>{const seen=[],out=[];for(const [t,f] of l){const val=f(0.3137);if(seen.every(z=>Math.abs(z-val)>1e-9)&&!out.includes(t)){seen.push(val);out.push(t)}}return out.slice(0,4)}",
+  "R": "(U,V,X,Y)=>(t)=>(V+(U-V)*t)/(Y+(X-Y)*t)",
+  "o3": "UV([[F(u,v,x,y),R(u,v,x,y)],[F(x,y,u,v),R(x,y,u,v)],['('+sum([[u,''],[v-u,'m']])+') : ('+sum([[x,''],[y-x,'m']])+')', R(v,u,y,x)],['('+sum([[u,'m'],[v,'']])+') : ('+sum([[x,'m'],[y,'']])+')', (t)=>(u*t+v)/(x*t+y)],['('+sum([[u,'m'],[v,'']])+') : ('+sum([[x,''],[y,'m']])+')', (t)=>(u*t+v)/(x+y*t)],[F(u+1,v,x,y),R(u+1,v,x,y)],[F(u,v+1,x,y),R(u,v+1,x,y)]])",
+  "N4": "Math.pow(2,ci)*Math.pow(3,cj)",
+  "kk": "B.k",
+  "lB": "SB(B.v)",
+  "F4": "(top,bot)=>'('+top+') : ('+bot+')'",
+  "cn": "ci*B.k",
+  "cm": "cj*B.k",
+  "o4": "U4([F4(sum([[cn,'n'],[cm,'m']]), '1 − '+kk+'n'), F4(sum([[ci,'n'],[cj,'m']]), '1 − n'), F4(sum([[cn,'n'],[cm,'m']]), '1 + '+kk+'n'), F4(sum([[cn,'n'],[cm,'m']]), '1 − '+kk+'m'), F4(sum([[ci,'n'],[cj,'m']]), '1 − '+kk+'n'), F4(sum([[cm,'n'],[cn,'m']]), '1 − '+kk+'n'), F4(sum([[cn,'n'],[cm,'m']]), '1 − n')])",
+  "o5": "[String(yes), String(w1), String(w2), String(w3)]",
+  "pr": "mm.s*lc.n"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "logₐ 2 = p, logₐ 3 = q, logₐ 5 = r. logₐ {N1} өрнегін p, q, r арқылы жазыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{N1} санын жай көбейткіштерге жіктейміз, сонда көбейтіндінің логарифмі қосындыға айналады."
+  },
+  {
+   "type": "text",
+   "text": "lg 2 = a, lg 3 = b. lg {N2} өрнегін a және b арқылы жазыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{N2} санын 2, 3, 5 көбейткіштеріне жіктеп, lg 5 = lg(10 : 2) = 1 − a екенін қолданамыз."
+  },
+  {
+   "type": "text",
+   "text": "log₆ 2 = m. log{lb} {num} мәнін m арқылы өрнектеңдер.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "log₆ 3 = 1 − m. Негізі 6-ға көшсек, log{lb} {num} = log₆ {num} : log₆ {base}."
+  },
+  {
+   "type": "text",
+   "text": "log{lB} 2 = n және log{lB} 3 = m. log₅ {N4} мәнін табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "lg 2 = {kk}n, lg 3 = {kk}m, lg 5 = 1 − {kk}n. Сонда log₅ {N4} = lg {N4} : lg 5."
+  },
+  {
+   "type": "text",
+   "text": "lg 2 мен lg 3 белгілі. Тек солар арқылы қай санның ондық логарифмін табуға болады?",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сан тек 2, 3, 5 жай көбейткіштерінен тұруы керек (5 = 10 : 2). {yes} саны осындай."
+  },
+  {
+   "type": "text",
+   "text": "lg 5 = a, lg 7 = b. lg {f7.t} өрнегін a және b арқылы жазыңдар.",
+   "options": [
+    "{f7.r}",
+    "{f7.w.0}",
+    "{f7.w.1}",
+    "{f7.w.2}"
+   ],
+   "answerIndex": "0",
+   "explain": "{f7.t} = {f7.f} және lg 2 = 1 − a."
+  },
+  {
+   "type": "text",
+   "text": "log{lc.c} {mm.s} = a, log{lc.c} {lc.n} = b. log{mm.sb} {pr} мәнін a және b арқылы жазыңдар.",
+   "options": [
+    "(a + b) : (2a)",
+    "(a + b) : (2b)",
+    "(b − a) : (2a)",
+    "(a + b) : a"
+   ],
+   "answerIndex": "0",
+   "explain": "{pr} = {mm.s} · {lc.n} және {mm.b} = {mm.s}². Негізі {lc.cn} болатын логарифмге көшеміз."
+  }
+ ]
+}

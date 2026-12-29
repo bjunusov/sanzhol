@@ -1,0 +1,301 @@
+{
+ "id": "yis02-2",
+ "title": "Дұрыс призмаға іштей не сырттай сызылған цилиндрдің радиусын табу",
+ "source": "Grade 11 textbooks, yis02-2",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "h": {
+   "int": [
+    3,
+    15
+   ]
+  }
+ },
+ "where": [
+  "a!==h"
+ ],
+ "derive": {
+  "T": "(t,d)=>{const M={};for(let [k,m] of t){let s=1;for(let i=2;i*i<=m;i++)while(m%(i*i)===0){m/=i*i;s*=i}M[m]=(M[m]||0)+k*s}const L=Object.keys(M).map(Number).filter(m=>M[m]).sort((a,b)=>(M[b]>0)-(M[a]>0)||b-a);const G=(a,b)=>b?G(b,a%b):Math.abs(a);let g=d;for(const m of L)g=G(g,M[m]);d/=g;let s='',v=0;for(const m of L){const k=M[m]/g,n=Math.abs(k);v+=k*Math.sqrt(m)/d;const w=m===1?String(n):(n===1?'':n)+'√'+m;s+=s?(k<0?' − ':' + ')+w:(k<0?'−':'')+w}if(d>1)s=L.length>1?'('+s+')/'+d:L[0]===1?'('+s+'/'+d+')':s+'/'+d;return {s:s||'0',v}}",
+  "O": "(list)=>{const out=[],vals=[];const add=(x)=>{const r=T(x[0],x[1]);if(out.length<4&&r.v>1e-9&&vals.every(y=>Math.abs(y-r.v)>1e-9)&&!out.includes(r.s)){out.push(r.s);vals.push(r.v)}};list.forEach(add);const c=list[0];const mul=(k,m,d)=>[c[0].map(([a,b])=>[a*k,b*m]),c[1]*d];[[2,1,1],[1,1,2],[1,2,1],[1,3,1],[3,1,1],[3,1,2],[4,1,1]].forEach(f=>add(mul(...f)));return out}",
+  "Q": "(k,m,d)=>[[[k,m===undefined?1:m]],d===undefined?1:d]",
+  "o1": "O([Q(a,3,3),Q(a,3,6),Q(a,3,2),Q(a,1,2),Q(a)])",
+  "o2": "O([Q(a,3,6),Q(a,3,3),Q(a,3,2),Q(a,1,2),Q(a,3,4)])",
+  "o3": "O([Q(a,3,2),Q(a),Q(a,1,2),Q(a,3,3),Q(a,2,2)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Дұрыс үшбұрышты призманың табан қабырғасы {a} см. Сырттай сызылған цилиндр табанының радиусы неге тең?",
+   "options": [
+    "{o1.0} см",
+    "{o1.1} см",
+    "{o1.2} см",
+    "{o1.3} см"
+   ],
+   "answerIndex": "0",
+   "explain": "R = a/√3 = a√3/3.",
+   "figure": {
+    "type": "shape",
+    "alt": "Призма табаны және шеңбер",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        5
+       ],
+       [
+        -4.33,
+        -2.5
+       ],
+       [
+        4.33,
+        -2.5
+       ]
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 220
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       -6.4
+      ],
+      "text": "a = {a} см"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Дұрыс үшбұрышты призманың табан қабырғасы {a} см. Іштей сызылған цилиндр табанының радиусы неге тең?",
+   "options": [
+    "{o2.0} см",
+    "{o2.1} см",
+    "{o2.2} см",
+    "{o2.3} см"
+   ],
+   "answerIndex": "0",
+   "explain": "r = a√3/6.",
+   "figure": {
+    "type": "shape",
+    "alt": "Призма табаны және шеңбер",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        5
+       ],
+       [
+        -4.33,
+        -2.5
+       ],
+       [
+        4.33,
+        -2.5
+       ]
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 2.5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 220
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       -6.4
+      ],
+      "text": "a = {a} см"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Дұрыс алтыбұрышты призманың табан қабырғасы {a} см. Іштей сызылған цилиндр табанының радиусы неге тең?",
+   "options": [
+    "{o3.0} см",
+    "{o3.1} см",
+    "{o3.2} см",
+    "{o3.3} см"
+   ],
+   "answerIndex": "0",
+   "explain": "r = a√3/2.",
+   "figure": {
+    "type": "shape",
+    "alt": "Призма табаны және шеңбер",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        5,
+        0
+       ],
+       [
+        2.5,
+        4.33
+       ],
+       [
+        -2.5,
+        4.33
+       ],
+       [
+        -5,
+        0
+       ],
+       [
+        -2.5,
+        -4.33
+       ],
+       [
+        2.5,
+        -4.33
+       ]
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 4.33
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 220
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       -6.4
+      ],
+      "text": "a = {a} см"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Дұрыс алтыбұрышты призманың табан қабырғасы {a} см, биіктігі {h} см. Сырттай сызылған цилиндр табанының радиусы мен биіктігін табыңдар.",
+   "fields": [
+    {
+     "answer": "a",
+     "label": "радиус",
+     "unit": "см"
+    },
+    {
+     "answer": "h",
+     "label": "биіктік",
+     "unit": "см"
+    }
+   ],
+   "explain": "Дұрыс алтыбұрышқа сырттай шеңбердің радиусы қабырғаға тең.",
+   "figure": {
+    "type": "shape",
+    "alt": "Призма табаны және шеңбер",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        5,
+        0
+       ],
+       [
+        2.5,
+        4.33
+       ],
+       [
+        -2.5,
+        4.33
+       ],
+       [
+        -5,
+        0
+       ],
+       [
+        -2.5,
+        -4.33
+       ],
+       [
+        2.5,
+        -4.33
+       ]
+      ]
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 220
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       -6.4
+      ],
+      "text": "a = {a} см"
+     }
+    ]
+   }
+  }
+ ]
+}

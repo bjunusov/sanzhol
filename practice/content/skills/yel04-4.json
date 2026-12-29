@@ -1,0 +1,244 @@
+{
+ "id": "yel04-4",
+ "title": "Логарифмдік теңдіктен белгісіз санды не негізді табу",
+ "source": "Grade 11 textbooks, yel04-4",
+ "params": {
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "e": {
+   "pick": [
+    {
+     "t": "0,5",
+     "w": "x^(0,5)",
+     "p": 1,
+     "q": 2
+    },
+    {
+     "t": "(3/2)",
+     "w": "x³⁄²",
+     "p": 3,
+     "q": 2
+    },
+    {
+     "t": "1,2",
+     "w": "x^(1,2)",
+     "p": 6,
+     "q": 5
+    },
+    {
+     "t": "2",
+     "w": "x²",
+     "p": 2,
+     "q": 1
+    },
+    {
+     "t": "3",
+     "w": "x³",
+     "p": 3,
+     "q": 1
+    },
+    {
+     "t": "(2/3)",
+     "w": "x²⁄³",
+     "p": 2,
+     "q": 3
+    }
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "f": {
+   "pick": [
+    {
+     "t": "(3/2)",
+     "a": 3,
+     "d": 2
+    },
+    {
+     "t": "(2/5)",
+     "a": 2,
+     "d": 5
+    },
+    {
+     "t": "(4/3)",
+     "a": 4,
+     "d": 3
+    },
+    {
+     "t": "(5/2)",
+     "a": 5,
+     "d": 2
+    }
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "ne": {
+   "pick": [
+    {
+     "t": "−0,5",
+     "w": "x^(−0,5)",
+     "q": 2
+    },
+    {
+     "t": "−2",
+     "w": "x⁻²",
+     "q": 0
+    },
+    {
+     "t": "−1",
+     "w": "x⁻¹",
+     "q": 1
+    }
+   ]
+  },
+  "z": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "b ** n <= 700",
+  "k ** e.q <= 1300",
+  "k ** e.p <= 1000",
+  "e.q < 5 || k < 4",
+  "e.p !== 6 || k < 3"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const SUP = { 0: \"⁰\", 1: \"¹\", 2: \"²\", 3: \"³\", 4: \"⁴\", 5: \"⁵\", 6: \"⁶\", 7: \"⁷\", 8: \"⁸\", 9: \"⁹\", \"+\": \"⁺\", \"-\": \"⁻\", \"−\": \"⁻\", \"(\": \"⁽\", \")\": \"⁾\", x: \"ˣ\", n: \"ⁿ\", \"/\": \"⁄\", \" \": \"\" };\n  const SUB = { 0: \"₀\", 1: \"₁\", 2: \"₂\", 3: \"₃\", 4: \"₄\", 5: \"₅\", 6: \"₆\", 7: \"₇\", 8: \"₈\", 9: \"₉\", \"(\": \"₍\", \")\": \"₎\", \"/\": \"⁄\", a: \"ₐ\", \"−\": \"₋\" };\n  const sup = (s) => String(s).split(\"\").map((c) => (SUP[c] === undefined ? c : SUP[c])).join(\"\");\n  const sub = (s) => String(s).split(\"\").map((c) => (SUB[c] === undefined ? c : SUB[c])).join(\"\");\n  const g = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const num = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const fr = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const k = g(n, d); n /= k; d /= k; const s = n < 0 ? \"−\" : \"\"; n = Math.abs(n); return d === 1 ? s + n : s + \"(\" + n + \"/\" + d + \")\"; };\n  const log = (b, x) => \"log\" + sub(b) + \" \" + x;\n  const uniq = (list) => [...new Set(list)];\n  const four = (c, list) => uniq([c, ...list]).slice(0, 4);\n  return { sup, sub, g, num, fr, log, uniq, four };\n})()",
+  "pn": "H.sup(n)",
+  "pm": "H.sup(m)",
+  "mn": "H.sup('-' + n)",
+  "y": "b ** n",
+  "bs": "H.sub(b)",
+  "x": "k ** e.q",
+  "M": "k ** e.p",
+  "ft": "H.fr(f.a ** m, f.d ** m)",
+  "o2": "H.four(ft, [H.fr(f.a * m, f.d), H.fr(f.d ** m, f.a ** m), H.fr(f.a, f.d * m), H.fr(f.a * m, f.d * m + 1)])",
+  "fsub": "H.sub(f.t)",
+  "Nn": "ne.q === 2 ? z : ne.q === 1 ? z : z * z",
+  "xn": "ne.q === 2 ? H.fr(1, z * z) : ne.q === 1 ? H.fr(1, z) : H.fr(1, z)",
+  "o3": "H.four(xn, ne.q === 2 ? [String(z * z), H.fr(1, z), String(z), H.fr(1, 2 * z)] : ne.q === 1 ? [String(z), H.fr(1, z * z), H.fr(-1, z), H.num(-z)] : [String(z), H.fr(1, z * z), H.fr(1, z * z * z * z), H.num(-z)])",
+  "zn": "b ** n",
+  "inb": "'(1/' + b + ')'",
+  "isub": "H.sub('(1/' + b + ')')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Белгісізді табыңдар: log{bs} y = {n}.",
+   "fields": [
+    {
+     "label": "y =",
+     "answer": "y"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b * n",
+     "msg": "Анықтама бойынша y = {b}ⁿ, көбейтінді емес."
+    },
+    {
+     "field": 0,
+     "answer": "n ** b",
+     "msg": "Негіз бен көрсеткіштің орнын ауыстырма."
+    }
+   ],
+   "explain": "y = {b}{pn} = {y}."
+  },
+  {
+   "type": "number",
+   "text": "Белгісізді табыңдар: logₓ {M} = {e.t}.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "M * e.q / e.p",
+     "msg": "x^c = N теңдігінен x = N^(1/c), көбейту емес."
+    },
+    {
+     "field": 0,
+     "answer": "M ** (e.p / e.q)",
+     "msg": "Дәрежені кері көрсеткішпен шығару керек."
+    }
+   ],
+   "explain": "Анықтама бойынша {e.w} = {M}, сондықтан x = {x}."
+  },
+  {
+   "type": "text",
+   "text": "Белгісізді табыңдар: log{fsub} y = {m}.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y = ({f.t}){pm}: алымын да, бөлімін де дәрежеге шығар."
+  },
+  {
+   "type": "number",
+   "text": "Белгісізді табыңдар: log{isub} z = −{n}.",
+   "fields": [
+    {
+     "label": "z =",
+     "answer": "zn"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "1 / zn",
+     "msg": "Негіз 1-ден кіші, көрсеткіш теріс: бөлшек аударылады."
+    }
+   ],
+   "explain": "z = ((1/{b})){mn} = {b}{pn} = {zn}."
+  },
+  {
+   "type": "text",
+   "text": "Негізді табыңдар: logₓ {Nn} = {ne.t}.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Анықтама бойынша {ne.w} = {Nn}. Теріс дәреже кері санды білдіреді."
+  }
+ ]
+}

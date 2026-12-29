@@ -1,0 +1,128 @@
+{
+ "id": "yeq13-4",
+ "title": "Біртекті көрсеткіштік теңсіздікті шешу",
+ "source": "Grade 11 textbooks, yeq13-4",
+ "params": {
+  "pr": {
+   "pick": [
+    {
+     "b": 3,
+     "c": 2
+    },
+    {
+     "b": 2,
+     "c": 3
+    },
+    {
+     "b": 5,
+     "c": 3
+    },
+    {
+     "b": 3,
+     "c": 4
+    },
+    {
+     "b": 2,
+     "c": 5
+    },
+    {
+     "b": 5,
+     "c": 2
+    }
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  }
+ },
+ "where": [
+  "k*Math.pow(pr.c,m)!=Math.pow(pr.b,m)"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "b": "pr.b",
+  "c": "pr.c",
+  "A": "Math.pow(c,m)",
+  "Bm": "k*Math.pow(c,m)-Math.pow(b,m)",
+  "Cc": "k*Math.pow(b,m)",
+  "BB": "b*b",
+  "BC": "b*c",
+  "CC": "c*c",
+  "ms": "SP(m)",
+  "mid": "Bm>0?' + '+(Bm==1?'':Bm+' · '):' − '+(Bm==-1?'':(-Bm)+' · ')",
+  "f": "(x)=>Math.pow(b/c,x)-Math.pow(b/c,m)",
+  "rv": "Math.pow(b/c,m)",
+  "T": "(B,C)=>A+'t²'+(B>0?' + ':' − ')+(Math.abs(B)==1?'':Math.abs(B))+'t'+(C>0?' + ':' − ')+Math.abs(C)+' '+op.s+' 0'",
+  "o1": "OPT(DOM(Rel(f,op.o),[m]),[DOM(Rel(f,FL(op.o)),[m]),DOM(Rel((x)=>x-rv,op.o),[rv]),DOM(Rel((x)=>f(x+2*m),op.o),[-m]),DOM(Rel(f,TG(op.o)),[m])])",
+  "T1": "T(Bm,-Cc)",
+  "T2": "T(-Bm,-Cc)",
+  "T3": "T(Bm,Cc)",
+  "T4": "(-Cc)+'t²'+(Bm>0?' + ':' − ')+(Math.abs(Bm)==1?'':Math.abs(Bm))+'t + '+A+' '+op.s+' 0'"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {A} · {BB}ˣ{mid}{BC}ˣ − {Cc} · {CC}ˣ {op.s} 0",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын {CC}ˣ > 0 өрнегіне бөліп, t = ({b}/{c})ˣ деп алыңдар. t + {k} > 0, сондықтан t мен ({b}/{c}){ms} салыстырылады. Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{A} · {BB}ˣ{mid}{BC}ˣ − {Cc} · {CC}ˣ {op.s} 0 теңсіздігінде t = ({b}/{c})ˣ алмастыруын жасағанда қандай теңсіздік шығады?",
+   "options": [
+    "{T1}",
+    "{T2}",
+    "{T3}",
+    "{T4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлық мүшесін {CC}ˣ өрнегіне бөлеміз: {BB}ˣ : {CC}ˣ = t², {BC}ˣ : {CC}ˣ = t. Бөлгіш оң, белгі өзгермейді."
+  }
+ ]
+}

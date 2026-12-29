@@ -1,0 +1,173 @@
+{
+ "id": "yeq09-1",
+ "title": "Мүшелеп логарифмдеу әдісімен теңдеу шешу",
+ "source": "Grade 11 textbooks, yeq09-1",
+ "params": {
+  "b": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "t1": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "t2": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "u1": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "u2": {
+   "int": [
+    3,
+    4
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "e": {
+   "pick": [
+    {
+     "p": 1,
+     "q": 2,
+     "t": 2
+    },
+    {
+     "p": 2,
+     "q": 3,
+     "t": 3
+    },
+    {
+     "p": 3,
+     "q": 4,
+     "t": 4
+    }
+   ]
+  }
+ },
+ "where": [
+  "t1!=t2",
+  "b**t1<=125",
+  "b**(j*n)<=1000"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const map = (s, from, to) => String(s).split(\"\").map((c) => { const i = from.indexOf(c); return i < 0 ? c : to[i]; }).join(\"\");\n  const sup = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()xy\", \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣʸ\");\n  const sub = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()x\", \"₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ\");\n  const n = (v) => (v < 0 ? \"−\" : \"\") + String(Math.round(Math.abs(v) * 10000) / 10000).replace(\".\", \",\");\n  // rational number as integer or (a/b)\n  const q = (v) => { for (let d = 1; d <= 400; d++) { const m = Math.round(v * d); if (Math.abs(v * d - m) < 1e-9) return (m < 0 ? \"−\" : \"\") + (d === 1 ? String(Math.abs(m)) : \"(\" + Math.abs(m) + \"/\" + d + \")\"); } return n(v); };\n  // polynomial from [[coef, \"x²\"], ..., [const, \"\"]]\n  const P = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : n(Math.abs(c))) + v).join(\"\") || \"0\";\n  const lin = (k, m, v = \"x\") => P([[k, v], [m, \"\"]]);\n  const opts = (c, list) => { const out = [c]; for (const x of list) if (out.length < 4 && !out.includes(x)) out.push(x); return out; };\n  // solution set of g(x) op 0; crit = all points where g changes sign or is undefined\n  const iv = (g, op, crit) => {\n    const test = (x) => { const v = g(x); if (!Number.isFinite(v) || Math.abs(v) > 1e12) return false; const z = Math.abs(v) < 1e-9; return op === \">\" ? !z && v > 0 : op === \"<\" ? !z && v < 0 : op === \"≥\" ? z || v > 0 : z || v < 0; };\n    const c = [...crit].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 1e-9);\n    const seq = [];\n    for (let i = 0; i <= c.length; i++) { seq.push(test(i === 0 ? c[0] - 1.37 : i === c.length ? c[i - 1] + 1.37 : (c[i - 1] + c[i]) / 2)); if (i < c.length) seq.push(test(c[i])); }\n    const out = [];\n    for (let i = 0; i < seq.length; i++) {\n      if (!seq[i]) continue;\n      let j = i; while (j + 1 < seq.length && seq[j + 1]) j++;\n      const lp = i % 2 === 1, rp = j % 2 === 1, li = lp ? (i - 1) / 2 : i / 2 - 1, ri = rp ? (j - 1) / 2 : j / 2;\n      if (lp && i === j) out.push(\"x = \" + q(c[li]));\n      else out.push((li < 0 ? \"(−∞\" : (lp ? \"[\" : \"(\") + q(c[li])) + \"; \" + (ri >= c.length ? \"+∞)\" : q(c[ri]) + (rp ? \"]\" : \")\")));\n      i = j;\n    }\n    return out.join(\" ∪ \") || \"∅\";\n  };\n  const flip = { \">\": \"<\", \"<\": \">\", \"≥\": \"≤\", \"≤\": \"≥\" };\n  const tog = { \">\": \"≥\", \"<\": \"≤\", \"≥\": \">\", \"≤\": \"<\" };\n  // right answer first, then: sign not reversed, wrong brackets, mirrored ends, ...\n  const ivOpts = (g, op, crit) => {\n    const neg = crit.map((x) => -x);\n    return opts(iv(g, op, crit), [iv(g, flip[op], crit), iv(g, tog[op], crit), iv((x) => g(-x), op, neg), iv((x) => g(-x), flip[op], neg), iv(g, tog[flip[op]], crit), iv((x) => g(x - 1), op, crit.map((x) => x + 1)), iv((x) => g(x + 1), op, crit.map((x) => x - 1)), ...crit.flatMap((z) => [iv((x) => x - z, \">\", [z]), iv((x) => x - z, \"<\", [z])])]);\n  };\n  const root = (k, s) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\") + s;\n  const pw = (b, e) => (e >= 0 ? String(b ** e) : \"(1/\" + b ** -e + \")\");\n  const pair = (x, y) => \"(\" + x + \"; \" + y + \")\";\n  return { sup, sub, n, q, P, lin, opts, iv, ivOpts, flip, tog, root, pw, pair };\n})()",
+  "D": "((o, H, q) => ({ ...o, qs: H.sup(q) }))(((p, H) => {\n    const { b, t1, t2, u1, u2, j, n, a, e } = p;\n    const lb = \"log\" + H.sub(b);\n    const ex = (v, m) => H.P([[1, v], [-m, \"\"]]);\n    const set = (x, y) => x + \"; \" + y;\n    const m = t1 - t2, k = t1 * t2;\n    const o1 = H.opts(set(H.pw(b, -t2), H.pw(b, t1)), [set(H.pw(b, -t1), H.pw(b, t2)), H.pw(b, t1), set(H.pw(b, t2), H.pw(b, t1)), set(H.n(-t2), H.n(t1)), set(H.pw(b, -t2), H.pw(b, t1 + 1)), set(H.pw(b, -t1), H.pw(b, t1))]);\n    const S = u1 + u2;\n    const o3 = H.opts(set(H.pw(10, -t2), H.pw(10, t1)), [set(H.pw(10, -t1), H.pw(10, t2)), H.pw(10, t1), set(H.pw(10, t2), H.pw(10, t1)), set(H.n(-t2), H.n(t1)), set(H.pw(10, -t1), H.pw(10, t1))]);\n    const sum = 2 * a + 10 ** e.t + 0.1;\n    return { lb, ex1: ex(lb + \" x\", m), r1: b ** k, o1, k, S, P: u1 * u2, ex2: H.P([[S, \"\"], [-1, lb + \" x\"]]), r2: b ** (u1 * u2), prod: b ** S, ex3: ex(\"lg x\", m), r3: H.q(10 ** (k - 1)), o3, cn: j * (n + 1), x4: b ** (j * n), jn: j * n, tm: H.lin(1, -m, \"t\"), xa: H.lin(1, -a), ex5: \"lg² x − \" + (e.p === 1 ? \"lg x\" : \"lg x\" + H.sup(e.p)), sum, hi: 10 ** e.t, am: a - 1, ap: a + 1, m: m };\n  })({b,t1,t2,u1,u2,c,j,n,a,e}, H), H, e.q)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: x^({D.ex1}) = {D.r1}",
+   "options": [
+    "{D.o1.0}",
+    "{D.o1.1}",
+    "{D.o1.2}",
+    "{D.o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын {b} негізімен логарифмдейміз: t = {D.lb} x, t({D.tm}) = {D.k}. t = {t1} және t = −{t2}. x = {D.o1.0}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеудің түбірлерінің көбейтіндісін табыңдар: x^({D.ex2}) = {D.r2}",
+   "answer": "D.prod",
+   "distractors": [
+    "b**(u1*u2)",
+    "u1+u2",
+    "u1*u2",
+    "D.prod*b",
+    "D.prod/b",
+    "b**u2"
+   ],
+   "explain": "t = {D.lb} x: t({D.S} − t) = {D.P}, түбірлері t = {u1} және t = {u2}. x-тердің көбейтіндісі {b}-нің {D.S}-дәрежесі: {D.prod}.",
+   "hints": [
+    "",
+    "Бұл t-лердің қосындысы, x-ке оралу керек.",
+    "Бұл t-лердің көбейтіндісі.",
+    "",
+    "",
+    "Екі түбірді де ескеріңдер."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: (1/10) · x^({D.ex3}) = {D.r3}",
+   "options": [
+    "{D.o3.0}",
+    "{D.o3.1}",
+    "{D.o3.2}",
+    "{D.o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын 10-ға көбейтіп, ондық логарифм аламыз: t = lg x, t({D.tm}) = {D.k}. x = {D.o3.0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: x = {b}^({D.cn} − (1/{n}) · {D.lb} x)",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "D.x4"
+    }
+   ],
+   "explain": "t = {D.lb} x десек, t = {D.cn} − t : {n}, бұдан t = {D.jn}. x = {D.x4}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D.jn",
+     "msg": "t мәнінен x-ке оралу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеудің барлық түбірлерінің қосындысын табыңдар: |{D.xa}|^({D.ex5}) = |{D.xa}|{D.qs}",
+   "fields": [
+    {
+     "answer": "D.sum"
+    }
+   ],
+   "explain": "Негіз 1-ге тең болса: x = {D.am}, x = {D.ap}. Басқаша көрсеткіштер тең: lg x = {e.t} не lg x = −1, яғни x = {D.hi} не x = 0,1. Қосынды: {D.sum}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "D.hi+0.1",
+     "msg": "Негіз 1-ге тең болатын жағдайды да ескеріңдер."
+    }
+   ]
+  }
+ ]
+}

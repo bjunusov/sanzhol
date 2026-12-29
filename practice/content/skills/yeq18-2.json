@@ -1,0 +1,161 @@
+{
+ "id": "yeq18-2",
+ "title": "Негізі айнымалы логарифмдік теңсіздікті шешу",
+ "source": "Grade 11 textbooks, yeq18-2",
+ "params": {
+  "r": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "e": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "dd": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "k3": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "m3": {
+   "pick": [
+    2,
+    3,
+    0.5,
+    1.5,
+    4
+   ]
+  },
+  "op3": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    }
+   ]
+  }
+ },
+ "where": [
+  "(c-dd)/(e+1)>-dd/e+0.01",
+  "(c-dd)/(e+1)<c-1||(c-dd)/(e+1)>c-1",
+  "Math.abs((c-dd)/(e+1)-(c-1))>0.01",
+  "c-1>-dd/e",
+  "m3!=1",
+  "Math.abs(1-m3-1/k3)>0.01",
+  "m3>0"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "N": "r*r+k*r",
+  "kx": "(k==1?'':k)+'x'",
+  "B": "(b,a)=>LN(a)/(Math.abs(LN(b))<1e-9?NaN:LN(b))",
+  "f1": "(x)=>B(x,N-k*x)-2",
+  "cr1": "[0,1,r,N/k]",
+  "f2": "(x)=>B(c-x,e*x+dd)-1",
+  "cr2": "[c,c-1,-dd/e,(c-dd)/(e+1)]",
+  "lin2": "e+'x + '+dd",
+  "bs": "SB(c)+'₋ₓ'",
+  "m3s": "D(m3)",
+  "f3": "(x)=>B(k3*x,x+m3)",
+  "cr3": "[0,1/k3,-m3,1-m3]",
+  "ks": "SB(k3)",
+  "o1": "OPT(DOM(Rel(f1,op.o),cr1),[DOM(Rel((x)=>x>0?N-k*x-x*x:NaN,op.o),cr1),DOM(Rel(f1,FL(op.o)),cr1),DOM(Rel((x)=>x>1?f1(x):NaN,op.o),cr1),DOM(Rel((x)=>x<1?f1(x):NaN,op.o),cr1)])",
+  "o2": "OPT(DOM(Rel(f2,op.o),cr2),[DOM(Rel((x)=>x<c?e*x+dd-(c-x):NaN,op.o),cr2),DOM(Rel(f2,FL(op.o)),cr2),DOM(Rel((x)=>x<c-1?f2(x):NaN,op.o),cr2),DOM(Rel((x)=>x>c-1?f2(x):NaN,op.o),cr2)])",
+  "o3": "OPT(DOM(Rel(f3,op3.o),cr3),[DOM(Rel((x)=>x>0?x+m3-1:NaN,op3.o),cr3),DOM(Rel(f3,FL(op3.o)),cr3),DOM(Rel((x)=>x+m3-1,op3.o),cr3),DOM((x)=>x>0&&Math.abs(k3*x-1)>1e-9,cr3)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: logₓ({N} − {kx}) {op.s} 2",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағдай: x > 1 және 0 < x < 1 (соңғысында белгі өзгереді). Аргумент оң: {N} − {kx} > 0. {N} − {kx} = x² теңдеуінің оң түбірі {r}. Жауабы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: log{bs}({lin2}) {op.s} 1",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Негіз {c} − x. Шарттар: {c} − x > 0, {c} − x ≠ 1, {lin2} > 0. Негіз 1-ден үлкен және 0 мен 1 аралығында болатын жағдайларды бөлек қарастырамыз: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: 2 · log{ks}ₓ √(x + {m3s}) {op3.s} 0",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "2 · log √(x + {m3s}) = log(x + {m3s}). Таңбасы ({k3}x − 1)(x + {m3s} − 1) өрнегінің таңбасымен бірдей, мұнда x > 0, {k3}x ≠ 1. Жауабы: {o3.0}."
+  }
+ ]
+}

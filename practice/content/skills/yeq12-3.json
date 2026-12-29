@@ -1,0 +1,187 @@
+{
+ "id": "yeq12-3",
+ "title": "Көрсеткіші квадрат үшмүше болатын теңсіздікті шешу",
+ "source": "Grade 11 textbooks, yeq12-3",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "r1": {
+   "int": [
+    -4,
+    3
+   ]
+  },
+  "r2": {
+   "int": [
+    -2,
+    5
+   ]
+  },
+  "f": {
+   "pick": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     7
+    ]
+   ]
+  },
+  "s1": {
+   "int": [
+    -3,
+    0
+   ]
+  },
+  "h": {
+   "pick": [
+    [
+     3,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     1
+    ]
+   ]
+  },
+  "bb": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "mm": {
+   "int": [
+    -2,
+    4
+   ]
+  },
+  "n1": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n2": {
+   "int": [
+    4,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    14
+   ]
+  },
+  "op": {
+   "pick": [
+    ">",
+    "<",
+    "≥",
+    "≤"
+   ]
+  }
+ },
+ "where": [
+  "r1<r2",
+  "r1+r2!=0",
+  "r1*r2!=0",
+  "s1<0",
+  "Math.sqrt(c+2)%1==0",
+  "n2-n1>=2",
+  "(h[1]*bb)**2-4*(h[0]+h[1])*h[0]*mm>0",
+  "Math.sqrt((h[1]*bb)**2-4*(h[0]+h[1])*h[0]*mm)%1==0"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const map = (s, from, to) => String(s).split(\"\").map((c) => { const i = from.indexOf(c); return i < 0 ? c : to[i]; }).join(\"\");\n  const sup = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()xy\", \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣʸ\");\n  const sub = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()x\", \"₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ\");\n  const n = (v) => (v < 0 ? \"−\" : \"\") + String(Math.round(Math.abs(v) * 10000) / 10000).replace(\".\", \",\");\n  // rational number as integer or (a/b)\n  const q = (v) => { for (let d = 1; d <= 400; d++) { const m = Math.round(v * d); if (Math.abs(v * d - m) < 1e-9) return (m < 0 ? \"−\" : \"\") + (d === 1 ? String(Math.abs(m)) : \"(\" + Math.abs(m) + \"/\" + d + \")\"); } return n(v); };\n  // polynomial from [[coef, \"x²\"], ..., [const, \"\"]]\n  const P = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : n(Math.abs(c))) + v).join(\"\") || \"0\";\n  const lin = (k, m, v = \"x\") => P([[k, v], [m, \"\"]]);\n  const opts = (c, list) => { const out = [c]; for (const x of list) if (out.length < 4 && !out.includes(x)) out.push(x); return out; };\n  // solution set of g(x) op 0; crit = all points where g changes sign or is undefined\n  const iv = (g, op, crit) => {\n    const test = (x) => { const v = g(x); if (!Number.isFinite(v) || Math.abs(v) > 1e12) return false; const z = Math.abs(v) < 1e-9; return op === \">\" ? !z && v > 0 : op === \"<\" ? !z && v < 0 : op === \"≥\" ? z || v > 0 : z || v < 0; };\n    const c = [...crit].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 1e-9);\n    const seq = [];\n    for (let i = 0; i <= c.length; i++) { seq.push(test(i === 0 ? c[0] - 1.37 : i === c.length ? c[i - 1] + 1.37 : (c[i - 1] + c[i]) / 2)); if (i < c.length) seq.push(test(c[i])); }\n    const out = [];\n    for (let i = 0; i < seq.length; i++) {\n      if (!seq[i]) continue;\n      let j = i; while (j + 1 < seq.length && seq[j + 1]) j++;\n      const lp = i % 2 === 1, rp = j % 2 === 1, li = lp ? (i - 1) / 2 : i / 2 - 1, ri = rp ? (j - 1) / 2 : j / 2;\n      if (lp && i === j) out.push(\"x = \" + q(c[li]));\n      else out.push((li < 0 ? \"(−∞\" : (lp ? \"[\" : \"(\") + q(c[li])) + \"; \" + (ri >= c.length ? \"+∞)\" : q(c[ri]) + (rp ? \"]\" : \")\")));\n      i = j;\n    }\n    return out.join(\" ∪ \") || \"∅\";\n  };\n  const flip = { \">\": \"<\", \"<\": \">\", \"≥\": \"≤\", \"≤\": \"≥\" };\n  const tog = { \">\": \"≥\", \"<\": \"≤\", \"≥\": \">\", \"≤\": \"<\" };\n  // right answer first, then: sign not reversed, wrong brackets, mirrored ends, ...\n  const ivOpts = (g, op, crit) => {\n    const neg = crit.map((x) => -x);\n    return opts(iv(g, op, crit), [iv(g, flip[op], crit), iv(g, tog[op], crit), iv((x) => g(-x), op, neg), iv((x) => g(-x), flip[op], neg), iv(g, tog[flip[op]], crit), iv((x) => g(x - 1), op, crit.map((x) => x + 1)), iv((x) => g(x + 1), op, crit.map((x) => x - 1)), ...crit.flatMap((z) => [iv((x) => x - z, \">\", [z]), iv((x) => x - z, \"<\", [z])])]);\n  };\n  const root = (k, s) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\") + s;\n  const pw = (b, e) => (e >= 0 ? String(b ** e) : \"(1/\" + b ** -e + \")\");\n  const pair = (x, y) => \"(\" + x + \"; \" + y + \")\";\n  return { sup, sub, n, q, P, lin, opts, iv, ivOpts, flip, tog, root, pw, pair };\n})()",
+  "D": "((o) => { const S = { 0: \"⁰\", 1: \"¹\", 2: \"²\", 3: \"³\", 4: \"⁴\", 5: \"⁵\", 6: \"⁶\", 7: \"⁷\", 8: \"⁸\", 9: \"⁹\", \"+\": \"⁺\", \"−\": \"⁻\", \"-\": \"⁻\", x: \"ˣ\", y: \"ʸ\", \" \": \"\" }; const walk = (v) => typeof v === \"string\" ? v.replace(/\\^\\(([0-9xy+−\\- ]+)\\)/g, (m, e) => [...e].map((c) => S[c]).join(\"\")) : Array.isArray(v) ? v.map(walk) : v && typeof v === \"object\" ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, walk(w)])) : v; return walk(o); })(((p, H) => {\n    const { a, r1, r2, f, s1, h, bb, mm, n1, n2, c, op } = p;\n    const sq = (g, small, crit) => H.ivOpts(g, small ? H.flip[op] : op, crit);\n    const s = r1 + r2, j = -r1 * r2;\n    const o1 = sq((x) => x * x - s * x - j, true, [r1, r2]);\n    // x² vs 2x + 2c with roots s1 and 2 − s1\n    const t2 = 2 - s1, cc = (-s1 * t2) / 2;\n    const o2 = sq((x) => x * x - 2 * x - 2 * cc, true, [s1, t2]);\n    // n(x² + mm) vs k(−x² + bb·x) on base 1/g\n    const A = h[0] + h[1], B = -h[1] * bb, Cc = h[0] * mm, D = B * B - 4 * A * Cc;\n    const z1 = (-B - Math.sqrt(Math.abs(D))) / (2 * A), z2 = (-B + Math.sqrt(Math.abs(D))) / (2 * A);\n    const o3 = sq((x) => A * x * x + B * x + Cc, true, [z1, z2]);\n    const g4 = [-n2, -n1];\n    const max = -n1 - 1;\n    const o4 = H.opts(H.n(max), [H.n(-n1), H.n(-n2), H.n(-n2 + 1), H.n(n2 - 1), H.n(n1), H.n(max - 1)]);\n    const kk = Math.sqrt(c + 2);\n    const o5 = H.ivOpts((x) => x * x - c - 2, H.flip[op], [-kk, kk]);\n    const ex = (l) => H.P(l);\n    const base = a === 4 ? 2 : a;\n    const u = \"(\" + f[0] + \"/\" + f[1] + \")\", u2 = \"(\" + f[0] ** 2 + \"/\" + f[1] ** 2 + \")\";\n    return { e1: \"(1/\" + a + \")^(\" + ex([[1, \"x²\"], [-s, \"x\"]]) + \")\", v1: H.pw(a, -j), o1, e2: u + \"^(x²)\", v2: u2 + \"^(\" + ex([[1, \"x\"], [cc, \"\"]]) + \")\", o2, D, e3: \"(1/\" + base ** h[0] + \")^(\" + ex([[1, \"x²\"], [mm, \"\"]]) + \")\", v3: \"(1/\" + base ** h[1] + \")^(\" + ex([[-1, \"x²\"], [bb, \"x\"]]) + \")\", base, o3, e4: \"(1/\" + a + \")^(\" + ex([[1, \"x²\"], [n1 * n2, \"\"]]) + \")\", v4: a + \"^(\" + ex([[n1 + n2, \"x\"]]) + \")\", p4: ex([[1, \"x²\"], [n1 + n2, \"x\"], [n1 * n2, \"\"]]), o4, max, i4: \"(\" + H.n(-n2) + \"; \" + H.n(-n1) + \")\", e5: \"(4/9)^(x² − 1)\", v5: \"(2/3)^(x² + \" + c + \")\", o5, cc2: c + 2 };\n  })({a,r1,r2,f,s1,h,bb,mm,n1,n2,c,op}, H))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e1} {op} {D.v1}",
+   "options": [
+    "{D.o1.0}",
+    "{D.o1.1}",
+    "{D.o1.2}",
+    "{D.o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын (1/{a}) негізіне келтіреміз. Негіз 1-ден кіші, таңба өзгереді. Квадрат теңсіздікті интервалдар әдісімен шешеміз: {D.o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e2} {op} {D.v2}",
+   "options": [
+    "{D.o2.0}",
+    "{D.o2.1}",
+    "{D.o2.2}",
+    "{D.o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Оң жағының негізі сол жақ негізінің квадраты. Негіз 1-ден кіші, таңба өзгереді. Жауабы: {D.o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e3} {op} {D.v3}",
+   "options": [
+    "{D.o3.0}",
+    "{D.o3.1}",
+    "{D.o3.2}",
+    "{D.o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын (1/{D.base}) негізіне келтіреміз, таңба өзгереді. Жауабы: {D.o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "{D.e4} > {D.v4} теңсіздігін қанағаттандыратын ең үлкен бүтін санды табыңдар.",
+   "options": [
+    "{D.o4.0}",
+    "{D.o4.1}",
+    "{D.o4.2}",
+    "{D.o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{D.p4} < 0, яғни x ∈ {D.i4}. Ең үлкен бүтін сан — {D.o4.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {D.e5} {op} {D.v5}",
+   "options": [
+    "{D.o5.0}",
+    "{D.o5.1}",
+    "{D.o5.2}",
+    "{D.o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(4/9) = (2/3)², негіз 1-ден кіші, таңба өзгереді. x² пен {D.cc2} санын салыстырамыз. Жауабы: {D.o5.0}."
+  }
+ ]
+}

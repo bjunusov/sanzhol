@@ -1,0 +1,268 @@
+{
+ "id": "yvo08-6",
+ "title": "Цилиндр мен конустың секторлық бөлігінің көлемін табу",
+ "source": "Grade 11 textbooks, yvo08-6",
+ "params": {
+  "r": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "h": {
+   "int": [
+    3,
+    12
+   ]
+  },
+  "an": {
+   "pick": [
+    30,
+    40,
+    45,
+    60,
+    72,
+    90,
+    120,
+    135,
+    150
+   ]
+  },
+  "d": {
+   "int": [
+    10,
+    36
+   ],
+   "step": 2
+  },
+  "hc": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "rest": {
+   "pick": [
+    60,
+    90,
+    120
+   ]
+  }
+ },
+ "derive": {
+  "f": "(n,d,rad,p)=>{rad=rad||1;for(let i=2;i*i<=rad;i++)while(rad%(i*i)===0){rad/=i*i;n*=i}let x=n,y=d;while(y){const t=x%y;x=y;y=t}n/=x;d/=x;const s=(p?'π':'')+(rad>1?'√'+rad:'');const t=s?(n===1?'':n)+s:String(n);return d===1?t:(s?t+'/'+d:'('+n+'/'+d+')')}",
+  "g": "(n,d)=>{let x=n,y=d;while(y){const t=x%y;x=y;y=t}n/=x;d/=x;return n+'/'+(d===1?'π':'('+d+'π)')}",
+  "q": "(a,b)=>{let x=a,y=b;while(y){const t=x%y;x=y;y=t}return (a/x)+' : '+(b/x)}",
+  "U": "l=>[...new Set(l)].slice(0,4)",
+  "o0": "U([f(r*r*h*an,360,1,true),f(r*r*h*an,180,1,true),f(r*r*h*(360-an),360,1,true),f(r*r*h*an,1080,1,true),f(r*r*h,1,1,true),f(r*h*an,180,1,true)])",
+  "o1": "U([f(r*r*h*an,1080,1,true),f(r*r*h*an,360,1,true),f(r*r*h*(360-an),1080,1,true),f(r*r*h,3,1,true),f(r*r*h*an,540,1,true),f(r*r*h*an,2160,1,true)])",
+  "o2": "U([f(d*d*hc*rest,1440,1,true),f(d*d*hc*rest,360,1,true),f(d*d*hc*(360-rest),1440,1,true),f(d*d*hc,4,1,true),f(d*d*hc*rest,4320,1,true)])",
+  "o3": "U([f(r*r*h*(360-rest),360,1,true),f(r*r*h*rest,360,1,true),f(r*r*h,1,1,true),f(r*r*h*(360-rest),1080,1,true),f(r*r*h*(360-rest),180,1,true)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Цилиндр табанының радиусы {r} см, жасаушысы {h} см. Осьтен өтетін екі жартылай жазықтық табанда {an}° центрлік бұрышы бар секторды қиып алады (суретте). Қиылып алынған бөліктің көлемін табыңдар.",
+   "options": [
+    "{o0.0} см³",
+    "{o0.1} см³",
+    "{o0.2} см³",
+    "{o0.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлік толық цилиндрдің {an}/360 бөлігі: V = {o0.0} см³.",
+   "figure": {
+    "type": "shape",
+    "alt": "Дөңгелек табан және оның секторы",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5,
+      "from": 0,
+      "to": "an"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "an",
+      "label": "{an}°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 220
+     },
+     {
+      "kind": "point",
+      "at": [
+       5,
+       0
+      ],
+      "label": "A",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos(an*Math.PI/180)",
+       "5*Math.sin(an*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": "an"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 5
+     },
+     {
+      "kind": "text",
+      "at": [
+       2.6,
+       -0.6
+      ],
+      "text": "{r} см"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Конус табанының радиусы {r} см, биіктігі {h} см. AOB табан секторының бұрышы {an}°. Конустың осы секторға тірелген бөлігінің көлемін табыңдар.",
+   "options": [
+    "{o1.0} см³",
+    "{o1.1} см³",
+    "{o1.2} см³",
+    "{o1.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "V = (πR²h/3)·{an}/360 = {o1.0} см³.",
+   "figure": {
+    "type": "shape",
+    "alt": "Дөңгелек табан және оның секторы",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5,
+      "from": 0,
+      "to": "an"
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "an",
+      "label": "{an}°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 220
+     },
+     {
+      "kind": "point",
+      "at": [
+       5,
+       0
+      ],
+      "label": "A",
+      "dir": 0
+     },
+     {
+      "kind": "point",
+      "at": [
+       "5*Math.cos(an*Math.PI/180)",
+       "5*Math.sin(an*Math.PI/180)"
+      ],
+      "label": "B",
+      "dir": "an"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 5
+     },
+     {
+      "kind": "text",
+      "at": [
+       2.6,
+       -0.6
+      ],
+      "text": "{r} см"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Торттың биіктігі {hc} см, диаметрі {d} см. Төбесіндегі бұрышы {rest}° болатын сектор пішінді тілім кесіп алынды. Тілімнің көлемін табыңдар.",
+   "options": [
+    "{o2.0} см³",
+    "{o2.1} см³",
+    "{o2.2} см³",
+    "{o2.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "R = {d}/2. V = πR²h·{rest}/360 = {o2.0} см³."
+  },
+  {
+   "type": "text",
+   "text": "Цилиндр пішінді ірімшіктің радиусы {r} см, биіктігі {h} см. Одан бұрышы {rest}° сектор пішінді тілім кесіп алынды. Қалған бөліктің көлемін табыңдар.",
+   "options": [
+    "{o3.0} см³",
+    "{o3.1} см³",
+    "{o3.2} см³",
+    "{o3.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "Қалған бөліктің бұрышы 360° − {rest}°. V = {o3.0} см³."
+  }
+ ]
+}

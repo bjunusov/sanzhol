@@ -1,0 +1,201 @@
+{
+ "id": "yeq14-3",
+ "title": "Модуль не бөлшек бар көрсеткіштік теңсіздікті интервалдармен шешу",
+ "source": "Grade 11 textbooks, yeq14-3",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "sh": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "mm": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "bb": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "m2": {
+   "pick": [
+    3,
+    5,
+    6,
+    7,
+    10
+   ]
+  },
+  "tr": {
+   "pick": [
+    {
+     "a": 2,
+     "p": 1,
+     "q": 3,
+     "c": 5,
+     "d": 3
+    },
+    {
+     "a": 2,
+     "p": 2,
+     "q": 4,
+     "c": 10,
+     "d": 6
+    },
+    {
+     "a": 2,
+     "p": 3,
+     "q": 5,
+     "c": 20,
+     "d": 12
+    },
+    {
+     "a": 3,
+     "p": 0,
+     "q": 2,
+     "c": 5,
+     "d": 4
+    },
+    {
+     "a": 3,
+     "p": 1,
+     "q": 3,
+     "c": 15,
+     "d": 12
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "bb!=4",
+  "tr.p+tr.k!=0||true"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "A": "Math.pow(a,n)",
+  "inn": "'x'+SG(sh)",
+  "f1": "(x)=>Math.abs(x+sh)-n",
+  "b2": "a==5?7:(a==3?(bb==3?5:bb):bb)",
+  "lb": "[Math.log(b2)/Math.log(a),'log'+SB(a)+' '+b2]",
+  "rm": "Math.sqrt(mm)",
+  "f2": "(x)=>{const d=Math.pow(a,x)-b2;return Math.abs(d)<1e-9?NaN:(x*x-mm)/d}",
+  "cr2": "[[-rm,'−√'+mm],[rm,'√'+mm],lb]",
+  "lo": "tr.p+k",
+  "hi": "tr.q+k",
+  "f3": "(x)=>Math.abs(Math.pow(tr.a,x*x-k)-tr.c)-tr.d",
+  "cr3": "[[-Math.sqrt(hi),'−'+RT(hi)],[-Math.sqrt(lo),'−'+RT(lo)],[Math.sqrt(lo),RT(lo)],[Math.sqrt(hi),RT(hi)]]",
+  "o1": "OPT(DOM(Rel(f1,op.o),[-sh-n,-sh+n]),[DOM(Rel(f1,FL(op.o)),[-sh-n,-sh+n]),DOM(Rel((x)=>x+sh-n,op.o),[-sh+n]),DOM(Rel((x)=>Math.abs(x-sh)-n,op.o),[sh-n,sh+n]),DOM(Rel(f1,TG(op.o)),[-sh-n,-sh+n])])",
+  "o2": "OPT(DOM(Rel(f2,op.o),cr2),[DOM(Rel(f2,FL(op.o)),cr2),DOM(Rel((x)=>x*x-mm,op.o),[[-rm,'−√'+mm],[rm,'√'+mm]]),DOM(Rel(f2,TG(op.o)),cr2),DOM(Rel((x)=>Math.abs(x-b2)<1e-9?NaN:(x*x-mm)/(x-b2),op.o),[[-rm,'−√'+mm],[rm,'√'+mm],b2])])",
+  "ss": "SB(a)",
+  "o3": "OPT(DOM(Rel(f3,op.o),cr3),[DOM(Rel(f3,FL(op.o)),cr3),DOM(Rel((x)=>x>=0?f3(x):NaN,op.o),[0,...cr3]),DOM(Rel((x)=>x*x-hi,op.o),[cr3[0],cr3[3]]),DOM(Rel(f3,TG(op.o)),cr3)])",
+  "ta": "tr.a",
+  "tc": "tr.c",
+  "td": "tr.d",
+  "tp": "tr.p",
+  "tq": "tr.q",
+  "tps": "SP(tr.p)",
+  "tqs": "SP(tr.q)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: (1/{a})^(−|{inn}|) {op.s} {A}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(1/{a})^(−|{inn}|) = {a}^|{inn}|, сондықтан |{inn}| {op.s} {n}. Модульді ашамыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: (x² − {mm}) : ({a}ˣ − {b2}) {op.s} 0",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нөлдері: ±√{mm}; бөлім x = log{ss} {b2} болғанда нөлге тең (ол нүкте кірмейді). Интервалдар әдісі: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: |{ta}^(x² − {k}) − {tc}| {op.s} {td}",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульді ашсақ, шекаралық мәндер {ta}^(x² − {k}) = {ta}{tps} және {ta}{tqs}. Бұдан x² мәні {lo} мен {hi} арқылы анықталады: {o3.0}."
+  }
+ ]
+}

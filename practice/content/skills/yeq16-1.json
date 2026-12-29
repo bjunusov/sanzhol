@@ -1,0 +1,177 @@
+{
+ "id": "yeq16-1",
+ "title": "log_a f(x) санмен салыстырылатын теңсіздікті шешу",
+ "source": "Grade 11 textbooks, yeq16-1",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    5,
+    10
+   ]
+  },
+  "inv": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "k": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2,
+    4,
+    5,
+    8
+   ]
+  },
+  "b": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "n": {
+   "int": [
+    -2,
+    3
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "a2": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "n2": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "inv2": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "b!=0",
+  "Math.pow(inv?1/a:a,n)<=130",
+  "n!=0||b!=1",
+  "a!=10||(n>=0&&n<=1)",
+  "!(k<0&&b<0)"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "LB": "(a,inv)=>a==10&&!inv?'lg ':'log'+(inv?SB(1)+'/'+SB(a):SB(a))+' '",
+  "LV": "(a,inv,t)=>LN(t)/Math.log(inv?1/a:a)",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "base": "LB(a,inv)",
+  "arg": "LIN(k,b)",
+  "V": "Math.pow(inv?1/a:a,n)",
+  "z": "-b/k",
+  "r": "(V-b)/k",
+  "f": "(x)=>LV(a,inv,k*x+b)-n",
+  "ns": "D(n)",
+  "A2": "Math.pow(a2,n2)",
+  "cc": "A2+g",
+  "L2": "LB(a2,1)",
+  "mn": "'−'+n2",
+  "o1": "OPT(DOM(Rel(f,op.o),[z,r]),[DOM(Rel((x)=>(inv?-1:1)*(k*x+b-V),op.o),[r]),DOM(Rel(f,FL(op.o)),[z,r]),DOM(Rel((x)=>LV(a,inv,k*x+b)===LV(a,inv,k*x+b)?(inv?-1:1)*(k*x+b-a*n):NaN,op.o),[z,(a*n-b)/k]),DOM(Rel(f,TG(op.o)),[z,r])])",
+  "Vs": "Q(V)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: {base}({arg}) {op.s} {ns}",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{ns} = {base}{Vs}. Анықталу облысы: {arg} > 0. Негізге қарай таңбаны сақтаймыз не өзгертеміз: {o1.0}."
+  },
+  {
+   "type": "number",
+   "text": "{L2}({cc} − x) ≥ {mn} теңсіздігінің неше бүтін шешімі бар?",
+   "fields": [
+    {
+     "label": "Саны",
+     "answer": "A2"
+    }
+   ],
+   "explain": "0 < {cc} − x ≤ {A2}, яғни {g} ≤ x < {cc}. Барлығы {A2} бүтін сан.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "A2+1",
+     "msg": "Анықталу облысын ескеріңдер: {cc} − x > 0."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{L2}({cc} − x) ≥ {mn} теңсіздігінің ең кіші бүтін шешімін табыңдар.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "g"
+    }
+   ],
+   "explain": "Негіз 1-ден кіші: 0 < {cc} − x ≤ {A2}, бұдан x ≥ {g}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "cc-1",
+     "msg": "Бұл ең үлкен бүтін шешім."
+    }
+   ]
+  }
+ ]
+}

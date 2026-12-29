@@ -1,0 +1,141 @@
+{
+ "id": "yeq06-3",
+ "title": "Көбейтіндісі нөлге тең логарифмді теңдеуді шешу",
+ "source": "Grade 11 textbooks, yeq06-3",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    -6,
+    4
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "h": {
+   "int": [
+    -3,
+    4
+   ]
+  },
+  "r": {
+   "int": [
+    -6,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "m>=-a",
+  "m<=a-2",
+  "Math.abs(r-h)>1",
+  "r!=0",
+  "h!=0",
+  "k<c-1||k>c-1"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const map = (s, from, to) => String(s).split(\"\").map((c) => { const i = from.indexOf(c); return i < 0 ? c : to[i]; }).join(\"\");\n  const sup = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()xy\", \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣʸ\");\n  const sub = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()x\", \"₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ\");\n  const n = (v) => (v < 0 ? \"−\" : \"\") + String(Math.round(Math.abs(v) * 10000) / 10000).replace(\".\", \",\");\n  // rational number as integer or (a/b)\n  const q = (v) => { for (let d = 1; d <= 400; d++) { const m = Math.round(v * d); if (Math.abs(v * d - m) < 1e-9) return (m < 0 ? \"−\" : \"\") + (d === 1 ? String(Math.abs(m)) : \"(\" + Math.abs(m) + \"/\" + d + \")\"); } return n(v); };\n  // polynomial from [[coef, \"x²\"], ..., [const, \"\"]]\n  const P = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : n(Math.abs(c))) + v).join(\"\") || \"0\";\n  const lin = (k, m, v = \"x\") => P([[k, v], [m, \"\"]]);\n  const opts = (c, list) => { const out = [c]; for (const x of list) if (out.length < 4 && !out.includes(x)) out.push(x); return out; };\n  // solution set of g(x) op 0; crit = all points where g changes sign or is undefined\n  const iv = (g, op, crit) => {\n    const test = (x) => { const v = g(x); if (!Number.isFinite(v) || Math.abs(v) > 1e12) return false; const z = Math.abs(v) < 1e-9; return op === \">\" ? !z && v > 0 : op === \"<\" ? !z && v < 0 : op === \"≥\" ? z || v > 0 : z || v < 0; };\n    const c = [...crit].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 1e-9);\n    const seq = [];\n    for (let i = 0; i <= c.length; i++) { seq.push(test(i === 0 ? c[0] - 1.37 : i === c.length ? c[i - 1] + 1.37 : (c[i - 1] + c[i]) / 2)); if (i < c.length) seq.push(test(c[i])); }\n    const out = [];\n    for (let i = 0; i < seq.length; i++) {\n      if (!seq[i]) continue;\n      let j = i; while (j + 1 < seq.length && seq[j + 1]) j++;\n      const lp = i % 2 === 1, rp = j % 2 === 1, li = lp ? (i - 1) / 2 : i / 2 - 1, ri = rp ? (j - 1) / 2 : j / 2;\n      if (lp && i === j) out.push(\"x = \" + q(c[li]));\n      else out.push((li < 0 ? \"(−∞\" : (lp ? \"[\" : \"(\") + q(c[li])) + \"; \" + (ri >= c.length ? \"+∞)\" : q(c[ri]) + (rp ? \"]\" : \")\")));\n      i = j;\n    }\n    return out.join(\" ∪ \") || \"∅\";\n  };\n  const flip = { \">\": \"<\", \"<\": \">\", \"≥\": \"≤\", \"≤\": \"≥\" };\n  const tog = { \">\": \"≥\", \"<\": \"≤\", \"≥\": \">\", \"≤\": \"<\" };\n  // right answer first, then: sign not reversed, wrong brackets, mirrored ends, ...\n  const ivOpts = (g, op, crit) => {\n    const neg = crit.map((x) => -x);\n    return opts(iv(g, op, crit), [iv(g, flip[op], crit), iv(g, tog[op], crit), iv((x) => g(-x), op, neg), iv((x) => g(-x), flip[op], neg), iv(g, tog[flip[op]], crit), iv((x) => g(x - 1), op, crit.map((x) => x + 1)), iv((x) => g(x + 1), op, crit.map((x) => x - 1)), ...crit.flatMap((z) => [iv((x) => x - z, \">\", [z]), iv((x) => x - z, \"<\", [z])])]);\n  };\n  const root = (k, s) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\") + s;\n  const pw = (b, e) => (e >= 0 ? String(b ** e) : \"(1/\" + b ** -e + \")\");\n  const pair = (x, y) => \"(\" + x + \"; \" + y + \")\";\n  return { sup, sub, n, q, P, lin, opts, iv, ivOpts, flip, tog, root, pw, pair };\n})()",
+  "D": "((p, H) => {\n    const { a, m, h, r, c, k, u, w } = p;\n    const x1 = m + 1;\n    const f1 = H.n;\n    const set = (l) => [...new Set(l)].sort((s, t) => s - t).map(f1).join(\"; \");\n    const o1 = H.opts(set([x1, a]), [set([-a, x1, a]), set([-a, a]), set([m, a]), set([x1]), set([-a, x1]), set([a])]);\n    // (x−h)(x−r)·log((x−h)²) : x = h is not allowed\n    const o2 = H.opts(set([r, h - 1, h + 1]), [set([h, r, h - 1, h + 1]), set([h, r]), set([r, h + 1]), set([h - 1, h + 1]), set([r, h])]);\n    const f2 = H.P([[1, \"x²\"], [-(h + r), \"x\"], [h * r, \"\"]]);\n    const sq = H.P([[1, \"x²\"], [-2 * h, \"x\"], [h * h, \"\"]]);\n    // √(x−k)·log(x−(c−1)... ) : root of the second factor only counts inside the domain\n    const e = k - w + 1; // root of the logarithm factor, smaller than k\n    const o3 = H.opts(String(k), [set([k, e]), H.n(e), \"∅\", set([k, e - 1]), String(k + 1)]);\n    const good = [k, e];\n    // product of roots, roots of the logarithm factor inside the domain of the root factor\n    const s = u + 1, lo = -u, hi = w + u;\n    const rad = H.P([[-1, \"x²\"], [lo + hi, \"x\"], [-lo * hi, \"\"]]);\n    const lg = H.P([[-1, \"x²\"], [-1, \"x\"], [s * (s + 1) + 1, \"\"]]);\n    const t1 = s, t2 = -(s + 1);\n    const posD = (x) => s * (s + 1) + 1 - x - x * x > 0;\n    const roots4 = [...new Set([...[lo, hi].filter(posD), t1, t2])];\n    const prod = roots4.reduce((z, x) => z * x, 1);\n    const o4 = H.opts(H.n(prod), [H.n(lo * hi * t1 * t2), H.n(t1 * t2), H.n(lo * hi), H.n(lo * t1 * t2), H.n(-prod), H.n(prod + 1), H.n(prod - 1)]);\n    const cnt = 2;\n    return { f2, sq, o1, o2, o3, o4, rad, lg, e, roots4: set(roots4), x1, cnt, aa: a * a, xm: H.lin(1, -m), xk: H.lin(1, -k), xe: H.lin(1, -(e - 1)) };\n  })({a,m,b,h,r,c,k,u,w}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: (x² − {D.aa}) · lg({D.xm}) = 0",
+   "options": [
+    "{D.o1.0}",
+    "{D.o1.1}",
+    "{D.o1.2}",
+    "{D.o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Анықталу облысы: {D.xm} > 0. lg({D.xm}) = 0 болса x = {D.x1}. x² = {D.aa} түбірлерінің тек x = {a} түбірі облысқа кіреді."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: ({D.f2}) · lg({D.sq}) = 0",
+   "options": [
+    "{D.o2.0}",
+    "{D.o2.1}",
+    "{D.o2.2}",
+    "{D.o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "lg бар көбейткіш нөлге тең болса, {D.sq} = 1. Бірінші көбейткіштің x = {h} түбірі облысқа кірмейді, себебі сонда логарифм астында 0 болады. Жауабы: {D.o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: √({D.xk}) · lg({D.xe}) = 0",
+   "options": [
+    "{D.o3.0}",
+    "{D.o3.1}",
+    "{D.o3.2}",
+    "{D.o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Облыс: x ≥ {k} және {D.xe} > 0. lg({D.xe}) = 0 теңдеуінен x = {D.e}, ол {k}-ден кіші. Жауабы: x = {k}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің түбірлерінің көбейтіндісін табыңдар: ∛({D.rad}) · lg({D.lg}) = 0",
+   "options": [
+    "{D.o4.0}",
+    "{D.o4.1}",
+    "{D.o4.2}",
+    "{D.o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тақ дәрежелі түбір кез келген санда анықталған, ал lg астындағы өрнек оң болуы керек. Түбірлер: {D.roots4}. Көбейтіндісі {D.o4.0}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеудің неше түбірі бар: (x² − {D.aa}) · lg({D.xm}) = 0?",
+   "answer": "2",
+   "distractors": [
+    "3",
+    "1",
+    "4"
+   ],
+   "explain": "Анықталу облысы: {D.xm} > 0. Түбірлер: x = {D.x1} және x = {a}; x = −{a} облысқа кірмейді.",
+   "hints": [
+    "Анықталу облысынан тыс түбірді тастау керек.",
+    "Екі көбейткішті де нөлге теңестіріңіз.",
+    ""
+   ]
+  }
+ ]
+}

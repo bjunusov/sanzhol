@@ -1,0 +1,84 @@
+{
+ "id": "yrv19-3",
+ "title": "0/0 түріндегі және тамаша шектерді табу",
+ "source": "Grade 11 textbooks, RV19-3",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const F=h.F, uniq=(a,ws)=>{ const o=[]; for(const w of ws) if(w!==a&&!o.includes(w)) o.push(w); return o; };\n  const set=(n,d,list,extra)=>{ const a=F(n,d), o=uniq(a,list.map(x=>F(x[0],x[1]))); return Object.assign({ok:a,w1:o[0],w2:o[1],w3:o[2]},extra); };\n  const full=f=>{ let X; do{ X=f(); }while(X.w3===undefined); return X; };\n  const sf=(k,arg)=>(k===1?'':k)+arg;\n  const R=full(()=>{ const c=h.r(1,4); return set(1,6*c**5,[[1,3*c**4],[1,2*c],[1,6*c**4],[1,3*c**5],[0,1],[2*c,3*c**4]],{c,x:c*c,q:c**6,den:6*c**5,two:2*c,three:3*c**4}); });\n  const S=full(()=>{ const a=h.r(1,8); return set(1,a,[[1,2*a],[2,a],[0,1],[a,1],[-1,a]],{a,sq:a*a}); });\n  const C=full(()=>{ const k=h.r(2,8), m=h.r(1,6); return set(-k*k,2*m,[[k*k,2*m],[-k,2*m],[-k*k,m],[-1,2*m],[0,1]],{k,den:m===1?'x²':m+'x²'}); });\n  const G=full(()=>{ const a=h.r(2,9); let b; do{ b=h.r(2,9); }while(a===b); const tg=h.pick(['sin','tg']); return set(a,b,[[b,a],[1,1],[a*a,b*b],[0,1],[a*b,1]],{a,b,f:tg}); });\n  const Q=full(()=>{ const a=h.r(2,8), b=h.r(1,6), mode=h.r(0,1); const den=mode?'sin²'+(b===1?'':' ')+sf(b,'x'):sf(b,'x²'), bb=mode?b*b:b; return set(a*a,2*bb,[[a*a,bb],[a,2*b],[a*a,4*bb],[b*b,2*a*a],[0,1],[-a*a,2*bb]],{a,cos:'1 − cos '+a+'x',den}); });\n  const L=full(()=>{ const a=h.r(2,9), b=h.r(2,9), m=h.r(0,3);\n    if(m===0) return set(a,b,[[b,a],[1,1],[a*b,1],[-a,b],[0,1]],{e:'sin '+a+'x : ln(1 + '+b+'x)',why:'sin '+a+'x ~ '+a+'x, ln(1 + '+b+'x) ~ '+b+'x'});\n    if(m===1) return set(-a,b,[[a,b],[-b,a],[-1,1],[b,a],[0,1]],{e:'ln(1 − '+a+'x) : tg '+b+'x',why:'ln(1 − '+a+'x) ~ −'+a+'x, tg '+b+'x ~ '+b+'x'});\n    if(m===2) return set(a*a,2*b,[[a*a,b],[a,2*b],[-a*a,2*b],[a*a,4*b],[0,1]],{e:'(1 − cos '+a+'x) : ln(1 + '+b+'x²)',why:'1 − cos '+a+'x ~ '+(a*a/2+'').replace('.',',')+'x², ln(1 + '+b+'x²) ~ '+b+'x²'});\n    return set(a*a,2*b*b,[[a*a,2*b],[a,2*b],[a*a,b*b],[-a*a,2*b*b],[0,1]],{e:'(1 − cos '+a+'x) : ln²(1 + '+b+'x)',why:'1 − cos '+a+'x ~ '+(a*a/2+'').replace('.',',')+'x², ln²(1 + '+b+'x) ~ '+b*b+'x²'}); });\n  return {R,S,C,G,Q,L};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→{d.R.x}) (√x − {d.R.c}) : (x³ − {d.R.q}).",
+   "options": [
+    "{d.R.ok}",
+    "{d.R.w1}",
+    "{d.R.w2}",
+    "{d.R.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = t² десек, √x − {d.R.c} = t − {d.R.c}, ал x³ − {d.R.q} = t⁶ − {d.R.q}. Қысқартып, шекті табамыз: {d.R.ok}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) (√(x + {d.S.sq}) − √({d.S.sq} − x)) : x.",
+   "options": [
+    "{d.S.ok}",
+    "{d.S.w1}",
+    "{d.S.w2}",
+    "{d.S.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымын да, бөлімін де түйіндес өрнекке көбейтеміз: 2x : (x · (√(x + {d.S.sq}) + √({d.S.sq} − x))). Шек: {d.S.ok}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) (cos {d.C.k}x − 1) : ({d.C.den}).",
+   "options": [
+    "{d.C.ok}",
+    "{d.C.w1}",
+    "{d.C.w2}",
+    "{d.C.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "cos kx − 1 ~ −(kx)²/2. Жауабы: {d.C.ok}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) sin {d.G.a}x : {d.G.f} {d.G.b}x.",
+   "options": [
+    "{d.G.ok}",
+    "{d.G.w1}",
+    "{d.G.w2}",
+    "{d.G.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші тамаша шек: sin kx ~ kx, tg kx ~ kx. Жауабы: {d.G.ok}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) ({d.Q.cos}) : ({d.Q.den}).",
+   "options": [
+    "{d.Q.ok}",
+    "{d.Q.w1}",
+    "{d.Q.w2}",
+    "{d.Q.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 − cos kx ~ (kx)²/2. Жауабы: {d.Q.ok}."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңдар: lim(x→0) {d.L.e}.",
+   "options": [
+    "{d.L.ok}",
+    "{d.L.w1}",
+    "{d.L.w2}",
+    "{d.L.w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Эквивалент шамалар: {d.L.why}. Жауабы: {d.L.ok}."
+  }
+ ]
+}

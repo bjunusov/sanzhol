@@ -1,0 +1,152 @@
+{
+ "id": "yst04-2",
+ "title": "Салыстырмалы жиіліктер полигонын салу",
+ "source": "Grade 11 textbooks, ST04-2",
+ "params": {
+  "N": {
+   "pick": [
+    20,
+    25
+   ]
+  },
+  "ctx": {
+   "pick": [
+    {
+     "t": "Балалардың бойлары (см)",
+     "lo": [
+      110,
+      140
+     ]
+    },
+    {
+     "t": "Картоп түйнектерінің массалары (г)",
+     "lo": [
+      55,
+      70
+     ]
+    },
+    {
+     "t": "Мергеннің бір сериядағы ұпайлары",
+     "lo": [
+      3,
+      6
+     ]
+    },
+    {
+     "t": "Масақтағы дәндер саны",
+     "lo": [
+      12,
+      30
+     ]
+    }
+   ]
+  }
+ },
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h,N,ctx)=>{\n  const k=5, x0=h.r(ctx.lo[0],ctx.lo[1]);\n  let n;\n  do{ n=h.seq(1,k).map(()=>h.r(1,Math.floor(N*0.4))); }\n  while(n.reduce((s,x)=>s+x,0)!==N || new Set(n).size<3 || n.join()===n.slice().reverse().join());\n  const xs=h.seq(x0,x0+k-1), p=n.map(c=>c*100/N);\n  const j=h.r(0,k-1);\n  let raw=[]; n.forEach((c,i)=>{for(let t=0;t<c;t++) raw.push(xs[i]);}); raw=h.shuf(raw);\n  const cum=p.map((_,i)=>p.slice(0,i+1).reduce((s,x)=>s+x,0));\n  const s=a=>a.join('; ');\n  const sw=p.slice(); let a=0; while(sw[a]===sw[a+1]) a++; [sw[a],sw[a+1]]=[sw[a+1],sw[a]];\n  const step=100/N, top=Math.max(...p)+step;\n  return {x0,xs:s(xs),n:s(n),list:s(raw),j,v:xs[j],c:n[j],pc:p[j],p:s(p),w1:s(n),w2:s(cum),w3:s(p.slice().reverse()),w4:s(sw),\n    pts:xs.map((x,i)=>[x,p[i]]),lo:x0-1,hi:x0+k,step,top};\n})(h,N,ctx)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{ctx.t}: x — {d.xs}; жиіліктері — {d.n} (барлығы {N} бақылау). Салыстырмалы жиіліктер полигонының ординаталары (пайызбен) қандай?",
+   "options": [
+    "{d.p}",
+    "{d.w1}",
+    "{d.w2}",
+    "{d.w4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр жиілікті {N} санына бөліп, 100%-ға көбейтеді: {d.p}."
+  },
+  {
+   "type": "number",
+   "text": "{ctx.t}: {d.list}. Салыстырмалы жиіліктер полигонында абсциссасы {d.v} болатын нүктенің ординатасы неше пайыз?",
+   "fields": [
+    {
+     "answer": "d.pc",
+     "unit": "%"
+    }
+   ],
+   "explain": "{d.v} мәні {d.c} рет кездеседі: {d.c} : {N} · 100% = {d.pc}%.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.c",
+     "msg": "Бұл жиілік. Оны бақылау санына бөліп, пайызға айналдырыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{ctx.t} бойынша салыстырмалы жиіліктер полигоны суретте берілген (пайызбен). Барлық бақылау саны {N}. x = {d.v} мәні неше рет кездескен?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     "d.lo",
+     "d.hi"
+    ],
+    "y": [
+     0,
+     "d.top"
+    ],
+    "xStep": 1,
+    "yStep": "d.step",
+    "xName": "x",
+    "yName": "%",
+    "graphs": [
+     {
+      "points": "d.pts"
+     }
+    ],
+    "alt": "Салыстырмалы жиіліктер полигоны"
+   },
+   "fields": [
+    {
+     "answer": "d.c"
+    }
+   ],
+   "explain": "Полигоннан: x = {d.v} болғанда {d.pc}%. Жиілік: {N} · {d.pc} : 100 = {d.c}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.pc",
+     "msg": "Бұл пайыз. Одан жиілікті табыңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Суретте салыстырмалы жиіліктер полигоны берілген (пайызбен), бақылау саны {N}. Оған x = {d.xs} мәндерінің қай жиіліктер жолы сәйкес келеді?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     "d.lo",
+     "d.hi"
+    ],
+    "y": [
+     0,
+     "d.top"
+    ],
+    "xStep": 1,
+    "yStep": "d.step",
+    "xName": "x",
+    "yName": "%",
+    "graphs": [
+     {
+      "points": "d.pts"
+     }
+    ],
+    "alt": "Салыстырмалы жиіліктер полигоны"
+   },
+   "options": [
+    "{d.n}",
+    "{d.p}",
+    "{d.w3}",
+    "{d.w2}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жиілік = пайыз · {N} : 100. Жауабы: {d.n}."
+  }
+ ]
+}

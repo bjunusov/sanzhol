@@ -1,0 +1,132 @@
+{
+ "id": "yeq08-2",
+ "title": "Негізі айнымалы екі логарифмі бар теңдеуді шешу",
+ "source": "Grade 11 textbooks, yeq08-2",
+ "params": {
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "v": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "pp": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "x0": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "h": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "s": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a*(m+g)-v!=0",
+  "c*x0*x0-x0>0",
+  "a*x0-s>0",
+  "a*x0-s!=1"
+ ],
+ "derive": {
+  "H": "(function lib() {\n  const map = (s, from, to) => String(s).split(\"\").map((c) => { const i = from.indexOf(c); return i < 0 ? c : to[i]; }).join(\"\");\n  const sup = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()xy\", \"⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣʸ\");\n  const sub = (s) => map(String(s).replace(/ /g, \"\"), \"0123456789-−+()x\", \"₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ\");\n  const n = (v) => (v < 0 ? \"−\" : \"\") + String(Math.round(Math.abs(v) * 10000) / 10000).replace(\".\", \",\");\n  // rational number as integer or (a/b)\n  const q = (v) => { for (let d = 1; d <= 400; d++) { const m = Math.round(v * d); if (Math.abs(v * d - m) < 1e-9) return (m < 0 ? \"−\" : \"\") + (d === 1 ? String(Math.abs(m)) : \"(\" + Math.abs(m) + \"/\" + d + \")\"); } return n(v); };\n  // polynomial from [[coef, \"x²\"], ..., [const, \"\"]]\n  const P = (list) => list.filter((t) => t[0] !== 0).map(([c, v], i) => (i ? (c < 0 ? \" − \" : \" + \") : c < 0 ? \"−\" : \"\") + (Math.abs(c) === 1 && v ? \"\" : n(Math.abs(c))) + v).join(\"\") || \"0\";\n  const lin = (k, m, v = \"x\") => P([[k, v], [m, \"\"]]);\n  const opts = (c, list) => { const out = [c]; for (const x of list) if (out.length < 4 && !out.includes(x)) out.push(x); return out; };\n  // solution set of g(x) op 0; crit = all points where g changes sign or is undefined\n  const iv = (g, op, crit) => {\n    const test = (x) => { const v = g(x); if (!Number.isFinite(v) || Math.abs(v) > 1e12) return false; const z = Math.abs(v) < 1e-9; return op === \">\" ? !z && v > 0 : op === \"<\" ? !z && v < 0 : op === \"≥\" ? z || v > 0 : z || v < 0; };\n    const c = [...crit].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 1e-9);\n    const seq = [];\n    for (let i = 0; i <= c.length; i++) { seq.push(test(i === 0 ? c[0] - 1.37 : i === c.length ? c[i - 1] + 1.37 : (c[i - 1] + c[i]) / 2)); if (i < c.length) seq.push(test(c[i])); }\n    const out = [];\n    for (let i = 0; i < seq.length; i++) {\n      if (!seq[i]) continue;\n      let j = i; while (j + 1 < seq.length && seq[j + 1]) j++;\n      const lp = i % 2 === 1, rp = j % 2 === 1, li = lp ? (i - 1) / 2 : i / 2 - 1, ri = rp ? (j - 1) / 2 : j / 2;\n      if (lp && i === j) out.push(\"x = \" + q(c[li]));\n      else out.push((li < 0 ? \"(−∞\" : (lp ? \"[\" : \"(\") + q(c[li])) + \"; \" + (ri >= c.length ? \"+∞)\" : q(c[ri]) + (rp ? \"]\" : \")\")));\n      i = j;\n    }\n    return out.join(\" ∪ \") || \"∅\";\n  };\n  const flip = { \">\": \"<\", \"<\": \">\", \"≥\": \"≤\", \"≤\": \"≥\" };\n  const tog = { \">\": \"≥\", \"<\": \"≤\", \"≥\": \">\", \"≤\": \"<\" };\n  // right answer first, then: sign not reversed, wrong brackets, mirrored ends, ...\n  const ivOpts = (g, op, crit) => {\n    const neg = crit.map((x) => -x);\n    return opts(iv(g, op, crit), [iv(g, flip[op], crit), iv(g, tog[op], crit), iv((x) => g(-x), op, neg), iv((x) => g(-x), flip[op], neg), iv(g, tog[flip[op]], crit), iv((x) => g(x - 1), op, crit.map((x) => x + 1)), iv((x) => g(x + 1), op, crit.map((x) => x - 1)), ...crit.flatMap((z) => [iv((x) => x - z, \">\", [z]), iv((x) => x - z, \"<\", [z])])]);\n  };\n  const root = (k, s) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\") + s;\n  const pw = (b, e) => (e >= 0 ? String(b ** e) : \"(1/\" + b ** -e + \")\");\n  const pair = (x, y) => \"(\" + x + \"; \" + y + \")\";\n  return { sup, sub, n, q, P, lin, opts, iv, ivOpts, flip, tog, root, pw, pair };\n})()",
+  "D": "((p, H) => {\n    const { m, g, a, d, v, q, pp, x0, c, h, s } = p;\n    const xr = m + g; // root of the equal arguments\n    const L = H.lin(a, v - a * xr), Rr = H.lin(-d, v + d * xr);\n    const x1 = String(xr);\n    const o1 = H.opts(g === 1 ? \"∅\" : x1, [g === 1 ? x1 : \"∅\", String(m), String(xr + 1), String(m + 1) , String(v), String(xr + 2)]);\n    const r = 1 - (q - 2) * x0;\n    const A = H.P([[1, \"x²\"], [q, \"x\"], [r, \"\"]]);\n    const e = c * x0 * x0 - x0;\n    const hn = h * h + h - 1, hd = h + 1;\n    const hs = hd === 2 ? \"(1/2)\" : \"(\" + hn + \"/\" + hd + \")\";\n    return { bm: H.sub(\"x−\" + m), L, Rr, o1, A, sA: H.sub(\"x+\" + pp), x1b: \"x + \" + pp, sB: H.sub(\"x+1\"), sC: H.sub(H.lin(a, -s)), base3: H.lin(a, -s), xe: H.lin(1, e), hs, nm: H.lin(1, -m) };\n  })({m,g,a,d,v,q,pp,x0,c,h,s}, H)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: log₍{D.bm}₎({D.L}) = log₍{D.bm}₎({D.Rr})",
+   "options": [
+    "{D.o1.0}",
+    "{D.o1.1}",
+    "{D.o1.2}",
+    "{D.o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Аргументтерді теңестіреміз, содан соң шарттарды тексереміз: {D.nm} > 0, {D.nm} ≠ 1, аргументтер оң. Жауабы: {D.o1.0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: log₍{D.sA}₎({D.A}) · log₍{D.sB}₎({D.x1b}) = 2",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x0"
+    }
+   ],
+   "explain": "Жаңа негізге көшсек, сол жағы log₍{D.sB}₎({D.A}) болады. {D.A} = (x + 1)², бұдан x = {x0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: log₍{D.sC}₎ {c} + 2 · log₍{D.sC}₎ x = log₍{D.sC}₎({D.xe})",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x0"
+    }
+   ],
+   "explain": "{c}x² = {D.xe} теңдеуінің теріс түбірі облысқа кірмейді. Негіз {D.base3} оң және 1-ге тең емес. x = {x0}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: logₐ b = log_b a, мұндағы a = x + 1, b = x − {D.hs}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "h"
+    }
+   ],
+   "explain": "t = logₐ b десек, t = 1 : t, яғни t² = 1. t = 1 мүмкін емес (a ≠ b), ал t = −1 болса a · b = 1. Облысқа тек x = {h} кіреді."
+  }
+ ]
+}

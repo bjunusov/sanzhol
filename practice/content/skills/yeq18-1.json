@@ -1,0 +1,174 @@
+{
+ "id": "yeq18-1",
+ "title": "Логарифмі бар көбейтінді не бөлшектің таңбасын интервалдармен анықтау",
+ "source": "Grade 11 textbooks, yeq18-1",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "m": {
+   "pick": [
+    -7,
+    -5,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    6,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "op": {
+   "pick": [
+    {
+     "s": "<",
+     "o": "<"
+    },
+    {
+     "s": ">",
+     "o": ">"
+    },
+    {
+     "s": "≤",
+     "o": "<="
+    },
+    {
+     "s": "≥",
+     "o": ">="
+    }
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    -1,
+    3
+   ]
+  },
+  "r1": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "r2": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "k3": {
+   "pick": [
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "dd": {
+   "int": [
+    1,
+    7
+   ]
+  }
+ },
+ "where": [
+  "r2!=Math.pow(a,p)",
+  "c!=dd/k3&&c!=(dd+1)/k3",
+  "-m/k<n&&-m/k!=n-1",
+  "(dd+1)/k3<12"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "lin": "(k==1?'':k)+'x'+SG(m)",
+  "f1": "(x)=>(k*x+m)*LN(n-x)/Math.LN10",
+  "cr1": "[-m/k,n-1,n]",
+  "ps": "p>0?' − '+p:p<0?' + '+(-p):''",
+  "la": "'log'+SB(a)",
+  "qb": "r1-r2",
+  "qc": "-r1*r2",
+  "quad": "'x²'+(qb?(qb>0?' + ':' − ')+(Math.abs(qb)==1?'':Math.abs(qb))+'x':'')+SG(qc)",
+  "Ap": "Math.pow(a,p)",
+  "f2": "(x)=>(LN(x)/Math.log(a)-p)*(x+r1)*(x-r2)",
+  "cr2": "[0,Ap,r2,-r1]",
+  "lin3": "(k3==1?'':k3)+'x − '+dd",
+  "f3": "(x)=>(c-x)*LN(k3*x-dd)",
+  "cr3": "[dd/k3,(dd+1)/k3,c]",
+  "o1": "OPT(DOM(Rel(f1,op.o),cr1),[DOM(Rel(f1,FL(op.o)),cr1),DOM(Rel(f1,TG(op.o)),cr1),DOM(Rel((x)=>(k*x+m)*(n-1-x),op.o),cr1),DOM((x)=>x<n,cr1)])",
+  "o2": "OPT(DOM(Rel(f2,op.o),cr2),[DOM(Rel(f2,FL(op.o)),cr2),DOM(Rel(f2,TG(op.o)),cr2),DOM(Rel((x)=>(x-Ap)*(x+r1)*(x-r2),op.o),cr2),DOM((x)=>x>0,cr2)])",
+  "Aps": "Q(Ap)",
+  "o3": "OPT(DOM(Rel(f3,op.o),cr3),[DOM(Rel(f3,FL(op.o)),cr3),DOM(Rel(f3,TG(op.o)),cr3),DOM(Rel((x)=>(c-x)*(k3*x-dd-1),op.o),cr3),DOM((x)=>k3*x>dd,cr3)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: ({lin}) · lg({n} − x) {op.s} 0",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Анықталу облысы: x < {n}. lg({n} − x) = 0 болғанда x = {n} − 1. Екі көбейткіштің нөлдерін белгілеп, интервалдар әдісін қолданамыз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: ({la} x{ps}) · ({quad}) {op.s} 0",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x > 0. Бірінші көбейткіш x = {Aps} болғанда, екіншісі x = {r2} болғанда нөлге тең (теріс түбір облысқа кірмейді). Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңдер: ({c} − x) · lg({lin3}) {op.s} 0",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Анықталу облысы: {lin3} > 0. Логарифм аргументі 1-ге тең болғанда нөлге айналады. Интервалдар әдісі: {o3.0}."
+  }
+ ]
+}

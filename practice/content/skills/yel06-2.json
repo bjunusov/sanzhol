@@ -1,0 +1,319 @@
+{
+ "id": "yel06-2",
+ "title": "Дәреженің логарифмі қасиетімен өрнекті түрлендіру",
+ "source": "Grade 11 textbooks, yel06-2",
+ "params": {
+  "b": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "b2": {
+   "pick": [
+    3,
+    5,
+    7
+   ]
+  },
+  "n2": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "m2": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "cf": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "rt": {
+   "pick": [
+    {
+     "n": 3,
+     "s": "∛"
+    },
+    {
+     "n": 4,
+     "s": "∜"
+    },
+    {
+     "n": 5,
+     "s": "⁵√"
+    }
+   ]
+  },
+  "p3": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "v": {
+   "pick": [
+    {
+     "a": 29,
+     "l": 1.462
+    },
+    {
+     "a": 2,
+     "l": 0.301
+    },
+    {
+     "a": 3,
+     "l": 0.477
+    },
+    {
+     "a": 5,
+     "l": 0.699
+    },
+    {
+     "a": 7,
+     "l": 0.845
+    },
+    {
+     "a": 17,
+     "l": 1.23
+    },
+    {
+     "a": 43,
+     "l": 1.633
+    }
+   ]
+  },
+  "e": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "z": {
+   "pick": [
+    {
+     "a": 2,
+     "i": 5,
+     "b": 3,
+     "j": 1
+    },
+    {
+     "a": 3,
+     "i": 2,
+     "b": 2,
+     "j": 3
+    },
+    {
+     "a": 4,
+     "i": 3,
+     "b": 8,
+     "j": 1
+    },
+    {
+     "a": 5,
+     "i": 2,
+     "b": 2,
+     "j": 3
+    },
+    {
+     "a": 2,
+     "i": 4,
+     "b": 5,
+     "j": 2
+    },
+    {
+     "a": 6,
+     "i": 2,
+     "b": 3,
+     "j": 2
+    },
+    {
+     "a": 10,
+     "i": 2,
+     "b": 5,
+     "j": 2
+    }
+   ]
+  },
+  "zs": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "fn": {
+   "pick": [
+    "lg",
+    "ln"
+   ]
+  }
+ },
+ "where": [
+  "c!=b",
+  "k*m>1",
+  "Number(v.a)!=Math.pow(10,e)"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*100000)/100000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?c:'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()xu'.indexOf(c);return i<0?c:'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣᵘ'[i]}).join('')",
+  "LG": "(b)=>'log'+SB(b)",
+  "G": "(a,b)=>b?G(b,a%b):Math.abs(a)",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "KX": "(k)=>k==1?'x':k==-1?'−x':D(k)+'x'",
+  "LIN": "(k,m)=>(k<0&&m>0)?D(m)+' − '+(k==-1?'':D(-k))+'x':KX(k)+SG(m)",
+  "U4": "(l)=>[...new Set(l)].slice(0,4)",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "lb": "LG(b)",
+  "ck": "Math.pow(c,k)",
+  "bm": "Math.pow(b,m)",
+  "ans1": "k*m",
+  "lb2": "LG(b2)",
+  "M2": "Math.pow(b2,m2)*n2*n2",
+  "xp": "SP(p)",
+  "xr": "SP(r)",
+  "o3": "['lg '+cf+' + '+p+'lg a + '+r+'lg b', p+'lg('+cf+'a) + '+r+'lg b', 'lg '+cf+' · '+p+'lg a · '+r+'lg b', cf+' + '+p+'lg a + '+r+'lg b']",
+  "o4": "['(1/'+rt.n+')('+p3+'lg a + lg b)', rt.n+'('+p3+'lg a + lg b)', '(1/'+rt.n+')('+p3+'lg a · lg b)', p3+'lg a + (1/'+rt.n+')lg b', p3+'lg a + lg b − lg '+rt.n]",
+  "p3s": "SP(p3)",
+  "lv": "Math.round((v.l+e)*1000)/1000",
+  "o5": "U4([D(lv), D(v.l-e), D(v.l*Math.pow(10,e)), D(v.l*e), D(e), D(v.l+10*e)])",
+  "se": "SP(e)",
+  "sge": "SG(e)",
+  "vl": "D(v.l)",
+  "va": "v.a",
+  "na": "D(v.a*Math.pow(10,e))",
+  "kp": "SP(k)",
+  "zt": "(z.i>1?z.i:'')+fn+' '+z.a+(zs>0?' + ':' − ')+(z.j>1?z.j:'')+fn+' '+z.b",
+  "zv": "zs>0 ? String(Math.pow(z.a,z.i)*Math.pow(z.b,z.j)) : Q(Math.pow(z.a,z.i)/Math.pow(z.b,z.j))",
+  "o6": "U4([fn+' '+zv, fn+' '+(z.a*z.i+zs*z.b*z.j), fn+' '+(zs>0?String(z.a*z.i*z.b*z.j):Q(z.a*z.i/(z.b*z.j))), fn+' '+(zs>0?String(Math.pow(z.a,z.i)+Math.pow(z.b,z.j)):String(Math.pow(z.a,z.i)-Math.pow(z.b,z.j))), fn+' '+(zs>0?String(z.a*z.b):Q(z.a/z.b)), fn+' '+(z.a*z.b*(z.i+z.j))])"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Есептеңдер: {lb} {ck} + {k}{lb} ({bm}/{c})",
+   "answer": "ans1",
+   "distractors": [
+    "m",
+    "k+m",
+    "k*m+k",
+    "k*m-1",
+    "k*m+1"
+   ],
+   "explain": "{k}{lb} ({bm}/{c}) = {lb} (({bm}/{c}){kp}). Қосқанда {c} қысқарып, көрсеткіш {k} · {m} болады.",
+   "hints": [
+    "Алдындағы {k} коэффициентін ескеру керек.",
+    "Көрсеткіштер қосылмайды, көбейтіледі.",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Есептеңдер: {lb2} {M2} − 2{lb2} {n2}",
+   "answer": "m2",
+   "distractors": [
+    "2*m2",
+    "m2+2",
+    "m2+1",
+    "n2*n2",
+    "Math.pow(b2,m2)"
+   ],
+   "explain": "2{lb2} {n2} = {lb2}({n2}²). Айырым — {M2} санын {n2}² санына бөлгендегі логарифм."
+  },
+  {
+   "type": "text",
+   "text": "a > 0, b > 0. Өрнекті логарифмдеңдер: lg({cf}a{xp}b{xr})",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көбейтіндінің логарифмі — қосынды, ал дәреже көрсеткіші логарифм алдына шығады."
+  },
+  {
+   "type": "text",
+   "text": "a > 0, b > 0. Өрнекті логарифмдеңдер: lg {rt.s}(a{p3s}b)",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбір — (1/{rt.n}) көрсеткішті дәреже, ол бүкіл логарифмнің алдына шығады."
+  },
+  {
+   "type": "text",
+   "text": "lg {va} ≈ {vl} екені белгілі. lg {na} мәнін табыңдар.",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{na} = {va} · 10{se}, сондықтан lg {na} = lg {va}{sge} ≈ {o5.0}."
+  },
+  {
+   "type": "text",
+   "text": "{zt} өрнегін бір логарифм түрінде жазыңдар.",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен коэффициентті дәреже көрсеткішіне көшіреміз, содан кейін қосындыны көбейтіндіге, айырымды бөліндіге ауыстырамыз."
+  }
+ ]
+}

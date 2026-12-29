@@ -1,0 +1,186 @@
+{
+ "id": "yeq21-2",
+ "title": "Күрделі пайыз формуласынан мерзімді табу",
+ "source": "Grade 11 textbooks, yeq21-2",
+ "params": {
+  "P0": {
+   "pick": [
+    100000,
+    200000,
+    500000,
+    16000000
+   ]
+  },
+  "rt": {
+   "pick": [
+    {
+     "r": 5,
+     "g": 1.05,
+     "l": 0.0212
+    },
+    {
+     "r": 7.5,
+     "g": 1.075,
+     "l": 0.0314
+    },
+    {
+     "r": 8,
+     "g": 1.08,
+     "l": 0.0334
+    },
+    {
+     "r": 10,
+     "g": 1.1,
+     "l": 0.0414
+    },
+    {
+     "r": 12,
+     "g": 1.12,
+     "l": 0.0492
+    },
+    {
+     "r": 4.8,
+     "g": 1.048,
+     "l": 0.0204
+    },
+    {
+     "r": 6,
+     "g": 1.06,
+     "l": 0.0253
+    },
+    {
+     "r": 9,
+     "g": 1.09,
+     "l": 0.0374
+    }
+   ]
+  },
+  "F": {
+   "pick": [
+    {
+     "f": 1.5,
+     "l": 0.1761
+    },
+    {
+     "f": 2,
+     "l": 0.301
+    },
+    {
+     "f": 3,
+     "l": 0.4771
+    },
+    {
+     "f": 1.6,
+     "l": 0.2041
+    },
+    {
+     "f": 2.5,
+     "l": 0.3979
+    }
+   ]
+  },
+  "r2": {
+   "pick": [
+    10,
+    20,
+    30,
+    50
+   ]
+  },
+  "n2": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "S0": {
+   "pick": [
+    10000,
+    100000,
+    200000,
+    1000000
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const x=F.l/rt.l,y=Math.log(F.f)/Math.log(rt.g);return Math.abs(x-Math.round(x))>0.06&&Math.ceil(x)==Math.ceil(y)})()"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+D(c):c<0?' − '+D(-c):''",
+  "SP": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻⁺⁽⁾ˣ'[i]}).join('')",
+  "SB": "(s)=>String(s).split('').map(c=>{const i='0123456789-−+()x'.indexOf(c);return i<0?(c==' '?'':c):'₀₁₂₃₄₅₆₇₈₉₋₋₊₍₎ₓ'[i]}).join('')",
+  "Q": "(v)=>{for(let d=1;d<=1024;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+Math.abs(n)+'/'+d}}return D(v)}",
+  "RT": "(n)=>Number.isInteger(Math.sqrt(n))?String(Math.sqrt(n)):'√'+n",
+  "LN": "(t)=>t>1e-11?Math.log(t):NaN",
+  "Rel": "(f,o)=>(x)=>{const v=f(x);if(!Number.isFinite(v))return false;return o=='<'?v< -1e-9:o=='>'?v>1e-9:o=='<='?v<=1e-9:v>=-1e-9}",
+  "FL": "(o)=>({'<':'>','>':'<','<=':'>=','>=':'<='})[o]",
+  "TG": "(o)=>({'<':'<=','>':'>=','<=':'<','>=':'>'})[o]",
+  "DOM": "(pred,crit)=>{const c=crit.map(a=>Array.isArray(a)?a:[a,Q(a)]).filter(a=>Number.isFinite(a[0])).sort((a,b)=>a[0]-b[0]).filter((a,i,l)=>!i||a[0]-l[i-1][0]>1e-9);if(globalThis.__LOG)globalThis.__LOG.push([pred,c.map(a=>a[0])]);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0][0]-1.37:i==c.length?c[i-1][0]+1.37:(c[i-1][0]+c[i][0])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i][0]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;if(i==j&&i%2==1){out.push('x = '+c[(i-1)/2][1]);i++;continue}const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;const L=li<0?'(−∞':(lp?'[':'(')+c[li][1];const R=ri>=c.length?'+∞)':c[ri][1]+(rp?']':')');out.push(L+'; '+R);i=j+1}return out.join(' ∪ ')||'∅'}",
+  "OPT": "(c,w)=>{const sw=s=>s.replace(/[\\[\\]]/g,m=>m=='['?'(':')');const cl=s=>s.replace(/\\((?!−∞)/g,'[').replace(/(?<!∞)\\)/g,']');return [...new Set([c,...w,sw(c),cl(c),'(−∞; +∞)','∅','(0; +∞)','(−∞; 0)'])].slice(0,4)}",
+  "r": "rt.r",
+  "g": "rt.g",
+  "lg": "rt.l",
+  "f": "F.f",
+  "lf": "F.l",
+  "U": "Math.round(P0*F.f)",
+  "x": "F.l/rt.l",
+  "ans": "Math.ceil(x)",
+  "g2": "1+r2/100",
+  "U2": "Math.round(S0*Math.pow(1+r2/100,n2))",
+  "rd": "rt.r/100"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Салымға {P0} теңге салынды, ол жыл сайын {r}% күрделі пайызбен өседі. Неше толық жылдан кейін сома кемінде {U} теңге болады? (lg {f} ≈ {lf}, lg {g} ≈ {lg})",
+   "answer": "ans",
+   "distractors": [
+    "ans-1",
+    "ans+1",
+    "Math.ceil((f-1)*100/r)",
+    "ans+2",
+    "ans+3"
+   ],
+   "explain": "{P0} · {g}ⁿ ≥ {U}, яғни {g}ⁿ ≥ {f}. n ≥ lg {f} : lg {g}, толық жылға жоғары дөңгелектейміз.",
+   "hints": [
+    "Төмен дөңгелектесек, сома әлі жетпейді.",
+    "",
+    "Бұл жай пайыз: күрделі пайызда дәрежеге шығарылады.",
+    "",
+    ""
+   ],
+   "unit": "жыл"
+  },
+  {
+   "type": "number",
+   "text": "{S0} теңге жылдық {r2}% күрделі пайызбен салынды. Неше жылдан кейін сома {U2} теңге болады?",
+   "fields": [
+    {
+     "label": "n =",
+     "answer": "n2"
+    }
+   ],
+   "explain": "{S0} · {g2}ⁿ = {U2}. {g2} санының қай дәрежесі екенін табамыз: n = {n2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(Math.pow(1+r2/100,n2)-1)*100/r2",
+     "msg": "Бұл жай пайыз сияқты есептеу; пайыз әр жылы өскен сомаға қосылады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Үйдің қазіргі құны {P0} теңге, ол жылына {r}%-ға қымбаттайды. Құны {U} теңгеге жететін уақытты (n жыл) қай өрнек береді?",
+   "options": [
+    "n = lg {f} : lg {g}",
+    "n = lg {f} : lg {rd}",
+    "n = lg {g} : lg {f}",
+    "n = ({f} − 1) : {rd}"
+   ],
+   "answerIndex": "0",
+   "explain": "{P0} · {g}ⁿ = {U}, бұдан {g}ⁿ = {f}, n = lg {f} : lg {g}."
+  }
+ ]
+}

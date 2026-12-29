@@ -1,0 +1,106 @@
+{
+ "id": "yvo08-1",
+ "title": "Радиусы, биіктігі не осьтік қимасы бойынша цилиндрдің көлемін табу",
+ "source": "Grade 11 textbooks, yvo08-1",
+ "params": {
+  "r": {
+   "int": [
+    2,
+    10
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    14
+   ],
+   "step": 2
+  },
+  "R": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "S": {
+   "int": [
+    12,
+    120
+   ],
+   "step": 2
+  },
+  "t": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "derive": {
+  "f": "(n,d,rad,p)=>{rad=rad||1;for(let i=2;i*i<=rad;i++)while(rad%(i*i)===0){rad/=i*i;n*=i}let x=n,y=d;while(y){const t=x%y;x=y;y=t}n/=x;d/=x;const s=(p?'π':'')+(rad>1?'√'+rad:'');const t=s?(n===1?'':n)+s:String(n);return d===1?t:(s?t+'/'+d:'('+n+'/'+d+')')}",
+  "g": "(n,d)=>{let x=n,y=d;while(y){const t=x%y;x=y;y=t}n/=x;d/=x;return n+'/'+(d===1?'π':'('+d+'π)')}",
+  "q": "(a,b)=>{let x=a,y=b;while(y){const t=x%y;x=y;y=t}return (a/x)+' : '+(b/x)}",
+  "U": "l=>[...new Set(l)].slice(0,4)",
+  "Sa": "6*t*t",
+  "o0": "U([f(r*r*h,1,1,true),f(2*r*h,1,1,true),f(r*r*h,3,1,true),f(4*r*r*h,1,1,true),f(r*h,1,1,true),f(2*r*r*h,1,1,true)])",
+  "o1": "U([f(a*a*a,4,1,true),f(a*a*a,1,1,true),f(a*a*a,2,1,true),f(a*a*a,12,1,true),f(a*a,1,1,true)])",
+  "o2": "U([f(S*R,2,1,true),f(S*R,1,1,true),f(S*R*R,1,1,true),f(S*R,4,1,true),f(S*R,6,1,true)])",
+  "o3": "U([f(2*t*t*t,1,1,true),f(t*t*t,1,1,true),f(4*t*t*t,1,1,true),f(6*t*t*t,1,1,true),f(2*t*t*t,3,1,true)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Цилиндр табанының радиусы {r} см, жасаушысы {h} см. Көлемін табыңдар.",
+   "options": [
+    "{o0.0} см³",
+    "{o0.1} см³",
+    "{o0.2} см³",
+    "{o0.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "V = πR²h = {o0.0} см³."
+  },
+  {
+   "type": "text",
+   "text": "Цилиндрдің осьтік қимасы — қабырғасы {a} см квадрат. Цилиндрдің көлемін табыңдар.",
+   "options": [
+    "{o1.0} см³",
+    "{o1.1} см³",
+    "{o1.2} см³",
+    "{o1.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "R = {a}/2, h = {a}. V = πR²h = {o1.0} см³."
+  },
+  {
+   "type": "text",
+   "text": "Цилиндрдің осьтік қимасының ауданы {S} см², табан радиусы {R} см. Көлемін табыңдар.",
+   "options": [
+    "{o2.0} см³",
+    "{o2.1} см³",
+    "{o2.2} см³",
+    "{o2.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "Осьтік қима — тіктөртбұрыш: S = 2R·h. Сонда V = πR²h = πRS/2 = {o2.0} см³."
+  },
+  {
+   "type": "text",
+   "text": "Теңқабырғалы цилиндрдің (осьтік қимасы квадрат) толық бетінің ауданы {Sa}π см². Көлемін табыңдар.",
+   "options": [
+    "{o3.0} см³",
+    "{o3.1} см³",
+    "{o3.2} см³",
+    "{o3.3} см³"
+   ],
+   "answerIndex": "0",
+   "explain": "h = 2R, толық бет 6πR² = {Sa}π, R = {t}. V = 2πR³ = {o3.0} см³."
+  }
+ ]
+}

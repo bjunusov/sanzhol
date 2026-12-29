@@ -1,0 +1,149 @@
+{
+ "id": "yin09-4",
+ "title": "t = √x алмастыруымен интегралдау",
+ "source": "Grade 11 textbooks, yin09-4",
+ "params": {
+  "a1": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "tr": {
+   "pick": [
+    {
+     "f": "cos",
+     "F": "sin",
+     "s": 1
+    },
+    {
+     "f": "sin",
+     "F": "cos",
+     "s": -1
+    }
+   ]
+  },
+  "a2": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "a3": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "a4": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "n4": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "a5": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "tr5": {
+   "pick": [
+    "cos",
+    "sin",
+    "tg"
+   ]
+  }
+ },
+ "derive": {
+  "H": "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst S=(n)=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');\nconst P=(n)=>n<2?'':S(n);\nconst M=(n)=>(n<0?'−':'')+Math.abs(n);\nconst R=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);return[n/g,d/g]};\nconst FR=(n,d)=>{const[a,b]=R(n,d||1);return(a<0?'−':'')+(b===1?Math.abs(a):'('+Math.abs(a)+'/'+b+')')};\nconst J=(ts)=>{let s='';for(const t of ts){let[n,d,body,den]=t;body=body||'';if(!n)continue;const[a,b]=R(n,d);const m=Math.abs(a);let p;\nif(den){const num=(m===1&&body?'':m)+body;const plain=/^(x[²³⁴⁵⁶]?|\\([^()]*\\)[²³⁴⁵⁶]?|√x|√\\([^()]*\\)|cos²x|sin²x)$/.test(den);p=(num||'1')+' : '+(b>1?'('+b+den+')':plain?den:'('+den+')')}\nelse if(!body)p=b===1?String(m):'('+m+'/'+b+')';\nelse p=(b===1?(m===1?'':m):'('+m+'/'+b+')')+body;\nif(/^(sin|cos|tg|ctg|arc)/.test(body)&&!den&&!(b===1&&m===1))p=p.slice(0,p.length-body.length)+' '+body;p=p.trim();\ns+=s?(a<0?' − ':' + ')+p:(a<0?'−':'')+p}return s||'0'};\nconst PI=(n,d)=>{if(!n)return'0';const[a,b]=R(n,d||1);const m=Math.abs(a);return(a<0?'−':'')+(m===1?'':m)+'π'+(b===1?'':' : '+b)};\nconst L=(k,b,x)=>J([[k,1,x||'x'],[b,1,'']]);\nreturn{S,P,M,FR,J,PI,L,G};})()",
+  "g1": "H.J([[a1,1,' '+tr.f+' √x']]).trim()",
+  "O0": "[H.J([[2*a1*tr.s,1,' '+tr.F+' √x']]).trim()+' + C',\nH.J([[-2*a1*tr.s,1,' '+tr.F+' √x']]).trim()+' + C',\nH.J([[a1*tr.s,1,' '+tr.F+' √x']]).trim()+' + C',\nH.J([[a1*tr.s,2,' '+tr.F+' √x']]).trim()+' + C']",
+  "u2": "'('+a2+' + √t)'",
+  "r2": "'√('+a2+' + √t)'",
+  "O1": "[H.J([[4,3,u2+r2]])+' + C',\nH.J([[2,3,u2+r2]])+' + C',\nH.J([[3,1,u2+r2]])+' + C',\nH.J([[1,1,'',r2]])+' + C']",
+  "u3": "'('+a3+' + t√t)'",
+  "r3": "'√('+a3+' + t√t)'",
+  "O2": "[H.J([[4,9,u3+r3]])+' + C',\nH.J([[2,3,u3+r3]])+' + C',\nH.J([[1,1,u3+r3]])+' + C',\nH.J([[2,9,u3+r3]])+' + C']",
+  "u4": "'(√x '+(a4<0?'− '+(-a4):'+ '+a4)+')'",
+  "g4": "u4+H.S(n4)",
+  "O3": "[H.J([[2,n4+1,u4+H.S(n4+1)]])+' + C',\nH.J([[1,n4+1,u4+H.S(n4+1)]])+' + C',\nH.J([[1,2*(n4+1),u4+H.S(n4+1)]])+' + C',\nH.J([[2*n4,1,u4+H.P(n4-1)]])+' + C']",
+  "O4": "['∫2t³ '+tr5+'('+H.J([[a5,1,'t']])+') dt',\n'∫t² '+tr5+'('+H.J([[a5,1,'t']])+') dt',\n'∫2t² '+tr5+'('+H.J([[a5,1,'t']])+') dt',\n'∫t³ '+tr5+'('+H.J([[a5,1,'t']])+') : 2 dt']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Интегралды табыңдар: ∫({g1} : √x) dx",
+   "options": [
+    "{O0.0}",
+    "{O0.1}",
+    "{O0.2}",
+    "{O0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = √x, dt = dx : (2√x), яғни dx : √x = 2 dt."
+  },
+  {
+   "type": "text",
+   "text": "Интегралды табыңдар: ∫({r2} : √t) dt",
+   "options": [
+    "{O1.0}",
+    "{O1.1}",
+    "{O1.2}",
+    "{O1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {a2} + √t деп алсақ, dt : √t = 2 du."
+  },
+  {
+   "type": "text",
+   "text": "Интегралды табыңдар: ∫√t · {r3} dt",
+   "options": [
+    "{O2.0}",
+    "{O2.1}",
+    "{O2.2}",
+    "{O2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {a3} + t√t, du = (3/2)√t dt."
+  },
+  {
+   "type": "text",
+   "text": "Интегралды табыңдар: ∫({g4} : √x) dx",
+   "options": [
+    "{O3.0}",
+    "{O3.1}",
+    "{O3.2}",
+    "{O3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = √x, dx : √x = 2 dt."
+  },
+  {
+   "type": "text",
+   "text": "∫x {tr5}({a5}√x) dx интегралында t = √x алмастыруын жасасақ, қандай интеграл шығады?",
+   "options": [
+    "{O4.0}",
+    "{O4.1}",
+    "{O4.2}",
+    "{O4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = t², dx = 2t dt. Сондықтан x dx = 2t³ dt."
+  }
+ ]
+}

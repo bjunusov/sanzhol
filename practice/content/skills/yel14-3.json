@@ -1,0 +1,292 @@
+{
+ "id": "yel14-3",
+ "title": "Екі сызық арасындағы фигураның ауданын табу",
+ "source": "Grade 11 textbooks, yel14-3",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "up": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    2
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "a*b<=4"
+ ],
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "U": "(s)=>{s=String(s);return /^[0-9x+−\\- ]+$/.test(s)?s.replace(/ /g,'').split('').map(c=>({'+':'⁺','−':'⁻','-':'⁻',x:'ˣ'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):'^('+s+')'}",
+  "Ex": "(s)=>'e'+U(s)",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "T": "(n,d,s)=>{s=s||'';if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;if(!n)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1&&s?'':m)+s+(d===1?'':'/'+d)}",
+  "R": "(n,d,den)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const simple=/^(x|[a-z]²?)$/.test(den)||/^\\([^()]*(\\([^()]*\\))?[^()]*\\)²?$/.test(den);const b=d===1?(simple?den:'('+den+')'):'('+d+(/ [+−] /.test(den)&&!simple?'('+den+')':(/^l/.test(den)?' ':'')+den)+')';return (n<0?'−':'')+Math.abs(n)+' / '+b}",
+  "Co": "(n,d,s)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const m=Math.abs(n);const c=d===1?(m===1?'':m+(/^l/.test(s)?' ':'')):'('+m+'/'+d+')'+(/^l/.test(s)?' ':'');return (n<0?'−':'')+c+s}",
+  "J": "(...a)=>a.reduce((s,t)=>{t=String(t);if(!t||t==='0')return s;if(!s)return t;return t[0]==='−'?s+' − '+t.slice(1):s+' + '+t},'')||'0'",
+  "Ev": "(n)=>n===0?'1':n===1?'e':n===-1?'1/e':n>0?'e'+U(String(n)):'1/e'+U(String(-n))",
+  "curve": "(f,a,b)=>Array.from({length:37},(_,i)=>{const x=a+(b-a)*i/36;return [x,f(x)]})",
+  "area": "(f,g,a,b)=>curve(f,a,b).concat(curve(g,a,b).reverse())",
+  "m": "k+up",
+  "f1": "(x)=>k/x",
+  "top1": "(x)=>m",
+  "c1": "curve(f1,0.5,4)",
+  "poly1": "area(top1,f1,1,Math.E)",
+  "yt1": "Math.max(m,2*k)+1",
+  "o1": "[J(m+'e','−'+(m+k)), J(m+'e','−'+k), J(m+'e','−'+m), J(m+'e','−'+(m-k))]",
+  "f2": "(x)=>1+Math.exp(x)",
+  "top2": "(x)=>c",
+  "xl": "-n",
+  "c2": "curve(f2,-n-1,1)",
+  "poly2": "area(top2,f2,-n,0)",
+  "xa2": "-n-1",
+  "yt2": "Math.max(c,4)+1",
+  "T2": "(c-1)*n-1",
+  "en": "'e'+U('−'+n)",
+  "o2": "[J(T2,en), J((c-1)*n,en), J((c-1)*n+1,'−'+en), J(c*n-1,en)]",
+  "f3": "(x)=>Math.exp(a*x)",
+  "tan": "(x)=>a*x+1",
+  "c3": "curve(f3,-0.5,b)",
+  "poly3": "area(f3,tan,0,b)",
+  "xr3": "b+1",
+  "yt3": "Math.ceil(Math.exp(a*b))+1",
+  "ys3": "yt3>30?5:yt3>8?2:1",
+  "yT3": "Math.ceil(yt3/ys3)*ys3",
+  "cur3": "a===1?'eˣ':'e'+U(a+'x')",
+  "eab": "Ev(a*b)",
+  "E3": "T(1,a,eab)",
+  "o3": "[J(E3,'−'+T(2+a*a*b*b+2*a*b,2*a,'')), J(E3,'−'+T(2+a*a*b*b,2*a,'')), J(E3,'−'+T(1+a*b,a,'')), J(E3,'−'+T(a*a*b*b+2*a*b,2*a,''))]",
+  "f4": "(x)=>j*Math.exp(x)",
+  "g4": "(x)=>j*Math.exp(-x)",
+  "c4": "curve(f4,-0.5,h)",
+  "d4": "curve(g4,-0.5,h+0.5)",
+  "poly4": "area(f4,g4,0,h)",
+  "xr4": "h+1",
+  "yt4": "Math.ceil(j*Math.exp(h))+1",
+  "ys4": "yt4>100?20:yt4>40?5:yt4>8?2:1",
+  "yT4": "Math.ceil(yt4/ys4)*ys4",
+  "J4": "j===1?'':j",
+  "S4": "J(Ev(h),'e'+U('−'+h),'−2')",
+  "S5": "J(Ev(h),'−e'+U('−'+h))",
+  "S6": "J(Ev(h),'e'+U('−'+h))",
+  "S7": "J(Ev(h),'−e'+U('−'+h),'−2')",
+  "wr": "(s)=>j===1?s:j+'('+s+')'",
+  "o4": "[wr(S4), wr(S5), wr(S6), wr(S7)]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {k}/x, y = {m}, x = 1 және x = e сызықтарымен шектелген фигураның ауданын есептеңдер.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бұл аралықта y = {m} түзуі жоғары жатыр. S = ∫ ({m} − {k}/x) dx = ({m}e − {k}) − {m} = {o1.0}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     "yt1"
+    ],
+    "x": [
+     0,
+     4
+    ],
+    "graphs": [
+     {
+      "points": "c1"
+     },
+     {
+      "points": [
+       [
+        0,
+        "m"
+       ],
+       [
+        4,
+        "m"
+       ]
+      ]
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly1",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = 1 + eˣ, y = {c}, x = 0 және x = {xl} сызықтарымен шектелген фигураның ауданын есептеңдер.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бұл аралықта y = {c} түзуі жоғары: S = ∫ ({c} − 1 − eˣ) dx, аралық [−{n}; 0]. Жауабы: {o2.0}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     "yt2"
+    ],
+    "x": [
+     "xa2",
+     1
+    ],
+    "graphs": [
+     {
+      "points": "c2"
+     },
+     {
+      "points": [
+       [
+        "xa2",
+        "c"
+       ],
+       [
+        1,
+        "c"
+       ]
+      ]
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly2",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = {cur3} функциясының графигімен, оған (0; 1) нүктесінде жүргізілген жанамамен және x = {b} түзуімен шектелген фигураның ауданын есептеңдер.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жанама: y = {a}x + 1. График жанамадан жоғары жатыр, сондықтан S = ∫ ({cur3} − {a}x − 1) dx, аралық [0; {b}]. Жауабы: {o3.0}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     "yT3"
+    ],
+    "x": [
+     -1,
+     "xr3"
+    ],
+    "yStep": "ys3",
+    "graphs": [
+     {
+      "points": "c3"
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly3",
+      "fill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = {J4}eˣ, y = {J4}e⁻ˣ және x = {h} сызықтарымен шектелген фигураның ауданын есептеңдер.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қисықтар x = 0 нүктесінде қиылысады. S = ∫ ({J4}eˣ − {J4}e⁻ˣ) dx, аралық [0; {h}]. Жауабы: {o4.0}.",
+   "figure": {
+    "type": "plane",
+    "xName": "x",
+    "yName": "y",
+    "y": [
+     0,
+     "yT4"
+    ],
+    "x": [
+     -1,
+     "xr4"
+    ],
+    "yStep": "ys4",
+    "graphs": [
+     {
+      "points": "c4"
+     },
+     {
+      "points": "d4"
+     }
+    ],
+    "polygons": [
+     {
+      "points": "poly4",
+      "fill": true
+     }
+    ]
+   }
+  }
+ ]
+}

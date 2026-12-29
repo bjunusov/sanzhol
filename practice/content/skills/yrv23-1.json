@@ -1,0 +1,111 @@
+{
+ "id": "yrv23-1",
+ "title": "Туынды арқылы жылдамдық пен үдеуді табу",
+ "source": "Grade 11 textbooks, RV23-1",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  const a=h.r(2,6), b=h.r(1,5), p=h.r(1,3), q=p+h.r(3,7);\n  const A={a,b,p,q,v:2*a*q-b,vp:2*a*p-b,s:a*q*q-b*q,two:2*a};\n  const k=h.r(2,5), c=h.r(1,9), Q=k+h.r(1,4);\n  const B={k,c,q:Q,tk:3*k,v:3*k*k+c,end:c+6*k*Q-3*Q*Q,six:6*k};\n  const t=h.r(2,9), e=h.r(1,6), f=h.r(2,9), g=h.r(1,30);\n  const C={t,e:e===1?'':String(e),f,g,two:2*e,v:2*e*t+f,pos:e*t*t+f*t+g,nof:2*e*t};\n  let K; do{ K={a:h.r(2,9),b:h.r(4,15),t:h.r(1,4)}; K.ans=2*K.b-6*K.t; }while(K.ans<=0);\n  K.two=2*K.b; K.v=K.a+2*K.b*K.t-3*K.t*K.t; K.forgot=K.b-6*K.t;\n  const T=h.r(1,4), v0=10*T, h0=h.pick([5,10,15,20,25,30]);\n  const E={h0,v0,T,H:h0+5*T*T};\n  return {A,B,C,K,E};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Нүкте түзу бойымен s(t) = {d.A.a}t² − {d.A.b}t заңымен қозғалады (s — метрмен, t — секундпен). [{d.A.p}; {d.A.q}] аралығының қай мезетінде жылдамдық ең үлкен болады және оның шамасы қандай?",
+   "fields": [
+    {
+     "label": "t",
+     "unit": "с",
+     "answer": "d.A.q"
+    },
+    {
+     "label": "v",
+     "unit": "м/с",
+     "answer": "d.A.v"
+    }
+   ],
+   "explain": "v(t) = s′(t) = {d.A.two}t − {d.A.b} өспелі функция, сондықтан ең үлкен мәні t = {d.A.q} нүктесінде: {d.A.v} м/с.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "d.A.s",
+     "msg": "Бұл жүрілген жол. Жылдамдық — s(t) функциясының туындысы."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Нүкте түзу бойымен s(t) = −t³ + {d.B.tk}t² + {d.B.c}t заңымен қозғалады (s — метрмен, t — секундпен). [1; {d.B.q}] аралығында жылдамдық қай мезетте ең үлкен болады және оның шамасы қандай?",
+   "fields": [
+    {
+     "label": "t",
+     "unit": "с",
+     "answer": "d.B.k"
+    },
+    {
+     "label": "v",
+     "unit": "м/с",
+     "answer": "d.B.v"
+    }
+   ],
+   "explain": "v(t) = −3t² + {d.B.six}t + {d.B.c}. v′(t) = 0 болғанда t = {d.B.k}. v({d.B.k}) = {d.B.v}."
+  },
+  {
+   "type": "number",
+   "text": "Нүкте түзу бойымен x(t) = {d.C.e}t² + {d.C.f}t + {d.C.g} заңымен қозғалады (x — метрмен, t — секундпен). t = {d.C.t} с мезетіндегі жылдамдығын табыңдар.",
+   "fields": [
+    {
+     "unit": "м/с",
+     "answer": "d.C.v"
+    }
+   ],
+   "explain": "v(t) = x′(t) = {d.C.two}t + {d.C.f}, v({d.C.t}) = {d.C.v}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.C.pos",
+     "msg": "Бұл нүктенің орны. Алдымен туындысын табыңыз."
+    },
+    {
+     "field": 0,
+     "answer": "d.C.nof",
+     "msg": "Сызықтық мүшенің туындысын ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Нүкте түзу бойымен x(t) = {d.K.a}t + {d.K.b}t² − t³ заңымен қозғалады (x — метрмен, t — секундпен). t = {d.K.t} с мезетіндегі үдеуін табыңдар.",
+   "fields": [
+    {
+     "unit": "м/с²",
+     "answer": "d.K.ans"
+    }
+   ],
+   "explain": "a(t) = x″(t) = {d.K.two} − 6t, a({d.K.t}) = {d.K.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.K.v",
+     "msg": "Бұл жылдамдық. Үдеу — екінші туынды."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Дене {d.E.h0} м биіктіктен {d.E.v0} м/с бастапқы жылдамдықпен тік жоғары лақтырылды. Биіктігі h(t) = {d.E.h0} + {d.E.v0}t − 5t² (м). Дене неше секундтан соң ең биік нүктеге жетеді және ол биіктік қандай?",
+   "fields": [
+    {
+     "label": "Уақыты",
+     "unit": "с",
+     "answer": "d.E.T"
+    },
+    {
+     "label": "Биіктігі",
+     "unit": "м",
+     "answer": "d.E.H"
+    }
+   ],
+   "explain": "v(t) = h′(t) = {d.E.v0} − 10t = 0, t = {d.E.T} с. h({d.E.T}) = {d.E.H} м."
+  }
+ ]
+}

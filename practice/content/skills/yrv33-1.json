@@ -1,0 +1,110 @@
+{
+ "id": "yrv33-1",
+ "title": "Баға мен шығынды есептеп, тиімді нұсқаны таңдау",
+ "source": "Grade 11 textbooks, RV33-1",
+ "params": {},
+ "derive": {
+  "h": "(() => {\n  const h = {};\n  h.r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;\n  h.pick = a => a[h.r(0,a.length-1)];\n  h.shuf = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);\n  h.g = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };\n  h.D = x => String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−');\n  h.F = (n,d) => { if(n===0) return '0'; const s = n*d<0?'−':''; const k=h.g(n,d), x=Math.abs(n)/k, y=Math.abs(d)/k; return s+(y===1?String(x):'('+x+'/'+y+')'); };\n  h.C = (n,k) => { if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };\n  h.seq = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);\n  return h;\n})()",
+  "d": "((h)=>{\n  let K;\n  while(true){\n    const t=h.pick([15,20,25,30,35]), n=t*200;\n    const px=h.r(250,260), py=px+h.r(3,9), pz=py+h.r(4,12);\n    const dx=1000*h.r(175,200), dy=1000*h.r(140,165), dz=1000*h.r(130,150), lim=500000;\n    const cx=n*px+dx, cy=n*py+dy*0.9, cz=n*pz+dz*0.8;\n    const c=[cx,cy,cz], mn=Math.min(...c);\n    if(new Set(c).size===3){ K={t,n,px,py,pz,dx,dy,dz,cx,cy,cz,mn,i:c.indexOf(mn),w1:n*px,w2:n*py+dy,w3:n*pz+dz}; break; }\n  }\n  const M={por:5*h.r(12,30),bun:5*h.r(8,14),tea:5*h.r(5,9),juice:5*h.r(12,35),bus:10*h.r(4,9),a:h.pick([2,3,4])};\n  M.b=5-M.a; M.day=M.por+M.bun+M.tea+M.bus; M.week=M.a*M.day+M.b*(M.por+M.bun+M.juice+M.bus); M.two=2*M.week; M.nob=M.week-5*M.bus;\n  let V;\n  while(true){\n    const fam=h.r(3,5), km=100*h.r(3,9), l=h.r(7,12), pb=h.r(170,230), tk=10*h.r(280,700);\n    const car=2*km/100*l*pb, train=2*fam*tk;\n    if(train>car){ V={fam,km,l,pb,tk,car,train,diff:train-car,one:car/2,tr1:fam*tk}; break; }\n  }\n  let Sh;\n  while(true){\n    const items=[[h.r(20,25)*100,2],[h.r(25,35)*10,4],[h.r(12,18)*10,3]];\n    const names=['1-дүкен','2-дүкен','3-дүкен'];\n    const price=names.map(()=>[10*h.r(200,240),10*h.r(25,34),10*h.r(12,18)]);\n    const qty=[h.pick([0.5,1]),h.r(2,3),h.r(2,4)];\n    const tot=price.map(p=>p.reduce((s,x,i)=>s+x*qty[i],0));\n    if(new Set(tot).size!==3) continue;\n    const mn=Math.min(...tot), mx=Math.max(...tot);\n    Sh={q0:h.D(qty[0]),q1:qty[1],q2:qty[2],s1:price[0].join('; '),s2:price[1].join('; '),s3:price[2].join('; '),mn,i:tot.indexOf(mn),diff:mx-mn,mx,j:names[tot.indexOf(mx)],t1:tot[0],t2:tot[1],t3:tot[2]}; break;\n  }\n  return {K,M,V,Sh};\n})(h)"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Құрылысқа {d.K.t} т кірпіш керек, бір кірпіштің массасы 5 кг. X фирмасы: 1 кірпіш {d.K.px} тг, жеткізу {d.K.dx} тг. Y фирмасы: кірпіш {d.K.py} тг, жеткізу {d.K.dy} тг, кірпіш құны 500000 тг-ден асса жеткізуге 10% жеңілдік. Z фирмасы: кірпіш {d.K.pz} тг, жеткізу {d.K.dz} тг, кірпіш құны 500000 тг-ден асса жеткізуге 20% жеңілдік. Ең арзан сатып алу құны қанша теңге?",
+   "answer": "d.K.mn",
+   "distractors": [
+    "d.K.w1",
+    "d.K.w2",
+    "d.K.w3",
+    "d.K.cx",
+    "d.K.cy",
+    "d.K.cz"
+   ],
+   "unit": "тг",
+   "explain": "Кірпіш саны {d.K.n}. X: {d.K.cx}; Y: {d.K.cy}; Z: {d.K.cz} тг. Ең азы {d.K.mn} тг."
+  },
+  {
+   "type": "text",
+   "text": "Құрылысқа {d.K.t} т кірпіш керек, бір кірпіштің массасы 5 кг. X: кірпіш {d.K.px} тг, жеткізу {d.K.dx} тг. Y: кірпіш {d.K.py} тг, жеткізу {d.K.dy} тг (жеткізуге 10% жеңілдік бар). Z: кірпіш {d.K.pz} тг, жеткізу {d.K.dz} тг (жеткізуге 20% жеңілдік бар). Жеңілдік тек жеткізуге беріледі. Қай фирмадан алған тиімді?",
+   "options": [
+    "X фирмасы",
+    "Y фирмасы",
+    "Z фирмасы"
+   ],
+   "answerIndex": "d.K.i",
+   "shuffle": false,
+   "explain": "X: {d.K.cx}; Y: {d.K.cy}; Z: {d.K.cz} тг."
+  },
+  {
+   "type": "number",
+   "text": "Асханада ботқа {d.M.por} тг, тәтті нан {d.M.bun} тг, шай {d.M.tea} тг, шырын {d.M.juice} тг тұрады. Оқушы күнде ботқа, нан және бір сусын алады, ал көлікке күніне {d.M.bus} тг төлейді. 5 күнде {d.M.a} күн шай, {d.M.b} күн шырын ішсе, бір апталық шығын қанша? Отбасында осындай екі бала болса, екеуіне қанша ақша керек?",
+   "fields": [
+    {
+     "label": "Бір балаға",
+     "unit": "тг",
+     "answer": "d.M.week"
+    },
+    {
+     "label": "Екі балаға",
+     "unit": "тг",
+     "answer": "d.M.two"
+    }
+   ],
+   "explain": "Шай ішкен күні {d.M.day} тг. Бір аптада бір балаға {d.M.week} тг, екі балаға {d.M.two} тг.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.M.nob",
+     "msg": "Көлік ақысын да қосыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{d.V.fam} адамдық отбасы қалаға барып қайтпақ. Бір бағыттағы жол ұзындығы {d.V.km} км. Көлік 100 км-ге {d.V.l} л бензин жұмсайды, 1 л бензин {d.V.pb} тг. Пойыз билеті бір адамға бір бағытқа {d.V.tk} тг. Көлікпен барып-қайту қанша теңге тұрады және пойыз одан қанша теңгеге қымбат?",
+   "fields": [
+    {
+     "label": "Көлікпен",
+     "unit": "тг",
+     "answer": "d.V.car"
+    },
+    {
+     "label": "Пойыз қымбат",
+     "unit": "тг",
+     "answer": "d.V.diff"
+    }
+   ],
+   "explain": "Көлік: 2 · {d.V.km} : 100 · {d.V.l} · {d.V.pb} = {d.V.car} тг. Пойыз: 2 · {d.V.fam} · {d.V.tk} = {d.V.train} тг.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "d.V.one",
+     "msg": "Жол барып-қайтуға есептеледі."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Оқушы {d.Sh.q0} кг шұжық, {d.Sh.q1} кг қызанақ, {d.Sh.q2} кг картоп алмақ. 1 кг бағасы (шұжық; қызанақ; картоп), тг: 1-дүкен: {d.Sh.s1}. 2-дүкен: {d.Sh.s2}. 3-дүкен: {d.Sh.s3}. Қай дүкеннен алған тиімді?",
+   "options": [
+    "1-дүкен",
+    "2-дүкен",
+    "3-дүкен"
+   ],
+   "answerIndex": "d.Sh.i",
+   "shuffle": false,
+   "explain": "Жалпы құны: {d.Sh.t1}; {d.Sh.t2}; {d.Sh.t3} тг. Ең арзаны {d.Sh.mn} тг."
+  },
+  {
+   "type": "number",
+   "text": "Оқушы {d.Sh.q0} кг шұжық, {d.Sh.q1} кг қызанақ, {d.Sh.q2} кг картоп алмақ. 1 кг бағасы (шұжық; қызанақ; картоп), тг: 1-дүкен: {d.Sh.s1}. 2-дүкен: {d.Sh.s2}. 3-дүкен: {d.Sh.s3}. Ең қымбат дүкеннен алса, ең арзан дүкенмен салыстырғанда қанша теңге артық төлейді?",
+   "fields": [
+    {
+     "unit": "тг",
+     "answer": "d.Sh.diff"
+    }
+   ],
+   "explain": "Жалпы құны: {d.Sh.t1}; {d.Sh.t2}; {d.Sh.t3} тг. Айырмасы: {d.Sh.mx} − {d.Sh.mn} = {d.Sh.diff} тг."
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "id": "ypw09-3",
+ "title": "Бөлшек көрсеткішті көпмүшені топтап, алмастырып жіктеу",
+ "source": "Grade 11 textbooks, ypw09-3",
+ "params": {
+  "L": {
+   "pick": [
+    [
+     "x",
+     "y"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    [
+     "m",
+     "n"
+    ],
+    [
+     "u",
+     "v"
+    ]
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "r1": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "r2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "s1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "s2": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "den": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    7
+   ]
+  }
+ },
+ "where": [
+  "r1 < r2"
+ ],
+ "derive": {
+  "H": "(() => {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e4) / 1e4).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"−\": \"⁻\", \"-\": \"⁻\", \"/\": \"ᐟ\", \",\": \"’\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  const red = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; return [p / g, q / g]; };\n  // v to the power p/q\n  const pw = (v, p, q) => { [p, q] = red(p, q === undefined ? 1 : q); if (p === 0) return \"1\"; if (q === 1) return p === 1 ? v : v + sup(p); return v + sup(p + \"/\" + q); };\n  // a number p/q written in a line of text\n  const fr = (p, q) => { [p, q] = red(p, q); return q === 1 ? n(p) : (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  const R = (i) => (i === 2 ? \"√\" : i === 3 ? \"∛\" : i === 4 ? \"∜\" : sup(i) + \"√\");\n  const k = (c) => (c === 1 ? \"\" : n(c));\n  // right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  return { gcd, n, sup, red, pw, fr, R, k, opts };\n})()",
+  "v1": "(() => {\n  const [x, y] = L;\n  const X = H.pw(x, 1, 2), Y = H.pw(y, 1, 2), K = k === 1 ? \"\" : k;\n  const op = sg > 0 ? \"+\" : \"−\", ot = sg > 0 ? \"−\" : \"+\";\n  const expr = sg > 0 ? `${x} − ${y} + ${K}${X} + ${K}${Y}` : `${x} − ${y} − ${K}${X} + ${K}${Y}`;\n  const f = (s, m, t, c) => `(${X} ${s} ${Y})(${X} ${m} ${Y} ${t} ${c})`;\n  const ans = sg > 0 ? f(\"+\", \"−\", \"+\", k) : f(\"−\", \"+\", \"−\", k);\n  const wrong = sg > 0 ? [f(\"−\", \"+\", \"+\", k), f(\"+\", \"+\", \"+\", k), f(\"+\", \"−\", \"−\", k), `(${X} + ${Y})(${X} − ${Y})`] : [f(\"+\", \"−\", \"−\", k), f(\"−\", \"−\", \"−\", k), f(\"−\", \"+\", \"+\", k), `(${X} + ${Y})(${X} − ${Y})`];\n  return { t: `Көбейткіштерге жіктеңдер (${x} > 0, ${y} > 0): ${expr}`, q: expr, o: H.opts(ans, wrong),\n    e: `${x} − ${y} = (${X} − ${Y})(${X} + ${Y}). Қалған екі мүшеден ${K || 1} санын жақша сыртына шығарып, ортақ көбейткішті аламыз.` };\n})()",
+  "v2": "(() => {\n  const [y] = L;\n  const u = H.pw(y, 1, n), u2 = H.pw(y, 2, n);\n  const a = s1 * r1, b = s2 * r2;  // roots of the trinomial are a and b\n  const S = a + b, Pr = a * b;\n  const term = (co, t) => (co === 0 ? \"\" : (co < 0 ? \" − \" : \" + \") + (Math.abs(co) === 1 && t ? \"\" : Math.abs(co)) + t);\n  const expr = u2 + term(-S, u) + term(Pr, \"\");\n  const br = (r) => `(${u} ${r > 0 ? \"−\" : \"+\"} ${Math.abs(r)})`;\n  const f = (p, q) => br(p) + br(q);\n  return { t: `Көбейткіштерге жіктеңдер (${y} > 0): ${expr}`, q: expr,\n    o: H.opts(f(a, b), [f(-a, -b), f(-a, b), f(a, -b), f(S, 1), f(Pr, 1)]),\n    e: `t = ${u} деп алмастырамыз: квадрат үшмүшенің түбірлері ${H.n(a)} және ${H.n(b)}.` };\n})()",
+  "v3": "(() => {\n  const [a] = L;\n  const E = den === 1 ? 1 : 2; // cube root variable is a^(E/3)\n  const u = H.pw(a, E, 3), u2 = H.pw(a, 2 * E, 3), lead = H.pw(a, E);\n  const op = sg > 0 ? \"+\" : \"−\", ot = sg > 0 ? \"−\" : \"+\";\n  const expr = `${lead} ${op} ${3 * c}${u2} + ${3 * c * c}${u} ${op} ${c * c * c}`;\n  const f = (s, v) => `(${u} ${s} ${v})³`;\n  return { t: `Өрнекті көбейткіштерге жіктеңдер (${a} > 0): ${expr}`, q: expr,\n    o: H.opts(f(op, c), [f(ot, c), f(op, 3 * c), f(op, c * c * c), `(${u} ${op} ${c})(${u2} ${ot} ${c === 1 ? \"\" : c}${u} + ${c * c})`, `(${lead} ${op} ${c})³`]),\n    e: `Бұл толық куб: (t ${op} ${c})³, мұндағы t = ${u}.` };\n})()",
+  "v4": "(() => {\n  const [a] = L;\n  const u = H.pw(a, 1, 3), u2 = H.pw(a, 2, 3);\n  const expr = `${a} + ${q}${u2} + ${q}${u} + 1`;\n  const mid = (j) => (j === 0 ? \"\" : (j < 0 ? \" − \" : \" + \") + (Math.abs(j) === 1 ? \"\" : Math.abs(j)) + u);\n  const f = (s, j) => `(${u} ${s} 1)(${u2}${mid(j)} + 1)`;\n  return { t: `Көбейткіштерге жіктеңдер (${a} > 0): ${expr}`, q: expr,\n    o: H.opts(f(\"+\", q - 1), [f(\"+\", q), f(\"+\", q + 1), f(\"−\", q - 1), f(\"+\", 1 - q), `(${u} + 1)³`]),\n    e: `Топтаймыз: (${a} + 1) + ${q}${u}(${u} + 1). ${a} + 1 = (${u} + 1)(${u2} − ${u} + 1), содан соң ${u} + 1 жақшаның сыртына шығады.` };\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  }
+ ]
+}

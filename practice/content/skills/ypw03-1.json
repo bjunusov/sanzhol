@@ -1,0 +1,151 @@
+{
+ "id": "ypw03-1",
+ "title": "Әріпті көбейтінді мен бөліндіден түбір шығару",
+ "source": "Grade 11 textbooks, ypw03-1",
+ "params": {
+  "n": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "i": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "l": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "o": {
+   "pick": [
+    3,
+    5
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "ls": {
+   "pick": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "m",
+     "k",
+     "t"
+    ],
+    [
+     "x",
+     "y",
+     "z"
+    ],
+    [
+     "p",
+     "q",
+     "c"
+    ]
+   ]
+  }
+ },
+ "where": [
+  "i % 2 === 1 || j % 2 === 1",
+  "c !== d"
+ ],
+ "derive": {
+  "H": "(function helpers() {\n  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };\n  const n = (x) => String(Math.round(x * 1e6) / 1e6).replace(\".\", \",\").replace(\"-\", \"−\");\n  const map = { \"0\": \"⁰\", \"1\": \"¹\", \"2\": \"²\", \"3\": \"³\", \"4\": \"⁴\", \"5\": \"⁵\", \"6\": \"⁶\", \"7\": \"⁷\", \"8\": \"⁸\", \"9\": \"⁹\", \"-\": \"⁻\", \"−\": \"⁻\", \"/\": \"ᐟ\" };\n  const sup = (k) => String(k).split(\"\").map((c) => map[c]).join(\"\");\n  // root sign of index k; the radicand gets brackets unless it is a plain number or letter\n  const sign = (k) => (k === 2 ? \"√\" : k === 3 ? \"∛\" : k === 4 ? \"∜\" : sup(k) + \"√\");\n  const root = (k, s) => { s = String(s); const plain = /^(\\d+(,\\d+)?|[a-z])$/.test(s) || /^\\([^()]*\\)$/.test(s); return sign(k) + (plain ? s : \"(\" + s + \")\"); };\n  // v to the power e (whole)\n  const pw = (v, e) => (e === 0 ? \"1\" : e === 1 ? v : v + sup(e));\n  // v to the power p/q, reduced\n  const pq = (v, p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? pw(v, p) : v + sup(p + \"/\" + q); };\n  // fraction p/q as text: whole number, (a/b), with a minus in front\n  const fr = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return n(p); return (p < 0 ? \"−\" : \"\") + \"(\" + Math.abs(p) + \"/\" + q + \")\"; };\n  // the right answer first, then the first three different wrong ones (too few = the numbers are drawn again)\n  const opts = (c, list) => { const o = [c]; for (const x of list) if (o.length < 4 && !o.includes(x)) o.push(x); while (o.length < 4) o.push(c); return o; };\n  // p^(a/b) written the school way: a whole number, a root, or 1 : root\n  const val = (p, a, b) => { const g = gcd(a, b) || 1; a /= g; b /= g; if (b < 0) { a = -a; b = -b; } if (a === 0) return \"1\"; const m = Math.abs(a); if (b === 1) { const x = String(p ** m); return a > 0 ? x : \"(1/\" + x + \")\"; } const r = sign(b) + (m === 1 ? p : \"(\" + p + sup(m) + \")\"); return a > 0 ? r : \"1 : \" + r; };\n  // options that are roots of one radicand: [index, exponent]; equal values are used only once\n  const roots = (s, list) => { const seen = []; const out = []; for (const [k, e] of list) { const g = gcd(k, e) || 1; const key = e / g + \"/\" + k / g; if (seen.includes(key)) continue; seen.push(key); out.push(root(k, e === 1 ? s : s + sup(e))); } return opts(out[0], out.slice(1)); };\n  return { gcd, n, sup, sign, root, pw, pq, fr, opts, val, roots };\n})()",
+  "M": "(() => ({ f: (x, k, idx, force) => { if (k === 0) return \"\"; const need = force === undefined ? idx % 2 === 0 && k % 2 === 1 : force && k % 2 === 1; return need ? \"|\" + x + \"|\" + (k === 1 ? \"\" : H.sup(k)) : H.pw(x, k); }, j: (co, arr) => { const s = arr.filter(Boolean).join(\" · \"); return (co === \"\" ? \"\" : co + (s ? \" · \" : \"\")) + s || \"1\"; } }))()",
+  "v1": "(() => {\n      const [x, y, z] = ls, ex = [i * n, j * n, l * n];\n      const src = [x, y, z].map((v, q) => H.pw(v, ex[q])).join(\" · \");\n      const g = (ks, force) => M.j(\"\", [x, y, z].map((v, q) => M.f(v, ks[q], n, force === undefined ? undefined : force[q])));\n      const ans = g([i, j, l]);\n      return { t: `Ықшамдаңдар: ${H.root(n, src)}.`, o: H.opts(ans, [g([i, j, l], [false, false, false]), g([i, j, l], [false, j % 2 === 1, false]), g([ex[0] - n, ex[1] - n, ex[2] - n]), g([i, j, l], [i % 2 === 1, false, false]), g([i, j, l], [false, false, l % 2 === 1]), g([ex[0], ex[1], ex[2]]), g([i + 1, j, l])]),\n        e: `Әр көрсеткішті ${n}-ге бөлеміз. Жұп дәрежелі түбір теріс болмайды, сондықтан тақ дәрежеде қалған әріпке модуль қойылады: ${ans}.` };\n    })()",
+  "v2": "(() => {\n      const [x, y] = ls; const A = c ** n, B = d ** n; const co = H.fr(c, d), bad = H.fr(A, B);\n      const g = (q, ks, force) => M.j(q, [M.f(x, ks[0], n, force), M.f(y, ks[1], n, force)]);\n      const ks = [i, j]; const ans = g(co, ks);\n      return { t: `Ықшамдаңдар: ${H.root(n, `(${A}/${B}) · ${H.pw(x, i * n)} · ${H.pw(y, j * n)}`)}.`, o: H.opts(ans, [g(co, ks, false), g(bad, ks), g(H.fr(d, c), ks), g(co, [i * n - n, j * n - n]), g(co, [i + 1, j]), g(co, [i, j + 1])]),\n        e: `${H.root(n, `(${A}/${B})`)} = ${co}, әр көрсеткішті ${n}-ге бөлеміз. Тақ дәрежедегі әріпке модуль керек: ${ans}.` };\n    })()",
+  "v3": "(() => {\n      const [x, y] = ls; const A = c ** o;\n      const g = (co, ks, force) => M.j(co, [M.f(x, ks[0], o, force), M.f(y, ks[1], o, force)]);\n      const ans = g(c, [i, j]);\n      return { t: `Ықшамдаңдар: ${H.root(o, `${A}${H.pw(x, i * o)}${H.pw(y, j * o)}`)}.`, o: H.opts(ans, [g(c, [i, j], true), g(A, [i, j]), g(c, [i * o - o, j * o - o]), g(c, [i + 1, j]), g(c, [i, j + 1]), g(c * c, [i, j])]),\n        e: `Тақ дәрежелі түбірде таңба сақталады, модуль керек емес: ${ans}.` };\n    })()",
+  "v4": "(() => {\n      const [x, y, z] = ls; const N = r * c ** m; const idx = m; const tail = H.root(idx, r);\n      const g = (ks, force, co, tl) => M.j(co + (tl ? tl : \"\"), [x, y, z].map((v, q) => M.f(v, ks[q], idx, force)));\n      const ks = [i, j, l]; const ans = g(ks, undefined, c, tail);\n      return { t: `Ықшамдаңдар: ${H.root(idx, `${N}${H.pw(x, i * idx)}${H.pw(y, j * idx)}${H.pw(z, l * idx)}`)}.`, o: H.opts(ans, [g(ks, false, c, tail), g(ks, undefined, c * r, \"\"), g(ks, undefined, N, \"\"), g([i * idx - idx, j * idx - idx, l * idx - idx], undefined, c, tail), g([i + 1, j, l], undefined, c, tail), g(ks, undefined, c, \"\")]),\n        e: `${N} = ${c}${H.sup(idx)} · ${r}, сондықтан ${c} саны шығады, ${r} түбір астында қалады. Жауабы: ${ans}.` };\n    })()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{v1.t}",
+   "options": [
+    "{v1.o.0}",
+    "{v1.o.1}",
+    "{v1.o.2}",
+    "{v1.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v1.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v2.t}",
+   "options": [
+    "{v2.o.0}",
+    "{v2.o.1}",
+    "{v2.o.2}",
+    "{v2.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v2.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v3.t}",
+   "options": [
+    "{v3.o.0}",
+    "{v3.o.1}",
+    "{v3.o.2}",
+    "{v3.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v3.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v4.t}",
+   "options": [
+    "{v4.o.0}",
+    "{v4.o.1}",
+    "{v4.o.2}",
+    "{v4.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v4.e}"
+  }
+ ]
+}
