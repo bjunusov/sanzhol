@@ -287,7 +287,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - `practice/content/proposals/books-g9-map.json`: 15 chapters from all grade 9 algebra and geometry books (ids and skill names only).
 - All 684 new skills have generators, a separate check pass was run, and they are arranged in 15 chapters (g9-1..15). Merged (PR #181) and live. New Kazakh wording needs a native check. Printed pages 90-91 of the Abylkasymova vol. 1 scan are blank.
 
-## Grade 10, social-humanities track (ҚГБ; on the session branch, not live yet; 2026-12-29)
+## Grade 10, social-humanities track (ҚГБ; live, merged in PR 184; 2026-12-29)
 - Separate tile "10-сынып ҚГБ": 12 chapters `g10h-1..12`. 36 new skills (ids `x*`); everything else reuses existing skills.
 - Curriculum sections may now list their own skill ids (third element), so one skill can sit in both grade 10 tracks. Teacher pages read it too.
 - Map (ids only): `practice/content/proposals/books-g10s-map.json`. New generators had an independent answer check.
