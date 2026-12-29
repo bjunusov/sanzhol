@@ -101,7 +101,7 @@
   }
  },
  "where": [
-  "(V*m*(u+w-l)*n/g-t)>0",
+  "(V*m*(u+w-l)*n/g-t)>1e-6",
   "(V*m*(u+w-l)*n/g-t)<=30",
   "Math.abs(((V*m*(u+w-l)*n/g-t))*20-Math.round(((V*m*(u+w-l)*n/g-t))*20))<1e-7",
   "Math.abs((u*h)*10-Math.round((u*h)*10))<1e-7",
@@ -109,7 +109,7 @@
   "V*m!=1"
  ],
  "derive": {
-  "mx": "x => { let n = Math.round(x*60), d = 60, a = n, b = d; while (b) { const t = a % b; a = b; b = t; } n /= a; d /= a; return d === 1 ? String(n) : n < d ? '(' + n + '/' + d + ')' : Math.floor(n/d) + '(' + (n % d) + '/' + d + ')'; }",
+  "mx": "x => { let d = 1; while (d < 100000 && Math.abs(x*d-Math.round(x*d)) > 1e-7) d++; const n = Math.round(x*d); return d === 1 ? String(n) : n < d ? '(' + n + '/' + d + ')' : Math.floor(n/d) + '(' + (n % d) + '/' + d + ')'; }",
   "dc": "x => Math.abs(x*100-Math.round(x*100))<1e-7 ? String(Math.round(x*100)/100).replace('.', ',') : mx(x)",
   "a": "dc(b+t*c)",
   "d": "dc((V*m*(u+w-l)*n/g-t))",

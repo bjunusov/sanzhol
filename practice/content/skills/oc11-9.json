@@ -70,7 +70,7 @@
  ],
  "derive": {
   "S": "((v)=>String(Math.round(v*1e4)/1e4).replace('.',',').replace('-','−'))",
-  "Q": "((n,d)=>{if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}a=a||1;n=n/a;d=d/a;return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')})",
+  "Q": "((n,d)=>{n=Math.round(n*60);d=Math.round(d*60);if(d<0){n=-n;d=-d}let a=Math.abs(n),b=d;while(b){const t=a%b;a=b;b=t}a=a||1;n=n/a;d=d/a;return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')})",
   "LIN": "((a,b,x)=>(a===1?'':a===-1?'−':a<0?'−'+(-a):String(a))+x+(b>0?' + '+b:b<0?' − '+(-b):''))",
   "IN": "((l,r,s)=>(s?'(':'[')+l+'; '+r+(s?')':']'))",
   "OU": "((l,r,s)=>'(−∞; '+l+(s?')':']')+' ∪ '+(s?'(':'[')+r+'; +∞)')",
