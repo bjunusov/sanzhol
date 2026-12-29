@@ -17,6 +17,8 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Book answer key (p245) matches our calculations for chapters 2-4 except ex. 2.1 no. 11 (book says 0,01 and 1 mm; correct 0,001 and 0,1 mm).
 - Chapter 5 (forces): 57 skills `ph31-1`…`ph40-7`, topic `ph-force`. Built, independently checked and merged (hidden); teacher review pending.
 - Chapter 5 book slips to confirm: max static friction stated equal to sliding (p111); planet gravity explained by mass only (p94); ex. 5.2 no. 4 key says 127 mm (exact 126).
+- Chapter 6 (pressure): 59 skills `ph41-1`…`ph51-5`, topic `ph-pressure`. Built and independently checked (hidden); teacher review pending.
+- Chapter 6 book errors to tell the teacher: ex. 6.5 key no. 9 (melting ice does not change the water level), no. 13 (about 20 cm³, not 10), no. 6 (data too rounded); 6.2 key uses g = 10; p136 applies p = ρgh to the atmosphere. Some answers need 3-4 decimals.
 - Tools take `SZ_SUBJECT=physics` (sorting-tool, check-skills, check-coverage). Skills with typed numbers use `"strict": true` (exact answer).
 - To confirm: textbook p26 figure (opposite vectors labelled a1 - b1); percentage difference (ph10-5) is defined by us; the first-visit welcome text still says mathematics.
 - Flag: p24 task 9 prints мм² for a volume.
