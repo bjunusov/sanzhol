@@ -6,6 +6,9 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
 - Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics is still hidden (`live:false`); the teacher has not reviewed the questions or Kazakh.
 - Chapter 3 (mechanical motion): 33 skills `ph15-1`…`ph22-6`, topic `ph-motion`, in `content/physics/`. Built, checked and merged (hidden); teacher review pending.
+- Chapter 4 (density): 31 skills `ph23-1`…`ph30-3`, topic `ph-density`. Built, independently checked and merged (hidden); teacher review pending.
+- Chapters 1-3 were also re-checked by independent agents and fixed. To confirm: PH02.2 seasons without axis tilt, PH09.4 half-division error rule, PH17.2 relative speed.
+- Book answer key (p245) matches our calculations for chapters 2-4 except ex. 2.1 no. 11 (book says 0,01 and 1 mm; correct 0,001 and 0,1 mm).
 - Tools take `SZ_SUBJECT=physics` (sorting-tool, check-skills, check-coverage). Skills with typed numbers use `"strict": true` (exact answer).
 - To confirm: textbook p26 figure (opposite vectors labelled a1 - b1); percentage difference (ph10-5) is defined by us; the first-visit welcome text still says mathematics.
 - Flag: p24 task 9 prints мм² for a volume.
@@ -110,6 +113,12 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - **Design polish round 5 (games hub):** the live phone game is a purple featured banner at the top, cards are colour-coded by type (races green, duels red, shows amber, together purple) with a coloured icon tile, filter chips (Барлығы / 2 команда / 3–6 команда / Бүкіл сынып) hide other cards and empty headings, and emoji that showed as black-and-white now use the colour form.
 - **Style A "Қыран" (chosen by the teacher):** student home has the eagle mascot (emoji placeholder, a real illustrated mascot comes later) with a speech bubble that changes (streak / reviews due / default), gold progress bar, chunkier 3D-style buttons. Level avatars (egg etc.) stay. Rest of the student pages follow later.
 - **Style A on practice pages:** result screen has the eagle with an encouraging line, 1–3 gold stars by score, raised answer/main buttons everywhere. Kazakh encouragement lines need a native check.
+- **Style A on map and achievements:** achievements page opens with the eagle and a line that depends on badges earned; the map's current-chapter marker glows gold. Kazakh lines need a native check.
+- **Cards page redesign:** eagle with a progress line, overall progress bar, collected cards first (best tier first), grades with cards listed first, locked cards folded into "Әлі ашылмаған: N", gold cards glow.
+- **Student login (accounts step 2):** `login.html` (card username + 6-letter code + own password; later username + password), `db/005_student_login.sql` (`stu_claim`, `stu_me`; code works once, 10 wrong tries lock the card; **teacher must run 005 in Supabase before use**). Login stores group in the student's profile so reports land in the right group; home shows "🔑 Кіру" / "✅ Кірдің". Cloud progress save (step 4) is not built yet. Tested with mocks and local Postgres only, not real Supabase.
+- **Teacher pages form style:** one global rule gives every dropdown, date/number/text field, text area, tick box and file button on all teacher pages the same rounded, blue-focus look (page styles still win). No page logic changed.
+- **Drawn mascot Қыран:** `practice/mascot.js` draws the eagle in SVG with 4 moods (happy, cheer, think, sad); used on home (cheers on a 3-day streak), result screen (by score), achievements and cards. `SanzholMascot.svg(mood)` can be reused on any page.
+- **Mascot on more pages:** sad eagle on every "bad link / not found" message (9 places), happy eagle with a tip on the teacher panel, cheering eagle on the games menu. Kazakh lines need a native check.
 - **Class lists:** results page section 4: rosters per group; shows who has not taken a test or sent a report; matches differently spelled names to the roster; included in the backup.
 - No server or database exists. Not built: homework by group link, central storage of results (needs a free database and an account the teacher gives), real-file test of the ZipGrade CSV import.
 
