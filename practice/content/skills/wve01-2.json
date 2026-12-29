@@ -1,0 +1,80 @@
+{
+ "id": "wve01-2",
+ "title": "Көпжақтан коллинеар векторларды табу",
+ "source": "Grade 10 textbooks, wve01-2",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "S": "(t)=>{const h=Math.sqrt(3)/2,up=(b,w)=>{const P={};b.forEach(([n,p])=>P[n]=p);b.forEach(([n,p])=>P[n+'₁']=p.map((x,i)=>x+w[i]));return P};if(t==='cube')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[1,1,0]],['D',[0,1,0]]],[0,0,1]);if(t==='par')return up([['A',[0,0,0]],['B',[2,0,0]],['C',[2.6,1,0]],['D',[0.6,1,0]]],[0.3,0.4,1.5]);if(t==='tri')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[0.5,h,0]]],[0,0,1]);if(t==='hex')return up([['A',[-0.5,-h,0]],['B',[0.5,-h,0]],['C',[1,0,0]],['D',[0.5,h,0]],['E',[-0.5,h,0]],['F',[-1,0,0]]],[0,0,1]);const k=Math.sqrt(1/8);return {A:[k,k,k],B:[k,-k,-k],C:[-k,k,-k],D:[-k,-k,k]}}",
+  "NM": "({cube:'ABCDA₁B₁C₁D₁ кубында',par:'ABCDA₁B₁C₁D₁ параллелепипедінде',tri:'ABCA₁B₁C₁ үшбұрышты призмасында',hex:'ABCDEFA₁B₁C₁D₁E₁F₁ дұрыс алтыбұрышты призмасында',tet:'ABCD тетраэдрінде'})",
+  "V": "(P,a,b)=>({n:a+b+'\\u20d7',a:a,b:b,v:P[b].map((x,i)=>x-P[a][i])})",
+  "ALL": "(P)=>{const k=Object.keys(P),r=[];for(const a of k)for(const b of k)if(a!==b)r.push(V(P,a,b));return r}",
+  "EQ": "(u,v)=>u.every((x,i)=>Math.abs(x-v[i])<1e-6)",
+  "NEG": "(u)=>u.map(x=>-x)",
+  "COL": "(u,v)=>Math.abs(u[1]*v[2]-u[2]*v[1])+Math.abs(u[2]*v[0]-u[0]*v[2])+Math.abs(u[0]*v[1]-u[1]*v[0])<1e-6",
+  "DET": "(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])",
+  "CV": "(want)=>{for(;;){const t=PK(['cube','par','hex','tri']),P=S(t),all=ALL(P),u=PK(all),col=all.filter(w=>w.n!==u.n&&w.n!==u.b+u.a+'\\u20d7'&&COL(w.v,u.v)),non=all.filter(w=>!COL(w.v,u.v));if(col.length<(want?1:3))continue;const g=want?col:non,b=want?non:col;return {s:NM[t],u:u.n,o:[PK(g).n,...SH(b).slice(0,3).map(w=>w.n)]}}}",
+  "y": "CV(true)",
+  "x": "CV(false)",
+  "c": "(()=>{for(;;){const t=PK(['cube','par','hex','tri']),P=S(t),all=ALL(P),u=PK(all.filter(w=>COL(w.v,V(P,'A','B').v)||COL(w.v,V(P,'A','A₁').v))),n=all.filter(w=>w.n!==u.n&&COL(w.v,u.v)).length;return {s:NM[t],u:u.n,n:n,list:all.filter(w=>w.n!==u.n&&COL(w.v,u.v)).map(w=>w.n).join(', ')}}})()",
+  "m": "(()=>{const v=SH(['A','B','C','D']),[p,q,r,s]=v,nm=SH(['M','N','K','E','F']).slice(0,2),par=q+r+'\\u20d7';return {a:p+q,b:p+r,m:nm[0],n:nm[1],u:nm[0]+nm[1]+'\\u20d7',o:U(PK([par,r+q+'\\u20d7']),[p+q+'\\u20d7',p+r+'\\u20d7',p+s+'\\u20d7',s+q+'\\u20d7',s+r+'\\u20d7']),bc:par}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{y.s} қай вектор {y.u} векторына коллинеар?",
+   "options": [
+    "{y.o.0}",
+    "{y.o.1}",
+    "{y.o.2}",
+    "{y.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коллинеар векторлар бір түзуде не параллель түзулерде жатады: {y.o.0} ∥ {y.u}."
+  },
+  {
+   "type": "text",
+   "text": "{x.s} қай вектор {x.u} векторына коллинеар емес?",
+   "options": [
+    "{x.o.0}",
+    "{x.o.1}",
+    "{x.o.2}",
+    "{x.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{x.o.0} векторы {x.u} векторына параллель емес, қалғандары параллель."
+  },
+  {
+   "type": "number",
+   "text": "{c.s} төбелерін қосатын векторлардың нешеуі {c.u} векторына коллинеар? Осы вектордың өзін санамаңдар, ал басы мен ұшы әртүрлі төбелерде болатын тең векторларды бөлек санаңдар.",
+   "fields": [
+    {
+     "answer": "c.n"
+    }
+   ],
+   "explain": "Бағыты қарсы векторлар да коллинеар. Олар: {c.list}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "(c.n-1)/2",
+     "msg": "Бағыты қарсы векторлар да коллинеар болады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "ABCD тетраэдрінде {m.m} және {m.n} нүктелері — сәйкесінше {m.a} және {m.b} қырларының орталары. {m.u} векторына қай вектор коллинеар?",
+   "options": [
+    "{m.o.0}",
+    "{m.o.1}",
+    "{m.o.2}",
+    "{m.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{m.m}{m.n} — үшбұрыштың орта сызығы, ол үшінші қабырғаға параллель: {m.u} ∥ {m.bc}."
+  }
+ ]
+}

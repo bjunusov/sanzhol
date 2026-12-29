@@ -1,0 +1,81 @@
+{
+ "id": "wve06-1",
+ "title": "Векторды i⃗, j⃗, k⃗ арқылы жіктеу",
+ "source": "Grade 10 textbooks, wve06-1",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "PT": "(p)=>'('+p.map(N).join('; ')+')'",
+  "FR": "(x)=>{let d=1;while(d<60&&Math.abs(x*d-Math.round(x*d))>1e-7)d++;const n=Math.round(x*d);return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')}",
+  "V": "(nz)=>{for(;;){const c=[0,1,2].map(()=>PK([-7,-6,-5,-4,-3,-2,-1,-0.5,-0.3,0,0,0,0.5,1,2,3,4,5,6,7,11,13]));const n=c.filter(x=>x!==0).length;if(n>=nz)return c}}",
+  "E": "(c)=>{const nm=['i','j','k'];let s='';c.forEach((x,i)=>{if(!x)return;const a=Math.abs(x),t=(a===1?'':N(a))+nm[i]+'⃗';s+=s===''?(x<0?'−':'')+t:(x<0?' − ':' + ')+t});return s||'0⃗'}",
+  "W": "(f,c)=>U(f(c),[f(c.map(x=>-x)),f([c[1],c[0],c[2]]),f([c[0],c[2],c[1]]),f([c[2],c[1],c[0]]),f([-c[0],c[1],c[2]]),f([c[0],-c[1],c[2]]),f([c[0],c[1],-c[2]]),f([c[1],c[2],c[0]])])",
+  "a": "V(2)",
+  "b": "V(1)",
+  "as": "PT(a)",
+  "be": "E(b)",
+  "o1": "W(E,a)",
+  "o2": "W(PT,b)",
+  "c": "(()=>{for(;;){const c=V(3),d=V(1),i=RI(0,2),p=c.map((x,j)=>x);return c}})()",
+  "i": "RI(0,2)",
+  "nm": "['i','j','k']",
+  "bv": "nm[i]",
+  "cs": "PT(c)",
+  "o3": "U(E(c.map((x,j)=>j===i?x:0)),[E(c.map((x,j)=>j===(i+1)%3?c[i]:0)),E(c.map((x,j)=>j===(i+2)%3?c[i]:0)),E(c.map((x,j)=>j===i?-x:0)),E(c.map((x,j)=>j===(i+1)%3?x:0)),E(c.map((x,j)=>j===(i+2)%3?x:0))])",
+  "bo": "U(PT([0,1,2].map(j=>j===i?1:0)),['(1; 0; 0)','(0; 1; 0)','(0; 0; 1)','(1; 1; 1)','(1; 1; 0)','(0; 0; 0)'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a⃗ = {as} векторын i⃗, j⃗, k⃗ арқылы жіктеңдер.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a⃗ = x·i⃗ + y·j⃗ + z·k⃗: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "b⃗ = {be} векторының координаталарын жазыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициенттерді i⃗, j⃗, k⃗ ретімен жазамыз, жоқ вектордың орнына 0: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "p⃗ = {cs} векторының {bv}⃗ бағытындағы құраушысы қайсы?",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{bv}⃗ алдындағы коэффициент — вектордың сәйкес координатасы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "{bv}⃗ координаталық векторының координаталары қандай?",
+   "options": [
+    "{bo.0}",
+    "{bo.1}",
+    "{bo.2}",
+    "{bo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "i⃗(1; 0; 0), j⃗(0; 1; 0), k⃗(0; 0; 1)."
+  }
+ ]
+}

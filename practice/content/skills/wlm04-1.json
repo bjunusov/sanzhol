@@ -1,0 +1,116 @@
+{
+ "id": "wlm04-1",
+ "title": "Шенелген функциясы бар өрнектің шексіздіктегі шегін табу",
+ "source": "Grade 10 textbooks, wlm04-1",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "fn": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  }
+ },
+ "where": [
+  "c!==m"
+ ],
+ "derive": {
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const c=g(n,d);n/=c;d/=c;const m=n<0?'−':'';return d===1?m+Math.abs(n):m+'('+Math.abs(n)+'/'+d+')'}",
+  "Q": "(n,d,l)=>{const c=fr(n,d);const a=[...(l||[]).filter(p=>p[1]!==0).map(p=>fr(p[0],p[1])),fr(-n,d),n!==0?fr(d,n):'1',fr(n+d,d),fr(2*n,d),fr(n-d,d),fr(n+2*d,d)];return [c,...[...new Set(a)].filter(x=>x!==c).slice(0,3)]}",
+  "U": "(c,l)=>[c,...[...new Set(l)].filter(x=>x!==c).slice(0,3)]",
+  "P": "(k,v)=>{v=v||'x';const n=k.length-1;let t='';k.forEach((c,i)=>{if(!c)return;const p=n-i,a=Math.abs(c);const body=(a===1&&p>0?'':String(a).replace('.',','))+(p>0?v+(p>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[p]:''):'');t+=t?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return t||'0'}",
+  "pure": "[fn+' '+k+'n/(n + '+a+')', 'arctg n/('+m+'n)', fn+' '+k+'x/x²'][d%3]",
+  "vr": "d%3===2?'x':'n'",
+  "o1": "U('0',['1',String(k),'∞',fr(1,m)])",
+  "o2": "Q(c,1,[[c*m+1,m],[0,1],[c+1,1],[c+k,1]])",
+  "o3": "Q(c,1,[[c*m+k,m],[0,1],[-b,a],[c+1,1]])",
+  "o4": "Q(c,m,[[c+1,m+1],[0,1],[1,1],[c+k,m]])",
+  "den": "P([m,-a])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim({vr}→∞) {pure}.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы шенелген, ал бөлімі шексіз өседі, сондықтан шек 0."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→∞) ({c} + {fn} x/({den})).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{fn} x шенелген, бөлімі шексіз өседі: бөлшек 0-ге ұмтылады."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→∞) (({c}x + {b})/(x − {a}) + sin {k}x/({m}x)).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші қосылғыштың шегі {c}, ал sin {k}x/({m}x) → 0, себебі x→∞."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(n→∞) ({c}n + {fn} {k}n)/({m}n + {a}).",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы мен бөлімін n-ге бөлеміз: {fn} {k}n/n → 0."
+  }
+ ]
+}

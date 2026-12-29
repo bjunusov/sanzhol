@@ -1,0 +1,166 @@
+{
+ "id": "wpl02-3",
+ "title": "Біртекті теңдеуден бір айнымалыны екіншісі арқылы өрнектеу",
+ "source": "Grade 10 textbooks, PL02-3",
+ "params": {
+  "m": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "n": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "g": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "m<n",
+  "m+n!==0",
+  "Math.abs(m)%d!==0",
+  "[2,3,5,6,7,10,11,13,14].includes(j*j+q)"
+ ],
+ "derive": {
+  "N": "n=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "S": "k=>k===1?'':String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "function G(a,b){return b?G(b,a%b):a}",
+  "Jn": "A=>A.filter(t=>t[0]!==0).map(([c,v],i)=>{const a=Math.abs(c),b=(a===1&&v)?v:a+v;return i?(c<0?' − ':' + ')+b:(c<0?'−':'')+b}).join('')||'0'",
+  "P": "(A,x='x')=>Jn(A.map((c,i)=>{const k=A.length-1-i;return [c,k?x+S(k):'']}))",
+  "M": "(A,L=['x','y'])=>{const m={};A.forEach(([c,e])=>{const k=e.join();m[k]=m[k]?[m[k][0]+c,e]:[c,e]});const s=e=>e.reduce((a,b)=>a+b,0);return Jn(Object.values(m).sort((p,q)=>{if(s(p[1])!==s(q[1]))return s(q[1])-s(p[1]);for(let i=0;i<p[1].length;i++)if(p[1][i]!==q[1][i])return q[1][i]-p[1][i];return 0}).map(([c,e])=>[c,e.map((k,i)=>k>0?L[i]+S(k):'').join('')]))}",
+  "Mu": "(A,B)=>{const r=Array(A.length+B.length-1).fill(0);A.forEach((a,i)=>B.forEach((b,j)=>r[i+j]+=a*b));return r}",
+  "Uq": "A=>{const u=[...new Set(A)];return u.length<4?[A[0],A[0],A[0],A[0]]:u.slice(0,4)}",
+  "K": "(c,v)=>(c===1?'':c===-1?'−':N(c))+v",
+  "Two": "(a,b,x='x',y='y')=>{const s=[a,b].sort((p,q)=>p[0]/p[1]-q[0]/q[1]);return s.map(([p,d])=>{const g=G(Math.abs(p),d),u=p/g,v=d/g;return x+' = '+(v===1?K(u,y):(u<0?'−':'')+'('+Math.abs(u)+'/'+v+')'+y)}).filter((t,i,l)=>l.indexOf(t)===i).join(' немесе ')}",
+  "e1": "M([[1,[2,0]],[-(m+n),[1,1]],[m*n,[0,2]]])",
+  "o0": "Uq([Two([m,1],[n,1]),Two([-m,1],[-n,1]),Two([m,1],[-n,1]),Two([-m,1],[n,1]),'x = '+K(m+n,'y')+' немесе x = '+K(m*n,'y'),Two([1,m],[1,n])])",
+  "e2": "M([[d,[2,0]],[-(m+d*n),[1,1]],[m*n,[0,2]]],['a','b'])",
+  "o1": "Uq([Two([m,d],[n,1],'a','b'),Two([-m,d],[-n,1],'a','b'),Two([m,1],[n,d],'a','b'),Two([m,1],[n,1],'a','b'),Two([-m,d],[n,1],'a','b')])",
+  "e3": "M([[1,[2,0]],[-2*sg*j,[1,1]],[-q,[0,2]]])",
+  "D": "j*j+q",
+  "c": "sg*j",
+  "R": "(c,r,w)=>'x = ('+N(c)+' ± '+w+'√'+r+')y'",
+  "o2": "Uq([R(c,D,''),R(-c,D,''),R(c,D,'2'),R(2*c,D,''),R(c,D+q,'')])",
+  "qe": "P([1,-2*c,-q],'t')",
+  "cs": "N(c)",
+  "mm": "sg*h",
+  "Qd": "Mu(Mu([1,-mm],[h,-sg]),[1,g,1])",
+  "e4": "M(Qd.map((c,i)=>[c,[4-i,i]]))",
+  "o3": "Uq([Two([mm,1],[sg,h]),Two([-mm,1],[-sg,h]),Two([mm,1],[-mm,1]),Two([sg,h],[-sg,h]),Two([mm,1],[1,1]),Two([mm,1],[-sg,h])])",
+  "L1": "P([1,-mm],'t')",
+  "L2": "P([h,-sg],'t')",
+  "L3": "P([1,g,1],'t')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "x және y үшін {e1} = 0 теңдеуінің барлық шешімдерін көрсетіңдер.",
+   "options": [
+    "{o0.0}",
+    "{o0.1}",
+    "{o0.2}",
+    "{o0.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y²-қа бөліп, t = (x : y) деп алсақ, t бойынша квадрат теңдеу шығады. Жауабы: {o0.0}."
+  },
+  {
+   "type": "text",
+   "text": "{e2} = 0 болса, a-ны b арқылы өрнектеңдер.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "b²-қа бөліп, t = (a : b) бойынша квадрат теңдеу шешеміз: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{e3} = 0 теңдеуінен x-ті y арқылы өрнектеңдер.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = (x : y) деп алып, {qe} = 0 квадрат теңдеуін шешеміз: t = {cs} ± √{D}."
+  },
+  {
+   "type": "text",
+   "text": "{e4} = 0 біртекті теңдеуінен x-ті y арқылы өрнектеңдер (x, y — нақты сандар).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y⁴-ке бөліп, t = (x : y) деп аламыз. Теңдеу ({L1})({L2})({L3}) = 0 түріне жіктеледі; соңғы көбейткіштің нақты түбірі жоқ."
+  }
+ ]
+}

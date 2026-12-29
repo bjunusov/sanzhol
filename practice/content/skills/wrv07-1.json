@@ -1,0 +1,146 @@
+{
+ "id": "wrv07-1",
+ "title": "Математикалық күтім бойынша белгісіз мәнді табу",
+ "source": "Grade 10 textbooks, RV07-1",
+ "params": {
+  "x1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "d3": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "10-a-b>=1",
+  "10-a-b-c>=1"
+ ],
+ "derive": {
+  "R": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b]}const s=n*d<0?'−':'';const x=Math.abs(n)/a,y=Math.abs(d)/a;return n===0?'0':s+(y===1?String(x):'('+x+'/'+y+')')}",
+  "rn": "(x)=>Math.round(x*1e6)/1e6",
+  "D": "(x)=>String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−')",
+  "SUP": "(x)=>String(x).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "x2": "x1+d",
+  "x3": "x1+d+e",
+  "p3": "10-a-b",
+  "M": "rn((x1*a+x2*b+x3*p3)/10)",
+  "Ms": "D(M)",
+  "ps": "D(a/10)+'; '+D(b/10)+'; '+D(p3/10)",
+  "y": "d3+w",
+  "z3": "y+e",
+  "z4": "y+e+d",
+  "r": "10-a-b-c",
+  "Q": "[a,b,c,r]",
+  "M4": "rn((y*b+z3*c+z4*r)/10)",
+  "M4s": "D(M4)",
+  "ps4": "D(a/10)+'; '+D(b/10)+'; '+D(c/10)+'; '+D(r/10)",
+  "t": "rn((x1*(10-a)+x2*a)/10)",
+  "ts": "D(t)",
+  "p1s": "D(1-a/10)",
+  "p2s": "D(a/10)",
+  "part": "D(x1*(10-a)/10)",
+  "part2": "D(x2*a/10)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "X кездейсоқ шамасының үлестірім қатары:\nX: {x1}; t; {x3}\nP: {ps}\nM(X) = {Ms} болса, t-ны табыңыз.",
+   "fields": [
+    {
+     "label": "t",
+     "answer": "x2"
+    }
+   ],
+   "explain": "{x1} · p₁ + t · p₂ + {x3} · p₃ = {Ms} теңдеуін шешеміз: t = {x2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "M",
+     "msg": "Берілген M(X) мәні емес, кестедегі белгісіз мәнді табыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "X кездейсоқ шамасының үлестірім қатары:\nX: 0; y; {z3}; {z4}\nP: {ps4}\nM(X) = {M4s} болса, y-ті табыңыз.",
+   "fields": [
+    {
+     "label": "y",
+     "answer": "y"
+    }
+   ],
+   "explain": "0 · p₁ + y · p₂ + {z3} · p₃ + {z4} · p₄ = {M4s}, осыдан y = {y}."
+  },
+  {
+   "type": "number",
+   "text": "Екі ғана мән қабылдайтын X шамасында x₁ < x₂, x₁ = {x1}, p₂ = {p2s}, M(X) = {ts}. x₂-ні табыңыз.",
+   "fields": [
+    {
+     "label": "x₂",
+     "answer": "x2"
+    }
+   ],
+   "explain": "p₁ = {p1s}. {x1} · {p1s} + x₂ · {p2s} = {ts}, осыдан x₂ = {x2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t",
+     "msg": "Бұл M(X); x₂-ні теңдеуден табыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Екі ғана мән қабылдайтын X шамасында x₁ < x₂, x₂ = {x2}, p₁ = {p1s}, M(X) = {ts}. x₁-ді табыңыз.",
+   "fields": [
+    {
+     "label": "x₁",
+     "answer": "x1"
+    }
+   ],
+   "explain": "p₂ = {p2s}. x₁ · {p1s} + {x2} · {p2s} = {ts}, осыдан x₁ = {x1}."
+  }
+ ]
+}

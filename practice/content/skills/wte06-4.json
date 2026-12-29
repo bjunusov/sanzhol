@@ -1,0 +1,245 @@
+{
+ "id": "wte06-4",
+ "title": "Тангенс (жарты бұрыш) алмастыруымен шешу",
+ "source": "Grade 10 textbooks, wte06-4",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    7
+   ]
+  },
+  "j": {
+   "int": [
+    0,
+    7
+   ]
+  },
+  "h": {
+   "pick": [
+    {
+     "s": "sin x + tg(x/2) = 2",
+     "c": [
+      1,
+      2
+     ],
+     "p": [
+      2,
+      1
+     ],
+     "f": "g",
+     "v": 2,
+     "u": "tg(x/2)"
+    },
+    {
+     "s": "sin x + ctg(x/2) = −2",
+     "c": [
+      -1,
+      2
+     ],
+     "p": [
+      2,
+      1
+     ],
+     "f": "h",
+     "v": -2,
+     "u": "tg(x/2)"
+    },
+    {
+     "s": "sin x + tg(x/2) = −2",
+     "c": [
+      -1,
+      2
+     ],
+     "p": [
+      2,
+      1
+     ],
+     "f": "g",
+     "v": -2,
+     "u": "tg(x/2)"
+    },
+    {
+     "s": "sin 2x + tg x = 2",
+     "c": [
+      1,
+      4
+     ],
+     "p": [
+      1,
+      1
+     ],
+     "f": "g2",
+     "v": 2,
+     "u": "tg x"
+    },
+    {
+     "s": "sin 2x + ctg x = 2",
+     "c": [
+      1,
+      4
+     ],
+     "p": [
+      1,
+      1
+     ],
+     "f": "h2",
+     "v": 2,
+     "u": "tg x"
+    },
+    {
+     "s": "sin 2x + tg x = −2",
+     "c": [
+      -1,
+      4
+     ],
+     "p": [
+      1,
+      1
+     ],
+     "f": "g2",
+     "v": -2,
+     "u": "tg x"
+    },
+    {
+     "s": "sin 2x + ctg x = −2",
+     "c": [
+      -1,
+      4
+     ],
+     "p": [
+      1,
+      1
+     ],
+     "f": "h2",
+     "v": -2,
+     "u": "tg x"
+    }
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    -2,
+    -3,
+    -4,
+    -5
+   ]
+  }
+ },
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}",
+  "Q": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d;}const g=G(n,d);return [n/g,d/g];}",
+  "add": "(a,b)=>Q(a[0]*b[1]+b[0]*a[1],a[1]*b[1])",
+  "neg": "a=>[-a[0],a[1]]",
+  "dv": "(a,k)=>Q(a[0],a[1]*k)",
+  "val": "a=>a[0]/a[1]",
+  "P": "a=>{const n=a[0],d=a[1];if(n===0)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "Pn": "p=>(p[0]===1?'':p[0])+'πn'+(p[1]===1?'':'/'+p[1])",
+  "X": "(c,p)=>({t:'x = '+(c[0]===0?'':P(c)+' + ')+Pn(p),f:[[val(c),val(p)]]})",
+  "PM": "(c,p)=>({t:'x = ±'+P([Math.abs(c[0]),c[1]])+' + '+Pn(p),f:[[val(c),val(p)],[-val(c),val(p)]]})",
+  "R": "(t,f)=>({t:t,f:f})",
+  "SUB": "(a,b)=>{const k=a[1]/b[1],m=(a[0]-b[0])/b[1];return Math.abs(k-Math.round(k))<1e-9&&Math.abs(m-Math.round(m))<1e-9;}",
+  "J": "(...os)=>{const l=os.filter((o,i)=>!os.some((q,j)=>j!==i&&o.f.every(a=>q.f.some(b=>SUB(a,b)))&&(j<i||!q.f.every(a=>o.f.some(b=>SUB(a,b))))));return {t:l.map(o=>o.t).join('; '),f:[].concat(...l.map(o=>o.f))};}",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "TERM": "(c,s)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1&&s?'':Math.abs(c))+(s?(Math.abs(c)===1||s==='t'?'':' ')+s:'')",
+  "Qd": "(p,q,r)=>(p===1?'':p===-1?'−':p<0?'−'+(-p):p)+'t²'+TERM(q,'t')+TERM(r,'')+' = 0'",
+  "qo": "(()=>{const l=[Qd(b+c,-2*a,c-b),Qd(c-b,-2*a,b+c),Qd(b+c,2*a,c-b),Qd(c,-2*a,c-b),Qd(b+c,-a,c-b),Qd(b,-2*a,c)];const r=[];if(b===c)return ['§0','§1','§2','§3'];for(const x of l)if(r.length<4&&!r.includes(x))r.push(x);while(r.length<4)r.push('§'+r.length);return r;})()",
+  "ts": "[[2,1],[3,1],[-2,1],[-3,1],[1,2],[1,3],[-1,2],[-1,3]]",
+  "t1": "ts[i]",
+  "t2": "ts[j]",
+  "kk": "t1[1]*t2[1]",
+  "A0": "t1[0]*t2[1]+t2[0]*t1[1]",
+  "B0": "t1[1]*t2[1]-t1[0]*t2[0]",
+  "C0": "t1[1]*t2[1]+t1[0]*t2[0]",
+  "g": "G(G(A0,B0),C0)",
+  "A": "A0/g",
+  "Bc": "B0/g",
+  "Cc": "C0/g",
+  "eq": "(A===0?'':(A<0?'−':'')+(Math.abs(A)===1?'':Math.abs(A))+'sin x')+(A===0?(Bc<0?'−':'')+(Math.abs(Bc)===1?'':Math.abs(Bc))+'cos x':TERM(Bc,'cos x'))+' = '+String(Cc).replace('-','−')",
+  "TS": "t=>(t[0]<0?'−':'')+'2arctg('+(t[1]===1?Math.abs(t[0]):'('+Math.abs(t[0])+'/'+t[1]+')')+') + 2πn'",
+  "TO": "(u,v)=>R('x = '+TS(u)+'; x = '+TS(v),[[2*Math.atan(u[0]/u[1])/Math.PI,2],[2*Math.atan(v[0]/v[1])/Math.PI,2]])",
+  "ng": "t=>[-t[0],t[1]]",
+  "iv": "t=>[Math.sign(t[0])*t[1],Math.abs(t[0])]",
+  "HT": "(u,v)=>{const h=o=>({t:o.t.replace(/2arctg/g,'arctg').replace(/2πn/g,'πn'),f:o.f.map(([c,p])=>[c/2,1])});return h(TO(u,v));}",
+  "ao": "i===j?['§0','§1','§2','§3']:U(TO(t1,t2),[TO(ng(t1),ng(t2)),TO(iv(t1),iv(t2)),TO(t1,ng(t2)),HT(t1,t2),TO(ng(t1),t2),TO(iv(t1),t2)])",
+  "hc": "h.c",
+  "ho": "U(X(h.c,h.p),[X(neg(h.c),h.p),X(h.c,dv(h.p,2)),X(dv(h.c,2),h.p),X(add([1,2],neg(h.c)),h.p),PM(h.c,h.p),X(h.p[0]===2?dv(h.c,2):[h.c[0]*2,h.c[1]],h.p)])",
+  "ks": "String(k).replace('-','−')",
+  "AT": "(v,p)=>R('x = '+(v<0?'−':'')+(p===1?'':'2')+'arctg('+Math.abs(v)+') + '+(p===1?'πn':'2πn'),[[(p===1?1:2)*Math.atan(v)/Math.PI,p]])",
+  "ko": "U(J(AT(k,2),X([1,1],[2,1])),[AT(k,2),J(AT(-k,2),X([1,1],[2,1])),J(AT(k,1),X([1,1],[2,1])),AT(k,1),J(AT(k,2),X([0,1],[2,1]))])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{a}sin x + {b}cos x = {c} теңдеуін t = tg(x/2) алмастыруымен шешкенде, қандай квадрат теңдеу шығады?",
+   "options": [
+    "{qo.0}",
+    "{qo.1}",
+    "{qo.2}",
+    "{qo.3}"
+   ],
+   "answerIndex": "OK(qo)",
+   "explain": "sin x = 2t/(1 + t²), cos x = (1 − t²)/(1 + t²). Орнына қойып, 1 + t² өрнегіне көбейтеміз: {qo.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді t = tg(x/2) алмастыруымен шешіңдер: {eq} (n — бүтін сан).",
+   "options": [
+    "{ao.0}",
+    "{ao.1}",
+    "{ao.2}",
+    "{ao.3}"
+   ],
+   "answerIndex": "OK(ao)",
+   "explain": "sin x = 2t/(1 + t²), cos x = (1 − t²)/(1 + t²) қойып, квадрат теңдеу аламыз. Оның түбірлерінен x = 2arctg t + 2πn. Жауабы: {ao.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді тангенс алмастыруымен шешіңдер: {h.s} (n — бүтін сан).",
+   "options": [
+    "{ho.0}",
+    "{ho.1}",
+    "{ho.2}",
+    "{ho.3}"
+   ],
+   "answerIndex": "OK(ho)",
+   "explain": "t = {h.u} белгілеп, рационал теңдеуге келтіреміз; нақты түбірі біреу ғана. Жауабы: {ho.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: sin x = {ks}(1 + cos x) (n — бүтін сан).",
+   "options": [
+    "{ko.0}",
+    "{ko.1}",
+    "{ko.2}",
+    "{ko.3}"
+   ],
+   "answerIndex": "OK(ko)",
+   "explain": "1 + cos x ≠ 0 болса, tg(x/2) = {ks}. Бірақ 1 + cos x = 0 болғанда sin x = 0, сондықтан x = π + 2πn де түбір — оны жоғалтпау керек. Жауабы: {ko.0}."
+  }
+ ]
+}

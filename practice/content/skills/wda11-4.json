@@ -1,0 +1,205 @@
+{
+ "id": "wda11-4",
+ "title": "Бөлшек-рационал және модулі бар функцияның графигі",
+ "source": "Grade 10 textbooks, DA11.4",
+ "params": {
+  "c": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "fam": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "q": {
+   "int": [
+    -2,
+    2
+   ]
+  },
+  "mc": {
+   "pick": [
+    -1,
+    1
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "c2": "c*c",
+  "F": "[(x)=>4/(x*x-c2),(x)=>4*x/(x*x-c2),(x)=>x*x/(x*x-c2),(x)=>4/(x*x+c2)][fam]",
+  "g1": "CUT(F,-6,fam==3?-c:-c-0.02,-6,6)",
+  "g2": "CUT(F,fam==3?-c:-c+0.02,fam==3?c:c-0.02,-6,6)",
+  "g3": "CUT(F,fam==3?c:c+0.02,6,-6,6)",
+  "fs": "['y = 4/(x² − '+c2+')','y = 4x/(x² − '+c2+')','y = x²/(x² − '+c2+')','y = 4/(x² + '+c2+')']",
+  "o1": "O(fs[fam],fs)",
+  "k2": "k*k",
+  "o2": "O('максимум: (−'+k+'; −'+2*k+'), минимум: ('+k+'; '+2*k+')',['минимум: (−'+k+'; −'+2*k+'), максимум: ('+k+'; '+2*k+')','минимум: ('+k+'; '+2*k+') ғана','максимум: (−'+k+'; '+2*k+'), минимум: ('+k+'; −'+2*k+')','экстремум нүктелері жоқ'])",
+  "mf": "(x)=>s*x*Math.abs(x)+q",
+  "h1": "CUT(mf,-4,4,-6,6)",
+  "MF": "(s)=>'y = '+(s<0?'−':'')+'x·|x|'+SG(q)",
+  "o3": "O(MF(s),[MF(-s),'y = '+PL([s,0,q]),'y = '+(s<0?'−':'')+'|x|'+SG(q),'y = '+PL([-s,0,q])])",
+  "lf": "(x)=>-(x*x-4)",
+  "rf": "(x)=>x*x-4",
+  "p1": "CUT(lf,-4,mc,-6,6)",
+  "p2": "CUT(rf,mc,4,-6,6)",
+  "yl": "4-mc*mc",
+  "yr": "mc*mc-4",
+  "ab": "'|x'+SG(-mc)+'|'",
+  "dn": "'(x'+SG(-mc)+')'",
+  "o4": "O('y = ('+ab+'/'+dn+')·(x² − 4)',['y = −('+ab+'/'+dn+')·(x² − 4)','y = x² − 4','y = |x² − 4|','y = '+ab+'·(x² − 4)'])",
+  "why1": "['Тік асимптоталар x = ±'+c+', y(0) < 0.','Тік асимптоталар x = ±'+c+', функция тақ.','Тік асимптоталар x = ±'+c+', көлденең асимптота y = 1.','Тік асимптота жоқ, барлық мәндері оң.'][fam]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте бөлшек-рационал функцияның графигі берілген. Оның формуласын таңдаңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{why1}",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "g1"
+     },
+     {
+      "points": "g2"
+     },
+     {
+      "points": "g3"
+     }
+    ],
+    "alt": "Функцияның графигі"
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = x + {k2}/x функциясының графигін салу үшін экстремум нүктелерін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = 1 − {k2}/x² = 0 теңдеуінен x = ±{k}. Туынды таңбасына қарап максимум мен минимумды ажыратамыз."
+  },
+  {
+   "type": "text",
+   "text": "Суретте модулі бар функцияның графигі берілген. Оның формуласын таңдаңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Модульді ашамыз: x ≥ 0 және x < 0 болғанда графиктің бөліктері әр жаққа иілген. Oy осімен қиылысуы (0; {q}).",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "h1"
+     }
+    ],
+    "alt": "Функцияның графигі"
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте графигі x = {mc} нүктесінде үзілетін функция берілген. Оның формуласын таңдаңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x > {mc} болғанда бөлшек 1-ге тең, ал x < {mc} болғанда −1-ге тең. Сондықтан сол жақ бөлікте y = 4 − x², оң жақ бөлікте y = x² − 4.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "p1"
+     },
+     {
+      "points": "p2"
+     }
+    ],
+    "alt": "Функцияның графигі",
+    "points": [
+     {
+      "x": "mc",
+      "y": "yl",
+      "open": true
+     },
+     {
+      "x": "mc",
+      "y": "yr",
+      "open": true
+     }
+    ]
+   }
+  }
+ ]
+}

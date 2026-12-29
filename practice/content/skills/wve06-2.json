@@ -1,0 +1,78 @@
+{
+ "id": "wve06-2",
+ "title": "Ұштары бойынша вектордың координаталарын табу",
+ "source": "Grade 10 textbooks, wve06-2",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "PT": "(p)=>'('+p.map(N).join('; ')+')'",
+  "R": "()=>[RI(-8,8),RI(-8,8),RI(-8,8)]",
+  "SB": "(a,b)=>b.map((x,i)=>x-a[i])",
+  "AD": "(a,b)=>a.map((x,i)=>x+b[i])",
+  "W": "(c,a,b)=>U(PT(c),[PT(c.map(x=>-x)),PT(AD(a,b)),PT([-c[0],c[1],c[2]]),PT([c[0],-c[1],c[2]]),PT([c[0],c[1],-c[2]]),PT([c[1],c[0],c[2]]),PT([c[0]+1,c[1],c[2]])])",
+  "a": "R()",
+  "b": "(()=>{for(;;){const v=R();if(a.filter((x,i)=>x!==v[i]).length>=2)return v}})()",
+  "as": "PT(a)",
+  "bs": "PT(b)",
+  "o1": "W(SB(a,b),a,b)",
+  "o2": "W(SB(b,a),a,b)",
+  "CR": "(a,b)=>Math.abs(a[1]*b[2]-a[2]*b[1])+Math.abs(a[2]*b[0]-a[0]*b[2])+Math.abs(a[0]*b[1]-a[1]*b[0])",
+  "p": "(()=>{let A,B,C;do{A=R(),B=R(),C=R()}while(!CR(SB(A,B),SB(B,C)));const D=AD(A,SB(B,C));return {A:PT(A),B:PT(B),C:PT(C),D:D}})()",
+  "yes": "Math.random()<0.5",
+  "e": "(()=>{const D=yes?p.D:p.D.map((x,i)=>x+[PK([-2,-1,1,2]),0,PK([0,1])][i]),A=p.A.slice(1,-1).split('; ').map(s=>Number(s.replace('−','-'))),B=p.B.slice(1,-1).split('; ').map(s=>Number(s.replace('−','-'))),C=p.C.slice(1,-1).split('; ').map(s=>Number(s.replace('−','-')));const ab=PT(SB(A,B)),dc=PT(SB(D,C));return {D:PT(D),ab:ab,dc:dc,o:yes?'Иә, AB⃗ = DC⃗':'Жоқ, AB⃗ ≠ DC⃗',k:yes?0:1}})()",
+  "k": "(()=>{const A=R(),B=R(),C=R(),d=SB(A,B);const eq=AD(C,d),op=SB(d,C);const f=[eq,AD(eq,[0,PK([1,-1,2]),0]),op,AD(C,[d[1],d[0],d[2]]),AD(eq,[PK([1,-1]),0,0]),AD(eq,[0,0,PK([2,-2,3])])];const s=f.map(PT);return {A:PT(A),B:PT(B),C:PT(C),d:PT(d),o:U(s[0],s.slice(1))}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "A{as}, B{bs}. AB⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ұшының координаталарынан басын азайтамыз: AB⃗ = B − A = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "A{as}, B{bs}. BA⃗ векторының координаталарын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "BA⃗ = A − B = {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "A{p.A}, B{p.B}, C{p.C}, D{e.D}. ABCD төртбұрышы параллелограмм бола ма?",
+   "options": [
+    "Иә, AB⃗ = DC⃗",
+    "Жоқ, AB⃗ ≠ DC⃗"
+   ],
+   "answerIndex": "e.k",
+   "shuffle": false,
+   "explain": "AB⃗ = {e.ab}, DC⃗ = {e.dc}. Параллелограмм болу үшін бұл векторлар тең болуы керек."
+  },
+  {
+   "type": "text",
+   "text": "A{k.A}, B{k.B}, C{k.C}. CD⃗ = AB⃗ болатын D нүктесін табыңдар.",
+   "options": [
+    "{k.o.0}",
+    "{k.o.1}",
+    "{k.o.2}",
+    "{k.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AB⃗ = {k.d}, D = C + AB⃗ = {k.o.0}."
+  }
+ ]
+}

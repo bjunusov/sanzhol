@@ -1,0 +1,170 @@
+{
+ "id": "wpl06-3",
+ "title": "Көпмүшенің бүтін түбірлерін табу",
+ "source": "Grade 10 textbooks, wpl06-3",
+ "params": {
+  "r1": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r2": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r3": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "n": {
+   "pick": [
+    -7,
+    -5,
+    -4,
+    -2,
+    -1,
+    1,
+    2,
+    4,
+    5,
+    7
+   ]
+  },
+  "b": {
+   "pick": [
+    -1,
+    1,
+    2,
+    -2
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "r1<r2 && r2<r3",
+  "r1+r2!==0",
+  "n%d!==0",
+  "b*b<4*c",
+  "c!==Math.abs(r1)||r1>0"
+ ],
+ "derive": {
+  "N": "(n)=>(n<0?'−':'')+String(Math.abs(n))",
+  "SUP": "(k)=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Q": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;return r===0?s+w:s+(w?w:'')+'('+r+'/'+d+')'}",
+  "P": "(cs,v)=>{v=v||'x';let s='';const d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=d-i,a=Math.abs(c);const body=k===0?String(a):(a===1?'':a)+v+(k>1?SUP(k):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'}",
+  "MUL": "(...ps)=>ps.reduce((a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r},[1])",
+  "RT": "(rs)=>MUL(...rs.map(r=>[1,-r]))",
+  "F": "(r)=>r===0?'x':'(x '+(r>0?'− ':'+ ')+Math.abs(r)+')'",
+  "FS": "(rs)=>{const m={};rs.forEach(r=>{m[r]=(m[r]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(r=>F(r)+(m[r]>1?SUP(m[r]):'')).join('')}",
+  "L": "(es)=>{const seen=[];es.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{if(!seen.includes(e[1]))seen.push(e[1])});return seen.length?'x = '+seen.join('; '):'Нақты түбірі жоқ'}",
+  "I": "(...rs)=>rs.map(r=>[r,N(r)])",
+  "FR": "(n,d)=>[n/d,Q(n,d)]",
+  "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
+  "e1": "P(RT([r1,r2,r3]))",
+  "a0": "L(I(r1,r2,r3))",
+  "a1": "L(I(-r1,-r2,-r3))",
+  "a2": "L(I(r1,r2,-r3))",
+  "a3": "L(I(-r1,r2,r3))",
+  "e2": "P([d,-(n+d*r),n*r])",
+  "b0": "'x = '+N(r)",
+  "b1": "'x = '+N(-r)",
+  "b2": "'x = '+Q(n,d)",
+  "b3": "'x = '+N(n)",
+  "e3": "P(MUL(RT([r1,r2]),[1,b,c]))",
+  "g0": "L(I(r1,r2))",
+  "g1": "L(I(-r1,-r2))",
+  "g2": "L(I(r1,r2,c))",
+  "g3": "L(I(r1,-r2))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e1} көпмүшесінің барлық түбірлерін табыңдар.",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бос мүшенің бөлгіштерін тексереміз: {a0}."
+  },
+  {
+   "type": "text",
+   "text": "{e2} көпмүшесінің бүтін түбірін табыңдар.",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "P({r}) = 0. Екінші түбірі бүтін сан емес."
+  },
+  {
+   "type": "text",
+   "text": "{e3} көпмүшесінің барлық бүтін түбірлерін табыңдар.",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлгіштерді тексеріп, екі түбірді табамыз. Қалған квадрат үшмүшенің дискриминанты теріс."
+  }
+ ]
+}

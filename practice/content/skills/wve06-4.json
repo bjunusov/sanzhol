@@ -1,0 +1,73 @@
+{
+ "id": "wve06-4",
+ "title": "Координаталарымен берілген векторларға амалдар қолдану",
+ "source": "Grade 10 textbooks, wve06-4",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "PT": "(p)=>'('+p.map(N).join('; ')+')'",
+  "R": "()=>[RI(-5,5),RI(-5,5),RI(-5,5)]",
+  "C": "(k,v)=>[0,1,2].map(i=>k.reduce((s,c,j)=>s+c*v[j][i],0))",
+  "F": "(k,nm)=>k.map((c,i)=>(c<0?(i?' − ':'−'):(i?' + ':''))+(Math.abs(c)===1?'':N(Math.abs(c)))+nm[i]+'⃗').join('')",
+  "W": "(k,v)=>{const c=C(k,v),l=[PT(c.map(x=>-x))];k.forEach((x,j)=>l.push(PT(C(k.map((y,i)=>i===j?-y:y),v))));k.forEach((x,j)=>l.push(PT(C(k.map((y,i)=>i===j?(y<0?-1:1):y),v))));l.push(PT([c[0]+1,c[1],c[2]]),PT([c[0],c[1]-2,c[2]]),PT([c[0],c[1],c[2]+1]));return U(PT(c),l)}",
+  "a": "R()",
+  "b": "R()",
+  "c": "R()",
+  "as": "PT(a)",
+  "bs": "PT(b)",
+  "cs": "PT(c)",
+  "k2": "[PK([2,3,4,5,-2,-3]),PK([-1,1,2,3,-2,-3])]",
+  "e2": "F(k2,['a','b'])",
+  "o2": "W(k2,[a,b])",
+  "k3": "[PK([1,-1,2]),PK([1,-1,2,-2]),PK([1,-1,3])]",
+  "e3": "F(k3,['a','b','c'])",
+  "o3": "W(k3,[a,b,c])",
+  "h": "a.map(x=>2*x)",
+  "hs": "PT(h)",
+  "k4": "[0.5,PK([2,-2,3,-3])]",
+  "e4": "'(1/2)a⃗ '+(k4[1]<0?'− ':'+ ')+Math.abs(k4[1])+'b⃗'",
+  "o4": "W(k4,[h,b])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a⃗{as}, b⃗{bs}. c⃗ = {e2} векторының координаталарын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр координатаны жеке есептейміз: c⃗ = {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗{as}, b⃗{bs}, c⃗{cs}. {e3} векторының координаталарын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сәйкес координаталарды таңбаларымен қосамыз: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗{hs}, b⃗{bs}. {e4} векторының координаталарын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a⃗ координаталарының жартысына b⃗ еселігін қосамыз: {o4.0}."
+  }
+ ]
+}

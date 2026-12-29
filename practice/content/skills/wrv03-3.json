@@ -1,0 +1,135 @@
+{
+ "id": "wrv03-3",
+ "title": "Қайтарусыз таңдаудың үлестірім қатарын құру (гипергеометриялық)",
+ "source": "Grade 10 textbooks, RV03-3",
+ "params": {
+  "N": {
+   "int": [
+    6,
+    20
+   ]
+  },
+  "K": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "j": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "y": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "z": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "thing": {
+   "pick": [
+    {
+     "m": "жарамсыз",
+     "one": "тетік"
+    },
+    {
+     "m": "«бестікке» бағаланған",
+     "one": "жұмыс"
+    },
+    {
+     "m": "боялған",
+     "one": "асық"
+    }
+   ]
+  }
+ },
+ "where": [
+  "K<=N-2",
+  "j<=Math.min(3,K)",
+  "3-j<=N-K",
+  "t<=y+z-1",
+  "t>z"
+ ],
+ "derive": {
+  "R": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b]}const s=n*d<0?'−':'';const x=Math.abs(n)/a,y=Math.abs(d)/a;return n===0?'0':s+(y===1?String(x):'('+x+'/'+y+')')}",
+  "rn": "(x)=>Math.round(x*1e6)/1e6",
+  "D": "(x)=>String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−')",
+  "SUP": "(x)=>String(x).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "M": "N-K",
+  "T": "C(N,2)",
+  "T3": "C(N,3)",
+  "a0": "R(C(N-K,2),T)+'; '+R(K*(N-K),T)+'; '+R(C(K,2),T)",
+  "a1": "R(C(K,2),T)+'; '+R(K*(N-K),T)+'; '+R(C(N-K,2),T)",
+  "a2": "R((N-K)*(N-K),N*N)+'; '+R(2*K*(N-K),N*N)+'; '+R(K*K,N*N)",
+  "a3": "R(N-K,N)+'; 0; '+R(K,N)",
+  "f": "C(K,j)*C(N-K,3-j)",
+  "o0": "R(f,T3)",
+  "o1": "R(C(K,j)+C(N-K,3-j),T3)",
+  "o2": "R(C(3,j)*Math.pow(K,j)*Math.pow(N-K,3-j),N*N*N)",
+  "o3": "R(C(K,j),T3)",
+  "o4": "R(j,3)",
+  "ck": "C(K,j)",
+  "cm": "C(N-K,3-j)",
+  "r3": "3-j",
+  "lo": "t-z",
+  "hi": "Math.min(t,y)",
+  "seq": "(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i).join('; ')",
+  "s0": "seq(t-z,Math.min(t,y))",
+  "s1": "seq(0,t)",
+  "s2": "seq(0,y)",
+  "s3": "seq(1,Math.min(t,y)+1)",
+  "nn": "y+z"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Барлығы {N} {thing.one} бар, олардың ішінде {K} {thing.one} {thing.m}. Кездейсоқ 2 {thing.one} алынды. X — алынғандардың ішіндегі {thing.m} {thing.one} саны. X = 0; 1; 2 ықтималдықтары (осы ретпен) қандай?",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлық тәсіл C({N};2) = {T}. P(k) = C({K};k) · C({M};2 − k) : {T}. Жауабы: {a0}."
+  },
+  {
+   "type": "text",
+   "text": "Барлығы {N} {thing.one} бар, олардың ішінде {K} {thing.one} {thing.m}. Кездейсоқ 3 {thing.one} алынды. X — алынғандардың ішіндегі {thing.m} {thing.one} саны. P(X = {j}) неге тең?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C({K};{j}) · C({M};{r3}) : C({N};3) = {ck} · {cm} : {T3} = {o0}."
+  },
+  {
+   "type": "text",
+   "text": "Жәшікте {y} сары және {z} қызыл шар бар. Кездейсоқ {t} шар алынады. X — алынған сары шарлар саны. X қандай мәндерді қабылдай алады?",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{s2}",
+    "{s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Қызыл шар {z}, сондықтан {t} шардың кемінде {lo} шар сары. Ең көбі {hi} сары шар алынады: {s0}."
+  }
+ ]
+}

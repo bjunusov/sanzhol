@@ -1,0 +1,208 @@
+{
+ "id": "wpl06-4",
+ "title": "Бүтін түбірі арқылы көпмүшені көбейткіштерге жіктеу",
+ "source": "Grade 10 textbooks, wpl06-4",
+ "params": {
+  "r1": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r2": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r3": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "a": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "e": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "v": {
+   "pick": [
+    2,
+    3,
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "r1<r2 && r2<r3",
+  "r1+r2!==0",
+  "a!==e && a+e!==0",
+  "b*b<4*c",
+  "u!==v"
+ ],
+ "derive": {
+  "N": "(n)=>(n<0?'−':'')+String(Math.abs(n))",
+  "SUP": "(k)=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Q": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;return r===0?s+w:s+(w?w:'')+'('+r+'/'+d+')'}",
+  "P": "(cs,v)=>{v=v||'x';let s='';const d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=d-i,a=Math.abs(c);const body=k===0?String(a):(a===1?'':a)+v+(k>1?SUP(k):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'}",
+  "MUL": "(...ps)=>ps.reduce((a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r},[1])",
+  "RT": "(rs)=>MUL(...rs.map(r=>[1,-r]))",
+  "F": "(r)=>r===0?'x':'(x '+(r>0?'− ':'+ ')+Math.abs(r)+')'",
+  "FS": "(rs)=>{const m={};rs.forEach(r=>{m[r]=(m[r]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(r=>F(r)+(m[r]>1?SUP(m[r]):'')).join('')}",
+  "L": "(es)=>{const seen=[];es.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{if(!seen.includes(e[1]))seen.push(e[1])});return seen.length?'x = '+seen.join('; '):'Нақты түбірі жоқ'}",
+  "I": "(...rs)=>rs.map(r=>[r,N(r)])",
+  "FR": "(n,d)=>[n/d,Q(n,d)]",
+  "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
+  "e1": "P(RT([r1,r2,r3]))",
+  "a0": "FS([r1,r2,r3])",
+  "a1": "FS([-r1,-r2,-r3])",
+  "a2": "FS([r1,r2,-r3])",
+  "a3": "FS([-r1,r2,r3])",
+  "e2": "P(RT([a,a,e]))",
+  "b0": "FS([a,a,e])",
+  "b1": "FS([a,e,e])",
+  "b2": "FS([-a,-a,e])",
+  "b3": "FS([a,-a,e])",
+  "quad": "(x,y)=>'('+P([1,x,y])+')'",
+  "e3": "P(MUL([1,-r],[1,b,c]))",
+  "g0": "F(r)+quad(b,c)",
+  "g1": "F(-r)+quad(b,c)",
+  "g2": "F(r)+quad(-b,c)",
+  "g3": "F(r)+quad(b,-c)",
+  "e4": "P(RT([1,-1,u,-v]))",
+  "k0": "FS([1,-1,u,-v])",
+  "k1": "FS([1,-1,-u,v])",
+  "k2": "FS([1,1,u,-v])",
+  "k3": "FS([1,-1,u,v])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жіктеңдер: {e1}",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бір түбірін бөлгіштерден тауып, Горнер схемасымен бөлеміз: {a0}."
+  },
+  {
+   "type": "text",
+   "text": "Бүтін түбірлерін тауып, көбейткіштерге жіктеңдер: {e2}",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{a} — еселі түбір, сондықтан жіктелуі: {b0}."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жіктеңдер: {e3}",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {r} түбір. Бөлгеннен кейін шыққан квадрат үшмүшенің түбірі жоқ."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге толық жіктеңдер: {e4}",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = 1 және x = −1 түбірлерін тауып, екі рет бөлеміз: {k0}."
+  }
+ ]
+}

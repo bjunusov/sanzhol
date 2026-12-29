@@ -1,0 +1,117 @@
+{
+ "id": "wtf09-3",
+ "title": "Арк-өрнектің мағынасы бар-жоғын анықтау",
+ "source": "Grade 10 textbooks, WTF09-3",
+ "params": {
+  "m": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    15
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "mix": "(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])",
+  "ok": "['arcsin(0,7)','arcsin(−3/5)','arccos(−1)','arccos(−(√2)/5)','arccos(0,35)','arcsin((√5)/4)','arctg(21)','arctg(−(5√3)/3)','arcctg(−√3)','arcctg(14)','arctg(0,12)','arcsin(1)','arccos(2/7)','sin(arcsin(−4/9))','cos(arccos(√3 − 2))']",
+  "no": "['arcsin(−3)','arccos(1,2)','arcsin(−(3√3)/4)','arccos(−(3√3)/2)','arccos(−3(1/5))','arcsin(5)','sin(arcsin(−1,3))','cos(arccos(1,6))','arccos(√2 + 1)','arcsin(√5 − 4)','cos(arccos(7))','arcsin(4/3)','arccos(−9/8)','arcsin((√7)/2)']",
+  "o1": "[mix(no)[0],...mix(ok).slice(0,3)]",
+  "o2": "[mix(ok)[0],...mix(no).slice(0,3)]",
+  "o3": "mix([...mix(ok).slice(0,k),...mix(no).slice(0,4-k)])",
+  "list": "o3.join(';  ')",
+  "v": "Math.sqrt(m)-n",
+  "inside": "Math.abs(Math.sqrt(m)-n)<=1?0:1",
+  "f": "m%2?'arcsin':'arccos'",
+  "sq": "Math.sqrt(m)%1!==0",
+  "diff": "Math.sqrt(r)-q",
+  "ans": "Math.abs(Math.sqrt(r)-q)<=1?0:(Math.sqrt(r)-q>1?1:2)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай өрнектің мағынасы ЖОҚ?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "arcsin a және arccos a тек −1 ≤ a ≤ 1 болғанда анықталады, ал arctg, arcctg — кез келген санда."
+  },
+  {
+   "type": "text",
+   "text": "Қай өрнектің мағынасы БАР?",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "arcsin a және arccos a тек −1 ≤ a ≤ 1 болғанда анықталады."
+  },
+  {
+   "type": "number",
+   "text": "Мына өрнектердің нешеуінің мағынасы бар?  {list}",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "arcsin, arccos үшін аргумент [−1; 1] аралығында болуы керек; arctg, arcctg үшін шектеу жоқ.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "4-k",
+     "msg": "Сен мағынасы жоқ өрнектерді санаған боларсың."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{f}(√{r} − {q}) өрнегінің мағынасы бар ма?",
+   "options": [
+    "Бар: аргумент [−1; 1] аралығында",
+    "Жоқ: аргумент 1-ден үлкен",
+    "Жоқ: аргумент −1-ден кіші"
+   ],
+   "answerIndex": "ans",
+   "explain": "√{r} санын бағалап, √{r} − {q} айырмасын −1 және 1 сандарымен салыстырамыз.",
+   "shuffle": false
+  }
+ ]
+}

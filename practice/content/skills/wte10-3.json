@@ -1,0 +1,231 @@
+{
+ "id": "wte10-3",
+ "title": "Алмастыру, квадраттау, бөлу арқылы жүйені шешу",
+ "source": "Grade 10 textbooks, wte10-3",
+ "params": {
+  "c": {
+   "pick": [
+    {
+     "c": "(1/2)",
+     "k": 0
+    },
+    {
+     "c": "0",
+     "k": -1
+    },
+    {
+     "c": "(3/2)",
+     "k": 2
+    }
+   ]
+  },
+  "s": {
+   "pick": [
+    {
+     "p": "1",
+     "q": "1",
+     "c2": 0,
+     "s": 2
+    },
+    {
+     "p": "1",
+     "q": "√2",
+     "c2": 1,
+     "s": 3
+    },
+    {
+     "p": "1",
+     "q": "√3",
+     "c2": 2,
+     "s": 4
+    },
+    {
+     "p": "√2",
+     "q": "1",
+     "c2": 1,
+     "s": 3
+    },
+    {
+     "p": "√2",
+     "q": "√2",
+     "c2": 2,
+     "s": 4
+    },
+    {
+     "p": "(√2)/2",
+     "q": "(√2)/2",
+     "c2": -1,
+     "s": 1
+    },
+    {
+     "p": "√3",
+     "q": "1",
+     "c2": 2,
+     "s": 4
+    },
+    {
+     "p": "(√3)/2",
+     "q": "(1/2)",
+     "c2": -1,
+     "s": 1
+    }
+   ]
+  },
+  "w": {
+   "pick": [
+    {
+     "u": -2,
+     "v": -1
+    },
+    {
+     "u": -2,
+     "v": 0
+    },
+    {
+     "u": -2,
+     "v": 1
+    },
+    {
+     "u": -2,
+     "v": 2
+    },
+    {
+     "u": -1,
+     "v": 0
+    },
+    {
+     "u": -1,
+     "v": 1
+    },
+    {
+     "u": -1,
+     "v": 2
+    },
+    {
+     "u": 0,
+     "v": 2
+    },
+    {
+     "u": 1,
+     "v": 2
+    }
+   ]
+  },
+  "r": {
+   "pick": [
+    {
+     "a": 2,
+     "b": 5
+    },
+    {
+     "a": 3,
+     "b": 5
+    },
+    {
+     "a": 4,
+     "b": 5
+    },
+    {
+     "a": 7,
+     "b": 9
+    },
+    {
+     "a": 3,
+     "b": 9
+    },
+    {
+     "a": 3,
+     "b": 4
+    },
+    {
+     "a": 5,
+     "b": 7
+    },
+    {
+     "a": 2,
+     "b": 4
+    },
+    {
+     "a": 5,
+     "b": 9
+    }
+   ]
+  }
+ },
+ "derive": {
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}",
+  "Q": "(m,n,r,d)=>{if(m===0&&n===0)return '0';if(d<0){m=-m;n=-n;d=-d;}if(r===1){m+=n;n=0;if(m===0)return '0';}const k=G(G(m,n),d);m/=k;n/=k;d/=k;const s=v=>v<0?'−':'';const rt=Math.abs(n)===1?'√'+r:Math.abs(n)+'√'+r;if(n===0){return d===1?s(m)+Math.abs(m):s(m)+'('+Math.abs(m)+'/'+d+')';}if(m===0){return d===1?s(n)+rt:s(n)+'('+rt+')/'+d;}const e=(m<0?'−':'')+Math.abs(m)+(n<0?' − ':' + ')+rt;return d===1?e:'('+e+')/'+d;}",
+  "PI": "(n,d)=>{if(n===0)return '0';if(d<0){n=-n;d=-d;}const k=G(n,d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "yv": "k=>k===0?'y = π/2 + πm':k===1?'y = ±π/3 + 2πm':k===-1?'y = ±2π/3 + 2πm':'y = 2πm'",
+  "sys": "(x,k)=>x+', '+yv(k)+' (n, m ∈ Z)'",
+  "X": "'x = π/4 + πn/2'",
+  "cc": "sys(X,c.k)",
+  "co": "U(cc,[sys('x = π/4 + πn',c.k),sys(X,c.k===1?0:1),sys(X,c.k===-1?2:-1),sys('x = πn/2',c.k),sys('x = π/4 + 2πn',c.k===0?2:0)])",
+  "V": "n=>Q(n,0,1,2)",
+  "sc": "V(s.c2)",
+  "so": "U(sc,[V(-s.c2),Q(s.s,0,1,1),Q(s.s,0,1,2),V(s.c2+1),V(s.c2-1),'1','0','−1','(1/2)'])",
+  "u": "w.u/2",
+  "v": "w.v/2",
+  "pp": "Q(w.u+w.v,0,1,2)",
+  "qq": "Q(8-w.u*w.u-w.v*w.v,0,1,4)",
+  "pr": "(a,b)=>'cos x = '+V(a)+', cos y = '+V(b)+' немесе керісінше'",
+  "wc": "pr(w.u,w.v)",
+  "wo": "U(wc,[pr(-w.v,-w.u),pr(w.u,w.u),pr(w.v,w.v),pr(-w.u,w.v),pr(w.u,-w.v),pr(w.u===0?1:0,w.v)])",
+  "rs": "r.a===4?'2':'√'+r.a",
+  "rb": "r.b===9?'3':r.b===4?'2':'√'+r.b",
+  "ra": "r.a===4?'2':'√'+r.a",
+  "rc": "Q(r.a-1,0,1,r.b-1)",
+  "ro": "U(rc,[Q(r.b-r.a,0,1,r.b-1),Q(r.a,0,1,r.b),Q(r.a-1,0,1,r.b),Q(r.a-1,0,1,r.b+1),Q(1,0,1,r.b-r.a+1),Q(1,0,1,r.b)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шешіңдер: sin² x + cos y = {c.c} және cos² x + cos y = {c.c}.",
+   "options": [
+    "{co.0}",
+    "{co.1}",
+    "{co.2}",
+    "{co.3}"
+   ],
+   "answerIndex": "co.includes('§')?-1:0",
+   "explain": "Теңдеулерді азайтсақ sin² x = cos² x, яғни cos 2x = 0. Енді sin² x = (1/2) мәнін қойып, cos y-ті табамыз."
+  },
+  {
+   "type": "text",
+   "text": "Жүйеде sin x − sin y = {s.p} және cos x + cos y = {s.q}. cos(x + y)-ті табыңдар.",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "so.includes('§')?-1:0",
+   "explain": "Екі теңдеуді квадраттап қосамыз: 2 + 2(cos x cos y − sin x sin y) = қосынды, яғни 2 + 2cos(x + y)."
+  },
+  {
+   "type": "text",
+   "text": "Жүйеде cos x + cos y = {pp} және sin² x + sin² y = {qq}. cos x пен cos y-ті табыңдар.",
+   "options": [
+    "{wo.0}",
+    "{wo.1}",
+    "{wo.2}",
+    "{wo.3}"
+   ],
+   "answerIndex": "wo.includes('§')?-1:0",
+   "explain": "cos² x + cos² y = 2 − {qq}. Қосындының квадратынан көбейтіндіні тауып, квадрат теңдеу құрамыз."
+  },
+  {
+   "type": "text",
+   "text": "Жүйеде {rs} · sin x = sin y және {ra} · cos x = {rb} · cos y. cos² y неге тең?",
+   "options": [
+    "{ro.0}",
+    "{ro.1}",
+    "{ro.2}",
+    "{ro.3}"
+   ],
+   "answerIndex": "ro.includes('§')?-1:0",
+   "explain": "Екі теңдеуді квадраттап қосамыз: {r.a}(sin² x + cos² x) = sin² y + {r.b}cos² y = 1 + ({r.b} − 1)cos² y."
+  }
+ ]
+}

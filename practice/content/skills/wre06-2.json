@@ -1,0 +1,174 @@
+{
+ "id": "wre06-2",
+ "title": "Бөлікті, түбірлі және модульді функцияның графигі мен мәндер жиынын табу",
+ "source": "Grade 10 textbooks, wre06-2",
+ "params": {
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "b": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "a": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "sh": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "sh2": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1
+   ]
+  },
+  "p": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "qv": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "rt": "'y = '+(sh?H.n(b)+(s>0?' + ':' − ')+k+'√x':H.P([s*k,'√x'],[b,'']))",
+  "o1": "s>0 ? H.opt('['+H.n(b)+'; +∞)', '(−∞; '+H.n(b)+']', '[0; +∞)', '['+H.n(-b)+'; +∞)', '(−∞; +∞)') : H.opt('(−∞; '+H.n(b)+']', '['+H.n(b)+'; +∞)', '(−∞; 0]', '(−∞; '+H.n(-b)+']', '(−∞; +∞)')",
+  "md": "'y = '+H.P([sh2,'x²'],[-sh*2*a-(1-sh)*(-2*a),'|x|'])",
+  "lin": "sh ? -2*a : 2*a",
+  "mf": "'y = '+H.P([sh2,'x²'],[lin,'|x|'])",
+  "mv": "lin*sh2<0 ? -sh2*a*a : 0",
+  "o2": "sh2>0 ? H.opt('['+H.n(mv)+'; +∞)', mv===0?'[−'+a*a+'; +∞)':'[0; +∞)', '(−∞; '+H.n(-mv)+']', '['+(a*a)+'; +∞)', '(−∞; +∞)') : H.opt('(−∞; '+H.n(mv)+']', mv===0?'(−∞; '+a*a+']':'(−∞; 0]', '['+H.n(-mv)+'; +∞)', '(−∞; −'+a*a+']', '(−∞; +∞)')",
+  "top": "m+p",
+  "bot": "-qv",
+  "bots": "H.n(-qv)",
+  "pw": "'x < '+H.n(m)+' болса y = x'+H.s(p)+', ал x ≥ '+H.n(m)+' болса y = x² − '+qv",
+  "un": "'(−∞; '+H.n(top)+') ∪ ['+H.n(bot)+'; +∞)'",
+  "o3": "top>=bot ? H.opt('(−∞; +∞)', '['+H.n(bot)+'; +∞)', '(−∞; '+H.n(top)+')', '(−∞; '+H.n(bot)+') ∪ ('+H.n(top)+'; +∞)', '[0; +∞)') : H.opt(un, '(−∞; +∞)', '['+H.n(bot)+'; +∞)', '(−∞; '+H.n(top)+')', m*m-qv>top ? '(−∞; '+H.n(top)+') ∪ ['+H.n(m*m-qv)+'; +∞)' : '[0; +∞)')",
+  "F": "[x=>x*x-2*Math.abs(x), x=>-x*x+2*Math.abs(x), x=>x*Math.abs(x)-2*x, x=>2*x-x*Math.abs(x)]",
+  "names": "['y = x² − 2|x|','y = −x² + 2|x|','y = x·|x| − 2x','y = 2x − x·|x|']",
+  "o4": "[names[kind],names[(kind+1)%4],names[(kind+2)%4],names[(kind+3)%4]]",
+  "pts": "Array.from({length:49},(_,i)=>{const x=-3+i/8;return [x,F[kind](x)]}).filter(z=>Math.abs(z[1])<=4)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{rt} функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√x ≥ 0, сондықтан мәндер жиыны: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "{mf} функциясының мәндер жиынын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Функция жұп. t = |x| ≥ 0 деп, квадрат функцияның t ≥ 0 аралығындағы мәндерін табамыз: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "Функция бөліктеп берілген: {pw}. Мәндер жиынын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр бөліктің мәндерін жеке тауып, біріктіреміз: сол жақ (−∞; {top}), оң жақ [{bots}; +∞). Жауабы: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте қай функцияның графигі салынған?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = 1 және x = −1 нүктелеріндегі мәндерді тексереміз: {o4.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -4,
+     4
+    ],
+    "graphs": [
+     {
+      "points": "pts"
+     }
+    ]
+   }
+  }
+ ]
+}

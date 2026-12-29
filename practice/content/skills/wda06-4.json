@@ -1,0 +1,231 @@
+{
+ "id": "wda06-4",
+ "title": "Тригонометриялық функцияның кесіндідегі ең үлкен және ең кіші мәні",
+ "source": "Grade 10 textbooks, DA06.4",
+ "params": {
+  "A": {
+   "pick": [
+    2,
+    4,
+    6,
+    -2,
+    -4
+   ]
+  },
+  "cf": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "s1": {
+   "pick": [
+    [
+     -90,
+     180
+    ],
+    [
+     -180,
+     90
+    ],
+    [
+     30,
+     180
+    ],
+    [
+     -60,
+     90
+    ],
+    [
+     0,
+     135
+    ],
+    [
+     45,
+     180
+    ],
+    [
+     60,
+     240
+    ],
+    [
+     -45,
+     120
+    ],
+    [
+     120,
+     270
+    ],
+    [
+     -30,
+     150
+    ],
+    [
+     -90,
+     45
+    ]
+   ]
+  },
+  "s2": {
+   "pick": [
+    [
+     -90,
+     0
+    ],
+    [
+     30,
+     90
+    ],
+    [
+     0,
+     60
+    ],
+    [
+     -30,
+     60
+    ],
+    [
+     0,
+     90
+    ],
+    [
+     60,
+     150
+    ],
+    [
+     -60,
+     30
+    ],
+    [
+     90,
+     150
+    ]
+   ]
+  },
+  "s3": {
+   "pick": [
+    [
+     -30,
+     30
+    ],
+    [
+     -45,
+     0
+    ],
+    [
+     -45,
+     15
+    ],
+    [
+     -75,
+     -45
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     -75,
+     0
+    ],
+    [
+     -30,
+     15
+    ],
+    [
+     -45,
+     -15
+    ]
+   ]
+  },
+  "B": {
+   "pick": [
+    1,
+    2,
+    3,
+    6,
+    -2,
+    -3
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "VT": "(v)=>{const s=v<-1e-9?'−':'',a=Math.abs(v);if(a<1e-9)return '0';for(const [r,n] of [[1,''],[Math.SQRT2,'√2'],[Math.sqrt(3),'√3']]){for(const d of [1,2,3]){const k=a*d/r;if(Math.abs(k-Math.round(k))<1e-9){const K=Math.round(k);const top=n?(K==1?n:K+n):String(K);return s+(d==1?top:n?top+'/'+d:'('+K+'/'+d+')')}}}for(let k=1;k<=6;k++){const t=k==1?'':k;if(Math.abs(a-k*(2+Math.sqrt(3)))<1e-9)return s?'−'+2*k+' − '+t+'√3':2*k+' + '+t+'√3';if(Math.abs(a-k*(2-Math.sqrt(3)))<1e-9)return s?t+'√3 − '+2*k:2*k+' − '+t+'√3'}return s+Z(a)}",
+  "W": "(a,b)=>'ең үлкені '+VT(a)+', ең кішісі '+VT(b)",
+  "EX": "(f,a,b,crit)=>{const xs=[a,b];for(const c of crit)for(let n=-8;n<=8;n++){const x=c+180*n;if(x>a+1e-6&&x<b-1e-6)xs.push(x)}const v=xs.map(f);return [Math.max(...v),Math.min(...v)]}",
+  "R": "(d)=>d*Math.PI/180",
+  "SEG": "(s)=>'['+PI(s[0],180)+'; '+PI(s[1],180)+']'",
+  "OP": "(m,n,f,s,amp)=>{const a=f(s[0]),b=f(s[1]);return O(W(m,n),[W(Math.max(a,b),Math.min(a,b)),W(amp,-amp),W(n,m),W(m,0),W(amp,n),W(m,-amp),W(0,n),W(amp,0),W(2*amp,n)])}",
+  "name": "cf?'cos x':'sin x'",
+  "f1": "(d)=>A*(cf?Math.cos(R(d)):Math.sin(R(d)))",
+  "f": "(A<0?'−':'')+Math.abs(A)+name",
+  "g1": "SEG(s1)",
+  "e1": "EX(f1,s1[0],s1[1],cf?[0]:[90])",
+  "o": "OP(e1[0],e1[1],f1,s1,Math.abs(A))",
+  "mx": "VT(e1[0])",
+  "mn": "VT(e1[1])",
+  "f2": "(d)=>Math.sin(R(2*d-30))",
+  "g2": "SEG(s2)",
+  "e2": "EX((d)=>f2(d),s2[0],s2[1],[60,150])",
+  "o2": "OP(e2[0],e2[1],f2,s2,1)",
+  "mx2": "VT(e2[0])",
+  "mn2": "VT(e2[1])",
+  "f3": "(d)=>B*Math.tan(R(d+45))",
+  "g3": "SEG(s3)",
+  "bs": "(B<0?'−':'')+(Math.abs(B)==1?'':Math.abs(B))+'tg'",
+  "a3": "f3(s3[0])",
+  "b3": "f3(s3[1])",
+  "m3": "Math.max(a3,b3)",
+  "n3": "Math.min(a3,b3)",
+  "o3": "O(W(m3,n3),[W(n3,m3),W(Math.abs(B),-Math.abs(B)),W(m3,0),W(Math.abs(B),n3),W(m3,-m3),W(0,n3),W(m3+Math.abs(B),n3),W(m3,n3-Math.abs(B))])",
+  "mx3": "VT(m3)",
+  "mn3": "VT(n3)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {f} функциясының {g1} кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кесіндінің ұштарындағы мәндерді және ішіндегі y′ = 0 нүктелеріндегі мәндерді салыстырамыз: ең үлкені {mx}, ең кішісі {mn}."
+  },
+  {
+   "type": "text",
+   "text": "y = sin(2x − π/6) функциясының {g2} кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = 2cos(2x − π/6) = 0 нүктелерін және кесінді ұштарын тексереміз: ең үлкені {mx2}, ең кішісі {mn2}."
+  },
+  {
+   "type": "text",
+   "text": "y = {bs}(x + π/4) функциясының {g3} кесіндісіндегі ең үлкен және ең кіші мәндерін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Тангенс бұл кесіндіде бірсарынды, сондықтан ең үлкен және ең кіші мәндер ұштарында болады: ең үлкені {mx3}, ең кішісі {mn3}."
+  }
+ ]
+}

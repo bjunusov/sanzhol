@@ -1,0 +1,71 @@
+{
+ "id": "wve03-3",
+ "title": "Векторлық өрнекті ықшамдау және теңдікті тексеру",
+ "source": "Grade 10 textbooks, wve03-3",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "FR": "(x)=>{let d=1;while(d<60&&Math.abs(x*d-Math.round(x*d))>1e-7)d++;const n=Math.round(x*d);return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')}",
+  "L": "(co,nm)=>{let s='';co.forEach((c,i)=>{if(Math.abs(c)<1e-9)return;const a=Math.abs(c),t=(Math.abs(a-1)<1e-9?'':FR(a))+nm[i]+'\\u20d7';s+=s===''?(c<0?'−':'')+t:(c<0?' − ':' + ')+t});return s===''?'0\\u20d7':s}",
+  "V": "(a,b)=>a+b+'\\u20d7'",
+  "CH": "(k)=>{const p=SH(['A','B','C','D','E','F','K','M','N','P']).slice(0,k+1);const t=[];for(let i=0;i<k;i++){const a=p[i],b=p[i+1];t.push(i>0&&Math.random()<0.45?{s:-1,v:V(b,a),w:V(a,b)}:{s:1,v:V(a,b),w:V(a,b)})}const q=SH(t);if(q[0].s<0){const j=q.findIndex(x=>x.s>0);[q[0],q[j]]=[q[j],q[0]]}let x=q[0].v;q.slice(1).forEach(z=>x+=(z.s>0?' + ':' − ')+z.v);const a=p[0],b=p[k];return {x:x,ch:t.map(z=>z.w).join(' + '),o:U(V(a,b),[V(b,a),V(p[1],b),V(a,p[k-1]),V(p[1],p[2]),'0\\u20d7',V(p[2],a)])}}",
+  "a": "CH(PK([3,4]))",
+  "b": "CH(5)",
+  "u": "(()=>{const p=SH(['A','B','C','D','E','K','M','N']),[a,b,c,e]=p;const z=PK([{q:V(a,b)+' + x⃗ + '+V(c,e)+' = '+V(a,e),r:V(b,c),w:[V(c,b),V(a,c),V(b,e),V(e,a)]},{q:V(a,b)+' + '+V(b,c)+' + x⃗ = '+V(a,e),r:V(c,e),w:[V(e,c),V(a,c),V(b,e),V(e,a)]},{q:'x⃗ − '+V(b,a)+' = '+V(a,c),r:V(b,c)==='' ?'':'0',w:[]},{q:V(a,c)+' − '+V(b,c)+' + x⃗ = '+V(a,e),r:V(b,e),w:[V(e,b),V(c,e),V(a,b),V(e,c)]}].filter(z=>z.w.length));return {q:z.q,o:U(z.r,z.w)}})()",
+  "m": "PK([{s:'OABC тетраэдрінде M және N — сәйкесінше OB және OC қырларының орталары. Қай теңдік ақиқат?',a:'MN⃗ = (1/2)(OC⃗ − OB⃗)',w:['MN⃗ = (1/2)(OB⃗ − OC⃗)','MN⃗ = OC⃗ − OB⃗','MN⃗ = (1/2)(OB⃗ + OC⃗)','MN⃗ = 2BC⃗'],e:'MN⃗ = ON⃗ − OM⃗ = (1/2)OC⃗ − (1/2)OB⃗.'},{s:'ABCD параллелограмы және кеңістіктің кез келген X нүктесі берілген. Қай теңдік ақиқат?',a:'XA⃗ − XB⃗ = XD⃗ − XC⃗',w:['XA⃗ − XB⃗ = XC⃗ − XD⃗','XA⃗ + XB⃗ = XC⃗ + XD⃗','XA⃗ − XD⃗ = XC⃗ − XB⃗','XA⃗ + XB⃗ = XD⃗ − XC⃗'],e:'XA⃗ − XB⃗ = BA⃗, XD⃗ − XC⃗ = CD⃗, ал BA⃗ = CD⃗.'},{s:'ABCD параллелограмының AC диагоналінде AM = MN = NC болатын M, N нүктелері алынған. Қай теңдік ақиқат?',a:'MD⃗ = BN⃗',w:['MD⃗ = NB⃗','MD⃗ = DN⃗','AN⃗ = CM⃗','AM⃗ = BN⃗'],e:'O — диагональдардың ортасы, ол MN мен BD-ны қақ бөледі, сондықтан BNDM — параллелограмм.'},{s:'ABCDA₁B₁C₁D₁ параллелепипеді және кез келген O нүктесі берілген. Қай теңдік ақиқат?',a:'OA⃗ − OD⃗ = OB₁⃗ − OC₁⃗',w:['OA⃗ − OD⃗ = OC₁⃗ − OB₁⃗','OA⃗ + OD⃗ = OB₁⃗ + OC₁⃗','OA⃗ − OB₁⃗ = OC₁⃗ − OD⃗','OA⃗ − OD⃗ = OB₁⃗ − OD₁⃗'],e:'OA⃗ − OD⃗ = DA⃗, OB₁⃗ − OC₁⃗ = C₁B₁⃗, ал DA⃗ = C₁B₁⃗.'},{s:'ABCD пирамидасында P, Q, R, T — сәйкесінше AB, BC, CD, AD қырларының орталары. PQ⃗ = TR⃗ теңдігін қалай негіздейміз?',a:'PQ⃗ = (1/2)AC⃗ және TR⃗ = (1/2)AC⃗',w:['PQ⃗ = (1/2)BD⃗ және TR⃗ = (1/2)BD⃗','PQ⃗ = AC⃗ және TR⃗ = AC⃗','PQ⃗ = (1/2)AB⃗ және TR⃗ = (1/2)CD⃗','PQ⃗ = (1/2)CA⃗ және TR⃗ = (1/2)AC⃗'],e:'PQ — ABC үшбұрышының, TR — ADC үшбұрышының орта сызығы.'}])",
+  "mo": "U(m.a,m.w)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: {a.x}",
+   "options": [
+    "{a.o.0}",
+    "{a.o.1}",
+    "{a.o.2}",
+    "{a.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Азайтуды қосуға ауыстырып (−XY⃗ = YX⃗), тізбектейміз: {a.ch} = {a.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңдар: {b.x}",
+   "options": [
+    "{b.o.0}",
+    "{b.o.1}",
+    "{b.o.2}",
+    "{b.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Азайтуды қосуға ауыстырып (−XY⃗ = YX⃗), тізбектейміз: {b.ch} = {b.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "{u.q} теңдігі орындалады. x⃗ векторын табыңдар.",
+   "options": [
+    "{u.o.0}",
+    "{u.o.1}",
+    "{u.o.2}",
+    "{u.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Белгілі қосылғыштарды үшбұрыш ережесімен біріктіреміз: x⃗ = {u.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "{m.s}",
+   "options": [
+    "{mo.0}",
+    "{mo.1}",
+    "{mo.2}",
+    "{mo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{m.e}"
+  }
+ ]
+}

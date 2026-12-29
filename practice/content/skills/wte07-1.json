@@ -1,0 +1,203 @@
+{
+ "id": "wte07-1",
+ "title": "Біртекті теңдеуді cos x дәрежесіне бөліп шешу",
+ "source": "Grade 10 textbooks, wte07-1",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    -1,
+    -2,
+    -3,
+    -4,
+    -5,
+    -7
+   ]
+  },
+  "t1": {
+   "pick": [
+    1,
+    -1,
+    2,
+    -2,
+    3,
+    -3
+   ]
+  },
+  "q": {
+   "pick": [
+    [
+     1,
+     2
+    ],
+    [
+     -1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     -3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     -4,
+     1
+    ]
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    -2,
+    3,
+    -3,
+    4,
+    -4
+   ]
+  },
+  "m": {
+   "pick": [
+    {
+     "n": 1,
+     "d": 1,
+     "c": [
+      1,
+      4
+     ]
+    },
+    {
+     "n": 3,
+     "d": 1,
+     "c": [
+      1,
+      3
+     ]
+    },
+    {
+     "n": 1,
+     "d": 3,
+     "c": [
+      1,
+      6
+     ]
+    }
+   ]
+  }
+ },
+ "where": [
+  "(x=>{const g=(p,q)=>q?g(q,p%q):p;return g(x,Math.abs(b))===1;})(a)",
+  "Math.abs(b)!==a",
+  "t1!==q[0]/q[1]"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}",
+  "Q": "(n,d)=>{if(d===undefined)d=1;if(d<0){n=-n;d=-d;}const g=G(n,d);return [n/g,d/g];}",
+  "add": "(a,b)=>Q(a[0]*b[1]+b[0]*a[1],a[1]*b[1])",
+  "neg": "a=>[-a[0],a[1]]",
+  "val": "a=>a[0]/a[1]",
+  "P": "a=>{const n=a[0],d=a[1];if(n===0)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "Pn": "p=>(p[0]===1?'':p[0])+'πn'+(p[1]===1?'':'/'+p[1])",
+  "X": "(c,p)=>({t:'x = '+(c[0]===0?'':P(c)+' + ')+Pn(p),f:[[val(c),val(p)]]})",
+  "PM": "(c,p)=>({t:'x = ±'+P([Math.abs(c[0]),c[1]])+' + '+Pn(p),f:[[val(c),val(p)],[-val(c),val(p)]]})",
+  "R": "(t,f)=>({t:t,f:f})",
+  "SUB": "(a,b)=>{const k=a[1]/b[1],m=(a[0]-b[0])/b[1];return Math.abs(k-Math.round(k))<1e-9&&Math.abs(m-Math.round(m))<1e-9;}",
+  "J": "(...os)=>{const l=os.filter((o,i)=>!os.some((q,j)=>j!==i&&o.f.every(a=>q.f.some(b=>SUB(a,b)))&&(j<i||!q.f.every(a=>o.f.some(b=>SUB(a,b))))));return {t:l.map(o=>o.t).join('; '),f:[].concat(...l.map(o=>o.f))};}",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "TERM": "(c,s)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1&&s?'':Math.abs(c))+(s?(Math.abs(c)===1||s==='t'?'':' ')+s:'')",
+  "ATG": "(t,per)=>{per=per||1;const n=t[0],d=t[1];if(d===1&&Math.abs(n)===1)return X([n,4],[1,1]);return R('x = '+(n<0?'−':'')+'arctg('+(d===1?Math.abs(n):'('+Math.abs(n)+'/'+d+')')+') + πn',[[Math.atan(n/d)/Math.PI,per]]);}",
+  "LEAD": "(c,s)=>(c<0?'−':'')+(Math.abs(c)===1?'':Math.abs(c)+' ')+s",
+  "e1": "a+'sin x'+TERM(b,'cos x')+' = 0'",
+  "lo": "U(ATG(Q(-b,a)),[ATG(Q(b,a)),ATG(Q(-a,b)),ATG(Q(a,b)),R('x = '+(-b*a<0?'−':'')+'arctg('+(Q(-b,a)[1]===1?Math.abs(Q(-b,a)[0]):'('+Math.abs(Q(-b,a)[0])+'/'+Q(-b,a)[1]+')')+') + 2πn',[[Math.atan(-b/a)/Math.PI,2]])])",
+  "qa": "q[1]",
+  "qb": "-(q[1]*t1+q[0])",
+  "qc": "q[0]*t1",
+  "e2": "LEAD(qa,'sin² x')+TERM(qb,'sin x·cos x')+TERM(qc,'cos² x')+' = 0'",
+  "T1": "[t1,1]",
+  "qo": "U(J(ATG(T1),ATG(q)),[J(ATG([-t1,1]),ATG([-q[0],q[1]])),J(ATG(T1),ATG([-q[0],q[1]])),J(ATG([-t1,1]),ATG(q)),J(ATG(T1),ATG(Q(q[1],q[0]))),ATG(q),ATG(T1)])",
+  "e3": "LEAD(m.d,'sin³ x')+TERM(-m.d*r,'sin² x·cos x')+TERM(-m.n,'sin x·cos² x')+TERM(m.n*r,'cos³ x')+' = 0'",
+  "mt": "m.n===1&&m.d===1?'±1':m.n===3?'±√3':'±(√3)/3'",
+  "co": "U(J(ATG([r,1]),PM(m.c,[1,1])),[J(ATG([-r,1]),PM(m.c,[1,1])),PM(m.c,[1,1]),J(ATG([r,1]),X(m.c,[1,1])),J(ATG([r,1]),PM(add([1,2],neg(m.c)),[1,1])),J(ATG([r,1]),PM(m.c,[2,1])),J(ATG([1,r]),PM(m.c,[1,1])),ATG([r,1])])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {e1} (n — бүтін сан).",
+   "options": [
+    "{lo.0}",
+    "{lo.1}",
+    "{lo.2}",
+    "{lo.3}"
+   ],
+   "answerIndex": "OK(lo)",
+   "explain": "cos x ≠ 0, сондықтан екі жағын cos x-ке бөлеміз: {a}tg x + ({b}) = 0. Жауабы: {lo.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {e2} (n — бүтін сан).",
+   "options": [
+    "{qo.0}",
+    "{qo.1}",
+    "{qo.2}",
+    "{qo.3}"
+   ],
+   "answerIndex": "OK(qo)",
+   "explain": "Екі жағын cos² x-ке бөліп, tg x-ке қатысты квадрат теңдеу аламыз. Жауабы: {qo.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {e3} (n — бүтін сан).",
+   "options": [
+    "{co.0}",
+    "{co.1}",
+    "{co.2}",
+    "{co.3}"
+   ],
+   "answerIndex": "OK(co)",
+   "explain": "cos³ x-ке бөлеміз, содан кейін топтап көбейткіштерге жіктейміз: tg x = {r} немесе tg x = {mt}. Жауабы: {co.0}."
+  }
+ ]
+}

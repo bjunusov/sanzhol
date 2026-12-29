@@ -1,0 +1,179 @@
+{
+ "id": "wfg04-4",
+ "title": "Функциялардың қосындысы, көбейтіндісі және бөліндісінің анықталу облысын табу",
+ "source": "Grade 10 textbooks, wfg04-4",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "w": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "op": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "cc": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "d>c"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;if(lp&&i==j)out.push('{'.length&&'｛'+Q(c[li])+'｝');else{const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R)}i=j+1}return out.join(' ∪ ')||'∅'}",
+  "F": "X(-a)",
+  "G": "X(b)",
+  "opn": "['f(x) + g(x)','f(x) · g(x)'][op]",
+  "cr": "[-a,b]",
+  "base": "DOM(x=>x>=-a,[-a])",
+  "o1": "[base, DOM(x=>x>=-a&&Math.abs(x-b)>1e-9,cr), DOM(x=>x>-a,[-a]), '(−∞; +∞)']",
+  "o2": "[DOM(x=>x>=-a&&Math.abs(x-b)>1e-9,cr), base, DOM(x=>x>-a,[-a]), DOM(x=>Math.abs(x-b)>1e-9,[b])]",
+  "o3": "[DOM(x=>x>-a,[-a]), base, DOM(x=>x>=-a&&Math.abs(x-b)>1e-9,cr), DOM(x=>x>-a&&Math.abs(x-b)>1e-9,cr)]",
+  "C": "X(c)",
+  "E": "P([[-1,'x'],[d,'']])",
+  "cr2": "[c,d]",
+  "q": "['f(x) + g(x)','f(x) : g(x)','g(x) : f(x)'][w+op]",
+  "lc": "w+op==2",
+  "rc": "w+op==1",
+  "o4": "[DOM(x=>(lc?x>c:x>=c)&&(rc?x<d:x<=d),cr2), DOM(x=>x>=c&&x<=d,cr2), DOM(x=>(rc?x>c:x>=c)&&(lc?x<d:x<=d),cr2), DOM(x=>x>c&&x<d,cr2)]",
+  "o4b": "[o4[0], w+op==0?DOM(x=>x>c&&x<=d,cr2):o4[1], w+op==0?DOM(x=>x>=c&&x<d,cr2):o4[2], w+op==0?o4[3]:DOM(x=>x>=c,[c])]",
+  "SQ": "X(cc)",
+  "ZF": "X(-b)",
+  "EE": "P([[-1,'x'],[d,'']])",
+  "o8": "[DOM(x=>x<d-1e-9,[d,-b]), DOM(x=>x<=d+1e-9,[d,-b]), DOM(x=>x<d-1e-9&&Math.abs(x+b)>1e-9,[d,-b]), DOM(x=>x<=d+1e-9&&Math.abs(x+b)>1e-9,[d,-b])]",
+  "o9": "[o8[2], o8[0], o8[3], o8[1]]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = √({F}), g(x) = {G}. {opn} функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "D(f): x ≥ −{a}, D(g): барлық нақты сандар. Қиылысуы: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = √({F}), g(x) = {G}. f(x) : g(x) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "D(f) мен D(g)-ны қиылыстырып, g(x) = 0 болатын x = {b} мәнін шығарамыз."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = √({C}), g(x) = √({E}). {q} функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o4b.0}",
+    "{o4b.1}",
+    "{o4b.2}",
+    "{o4b.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "D(f): x ≥ {c}, D(g): x ≤ {d}. Қиылысуын алып, бөлгіш нөлге тең болатын нүкте болса, оны шығарамыз: {o4b.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = √x · √(x − 1) және g(x) = √(x(x − 1)). Төмендегі жиындардың қайсысында қарастырғанда f мен g тең функциялар болады?",
+   "options": [
+    "натурал сандар жиынында",
+    "нақты сандар жиынында",
+    "теріс емес нақты сандар жиынында",
+    "бүтін сандар жиынында"
+   ],
+   "answerIndex": "0",
+   "explain": "g(0) = 0 анықталған, ал f(0) анықталмаған; теріс сандарда да солай. Натурал x үшін екі функцияның анықталу облыстары да, мәндері де бірдей."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = √x · √({SQ}) және g(x) = √(x({SQ})). f мен g функциялары қай жиында тең болады?",
+   "options": [
+    "[{cc}; +∞)",
+    "(−∞; +∞)",
+    "[0; +∞)",
+    "(−∞; 0] ∪ [{cc}; +∞)"
+   ],
+   "answerIndex": "0",
+   "explain": "D(f): x ≥ {cc}, ал D(g): x ≤ 0 немесе x ≥ {cc}. Екеуі де анықталған [{cc}; +∞) жиынында мәндері бірдей."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = √({F}), g(x) = {G}. g(x) : f(x) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f(x) бөлімде тұр, сондықтан {F} > 0."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = ({ZF})√({EE}), g(x) = √({EE}). f(x) : g(x) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o8.0}",
+    "{o8.1}",
+    "{o8.2}",
+    "{o8.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлгіш g(x) нөлге тең болмауы керек: x < {d}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = ({ZF})√({EE}), g(x) = √({EE}). g(x) : f(x) функциясының анықталу облысын табыңдар.",
+   "options": [
+    "{o9.0}",
+    "{o9.1}",
+    "{o9.2}",
+    "{o9.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f(x) ≠ 0 болуы керек: x < {d} және x ≠ −{b}."
+  }
+ ]
+}

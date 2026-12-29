@@ -1,0 +1,182 @@
+{
+ "id": "wcb07-1",
+ "title": "Екімүшенің дәрежесін жіктеу",
+ "source": "Grade 10 textbooks, CB07-1",
+ "params": {
+  "n": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    4
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    4,
+    6
+   ]
+  },
+  "v": {
+   "pick": [
+    {
+     "x": "x",
+     "y": "y"
+    },
+    {
+     "x": "a",
+     "y": "b"
+    },
+    {
+     "x": "m",
+     "y": "n"
+    },
+    {
+     "x": "c",
+     "y": "d"
+    }
+   ]
+  },
+  "i": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "n2": {
+   "int": [
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p!=q",
+  "i<j"
+ ],
+ "derive": {
+  "POLY": "(p,q,n,x,y,mode)=>{const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};const U=(e)=>e===0?'':e===1?'':String(e).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');const V=(v,e)=>e===0?'':v+U(e);let s='';for(let k=0;k<=n;k++){let c=(mode==='nobin'&&k>0&&k<n?1:C(n,k))*(mode==='nopow'?(k===n?q:p):Math.pow(p,n-k)*Math.pow(q,k));if(mode==='sign')c=Math.abs(c);if(mode==='alt')c=(k%2?-1:1)*Math.abs(c);const a=Math.abs(c);const t=V(x,n-k)+(y?V(y,k):'');const body=(a===1&&t?'':String(a))+t;s+=k===0?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}return s}",
+  "B": "(p,q,x,y,n)=>'('+(p===1?'':p)+x+(q<0?' − ':' + ')+(Math.abs(q)===1&&y?'':Math.abs(q))+y+')'+'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "e1": "B(1,a,v.x,'',n)",
+  "c1": "POLY(1,a,n,v.x,'')",
+  "c1a": "POLY(1,a,n,v.x,'','nobin')",
+  "c1b": "POLY(1,a,n,v.x,'','nopow')",
+  "c1c": "POLY(1,-a,n,v.x,'')",
+  "e2": "B(1,-h,v.x,v.y,m)",
+  "c2": "POLY(1,-h,m,v.x,v.y)",
+  "c2a": "POLY(1,-h,m,v.x,v.y,'sign')",
+  "c2b": "POLY(1,-h,m,v.x,v.y,'nobin')",
+  "c2c": "POLY(1,-h,m,v.x,v.y,'nopow')",
+  "e3": "B(p,-q,v.x,v.y,3)",
+  "c3": "POLY(p,-q,3,v.x,v.y)",
+  "c3a": "POLY(p,-q,3,v.x,v.y,'sign')",
+  "c3b": "POLY(p,-q,3,v.x,v.y,'nopow')",
+  "c3c": "POLY(p,-q,3,v.x,v.y,'nobin')",
+  "e4": "B(1,h,v.x,'',j)",
+  "pw": "j-i===1?'':'⁰¹²³⁴⁵⁶⁷⁸⁹'[j-i]",
+  "co": "C(j,i)*h**i",
+  "cj": "C(j,i)",
+  "hp": "h**i",
+  "e5": "B(p,-q,v.x,v.y,n2)",
+  "c5": "POLY(p,-q,n2,v.x,v.y)",
+  "c5a": "POLY(p,-q,n2,v.x,v.y,'sign')",
+  "c5b": "POLY(p,-q,n2,v.x,v.y,'nopow')",
+  "c5c": "POLY(p,-q,n2,v.x,v.y,'nobin')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Екімүшені жіктеңіз: {e1}",
+   "options": [
+    "{c1}",
+    "{c1a}",
+    "{c1b}",
+    "{c1c}"
+   ],
+   "answerIndex": "0",
+   "explain": "Коэффициенттер Паскаль үшбұрышынан алынады, {a} санының дәрежесі бірге артып отырады."
+  },
+  {
+   "type": "text",
+   "text": "Жақшаны ашыңыз: {e2}",
+   "options": [
+    "{c2}",
+    "{c2a}",
+    "{c2b}",
+    "{c2c}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екінші мүше теріс, сондықтан таңбалар кезектеседі: {c2}."
+  },
+  {
+   "type": "text",
+   "text": "Көпмүше түрінде жазыңыз: {e3}",
+   "options": [
+    "{c3}",
+    "{c3a}",
+    "{c3b}",
+    "{c3c}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші мүшенің {p} коэффициенті де дәрежеге шығарылады: {c3}."
+  },
+  {
+   "type": "number",
+   "text": "{e4} жіктелуінде {v.x}{pw} бар мүшенің коэффициентін табыңыз.",
+   "fields": [
+    {
+     "answer": "co"
+    }
+   ],
+   "explain": "C({j}, {i}) · {h} санының {i}-дәрежесі = {cj} · {hp} = {co}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "cj",
+     "msg": "Екінші мүшенің дәрежесін ({hp}) ескеру керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Көпмүше түрінде жазыңыз: {e5}",
+   "options": [
+    "{c5}",
+    "{c5a}",
+    "{c5b}",
+    "{c5c}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі коэффициент те дәрежеге шығарылып, Паскаль үшбұрышының сандарына көбейтіледі: {c5}."
+  }
+ ]
+}

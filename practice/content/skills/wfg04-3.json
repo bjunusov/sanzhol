@@ -1,0 +1,157 @@
+{
+ "id": "wfg04-3",
+ "title": "Бірнеше шарты бар функцияның анықталу облысын табу",
+ "source": "Grade 10 textbooks, wfg04-3",
+ "params": {
+  "a": {
+   "int": [
+    -7,
+    9
+   ]
+  },
+  "r1": {
+   "int": [
+    -7,
+    9
+   ]
+  },
+  "r2": {
+   "int": [
+    -7,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "cs": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "r1<r2",
+  "a!=r1",
+  "a!=r2",
+  "a!=0",
+  "r1!=0",
+  "r2!=0",
+  "b!=c",
+  "p!=j"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;if(lp&&i==j)out.push('{'.length&&'｛'+Q(c[li])+'｝');else{const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R)}i=j+1}return out.join(' ∪ ')||'∅'}",
+  "Fq": "P([[1,'x²'],[-(r1+r2),'x'],[r1*r2,'']])",
+  "U": "X(a)",
+  "cr": "[a,r1,r2]",
+  "nz": "x=>Math.abs((x-r1)*(x-r2))>1e-9",
+  "po": "x=>(x-r1)*(x-r2)>1e-9",
+  "o1": "[DOM(x=>x>=a&&nz(x),cr), DOM(x=>x>=a,[a]), DOM(x=>x>=a&&po(x),cr), DOM(x=>x<=a&&nz(x),cr)]",
+  "M": "k*m",
+  "top": "P([[-k,'x'],[k*m,'']])",
+  "o2": "[DOM(x=>x<=m&&po(x),[m,r1,r2]), DOM(x=>x<=m&&nz(x),[m,r1,r2]), DOM(po,[r1,r2]), DOM(x=>x>=m&&po(x),[m,r1,r2])]",
+  "C": "c*c",
+  "cr3": "[-c,c,b]",
+  "o3": "[DOM(x=>x*x>=c*c-1e-9&&x<b-1e-9,cr3), DOM(x=>x*x>=c*c-1e-9&&x<=b+1e-9,cr3), DOM(x=>x>=c&&x<b-1e-9,cr3), DOM(x=>x*x>=c*c-1e-9&&x!=b,cr3)]",
+  "q": "p*j",
+  "B": "'(−'+Q(j)+'; 0)'",
+  "a0": "'−'+Q(j)",
+  "Z1": "Q(r1)",
+  "Z2": "Q(r2)",
+  "kind": "['сандық кесінді','бір ғана сан','бос жиын','сандық сәуле']",
+  "o4": "['(−'+Q(j)+'; 0)', 'a = −'+Q(j), '(−∞; −'+Q(j)+')', '[0; +∞)']",
+  "what": "['сандық кесінді','бір ғана сан','бос жиын','сандық сәуле'][cs]",
+  "ask": "cs==1?'мәнін табыңдар':'барлық мәндерін табыңдар'",
+  "pv": "[['(−'+Q(j)+'; 0)','(−∞; −'+Q(j)+')','(0; +∞)','(−'+Q(p)+'; 0)'],['a = −'+Q(j),'a = '+Q(j),'a = −'+Q(p),'a = 0'],['(−∞; −'+Q(j)+')','(−∞; −'+Q(j)+']','(−'+Q(j)+'; 0)','(−'+Q(j)+'; +∞)'],['[0; +∞)','(0; +∞)','(−'+Q(j)+'; +∞)','(−∞; 0]']][cs]",
+  "why": "['Кесінді үшін a < 0 және −'+q+' : a > '+p+', яғни −'+j+' < a < 0.','Жалғыз нүкте x = '+p+': a · '+p+' + '+q+' = 0.','Бос жиын үшін a < 0 және −'+q+' : a < '+p+', яғни a < −'+j+'.','a ≥ 0 болса x ≥ '+p+' үшін ax + '+q+' > 0, облыс — сәуле; a < 0 болса сәуле шықпайды.'][cs]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({U}) : ({Fq}).",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі шарт: {U} ≥ 0 және {Fq} ≠ 0, яғни x ≠ {Z1}, x ≠ {Z2}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({top}) : √({Fq}).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{top} ≥ 0, яғни x ≤ {m}; ал {Fq} > 0, яғни x < {Z1} не x > {Z2}. Қиылысуын аламыз."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √(x² − {C}) + 1 : √({b} − x).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x² ≥ {C} және {b} − x > 0 шарттарын біріктіреміз."
+  },
+  {
+   "type": "text",
+   "text": "y = √(x − {p}) + √(ax + {q}) функциясының анықталу облысы {what} болатын a параметрінің {ask}.",
+   "options": [
+    "{pv.0}",
+    "{pv.1}",
+    "{pv.2}",
+    "{pv.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x ≥ {p} және ax + {q} ≥ 0 шарттарын қатар қарастырамыз. {why}"
+  }
+ ]
+}

@@ -1,0 +1,243 @@
+{
+ "id": "wfg07-4",
+ "title": "Бірнеше түрлендіруді қатар қолданып график салу",
+ "source": "Grade 10 textbooks, wfg07-4",
+ "params": {
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "t": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "m": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "n": {
+   "pick": [
+    -3,
+    -2,
+    1,
+    2,
+    3
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    -2,
+    0.5,
+    -0.5
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "j": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4
+   ]
+  },
+  "d": {
+   "pick": [
+    -5,
+    -3,
+    -1,
+    1,
+    4,
+    5
+   ]
+  },
+  "u": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "v": {
+   "int": [
+    -5,
+    5
+   ]
+  },
+  "g": {
+   "pick": [
+    2,
+    3,
+    -2,
+    -3
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(m)!=Math.abs(n)",
+  "u!=0",
+  "v!=0",
+  "b!=Math.abs(j)",
+  "Math.abs(j)!=Math.abs(d)",
+  "Math.abs(m)!=Math.abs(d)"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
+  "K": "(v)=>Math.abs(v)<1e-9?'':(v>0?' + ':' − ')+Q(Math.abs(v))",
+  "rg": "(()=>{const top=Math.min(Math.sqrt(8-t*m),(8-s*n)/k),o=[];for(let i=0;i<=36;i++){const q=top*i/36;o.push([m+t*q*q,s*k*q+n])}return o})()",
+  "ax": "m+t",
+  "ay": "n+s*k",
+  "one": "k==1?'':k",
+  "rf": "(S,T,M,N)=>'y = '+(S<0?'−':'')+one+'√('+(T>0?X(M):(M==0?'−x':(M>0?D(M)+' − x':'−x − '+D(-M))))+')'+K(N)",
+  "R": "[rf(s,t,m,n), rf(-s,t,m,n), rf(s,t,-m,n), rf(s,-t,m,n)]",
+  "B": "b*j",
+  "IN": "P([[b,'x'],[b*j,'']])",
+  "J": "Math.abs(j)",
+  "dirx": "j>0?'солға':'оңға'",
+  "opp": "j>0?'оңға':'солға'",
+  "BJ": "Math.abs(b*j)",
+  "DD": "K(d)",
+  "XJ": "X(-j)",
+  "ud": "d>0?'жоғары':'төмен'",
+  "AD": "Math.abs(d)",
+  "du": "d>0?'төмен':'жоғары'",
+  "sh": "(h,l,e)=>'Ox осі бойымен '+b+' есе сығу, '+h+' бірлік '+l+', '+AD+' бірлік '+e",
+  "SQ": "[sh(J,dirx,ud), sh(BJ,dirx,ud), sh(J,opp,ud), sh(J,dirx,du)]",
+  "pg": "(()=>{const r=Math.sqrt((a>0?8-n:8+n)/Math.abs(a)),lo=Math.max(-8,m-r),hi=Math.min(8,m+r),o=[];for(let i=0;i<=36;i++){const x=lo+(hi-lo)*i/36;o.push([x,Math.max(-8,Math.min(8,a*(x-m)*(x-m)+n))])}return o})()",
+  "px": "m+(Math.abs(a)<1?2:1)",
+  "py": "n+a*(Math.abs(a)<1?4:1)",
+  "pf": "(A,M,N)=>'y = '+(A<0?'−':'')+(Math.abs(A)==0.5?'(1/2)':Math.abs(A))+'('+X(M)+')²'+K(N)",
+  "Pq": "[pf(a,m,n), pf(-a,m,n), pf(a,-m,n), pf(1/a,m,n)]",
+  "pt": "(x,y)=>'('+D(x)+'; '+D(y)+')'",
+  "G": "'y = '+D(g)+'f('+X(-j)+')'+K(d)",
+  "V": "[pt(u-j,g*v+d), pt(u+j,g*v+d), pt(u-j,g*(v+d)), pt(u-j,v+d)]",
+  "M0": "pt(u,v)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте y = √x функциясын түрлендіру арқылы алынған график берілген. Оның формуласын табыңдар.",
+   "options": [
+    "{R.0}",
+    "{R.1}",
+    "{R.2}",
+    "{R.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "График ({m}; {n}) нүктесінен басталады және ({ax}; {ay}) нүктесінен өтеді: {R.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "rg"
+     }
+    ],
+    "points": [
+     {
+      "x": "m",
+      "y": "n"
+     },
+     {
+      "x": "ax",
+      "y": "ay"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте y = x² параболасын түрлендіру арқылы алынған график берілген. Оның формуласын табыңдар.",
+   "options": [
+    "{Pq.0}",
+    "{Pq.1}",
+    "{Pq.2}",
+    "{Pq.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төбесі ({m}; {n}), ал ({px}; {py}) нүктесі коэффициентті анықтайды: {Pq.0}.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "pg"
+     }
+    ],
+    "points": [
+     {
+      "x": "m",
+      "y": "n"
+     },
+     {
+      "x": "px",
+      "y": "py"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = √x графигінен y = √({IN}){DD} графигін қандай түрлендірулер арқылы алуға болады?",
+   "options": [
+    "{SQ.0}",
+    "{SQ.1}",
+    "{SQ.2}",
+    "{SQ.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен коэффициентті жақшаның сыртына шығарамыз: √({b}({XJ})). Сондықтан жылжыту {J} бірлікке орындалады."
+  },
+  {
+   "type": "text",
+   "text": "{M0} нүктесі y = f(x) графигіне тиісті. {G} графигіне қай нүкте тиісті болады?",
+   "options": [
+    "{V.0}",
+    "{V.1}",
+    "{V.2}",
+    "{V.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Абсцисса аргументтегі {j} санына кері бағытта жылжиды, ал ордината алдымен {g} санына көбейтіліп, содан кейін жылжиды: {V.0}."
+  }
+ ]
+}

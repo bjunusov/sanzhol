@@ -1,0 +1,152 @@
+{
+ "id": "wdr10-3",
+ "title": "Тригонометриялық функцияның екінші туындысын табу",
+ "source": "Grade 10 textbooks, wdr10-3",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "K": "(k,r)=>{if(k===0)return '0';const m=Math.abs(k);return (k<0?'−':'')+(m===1?'':M(m)+(/^(sin|cos|tg|ctg|arc)/.test(r)?' ':''))+r}",
+  "kx": "k+'x'",
+  "k2": "k*k",
+  "A": "['−'+k2+' sin '+kx, k2+' sin '+kx, '−'+k+' sin '+kx, k+' cos '+kx]",
+  "B": "['−'+k2+' cos '+kx, k2+' cos '+kx, '−'+k+' cos '+kx, '−'+k+' sin '+kx]",
+  "C": "[K(2*k2,'cos '+2*k+'x'), K(-2*k2,'cos '+2*k+'x'), K(k,'sin '+2*k+'x'), K(2*k,'cos '+2*k+'x')]",
+  "D": "[K(-2*k2,'cos '+2*k+'x'), K(2*k2,'cos '+2*k+'x'), K(-k,'sin '+2*k+'x'), K(-2*k,'cos '+2*k+'x')]",
+  "T": "[2*k2+' sin '+kx+' : cos³ '+kx, '−'+2*k2+' sin '+kx+' : cos³ '+kx, k+' : cos² '+kx, 2*k+' sin '+kx+' : cos³ '+kx]",
+  "R": "['−'+2*k*k2+'x : (1 + '+k2+'x²)²', 2*k*k2+'x : (1 + '+k2+'x²)²', k+' : (1 + '+k2+'x²)', '−'+2*k+'x : (1 + '+k2+'x²)²']",
+  "Q": "['2 : (1 + x²)²', '−2x : (1 + x²)²', '1 : (1 + x²) + x : (1 + x²)', '2 : (1 + x²)']",
+  "E": "['y″ + '+k2+'y = 0', 'y″ − '+k2+'y = 0', 'y″ + '+k+'y = 0', 'y″ + y = 0']",
+  "G": "['y″ + y = 2 cos x', 'y″ − y = 2 cos x', 'y″ + y = −2 sin x', 'y″ + y = 0']",
+  "H": "['y″ + y = −2 sin x', 'y″ + y = 2 sin x', 'y″ − y = −2 sin x', 'y″ + y = 2 cos x']",
+  "k3": "2*k"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = sin {kx} функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{A.0}",
+    "{A.1}",
+    "{A.2}",
+    "{A.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {k} cos {kx}, f″ = −{k2} sin {kx}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = cos {kx} функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{B.0}",
+    "{B.1}",
+    "{B.2}",
+    "{B.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = −{k} sin {kx}, f″ = −{k2} cos {kx}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = sin² {kx} болса, f″(x) неге тең?",
+   "options": [
+    "{C.0}",
+    "{C.1}",
+    "{C.2}",
+    "{C.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {k} sin {k3}x, f″ = {C.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = cos² {kx} болса, f″(x) неге тең?",
+   "options": [
+    "{D.0}",
+    "{D.1}",
+    "{D.2}",
+    "{D.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = −{k} sin {k3}x, f″ = {D.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = tg {kx} функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{T.0}",
+    "{T.1}",
+    "{T.2}",
+    "{T.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {k} : cos² {kx}. Мұны тағы бір рет дифференциалдаймыз."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = arctg {kx} болса, f″(x) неге тең?",
+   "options": [
+    "{R.0}",
+    "{R.1}",
+    "{R.2}",
+    "{R.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {k} : (1 + {k2}x²), оны бөлшек ретінде тағы дифференциалдаймыз."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x · arctg x болса, f″(x) неге тең?",
+   "options": [
+    "{Q.0}",
+    "{Q.1}",
+    "{Q.2}",
+    "{Q.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = arctg x + x : (1 + x²), сондықтан f″ = 2 : (1 + x²)²."
+  },
+  {
+   "type": "text",
+   "text": "y = sin {kx} функциясы қай теңдеуді қанағаттандырады?",
+   "options": [
+    "{E.0}",
+    "{E.1}",
+    "{E.2}",
+    "{E.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y″ = −{k2} sin {kx} = −{k2}y."
+  },
+  {
+   "type": "text",
+   "text": "y = x sin x функциясы қай теңдеуді қанағаттандырады?",
+   "options": [
+    "{G.0}",
+    "{G.1}",
+    "{G.2}",
+    "{G.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y″ = 2 cos x − x sin x = 2 cos x − y."
+  },
+  {
+   "type": "text",
+   "text": "y = x cos x функциясы қай теңдеуді қанағаттандырады?",
+   "options": [
+    "{H.0}",
+    "{H.1}",
+    "{H.2}",
+    "{H.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y″ = −2 sin x − x cos x = −2 sin x − y."
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "id": "wdr04-4",
+ "title": "Туындысы бойынша функцияны табу",
+ "source": "Grade 10 textbooks, wdr04-4",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "n": {
+   "pick": [
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a!==b"
+ ],
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const fr=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=fr(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const sup=(e)=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  const x=(e)=>e===0?'':e===1?'x':'x'+sup(e);\n  const join=(list)=>{let s='';for(const [neg,t] of list){if(!s)s=(neg?'−':'')+t;else s+=(neg?' − ':' + ')+t}return s||'0'};\n  // terms [num, body, den]\n  const P=(...terms)=>join(terms.filter(t=>t[0]!==0).map(([a,body,den])=>{const [p,d]=fr(a,den);const m=Math.abs(p);\n    let t;if(!body)t=d===1?String(m):'('+m+'/'+d+')';else if(d===1)t=(m===1?'':m)+body;else t='('+m+'/'+d+')'+body;return [p<0,t]}));\n  const lin=(a,b)=>P([a,'x'],[b,'']);\n  const par=(s)=>/ /.test(s)?'('+s+')':s;\n  const pw=(e)=>e===1?'':sup(e);\n  const opt=(...c)=>{const o=[];for(const v of c)if(o.length<4&&!o.includes(v))o.push(v);let i=1;while(o.length<4){const v=c[0]+' + '+i++;if(!o.includes(v))o.push(v)}return o};\n  // exact values: object {key: [num, den]} over basis 1, √2, √3, π, 1/π, 1/π²\n  const V=(...parts)=>{const m={};for(const [a,d,k] of parts){const key=k||'1';const [p,qq]=m[key]||[0,1];m[key]=fr(p*d+a*qq,qq*d)}return m};\n  const add=(...vs)=>V(...vs.flatMap(v=>Object.entries(v).map(([k,[a,d]])=>[a,d,k])));\n  const mul=(v,a,d)=>V(...Object.entries(v).map(([k,[p,qq]])=>[p*a,qq*(d||1),k]));\n  const prodK={'1,1':[1,'1'],'√2,√2':[2,'1'],'√3,√3':[3,'1'],'√2,√3':[1,'√6'],'√3,√2':[1,'√6']};\n  const times=(u,w)=>V(...Object.entries(u).flatMap(([k,[a,d]])=>Object.entries(w).map(([l,[b,e]])=>{\n    let c=1,key;if(k==='1')key=l;else if(l==='1')key=k;else if(prodK[k+','+l])[c,key]=prodK[k+','+l];else key=l==='π'?l+k:k+l;return [a*b*c,d*e,key]})));\n  const S=(v)=>{const order=['π²','π²√2','π²√3','π','π√2','π√3','1','√2','√3','√6','1/π','1/π²','√3/π','√3/π²'];\n    const l=Object.entries(v).filter(([k,[a]])=>a!==0).sort((u,w)=>order.indexOf(u[0])-order.indexOf(w[0]));\n    return join(l.map(([k,[a,d]])=>{const m=Math.abs(a);let t;\n      if(k==='1')t=d===1?String(m):'('+m+'/'+d+')';\n      else if(k.includes('/')){const [top,bot]=k.split('/');const num=(m===1&&top!=='1'?'':m)+(top==='1'?'':top);t=num+'/'+(d===1?bot:'('+d+bot+')')}\n      else{t=(m===1?'':m)+k;if(d!==1)t=k.includes('√')?'('+t+')/'+d:t+'/'+d}\n      return [a<0,t]}))};\n  // table angles [label, sin, cos] as exact values\n  const h=[1,2,'1'],r2=[1,2,'√2'],r3=[1,2,'√3'];\n  const neg=([a,d,k])=>[-a,d,k];\n  const A={'π/6':{s:V(h),c:V(r3),x:V([1,6,'π']),x2:[36,1],ix:[6,1]},\n    'π/4':{s:V(r2),c:V(r2),x:V([1,4,'π']),x2:[16,1],ix:[4,1]},\n    'π/3':{s:V(r3),c:V(h),x:V([1,3,'π']),x2:[9,1],ix:[3,1]},\n    'π/2':{s:V([1,1]),c:V([0,1]),x:V([1,2,'π']),x2:[4,1],ix:[2,1]},\n    '2π/3':{s:V(r3),c:V(neg(h)),x:V([2,3,'π']),x2:[9,4],ix:[3,2]},\n    '3π/4':{s:V(r2),c:V(neg(r2)),x:V([3,4,'π']),x2:[16,9],ix:[4,3]},\n    'π':{s:V([0,1]),c:V([-1,1]),x:V([1,1,'π']),x2:[1,1],ix:[1,1]}};\n  return {g,n,fr,q,sup,x,P,lin,par,pw,opt,V,add,mul,times,S,A};\n})()",
+  "d1": "H.P([4*a,'x³'],[3*b,'x²'],[-c,''])",
+  "o1": "[H.P([a,'x⁴'],[b,'x³'],[-c,'x']), H.P([12*a,'x²'],[6*b,'x']), H.P([a,'x⁴'],[b,'x³'],[-c,'']), H.P([4*a,'x⁴'],[3*b,'x³'],[-c,'x'])]",
+  "d2": "H.P([k,'cos x'],[b,''])",
+  "o2": "[H.P([k,'sin x'],[b,'x']), H.P([-k,'sin x'],[b,'x']), H.P([k,'sin x'],[b,'']), H.P([k,'cos x'],[b,'x'])]",
+  "d3": "'−'+(a*(n-1))+'/x'+H.sup(n)+' + '+b",
+  "o3": "[a+'/x'+H.sup(n-1)+' + '+b+'x', '−'+a+'/x'+H.sup(n-1)+' + '+b+'x', a*(n-1)*n+'/x'+H.sup(n+1), a+'/x'+H.sup(n+1)+' + '+b+'x']",
+  "d4": "'sin '+k+'x'",
+  "o4": "['−(cos '+k+'x)/'+k, '(cos '+k+'x)/'+k, '−'+k+' cos '+k+'x', '−cos '+k+'x']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f′(x) = {d1} болса, f(x) функциясы қайсысы болуы мүмкін?",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр нұсқаның туындысын алып тексереміз: ({o1.0})′ = {d1}."
+  },
+  {
+   "type": "text",
+   "text": "f′(x) = {d2}. Осындай туындысы бар f(x) функциясын таңдаңыз.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(sin x)′ = cos x, ({b}x)′ = {b}."
+  },
+  {
+   "type": "text",
+   "text": "Туындысы f′(x) = {d3} болатын функцияны таңдаңыз.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(x⁻ⁿ)′ = −n·x⁻ⁿ⁻¹ ережесін кері қолданамыз; тексеру үшін таңдалған функцияны дифференциалдаңыз."
+  },
+  {
+   "type": "text",
+   "text": "f′(x) = {d4} болса, f(x) қайсысы болуы мүмкін?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(cos {k}x)′ = −{k} sin {k}x, сондықтан −{k}-ге бөлу керек."
+  }
+ ]
+}

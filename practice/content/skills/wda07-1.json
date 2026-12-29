@@ -1,0 +1,193 @@
+{
+ "id": "wda07-1",
+ "title": "Санды шартқа сай жіктеп, өрнектің ең үлкен не ең кіші мәнін табу",
+ "source": "Grade 10 textbooks, DA07.1",
+ "params": {
+  "h": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    30
+   ]
+  },
+  "g": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "x1": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "d1": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "d2": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "bx": {
+   "int": [
+    1,
+    30
+   ]
+  }
+ },
+ "where": [
+  "(x1+d1*2+d2+x1*2)%3==0"
+ ],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "S": "2*h",
+  "R": "3*k",
+  "Pn": "g*g",
+  "x2": "x1+d1",
+  "x3": "x1+d1+d2",
+  "avg": "(x1+x2+x3)/3",
+  "w": "['квадраттарының қосындысы ең аз','кубтарының қосындысы ең аз','көбейтіндісі ең үлкен'][kind]",
+  "bt": "bx==1?'x':bx+'x'",
+  "hx": "bx/2"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{S} санын {w} болатындай етіп екі оң қосылғышқа жіктеңдер.",
+   "fields": [
+    {
+     "label": "Бірінші қосылғыш",
+     "answer": "h"
+    },
+    {
+     "label": "Екінші қосылғыш",
+     "answer": "S-h"
+    }
+   ],
+   "explain": "Бір қосылғышты x деп, екіншісін {S} − x деп алып, функцияның туындысын нөлге теңестіреміз: x = {h}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "S",
+     "msg": "Екі қосылғыш та оң болуы керек: сындық нүктені туынды арқылы тап."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{R} санын бірінші қосылғыш пен екінші қосылғыштың квадрат түбірінің көбейтіндісі ең үлкен болатындай екі қосылғышқа жіктеңдер.",
+   "fields": [
+    {
+     "label": "Бірінші қосылғыш",
+     "answer": "2*k"
+    },
+    {
+     "label": "Екінші (түбір астындағы) қосылғыш",
+     "answer": "k"
+    }
+   ],
+   "explain": "f(x) = x·√({R} − x). f′(x) = 0 теңдеуінен x = {R}·2 : 3, яғни қосылғыштар 2 : 1 қатынасында.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "R/2",
+     "msg": "Түбір болғандықтан қосылғыштар тең болмайды: туындыны есепте."
+    },
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Қосылғыштардың ретіне қара: бірінші қосылғыш түбірсіз көбейткіш."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{Pn} санын қосындысы ең аз болатындай етіп екі оң көбейткішке жіктеңдер.",
+   "fields": [
+    {
+     "label": "Бірінші көбейткіш",
+     "answer": "g"
+    },
+    {
+     "label": "Екінші көбейткіш",
+     "answer": "g"
+    }
+   ],
+   "explain": "f(x) = x + {Pn}/x, f′(x) = 1 − {Pn}/x² = 0, сонда x = {g}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Pn/2",
+     "msg": "Мұнда қосынды емес, көбейтіндісі {Pn} болатын сандар керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "x-тің қандай мәнінде f(x) = (x − {x1})² + (x − {x2})² + (x − {x3})² функциясы ең кіші мән қабылдайды?",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "avg"
+    }
+   ],
+   "explain": "f′(x) = 2(3x − ({x1} + {x2} + {x3})) = 0, сонда x — берілген сандардың арифметикалық ортасы: {avg}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "x2",
+     "msg": "Ортаңғы санды емес, арифметикалық ортаны табу керек."
+    },
+    {
+     "field": 0,
+     "answer": "x1+x2+x3",
+     "msg": "Қосындыны сандардың санына бөл."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{bt} − x² айырымы ең үлкен мән қабылдайтындай x оң санын табыңдар.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "hx"
+    }
+   ],
+   "explain": "f(x) = {bt} − x², f′(x) = {bx} − 2x = 0, сонда x = {hx}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "bx",
+     "msg": "Туындыда x² мүшесінен 2x шығатынын ескер."
+    }
+   ]
+  }
+ ]
+}

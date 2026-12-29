@@ -1,0 +1,177 @@
+{
+ "id": "wpl06-6",
+ "title": "Әртүрлі үш түбірі болатындай параметрді табу",
+ "source": "Grade 10 textbooks, wpl06-6",
+ "params": {
+  "a": {
+   "int": [
+    -6,
+    -1
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    5,
+    8
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "u": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "v": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "w": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "z": {
+   "pick": [
+    -2,
+    -3,
+    -4,
+    -5
+   ]
+  }
+ },
+ "where": [
+  "u<v",
+  "u+v!==1",
+  "u!==1 && v!==1",
+  "a+c!==0",
+  "w!==-z"
+ ],
+ "derive": {
+  "N": "(n)=>(n<0?'−':'')+String(Math.abs(n))",
+  "SUP": "(k)=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Q": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;return r===0?s+w:s+(w?w:'')+'('+r+'/'+d+')'}",
+  "P": "(cs,v)=>{v=v||'x';let s='';const d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=d-i,a=Math.abs(c);const body=k===0?String(a):(a===1?'':a)+v+(k>1?SUP(k):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'}",
+  "MUL": "(...ps)=>ps.reduce((a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r},[1])",
+  "RT": "(rs)=>MUL(...rs.map(r=>[1,-r]))",
+  "F": "(r)=>r===0?'x':'(x '+(r>0?'− ':'+ ')+Math.abs(r)+')'",
+  "FS": "(rs)=>{const m={};rs.forEach(r=>{m[r]=(m[r]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(r=>F(r)+(m[r]>1?SUP(m[r]):'')).join('')}",
+  "L": "(es)=>{const seen=[];es.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{if(!seen.includes(e[1]))seen.push(e[1])});return seen.length?'x = '+seen.join('; '):'Нақты түбірі жоқ'}",
+  "I": "(...rs)=>rs.map(r=>[r,N(r)])",
+  "FR": "(n,d)=>[n/d,Q(n,d)]",
+  "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
+  "set": "(l)=>l.slice().sort((x,y)=>x[0]-y[0]).map(e=>e[1]).join('; ')",
+  "fa": "F(a)+F(b)+F(c)",
+  "p0": "'p = '+set(I(a,b,c))",
+  "p1": "'p = '+set(I(-a,-b,-c))",
+  "p2": "'p ≠ '+set(I(a,b,c))",
+  "p3": "'p = '+set(I(a,b))",
+  "lin": "'(x − '+k+'p)'",
+  "m0": "'p = '+set([FR(a,k),FR(b,k),FR(c,k)])",
+  "m1": "'p = '+set(I(a,b,c))",
+  "m2": "'p = '+set(I(a*k,b*k,c*k))",
+  "m3": "'p = '+set([FR(-a,k),FR(-b,k),FR(-c,k)])",
+  "q1": "F(u)+F(v)",
+  "e": "FR(-1,8)",
+  "pu": "I((u*u-u)/2)[0]",
+  "pv": "I((v*v-v)/2)[0]",
+  "g0": "'p = '+set([e,pu,pv])",
+  "g1": "'p = '+set([pu,pv])",
+  "g2": "'p = '+set([FR(1,8),pu,pv])",
+  "g3": "'p = '+set([e,I(u*u-u)[0],I(v*v-v)[0]])",
+  "ex": "(l)=>'p ≠ 0; '+l.map(e=>'p ≠ '+e).join('; ')",
+  "r1": "F(w)",
+  "r2": "F(z)",
+  "h0": "ex([Q(1,w),Q(1,z)])",
+  "h1": "ex([Q(w,1),Q(z,1)])",
+  "h2": "ex([Q(-1,w),Q(-1,z)])",
+  "h3": "'p ≠ '+Q(1,w)+'; p ≠ '+Q(1,z)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "p-ның қандай мәндерінде {fa}(x − p) көпмүшесінің әртүрлі үш түбірі болады?",
+   "options": [
+    "{p0}",
+    "{p1}",
+    "{p2}",
+    "{p3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Үш жақшаның түбірлері әртүрлі. Төртінші түбір p солардың біреуімен беттесуі керек: {p0}."
+  },
+  {
+   "type": "text",
+   "text": "p-ның қандай мәндерінде {fa}{lin} көпмүшесінің әртүрлі үш түбірі болады?",
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Төртінші түбір {k}p қалған үш түбірдің біріне тең болуы керек: {m0}."
+  },
+  {
+   "type": "text",
+   "text": "p-ның барлық қандай мәндерінде {q1}(x² − x − 2p) көпмүшесінің әртүрлі үш түбірі болады?",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағдай: квадрат үшмүшенің бір ғана түбірі болады (D = 1 + 8p = 0) немесе оның бір түбірі {u} не {v} санына тең болады."
+  },
+  {
+   "type": "text",
+   "text": "p-ның қандай мәндерінде {r1}{r2}(px − 1) көпмүшесінің әртүрлі үш түбірі болады?",
+   "options": [
+    "{h0}",
+    "{h1}",
+    "{h2}",
+    "{h3}"
+   ],
+   "answerIndex": "0",
+   "explain": "p = 0 болса, тек екі түбір қалады. p ≠ 0 болса, 1/p саны {w} және {z} сандарынан өзгеше болуы керек."
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "id": "wte01-4",
+ "title": "Кестелік емес мәнде жауапты арк-функциямен жазу",
+ "source": "Grade 10 textbooks, wte01-4",
+ "params": {
+  "p": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "g": {
+   "pick": [
+    "tg",
+    "ctg"
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "pick": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+   ]
+  },
+  "kk": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "q<p",
+  "2*q!==p"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}",
+  "R": "(t,f)=>({t:t,f:f})",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "gq": "G(p,q)",
+  "fr": "'('+(q/gq)+'/'+(p/gq)+')'",
+  "ds": "String(d).replace('.',',')",
+  "AS": "(s,z,str)=>R('x = (−1)'+(s>0?'ⁿ':'ⁿ⁺¹')+'·arcsin('+str+') + πn',[[s*Math.asin(z)/Math.PI,2],[-s*Math.asin(z)/Math.PI+1,2]])",
+  "AC": "(s,z,str)=>{const h=s>0?Math.acos(z)/Math.PI:1-Math.acos(z)/Math.PI;return R('x = ±'+(s>0?'arccos('+str+')':'(π − arccos('+str+'))')+' + 2πn',[[h,2],[-h,2]]);}",
+  "mk": "(fn,s,z,str)=>fn==='sin'?AS(s,z,str):AC(s,z,str)",
+  "OPT": "(fn,s,z,str)=>{const o=fn==='sin'?'cos':'sin';const h=(fn==='sin'?Math.asin(z):Math.acos(z))/Math.PI;const nm=fn==='sin'?'arcsin':'arccos';return U(mk(fn,s,z,str),[mk(fn,-s,z,str),mk(o,s,z,str),R('x = '+(s<0?'−':'')+nm+'('+str+') + 2πn',[[s*h,2]]),R('x = '+(s<0?'−':'')+nm+'('+str+') + πn',[[s*h,1]])]);}",
+  "eqs": "p+' '+f+' x '+(sg>0?'− ':'+ ')+q+' = 0'",
+  "ss": "OPT(f,sg,q/p,fr)",
+  "a": "(sg<0?'−':'')+ds",
+  "dd": "OPT(f,sg,d,ds)",
+  "nm": "g==='tg'?'arctg':'arcctg'",
+  "h": "(g==='tg'?Math.atan(c):Math.atan(1/c))/Math.PI",
+  "TG": "(fn,s,per)=>{const nm=fn==='tg'?'arctg':'arcctg';const z=(fn==='tg'?Math.atan(c):Math.atan(1/c))/Math.PI;if(fn==='tg')return R('x = '+(s<0?'−':'')+nm+'('+c+') + '+(per===1?'πn':'2πn'),[[s*z,per]]);return R('x = '+(s<0?'π − ':'')+nm+'('+c+') + '+(per===1?'πn':'2πn'),[[s<0?1-z:z,per]]);}",
+  "tv": "(sg<0?'−':'')+c",
+  "to": "U(TG(g,sg,1),[TG(g,-sg,1),TG(g==='tg'?'ctg':'tg',sg,1),TG(g,sg,2),R('x = ±'+nm+'('+c+') + πn',[[h,1],[-h,1]]),R('x = (−1)ⁿ·'+nm+'('+c+') + πn',[[h,2],[1-h,2]])])",
+  "TK": "(fn,s,div,per)=>{const nm=fn==='tg'?'arctg':'arcctg';const z=(fn==='tg'?Math.atan(c):Math.atan(1/c))/Math.PI;const flip=fn==='ctg'&&s<0;const h=flip?1-z:s*z;const head=flip?'(π − '+nm+'('+c+'))':(s<0?'−':'')+nm+'('+c+')';return R('x = '+head+(div===1?'':'/'+div)+' + '+(per[0]===1?'':per[0])+'πn'+(per[1]===1?'':'/'+per[1]),[[h/div,per[0]/per[1]]]);}",
+  "ko": "U(TK(g,sg,kk,[1,kk]),[TK(g,-sg,kk,[1,kk]),TK(g==='tg'?'ctg':'tg',sg,kk,[1,kk]),TK(g,sg,kk,[1,1]),TK(g,sg,1,[1,kk]),TK(g,sg,kk,[2,kk])])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {eqs} (n — бүтін сан).",
+   "options": [
+    "{ss.0}",
+    "{ss.1}",
+    "{ss.2}",
+    "{ss.3}"
+   ],
+   "answerIndex": "OK(ss)",
+   "explain": "Алдымен {f} x-ті оқшаулаймыз. Мән кестелік емес, сондықтан жауап арк-функциямен жазылады: {ss.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {f} x = {a} (n — бүтін сан).",
+   "options": [
+    "{dd.0}",
+    "{dd.1}",
+    "{dd.2}",
+    "{dd.3}"
+   ],
+   "answerIndex": "OK(dd)",
+   "explain": "arcsin(−a) = −arcsin a, arccos(−a) = π − arccos a. Жауабы: {dd.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {g} x = {tv} (n — бүтін сан).",
+   "options": [
+    "{to.0}",
+    "{to.1}",
+    "{to.2}",
+    "{to.3}"
+   ],
+   "answerIndex": "OK(to)",
+   "explain": "arctg(−a) = −arctg a, arcctg(−a) = π − arcctg a. Жауабы: {to.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {g} {kk}x = {tv} (n — бүтін сан).",
+   "options": [
+    "{ko.0}",
+    "{ko.1}",
+    "{ko.2}",
+    "{ko.3}"
+   ],
+   "answerIndex": "OK(ko)",
+   "explain": "Алдымен {kk}x аргументін арк-функция арқылы табамыз, содан кейін бұрышты да, периодты да {kk} санына бөлеміз: {ko.0}."
+  }
+ ]
+}

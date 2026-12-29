@@ -1,0 +1,155 @@
+{
+ "id": "wdr10-4",
+ "title": "Көбейтіндінің екінші туындысын табу",
+ "source": "Grade 10 textbooks, wdr10-4",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    -7,
+    -5,
+    -3,
+    -1,
+    1,
+    3,
+    5,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "kx": "k+'x'",
+  "k2": "k*k",
+  "lin": "P([[a,'x'],[b,'']])",
+  "A": "[2*k+' cos '+kx+' − '+k2+'x sin '+kx, 2*k+' cos '+kx+' + '+k2+'x sin '+kx, k+' cos '+kx+' − '+k2+'x sin '+kx, '−'+k2+' sin '+kx]",
+  "B": "['−'+2*k+' sin '+kx+' − '+k2+'x cos '+kx, 2*k+' sin '+kx+' − '+k2+'x cos '+kx, '−'+k+' sin '+kx+' − '+k2+'x cos '+kx, '−'+k2+' cos '+kx]",
+  "C": "[2*a+' cos x − ('+lin+') sin x', 2*a+' cos x + ('+lin+') sin x', a+' cos x − ('+lin+') sin x', '−'+a+' sin x']",
+  "D": "['−'+2*a+' sin x − ('+lin+') cos x', 2*a+' sin x − ('+lin+') cos x', '−'+a+' sin x − ('+lin+') cos x', '−'+a+' cos x']",
+  "E": "['2 sin x + 4x cos x − x² sin x', '2 sin x + 2x cos x − x² sin x', '2 sin x − x² sin x', '−2x cos x']",
+  "m": "c+2",
+  "G": "['('+m+' − x²) sin x + 4x cos x', '('+m+' − x²) sin x + 2x cos x', '(x² − '+c+') sin x + 4x cos x', '−2x cos x']",
+  "s": "'sin '+kx",
+  "co": "'cos '+kx",
+  "H": "['(2 − '+k2+'x²) '+s+' + '+4*k+'x '+co, '(2 + '+k2+'x²) '+s+' + '+4*k+'x '+co, '(2 − '+k2+'x²) '+s+' + '+2*k+'x '+co, '−'+2*k2+'x '+s]",
+  "sq2": "'sin(x² + '+c+')'",
+  "cq2": "'cos(x² + '+c+')'",
+  "I": "['−6x '+sq2+' − 4x³ '+cq2, '6x '+sq2+' − 4x³ '+cq2, '−2x '+sq2+' − 4x³ '+cq2, '−6x '+sq2+' + 4x³ '+cq2]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = x sin {kx} функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{A.0}",
+    "{A.1}",
+    "{A.2}",
+    "{A.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = sin {kx} + {k}x cos {kx}. Тағы дифференциалдаймыз: f″ = {A.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x cos {kx} функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{B.0}",
+    "{B.1}",
+    "{B.2}",
+    "{B.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = cos {kx} − {k}x sin {kx}, f″ = {B.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = ({lin}) sin x болса, f″(x) неге тең?",
+   "options": [
+    "{C.0}",
+    "{C.1}",
+    "{C.2}",
+    "{C.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {a} sin x + ({lin}) cos x, f″ = {C.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = ({lin}) cos x болса, f″(x) неге тең?",
+   "options": [
+    "{D.0}",
+    "{D.1}",
+    "{D.2}",
+    "{D.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {a} cos x − ({lin}) sin x, f″ = {D.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x² sin x функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{E.0}",
+    "{E.1}",
+    "{E.2}",
+    "{E.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = 2x sin x + x² cos x, тағы бір рет көбейтінді ережесін қолданамыз."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = (x² − {c}) sin x функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{G.0}",
+    "{G.1}",
+    "{G.2}",
+    "{G.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = 2x sin x + (x² − {c}) cos x, f″ = {G.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x² sin {kx} болса, f″(x) неге тең?",
+   "options": [
+    "{H.0}",
+    "{H.1}",
+    "{H.2}",
+    "{H.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = 2x sin {kx} + {k}x² cos {kx}, f″ = {H.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x cos(x² + {c}) функциясының f″(x) туындысын табыңдар.",
+   "options": [
+    "{I.0}",
+    "{I.1}",
+    "{I.2}",
+    "{I.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {cq2} − 2x² {sq2}. Тағы бір рет дифференциалдаймыз: f″ = {I.0}."
+  }
+ ]
+}

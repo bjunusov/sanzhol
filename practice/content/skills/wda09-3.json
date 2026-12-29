@@ -1,0 +1,148 @@
+{
+ "id": "wda09-3",
+ "title": "Тригонометриялық және кері тригонометриялық функция графигінің дөңестігі мен иілу нүктелері",
+ "source": "Grade 10 textbooks, DA09.3",
+ "params": {
+  "ph": {
+   "pick": [
+    30,
+    45,
+    60,
+    -30,
+    -45,
+    -60
+   ]
+  },
+  "A": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "cf": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "kk": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "tf": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "way": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "w": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "FAM": "(off,per)=>{const o=((off%per)+per)%per;return 'x = '+(o==0?'':PI(o,180)+' + ')+(per==180?'πn':'2πn')+', n ∈ Z'}",
+  "IV": "(a,b,per)=>{const o=((a%per)+per)%per,e=o+b-a,t=(per==360?'2πn':PI(per,180).replace('π','πn')),w=(v)=>v==0?t:PI(v,180)+' + '+t;return '('+w(o)+'; '+w(e)+'), n ∈ Z'}",
+  "f1": "(A==1?'':A)+(cf?'cos':'sin')+'(x'+(ph<0?' + ':' − ')+PI(Math.abs(ph),180)+')'",
+  "z": "ph+(cf?90:0)",
+  "o1": "O(FAM(z,180),[FAM(z+90,180),FAM(z,360),FAM(-z,180),FAM(-z+90,180),FAM(z+45,180)])",
+  "f2": "(tf?'cos ':'sin ')+(kk==1?'':kk)+'x'",
+  "st": "((way?(tf?90:180):(tf?-90:0)))/kk",
+  "per": "360/kk",
+  "len": "180/kk",
+  "need": "way?'төмен':'жоғары'",
+  "o2": "O(IV(st,st+len,per),[IV(st+len,st+2*len,per),IV(st+len/2,st+3*len/2,per),IV(st-len/2,st+len/2,per),IV(st,st+len*2,per*2)])",
+  "f3": "(m==1?'x':m+'x')+(sg>0?' + ':' − ')+'arctg x'",
+  "need3": "way?'төмен':'жоғары'",
+  "neg": "(sg>0)==(way==1)",
+  "o3": "O(neg?'(−∞; 0)':'(0; +∞)',[neg?'(0; +∞)':'(−∞; 0)','(−∞; +∞)','(−1; 1)','(1; +∞)'])",
+  "f4": "'|'+(tf?'cos ':'sin ')+w+'x|'",
+  "o4": "O('әр екі көрші нөл аралығында жоғары дөңес',['әр екі көрші нөл аралығында төмен дөңес','нөлдері — иілу нүктелері','бүкіл сандық түзуде төмен дөңес','дөңестігі жоғары және төмен аралықтары кезектеседі'])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {f1} функциясы графигінің иілу нүктелерінің абсциссаларын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y″ = −y болғандықтан y″ таңбасы функцияның нөлдерінде өзгереді. Нөлдерін табамыз."
+  },
+  {
+   "type": "text",
+   "text": "y = {f2} функциясының графигі қай аралықтарда {need} дөңес болады? (f″(x) > 0 болатын аралықта график төмен дөңес, f″(x) < 0 болатын аралықта жоғары дөңес деп аталады.)",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y″ = −{kk}²·y, сондықтан y″ таңбасы функцияның таңбасына қарама-қарсы."
+  },
+  {
+   "type": "text",
+   "text": "y = {f3} функциясының графигі қай аралықта {need3} дөңес болады? (f″(x) > 0 болатын аралықта график төмен дөңес, f″(x) < 0 болатын аралықта жоғары дөңес деп аталады.)",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(arctg x)″ = −2x/(1 + x²)². Сызықтық қосылғыштың екінші туындысы нөлге тең, иілу нүктесі x = 0."
+  },
+  {
+   "type": "text",
+   "text": "y = {f4} функциясының графигі туралы дұрыс тұжырымды таңдаңдар. (f″(x) > 0 болатын аралықта график төмен дөңес, f″(x) < 0 болатын аралықта жоғары дөңес деп аталады.)",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нөлдер арасында функция оң және y″ = −{w}²·y < 0, сондықтан график жоғары дөңес. Нөлдерінде график сынады."
+  }
+ ]
+}

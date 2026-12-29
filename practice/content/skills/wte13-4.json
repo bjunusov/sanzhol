@@ -1,0 +1,264 @@
+{
+ "id": "wte13-4",
+ "title": "Формуламен жинап, теңсіздікті шешу",
+ "source": "Grade 10 textbooks, wte13-4",
+ "params": {
+  "e": {
+   "pick": [
+    {
+     "t": "sin x · cos x",
+     "r": "−(1/4)",
+     "c": -0.5,
+     "k": 2,
+     "f": "sin",
+     "a": "(1/2) sin 2x"
+    },
+    {
+     "t": "sin x · cos x",
+     "r": "−(√3)/4",
+     "c": -0.8660254037844386,
+     "k": 2,
+     "f": "sin",
+     "a": "(1/2) sin 2x"
+    },
+    {
+     "t": "sin 2x · cos 2x",
+     "r": "−(1/4)",
+     "c": -0.5,
+     "k": 4,
+     "f": "sin",
+     "a": "(1/2) sin 4x"
+    },
+    {
+     "t": "6sin 2x · cos 2x",
+     "r": "(3/2)",
+     "c": 0.5,
+     "k": 4,
+     "f": "sin",
+     "a": "3 sin 4x"
+    },
+    {
+     "t": "4sin x · cos x",
+     "r": "√3",
+     "c": 0.8660254037844386,
+     "k": 2,
+     "f": "sin",
+     "a": "2 sin 2x"
+    },
+    {
+     "t": "cos² x − sin² x",
+     "r": "−(1/2)",
+     "c": -0.5,
+     "k": 2,
+     "f": "cos",
+     "a": "cos 2x"
+    },
+    {
+     "t": "cos² x − sin² x",
+     "r": "−(√2)/2",
+     "c": -0.7071067811865476,
+     "k": 2,
+     "f": "cos",
+     "a": "cos 2x"
+    },
+    {
+     "t": "cos² 3x − sin² 3x",
+     "r": "(√3)/2",
+     "c": 0.8660254037844386,
+     "k": 6,
+     "f": "cos",
+     "a": "cos 6x"
+    }
+   ]
+  },
+  "se": {
+   "pick": [
+    "<",
+    ">",
+    "≤",
+    "≥"
+   ]
+  },
+  "a": {
+   "pick": [
+    {
+     "s": "π/6",
+     "v": 0.5235987755982988
+    },
+    {
+     "s": "π/4",
+     "v": 0.7853981633974483
+    },
+    {
+     "s": "π/3",
+     "v": 1.0471975511965976
+    },
+    {
+     "s": "π/8",
+     "v": 0.39269908169872414
+    },
+    {
+     "s": "π/5",
+     "v": 0.6283185307179586
+    },
+    {
+     "s": "π/12",
+     "v": 0.2617993877991494
+    }
+   ]
+  },
+  "r": {
+   "pick": [
+    {
+     "v": 0.5,
+     "s": "(1/2)"
+    },
+    {
+     "v": -0.5,
+     "s": "−(1/2)"
+    },
+    {
+     "v": 0.7071067811865476,
+     "s": "(√2)/2"
+    },
+    {
+     "v": -0.7071067811865476,
+     "s": "−(√2)/2"
+    },
+    {
+     "v": 0.8660254037844386,
+     "s": "(√3)/2"
+    },
+    {
+     "v": -0.8660254037844386,
+     "s": "−(√3)/2"
+    }
+   ]
+  },
+  "sr": {
+   "pick": [
+    "<",
+    ">",
+    "≤",
+    "≥"
+   ]
+  },
+  "q": {
+   "pick": [
+    {
+     "s": "π/6",
+     "v": 0.5235987755982988
+    },
+    {
+     "s": "π/4",
+     "v": 0.7853981633974483
+    },
+    {
+     "s": "π/3",
+     "v": 1.0471975511965976
+    },
+    {
+     "s": "π/8",
+     "v": 0.39269908169872414
+    },
+    {
+     "s": "π/5",
+     "v": 0.6283185307179586
+    },
+    {
+     "s": "π/12",
+     "v": 0.2617993877991494
+    }
+   ]
+  },
+  "u": {
+   "pick": [
+    {
+     "v": 0.5,
+     "s": "(1/2)"
+    },
+    {
+     "v": -0.5,
+     "s": "−(1/2)"
+    },
+    {
+     "v": 0.7071067811865476,
+     "s": "(√2)/2"
+    },
+    {
+     "v": -0.7071067811865476,
+     "s": "−(√2)/2"
+    },
+    {
+     "v": 0.8660254037844386,
+     "s": "(√3)/2"
+    },
+    {
+     "v": -0.8660254037844386,
+     "s": "−(√3)/2"
+    }
+   ]
+  },
+  "su": {
+   "pick": [
+    "<",
+    ">",
+    "≤",
+    "≥"
+   ]
+  }
+ },
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}",
+  "PI": "(n,d)=>{if(n===0)return '0';if(d<0){n=-n;d=-d;}const k=G(n,d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "SOL": "(g,op,M,lo,hi)=>{const D=720,h=Math.PI/D;const T=x=>{const v=g(x);if(!Number.isFinite(v)||Math.abs(v)>1e12)return false;if(Math.abs(v)<1e-9)return op==='='||op==='≥'||op==='≤';return op==='>'||op==='≥'?v>0:op==='<'||op==='≤'?v<0:false;};const fin=lo!==undefined;let N=2*D*(M||1),a=0,q=N;const E=[];if(fin){a=lo;q=hi-lo;for(let i=0;i<=q;i++){E.push(T((a+i)*h));if(i<q)E.push(T((a+i+0.5)*h));}}else{const p=[],c=[];for(let i=0;i<N;i++){p.push(T(i*h));c.push(T((i+0.5)*h));}for(let k=1;k<N;k++){if(N%k)continue;let ok=true;for(let i=0;i<N&&ok;i++)ok=p[i]===p[(i+k)%N]&&c[i]===c[(i+k)%N];if(ok){q=k;break;}}for(let i=0;i<q;i++){E.push(p[i]);E.push(c[i]);}}const n=E.length;const step=fin?'':(()=>{const k=G(q,D),u=q/k,d=D/k;return (u===1?'':u)+'πn'+(d===1?'':'/'+d);})();const at=(i)=>{const s=PI(i,D);if(fin)return s;return i===0?step:s+' + '+step;};const tail=fin?'':', n ∈ Z';if(E.every(x=>x))return fin?'['+PI(a,D)+'; '+PI(a+q,D)+']':'x ∈ R';if(!E.some(x=>x))return '∅';const runs=[];const s0=fin?0:E.indexOf(false);let run=null;for(let j=0;j<n;j++){const i=s0+j;if(E[fin?i:i%n]){if(!run)run=[i,i];else run[1]=i;}else if(run){runs.push(run);run=null;}}if(run)runs.push(run);const R=runs.map(([u,v])=>{let l=Math.floor(u/2),r=Math.floor((v+1)/2);const lc=u%2===0,rc=v%2===0;if(!fin){while(l>=q/2){l-=q;r-=q;}while(l<-q/2){l+=q;r+=q;}}return {l:a+l,r:a+r,lc,rc,pt:u===v&&lc};}).sort((x,y)=>x.l-y.l);if(R.every(z=>z.pt))return 'x = '+R.map(z=>at(z.l)).join('; ')+tail;if(!fin){const holes=[];let only=true;for(let i=0;i<n;i++)if(!E[i]){if(i%2||!E[(i+n-1)%n]||!E[(i+1)%n]){only=false;break;}let k=i/2;if(k>=q/2)k-=q;holes.push(k);}if(only)return 'x ≠ '+holes.sort((x,y)=>x-y).map(at).join('; ')+tail;}const iv=R.filter(z=>!z.pt).map(z=>(z.lc?'[':'(')+at(z.l)+'; '+at(z.r)+(z.rc?']':')')).join(' ∪ '),pt=R.filter(z=>z.pt).map(z=>at(!fin&&2*z.l===-q?z.l+q:z.l));return iv+(pt.length?' немесе x = '+pt.join('; '):'')+tail;}",
+  "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
+  "FLIP": "(o)=>({'>':'<','<':'>','≥':'≤','≤':'≥'})[o]",
+  "STR": "(o)=>({'>':'≥','≥':'>','<':'≤','≤':'<'})[o]",
+  "WP": "(s,k)=>s.replace(/(\\d*)πn(?:\\/(\\d+))?/g,(m,u,d)=>{let a=(+u||1)*(k>0?2:1),b=(+d||1)*(k>0?1:2);const g=G(a,b);a/=g;b/=g;return (a===1?'':a)+'πn'+(b===1?'':'/'+b);})",
+  "ec": "SOL(x=>(e.f==='sin'?Math.sin(e.k*x):Math.cos(e.k*x))-e.c,se,1)",
+  "eo": "U(ec,[SOL(x=>(e.f==='sin'?Math.sin(e.k*x):Math.cos(e.k*x))-e.c,FLIP(se),1),SOL(x=>(e.f==='sin'?Math.cos(e.k*x):Math.sin(e.k*x))-e.c,se,1),SOL(x=>(e.f==='sin'?Math.sin(e.k*x):Math.cos(e.k*x))-e.c,STR(se),1),WP(ec,1),WP(ec,-1),SOL(x=>(e.f==='sin'?Math.cos(e.k*x):Math.sin(e.k*x))-e.c,FLIP(se),1)])",
+  "sc": "SOL(x=>Math.sin(x)*Math.cos(a.v)-Math.cos(x)*Math.sin(a.v)-r.v,sr,1)",
+  "so": "U(sc,[SOL(x=>Math.sin(x)*Math.cos(a.v)-Math.cos(x)*Math.sin(a.v)-r.v,FLIP(sr),1),SOL(x=>Math.sin(x+a.v)-r.v,sr,1),SOL(x=>Math.sin(x)*Math.cos(a.v)-Math.cos(x)*Math.sin(a.v)-r.v,STR(sr),1),WP(sc,1),WP(sc,-1),SOL(x=>Math.sin(x+a.v)-r.v,FLIP(sr),1)])",
+  "cc": "SOL(x=>Math.cos(q.v)*Math.cos(x)-Math.sin(x)*Math.sin(q.v)-u.v,su,1)",
+  "co": "U(cc,[SOL(x=>Math.cos(q.v)*Math.cos(x)-Math.sin(x)*Math.sin(q.v)-u.v,FLIP(su),1),SOL(x=>Math.cos(x-q.v)-u.v,su,1),SOL(x=>Math.cos(q.v)*Math.cos(x)-Math.sin(x)*Math.sin(q.v)-u.v,STR(su),1),WP(cc,1),WP(cc,-1),SOL(x=>Math.cos(x-q.v)-u.v,FLIP(su),1)])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e.t} {se} {e.r} теңсіздігін шешіңдер.",
+   "options": [
+    "{eo.0}",
+    "{eo.1}",
+    "{eo.2}",
+    "{eo.3}"
+   ],
+   "answerIndex": "eo.includes('§')?-1:0",
+   "explain": "Қос бұрыш формуласы бойынша сол жағы {e.a} өрнегіне тең. Шыққан қарапайым теңсіздікті шешеміз."
+  },
+  {
+   "type": "text",
+   "text": "sin x · cos({a.s}) − cos x · sin({a.s}) {sr} {r.s} теңсіздігін шешіңдер.",
+   "options": [
+    "{so.0}",
+    "{so.1}",
+    "{so.2}",
+    "{so.3}"
+   ],
+   "answerIndex": "so.includes('§')?-1:0",
+   "explain": "Айырымның синусы: сол жағы sin(x − {a.s}). Енді sin(x − {a.s}) {sr} {r.s} теңсіздігін шешеміз."
+  },
+  {
+   "type": "text",
+   "text": "cos({q.s}) · cos x − sin x · sin({q.s}) {su} {u.s} теңсіздігін шешіңдер.",
+   "options": [
+    "{co.0}",
+    "{co.1}",
+    "{co.2}",
+    "{co.3}"
+   ],
+   "answerIndex": "co.includes('§')?-1:0",
+   "explain": "Қосындының косинусы: сол жағы cos(x + {q.s}). Енді cos(x + {q.s}) {su} {u.s} теңсіздігін шешеміз."
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "id": "wlm11-1",
+ "title": "Аргумент пен функцияның өсімшесін табу",
+ "source": "Grade 10 textbooks, LM11-1",
+ "params": {
+  "x0": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "h": {
+   "pick": [
+    0.1,
+    0.2,
+    0.5,
+    1,
+    2
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "pick": [
+    3,
+    5,
+    7,
+    8,
+    9
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "k!==c"
+ ],
+ "derive": {
+  "f": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*100)/100).replace('.',',')",
+  "gcd": "(m,n)=>{m=Math.abs(m);n=Math.abs(n);while(n){[m,n]=[n,m%n]}return m}",
+  "fr": "(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}",
+  "mo": "(k,v)=>(k<0?'−':'')+(Math.abs(k)===1?'':Math.abs(k))+v",
+  "poly": "(...c)=>{let s='';const n=c.length-1;c.forEach((k,i)=>{if(!k)return;const p=n-i,v=p===0?'':p===1?'x':p===2?'x²':'x³',m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':m)+v});return s||'0'}",
+  "lin": "(a,b)=>(a<0&&b>0)?f(b)+' − '+mo(-a,'x'):poly(a,b)",
+  "xm": "(p)=>p===0?'x':p>0?'x − '+p:'x + '+(-p)",
+  "yl": "(k,b)=>'y = '+poly(k,b)",
+  "pif": "(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;if(!n)return '0';const s=n<0?'−':'',m=Math.abs(n);return s+(m===1?'':m)+'π'+(d===1?'':'/'+d)}",
+  "x1": "Math.round((x0+h)*10)/10",
+  "dy": "Math.round((x1*x1-x0*x0)*100)/100",
+  "lf": "m+' − '+k+'x'",
+  "o0": "f(-k*h)",
+  "o1": "f(k*h)",
+  "o2": "f(m-k*h)",
+  "o3": "f(-h)",
+  "E": "[['y = '+k+'x²',(2*k)+'x·Δx + '+k+'(Δx)²',k+'(Δx)²',(2*k)+'x·Δx',k+'x² + '+k+'(Δx)²'],['y = '+b+'x − x²','('+b+' − 2x)·Δx − (Δx)²',b+'·Δx − (Δx)²','('+b+' − 2x)·Δx + (Δx)²',b+'·Δx − 2x'],['y = '+k+'√x',k+'(√(x + Δx) − √x)',k+'√(Δx)',k+'√(x + Δx)','√(x + Δx) − √x'],['y = x² + '+c,'2x·Δx + (Δx)²','(Δx)² + '+c,'2x·Δx','2x·Δx + (Δx)² + '+c]][i]",
+  "l0": "k+'·Δx'",
+  "l1": "k+'·Δx + '+c",
+  "l2": "k+'(x + Δx)'",
+  "l3": "'Δx + '+c",
+  "ln": "poly(k,c)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "y = x² + {c} функциясы берілген. Аргумент x₀ = {x0} мәнінен x = {x1} мәніне өзгерді. Δx пен Δy-ті табыңдар.",
+   "fields": [
+    {
+     "label": "Δx",
+     "answer": "h"
+    },
+    {
+     "label": "Δy",
+     "answer": "dy"
+    }
+   ],
+   "explain": "Δx = x − x₀ = {h}, Δy = f(x) − f(x₀) = {dy}.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "h*h",
+     "msg": "Δy деп (Δx)² емес, f(x₀ + Δx) − f(x₀) айырымын айтады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "y = {lf} функциясы үшін x₀ = {x0}, Δx = {h}. Δy-ті табыңдар.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Δy = f(x₀ + Δx) − f(x₀) = −{k}·Δx = {o0}."
+  },
+  {
+   "type": "text",
+   "text": "{E.0} функциясының x нүктесіндегі өсімшесі Δy неге тең?",
+   "options": [
+    "{E.1}",
+    "{E.2}",
+    "{E.3}",
+    "{E.4}"
+   ],
+   "answerIndex": "0",
+   "explain": "Δy = f(x + Δx) − f(x) өрнегін ашып, ықшамдаймыз: {E.1}."
+  },
+  {
+   "type": "text",
+   "text": "y = {ln} сызықтық функциясы үшін Δy = f(x + Δx) − f(x) өрнегін ықшамдаңдар. Δy неге тең?",
+   "options": [
+    "{l0}",
+    "{l1}",
+    "{l2}",
+    "{l3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{k}(x + Δx) + {c} − ({k}x + {c}) = {k}·Δx."
+  }
+ ]
+}

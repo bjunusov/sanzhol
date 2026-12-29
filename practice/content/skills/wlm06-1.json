@@ -1,0 +1,128 @@
+{
+ "id": "wlm06-1",
+ "title": "0/0 анықталмағандығын квадрат өрнектерді жіктеп ашу",
+ "source": "Grade 10 textbooks, wlm06-1",
+ "params": {
+  "t": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "r": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "u": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "v": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "p": {
+   "int": [
+    -7,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    -7,
+    7
+   ]
+  }
+ },
+ "where": [
+  "u*r+p!==0",
+  "v*r+q!==0",
+  "p!==0",
+  "q!==0",
+  "u*r+p!==v*r+q"
+ ],
+ "derive": {
+  "s": "(x)=>(x<0?'−':'')+String(Math.round(Math.abs(x)*10000)/10000).replace('.',',')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const c=g(n,d);n/=c;d/=c;const m=n<0?'−':'';return d===1?m+Math.abs(n):m+'('+Math.abs(n)+'/'+d+')'}",
+  "Q": "(n,d,l)=>{const c=fr(n,d);const a=[...(l||[]).filter(p=>p[1]!==0).map(p=>fr(p[0],p[1])),fr(-n,d),n!==0?fr(d,n):'1',fr(n+d,d),fr(2*n,d),fr(n-d,d),fr(n+2*d,d)];return [c,...[...new Set(a)].filter(x=>x!==c).slice(0,3)]}",
+  "P": "(k,v)=>{v=v||'x';const n=k.length-1;let t='';k.forEach((c,i)=>{if(!c)return;const p=n-i,a=Math.abs(c);const body=(a===1&&p>0?'':String(a).replace('.',','))+(p>0?v+(p>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[p]:''):'');t+=t?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return t||'0'}",
+  "mul": "(a,b)=>{const r=Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return r}",
+  "e": "['x + (x² − '+a*a+')/(x − '+a+')', '(x² − '+a*a+')/(x + '+a+') − '+(m===1?'':m)+'x', '(x + '+a+')/(x² − '+a*a+')'][t]",
+  "x0": "t===0?String(a):'−'+a",
+  "n1": "[3*a, -2*a+m*a, -1][t]",
+  "d1": "t===2?2*a:1",
+  "o1": "Q(n1,d1,[t===0?[2*a,1]:t===1?[2*a+m*a,1]:[1,2*a], t===0?[a,1]:t===1?[-2*a,1]:[-1,a], [0,1]])",
+  "w": "['Квадраттар айырымын жіктеп, x − '+a+' көбейткішіне қысқартамыз.','Алымды (x − '+a+')(x + '+a+') деп жіктеп, x + '+a+' көбейткішіне қысқартамыз.','Бөлімді (x − '+a+')(x + '+a+') деп жіктеп қысқартамыз.'][t]",
+  "nf": "P(mul([1,-r],[u,p]))",
+  "df": "P(mul([1,-r],[v,q]))",
+  "rs": "s(r)",
+  "o2": "Q(u*r+p,v*r+q,[[u,v],[-p,-q||1],[0,1],[u*r-p,v*r-q||1]])",
+  "k": "a",
+  "o3": "Q(1,1,[[0,1],[-1,a],[1,a],[a,1]])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→{x0}) ({e}).",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{w}"
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→{rs}) ({nf})/({df}).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {rs} алымды да, бөлімді де нөлге айналдырады. Екеуін де көбейткіштерге жіктеп, ортақ көбейткішке қысқартамыз."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→0) x/(x − {k}x²).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x/(x(1 − {k}x)) = 1/(1 − {k}x). x = 0 қойсақ, 1 шығады."
+  }
+ ]
+}

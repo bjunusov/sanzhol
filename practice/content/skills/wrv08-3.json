@@ -1,0 +1,209 @@
+{
+ "id": "wrv08-3",
+ "title": "Үлестірім бойынша P(a < X < b) ықтималдығын табу",
+ "source": "Grade 10 textbooks, RV08-3",
+ "params": {
+  "x0": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "20-a-b-c-d>=1",
+  "20-a-b-c-d<=8",
+  "j-i>=2",
+  "k<=m-1"
+ ],
+ "derive": {
+  "R": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b]}const s=n*d<0?'−':'';const x=Math.abs(n)/a,y=Math.abs(d)/a;return n===0?'0':s+(y===1?String(x):'('+x+'/'+y+')')}",
+  "rn": "(x)=>Math.round(x*1e6)/1e6",
+  "D": "(x)=>String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−')",
+  "SUP": "(x)=>String(x).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "X": "[0,1,2,3,4].map(t=>x0+t*h)",
+  "W": "[a,b,c,d,20-a-b-c-d]",
+  "xs": "X.join('; ')",
+  "ps": "W.map(w=>D(w/20)).join('; ')",
+  "lo": "X[i]",
+  "hi": "X[j]",
+  "sm": "(f,t)=>W.slice(f,t+1).reduce((s,w)=>s+w,0)",
+  "inner": "rn(sm(i+1,j-1)/20)",
+  "both": "rn(sm(i,j)/20)",
+  "half": "rn(sm(i,j-1)/20)",
+  "half2": "rn(sm(i+1,j)/20)",
+  "list": "W.slice(i+1,j).map(w=>D(w/20)).join(' + ')",
+  "list2": "W.slice(i,j+1).map(w=>D(w/20)).join(' + ')",
+  "w0": "rn(a/20)",
+  "w1": "rn(b/20)",
+  "w2": "rn(c/20)",
+  "w3": "rn(d/20)",
+  "w4": "rn((20-a-b-c-d)/20)",
+  "atl": "rn(sm(j,4)/20)",
+  "gt": "rn(sm(j+1,4)/20)",
+  "lst3": "W.slice(j).map(w=>D(w/20)).join(' + ')",
+  "tot": "Math.pow(2,m)",
+  "cum": "(x)=>{let s=0;for(let t=x;t<=m;t++)s+=C(m,t);return s}",
+  "o0": "R(cum(k+1),tot)",
+  "o1": "R(cum(k),tot)",
+  "o2": "R(tot-cum(k+1),tot)",
+  "o3": "R(C(m,k),tot)",
+  "k1": "k+1"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "X: {xs}\nP: {ps}\nP({lo} < X < {hi}) ықтималдығын табыңыз.",
+   "fields": [
+    {
+     "answer": "inner"
+    }
+   ],
+   "explain": "Қатаң теңсіздік: шеткі мәндер кірмейді. P = {list} = {inner}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "both",
+     "msg": "Теңсіздік қатаң, {lo} мен {hi} кірмейді."
+    },
+    {
+     "field": 0,
+     "answer": "half",
+     "msg": "Теңсіздік қатаң, {lo} кірмейді."
+    },
+    {
+     "field": 0,
+     "answer": "half2",
+     "msg": "Теңсіздік қатаң, {hi} кірмейді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "X: {xs}\nP: {ps}\nP({lo} ≤ X ≤ {hi}) ықтималдығын табыңыз.",
+   "fields": [
+    {
+     "answer": "both"
+    }
+   ],
+   "explain": "Қатаң емес теңсіздік: шеткі мәндер де кіреді. P = {list2} = {both}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "inner",
+     "msg": "Теңсіздік қатаң емес, {lo} мен {hi} де кіреді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Диаграммада X шамасының үлестірім заңы берілген. P(X ≥ {hi}) ықтималдығын табыңыз.",
+   "fields": [
+    {
+     "answer": "atl"
+    }
+   ],
+   "explain": "{hi} және одан үлкен мәндердің ықтималдықтарын қосамыз: {lst3} = {atl}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "gt",
+     "msg": "«≥» таңбасы {hi} мәнін де қамтиды."
+    }
+   ],
+   "figure": {
+    "type": "bar",
+    "yStep": 0.1,
+    "bars": [
+     {
+      "label": "{X.0}",
+      "value": "w0"
+     },
+     {
+      "label": "{X.1}",
+      "value": "w1"
+     },
+     {
+      "label": "{X.2}",
+      "value": "w2"
+     },
+     {
+      "label": "{X.3}",
+      "value": "w3"
+     },
+     {
+      "label": "{X.4}",
+      "value": "w4"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Тиын {m} рет лақтырылды, X — «елтаңбаның» түсу саны. P(X > {k}) неге тең?",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "X = {k1}, …, {m} мәндерінің ықтималдықтарын қосамыз: {o0}."
+  }
+ ]
+}

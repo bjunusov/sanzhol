@@ -1,0 +1,129 @@
+{
+ "id": "wre12-1",
+ "title": "Функцияның туындысын табу",
+ "source": "Grade 10 textbooks, wre12-1",
+ "params": {
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "c": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "e": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "kx": "(k)=>k===1?'x':k+'x'",
+  "o1": "H.opt('3'+'·'+a+' sin² '+a+'x·cos '+a+'x − '+b+' sin '+b+'x + '+c+'/x²', '3 sin² '+a+'x·cos '+a+'x − sin '+b+'x + '+c+'/x²', '3·'+a+' sin² '+a+'x·cos '+a+'x + '+b+' sin '+b+'x + '+c+'/x²', '3·'+a+' sin² '+a+'x·cos '+a+'x − '+b+' sin '+b+'x − '+c+'/x²', '3·'+a+' cos² '+a+'x − '+b+' sin '+b+'x + '+c+'/x²')",
+  "o2": "H.opt((2*a)+' tg '+a+'x/cos² '+a+'x − '+b+'/sin² '+b+'x', '2 tg '+a+'x/cos² '+a+'x − 1/sin² '+b+'x', (2*a)+' tg '+a+'x/cos² '+a+'x + '+b+'/sin² '+b+'x', (2*a)+' tg '+a+'x − '+b+'/sin² '+b+'x', a+'/cos² '+a+'x − '+b+'/sin² '+b+'x')",
+  "det": "a*d+b*c",
+  "num": "H.P([a,'x'],[-b,''])",
+  "den": "H.P([c,'x'],[d,''])",
+  "o3": "H.opt(det+'/('+den+')² + '+e, H.n(-det)+'/('+den+')² + '+e, det+'/('+den+') + '+e, H.q(a,c)+' + '+e, det+'/('+den+')²')",
+  "rad": "H.n(e*e+d)+' − '+a+'x'",
+  "rr": "(e*e+d)+' − '+a+'x'",
+  "o4": "H.opt('sin '+b+'x + '+b+'x·cos '+b+'x − '+a+'/(2√('+rr+'))', 'sin '+b+'x + x·cos '+b+'x − '+a+'/(2√('+rr+'))', b+' cos '+b+'x − '+a+'/(2√('+rr+'))', 'sin '+b+'x + '+b+'x·cos '+b+'x + '+a+'/(2√('+rr+'))', 'sin '+b+'x − '+b+'x·cos '+b+'x − '+a+'/(2√('+rr+'))')",
+  "ka": "a*a",
+  "o5": "H.opt(a+'/(1 + '+ka+'x²) − 1/√(1 − x²) + 1/(2√x)', '1/(1 + '+ka+'x²) − 1/√(1 − x²) + 1/(2√x)', a+'/(1 + '+ka+'x²) + 1/√(1 − x²) + 1/(2√x)', a+'/√(1 − '+ka+'x²) − 1/(1 + x²) + 1/(2√x)', a+'/(1 + '+a+'x²) − 1/√(1 − x²) + 1/(2√x)')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = sin³ {a}x + cos {b}x − {c}/x функциясының туындысын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Күрделі функция ережесі: (sin³u)′ = 3sin²u·cos u·u′. f′(x) = {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = tg² {a}x + ctg {b}x + √π функциясының туындысын табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√π тұрақты, туындысы 0. f′(x) = {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = ({num})/({den}) + {e}x − {b} функциясының туындысын табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(u/v)′ = (u′v − uv′)/v². f′(x) = {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x·sin {b}x + √({rr}) функциясының туындысын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көбейтіндінің және күрделі функцияның туындысы: f′(x) = {o4.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = arctg {a}x + arccos x + √x функциясының туындысын табыңдар.",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(arctg u)′ = u′/(1 + u²), (arccos x)′ = −1/√(1 − x²). f′(x) = {o5.0}."
+  }
+ ]
+}

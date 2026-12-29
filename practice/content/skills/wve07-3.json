@@ -1,0 +1,79 @@
+{
+ "id": "wve07-3",
+ "title": "Ұзындық шарты бойынша белгісіз координатаны табу",
+ "source": "Grade 10 textbooks, wve07-3",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "PT": "(p)=>'('+p.map(N).join('; ')+')'",
+  "RT": "(n,s)=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i}k*=s;return n===1?String(k):(k===1?'':k)+'√'+n}",
+  "PM": "(a)=>'±'+a",
+  "W": "(x)=>U('±'+x,['±'+(x+1),'±'+(x+2),String(x),'−'+x,'±'+(x*x),'±'+Math.abs(x-1||x+3)])",
+  "z": "PK([[4,3,12,13],[3,4,0,5],[2,3,6,7],[6,2,3,7],[1,4,8,9],[8,1,4,9],[4,4,7,9],[3,4,12,13],[12,4,3,13],[6,6,7,11],[2,6,9,11],[6,8,0,10],[4,8,1,9],[2,2,1,3]].filter(q=>q[2]>0))",
+  "s": "[z[0]*PK([1,-1]),z[1]*PK([1,-1])]",
+  "zs": "N(s[0])+'; '+N(s[1])",
+  "zo": "W(z[2])",
+  "n": "RI(2,9)",
+  "k": "PK([[1,2,-1,6],[1,1,1,3],[2,-1,1,6],[1,-2,2,9],[2,3,-1,14]])",
+  "ks": "k.slice(0,3).map(c=>(c<0?'−':'')+(Math.abs(c)===1?'':Math.abs(c))+'n').join('; ')",
+  "nn": "RT(k[3],n)",
+  "no": "W(n)",
+  "e": "(()=>{for(;;){const a=RI(1,4),b=RI(1,4),x=RI(2,7),c=RI(1,5);const tot=a*a+b*b+c*c-0;const p=[a,b,c];return {p:PT(p),x:x,r:a*a+x*x+c*c}}})()",
+  "q": "(()=>{for(;;){const x=RI(1,7),c=RI(1,4),L2=x*x+c*c+1,u=RI(1,6),v=RI(1,6),w2=L2-u*u-v*v,w=Math.sqrt(w2);if(w2>0&&w%1===0)return {p:PT([u,v,w]),q:'(−1; x; '+c+')',n:L2,x:x,o:W(x)}}})()",
+  "t": "(()=>{for(;;){const A=[RI(-4,4),RI(-4,4),RI(-4,4)],B=[RI(-4,4),RI(-4,4),RI(-4,4)],h=RI(-4,4),x=RI(-3,3);if(A[1]===B[1])continue;const num=(B[0]-x)**2+B[1]**2+(B[2]-h)**2-((A[0]-x)**2+A[1]**2+(A[2]-h)**2),den=2*(B[1]-A[1]),k=num/den;if(!Number.isInteger(k)||Math.abs(k)>12||k===0)continue;const d=(P)=>(P[0]-x)**2+(P[1]-k)**2+(P[2]-h)**2,ab=(A[0]-B[0])**2+(A[1]-B[1])**2+(A[2]-B[2])**2;if(d(A)===0||4*d(A)===ab)continue;return {A:PT(A),B:PT(B),C:'('+N(x)+'; k; '+N(h)+')',o:U(N(k),[N(-k),N(k+1),N(k-1),N(2*k),N(k+2),N(k-3)])}}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a⃗({zs}; z) векторының ұзындығы {z.3} бірлікке тең. z-тің барлық мәнін табыңдар.",
+   "options": [
+    "{zo.0}",
+    "{zo.1}",
+    "{zo.2}",
+    "{zo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{z.0}² + {z.1}² + z² = {z.3}², сондықтан z = {zo.0}."
+  },
+  {
+   "type": "text",
+   "text": "a⃗({ks}) және |a⃗| = {nn}. n-нің барлық мәнін табыңдар.",
+   "options": [
+    "{no.0}",
+    "{no.1}",
+    "{no.2}",
+    "{no.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|a⃗|² = {k.3}·n², осыдан n = {no.0}."
+  },
+  {
+   "type": "text",
+   "text": "p⃗{q.p}, q⃗{q.q} және |p⃗| = |q⃗|. x-тің барлық мәнін табыңдар.",
+   "options": [
+    "{q.o.0}",
+    "{q.o.1}",
+    "{q.o.2}",
+    "{q.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|p⃗|² = {q.n}; |q⃗|² өрнегін соған теңестіреміз: x = {q.x} немесе x = −{q.x}."
+  },
+  {
+   "type": "text",
+   "text": "A{t.A}, B{t.B}, C{t.C}. ABC үшбұрышында AC = BC болатындай k-ны табыңдар.",
+   "options": [
+    "{t.o.0}",
+    "{t.o.1}",
+    "{t.o.2}",
+    "{t.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "AC² = BC² теңдеуінде k² қысқарып, сызықтық теңдеу қалады: k = {t.o.0}."
+  }
+ ]
+}

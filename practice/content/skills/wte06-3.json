@@ -1,0 +1,101 @@
+{
+ "id": "wte06-3",
+ "title": "t = sin x ± cos x алмастыруымен шешу",
+ "source": "Grade 10 textbooks, wte06-3",
+ "params": {
+  "t1": {
+   "pick": [
+    1,
+    -1,
+    0
+   ]
+  },
+  "t2": {
+   "pick": [
+    2,
+    3,
+    5,
+    -2,
+    -3,
+    -5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "derive": {
+  "val": "a=>a[0]/a[1]",
+  "P": "a=>{const n=a[0],d=a[1];if(n===0)return '0';const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
+  "Pn": "p=>(p[0]===1?'':p[0])+'πn'+(p[1]===1?'':'/'+p[1])",
+  "X": "(c,p)=>({t:'x = '+(c[0]===0?'':P(c)+' + ')+Pn(p),f:[[val(c),val(p)]]})",
+  "NONE": "({t:'шешімі жоқ',f:[]})",
+  "SUB": "(a,b)=>{const k=a[1]/b[1],m=(a[0]-b[0])/b[1];return Math.abs(k-Math.round(k))<1e-9&&Math.abs(m-Math.round(m))<1e-9;}",
+  "J": "(...os)=>{const l=os.filter((o,i)=>!os.some((q,j)=>j!==i&&o.f.every(a=>q.f.some(b=>SUB(a,b)))&&(j<i||!q.f.every(a=>o.f.some(b=>SUB(a,b))))));return {t:l.map(o=>o.t).join('; '),f:[].concat(...l.map(o=>o.f))};}",
+  "SIG": "o=>{if(!o.f.length)return o.t;const s=new Set();for(const [c,p] of o.f){const w=Math.abs(p);let x=c-Math.floor(c/w)*w;for(;x<23.999999;x+=w)s.add(Math.round(x*1e5));}return [...s].sort((a,b)=>a-b).join();}",
+  "U": "(c,l)=>{const r=[c.t],s=[SIG(c)];for(const o of l){const g=SIG(o);if(r.length<4&&!s.includes(g)&&!r.includes(o.t)){s.push(g);r.push(o.t);}}while(r.length<4)r.push('§'+r.length);return r;}",
+  "OK": "o=>o.some(x=>x[0]==='§')?-1:0",
+  "TERM": "(c,s)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1&&s?'':Math.abs(c))+(s?(Math.abs(c)===1||s==='t'?'':' ')+s:'')",
+  "mp": "-(t1+t2)",
+  "rp": "-1-t1*t2",
+  "mm": "t1+t2",
+  "rm": "1+t1*t2",
+  "LHS": "(m,op)=>'sin 2x'+(m<0?' − ':' + ')+(Math.abs(m)===1?'':Math.abs(m))+'(sin x '+op+' cos x)'",
+  "e1": "LHS(mp,'+')+' = '+rp",
+  "e2": "LHS(mm,'−')+' = '+rm",
+  "P1": "t1===1?J(X([0,1],[2,1]),X([1,2],[2,1])):t1===-1?J(X([1,1],[2,1]),X([-1,2],[2,1])):X([-1,4],[1,1])",
+  "M1": "t1===1?J(X([1,2],[2,1]),X([1,1],[2,1])):t1===-1?J(X([0,1],[2,1]),X([-1,2],[2,1])):X([1,4],[1,1])",
+  "ALL": "[J(X([0,1],[2,1]),X([1,2],[2,1])),J(X([1,1],[2,1]),X([-1,2],[2,1])),X([-1,4],[1,1]),J(X([1,2],[2,1]),X([1,1],[2,1])),J(X([0,1],[2,1]),X([-1,2],[2,1])),X([1,4],[1,1])]",
+  "po": "U(P1,[M1,...ALL.slice().sort(()=>Math.random()-0.5),NONE])",
+  "mo": "U(M1,[P1,...ALL.slice().sort(()=>Math.random()-0.5),NONE])",
+  "Qd": "(p,q,r)=>p+'t²'+TERM(q,'t')+TERM(r,'')+' = 0'",
+  "qo": "(()=>{const l=[Qd(a,2,-(a+2*b)),Qd(a,2,a-2*b),Qd(a,2,-2*b),Qd(a,2,-(a+b)),Qd(a,1,-(a+b)),Qd(a,-2,-(a+2*b))];const r=[];for(const x of l)if(r.length<4&&!r.includes(x))r.push(x);return r;})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {e1} (n — бүтін сан).",
+   "options": [
+    "{po.0}",
+    "{po.1}",
+    "{po.2}",
+    "{po.3}"
+   ],
+   "answerIndex": "OK(po)",
+   "explain": "t = sin x + cos x белгілесек, sin 2x = t² − 1. Квадрат теңдеуден t = {t1} (екінші түбірі |t| > √2, жарамайды). Жауабы: {po.0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {e2} (n — бүтін сан).",
+   "options": [
+    "{mo.0}",
+    "{mo.1}",
+    "{mo.2}",
+    "{mo.3}"
+   ],
+   "answerIndex": "OK(mo)",
+   "explain": "t = sin x − cos x белгілесек, sin 2x = 1 − t². Квадрат теңдеуден t = {t1} (екінші түбірі |t| > √2, жарамайды). Жауабы: {mo.0}."
+  },
+  {
+   "type": "text",
+   "text": "sin x + cos x + {a}sin x·cos x = {b} теңдеуінде t = sin x + cos x алмастыруын жасаса, қандай теңдеу шығады?",
+   "options": [
+    "{qo.0}",
+    "{qo.1}",
+    "{qo.2}",
+    "{qo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t² = 1 + 2sin x·cos x, сондықтан sin x·cos x = (t² − 1)/2. Орнына қойып, екі жағын 2-ге көбейтеміз: {qo.0}."
+  }
+ ]
+}

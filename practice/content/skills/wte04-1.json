@@ -1,0 +1,236 @@
+{
+ "id": "wte04-1",
+ "title": "Теңдеудің берілген аралықтағы түбірлерін іріктеу",
+ "source": "Grade 10 textbooks, wte04-1",
+ "params": {
+  "e": {
+   "pick": [
+    {
+     "s": "(1/2)",
+     "v": 0.5
+    },
+    {
+     "s": "(√2)/2",
+     "v": 0.7071067811865476
+    },
+    {
+     "s": "(√3)/2",
+     "v": 0.8660254037844386
+    }
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "f": {
+   "pick": [
+    "sin",
+    "cos"
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "qe": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "qr": {
+   "pick": [
+    1,
+    -1,
+    2,
+    -2,
+    3
+   ]
+  },
+  "iv": {
+   "pick": [
+    [
+     0,
+     360
+    ],
+    [
+     90,
+     450
+    ],
+    [
+     180,
+     540
+    ],
+    [
+     0,
+     270
+    ]
+   ]
+  },
+  "tp": {
+   "pick": [
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  },
+  "ts": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "ti": {
+   "pick": [
+    [
+     0,
+     90
+    ],
+    [
+     90,
+     180
+    ],
+    [
+     180,
+     270
+    ],
+    [
+     270,
+     360
+    ],
+    [
+     0,
+     180
+    ]
+   ]
+  },
+  "d": {
+   "pick": [
+    0.2,
+    0.3,
+    0.4,
+    0.6,
+    0.7,
+    0.8
+   ]
+  },
+  "ds": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "lo": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "hi": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const F=x=>f==='sin'?Math.sin(x):Math.cos(x);const R=(fn,l,h,o)=>{let c=0,s=0;for(let i=2*l;i<=2*h;i++){if(o&&(i===2*l||i===2*h))continue;if(Math.abs(fn(i*Math.PI/360))<1e-9){c++;s+=i/2;}}return [c,s];};return R(x=>F(k*x)-sg*e.v,0,180*m,false)[0]>0&&R(x=>(2*F(x)-qe)*(F(x)-qr),iv[0],iv[1],false)[1]>0&&R(x=>Math.cos(tp[0]*x)+ts*Math.sin(tp[1]*x),ti[0],ti[1],true)[0]>0;})()"
+ ],
+ "derive": {
+  "a": "(sg<0?'−':'')+e.s",
+  "ROOTS": "(fn,l,h,open)=>{const r=[];for(let i=2*l;i<=2*h;i++){if(open&&(i===2*l||i===2*h))continue;if(Math.abs(fn(i*Math.PI/360))<1e-9)r.push(i/2);}return r;}",
+  "F": "x=>(f==='sin'?Math.sin(x):Math.cos(x))",
+  "cnt": "ROOTS(x=>F(k*x)-sg*e.v,0,180*m,false).length",
+  "mid": "'2'+f+'² x '+((2*qr+qe)>0?'− '+((2*qr+qe)===1?'':2*qr+qe):'+ '+((2*qr+qe)===-1?'':-(2*qr+qe)))+' '+f+' x '+(qe*qr>0?'+ ':'− ')+Math.abs(qe*qr)+' = 0'",
+  "qroots": "ROOTS(x=>(2*F(x)-qe)*(F(x)-qr),iv[0],iv[1],false)",
+  "sum": "qroots.reduce((s,x)=>s+x,0)",
+  "qlist": "qroots.map(x=>x+'°').join(', ')",
+  "troots": "ROOTS(x=>Math.cos(tp[0]*x)+ts*Math.sin(tp[1]*x),ti[0],ti[1],true)",
+  "tn": "troots.length",
+  "tlist": "troots.map(x=>String(x).replace('.',',')+'°').join(', ')",
+  "ds1": "String(d).replace('.',',')",
+  "av": "(ds<0?'−':'')+ds1",
+  "L": "lo===0?'0':(lo===1?'−π':'−2π')",
+  "H": "hi===1?'π':hi+'π'",
+  "dn": "(()=>{const t=Math.acos(ds*d);let c=0;for(let j=-4;j<=4;j++){for(const r of [t,-t]){const x=r+2*Math.PI*j;if(x>=-lo*Math.PI&&x<=hi*Math.PI)c++;}}return c;})()",
+  "op": "ts>0?'+':'−'",
+  "kx": "k===1?'x':k+'x'",
+  "t0": "tp[0]===1?'x':tp[0]+'x'",
+  "t1": "tp[1]===1?'x':tp[1]+'x'"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{f} {kx} = {a} теңдеуінің [0; {m}π] кесіндісінде неше түбірі бар?",
+   "fields": [
+    {
+     "label": "Түбірлер саны",
+     "answer": "cnt"
+    }
+   ],
+   "explain": "Алдымен жалпы шешімді жазып, n-нің [0; {m}π] кесіндісіне түсетін мәндерін санаймыз. Жауабы: {cnt}."
+  },
+  {
+   "type": "number",
+   "text": "{mid} теңдеуінің [{iv.0}°; {iv.1}°] кесіндісіндегі түбірлерінің қосындысын табыңдар (градуспен).",
+   "fields": [
+    {
+     "label": "Қосынды",
+     "unit": "°",
+     "answer": "sum"
+    }
+   ],
+   "explain": "t = {f} x алмастыруымен квадрат теңдеу шешеміз, |t| > 1 болатын түбір шықса, оны алып тастаймыз. Аралықтағы түбірлер: {qlist}. Қосындысы {sum}°."
+  },
+  {
+   "type": "number",
+   "text": "cos {t0} {op} sin {t1} = 0 теңдеуінің {ti.0}° < x < {ti.1}° аралығында неше түбірі бар?",
+   "fields": [
+    {
+     "label": "Түбірлер саны",
+     "answer": "tn"
+    }
+   ],
+   "explain": "Келтіру формуласымен бір функцияға көшіріп, жалпы шешімді жазамыз. Аралықтағы түбірлер: {tlist}."
+  },
+  {
+   "type": "number",
+   "text": "[{L}; {H}] кесіндісіне тиісті cos x = {av} теңдеуінің неше түбірі бар?",
+   "fields": [
+    {
+     "label": "Түбірлер саны",
+     "answer": "dn"
+    }
+   ],
+   "explain": "x = ±arccos({av}) + 2πn. Бірлік шеңбер бойымен кесіндіні жүріп өтіп, түбірлерді санаймыз: {dn}."
+  }
+ ]
+}

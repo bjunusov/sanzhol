@@ -1,0 +1,190 @@
+{
+ "id": "wpl06-2",
+ "title": "Топтау мен формулалар арқылы көбейткіштерге жіктеу",
+ "source": "Grade 10 textbooks, wpl06-2",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    3,
+    5,
+    7,
+    9
+   ]
+  },
+  "d": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "r": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "p": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    3,
+    6
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "m%d!==0",
+  "m!==d*Math.abs(r)",
+  "Math.abs(r)!==m",
+  "q!==p*p"
+ ],
+ "derive": {
+  "N": "(n)=>(n<0?'−':'')+String(Math.abs(n))",
+  "SUP": "(k)=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Q": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;return r===0?s+w:s+(w?w:'')+'('+r+'/'+d+')'}",
+  "P": "(cs,v)=>{v=v||'x';let s='';const d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=d-i,a=Math.abs(c);const body=k===0?String(a):(a===1?'':a)+v+(k>1?SUP(k):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'}",
+  "MUL": "(...ps)=>ps.reduce((a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r},[1])",
+  "RT": "(rs)=>MUL(...rs.map(r=>[1,-r]))",
+  "F": "(r)=>r===0?'x':'(x '+(r>0?'− ':'+ ')+Math.abs(r)+')'",
+  "FS": "(rs)=>{const m={};rs.forEach(r=>{m[r]=(m[r]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(r=>F(r)+(m[r]>1?SUP(m[r]):'')).join('')}",
+  "L": "(es)=>{const seen=[];es.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{if(!seen.includes(e[1]))seen.push(e[1])});return seen.length?'x = '+seen.join('; '):'Нақты түбірі жоқ'}",
+  "I": "(...rs)=>rs.map(r=>[r,N(r)])",
+  "FR": "(n,d)=>[n/d,Q(n,d)]",
+  "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
+  "A": "s*a",
+  "e1": "P([1,-A,-b*b,A*b*b])",
+  "a0": "F(A)+F(b)+F(-b)",
+  "a1": "F(-A)+F(b)+F(-b)",
+  "a2": "F(A)+F(b)+'²'",
+  "a3": "F(A)+'(x² + '+b*b+')'",
+  "e2": "P([1,0,-(a*a+b*b),0,a*a*b*b])",
+  "b0": "F(a)+F(-a)+F(b)+F(-b)",
+  "b1": "F(a)+'²'+F(b)+'²'",
+  "b2": "F(a)+F(-a)+'(x² + '+b*b+')'",
+  "b3": "'(x² − '+a+')(x² − '+b+')'",
+  "lin": "(k,n)=>'('+P([k,-n])+')'",
+  "M": "s*m",
+  "e3": "P([d,-(M+d*r),M*r])",
+  "c0": "lin(d,M)+F(r)",
+  "c1": "lin(d,-M)+F(-r)",
+  "c2": "lin(d,M)+F(-r)",
+  "c3": "lin(d,-M)+F(r)",
+  "e4": "P([1,0,q-p*p,0,-q*p*p])",
+  "g0": "F(p)+F(-p)+'(x² + '+q+')'",
+  "g1": "F(p)+'²(x² + '+q+')'",
+  "g2": "'(x² + '+p*p+')(x² − '+q+')'",
+  "g3": "F(p)+F(-p)+F(q)+F(-q)",
+  "h6": "h**6",
+  "h2": "h*h",
+  "k0": "F(h)+F(-h)+'(x² + '+h+'x + '+h2+')(x² − '+h+'x + '+h2+')'",
+  "k1": "F(h)+F(-h)+'(x² + '+h2+')²'",
+  "k2": "F(h)+F(-h)+'(x⁴ + '+h2*h2+')'",
+  "k3": "F(h)+'(x² + '+h+'x + '+h2+')²'+F(-h)",
+  "e5": "P([1,b-a,-a*b])",
+  "m0": "F(a)+F(-b)",
+  "m1": "F(-a)+F(b)",
+  "m2": "F(a)+F(b)",
+  "m3": "F(-a)+F(-b)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Көбейткіштерге жіктеңдер: {e1}",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Мүшелерді екі-екіден топтаймыз, ортақ көбейткішті шығарамыз, сосын квадраттар айырымын қолданамыз: {a0}."
+  },
+  {
+   "type": "text",
+   "text": "Квадрат үшмүшені көбейткіштерге жіктеңдер: {e3}",
+   "options": [
+    "{c0}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Үшмүшенің түбірлерін тауып, a(x − x₁)(x − x₂) формуласын қолданамыз: {c0}."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге толық жіктеңдер: x⁶ − {h6}",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен квадраттар айырымы (x³)² − ({h}³)², сосын кубтардың қосындысы мен айырымы формулалары."
+  },
+  {
+   "type": "text",
+   "text": "Көбейткіштерге толық жіктеңдер: {e4}",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = x² деп белгілейміз. x² + {q} әрі қарай жіктелмейді."
+  },
+  {
+   "type": "text",
+   "text": "Квадрат үшмүшені көбейткіштерге жіктеңдер: {e5}",
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көбейтіндісі бос мүшеге, ал қосындысы x коэффициентіне қарама-қарсы санға тең екі түбірді табамыз: {m0}."
+  }
+ ]
+}

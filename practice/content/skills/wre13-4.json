@@ -1,0 +1,145 @@
+{
+ "id": "wre13-4",
+ "title": "Туынды арқылы өсу-кему аралықтары мен экстремумды табу",
+ "source": "Grade 10 textbooks, wre13-4",
+ "params": {
+  "r1": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2
+   ]
+  },
+  "gap": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "cc": {
+   "pick": [
+    -7,
+    -4,
+    -2,
+    1,
+    3,
+    5,
+    9
+   ]
+  },
+  "w": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "k": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "t": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "r2": "r1+gap",
+  "f1a": "H.s(-r1)",
+  "f1b": "H.s(-r2)",
+  "f1": "H.P([1,'x³'],[-3*(r1+r2)/2,'x²'],[3*r1*r2,'x'],[cc,''])",
+  "wt": "w?'өсу':'кему'",
+  "out": "'(−∞; '+H.n(r1)+') және ('+H.n(r2)+'; +∞)'",
+  "inn": "'('+H.n(r1)+'; '+H.n(r2)+')'",
+  "o1": "H.opt(w?out:inn, w?inn:out, '(−∞; '+H.n(-r2)+') және ('+H.n(-r1)+'; +∞)', '(−∞; '+H.n(r2)+')', '('+H.n(r1)+'; +∞)')",
+  "f2": "t===0 ? H.P([k,'x'])+'/(x² − '+a*a+')' : H.P([k,'x'])+'/('+a*a+' − x²)'",
+  "all": "'(−∞; −'+a+'), (−'+a+'; '+a+') және ('+a+'; +∞)'",
+  "o2": "H.opt((t===0?'кемиді: ':'өседі: ')+all, (t===0?'өседі: ':'кемиді: ')+all, 'кемиді: (−'+a+'; '+a+'); өседі: (−∞; −'+a+') және ('+a+'; +∞)', 'өседі: (−'+a+'; '+a+'); кемиді: (−∞; −'+a+') және ('+a+'; +∞)')",
+  "f3": "H.P([1,'x⁴'],[-2*a*a,'x²'])",
+  "f3m": "H.n(cc)+' + '+2*a*a+'x² − x⁴'",
+  "o3": "H.opt('максимум: −'+a+' және '+a+'; минимум: 0', 'минимум: −'+a+' және '+a+'; максимум: 0', 'максимум: '+a+'; минимум: −'+a, 'максимум: 0 және '+a+'; минимум: −'+a, 'максимум: −'+a+'; минимум: '+a)",
+  "M": "m*m",
+  "o4": "H.opt('x > '+m+' болғанда f′(x) = 1 − '+M+'/x² > 0, өйткені x² > '+M, 'x > '+m+' болғанда f(x) > 0, ал оң функция әрқашан өседі', 'f('+(m+1)+') > f('+m+') теңсіздігін тексеру жеткілікті', 'x > '+m+' болғанда f′(x) = 1 + '+M+'/x² > 0')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f1} функциясының {wt} аралықтарын табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = 3(x{f1a})(x{f1b}). Туынды таңбасы бойынша: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f2} функциясының монотондылығы туралы дұрыс тұжырымды табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) барлық анықталу облысында бірдей таңбалы. Жауабы: {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f3m} функциясының экстремум нүктелерін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = 4x({a}² − x²). Таңбаның ауысуы бойынша: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x + {M}/x функциясы x > {m} болғанда өсетінін қалай дәлелдеуге болады?",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Туындысының таңбасын тексереміз: {o4.0}."
+  }
+ ]
+}

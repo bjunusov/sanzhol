@@ -1,0 +1,88 @@
+{
+ "id": "wve03-1",
+ "title": "Фигурадағы векторлар қосындысын бір вектормен алмастыру",
+ "source": "Grade 10 textbooks, wve03-1",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "S": "(t)=>{const h=Math.sqrt(3)/2,up=(b,w)=>{const P={};b.forEach(([n,p])=>P[n]=p);b.forEach(([n,p])=>P[n+'₁']=p.map((x,i)=>x+w[i]));return P};if(t==='cube')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[1,1,0]],['D',[0,1,0]]],[0,0,1]);if(t==='par')return up([['A',[0,0,0]],['B',[2,0,0]],['C',[2.6,1,0]],['D',[0.6,1,0]]],[0.3,0.4,1.5]);if(t==='tri')return up([['A',[0,0,0]],['B',[1,0,0]],['C',[0.5,h,0]]],[0,0,1]);if(t==='hex')return up([['A',[-0.5,-h,0]],['B',[0.5,-h,0]],['C',[1,0,0]],['D',[0.5,h,0]],['E',[-0.5,h,0]],['F',[-1,0,0]]],[0,0,1]);const k=Math.sqrt(1/8);return {A:[k,k,k],B:[k,-k,-k],C:[-k,k,-k],D:[-k,-k,k]}}",
+  "NM": "({cube:'ABCDA₁B₁C₁D₁ кубында',par:'ABCDA₁B₁C₁D₁ параллелепипедінде',tri:'ABCA₁B₁C₁ үшбұрышты призмасында',hex:'ABCDEFA₁B₁C₁D₁E₁F₁ дұрыс алтыбұрышты призмасында',tet:'ABCD тетраэдрінде'})",
+  "V": "(P,a,b)=>({n:a+b+'\\u20d7',a:a,b:b,v:P[b].map((x,i)=>x-P[a][i])})",
+  "ALL": "(P)=>{const k=Object.keys(P),r=[];for(const a of k)for(const b of k)if(a!==b)r.push(V(P,a,b));return r}",
+  "EQ": "(u,v)=>u.every((x,i)=>Math.abs(x-v[i])<1e-6)",
+  "NEG": "(u)=>u.map(x=>-x)",
+  "COL": "(u,v)=>Math.abs(u[1]*v[2]-u[2]*v[1])+Math.abs(u[2]*v[0]-u[0]*v[2])+Math.abs(u[0]*v[1]-u[1]*v[0])<1e-6",
+  "DET": "(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])",
+  "G": "(types,ops)=>{for(let g=0;g<20000;g++){const t=PK(types),P=S(t),all=ALL(P),terms=[PK(all)],sg=[1];let end=terms[0].b,sum=terms[0].v,chain=[terms[0].n],ok=true;for(const op of ops){const u=PK(all),s=op,uv=s>0?u.v:NEG(u.v);if(terms.some(x=>COL(x.v,u.v))&&ops.length<2){ok=false;break}const w=all.find(z=>z.a===end&&EQ(z.v,uv));if(!w){ok=false;break}terms.push(u);sg.push(s);chain.push(w.n);end=w.b;sum=sum.map((x,i)=>x+uv[i])}if(!ok||end===terms[0].a)continue;if(new Set(terms.map(x=>[x.a,x.b].sort().join(''))).size<terms.length)continue;const ans=V(P,terms[0].a,end);if(!EQ(ans.v,sum)||terms.some(x=>EQ(x.v,sum)))continue;const bad=SH(all.filter(z=>!EQ(z.v,sum)));const o=[ans.n];const rev=end+terms[0].a+'\\u20d7';o.push(rev);for(const z of [...bad.filter(z=>z.a===ans.a),...bad]){if(o.length>3)break;if(!o.includes(z.n))o.push(z.n)}let ex=terms[0].n;terms.slice(1).forEach((x,i)=>ex+=(sg[i+1]>0?' + ':' − ')+x.n);const ch=chain.join(' + ');return {s:NM[t],x:ex,e:(ch===ex?ex:ex+' = '+ch)+' = '+o[0],o:o}}throw new Error('no sum')}",
+  "a": "G(['cube','par'],[1])",
+  "b": "G(['cube','par'],[-1])",
+  "c": "G(['cube','par','tet'],PK([[1,1],[1,-1],[-1,1]]))",
+  "h": "G(['hex','tri'],PK([[1],[-1]]))",
+  "tw": "(()=>{const t=PK(['cube','par']),z=PK([['2AB⃗ + BD₁⃗','AC₁⃗'],['2AD⃗ + DB₁⃗','AC₁⃗'],['2AA₁⃗ + A₁C⃗','AC₁⃗'],['2AB⃗ + BD⃗','AC⃗'],['2AB⃗ + BA₁⃗','AB₁⃗'],['2AD⃗ + DA₁⃗','AD₁⃗']]);return {s:NM[t],x:z[0],o:U(z[1],['AC₁⃗','AC⃗','AB₁⃗','AD₁⃗','BD₁⃗','DB₁⃗','A₁C⃗','BD⃗'])}})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{a.s} {a.x} өрнегі қай векторға тең?",
+   "options": [
+    "{a.o.0}",
+    "{a.o.1}",
+    "{a.o.2}",
+    "{a.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Векторларды тең векторлармен алмастырып, тізбектеп орналастырамыз: {a.e}."
+  },
+  {
+   "type": "text",
+   "text": "{b.s} {b.x} өрнегі қай векторға тең?",
+   "options": [
+    "{b.o.0}",
+    "{b.o.1}",
+    "{b.o.2}",
+    "{b.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Векторларды тең векторлармен алмастырып, тізбектеп орналастырамыз: {b.e}."
+  },
+  {
+   "type": "text",
+   "text": "{c.s} {c.x} өрнегі қай векторға тең?",
+   "options": [
+    "{c.o.0}",
+    "{c.o.1}",
+    "{c.o.2}",
+    "{c.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Векторларды тең векторлармен алмастырып, тізбектеп орналастырамыз: {c.e}."
+  },
+  {
+   "type": "text",
+   "text": "{h.s} {h.x} өрнегі қай векторға тең?",
+   "options": [
+    "{h.o.0}",
+    "{h.o.1}",
+    "{h.o.2}",
+    "{h.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Векторларды тең векторлармен алмастырып, тізбектеп орналастырамыз: {h.e}."
+  },
+  {
+   "type": "text",
+   "text": "{tw.s} {tw.x} өрнегі қай векторға тең?",
+   "options": [
+    "{tw.o.0}",
+    "{tw.o.1}",
+    "{tw.o.2}",
+    "{tw.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен бір еселікті екінші қосылғышпен қосып, шыққан векторға екінші еселікті (оған тең вектор арқылы) қосамыз. Нәтижесі: {tw.x} = {tw.o.0}."
+  }
+ ]
+}

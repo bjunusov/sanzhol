@@ -1,0 +1,86 @@
+{
+ "id": "wve04-1",
+ "title": "b⃗ = k·a⃗ теңдігіндегі коэффициент пен ұзындықты табу",
+ "source": "Grade 10 textbooks, wve04-1",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "FR": "(x)=>{let d=1;while(d<60&&Math.abs(x*d-Math.round(x*d))>1e-7)d++;const n=Math.round(x*d);return (n<0?'−':'')+(d===1?String(Math.abs(n)):'('+Math.abs(n)+'/'+d+')')}",
+  "a": "PK([0.3,0.5,0.8,1.2,1.5,2,2.5,3,4,5,7,(1/3),(2/5),(3/4)])",
+  "dr": "PK([{t:'a⃗ ↑↑ e⃗ (бағыттас)',s:1},{t:'a⃗ ↑↓ e⃗ (қарама-қарсы бағытталған)',s:-1}])",
+  "av": "[1.2,1.5,2.5,0.3,0.8].some(x=>Math.abs(x-a)<1e-9)?N(a):FR(a)",
+  "VT": "(k)=>(k<0?'−':'')+(Math.abs(Math.abs(k)-1)<1e-9?'':[1.2,1.5,2.5,0.3,0.8].some(x=>Math.abs(x-Math.abs(k))<1e-9)?N(Math.abs(k)):FR(Math.abs(k)))+'e⃗'",
+  "eo": "U(VT(dr.s*a),[VT(-dr.s*a),VT(dr.s/a),VT(-dr.s/a),VT(dr.s*(a+1)),VT(-dr.s*(a+1))])",
+  "p": "RI(2,9)",
+  "q": "RI(1,15)",
+  "d2": "PK([{t:'a⃗ ↑↑ b⃗',s:1},{t:'a⃗ ↑↓ b⃗',s:-1}])",
+  "ko": "U(FR(d2.s*q/p),[FR(-d2.s*q/p),FR(d2.s*p/q),FR(-d2.s*p/q),FR(d2.s*(q+p)/p),FR(d2.s*p*q)])",
+  "n": "PK([2,3,4,5,6])",
+  "w": "RI(2,12)",
+  "m": "PK([1,1,2,3,4,5])",
+  "mt": "m===1?'':String(m)",
+  "rel": "PK([0,1,2])",
+  "sg": "['=','>','<'][rel]",
+  "IV": "(r,m)=>r===0?'k = −'+m+' немесе k = '+m:r===1?'(−∞; −'+m+') ∪ ('+m+'; +∞)':'(−'+m+'; 0) ∪ (0; '+m+')'",
+  "io": "(()=>{const c=IV(rel,m);const w=rel===0?['k = '+m,'k = −'+m,IV(2,m),IV(1,m)]:rel===1?['('+m+'; +∞)',IV(2,m),'(−∞; −'+m+')','(−∞; '+m+')']:['(0; '+m+')','(−∞; '+m+')',IV(1,m),'(−∞; −'+m+')'];return U(c,w)})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "e⃗ — бірлік вектор. |a⃗| = {av} және {dr.t} болса, a⃗ векторын e⃗ арқылы өрнектеңдер.",
+   "options": [
+    "{eo.0}",
+    "{eo.1}",
+    "{eo.2}",
+    "{eo.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a⃗ = k·e⃗, мұнда |k| = |a⃗|, ал таңбасы бағытқа байланысты: a⃗ = {eo.0}."
+  },
+  {
+   "type": "text",
+   "text": "b⃗ = k·a⃗, |a⃗| = {p}, |b⃗| = {q} және {d2.t}. k-ны табыңдар.",
+   "options": [
+    "{ko.0}",
+    "{ko.1}",
+    "{ko.2}",
+    "{ko.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|k| = |b⃗| : |a⃗|; бағыттас болса k > 0, қарама-қарсы болса k < 0. k = {ko.0}."
+  },
+  {
+   "type": "number",
+   "text": "b⃗ = −{n}a⃗ және |a⃗| = {w}. |b⃗| неге тең?",
+   "fields": [
+    {
+     "answer": "n*w"
+    }
+   ],
+   "explain": "|b⃗| = |k|·|a⃗| = {n} · {w}. Ұзындық теріс болмайды.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w+n",
+     "msg": "k санына қоспай, көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "a⃗ = k·b⃗ (a⃗ ≠ 0⃗). k-ның қандай мәндерінде |a⃗| {sg} {mt}|b⃗| орындалады?",
+   "options": [
+    "{io.0}",
+    "{io.1}",
+    "{io.2}",
+    "{io.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|a⃗| = |k|·|b⃗|, сондықтан |k| {sg} {m} (k ≠ 0). Жауабы: {io.0}."
+  }
+ ]
+}

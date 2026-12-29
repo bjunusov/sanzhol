@@ -1,0 +1,194 @@
+{
+ "id": "wfg04-2",
+ "title": "Бөлшектен алынған түбірдің анықталу облысын табу",
+ "source": "Grade 10 textbooks, wfg04-2",
+ "params": {
+  "a": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "b": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    8
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "z": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "a!=0",
+  "b!=0",
+  "a!=-b",
+  "Math.abs(z)!=c",
+  "z!=0",
+  "r/s != -n/m",
+  "z!=g"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;if(lp&&i==j)out.push('{'.length&&'｛'+Q(c[li])+'｝');else{const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R)}i=j+1}return out.join(' ∪ ')||'∅'}",
+  "set": "(num,den,crit)=>DOM(x=>{const d=den(x);if(Math.abs(d)<1e-9)return false;return num(x)/d>=-1e-9},crit)",
+  "U": "X(a)",
+  "V": "X(b)",
+  "o1": "[set(x=>x-a,x=>x-b,[a,b]), DOM(x=>(x-a)*(x-b)>=-1e-9,[a,b]), set(x=>a-x,x=>x-b,[a,b]), DOM(x=>x>=a&&x>b+1e-9,[a,b])]",
+  "num": "P([[m,'x'],[n,'']])",
+  "den": "P([[-s,'x'],[r,'']])",
+  "o2": "[set(x=>m*x+n,x=>r-s*x,[-n/m,r/s]), DOM(x=>(m*x+n)*(r-s*x)>=-1e-9,[-n/m,r/s]), set(x=>-(m*x+n),x=>r-s*x,[-n/m,r/s]), DOM(x=>(m*x+n)*(r-s*x)<-1e-9,[-n/m,r/s])]",
+  "W": "X(z)",
+  "q": "P([[1,'x²'],[-c*c,'']])",
+  "cr": "[z,c,-c]",
+  "o3": "[set(x=>x-z,x=>x*x-c*c,cr), DOM(x=>(x-z)*(x*x-c*c)>=-1e-9,cr), set(x=>z-x,x=>x*x-c*c,cr), DOM(x=>x>=z&&Math.abs(x*x-c*c)>1e-9,cr)]",
+  "cr4": "[z,c,-c,g]",
+  "ok": "x=>Math.abs(x-g)>1e-9&&Math.abs(x*x-c*c)>1e-9&&(x-z)/(x*x-c*c)>=-1e-9",
+  "o4": "[DOM(ok,cr4), set(x=>x-z,x=>x*x-c*c,cr), DOM(x=>Math.abs(x-g)>1e-9&&(x-z)*(x*x-c*c)>=-1e-9,cr4), DOM(x=>Math.abs(x-g)>1e-9&&Math.abs(x*x-c*c)>1e-9&&(z-x)/(x*x-c*c)>=-1e-9,cr4)]",
+  "GG": "X(g)",
+  "CC": "c*c",
+  "ZS": "Q(z)",
+  "PS": "Q(b)",
+  "AS": "Q(a)",
+  "q2": "P([[-1,'x²'],[c*c,'']])",
+  "o5": "[set(x=>x*x-c*c,x=>x-z,cr), DOM(x=>(x*x-c*c)*(x-z)>=-1e-9,cr), set(x=>c*c-x*x,x=>x-z,cr), DOM(x=>x*x>=c*c-1e-9&&x>z+1e-9,cr)]",
+  "o6": "[o5[2], DOM(x=>(c*c-x*x)*(x-z)>=-1e-9,cr), o5[0], DOM(x=>x*x<=c*c+1e-9&&x>z+1e-9,cr)]",
+  "pd": "P([[1,'x²'],[-h,'x'],[h*h,'']])",
+  "o7": "[DOM(x=>x*x>=c*c-1e-9,[-c,c]), DOM(x=>x*x<=c*c+1e-9,[-c,c]), DOM(x=>x>=c-1e-9,[c]), '(−∞; +∞)']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √(({U}) : ({V})).",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({U}) : ({V}) ≥ 0. Интервалдар әдісі: алымның нөлі x = {AS} кіреді, бөлімнің нөлі x = {PS} кірмейді."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √(({num}) : ({den})).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({num}) : ({den}) ≥ 0 теңсіздігін интервалдар әдісімен шешеміз. Бөлімнің нөлі кірмейді."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √(({W}) : ({q})).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Нүктелер: {ZS} (кіреді), −{c} және {c} (кірмейді). Әр аралықта таңбаны тексереміз."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = {h} : ({GG}) + √(({W}) : ({q})).",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбірдің шарты ({W}) : ({q}) ≥ 0, ал бірінші қосылғыш үшін x ≠ {g}. Екеуін біріктіреміз."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √(({q}) : ({W})).",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({q}) : ({W}) ≥ 0 теңсіздігін интервалдар әдісімен шешеміз. x = {ZS} кірмейді."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √(({q2}) : ({W})).",
+   "options": [
+    "{o6.0}",
+    "{o6.1}",
+    "{o6.2}",
+    "{o6.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({q2}) : ({W}) ≥ 0 теңсіздігін интервалдар әдісімен шешеміз. x = {ZS} кірмейді."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √(({q}) : ({pd})).",
+   "options": [
+    "{o7.0}",
+    "{o7.1}",
+    "{o7.2}",
+    "{o7.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлім әрқашан оң (дискриминанты теріс), сондықтан {q} ≥ 0 шешеміз."
+  }
+ ]
+}

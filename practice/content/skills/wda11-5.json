@@ -1,0 +1,136 @@
+{
+ "id": "wda11-5",
+ "title": "Түбірлі функцияны зерттеп, графигін салу",
+ "source": "Grade 10 textbooks, DA11.5",
+ "params": {
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "p": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "q": {
+   "int": [
+    -2,
+    2
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "t": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(v)=>v>0?' + '+Z(v):v<0?' − '+Z(-v):''",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d==1?s+n:s+'('+n+'/'+d+')'}",
+  "PL": "(cs)=>{let s='';const N=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const p=N-i,v=p==0?'':p==1?'x':'x'+['²','³','⁴','⁵'][p-2],a=Math.abs(c),m=(a==1&&p>0?'':Z(a))+v;s+=s?(c<0?' − ':' + ')+m:(c<0?'−':'')+m});return s||'0'}",
+  "O": "(c,w)=>{const o=[c];for(const x of w){if(o.length<4&&!o.includes(x))o.push(x)}while(o.length<4)o.push(c);return o}",
+  "SQ": "(n)=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)==0){m/=i*i;k*=i}return m==1?String(k):(k==1?'':k)+'√'+m}",
+  "PI": "(n,d)=>{if(n==0)return '0';const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return s+(n==1?'':n)+'π'+(d==1?'':'/'+d)}",
+  "CUT": "(f,a,b,lo,hi)=>{const N=480,h=(b-a)/N,ok=(x)=>{const y=f(x);return Number.isFinite(y)&&y>=lo&&y<=hi},pt=(x)=>[Math.round(x*1000)/1000,Math.round(Math.min(hi,Math.max(lo,f(x)))*1000)/1000],edge=(i,o)=>{for(let k=0;k<40;k++){const m=(i+o)/2;if(ok(m))i=m;else o=m}return i};let xs=[];for(let k=0;k<=N;k++){const x=a+k*h;if(ok(x))xs.push(x)}if(!xs.length)return [];const s=xs[0]-h>=a-1e-9?edge(xs[0],xs[0]-h):xs[0],e=xs[xs.length-1]+h<=b+1e-9?edge(xs[xs.length-1],xs[xs.length-1]+h):xs[xs.length-1];const out=[pt(s)],st=Math.max(1,Math.ceil(xs.length/70));for(let k=0;k<xs.length;k+=st)out.push(pt(xs[k]));out.push(pt(e));return out}",
+  "RF": "(s,d,p,q)=>'y = '+(s<0?'−':'')+'√('+(d>0?'x'+SG(-p):(p==0?'':Z(p)+' ')+'− x')+')'+SG(q)",
+  "F": "(x)=>s*Math.sqrt(Math.max(0,d*(x-p)))+q",
+  "g1": "d>0?CUT(F,p,6,-6,6):CUT(F,-6,p,-6,6)",
+  "o1": "O(RF(s,d,p,q),[RF(-s,d,p,q),RF(s,-d,p,q),RF(s,d,-p,q),RF(s,d,p,-q),RF(s,d,p,q+1),RF(-s,-d,p,q)])",
+  "cc": "5*m",
+  "x4": "4*m",
+  "fn": "t?'x²·√('+cc+' + x)':'x²·√('+cc+' − x)'",
+  "xm": "t?'−'+x4:String(x4)",
+  "o2": "O('минимум: x = 0, максимум: x = '+xm,['максимум: x = 0, минимум: x = '+xm,'минимум: x = 0, максимум: x = '+(t?'−':'')+2*m,'минимум: x = '+(t?'−':'')+cc+', максимум: x = 0','минимум: x = 0, максимум: x = '+(t?'':'−')+x4])",
+  "c3": "3*n",
+  "x2": "2*n"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте түбірлі функцияның графигі берілген. Оның формуласын таңдаңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Графиктің бастапқы нүктесі ({p}; {q}); одан қай бағытқа және жоғары не төмен кететінін тексереміз.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "xStep": 1,
+    "yStep": 1,
+    "graphs": [
+     {
+      "points": "g1"
+     }
+    ],
+    "alt": "Функцияның графигі"
+   }
+  },
+  {
+   "type": "text",
+   "text": "y = {fn} функциясының графигін салу үшін экстремум нүктелерін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Туындыны тауып, нөлге теңестіреміз: x = 0 және x = {xm}. x = 0 нүктесінде y = 0 — ең кіші мән, сондықтан ол минимум."
+  },
+  {
+   "type": "number",
+   "text": "y = x·√({c3} − x) функциясының максимум нүктесін табыңдар.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x2"
+    }
+   ],
+   "explain": "y′ = ({c3} · 2 − 3x)/(2√({c3} − x)) = 0, сонда x = {x2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "c3",
+     "msg": "Бұл — анықталу облысының шеті. Туындыны нөлге теңестір."
+    }
+   ]
+  }
+ ]
+}

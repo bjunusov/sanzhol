@@ -1,0 +1,88 @@
+{
+ "id": "wve07-1",
+ "title": "Вектордың ұзындығын координаталары бойынша табу",
+ "source": "Grade 10 textbooks, wve07-1",
+ "params": {},
+ "derive": {
+  "N": "(x)=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SH": "(l)=>l.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])",
+  "PK": "(l)=>l[Math.floor(Math.random()*l.length)]",
+  "U": "(c,l)=>[c,...SH([...new Set(l)].filter(x=>x!==c)).slice(0,3)]",
+  "RI": "(a,b)=>a+Math.floor(Math.random()*(b-a+1))",
+  "PT": "(p)=>'('+p.map(N).join('; ')+')'",
+  "RT": "(n,s)=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i}k*=s;return n===1?String(k):(k===1?'':k)+'√'+n}",
+  "QD": "[[1,2,2,3],[2,3,6,7],[1,4,8,9],[4,4,7,9],[2,6,9,11],[6,6,7,11],[3,4,12,13],[2,10,11,15],[2,5,14,15],[8,9,12,17],[4,12,3,13]]",
+  "Q": "()=>{const q=PK(QD);return {v:SH([q[0],q[1],q[2]]).map(x=>x*PK([1,-1])),r:q[3]}}",
+  "a": "Q()",
+  "as": "PT(a.v)",
+  "s": "(()=>{for(;;){const v=[RI(-5,5),RI(-5,5),RI(-5,5)],n=v.reduce((t,x)=>t+x*x,0),r=Math.sqrt(n);if(r%1===0||v.filter(x=>x).length<2)continue;const sum=Math.abs(v[0])+Math.abs(v[1])+Math.abs(v[2]);return {v:PT(v),n:n,o:U(RT(n,1),[String(n),String(sum),RT(n+1,1),RT(n+2,1),RT(n+4,1),RT(n-1,1),RT(2*n,1)])}}})()",
+  "p": "(()=>{const q=Q(),A=[RI(-5,5),RI(-5,5),RI(-5,5)],B=A.map((x,i)=>x+q.v[i]);return {A:PT(A),B:PT(B),d:PT(q.v),r:q.r,sum:q.v.reduce((t,x)=>t+Math.abs(x),0)}})()",
+  "i": "Q()",
+  "ie": "i.v.map((x,j)=>(x<0?(j?' − ':'−'):(j?' + ':''))+(Math.abs(x)===1?'':Math.abs(x))+['i','j','k'][j]+'⃗').join('')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "a⃗{as} векторының ұзындығын табыңдар.",
+   "fields": [
+    {
+     "answer": "a.r"
+    }
+   ],
+   "explain": "|a⃗| = √(x² + y² + z²) = {a.r}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(a.v[0])+Math.abs(a.v[1])+Math.abs(a.v[2])",
+     "msg": "Координаталарды квадраттап қосып, түбір алыңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "b⃗{s.v} векторының ұзындығын табыңдар.",
+   "options": [
+    "{s.o.0}",
+    "{s.o.1}",
+    "{s.o.2}",
+    "{s.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "|b⃗|² = {s.n}, сондықтан |b⃗| = {s.o.0}."
+  },
+  {
+   "type": "number",
+   "text": "A{p.A}, B{p.B}. |AB⃗| табыңдар.",
+   "fields": [
+    {
+     "answer": "p.r"
+    }
+   ],
+   "explain": "AB⃗ = {p.d}, |AB⃗| = {p.r}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p.sum",
+     "msg": "Пифагор теоремасын қолданыңыз: квадраттарының қосындысынан түбір."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{ie} векторының ұзындығын табыңдар.",
+   "fields": [
+    {
+     "answer": "i.r"
+    }
+   ],
+   "explain": "Коэффициенттер — координаталар: ұзындығы {i.r}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "i.r*i.r",
+     "msg": "Соңында квадрат түбір алуды ұмытпаңыз."
+    }
+   ]
+  }
+ ]
+}

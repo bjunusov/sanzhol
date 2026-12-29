@@ -1,0 +1,160 @@
+{
+ "id": "wdr09-5",
+ "title": "Тригонометриялық функцияның дәрежесін дифференциалдау",
+ "source": "Grade 10 textbooks, wdr09-5",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "f": {
+   "pick": [
+    {
+     "n": "sin"
+    },
+    {
+     "n": "cos"
+    }
+   ]
+  }
+ },
+ "derive": {
+  "S": "(n)=>String(n).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')",
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "K": "(k,r)=>{if(k===0)return '0';const m=Math.abs(k);return (k<0?'−':'')+(m===1?'':M(m)+(/^(sin|cos|tg|ctg|arc)/.test(r)?' ':''))+r}",
+  "a": "k+'x'",
+  "p": "S(n-1)",
+  "ns": "S(n)",
+  "A": "[K(n*k,'sin'+p+' '+a+' · cos '+a), K(n,'sin'+p+' '+a+' · cos '+a), K(n*k,'sin'+p+' '+a), K(-n*k,'sin'+p+' '+a+' · cos '+a)]",
+  "B": "[K(-n*k,'cos'+p+' '+a+' · sin '+a), K(n*k,'cos'+p+' '+a+' · sin '+a), K(-n,'cos'+p+' '+a+' · sin '+a), K(n*k,'cos'+p+' '+a)]",
+  "C": "[n*k+' tg'+p+' '+a+' : cos² '+a, n+' tg'+p+' '+a+' : cos² '+a, n*k+' tg'+p+' '+a, '−'+n*k+' tg'+p+' '+a+' : sin² '+a]",
+  "D": "['−'+n*k+' ctg'+p+' '+a+' : sin² '+a, n*k+' ctg'+p+' '+a+' : sin² '+a, '−'+n+' ctg'+p+' '+a+' : sin² '+a, n*k+' ctg'+p+' '+a]",
+  "u": "k+'x + '+b",
+  "du": "2*k+'x + '+2*b",
+  "E": "[K(k,'sin('+du+')'), 'sin('+du+')', K(k,'cos('+du+')'), K(2*k,'sin('+u+')')]",
+  "G": "[K(n*k,'sin'+p+' '+a+' · cos '+a)+' + '+m, K(n*k,'sin'+p+' '+a+' · cos '+a), K(n,'sin'+p+' '+a+' · cos '+a)+' + '+m, K(n*k,'sin'+p+' '+a)+' + '+m]",
+  "nm": "S(-n)",
+  "np": "S(-n-1)",
+  "nq": "S(1-n)",
+  "NT": "['−'+n*k+' tg'+np+' '+a+' : cos² '+a, n*k+' tg'+np+' '+a+' : cos² '+a, '−'+n+' tg'+np+' '+a+' : cos² '+a, '−'+n*k+' tg'+nq+' '+a+' : cos² '+a]",
+  "NC": "[n*k+' ctg'+np+' '+a+' : sin² '+a, '−'+n*k+' ctg'+np+' '+a+' : sin² '+a, n+' ctg'+np+' '+a+' : sin² '+a, n*k+' ctg'+nq+' '+a+' : sin² '+a]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = sin{ns} {a} функциясының туындысын табыңдар.",
+   "options": [
+    "{A.0}",
+    "{A.1}",
+    "{A.2}",
+    "{A.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алдымен дәреже, сосын синус, сосын {a}: y′ = {n} sin{p} {a} · cos {a} · {k}."
+  },
+  {
+   "type": "text",
+   "text": "y = cos{ns} {a} функциясының туындысын табыңдар.",
+   "options": [
+    "{B.0}",
+    "{B.1}",
+    "{B.2}",
+    "{B.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = {n} cos{p} {a} · (−sin {a}) · {k}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = tg{ns} {a} болса, f′(x) неге тең?",
+   "options": [
+    "{C.0}",
+    "{C.1}",
+    "{C.2}",
+    "{C.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {n} tg{p} {a} · (tg {a})′ және (tg {a})′ = {k} : cos² {a}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = ctg{ns} {a} болса, f′(x) неге тең?",
+   "options": [
+    "{D.0}",
+    "{D.1}",
+    "{D.2}",
+    "{D.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = {n} ctg{p} {a} · (ctg {a})′ және (ctg {a})′ = −{k} : sin² {a}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = sin²({u}) болса, f′(x) өрнегін табыңдар.",
+   "options": [
+    "{E.0}",
+    "{E.1}",
+    "{E.2}",
+    "{E.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′ = 2 sin({u}) · cos({u}) · {k}. Қос бұрыш формуласымен: {E.0}."
+  },
+  {
+   "type": "text",
+   "text": "y = sin{ns} {a} + {m}x функциясының туындысын табыңдар.",
+   "options": [
+    "{G.0}",
+    "{G.1}",
+    "{G.2}",
+    "{G.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр қосылғышты бөлек дифференциалдаймыз; ({m}x)′ = {m}."
+  },
+  {
+   "type": "text",
+   "text": "y = tg{nm} {a} функциясының туындысын табыңдар.",
+   "options": [
+    "{NT.0}",
+    "{NT.1}",
+    "{NT.2}",
+    "{NT.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Дәреже көрсеткіші −{n}: y′ = −{n} tg{np} {a} · (tg {a})′, мұндағы (tg {a})′ = {k} : cos² {a}."
+  },
+  {
+   "type": "text",
+   "text": "y = ctg{nm} {a} функциясының туындысын табыңдар.",
+   "options": [
+    "{NC.0}",
+    "{NC.1}",
+    "{NC.2}",
+    "{NC.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "y′ = −{n} ctg{np} {a} · (ctg {a})′, мұндағы (ctg {a})′ = −{k} : sin² {a}. Екі «минус» «плюс» береді."
+  }
+ ]
+}

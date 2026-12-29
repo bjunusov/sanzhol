@@ -1,0 +1,165 @@
+{
+ "id": "wfp10-3",
+ "title": "Функциялардың өзара кері екенін тексеру",
+ "source": "Grade 10 textbooks, wfp10-3",
+ "params": {
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "v": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "so": {
+   "pick": [
+    {
+     "f": "y = x",
+     "i": 0,
+     "comp": "f(f(x)) = x"
+    },
+    {
+     "f": "y = −x",
+     "i": 0,
+     "comp": "f(f(x)) = −(−x) = x"
+    },
+    {
+     "f": "y = 2x",
+     "i": 1,
+     "comp": "f(f(x)) = 4x"
+    },
+    {
+     "f": "y = 1 − x",
+     "i": 0,
+     "comp": "f(f(x)) = 1 − (1 − x) = x"
+    },
+    {
+     "f": "y = x + 1",
+     "i": 1,
+     "comp": "f(f(x)) = x + 2"
+    },
+    {
+     "f": "y = 5/x",
+     "i": 0,
+     "comp": "f(f(x)) = 5 : (5/x) = x"
+    },
+    {
+     "f": "y = 3x − 2",
+     "i": 1,
+     "comp": "f(f(x)) = 9x − 8"
+    },
+    {
+     "f": "y = 6 − x",
+     "i": 0,
+     "comp": "f(f(x)) = 6 − (6 − x) = x"
+    }
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "Z": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "XM": "(a)=>a==0?'x':'x'+SG(-a)",
+  "K": "(k)=>k==1?'':k==-1?'−':Z(k)",
+  "LIN": "(k,b)=>k==0?Z(b):K(k)+'x'+SG(b)",
+  "QU": "(a,b,c)=>K(a)+'x²'+(b==0?'':(b>0?' + ':' − ')+(Math.abs(b)==1?'':Z(Math.abs(b)))+'x')+SG(c)",
+  "SEG": "(p,q)=>'['+Z(p)+'; '+Z(q)+']'",
+  "UP": "(p)=>'['+Z(p)+'; +∞)'",
+  "DN": "(p)=>'(−∞; '+Z(p)+']'",
+  "JN": "(l)=>l.map(s=>SEG(s[0],s[1])).join(', ')",
+  "CL": "(f,lo,hi,n)=>Array.from({length:n+1},(_,i)=>{const x=lo+(hi-lo)*i/n;return [Math.round(x*10000)/10000,Math.round(f(x)*10000)/10000]})",
+  "HY": "(k,a,b,W,md)=>[-1,1].map(s=>{const up=s*k>0,t0=Math.abs(k)/(up?W-b:W+b),t1=s>0?W-a:a+W,ts=Array.from({length:41},(_,i)=>t0*Math.pow(t1/t0,i/40));if(md&&b!=0){const tz=-s*k/b;if(tz>t0&&tz<t1)ts.push(tz)}ts.sort((p,q)=>p-q);if(s<0)ts.reverse();return ts.map(t=>{let y=b+s*k/t;if(md)y=Math.abs(y);if(md&&y>W)y=W;return [Math.round((a+s*t)*10000)/10000,Math.max(-W,Math.min(W,Math.round(y*10000)/10000))]})})",
+  "f": "LIN(k,k*t)",
+  "g": "(() => v == 0 ? \"(1/\" + k + \")x − \" + t : v == 1 ? \"(1/\" + k + \")x + \" + t : LIN(k, -k * t))()",
+  "comp": "(() => v == 0 ? \"x\" : v == 1 ? \"x\" + SG(2 * k * t) : LIN(k * k, k * t - k * k * t))()",
+  "ans": "v==0?0:1",
+  "self": "(() => [\"y = \" + a + \" − x\", \"y = \" + a + \"x\", \"y = x + \" + a, \"y = x − \" + a])()",
+  "tab": "(() => [0, 1, 2, 3, 4].map((x) => d * x + c).join(\"; \"))()",
+  "val": "d*j+c"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f} және g(x) = {g} функциялары өзара кері бола ма?",
+   "options": [
+    "Иә, өзара кері",
+    "Жоқ, өзара кері емес"
+   ],
+   "answerIndex": "ans",
+   "explain": "Тексереміз: f(g(x)) = {comp}. Өзара кері болуы үшін x шығуы керек.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "{so.f} функциясы өзіне-өзі кері функция бола ма?",
+   "options": [
+    "Иә, болады",
+    "Жоқ, болмайды"
+   ],
+   "answerIndex": "so.i",
+   "explain": "{so.comp}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Төмендегі функциялардың қайсысы өзіне-өзі кері функция?",
+   "options": [
+    "{self.0}",
+    "{self.1}",
+    "{self.2}",
+    "{self.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f(f(x)) = x болуы керек: {a} − ({a} − x) = x."
+  },
+  {
+   "type": "number",
+   "text": "Кестеде y = f(x) функциясының мәндері көрсетілген. Аргумент: 0; 1; 2; 3; 4. Оларға сәйкес функция мәндері: {tab}. f⁻¹({val}) неге тең?",
+   "fields": [
+    {
+     "answer": "j"
+    }
+   ],
+   "explain": "f⁻¹({val}) — кестеде f(x) = {val} болатын x, яғни {j}."
+  }
+ ]
+}

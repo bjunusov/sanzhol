@@ -1,0 +1,123 @@
+{
+ "id": "wdr05-2",
+ "title": "Бөлшек-рационал функцияның туындысын табу",
+ "source": "Grade 10 textbooks, wdr05-2",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "d": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  }
+ },
+ "where": [
+  "b!==0",
+  "d!==0",
+  "a*d-b*c!==0",
+  "p!==q",
+  "p!==2*q"
+ ],
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const fr=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=fr(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const sup=(e)=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  const x=(e)=>e===0?'':e===1?'x':'x'+sup(e);\n  const join=(list)=>{let s='';for(const [neg,t] of list){if(!s)s=(neg?'−':'')+t;else s+=(neg?' − ':' + ')+t}return s||'0'};\n  // terms [num, body, den]\n  const P=(...terms)=>join(terms.filter(t=>t[0]!==0).map(([a,body,den])=>{const [p,d]=fr(a,den);const m=Math.abs(p);\n    let t;if(!body)t=d===1?String(m):'('+m+'/'+d+')';else if(d===1)t=(m===1?'':m)+body;else t='('+m+'/'+d+')'+body;return [p<0,t]}));\n  const lin=(a,b)=>P([a,'x'],[b,'']);\n  const par=(s)=>/ /.test(s)?'('+s+')':s;\n  const pw=(e)=>e===1?'':sup(e);\n  const opt=(...c)=>{const o=[];for(const v of c)if(o.length<4&&!o.includes(v))o.push(v);let i=1;while(o.length<4){const v=c[0]+' + '+i++;if(!o.includes(v))o.push(v)}return o};\n  // exact values: object {key: [num, den]} over basis 1, √2, √3, π, 1/π, 1/π²\n  const V=(...parts)=>{const m={};for(const [a,d,k] of parts){const key=k||'1';const [p,qq]=m[key]||[0,1];m[key]=fr(p*d+a*qq,qq*d)}return m};\n  const add=(...vs)=>V(...vs.flatMap(v=>Object.entries(v).map(([k,[a,d]])=>[a,d,k])));\n  const mul=(v,a,d)=>V(...Object.entries(v).map(([k,[p,qq]])=>[p*a,qq*(d||1),k]));\n  const prodK={'1,1':[1,'1'],'√2,√2':[2,'1'],'√3,√3':[3,'1'],'√2,√3':[1,'√6'],'√3,√2':[1,'√6']};\n  const times=(u,w)=>V(...Object.entries(u).flatMap(([k,[a,d]])=>Object.entries(w).map(([l,[b,e]])=>{\n    let c=1,key;if(k==='1')key=l;else if(l==='1')key=k;else if(prodK[k+','+l])[c,key]=prodK[k+','+l];else key=l==='π'?l+k:k+l;return [a*b*c,d*e,key]})));\n  const S=(v)=>{const order=['π²','π²√2','π²√3','π','π√2','π√3','1','√2','√3','√6','1/π','1/π²','√3/π','√3/π²'];\n    const l=Object.entries(v).filter(([k,[a]])=>a!==0).sort((u,w)=>order.indexOf(u[0])-order.indexOf(w[0]));\n    return join(l.map(([k,[a,d]])=>{const m=Math.abs(a);let t;\n      if(k==='1')t=d===1?String(m):'('+m+'/'+d+')';\n      else if(k.includes('/')){const [top,bot]=k.split('/');const num=(m===1&&top!=='1'?'':m)+(top==='1'?'':top);t=num+'/'+(d===1?bot:'('+d+bot+')')}\n      else{t=(m===1?'':m)+k;if(d!==1)t=k.includes('√')?'('+t+')/'+d:t+'/'+d}\n      return [a<0,t]}))};\n  // table angles [label, sin, cos] as exact values\n  const h=[1,2,'1'],r2=[1,2,'√2'],r3=[1,2,'√3'];\n  const neg=([a,d,k])=>[-a,d,k];\n  const A={'π/6':{s:V(h),c:V(r3),x:V([1,6,'π']),x2:[36,1],ix:[6,1]},\n    'π/4':{s:V(r2),c:V(r2),x:V([1,4,'π']),x2:[16,1],ix:[4,1]},\n    'π/3':{s:V(r3),c:V(h),x:V([1,3,'π']),x2:[9,1],ix:[3,1]},\n    'π/2':{s:V([1,1]),c:V([0,1]),x:V([1,2,'π']),x2:[4,1],ix:[2,1]},\n    '2π/3':{s:V(r3),c:V(neg(h)),x:V([2,3,'π']),x2:[9,4],ix:[3,2]},\n    '3π/4':{s:V(r2),c:V(neg(r2)),x:V([3,4,'π']),x2:[16,9],ix:[4,3]},\n    'π':{s:V([0,1]),c:V([-1,1]),x:V([1,1,'π']),x2:[1,1],ix:[1,1]}};\n  return {g,n,fr,q,sup,x,P,lin,par,pw,opt,V,add,mul,times,S,A};\n})()",
+  "N": "a*d-b*c",
+  "f1": "'('+H.lin(a,b)+')/('+H.lin(c,d)+')'",
+  "D1": "'('+H.lin(c,d)+')²'",
+  "o1": "H.opt(H.n(N)+'/'+D1, H.n(-N)+'/'+D1, H.n(a*d+b*c===0?N+1:a*d+b*c)+'/'+D1, H.n(N)+'/('+H.lin(c,d)+')', H.q(a,c), H.n(N+c)+'/'+D1)",
+  "f2": "'(x − '+p+')/(x + '+q+') − '+k+'x'",
+  "D2": "'(x + '+q+')²'",
+  "s": "p+q",
+  "o2": "H.opt(s+'/'+D2+' − '+k, '−'+s+'/'+D2+' − '+k, H.n(q-p)+'/'+D2+' − '+k, s+'/'+D2, s+'/(x + '+q+') − '+k, '1 − '+k)",
+  "f3": "'(x² − '+p+'x)/(x − '+q+')'",
+  "D3": "'(x − '+q+')²'",
+  "nm": "H.P([1,'x²'],[-2*q,'x'],[p*q,''])",
+  "o3": "H.opt('('+nm+')/'+D3, '('+H.P([1,'x²'],[-2*q,'x'],[-p*q,''])+')/'+D3, '('+H.P([3,'x²'],[-2*q-2*p,'x'],[p*q,''])+')/'+D3, H.lin(2,-p), '('+nm+')/(x − '+q+')', '('+H.P([1,'x²'],[-2*p,'x'],[p*q,''])+')/'+D3)",
+  "f4": "'('+H.lin(1,-p)+')/('+H.lin(1,p)+')'",
+  "o4": "[2*p+'/(x + '+p+')²', '−'+2*p+'/(x + '+p+')²', '2x/(x + '+p+')²', '1']"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = {f1} функциясының туындысын табыңыз.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(u/v)′ = (u′v − uv′)/v². Алымы {N} болады: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {f2} функциясының туындысын табыңыз.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлшектің туындысы {s}/(x + {q})², ал ({k}x)′ = {k}."
+  },
+  {
+   "type": "text",
+   "text": "y = {f3} функциясының туындысын табыңыз.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(u/v)′ = (u′v − uv′)/v²: алымы (2x − {p})(x − {q}) − (x² − {p}x) = {nm}."
+  },
+  {
+   "type": "text",
+   "text": "y = {f4} функциясының туындысын табыңыз.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымы (x + {p}) − (x − {p}) = 2 · {p}."
+  }
+ ]
+}

@@ -1,0 +1,278 @@
+{
+ "id": "wre12-2",
+ "title": "Туындының нүктедегі мәнін және жанаманың бұрыштық коэффициентін табу",
+ "source": "Grade 10 textbooks, wre12-2",
+ "params": {
+  "a": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "b": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "x0": {
+   "pick": [
+    1,
+    4,
+    9
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    4,
+    6,
+    8,
+    10
+   ]
+  },
+  "ta": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "tc": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "tx": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "tb": {
+   "pick": [
+    -5,
+    -3,
+    -2,
+    1,
+    2,
+    4,
+    5,
+    6
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "fk": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "f": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "s": {
+   "pick": [
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     12,
+     2
+    ]
+   ]
+  },
+  "ab": {
+   "pick": [
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     9,
+     4
+    ]
+   ]
+  }
+ },
+ "where": [
+  "ta*tx+tc!==0"
+ ],
+ "derive": {
+  "H": "(function mkH(){\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\n  const n=v=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const red=(a,b)=>{if(b===undefined)b=1;const k=g(a,b);a/=k;b/=k;if(b<0){a=-a;b=-b}return [a,b]};\n  const q=(a,b)=>{const [p,d]=red(a,b);const s=p<0?'−':'';return d===1?s+Math.abs(p):s+'('+Math.abs(p)+'/'+d+')'};\n  const s=c=>c===0?'':(c<0?' − ':' + ')+n(Math.abs(c));\n  const sup=e=>String(e).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');\n  // polynomial from [coef, body] pairs\n  const P=(...t)=>{let r='';for(const [c,b] of t){if(c===0)continue;const m=Math.abs(c);const x=(b&&m===1?'':n(m))+(b||'');r+=r?(c<0?' − ':' + ')+x:(c<0?'−':'')+x}return r||'0'};\n  // fraction coefficient before a body: (2/3)x\n  const fc=(a,b,body)=>{const [p,d]=red(a,b);if(!body)return q(p,d);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(d===1?(m===1?'':m):'('+m+'/'+d+')')+body};\n  const opt=(...c)=>{const o=[];for(const v of c)if(v!==null&&o.length<4&&!o.includes(v))o.push(v);return o};\n  // a·π/b\n  const pi=(a,b)=>{const [p,d]=red(a,b===undefined?1:b);if(p===0)return '0';const m=Math.abs(p);return (p<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d)};\n  const iv=(lo,hi,l,r)=>(l?'[':'(')+lo+'; '+hi+(r?']':')');\n  return {g,n,red,q,s,sup,P,fc,opt,pi,iv};\n})()",
+  "sx": "Math.sqrt(x0)",
+  "v1": "H.red(3*x0*x0*sx+m/2, sx)",
+  "f1": "'x³ + '+m+'√x − '+b",
+  "o1": "H.opt(H.q(v1[0],v1[1]), H.q(3*x0*x0*sx+m, sx), H.q(3*x0*x0*sx-m/2, sx), H.n(3*x0*x0+m/2), H.n(x0*x0*x0+m*sx-b), H.q(6*x0*x0*sx+m, sx))",
+  "y2": "'('+H.P([ta,'x'],[tc,''])+')/(x'+H.s(-tx)+')'",
+  "x2": "tx+ (b>3?b-3:b)*(tb>0?1:-1)",
+  "dd": "(x2-tx)*(x2-tx)",
+  "kn": "-ta*tx-tc",
+  "xs": "H.s(-tx)",
+  "o2": "H.opt(H.q(kn,dd), H.q(-kn,dd), H.q(kn,Math.abs(x2-tx)), H.q(ta*(x2)+tc, x2-tx), H.n(ta), H.q(-ta*tx+tc,dd), H.q(-ta,dd), H.q(kn,2*dd))",
+  "fn": "f===0?'sin '+k+'x':f===1?'cos '+k+'x':f===2?'sin² '+k+'x':'cos² '+k+'x'",
+  "pt": "['π/2','π/4','π/3','π'][fk-2]",
+  "xv": "[Math.PI/2,Math.PI/4,Math.PI/3,Math.PI][fk-2]",
+  "w": "Math.round((f===0?-k*k*Math.sin(k*xv):f===1?-k*k*Math.cos(k*xv):f===2?2*k*k*Math.cos(2*k*xv):-2*k*k*Math.cos(2*k*xv))*1000)/1000",
+  "base": "f<2 ? k*k : 2*k*k",
+  "ev": "(()=>{const z=w/base; const a=Math.abs(z); const sg=z<0?-1:1; if(a<0.001) return '0'; if(Math.abs(a-1)<0.001) return H.n(sg*base); if(Math.abs(a-0.5)<0.001) return H.n(sg*base/2); const sur=Math.abs(a-Math.SQRT1_2)<0.001?'√2':'√3'; const c=base/2; return (sg<0?'−':'')+(Number.isInteger(c)?(c===1?'':c)+sur:'('+base+sur+')/2')})()",
+  "o3": "H.opt(ev, ev==='0'?H.n(base):(ev[0]==='−'?ev.slice(1):'−'+ev), '0', H.n(base), H.n(-base), H.n(k), H.n(-k), H.n(f<2?k:2*k))",
+  "c": "s[0]",
+  "z": "s[1]",
+  "q": "c+z*z",
+  "r": "Math.sqrt(q)",
+  "cube": "(()=>{let o=1,i=q;for(let t=2;t*t<=i;t++)while(i%(t*t)===0){i/=t*t;o*=t}return [o,i]})()",
+  "den4": "(mul)=>{const o=cube[0],i=cube[1];if(i===1)return H.q(mul,o**3);const [a,b]=H.red(mul,q*o); return a+'/'+(b===1?'√'+i:'('+b+'√'+i+')')}",
+  "o4": "H.opt(den4(c), den4(1)===den4(c)?den4(2*c):den4(1), den4(c+1), H.q(c,q), H.n(c), den4(z*z))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = {f1} болса, f′({x0}) мәнін табыңдар.",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f′(x) = 3x² + {m}/(2√x). x = {x0} қойсақ: {o1.0}."
+  },
+  {
+   "type": "text",
+   "text": "y = {y2} функциясының графигіне абсциссасы x₀ = {x2} нүктесінде жүргізілген жанаманың бұрыштық коэффициентін табыңдар.",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "k = y′(x₀), бөлшектің туындысы: y′ = ({kn})/(x{xs})². k = {o2.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = {fn} болса, f″({pt}) мәнін табыңдар.",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі рет дифференциалдап, мәнді қоямыз: {o3.0}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = √({c} + x²) функциясының x = {z} нүктесіндегі екінші туындысын табыңдар.",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "f″(x) = {c}/(√({c} + x²))³. Жауабы: {o4.0}."
+  }
+ ]
+}

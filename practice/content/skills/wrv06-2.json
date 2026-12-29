@@ -1,0 +1,197 @@
+{
+ "id": "wrv06-2",
+ "title": "Қасиеттерді қолданып дисперсияны табу",
+ "source": "Grade 10 textbooks, RV06-2",
+ "params": {
+  "dx": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "dy": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "x1": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "h": {
+   "pick": [
+    2,
+    4,
+    5,
+    10
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "y1": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "g": {
+   "pick": [
+    2,
+    3,
+    5,
+    10
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "R": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b]}const s=n*d<0?'−':'';const x=Math.abs(n)/a,y=Math.abs(d)/a;return n===0?'0':s+(y===1?String(x):'('+x+'/'+y+')')}",
+  "rn": "(x)=>Math.round(x*1e6)/1e6",
+  "D": "(x)=>String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−')",
+  "SUP": "(x)=>String(x).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "z1": "a*a*dx",
+  "w1": "a*dx",
+  "w2": "a*a*dx+c",
+  "w3": "a*dx+c",
+  "z2": "a*a*dx+b*b*dy",
+  "w4": "a*a*dx-b*b*dy",
+  "w5": "a*dx+b*dy",
+  "w6": "a*a*dx+b*b*dy+c",
+  "x2": "x1+h",
+  "y2": "y1+g",
+  "PX": "D(u/10)+'; '+D(1-u/10)",
+  "PY": "D(v/10)+'; '+D(1-v/10)",
+  "VX": "rn(h*h*u*(10-u)/100)",
+  "VY": "rn(g*g*v*(10-v)/100)",
+  "VXs": "D(VX)",
+  "VYs": "D(VY)",
+  "k2": "rn(a*a*VX)",
+  "sm": "rn(VX+VY)",
+  "MkX": "rn(a*(x1*u+(x1+h)*(10-u))/10)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "D(X) = {dx}. Z = {a}X + {c} шамасының дисперсиясын табыңыз.",
+   "fields": [
+    {
+     "label": "D(Z)",
+     "answer": "z1"
+    }
+   ],
+   "explain": "Тұрақты қосылғыш дисперсияны өзгертпейді, ал көбейткіш квадратталады: D(Z) = {a}² · {dx} = {z1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w1",
+     "msg": "Көбейткішті квадраттаңыз."
+    },
+    {
+     "field": 0,
+     "answer": "w2",
+     "msg": "Тұрақты санды қоспаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "X пен Y — тәуелсіз, D(X) = {dx}, D(Y) = {dy}. D({a}X − {b}Y + {c}) неге тең?",
+   "fields": [
+    {
+     "label": "D",
+     "answer": "z2"
+    }
+   ],
+   "explain": "D = {a}² · {dx} + {b}² · {dy} = {z2}. Айырманың дисперсиясында да қосамыз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "w4",
+     "msg": "Тәуелсіз шамалардың айырмасында да дисперсиялар қосылады."
+    },
+    {
+     "field": 0,
+     "answer": "w5",
+     "msg": "Коэффициенттерді квадраттаңыз."
+    },
+    {
+     "field": 0,
+     "answer": "w6",
+     "msg": "Тұрақты сан дисперсияға әсер етпейді."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "X: {x1}; {x2}, P: {PX}. {a}X шамасының математикалық күтімі мен дисперсиясын табыңыз.",
+   "fields": [
+    {
+     "label": "M",
+     "answer": "MkX"
+    },
+    {
+     "label": "D",
+     "answer": "k2"
+    }
+   ],
+   "explain": "D(X) = {VXs}. M({a}X) = {a} · M(X) = {MkX}, D({a}X) = {a}² · D(X) = {k2}.",
+   "mistakes": [
+    {
+     "field": 1,
+     "answer": "rn(a*VX)",
+     "msg": "D(kX) = k² · D(X)."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "X пен Y — тәуелсіз кездейсоқ шамалар.\nX: {x1}; {x2}, P: {PX}\nY: {y1}; {y2}, P: {PY}\nD(X + Y)-ті табыңыз.",
+   "fields": [
+    {
+     "label": "D(X + Y)",
+     "answer": "sm"
+    }
+   ],
+   "explain": "D(X) = {VXs}, D(Y) = {VYs}. D(X + Y) = D(X) + D(Y) = {sm}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "VX",
+     "msg": "D(Y)-ті де қосыңыз."
+    }
+   ]
+  }
+ ]
+}

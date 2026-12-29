@@ -1,0 +1,186 @@
+{
+ "id": "wfg04-1",
+ "title": "Түбір астында сызықтық өрнегі бар функцияның анықталу облысын табу",
+ "source": "Grade 10 textbooks, wfg04-1",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    25
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "p": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "bb": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    8
+   ]
+  }
+ },
+ "where": [
+  "p!=0",
+  "q!=0",
+  "p+q!=0",
+  "t%k!=0 || t>0",
+  "m*n!=bb*d",
+  "m/bb > -d/n"
+ ],
+ "derive": {
+  "D": "(v)=>{const r=Math.round(v*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')}",
+  "Q": "(v)=>{for(let d=1;d<=64;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9){if(d==1)return D(n);return (n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'}}return D(v)}",
+  "P": "(l)=>{let s='';for(const [c,x] of l){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const k=(x&&Math.abs(a-1)<1e-9)?'':Q(a).replace(/^\\((\\d+)\\/(\\d+)\\)$/,'($1/$2)');const sg=c<0?'−':'+';s+=s?' '+sg+' '+k+x:(c<0?'−':'')+k+x}return s||'0'}",
+  "X": "(m)=>Math.abs(m)<1e-9?'x':'x '+(m>0?'− ':'+ ')+Q(Math.abs(m))",
+  "DOM": "(pred,crit)=>{const c=[...crit].sort((a,b)=>a-b).filter((v,i,l)=>!i||v-l[i-1]>1e-9);if(!c.length)return pred(0.1234)?'(−∞; +∞)':'∅';const seq=[];for(let i=0;i<=c.length;i++){const m=i==0?c[0]-1.37:i==c.length?c[i-1]+1.37:(c[i-1]+c[i])/2;seq.push(pred(m));if(i<c.length)seq.push(pred(c[i]))}const out=[];let i=0;while(i<seq.length){if(!seq[i]){i++;continue}let j=i;while(j+1<seq.length&&seq[j+1])j++;const lp=i%2==1,rp=j%2==1;const li=lp?(i-1)/2:i/2-1,ri=rp?(j-1)/2:j/2;if(lp&&i==j)out.push('{'.length&&'｛'+Q(c[li])+'｝');else{const L=li<0?'(−∞':(lp?'[':'(')+Q(c[li]);const R=ri>=c.length?'+∞)':Q(c[ri])+(rp?']':')');out.push(L+'; '+R)}i=j+1}return out.join(' ∪ ')||'∅'}",
+  "f": "P([[1,'x'],[sg*a,'']])",
+  "one": "(x0,closed,right)=>right?(closed?'[':'(')+Q(x0)+'; +∞)':'(−∞; '+Q(x0)+(closed?']':')')",
+  "o1": "[one(-sg*a,true,true), one(-sg*a,false,true), one(sg*a,true,true), one(-sg*a,true,false)]",
+  "g": "P([[-1,'x'],[a,'']])",
+  "o2": "[one(a,true,false), one(a,false,false), one(a,true,true), one(-a,true,false)]",
+  "bot": "P([[k,'x'],[-t,'']])",
+  "o3": "[one(t/k,false,true), one(t/k,true,true), one(k/t,false,true), one(t/k,false,false)]",
+  "lo": "Math.max(p,-q)",
+  "lo2": "Math.min(p,-q)",
+  "U": "X(p)",
+  "V": "X(-q)",
+  "strictL": "-q>=p",
+  "main": "(-q>=p)?'('+Q(-q)+'; +∞)':'['+Q(p)+'; +∞)'",
+  "o4": "[main, (-q>=p)?'['+Q(-q)+'; +∞)':'('+Q(p)+'; +∞)', one(lo2,true,true), DOM(x=>x>=lo2&&x<=lo,[p,-q])]",
+  "top": "P([[-bb,'x'],[m,'']])",
+  "den": "P([[n,'x'],[d,'']])",
+  "R": "m/bb",
+  "L": "-d/n",
+  "o5": "['('+Q(L)+'; '+Q(R)+']', '['+Q(L)+'; '+Q(R)+']', '['+Q(L)+'; '+Q(R)+')', '(−∞; '+Q(R)+']']",
+  "RS": "Q(R)",
+  "LS": "Q(L)",
+  "A": "Q(-sg*a)",
+  "TK": "Q(t/k)",
+  "o2b": "[one(a,false,false), one(a,true,false), one(a,false,true), one(-a,false,false)]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({f}).",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбір астындағы өрнек теріс емес: {f} ≥ 0, бұдан x ≥ {A}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = {c} : √({bot}).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбір бөлімде тұр, сондықтан теңсіздік қатаң: {bot} > 0, x > {TK}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({U}) : √({V}).",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Алымда {U} ≥ 0, бөлімде {V} > 0. Екі шарттың қиылысуы: {o4.0}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({top}) : √({den}).",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{top} ≥ 0 және {den} > 0 шарттарының қиылысуы: ({LS}; {RS}]."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = √({g}).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{g} ≥ 0, бұдан x ≤ {a}."
+  },
+  {
+   "type": "text",
+   "text": "Функцияның анықталу облысын табыңдар: y = {c} : √({g}).",
+   "options": [
+    "{o2b.0}",
+    "{o2b.1}",
+    "{o2b.2}",
+    "{o2b.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түбір бөлімде тұр, сондықтан теңсіздік қатаң: {g} > 0, x < {a}."
+  }
+ ]
+}
