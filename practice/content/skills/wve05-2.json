@@ -20,7 +20,8 @@
   "m": "(()=>{const E=[['AB','AB'],['BC','BC'],['CD','DC'],['AD','AD'],['A₁B₁','A₁B₁'],['B₁C₁','B₁C₁'],['C₁D₁','D₁C₁'],['CC₁','CC₁'],['DD₁','DD₁'],['BB₁','BB₁']];const sp=s=>s.match(/[A-D]₁?/g);for(;;){const e=PK(E)[1],[p,q]=sp(e),mid=MI(p,q,0.5),vx=PK(Object.keys(P)),c=mid.map((x,i)=>x-P[vx][i]);if(vx===p||vx===q||c.filter(x=>Math.abs(x)>1e-9).length<2)continue;return {e:e,x:vx,o:W(c)}}})()",
   "r": "(()=>{const s=PK([['AC₁','A','C₁'],['CC₁','C','C₁'],['BD₁','B','D₁'],['DB₁','D','B₁']]),[p,q]=PK([[1,1],[1,2],[2,1],[1,3],[3,1],[2,3],[3,2],[1,4],[4,1],[3,4]]),[sg,a,b]=s,n=MI(a,b,p/(p+q)),c=n.map((x,i)=>x-P.A[i]);return {a:a,b:b,p:p,q:q,sg:sg,o:W(c),f:FR(p/(p+q)),ex:(a==='A'?'':'A'+a+'⃗ + ')+FR(p/(p+q))+sg+'⃗'}})()",
   "g": "PK([{t:'AC₁',c:[0.5,0.5,0.5]},{t:'AA₁',c:[-0.5,0.5,0.5]},{t:'AB',c:[0.5,0.5,-0.5]},{t:'AD',c:[0.5,-0.5,0.5]}])",
-  "go": "(()=>{const n=['AC','AB₁','AD₁'],f=c=>L(c,n),c=g.c;return U(f(c),[f(c.map(x=>2*x)),f(c.map(x=>-x)),f([c[1],c[2],c[0]]),f([c[2],c[0],c[1]]),f([c[0],c[1],-c[2]]),f([1/3,1/3,1/3]),f([1,1,-1]),f([0.5,0.5,0.5])])})()"
+  "go": "(()=>{const n=['AC','AB₁','AD₁'],f=c=>L(c,n),c=g.c;return U(f(c),[f(c.map(x=>2*x)),f(c.map(x=>-x)),f([c[1],c[2],c[0]]),f([c[2],c[0],c[1]]),f([c[0],c[1],-c[2]]),f([1/3,1/3,1/3]),f([1,1,-1]),f([0.5,0.5,0.5])])})()",
+  "om": "(()=>{const q=PK([[1,2,2,3],[2,3,6,7],[3,6,6,9],[1,4,8,9],[4,4,7,9],[2,6,9,11],[6,6,7,11],[3,4,12,13]]);const w=PK([[1,1],[2,1],[1,2],[3,1],[1,3]].filter(p=>q[2]%p[0]===0));return {x:q[0],y:q[1],z:q[2],r:q[3],k:w[0],l:w[1],h:q[2]/w[0]*(w[0]+w[1])}})()"
  },
  "variants": [
   {
@@ -70,6 +71,23 @@
    ],
    "answerIndex": "0",
    "explain": "AC⃗ = a⃗ + b⃗, AB₁⃗ = a⃗ + c⃗, AD₁⃗ = b⃗ + c⃗ (мұнда a⃗, b⃗, c⃗ — AB⃗, AD⃗, AA₁⃗). Осыдан {g.t}⃗ = {go.0}."
+  },
+  {
+   "type": "number",
+   "text": "AOCDA₁O₁C₁D₁ тікбұрышты параллелепипедінде OA = {om.x}, OC = {om.y}, OO₁ = {om.h}. M нүктесі DD₁ қырында жатыр және DM : MD₁ = {om.k} : {om.l}. |OM⃗| табыңдар.",
+   "fields": [
+    {
+     "answer": "om.r"
+    }
+   ],
+   "explain": "OM⃗ = OA⃗ + OC⃗ + DM⃗, ал |DM⃗| = {om.z}. Үш вектор өзара перпендикуляр: |OM⃗|² = {om.x}² + {om.y}² + {om.z}², |OM⃗| = {om.r}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "om.x+om.y+om.z",
+     "msg": "Ұзындықтарды жай қоспай, квадраттарының қосындысынан түбір алыңыз."
+    }
+   ]
   }
  ]
 }

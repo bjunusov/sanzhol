@@ -14,10 +14,14 @@
   "SB": "(a,b)=>b.map((x,i)=>x-a[i])",
   "AD": "(a,b,k)=>a.map((x,i)=>x+(k===undefined?1:k)*b[i])",
   "W": "(c,l)=>U(PT(c),[...l.map(PT),PT(c.map(x=>-x)),PT([c[0]+1,c[1],c[2]]),PT([c[0],c[1]-1,c[2]]),PT([c[0],c[1],c[2]+2])])",
-  "p": "(()=>{for(;;){const A=R(5),B=R(5),C=R(5),D=AD(A,SB(B,C));return {A:PT(A),B:PT(B),C:PT(C),o:W(D,[AD(B,SB(A,C)),AD(A,SB(C,B)),AD(A,AD(B,C))])}}})()",
-  "t": "(()=>{const A=R(4),B=R(4),v=[RI(-2,2),RI(1,2),RI(-2,2)],C=AD(B,v),n=PK([2,3,4,5]),D=AD(A,v,n);return {A:PT(A),B:PT(B),C:PT(C),n:n,o:W(D,[AD(A,v),AD(A,v,-n),AD(C,v,n),AD(A,v,n-1)])}})()",
-  "q": "(()=>{const A=R(4),B=R(4),E=R(4),D=R(5),u=SB(A,B),w=SB(A,D),h=SB(A,E),C=AD(B,w),B1=AD(A,AD(u,h)),C1=AD(C,h),D1=AD(D,h);const z=PK([['C',C,[C1,D1,B1]],['C₁',C1,[C,D1,B1]],['D₁',D1,[C1,D,B1]],['B₁',B1,[B,C1,D1]]]);return {A:PT(A),B:PT(B),E:PT(E),D:PT(D),v:z[0],o:W(z[1],z[2])}})()",
-  "m": "(()=>{const M=R(6),N0=R(6),d=SB(M,N0),K=AD(N0,d);const s=(x,y,z)=>'x = '+N(x)+', y = '+N(y)+', z = '+N(z);const x=M[0],y=N0[1],z=K[2];return {M:'(x; '+N(M[1])+'; '+N(M[2])+')',N:'('+N(N0[0])+'; y; '+N(N0[2])+')',K:'('+N(K[0])+'; '+N(K[1])+'; z)',o:U(s(x,y,z),[s(-x,y,z),s(x,-y,z),s(x,y,-z),s(x+2,y,z),s(x,y+1,z),s(x,y,z-2),s(2*N0[0]-K[0]+2,y,z)])}})()"
+  "CR": "(a,b)=>Math.abs(a[1]*b[2]-a[2]*b[1])+Math.abs(a[2]*b[0]-a[0]*b[2])+Math.abs(a[0]*b[1]-a[1]*b[0])",
+  "p": "(()=>{for(;;){const A=R(5),B=R(5),C=R(5);if(!CR(SB(A,B),SB(B,C)))continue;const D=AD(A,SB(B,C));return {A:PT(A),B:PT(B),C:PT(C),o:W(D,[AD(B,SB(A,C)),AD(A,SB(C,B)),AD(A,AD(B,C))])}}})()",
+  "t": "(()=>{let A,B,v;do{A=R(4),B=R(4),v=[RI(-2,2),RI(1,2),RI(-2,2)]}while(!CR(SB(A,B),v));const C=AD(B,v),n=PK([2,3,4,5]),D=AD(A,v,n);return {A:PT(A),B:PT(B),C:PT(C),n:n,o:W(D,[AD(A,v),AD(A,v,-n),AD(C,v,n),AD(A,v,n-1)])}})()",
+  "q": "(()=>{let A,B,E,D,u,w,h;do{A=R(4),B=R(4),E=R(4),D=R(5),u=SB(A,B),w=SB(A,D),h=SB(A,E)}while(!(u[0]*(w[1]*h[2]-w[2]*h[1])-u[1]*(w[0]*h[2]-w[2]*h[0])+u[2]*(w[0]*h[1]-w[1]*h[0])));const C=AD(B,w),B1=AD(A,AD(u,h)),C1=AD(C,h),D1=AD(D,h);const z=PK([['C',C,[C1,D1,B1]],['C₁',C1,[C,D1,B1]],['D₁',D1,[C1,D,B1]],['B₁',B1,[B,C1,D1]]]);return {A:PT(A),B:PT(B),E:PT(E),D:PT(D),v:z[0],o:W(z[1],z[2])}})()",
+  "m": "(()=>{const M=R(6),N0=R(6),d=SB(M,N0),K=AD(N0,d);const s=(x,y,z)=>'x = '+N(x)+', y = '+N(y)+', z = '+N(z);const x=M[0],y=N0[1],z=K[2];return {M:'(x; '+N(M[1])+'; '+N(M[2])+')',N:'('+N(N0[0])+'; y; '+N(N0[2])+')',K:'('+N(K[0])+'; '+N(K[1])+'; z)',o:U(s(x,y,z),[s(-x,y,z),s(x,-y,z),s(x,y,-z),s(x+2,y,z),s(x,y+1,z),s(x,y,z-2),s(2*N0[0]-K[0]+2,y,z)])}})()",
+  "tr": "(()=>{const a=[RI(1,4)*PK([1,-1]),RI(1,4)*PK([1,-1]),RI(-4,4)],A=R(5),B=AD(A,a);return {a:PT(a),A:PT(A),B:PT(B),f:W(B,[SB(a,A),a]),g:W(A,[AD(B,a),a])}})()",
+  "dv": "(()=>{const k=PK([2,3,4,-2,-3]),C=R(4),v=[RI(-3,3),RI(1,3),RI(-3,3)],B=AD(C,v),A=AD(C,v,-k);return {A:PT(A),B:PT(B),k:N(k),o:W(C,[AD(A,SB(A,B),0.5),AD(B,SB(B,A),0.5),B,A])}})()",
+  "st": "(()=>{const v=[RI(-6,6),RI(1,6),RI(-6,6)],D=R(8),C=SB(v,D);return {v:PT(v),D:PT(D),o:W(C,[AD(D,v),SB(D,v),D])}})()"
  },
  "variants": [
   {
@@ -67,6 +71,54 @@
    ],
    "answerIndex": "0",
    "explain": "Тең векторлардың сәйкес координаталары тең. Әр координата бойынша теңдеу құрып шешеміз: {m.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "Параллель көшіру a⃗{tr.a} векторымен берілген. A{tr.A} нүктесі қай нүктеге көшеді?",
+   "options": [
+    "{tr.f.0}",
+    "{tr.f.1}",
+    "{tr.f.2}",
+    "{tr.f.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Әр координатаға вектордың сәйкес координатасы қосылады: {tr.f.0}."
+  },
+  {
+   "type": "text",
+   "text": "Параллель көшіру a⃗{tr.a} векторымен берілген. Осы көшіруде A′{tr.B} нүктесіне көшетін A нүктесін табыңдар.",
+   "options": [
+    "{tr.g.0}",
+    "{tr.g.1}",
+    "{tr.g.2}",
+    "{tr.g.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бейненің координаталарынан вектордың координаталарын азайтамыз: {tr.g.0}."
+  },
+  {
+   "type": "text",
+   "text": "A{dv.A}, B{dv.B} және AC⃗ = {dv.k}CB⃗. C нүктесінің координаталарын табыңдар.",
+   "options": [
+    "{dv.o.0}",
+    "{dv.o.1}",
+    "{dv.o.2}",
+    "{dv.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C − A = k(B − C) теңдігін әр координата үшін шешеміз: {dv.o.0}."
+  },
+  {
+   "type": "text",
+   "text": "CD⃗{st.v} және D{st.D}. C нүктесінің координаталарын табыңдар.",
+   "options": [
+    "{st.o.0}",
+    "{st.o.1}",
+    "{st.o.2}",
+    "{st.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C нүктесін табу үшін D нүктесінің координаталарынан вектордың координаталарын азайтамыз: {st.o.0}."
   }
  ]
 }
