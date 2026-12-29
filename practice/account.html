@@ -44,21 +44,26 @@ function loginForm(note) {
 function setupForm() {
   OUT.innerHTML = `<div class="card"><h2>Алғашқы баптау</h2><p class="sub">Орталығыңыздың атын және өз атыңызды жазыңыз. Сіз осы орталықтың әкімшісі боласыз.</p>
     <div class="row"><input id="sn" placeholder="Орталық / мектеп атауы" style="min-width:260px"><input id="nm" placeholder="Сіздің атыңыз"></div>
-    <div class="row"><button class="dbtn solid" id="go">Жалғастыру</button><button class="dbtn" id="so">Шығу</button></div><p id="m"></p></div>`;
+    <div class="row"><button class="dbtn solid" id="go">Жалғастыру</button><button class="dbtn" id="so">Шығу</button></div><p id="m"></p></div>
+    <div class="card"><h2>Немесе: әріптестің мектебіне қосылу</h2><p class="sub">Әкімші сізге шақыру кодын берді ме? Кодты және атыңызды жазыңыз.</p>
+    <div class="row"><input id="ic" placeholder="Шақыру коды (8 таңба)" maxlength="8" style="text-transform:uppercase"><input id="in2" placeholder="Сіздің атыңыз"><button class="dbtn solid" id="jn">Қосылу</button></div></div>`;
+  $("jn").onclick = async () => { try { await AuthAPI.rpc("acct_join", { p_code: $("ic").value, p_name: $("in2").value }); start(); } catch (e) { msg(/invite/i.test(e.message) ? "Код жарамсыз немесе мерзімі өткен." : "Қате: " + e.message, 1); } };
   $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
   $("go").onclick = async () => { try { await AuthAPI.rpc("acct_setup", { p_school: $("sn").value, p_name: $("nm").value }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
 }
 function home(d) {
   const nm = names();
   OUT.innerHTML = `<p class="sub">🏫 <b>${esc(d.me.school)}</b> · ${esc(d.me.name)} (${d.me.role === "admin" ? "әкімші" : "мұғалім"}) · ${esc(AuthAPI.email())} <button class="dbtn" id="so" style="margin-left:10px">Шығу</button></p>
+    ${d.me.role === "admin" ? `<div class="card"><h2>👩‍🏫 Мұғалімдер</h2>${(d.teachers || []).map((t) => `<div class="sub">• <span style="font-weight:800;color:#1d2b3a">${esc(t.name || "—")}</span> (${t.role === "admin" ? "әкімші" : "мұғалім"}) · ${t.groups} топ</div>`).join("")}<div class="row"><button class="dbtn" id="inv">+ Мұғалімді шақыру</button><b id="invc" style="font-size:22px;letter-spacing:2px"></b></div><p class="sub">Код 7 күн жарамды және бір рет қолданылады. Жаңа мұғалім өз e-mailімен тіркеліп, осы кодты енгізеді. Ол тек өз топтарын көреді, әкімші — барлығын.</p></div>` : ""}
     <div class="card"><h2>Топтар</h2><div class="row"><input id="gn" placeholder="Топ атауы, мыс. 7А" maxlength="40"><button class="dbtn solid" id="ga">+ Топ қосу</button></div><p id="m"></p></div>
-    ${d.groups.map((g) => `<div class="card" data-g="${g.id}"><h2>${esc(g.name)} <small class="sub">(${g.students.length} оқушы)</small></h2>
+    ${d.groups.map((g) => `<div class="card" data-g="${g.id}"><h2>${esc(g.name)} <small class="sub">(${g.students.length} оқушы${d.me.role === "admin" && g.teacher ? " · " + esc(g.teacher) : ""})</small></h2>
       ${g.students.length ? `<table><tr><th>№</th><th>Аты</th><th>Логин</th><th>Алғашқы код</th><th>Күйі</th></tr>${g.students.map((s) => `<tr><td>${s.num}</td><td>${esc(s.name || nm[s.id] || "—")}</td><td><b>${esc(s.username)}</b></td><td>${s.claimed ? "—" : esc(s.activation)}</td><td>${s.claimed ? "✅ кірді" : "күтуде"}</td></tr>`).join("")}</table>
         <div class="row"><button class="dbtn" data-print="${g.id}">🖨 Логин карталарын басып шығару</button></div>` : '<p class="sub">Әзірге оқушы жоқ.</p>'}
       <details><summary><b>Оқушылар қосу</b></summary><p class="sub">Әр жолға бір оқушының аты. Аттар бұлтқа жіберілмейді — тек осы компьютерде сақталады және карталарға басылады.</p>
         <textarea rows="6" style="width:100%;box-sizing:border-box" placeholder="Айгүл Нұрланқызы&#10;Асхат Бекұлы&#10;…" data-ta="${g.id}"></textarea>
         <label class="sub"><input type="checkbox" data-keep="${g.id}"> Аттарды бұлтта да сақтау (заңгер тексергеннен кейін ғана)</label>
         <div class="row"><button class="dbtn solid" data-add="${g.id}">Қосу</button></div></details></div>`).join("")}`;
+  if ($("inv")) $("inv").onclick = async () => { try { $("invc").textContent = await AuthAPI.rpc("acct_invite_create"); } catch (e) { msg("Қате: " + e.message, 1); } };
   $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
   $("ga").onclick = async () => { const n = $("gn").value.trim(); if (!n) return; try { await AuthAPI.rpc("acct_group_add", { p_name: n }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
   OUT.querySelectorAll("[data-add]").forEach((b) => (b.onclick = async () => {

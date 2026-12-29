@@ -39,6 +39,10 @@ unless asked). Student-facing text is **Kazakh**.
 3. **Import** with `node practice/tools/sorting-tool.js import <sorting.json> <topic-id> <grade>` (refuses files without sections/difficulty).
 4. **Build generators** with the `question-designer` agent (several in parallel, one per group of skills; read
    `practice/content/SKILL-FORMAT.md` first; agents write only skill JSON files, they do not touch index/sorting).
+4b. **Quality loop (new)**: after the designers finish, run the `question-reviewer` agent on the new skill ids (it uses
+   `node practice/tools/review-skill.js <id>`, writes findings to the scratchpad, edits nothing). Give its FIX/BROKEN
+   findings back to `question-designer`, then review again until every skill is PASS. For topics that feel repetitive or
+   when starting a big topic, run `generation-strategist` first and hand its proposal to the designers.
 5. **Register** with `node practice/tools/sorting-tool.js register <topic-id> <skill-id> ...`.
 6. **Check** before every PR: `node practice/tools/check-skills.js` (run it several times: draws are random) and
    `node practice/tools/check-coverage.js`; also click through a sample of skills on the real screen (Playwright is installed).
