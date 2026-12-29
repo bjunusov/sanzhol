@@ -1,0 +1,90 @@
+{
+ "id": "oi10-1",
+ "title": "Жақшасыз өрнекте ұқсас мүшелерді біріктіру",
+ "source": "OI10.1 (Бөлшектер, терең сұрыптау)",
+ "params": {
+  "sh": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "u1": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u2": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u3": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u4": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u5": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u6": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u7": {
+   "int": [
+    0,
+    99999
+   ]
+  }
+ },
+ "where": [
+  "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst D=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst NG=(x)=>[-x[0],x[1]];\nconst INV=(x)=>N(x[1],x[0]);\nconst ABS=(x)=>[Math.abs(x[0]),x[1]];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst CO=(q)=>{const l=[];for(let p=1;p<q;p++)if(G(p,q)===1)l.push(p);return l};\nconst PF=(u,fam)=>{const q=fam[u%fam.length];const c=CO(q);return [c[Math.floor(u/7)%c.length],q]};\nconst MX=(u,fam,lo,hi)=>{const f=PF(u,fam);const w=lo+Math.floor(u/53)%(hi-lo+1);return [w*f[1]+f[0],f[1]]};\nconst nice=(x,a,b)=>Math.abs(x[0])<=a&&x[1]<=b;\nconst FIN=(o,ans,wr,extra)=>{const s=S(ans);const l=[];for(const w of wr){if(!w||!Number.isFinite(w[0])||!Number.isFinite(w[1])||!w[1])continue;if(Math.abs(w[0])>100000||w[1]>100000)continue;const t=S(w);if(t!==s&&!l.includes(t))l.push(t)}\no.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.an=Math.abs(ans[0]);o.ad=ans[1];o.neg=ans[0]<0;o.ok=o.ok!==false&&l.length>=3&&ans[0]!==0;return o};\nconst PAD=(a)=>[INV(a[0]?a:[1,1]),P(a,[1,1]),N(a[0]+1,a[1]),N(a[0],a[1]+1),M(a,[2,1])];\n\nconst TM=(c,v,first)=>{const a=ABS(c);const body=v?((a[0]===1&&a[1]===1)?v:S(a)+v):S(a);return first?(c[0]<0?'−':'')+body:(c[0]<0?' − ':' + ')+body};\nconst LIN=(l)=>{const t=l.filter(x=>x[0][0]!==0);return t.length?t.map((x,i)=>TM(x[0],x[1],!i)).join(''):'0'};\nconst LF=(o,terms,cands)=>{const s=LIN(terms);const l=[];for(const c of cands){if(c.some(x=>x[0][1]>600||Math.abs(x[0][0])>6000))continue;const t=LIN(c);if(t!==s&&!l.includes(t))l.push(t)}o.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.ok=o.ok!==false&&l.length>=3;return o};\nconst V2=(t,i,f)=>t.map((x,j)=>j===i?[f(x[0]),x[1]]:x);\nconst SIGNS=(t)=>t.map((x,i)=>V2(t,i,NG));\n\nconst fx=[2,3,4,6,12],fy=[3,6,9,18];\nlet o={},terms,cands;\nif(sh<2){const a=MX(u1,fx,1,4),b=MX(u2,fx,1,4),c=MX(u3,fy,1,7),d=MX(u4,fy,1,5);\n const cx=Q(a,b),cy=Q(c,d);terms=[[cx,'x'],[cy,'y']];\n o.e=sh===0?S(a)+'x − '+S(b)+'x + '+S(c)+'y − '+S(d)+'y':S(a)+'x + '+S(c)+'y − '+S(b)+'x − '+S(d)+'y';\n o.ex='x: '+S(a)+' − '+S(b)+' = '+S(cx)+'; y: '+S(c)+' − '+S(d)+' = '+S(cy)+'.';\n cands=[[[P(a,b),'x'],[cy,'y']],[[cx,'x'],[P(c,d),'y']],[[NG(cx),'x'],[cy,'y']],[[cx,'x'],[NG(cy),'y']],[[P(cx,cy),'x']],[[cx,'x'],[P(cy,[1,1]),'y']]];\n o.ok=cx[0]!==0&&cy[0]!==0&&nice(cx,60,36)&&nice(cy,60,36);\n o.xn=Math.abs(cx[0]);o.xd=cx[1];\n}else{const q1=[2,3,4,5,6,7][u1%6];const w1=2+u2%6;const a=[w1*q1+1,q1];const q2=a[0];if(q2>40)return {ok:false};const w2=1+u3%3;const p2=1+u4%(q2-1);const b=[w2*q2+p2,q2];\n const pr=M(a,b);const k=2+u5%6,j=1+u6%5;const c=MX(u7,[2,3,4,6],1,5);const c0=P(pr,c),cx=[j-k,1];\n terms=[[c0,''],[cx,'x']];o.e=S(a)+' · '+S(b)+' − '+(k)+'x + '+S(c)+' + '+(j===1?'':j)+'x';\n o.ex=S(a)+' · '+S(b)+' = '+S(pr)+'; сандар: '+S(pr)+' + '+S(c)+' = '+S(c0)+'; x: −'+k+' + '+j+' = '+S(cx)+'.';\n const bad=P([(2+u2%6)*w2,1],N(p2,q1*q2));\n cands=[[[c0,''],[[-j-k,1],'x']],[[c0,''],[NG(cx),'x']],[[P(bad,c),''],[cx,'x']],[[Q(pr,c),''],[cx,'x']],[[pr,''],[cx,'x']],[[P(c0,cx),'x']]];\n o.ok=G(a[0],a[1])===1&&G(p2,q2)===1&&cx[0]!==0&&nice(c0,200,24);\n o.xn=Math.abs(cx[0]);o.xd=1;\n}\nreturn LF(o,terms,cands);\n})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst D=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst NG=(x)=>[-x[0],x[1]];\nconst INV=(x)=>N(x[1],x[0]);\nconst ABS=(x)=>[Math.abs(x[0]),x[1]];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst CO=(q)=>{const l=[];for(let p=1;p<q;p++)if(G(p,q)===1)l.push(p);return l};\nconst PF=(u,fam)=>{const q=fam[u%fam.length];const c=CO(q);return [c[Math.floor(u/7)%c.length],q]};\nconst MX=(u,fam,lo,hi)=>{const f=PF(u,fam);const w=lo+Math.floor(u/53)%(hi-lo+1);return [w*f[1]+f[0],f[1]]};\nconst nice=(x,a,b)=>Math.abs(x[0])<=a&&x[1]<=b;\nconst FIN=(o,ans,wr,extra)=>{const s=S(ans);const l=[];for(const w of wr){if(!w||!Number.isFinite(w[0])||!Number.isFinite(w[1])||!w[1])continue;if(Math.abs(w[0])>100000||w[1]>100000)continue;const t=S(w);if(t!==s&&!l.includes(t))l.push(t)}\no.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.an=Math.abs(ans[0]);o.ad=ans[1];o.neg=ans[0]<0;o.ok=o.ok!==false&&l.length>=3&&ans[0]!==0;return o};\nconst PAD=(a)=>[INV(a[0]?a:[1,1]),P(a,[1,1]),N(a[0]+1,a[1]),N(a[0],a[1]+1),M(a,[2,1])];\n\nconst TM=(c,v,first)=>{const a=ABS(c);const body=v?((a[0]===1&&a[1]===1)?v:S(a)+v):S(a);return first?(c[0]<0?'−':'')+body:(c[0]<0?' − ':' + ')+body};\nconst LIN=(l)=>{const t=l.filter(x=>x[0][0]!==0);return t.length?t.map((x,i)=>TM(x[0],x[1],!i)).join(''):'0'};\nconst LF=(o,terms,cands)=>{const s=LIN(terms);const l=[];for(const c of cands){if(c.some(x=>x[0][1]>600||Math.abs(x[0][0])>6000))continue;const t=LIN(c);if(t!==s&&!l.includes(t))l.push(t)}o.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.ok=o.ok!==false&&l.length>=3;return o};\nconst V2=(t,i,f)=>t.map((x,j)=>j===i?[f(x[0]),x[1]]:x);\nconst SIGNS=(t)=>t.map((x,i)=>V2(t,i,NG));\n\nconst fx=[2,3,4,6,12],fy=[3,6,9,18];\nlet o={},terms,cands;\nif(sh<2){const a=MX(u1,fx,1,4),b=MX(u2,fx,1,4),c=MX(u3,fy,1,7),d=MX(u4,fy,1,5);\n const cx=Q(a,b),cy=Q(c,d);terms=[[cx,'x'],[cy,'y']];\n o.e=sh===0?S(a)+'x − '+S(b)+'x + '+S(c)+'y − '+S(d)+'y':S(a)+'x + '+S(c)+'y − '+S(b)+'x − '+S(d)+'y';\n o.ex='x: '+S(a)+' − '+S(b)+' = '+S(cx)+'; y: '+S(c)+' − '+S(d)+' = '+S(cy)+'.';\n cands=[[[P(a,b),'x'],[cy,'y']],[[cx,'x'],[P(c,d),'y']],[[NG(cx),'x'],[cy,'y']],[[cx,'x'],[NG(cy),'y']],[[P(cx,cy),'x']],[[cx,'x'],[P(cy,[1,1]),'y']]];\n o.ok=cx[0]!==0&&cy[0]!==0&&nice(cx,60,36)&&nice(cy,60,36);\n o.xn=Math.abs(cx[0]);o.xd=cx[1];\n}else{const q1=[2,3,4,5,6,7][u1%6];const w1=2+u2%6;const a=[w1*q1+1,q1];const q2=a[0];if(q2>40)return {ok:false};const w2=1+u3%3;const p2=1+u4%(q2-1);const b=[w2*q2+p2,q2];\n const pr=M(a,b);const k=2+u5%6,j=1+u6%5;const c=MX(u7,[2,3,4,6],1,5);const c0=P(pr,c),cx=[j-k,1];\n terms=[[c0,''],[cx,'x']];o.e=S(a)+' · '+S(b)+' − '+(k)+'x + '+S(c)+' + '+(j===1?'':j)+'x';\n o.ex=S(a)+' · '+S(b)+' = '+S(pr)+'; сандар: '+S(pr)+' + '+S(c)+' = '+S(c0)+'; x: −'+k+' + '+j+' = '+S(cx)+'.';\n const bad=P([(2+u2%6)*w2,1],N(p2,q1*q2));\n cands=[[[c0,''],[[-j-k,1],'x']],[[c0,''],[NG(cx),'x']],[[P(bad,c),''],[cx,'x']],[[Q(pr,c),''],[cx,'x']],[[pr,''],[cx,'x']],[[P(c0,cx),'x']]];\n o.ok=G(a[0],a[1])===1&&G(p2,q2)===1&&cx[0]!==0&&nice(c0,200,24);\n o.xn=Math.abs(cx[0]);o.xd=1;\n}\nreturn LF(o,terms,cands);\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңыз: {R.e}",
+   "options": [
+    "{R.o0}",
+    "{R.o1}",
+    "{R.o2}",
+    "{R.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ұқсас мүшелерді біріктіреміз. {R.ex} Жауабы: {R.o0}."
+  },
+  {
+   "type": "number",
+   "text": "Өрнекті ықшамдаңыз: {R.e}\nx алдындағы коэффициенттің модулін (таңбасыз) қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "x, алымы",
+     "answer": "R.xn"
+    },
+    {
+     "label": "x, бөлімі",
+     "answer": "R.xd"
+    }
+   ],
+   "explain": "Ұқсас мүшелерді біріктіреміз. {R.ex} Жауабы: {R.o0}."
+  }
+ ]
+}

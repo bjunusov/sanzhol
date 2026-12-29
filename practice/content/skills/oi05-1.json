@@ -1,0 +1,114 @@
+{
+ "id": "oi05-1",
+ "title": "Екі жағында да x бар теңдеуді шешу: оң жақтағы x қосылған",
+ "source": "oi05-1 (Екі жағында да x бар теңдеуді шешу: оң жақтағы x қосылған)",
+ "params": {
+  "r0": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r1": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r2": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r3": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r4": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r5": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r6": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r7": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r8": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r9": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r10": {
+   "int": [
+    0,
+    720719
+   ]
+  },
+  "r11": {
+   "int": [
+    0,
+    720719
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const rs=[r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11];\nlet k=0;const pick=a=>a[rs[k++]%a.length];const int=(lo,hi)=>lo+rs[k++]%(hi-lo+1);\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(...a)=>a.reduce((x,y)=>N(x[0]*y[0],x[1]*y[1]),[1,1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(...a)=>a.reduce((x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]),[0,1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst W=(n)=>[n,1];\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst val=x=>x[0]/x[1];\nconst S=x=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst fr=(d,w)=>{const c=[];for(let n=1;n<d;n++)if(G(n,d)===1)c.push(n);return N((w||0)*d+pick(c),d)};\nconst good=(x,mn,md)=>x[0]>0&&x[0]<=mn&&x[1]<=md;\nconst no={ok:false};\nconst finish=(x,q,ex,cands,extra,show)=>{const sh=show||S;const out=[sh(x)];for(const c of cands.concat([P(x,[1,1]),M(x,[2,1]),V(x,[2,1]),P(x,[1,2]),P(x,[2,1])])){if(out.length===4)break;if(!c||!Number.isFinite(c[0])||!c[1]||c[0]<=0||c[1]>5000||c[0]>100000)continue;const s=sh(c);if(!out.includes(s))out.push(s)}return Object.assign({ok:true,x,q,ex,s0:out[0],s1:out[1],s2:out[2],s3:out[3]},extra||{})};\nconst fam=pick([[2,4,8,16],[7,14,12,4],[13,26,39,13],[3,4,6,12],[2,5,10,4],[3,6,9,18],[11,22,33,11],[5,10,15,30]]);\nconst D=()=>pick(fam);\nconst a=fr(D(),pick([0,0,0,1])),c=fr(D(),0);\nconst K=Q(a,c);if(!good(K,100,80)||val(K)<0.03||E(a,c))return no;\nconst b=fr(D(),0);const sg=pick([1,-1]);\nconst x=N(int(1,12),pick([1,2,3,4,5,7,9,11,13]));if(!good(x,12,13)||val(x)>6||E(x,[1,1]))return no;\nconst R=M(K,x);const sb=sg>0?b:[-b[0],b[1]];const d=P(R,sb);\nif(!good(d,200,80)||d[1]===1||val(d)>8||E(b,d))return no;\nconst op=sg>0?' + ':' − ',iop=sg>0?' − ':' + ';\nconst first=pick([0,0,0,1]);\nconst left=first&&sg>0?S(b)+' + '+S(a)+'x':S(a)+'x'+op+S(b);\nconst right=S(c)+'x + '+S(d);\nconst bad=sg>0?P(d,b):Q(d,b);const K2=P(a,c);\nreturn finish(x,left+' = '+right,'x-і бар мүшелерді сол жаққа, сандарды оң жаққа өткіземіз: '+S(a)+'x − '+S(c)+'x = '+S(d)+iop+S(b)+'. Сонда '+S(K)+'x = '+S(R)+', x = '+S(x),\n [V(R,K2),V(bad,K),V(bad,K2),M(R,K),R]);\n})().ok"
+ ],
+ "derive": {
+  "o": "(()=>{const rs=[r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11];\nlet k=0;const pick=a=>a[rs[k++]%a.length];const int=(lo,hi)=>lo+rs[k++]%(hi-lo+1);\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst M=(...a)=>a.reduce((x,y)=>N(x[0]*y[0],x[1]*y[1]),[1,1]);\nconst V=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst P=(...a)=>a.reduce((x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]),[0,1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst W=(n)=>[n,1];\nconst E=(x,y)=>x[0]===y[0]&&x[1]===y[1];\nconst val=x=>x[0]/x[1];\nconst S=x=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst fr=(d,w)=>{const c=[];for(let n=1;n<d;n++)if(G(n,d)===1)c.push(n);return N((w||0)*d+pick(c),d)};\nconst good=(x,mn,md)=>x[0]>0&&x[0]<=mn&&x[1]<=md;\nconst no={ok:false};\nconst finish=(x,q,ex,cands,extra,show)=>{const sh=show||S;const out=[sh(x)];for(const c of cands.concat([P(x,[1,1]),M(x,[2,1]),V(x,[2,1]),P(x,[1,2]),P(x,[2,1])])){if(out.length===4)break;if(!c||!Number.isFinite(c[0])||!c[1]||c[0]<=0||c[1]>5000||c[0]>100000)continue;const s=sh(c);if(!out.includes(s))out.push(s)}return Object.assign({ok:true,x,q,ex,s0:out[0],s1:out[1],s2:out[2],s3:out[3]},extra||{})};\nconst fam=pick([[2,4,8,16],[7,14,12,4],[13,26,39,13],[3,4,6,12],[2,5,10,4],[3,6,9,18],[11,22,33,11],[5,10,15,30]]);\nconst D=()=>pick(fam);\nconst a=fr(D(),pick([0,0,0,1])),c=fr(D(),0);\nconst K=Q(a,c);if(!good(K,100,80)||val(K)<0.03||E(a,c))return no;\nconst b=fr(D(),0);const sg=pick([1,-1]);\nconst x=N(int(1,12),pick([1,2,3,4,5,7,9,11,13]));if(!good(x,12,13)||val(x)>6||E(x,[1,1]))return no;\nconst R=M(K,x);const sb=sg>0?b:[-b[0],b[1]];const d=P(R,sb);\nif(!good(d,200,80)||d[1]===1||val(d)>8||E(b,d))return no;\nconst op=sg>0?' + ':' − ',iop=sg>0?' − ':' + ';\nconst first=pick([0,0,0,1]);\nconst left=first&&sg>0?S(b)+' + '+S(a)+'x':S(a)+'x'+op+S(b);\nconst right=S(c)+'x + '+S(d);\nconst bad=sg>0?P(d,b):Q(d,b);const K2=P(a,c);\nreturn finish(x,left+' = '+right,'x-і бар мүшелерді сол жаққа, сандарды оң жаққа өткіземіз: '+S(a)+'x − '+S(c)+'x = '+S(d)+iop+S(b)+'. Сонда '+S(K)+'x = '+S(R)+', x = '+S(x),\n [V(R,K2),V(bad,K),V(bad,K2),M(R,K),R]);\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {o.q}",
+   "options": [
+    "{o.s0}",
+    "{o.s1}",
+    "{o.s2}",
+    "{o.s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{o.ex}"
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {o.q}\nЖауабын қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "o.x[0]"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "o.x[1]"
+    }
+   ],
+   "explain": "{o.ex}"
+  }
+ ]
+}

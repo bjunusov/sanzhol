@@ -1,0 +1,78 @@
+{
+ "id": "oi13-3",
+ "title": "Қайталанатын мүшелерді байқап ықшамдау",
+ "source": "OI13.3 (Бөлшектер, терең сұрыптау)",
+ "params": {
+  "sh": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "u1": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u2": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u3": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u4": {
+   "int": [
+    0,
+    99999
+   ]
+  },
+  "u5": {
+   "int": [
+    0,
+    99999
+   ]
+  }
+ },
+ "where": [
+  "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst D=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst NG=(x)=>[-x[0],x[1]];\nconst INV=(x)=>N(x[1],x[0]);\nconst ABS=(x)=>[Math.abs(x[0]),x[1]];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst CO=(q)=>{const l=[];for(let p=1;p<q;p++)if(G(p,q)===1)l.push(p);return l};\nconst PF=(u,fam)=>{const q=fam[u%fam.length];const c=CO(q);return [c[Math.floor(u/7)%c.length],q]};\nconst MX=(u,fam,lo,hi)=>{const f=PF(u,fam);const w=lo+Math.floor(u/53)%(hi-lo+1);return [w*f[1]+f[0],f[1]]};\nconst nice=(x,a,b)=>Math.abs(x[0])<=a&&x[1]<=b;\nconst FIN=(o,ans,wr,extra)=>{const s=S(ans);const l=[];for(const w of wr){if(!w||!Number.isFinite(w[0])||!Number.isFinite(w[1])||!w[1])continue;if(Math.abs(w[0])>100000||w[1]>100000)continue;const t=S(w);if(t!==s&&!l.includes(t))l.push(t)}\no.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.an=Math.abs(ans[0]);o.ad=ans[1];o.neg=ans[0]<0;o.ok=o.ok!==false&&l.length>=3&&ans[0]!==0;return o};\nconst PAD=(a)=>[INV(a[0]?a:[1,1]),P(a,[1,1]),N(a[0]+1,a[1]),N(a[0],a[1]+1),M(a,[2,1])];\n\nlet o={},ans,wr;\nif(sh===0){const n=[37,57,125,348,999,2023,2025,4096,718][u1%9];const k=2+u2%5,m=2+u3%5;const rep=(c)=>Array(c).fill(n).join(' + ');\n o.lead='Есептеңіз: ('+rep(k)+') : ('+rep(m)+')';ans=N(k,m);o.ex='Қосындыларды көбейтуге ауыстырамыз: ('+n+' · '+k+') : ('+n+' · '+m+'). '+n+' қысқарады.';\n wr=[INV(ans),N(n*k,m),[Math.abs(k-m),1],N(k*n,1),N(k+1,m),N(k,m+1),[1,1]];o.ok=k!==m;\n}else if(sh===1){const a=PF(u1,[3,4,5,6]),b=PF(u2,[3,5,7,9]);const k=[2,3,4,5,6,8,10][u3%7]*a[1],m=(1+u4%6)*b[1];const A=M(a,[k,1]),B=M(b,[m,1]);ans=Q(A,B);\n const line=(x)=>S(x)+' + '+S(x)+' + … + '+S(x);\n o.lead='Есептеңіз: ('+line(a)+') − ('+line(b)+').\\nБірінші жақшада '+k+' қосылғыш, екіншісінде '+m+' қосылғыш бар.';\n o.ex='Бірдей қосылғыштарды көбейтуге ауыстырамыз: '+S(a)+' · '+k+' − '+S(b)+' · '+m+' = '+S(A)+' − '+S(B)+'.';\n wr=[P(A,B),Q(M(a,[m,1]),M(b,[k,1])),Q(a,b),A,N(k-m,1),N(ans[0]+ans[1],ans[1])];o.ok=ans[0]>0&&k>=8&&k<=60&&m>=6&&m<=40&&nice(ans,60,10);\n}else if(sh===2){const c=2+u1%8;const n=3+u2%2;const dec=['0,1','0,01','0,001','0,0001'].slice(0,n);let t=0;for(let i=1;i<=n;i++)t+=10**i;\n o.lead='Есептеңіз: '+dec.map(x=>'('+c+'/'+x+')').join(' + ');ans=[c*t,1];o.ex='0,1-ге бөлу 10-ға көбейтумен тең, 0,01-ге бөлу 100-ге көбейтумен тең. '+c+' · '+t+' шығады.';\n o.lead='Есептеңіз: '+dec.map(x=>c+' : '+x).join(' + ');\n wr=[[c*(t+1),1],[c*n*10,1],[c*(t-10**n),1],N(c*t,10),[c*t*10,1]];o.ok=true;\n}else{const q=[[3,4,9],[5,6,8],[7,9,4]][u1%3];const m=(u,qq)=>S(MX(u,[qq],1,6));\n const X='('+m(u2,q[0])+' + '+m(u3,q[2])+') − ('+S(MX(u4,[q[1]],4,6))+' − '+S(MX(u5,[q[0]],1,2))+')';ans=[1,1];\n o.lead='Есептеңіз: ('+X+') : ('+X+')';o.ex='Бөлінгіш пен бөлгіш бірдей өрнек (нөл емес), сондықтан бөлінді 1-ге тең. Есептеудің қажеті жоқ.';\n wr=[N(2,1),N(1,2),N(4,1),N(10,1)];o.ok=true;}\nreturn FIN(o,ans,wr.filter(w=>w[0]>0));\n})().ok"
+ ],
+ "derive": {
+  "R": "(()=>{\nconst G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};\nconst N=(n,d)=>{const g=G(n,d)||1;if(d<0){n=-n;d=-d}return [n/g,d/g]};\nconst P=(x,y)=>N(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);\nconst Q=(x,y)=>N(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);\nconst M=(x,y)=>N(x[0]*y[0],x[1]*y[1]);\nconst D=(x,y)=>N(x[0]*y[1],x[1]*y[0]);\nconst NG=(x)=>[-x[0],x[1]];\nconst INV=(x)=>N(x[1],x[0]);\nconst ABS=(x)=>[Math.abs(x[0]),x[1]];\nconst S=(x)=>{const s=x[0]<0?'−':'';const n=Math.abs(x[0]),d=x[1];if(d===1)return s+n;const w=Math.floor(n/d);return w?s+w+'('+(n-w*d)+'/'+d+')':s+'('+n+'/'+d+')'};\nconst CO=(q)=>{const l=[];for(let p=1;p<q;p++)if(G(p,q)===1)l.push(p);return l};\nconst PF=(u,fam)=>{const q=fam[u%fam.length];const c=CO(q);return [c[Math.floor(u/7)%c.length],q]};\nconst MX=(u,fam,lo,hi)=>{const f=PF(u,fam);const w=lo+Math.floor(u/53)%(hi-lo+1);return [w*f[1]+f[0],f[1]]};\nconst nice=(x,a,b)=>Math.abs(x[0])<=a&&x[1]<=b;\nconst FIN=(o,ans,wr,extra)=>{const s=S(ans);const l=[];for(const w of wr){if(!w||!Number.isFinite(w[0])||!Number.isFinite(w[1])||!w[1])continue;if(Math.abs(w[0])>100000||w[1]>100000)continue;const t=S(w);if(t!==s&&!l.includes(t))l.push(t)}\no.o0=s;o.o1=l[0];o.o2=l[1];o.o3=l[2];o.an=Math.abs(ans[0]);o.ad=ans[1];o.neg=ans[0]<0;o.ok=o.ok!==false&&l.length>=3&&ans[0]!==0;return o};\nconst PAD=(a)=>[INV(a[0]?a:[1,1]),P(a,[1,1]),N(a[0]+1,a[1]),N(a[0],a[1]+1),M(a,[2,1])];\n\nlet o={},ans,wr;\nif(sh===0){const n=[37,57,125,348,999,2023,2025,4096,718][u1%9];const k=2+u2%5,m=2+u3%5;const rep=(c)=>Array(c).fill(n).join(' + ');\n o.lead='Есептеңіз: ('+rep(k)+') : ('+rep(m)+')';ans=N(k,m);o.ex='Қосындыларды көбейтуге ауыстырамыз: ('+n+' · '+k+') : ('+n+' · '+m+'). '+n+' қысқарады.';\n wr=[INV(ans),N(n*k,m),[Math.abs(k-m),1],N(k*n,1),N(k+1,m),N(k,m+1),[1,1]];o.ok=k!==m;\n}else if(sh===1){const a=PF(u1,[3,4,5,6]),b=PF(u2,[3,5,7,9]);const k=[2,3,4,5,6,8,10][u3%7]*a[1],m=(1+u4%6)*b[1];const A=M(a,[k,1]),B=M(b,[m,1]);ans=Q(A,B);\n const line=(x)=>S(x)+' + '+S(x)+' + … + '+S(x);\n o.lead='Есептеңіз: ('+line(a)+') − ('+line(b)+').\\nБірінші жақшада '+k+' қосылғыш, екіншісінде '+m+' қосылғыш бар.';\n o.ex='Бірдей қосылғыштарды көбейтуге ауыстырамыз: '+S(a)+' · '+k+' − '+S(b)+' · '+m+' = '+S(A)+' − '+S(B)+'.';\n wr=[P(A,B),Q(M(a,[m,1]),M(b,[k,1])),Q(a,b),A,N(k-m,1),N(ans[0]+ans[1],ans[1])];o.ok=ans[0]>0&&k>=8&&k<=60&&m>=6&&m<=40&&nice(ans,60,10);\n}else if(sh===2){const c=2+u1%8;const n=3+u2%2;const dec=['0,1','0,01','0,001','0,0001'].slice(0,n);let t=0;for(let i=1;i<=n;i++)t+=10**i;\n o.lead='Есептеңіз: '+dec.map(x=>'('+c+'/'+x+')').join(' + ');ans=[c*t,1];o.ex='0,1-ге бөлу 10-ға көбейтумен тең, 0,01-ге бөлу 100-ге көбейтумен тең. '+c+' · '+t+' шығады.';\n o.lead='Есептеңіз: '+dec.map(x=>c+' : '+x).join(' + ');\n wr=[[c*(t+1),1],[c*n*10,1],[c*(t-10**n),1],N(c*t,10),[c*t*10,1]];o.ok=true;\n}else{const q=[[3,4,9],[5,6,8],[7,9,4]][u1%3];const m=(u,qq)=>S(MX(u,[qq],1,6));\n const X='('+m(u2,q[0])+' + '+m(u3,q[2])+') − ('+S(MX(u4,[q[1]],4,6))+' − '+S(MX(u5,[q[0]],1,2))+')';ans=[1,1];\n o.lead='Есептеңіз: ('+X+') : ('+X+')';o.ex='Бөлінгіш пен бөлгіш бірдей өрнек (нөл емес), сондықтан бөлінді 1-ге тең. Есептеудің қажеті жоқ.';\n wr=[N(2,1),N(1,2),N(4,1),N(10,1)];o.ok=true;}\nreturn FIN(o,ans,wr.filter(w=>w[0]>0));\n})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{R.lead}",
+   "options": [
+    "{R.o0}",
+    "{R.o1}",
+    "{R.o2}",
+    "{R.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{R.ex} Жауабы: {R.o0}."
+  },
+  {
+   "type": "number",
+   "text": "{R.lead}\nЖауабын қысқартылған бөлшек түрінде жаз (бүтін сан болса, бөлімі 1).",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "R.an"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "R.ad"
+    }
+   ],
+   "explain": "{R.ex} Жауабы: {R.o0}."
+  }
+ ]
+}
