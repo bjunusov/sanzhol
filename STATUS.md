@@ -287,7 +287,7 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - `practice/content/proposals/books-g9-map.json`: 15 chapters from all grade 9 algebra and geometry books (ids and skill names only).
 - All 684 new skills have generators, a separate check pass was run, and they are arranged in 15 chapters (g9-1..15). Merged (PR #181) and live. New Kazakh wording needs a native check. Printed pages 90-91 of the Abylkasymova vol. 1 scan are blank.
 
-## Grade 10, natural-math track (on the session branch, not live yet; 2026-12-29)
+## Grade 10, natural-math track (live, merged in PR 183; 2026-12-29)
 - 18 chapters `g10-1..18`, 666 new skills (ids `w*`), 10-сынып tile in `practice/app.js`. 72 skills already on the site are not repeated in these chapters.
 - Sorting map: `practice/content/proposals/books-g10-map.json` (ids and skill names only). Every batch got an independent answer check.
 - 3D solids are described in words (the site cannot draw them). Drawing and proof tasks are multiple-choice.
