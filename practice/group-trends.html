@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — топтарды салыстыру</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:960px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button{font:inherit;font-weight:800;font-size:14px;padding:8px 14px;border-radius:20px;border:2px solid #dde5ee;background:#fff;color:#3a4a5c;cursor:pointer}.tabs button.on{background:#2f7de1;border-color:#2f7de1;color:#fff}
+  .box{background:#fff;border:2px solid #dde5ee;border-radius:16px;padding:14px 16px;margin:14px 0}.box h2{margin:0 0 6px;font-size:18px}
+  svg.ch{width:100%;height:auto;display:block}
+  .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dde5ee;padding:6px 8px;text-align:center}table.t td.n{text-align:left;font-weight:700}
+  .tip{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:10px 16px;margin:12px 0}
+  .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+  @media print{.noprint,.tnav{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>📊 Топтарды салыстыру</h1>
+  <p class="sub noprint">Әр аптадағы орташа көрсеткіш: қай топ тез өсіп жатыр, қайсысы тоқтап қалды. Деректер — «Нәтижелер» бетіне жүктелген оқушы кодтарынан.</p>
+  <div class="tabs noprint" id="tabs"></div>
+  <div id="out"></div>
+  <p class="noprint"><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const PAL = ["#2f7de1", "#e8a317", "#2fa35b", "#c0392b", "#8e44ad", "#16a2b8", "#e67e22", "#7f8c8d"];
+const METRICS = {
+  m: { t: "Игерілген дағды (оқушыға орта)", f: (x) => x.m || 0, u: "" },
+  acc: { t: "Дәлдік, %", f: (x) => (x.q ? (100 * x.r) / x.q : null), u: "%" },
+  mn: { t: "Аптадағы минут (оқушыға орта)", f: (x) => x.mn || 0, u: "" },
+  act: { t: "Белсенді оқушылар, %", f: (x, wk) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop(); return last && (new Date(wk.end) - new Date(last)) / 864e5 <= 7 ? 100 : 0; }, u: "%" },
+};
+let cur = "m";
+const weekStart = (d) => { const t = new Date(d + "T00:00:00Z"), k = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - k); return t.toISOString().slice(0, 10); };
+const addDays = (d, n) => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+function series(metric) { // per group, per week: average of the metric over students, using each student's newest report of that week
+  const reps = get("sanzhol.practice", []), byG = {};
+  for (const x of reps) { const g = x.group || "(топсыз)", w = weekStart(x.date), c = ((byG[g] ||= {})[w] ||= {}); if (!c[x.key] || x.date > c[x.key].date) c[x.key] = x; }
+  const weeks = [...new Set(Object.values(byG).flatMap((o) => Object.keys(o)))].sort();
+  return { weeks, groups: Object.keys(byG).sort().map((g, i) => ({ g, col: PAL[i % PAL.length], vals: weeks.map((w) => { const L = Object.values(byG[g][w] || {}).map((x) => METRICS[metric].f(x, { end: addDays(w, 6) })).filter((v) => v !== null); return L.length ? Math.round((10 * L.reduce((a, b) => a + b, 0)) / L.length) / 10 : null; }), n: weeks.map((w) => Object.keys(byG[g][w] || {}).length) })) };
+}
+function chart(S) {
+  const W = 880, H = 300, P = 44, all = S.groups.flatMap((g) => g.vals).filter((v) => v !== null), mx = Math.max(1, ...all) * 1.1, n = S.weeks.length, xs = S.weeks.map((_, i) => (n === 1 ? W / 2 : P + (i * (W - 2 * P)) / (n - 1))), y = (v) => H - P - ((H - 2 * P) * v) / mx;
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => { const v = mx * f; return `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#eef2f7"/><text x="${P - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#7a8a9a">${Math.round(v)}</text>`; }).join("");
+  const lines = S.groups.map((g) => { const pts = g.vals.map((v, i) => (v === null ? null : [xs[i], y(v)])), seg = []; let cur = []; for (const p of pts) { if (p) cur.push(p); else if (cur.length) { seg.push(cur); cur = []; } } if (cur.length) seg.push(cur);
+    return seg.map((s) => `<polyline points="${s.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${g.col}" stroke-width="3" stroke-linejoin="round"/>`).join("") + pts.map((p, i) => (p ? `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${g.col}"><title>${esc(g.g)} · ${S.weeks[i]} · ${g.vals[i]}${METRICS[cur0].u} (${g.n[i]} оқушы)</title></circle>` : "")).join(""); }).join("");
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}">${grid}${S.weeks.map((w, i) => `<text x="${xs[i]}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#5b6b7c">${w.slice(5)}</text>`).join("")}${lines}</svg>`;
+}
+let cur0 = "m";
+function render() {
+  cur0 = cur; const S = series(cur);
+  $("tabs").innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-k="${k}" class="${k === cur ? "on" : ""}">${m.t}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { cur = b.dataset.k; render(); }));
+  if (!S.weeks.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  const gain = S.groups.map((g) => { const v = g.vals.filter((x) => x !== null); return { g: g.g, d: v.length > 1 ? Math.round((v[v.length - 1] - v[0]) * 10) / 10 : null }; }).filter((x) => x.d !== null).sort((a, b) => b.d - a.d);
+  const tip = gain.length > 1 ? `<div class="tip">🏆 Ең көп өскен топ: <b>${esc(gain[0].g)}</b> (${gain[0].d > 0 ? "+" : ""}${gain[0].d}${METRICS[cur].u}). ${gain[gain.length - 1].d <= 0 ? `Назар аударыңыз: <b>${esc(gain[gain.length - 1].g)}</b> тобында өсім жоқ.` : ""}</div>` : S.weeks.length < 2 ? '<div class="tip">Өсу сызығы үшін кемінде екі аптаның деректері керек. Әр аптада жаңа оқушы кодтарын жүктеңіз.</div>' : "";
+  $("out").innerHTML = tip + `<div class="box"><h2>${esc(METRICS[cur].t)}</h2><div class="leg">${S.groups.map((g) => `<span><i style="background:${g.col}"></i>${esc(g.g)}</span>`).join("")}</div>${chart(S)}</div>` +
+    `<div class="box"><h2>Кесте</h2><div style="overflow:auto"><table class="t"><tr><th>Топ</th>${S.weeks.map((w) => `<th>${w.slice(5)}</th>`).join("")}</tr>${S.groups.map((g) => `<tr><td class="n" style="color:${g.col}">${esc(g.g)}</td>${g.vals.map((v, i) => `<td>${v === null ? "—" : v + METRICS[cur].u}<br><small class="sub">${g.n[i] ? g.n[i] + " оқ." : ""}</small></td>`).join("")}</tr>`).join("")}</table></div><p class="sub">Күндер — аптаның дүйсенбісі. «оқ.» — сол аптада есеп берген оқушы саны.</p></div>`;
+}
+render();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
