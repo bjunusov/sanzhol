@@ -6,6 +6,7 @@ window.SZ = (() => {
   const LIST = [
     { id: "math", title: "Математика", icon: "➗", live: true },
     { id: "physics", title: "Физика", icon: "⚛️", live: false },
+    { id: "kazakh", title: "Қазақ тілі", icon: "📖", live: false },
   ];
   const KEY = "sanzhol.subject";
   const live = () => LIST.filter((s) => s.live);

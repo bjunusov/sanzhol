@@ -2,6 +2,12 @@
 
 _Update this file whenever something is finished or decided. Last updated: 2026-12-23 (after the platform features below)._
 
+## Kazakh language (started 2026-12-29)
+- Drive folder `kazakh language`: 58 textbooks, grades 1-11 (43 KK, 15 RU by file names), scanned PDFs in parts.
+- Grade 5 KK Атамура 2017, chapter 1 (book pages 4-23): 22 skills `kz01-1`…`kz10-2`, topic `kz-culture`, in `content/kazakh/`. Built and checked; subject hidden (`live:false`); teacher has not reviewed questions or Kazakh.
+- To confirm: assimilation type of қолхат, есейе келе, перзентхана, көп білген (left out); style sample texts (book gives only names); extra pronunciation words; proverb wording; у is listed both as consonant and in у/и/я/ю (book).
+- Open speaking/writing/listening tasks were not turned into questions.
+
 ## Physics (started 2026-12-29)
 - Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
 - Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics is still hidden (`live:false`); the teacher has not reviewed the questions or Kazakh.
