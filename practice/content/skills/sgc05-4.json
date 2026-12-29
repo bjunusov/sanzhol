@@ -1,0 +1,163 @@
+{
+ "id": "sgc05-4",
+ "title": "Дөңгелек сандар мен атаулы сандарды көбейту және бөлу",
+ "source": "Grade 2 textbooks, sgc05-4",
+ "params": {
+  "t": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "u": {
+   "pick": [
+    "кг",
+    "см",
+    "дм",
+    "м",
+    "л",
+    "мин",
+    "ц"
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    9
+   ]
+  }
+ },
+ "where": [
+  "t*d<=50",
+  "h*Math.max(2,Math.min(d,Math.floor(9/h)))<=9"
+ ],
+ "derive": {
+  "x": "t*10",
+  "pd": "t*d",
+  "prod": "t*10*d",
+  "m": "Math.max(2,Math.min(d,Math.floor(9/h)))",
+  "H": "h*100",
+  "hm": "h*m",
+  "HM": "h*m*100",
+  "sd": "s*d"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Есепте: {x} · {d}",
+   "answer": "x*d",
+   "distractors": [
+    "t*d",
+    "x*d+100",
+    "x*d-10",
+    "x+d"
+   ],
+   "hints": [
+    "Нөлді ұмыттың: {t} ондық көбейтіледі.",
+    "",
+    "",
+    "Қосып жібердің."
+   ],
+   "explain": "{x} · {d}: {t} ондықты {d} санына көбейтеміз, {pd} ондық шығады, яғни {prod}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {prod} : {d}",
+   "fields": [
+    {
+     "answer": "x"
+    }
+   ],
+   "explain": "{prod} — {pd} ондық. {pd} ондық : {d} = {t} ондық = {x}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "t",
+     "msg": "Нөлді ұмыттың: жауабы ондықпен шығады."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {H} · {m}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "H*m"
+    }
+   ],
+   "explain": "{h} жүздік · {m} = {hm} жүздік.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "h*m",
+     "msg": "Екі нөлді ұмытпа."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Жүздікпен есепте: {HM} : {m}",
+   "fields": [
+    {
+     "label": "{hm} жүзд. : {m} =",
+     "answer": "h",
+     "unit": "жүзд."
+    },
+    {
+     "label": "{HM} : {m} =",
+     "answer": "H"
+    }
+   ],
+   "explain": "{HM} = {hm} жүзд. {hm} жүзд. : {m} = {h} жүзд. = {H}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {x} {u} · {d}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "x*d",
+     "unit": "{u}"
+    }
+   ],
+   "explain": "Санды көбейтеміз, өлшем бірлігі өзгермейді."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {prod} {u} : {d}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "x",
+     "unit": "{u}"
+    }
+   ],
+   "explain": "Санды бөлеміз, өлшем бірлігі өзгермейді."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {sd} {u} : {d}",
+   "fields": [
+    {
+     "label": "",
+     "answer": "s",
+     "unit": "{u}"
+    }
+   ],
+   "explain": "{d} · {s} = {sd}, сондықтан {sd} {u} : {d} = {s} {u}."
+  }
+ ]
+}

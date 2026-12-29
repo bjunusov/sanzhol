@@ -323,3 +323,8 @@ Content Studio (`practice/studio.html`) is live; the teacher has not reported tr
 - 3-сынып tile, 14 chapters `g3-1..14`, 150 new skills (ids `t*`) plus 39 reused. Map (ids only): `practice/content/proposals/books-g3-map.json`.
 - Every batch got a separate answer check. Drawing, measuring and "make up your own problem" tasks are not asked.
 - Open: new Kazakh wording needs a native check; several book exercises are misprinted or have no single answer.
+
+## Grade 2 (Оспанов 2022, parts 1-2; Акпаева 2019, parts 1-4)
+- 2144 exercises sorted (ids only in `content/sorting.json`), 135 new `s*` skills plus 6 reused, 12 chapters (g2-1..12).
+- Map of chapters to source ids: `content/proposals/books-g2-map.json`. Kazakh wording still needs a native check.
+- Not yet merged into `main`.

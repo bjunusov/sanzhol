@@ -1,0 +1,1220 @@
+{
+ "id": "shb09-3",
+ "title": "Күнтізбені пайдалану",
+ "source": "Grade 2 textbooks, shb09-3",
+ "params": {
+  "start": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "D": {
+   "pick": [
+    30,
+    31
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    28
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "d1": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "len": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "mi": {
+   "int": [
+    0,
+    11
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "o": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "bad": {
+   "pick": [
+    "31 сәуір",
+    "30 ақпан",
+    "31 маусым",
+    "31 қыркүйек",
+    "31 қараша",
+    "32 қаңтар",
+    "32 мамыр",
+    "31 ақпан"
+   ]
+  },
+  "a": {
+   "pick": [
+    "31 қаңтар",
+    "30 сәуір",
+    "28 ақпан",
+    "31 шілде"
+   ]
+  },
+  "b": {
+   "pick": [
+    "31 наурыз",
+    "30 маусым",
+    "31 тамыз",
+    "30 қараша"
+   ]
+  },
+  "c": {
+   "pick": [
+    "31 желтоқсан",
+    "31 мамыр",
+    "30 қыркүйек",
+    "31 қазан"
+   ]
+  },
+  "hol": {
+   "pick": [
+    {
+     "q": "Білім күні",
+     "a": "қыркүйек",
+     "w": [
+      "тамыз",
+      "қазан",
+      "маусым"
+     ]
+    },
+    {
+     "q": "Жеңіс күні",
+     "a": "мамыр",
+     "w": [
+      "сәуір",
+      "маусым",
+      "ақпан"
+     ]
+    },
+    {
+     "q": "Тәуелсіздік күні",
+     "a": "желтоқсан",
+     "w": [
+      "қазан",
+      "қаңтар",
+      "қараша"
+     ]
+    }
+   ]
+  },
+  "ssn": {
+   "pick": [
+    {
+     "n": "Жазда",
+     "d": 92,
+     "m": "маусым, шілде, тамыз"
+    },
+    {
+     "n": "Күзде",
+     "d": 91,
+     "m": "қыркүйек, қазан, қараша"
+    }
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "WD": "[\"дүйсенбі\",\"сейсенбі\",\"сәрсенбі\",\"бейсенбі\",\"жұма\",\"сенбі\",\"жексенбі\"]",
+  "M": "[\"қаңтар\",\"ақпан\",\"наурыз\",\"сәуір\",\"мамыр\",\"маусым\",\"шілде\",\"тамыз\",\"қыркүйек\",\"қазан\",\"қараша\",\"желтоқсан\"]",
+  "S": "[\"қыс\",\"қыс\",\"көктем\",\"көктем\",\"көктем\",\"жаз\",\"жаз\",\"жаз\",\"күз\",\"күз\",\"күз\",\"қыс\"]",
+  "d31": "Math.min(31,D)",
+  "wd": "(start+d-1)%7",
+  "w0": "WD[wd]",
+  "w1": "WD[(wd+1)%7]",
+  "w2": "WD[(wd+2)%7]",
+  "w3": "WD[(wd+6)%7]",
+  "tn": "WD[t]",
+  "first": "((t-start+7)%7)+1",
+  "cnt": "Math.floor((D-first)/7)+1",
+  "d2": "d1+len",
+  "span": "len+1",
+  "mon": "M[mi]",
+  "Cm": "M[mi][0].toUpperCase()+M[mi].slice(1)",
+  "Cm2": "(mi===1?'наурыз':M[mi]).replace(/^./,c=>c.toUpperCase())",
+  "md": "[31,28,31,30,31,30,31,31,30,31,30,31][mi===1?0:mi]",
+  "mon2": "mi===1?'наурыз':M[mi]",
+  "sn": "S[mi]",
+  "s1": "['қыс','көктем','жаз','күз'].filter(x=>x!==sn)",
+  "y": "WD[k]",
+  "r": "WD[(k+3)%7]",
+  "r1": "WD[(k+2)%7]",
+  "r2": "WD[(k+4)%7]",
+  "r3": "WD[(k+1)%7]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Күнтізбеге қара. {d} саны аптаның қай күні?",
+   "options": [
+    "{w0}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": "Дс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       0
+      ],
+      "text": "Сс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       0
+      ],
+      "text": "Ср"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       0
+      ],
+      "text": "Бс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       0
+      ],
+      "text": "Жм"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5,
+       0
+      ],
+      "text": "Сб"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6,
+       0
+      ],
+      "text": "Жс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+1-1)%7",
+       "-(Math.floor((start+1-1)/7)+1)*0.9"
+      ],
+      "text": "1"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+2-1)%7",
+       "-(Math.floor((start+2-1)/7)+1)*0.9"
+      ],
+      "text": "2"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+3-1)%7",
+       "-(Math.floor((start+3-1)/7)+1)*0.9"
+      ],
+      "text": "3"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+4-1)%7",
+       "-(Math.floor((start+4-1)/7)+1)*0.9"
+      ],
+      "text": "4"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+5-1)%7",
+       "-(Math.floor((start+5-1)/7)+1)*0.9"
+      ],
+      "text": "5"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+6-1)%7",
+       "-(Math.floor((start+6-1)/7)+1)*0.9"
+      ],
+      "text": "6"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+7-1)%7",
+       "-(Math.floor((start+7-1)/7)+1)*0.9"
+      ],
+      "text": "7"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+8-1)%7",
+       "-(Math.floor((start+8-1)/7)+1)*0.9"
+      ],
+      "text": "8"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+9-1)%7",
+       "-(Math.floor((start+9-1)/7)+1)*0.9"
+      ],
+      "text": "9"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+10-1)%7",
+       "-(Math.floor((start+10-1)/7)+1)*0.9"
+      ],
+      "text": "10"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+11-1)%7",
+       "-(Math.floor((start+11-1)/7)+1)*0.9"
+      ],
+      "text": "11"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+12-1)%7",
+       "-(Math.floor((start+12-1)/7)+1)*0.9"
+      ],
+      "text": "12"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+13-1)%7",
+       "-(Math.floor((start+13-1)/7)+1)*0.9"
+      ],
+      "text": "13"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+14-1)%7",
+       "-(Math.floor((start+14-1)/7)+1)*0.9"
+      ],
+      "text": "14"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+15-1)%7",
+       "-(Math.floor((start+15-1)/7)+1)*0.9"
+      ],
+      "text": "15"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+16-1)%7",
+       "-(Math.floor((start+16-1)/7)+1)*0.9"
+      ],
+      "text": "16"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+17-1)%7",
+       "-(Math.floor((start+17-1)/7)+1)*0.9"
+      ],
+      "text": "17"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+18-1)%7",
+       "-(Math.floor((start+18-1)/7)+1)*0.9"
+      ],
+      "text": "18"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+19-1)%7",
+       "-(Math.floor((start+19-1)/7)+1)*0.9"
+      ],
+      "text": "19"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+20-1)%7",
+       "-(Math.floor((start+20-1)/7)+1)*0.9"
+      ],
+      "text": "20"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+21-1)%7",
+       "-(Math.floor((start+21-1)/7)+1)*0.9"
+      ],
+      "text": "21"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+22-1)%7",
+       "-(Math.floor((start+22-1)/7)+1)*0.9"
+      ],
+      "text": "22"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+23-1)%7",
+       "-(Math.floor((start+23-1)/7)+1)*0.9"
+      ],
+      "text": "23"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+24-1)%7",
+       "-(Math.floor((start+24-1)/7)+1)*0.9"
+      ],
+      "text": "24"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+25-1)%7",
+       "-(Math.floor((start+25-1)/7)+1)*0.9"
+      ],
+      "text": "25"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+26-1)%7",
+       "-(Math.floor((start+26-1)/7)+1)*0.9"
+      ],
+      "text": "26"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+27-1)%7",
+       "-(Math.floor((start+27-1)/7)+1)*0.9"
+      ],
+      "text": "27"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+28-1)%7",
+       "-(Math.floor((start+28-1)/7)+1)*0.9"
+      ],
+      "text": "28"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+29-1)%7",
+       "-(Math.floor((start+29-1)/7)+1)*0.9"
+      ],
+      "text": "29"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+30-1)%7",
+       "-(Math.floor((start+30-1)/7)+1)*0.9"
+      ],
+      "text": "30"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+Math.min(31,D)-1)%7",
+       "-(Math.floor((start+Math.min(31,D)-1)/7)+1)*0.9"
+      ],
+      "text": "{d31}"
+     }
+    ],
+    "alt": "Бір айдың күнтізбесі"
+   },
+   "explain": "{d} саны тұрған бағанның жоғарғы жағын қара."
+  },
+  {
+   "type": "number",
+   "text": "Күнтізбеге қара. Бірінші {tn} айдың нешесінде болады?",
+   "fields": [
+    {
+     "answer": "first",
+     "unit": ""
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": "Дс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       0
+      ],
+      "text": "Сс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       0
+      ],
+      "text": "Ср"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       0
+      ],
+      "text": "Бс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       0
+      ],
+      "text": "Жм"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5,
+       0
+      ],
+      "text": "Сб"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6,
+       0
+      ],
+      "text": "Жс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+1-1)%7",
+       "-(Math.floor((start+1-1)/7)+1)*0.9"
+      ],
+      "text": "1"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+2-1)%7",
+       "-(Math.floor((start+2-1)/7)+1)*0.9"
+      ],
+      "text": "2"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+3-1)%7",
+       "-(Math.floor((start+3-1)/7)+1)*0.9"
+      ],
+      "text": "3"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+4-1)%7",
+       "-(Math.floor((start+4-1)/7)+1)*0.9"
+      ],
+      "text": "4"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+5-1)%7",
+       "-(Math.floor((start+5-1)/7)+1)*0.9"
+      ],
+      "text": "5"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+6-1)%7",
+       "-(Math.floor((start+6-1)/7)+1)*0.9"
+      ],
+      "text": "6"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+7-1)%7",
+       "-(Math.floor((start+7-1)/7)+1)*0.9"
+      ],
+      "text": "7"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+8-1)%7",
+       "-(Math.floor((start+8-1)/7)+1)*0.9"
+      ],
+      "text": "8"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+9-1)%7",
+       "-(Math.floor((start+9-1)/7)+1)*0.9"
+      ],
+      "text": "9"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+10-1)%7",
+       "-(Math.floor((start+10-1)/7)+1)*0.9"
+      ],
+      "text": "10"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+11-1)%7",
+       "-(Math.floor((start+11-1)/7)+1)*0.9"
+      ],
+      "text": "11"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+12-1)%7",
+       "-(Math.floor((start+12-1)/7)+1)*0.9"
+      ],
+      "text": "12"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+13-1)%7",
+       "-(Math.floor((start+13-1)/7)+1)*0.9"
+      ],
+      "text": "13"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+14-1)%7",
+       "-(Math.floor((start+14-1)/7)+1)*0.9"
+      ],
+      "text": "14"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+15-1)%7",
+       "-(Math.floor((start+15-1)/7)+1)*0.9"
+      ],
+      "text": "15"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+16-1)%7",
+       "-(Math.floor((start+16-1)/7)+1)*0.9"
+      ],
+      "text": "16"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+17-1)%7",
+       "-(Math.floor((start+17-1)/7)+1)*0.9"
+      ],
+      "text": "17"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+18-1)%7",
+       "-(Math.floor((start+18-1)/7)+1)*0.9"
+      ],
+      "text": "18"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+19-1)%7",
+       "-(Math.floor((start+19-1)/7)+1)*0.9"
+      ],
+      "text": "19"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+20-1)%7",
+       "-(Math.floor((start+20-1)/7)+1)*0.9"
+      ],
+      "text": "20"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+21-1)%7",
+       "-(Math.floor((start+21-1)/7)+1)*0.9"
+      ],
+      "text": "21"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+22-1)%7",
+       "-(Math.floor((start+22-1)/7)+1)*0.9"
+      ],
+      "text": "22"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+23-1)%7",
+       "-(Math.floor((start+23-1)/7)+1)*0.9"
+      ],
+      "text": "23"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+24-1)%7",
+       "-(Math.floor((start+24-1)/7)+1)*0.9"
+      ],
+      "text": "24"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+25-1)%7",
+       "-(Math.floor((start+25-1)/7)+1)*0.9"
+      ],
+      "text": "25"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+26-1)%7",
+       "-(Math.floor((start+26-1)/7)+1)*0.9"
+      ],
+      "text": "26"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+27-1)%7",
+       "-(Math.floor((start+27-1)/7)+1)*0.9"
+      ],
+      "text": "27"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+28-1)%7",
+       "-(Math.floor((start+28-1)/7)+1)*0.9"
+      ],
+      "text": "28"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+29-1)%7",
+       "-(Math.floor((start+29-1)/7)+1)*0.9"
+      ],
+      "text": "29"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+30-1)%7",
+       "-(Math.floor((start+30-1)/7)+1)*0.9"
+      ],
+      "text": "30"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+Math.min(31,D)-1)%7",
+       "-(Math.floor((start+Math.min(31,D)-1)/7)+1)*0.9"
+      ],
+      "text": "{d31}"
+     }
+    ],
+    "alt": "Бір айдың күнтізбесі"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Күнтізбеге қара. Бұл айда {tn} неше рет кездеседі?",
+   "fields": [
+    {
+     "answer": "cnt",
+     "unit": "рет"
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": "Дс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       0
+      ],
+      "text": "Сс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       0
+      ],
+      "text": "Ср"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       0
+      ],
+      "text": "Бс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       0
+      ],
+      "text": "Жм"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5,
+       0
+      ],
+      "text": "Сб"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6,
+       0
+      ],
+      "text": "Жс"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+1-1)%7",
+       "-(Math.floor((start+1-1)/7)+1)*0.9"
+      ],
+      "text": "1"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+2-1)%7",
+       "-(Math.floor((start+2-1)/7)+1)*0.9"
+      ],
+      "text": "2"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+3-1)%7",
+       "-(Math.floor((start+3-1)/7)+1)*0.9"
+      ],
+      "text": "3"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+4-1)%7",
+       "-(Math.floor((start+4-1)/7)+1)*0.9"
+      ],
+      "text": "4"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+5-1)%7",
+       "-(Math.floor((start+5-1)/7)+1)*0.9"
+      ],
+      "text": "5"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+6-1)%7",
+       "-(Math.floor((start+6-1)/7)+1)*0.9"
+      ],
+      "text": "6"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+7-1)%7",
+       "-(Math.floor((start+7-1)/7)+1)*0.9"
+      ],
+      "text": "7"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+8-1)%7",
+       "-(Math.floor((start+8-1)/7)+1)*0.9"
+      ],
+      "text": "8"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+9-1)%7",
+       "-(Math.floor((start+9-1)/7)+1)*0.9"
+      ],
+      "text": "9"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+10-1)%7",
+       "-(Math.floor((start+10-1)/7)+1)*0.9"
+      ],
+      "text": "10"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+11-1)%7",
+       "-(Math.floor((start+11-1)/7)+1)*0.9"
+      ],
+      "text": "11"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+12-1)%7",
+       "-(Math.floor((start+12-1)/7)+1)*0.9"
+      ],
+      "text": "12"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+13-1)%7",
+       "-(Math.floor((start+13-1)/7)+1)*0.9"
+      ],
+      "text": "13"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+14-1)%7",
+       "-(Math.floor((start+14-1)/7)+1)*0.9"
+      ],
+      "text": "14"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+15-1)%7",
+       "-(Math.floor((start+15-1)/7)+1)*0.9"
+      ],
+      "text": "15"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+16-1)%7",
+       "-(Math.floor((start+16-1)/7)+1)*0.9"
+      ],
+      "text": "16"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+17-1)%7",
+       "-(Math.floor((start+17-1)/7)+1)*0.9"
+      ],
+      "text": "17"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+18-1)%7",
+       "-(Math.floor((start+18-1)/7)+1)*0.9"
+      ],
+      "text": "18"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+19-1)%7",
+       "-(Math.floor((start+19-1)/7)+1)*0.9"
+      ],
+      "text": "19"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+20-1)%7",
+       "-(Math.floor((start+20-1)/7)+1)*0.9"
+      ],
+      "text": "20"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+21-1)%7",
+       "-(Math.floor((start+21-1)/7)+1)*0.9"
+      ],
+      "text": "21"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+22-1)%7",
+       "-(Math.floor((start+22-1)/7)+1)*0.9"
+      ],
+      "text": "22"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+23-1)%7",
+       "-(Math.floor((start+23-1)/7)+1)*0.9"
+      ],
+      "text": "23"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+24-1)%7",
+       "-(Math.floor((start+24-1)/7)+1)*0.9"
+      ],
+      "text": "24"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+25-1)%7",
+       "-(Math.floor((start+25-1)/7)+1)*0.9"
+      ],
+      "text": "25"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+26-1)%7",
+       "-(Math.floor((start+26-1)/7)+1)*0.9"
+      ],
+      "text": "26"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+27-1)%7",
+       "-(Math.floor((start+27-1)/7)+1)*0.9"
+      ],
+      "text": "27"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+28-1)%7",
+       "-(Math.floor((start+28-1)/7)+1)*0.9"
+      ],
+      "text": "28"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+29-1)%7",
+       "-(Math.floor((start+29-1)/7)+1)*0.9"
+      ],
+      "text": "29"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+30-1)%7",
+       "-(Math.floor((start+30-1)/7)+1)*0.9"
+      ],
+      "text": "30"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(start+Math.min(31,D)-1)%7",
+       "-(Math.floor((start+Math.min(31,D)-1)/7)+1)*0.9"
+      ],
+      "text": "{d31}"
+     }
+    ],
+    "alt": "Бір айдың күнтізбесі"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Саяхат {d1} шілдеде басталды. {d2} шілдеде аяқталды. Саяхат неше күнге созылды? Бірінші және соңғы күнді де сана.",
+   "fields": [
+    {
+     "answer": "span",
+     "unit": "күн"
+    }
+   ],
+   "explain": "{d2} − {d1} + 1 = {span}.",
+   "mistakes": [
+    {
+     "answer": "len",
+     "msg": "Бірінші күнді де сана."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{Cm2} айында неше күн бар?",
+   "fields": [
+    {
+     "answer": "md",
+     "unit": "күн"
+    }
+   ],
+   "explain": "{Cm2} айында {md} күн бар."
+  },
+  {
+   "type": "text",
+   "text": "{Cm} қай жыл мезгіліне жатады?",
+   "options": [
+    "{sn}",
+    "{s1.0}",
+    "{s1.1}",
+    "{s1.2}"
+   ],
+   "answerIndex": "0"
+  },
+  {
+   "type": "number",
+   "text": "{ssn.n} неше күн бар? Айлары: {ssn.m}.",
+   "fields": [
+    {
+     "answer": "ssn.d",
+     "unit": "күн"
+    }
+   ],
+   "explain": "Үш айдың күндерін қос."
+  },
+  {
+   "type": "text",
+   "text": "{hol.q} қай айда аталып өтеді?",
+   "options": [
+    "{hol.a}",
+    "{hol.w.0}",
+    "{hol.w.1}",
+    "{hol.w.2}"
+   ],
+   "answerIndex": "0"
+  },
+  {
+   "type": "text",
+   "text": "Қай күн күнтізбеде болмайды?",
+   "options": [
+    "{bad}",
+    "{a}",
+    "{b}",
+    "{c}"
+   ],
+   "answerIndex": "0",
+   "explain": "{bad} деген күн жоқ."
+  },
+  {
+   "type": "text",
+   "text": "Кеше {y} болды. Бүрсігүні қай күн болады?",
+   "options": [
+    "{r}",
+    "{r1}",
+    "{r2}",
+    "{r3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүрсігүні — ертеңнен кейінгі күн."
+  }
+ ]
+}

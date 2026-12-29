@@ -1,0 +1,334 @@
+{
+ "id": "sga02-2",
+ "title": "Екі таңбалы сандарды салыстыру",
+ "source": "Grade 2 textbooks, sga02-2",
+ "params": {
+  "t": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "c0": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "d0": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "mode": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "t!==u",
+  "mode!==0||(c0!==t&&d0!==u)",
+  "mode!==1||d0!==u",
+  "mode!==3||(c0!==t&&d0!==u)"
+ ],
+ "derive": {
+  "S": "(x,on)=>{const p=[];for(let k=0;k<10;k++){p.push([x,k],[x+1,k],[x+1,k+1],[x,k+1]);}return on?p:[[0,0],[0,0],[0,0]];}",
+  "Q": "(x,y,on)=>on?[[x,y],[x+1,y],[x+1,y+1],[x,y+1]]:[[0,0],[0,0],[0,0]]",
+  "c": "mode===1?t:mode===2?t:mode===3?u:c0",
+  "d": "mode===2?u:mode===3?t:d0",
+  "a": "10*t+u",
+  "b": "10*c+d",
+  "i": "a>b?0:a<b?1:2",
+  "hiT": "10*(t+1)+1",
+  "m1": "10*t+u+1",
+  "m2": "10*t+u-1",
+  "m3": "10*(t-1)+9"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Салыстыр: {a} ☐ {b}",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "i",
+   "explain": "Алдымен ондықтарды, сосын бірліктерді салыстыр.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {t} онд. {u} бірл. ☐ {b} бірл.",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "i",
+   "explain": "{t} онд. {u} бірл. = {a}. Енді {a} мен {b} санын салыстыр.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "Салыстыр: {t} онд. {u} бірл. ☐ {c} онд. {d} бірл.",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "i",
+   "explain": "Бірінші сан — {a}, екінші сан — {b}.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "А мен Ә суреттеріндегі сандарды салыстыр. А ☐ Ә",
+   "options": [
+    ">",
+    "<",
+    "="
+   ],
+   "answerIndex": "i",
+   "explain": "А — {a}, Ә — {b}.",
+   "shuffle": false,
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "S(0+0*1.5,0<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+1*1.5,1<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+2*1.5,2<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+3*1.5,3<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+4*1.5,4<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+5*1.5,5<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+6*1.5,6<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+7*1.5,7<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(0+8*1.5,8<t)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(0/5)*1.5,(0%5)*1.5,0<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(1/5)*1.5,(1%5)*1.5,1<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(2/5)*1.5,(2%5)*1.5,2<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(3/5)*1.5,(3%5)*1.5,3<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(4/5)*1.5,(4%5)*1.5,4<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(5/5)*1.5,(5%5)*1.5,5<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(6/5)*1.5,(6%5)*1.5,6<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(7/5)*1.5,(7%5)*1.5,7<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(0+t*1.5+0.5+Math.floor(8/5)*1.5,(8%5)*1.5,8<u)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+0*1.5,0<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+1*1.5,1<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+2*1.5,2<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+3*1.5,3<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+4*1.5,4<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+5*1.5,5<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+6*1.5,6<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+7*1.5,7<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "S(t*1.5+6+8*1.5,8<c)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(0/5)*1.5,(0%5)*1.5,0<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(1/5)*1.5,(1%5)*1.5,1<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(2/5)*1.5,(2%5)*1.5,2<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(3/5)*1.5,(3%5)*1.5,3<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(4/5)*1.5,(4%5)*1.5,4<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(5/5)*1.5,(5%5)*1.5,5<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(6/5)*1.5,(6%5)*1.5,6<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(7/5)*1.5,(7%5)*1.5,7<d)",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "Q(t*1.5+6+c*1.5+0.5+Math.floor(8/5)*1.5,(8%5)*1.5,8<d)",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       11
+      ],
+      "text": "А"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "t*1.5+7",
+       11
+      ],
+      "text": "Ә"
+     }
+    ],
+    "alt": "Екі санның ондық-бірлік моделі"
+   }
+  },
+  {
+   "type": "choice",
+   "text": "Қай сан ең үлкен?",
+   "answer": "hiT",
+   "distractors": [
+    "m1",
+    "m2",
+    "m3",
+    "a"
+   ],
+   "explain": "Алдымен ондығы көп санды ізде: {hiT}."
+  },
+  {
+   "type": "choice",
+   "text": "Қай сан ең кіші?",
+   "answer": "m3",
+   "distractors": [
+    "a",
+    "m1",
+    "hiT",
+    "m2"
+   ],
+   "explain": "Ондығы ең аз сан — {m3}."
+  }
+ ]
+}
