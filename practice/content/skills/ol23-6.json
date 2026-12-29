@@ -1,0 +1,259 @@
+{
+ "id": "ol23-6",
+ "title": "Бөлшек пен пайыз шарты бойынша белгісіз санды табу",
+ "source": "OL23.6 (Бөлшек пен пайыз шарты бойынша белгісіз санды табу)",
+ "params": {
+  "p4": {
+   "pick": [
+    2,
+    4,
+    5,
+    8,
+    10,
+    20,
+    25
+   ]
+  },
+  "A": {
+   "int": [
+    20,
+    200
+   ],
+   "step": 10
+  },
+  "m": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12
+   ]
+  },
+  "kk": {
+   "int": [
+    24,
+    300
+   ],
+   "step": 12
+  },
+  "ab": {
+   "pick": [
+    {
+     "a": 7,
+     "b": 12
+    },
+    {
+     "a": 5,
+     "b": 6
+    },
+    {
+     "a": 3,
+     "b": 4
+    },
+    {
+     "a": 2,
+     "b": 3
+    },
+    {
+     "a": 5,
+     "b": 8
+    }
+   ]
+  },
+  "ce": {
+   "pick": [
+    {
+     "c": 2,
+     "d": 27
+    },
+    {
+     "c": 2,
+     "d": 9
+    },
+    {
+     "c": 1,
+     "d": 6
+    },
+    {
+     "c": 1,
+     "d": 4
+    },
+    {
+     "c": 2,
+     "d": 3
+    }
+   ]
+  },
+  "pq": {
+   "pick": [
+    20,
+    25,
+    35,
+    40,
+    50,
+    60,
+    70
+   ]
+  },
+  "r": {
+   "pick": [
+    {
+     "p": 20,
+     "n": 9
+    },
+    {
+     "p": 25,
+     "n": 7
+    },
+    {
+     "p": 20,
+     "n": 7
+    },
+    {
+     "p": 10,
+     "n": 7
+    },
+    {
+     "p": 25,
+     "n": 9
+    },
+    {
+     "p": 50,
+     "n": 9
+    }
+   ]
+  },
+  "z": {
+   "int": [
+    2,
+    10
+   ]
+  },
+  "dd": {
+   "int": [
+    10,
+    200
+   ],
+   "step": 2
+  },
+  "pc": {
+   "pick": [
+    20,
+    25,
+    40,
+    60,
+    75
+   ]
+  },
+  "f": {
+   "pick": [
+    0.2,
+    0.4,
+    0.5,
+    0.6,
+    0.8
+   ]
+  }
+ },
+ "where": [
+  "Math.abs((A*100/p4)*1-Math.round((A*100/p4)*1))<1e-7",
+  "Math.abs((A*100/p4/m)*10-Math.round((A*100/p4/m)*10))<1e-7",
+  "Math.abs((kk*ab.a/ab.b)*1-Math.round((kk*ab.a/ab.b)*1))<1e-7",
+  "Math.abs((kk*ce.c/ce.d)*1-Math.round((kk*ce.c/ce.d)*1))<1e-7",
+  "Math.abs((kk*ab.a/ab.b*100/pq)*1-Math.round((kk*ab.a/ab.b*100/pq)*1))<1e-7",
+  "Math.abs((dd*pc/100*f)*10-Math.round((dd*pc/100*f)*10))<1e-7"
+ ],
+ "derive": {
+  "x": "A*100/p4",
+  "ans1": "Math.round(A*1000/p4/m)/10",
+  "tg": "kk*ab.a/ab.b",
+  "M": "Math.round(kk*ab.a/ab.b*100/pq)",
+  "ans2": "Math.round(kk*ce.c/ce.d)",
+  "den": "((g,a,b)=>a*b/g(a,b))((a,b)=>{while(b){[a,b]=[b,a%b]}return a},100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(r.p,100),r.n)",
+  "B": "((g,a,b)=>a*b/g(a,b))((a,b)=>{while(b){[a,b]=[b,a%b]}return a},100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(r.p,100),r.n)*z",
+  "lo": "((g,a,b)=>a*b/g(a,b))((a,b)=>{while(b){[a,b]=[b,a%b]}return a},100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(r.p,100),r.n)*z-((g,a,b)=>a*b/g(a,b))((a,b)=>{while(b){[a,b]=[b,a%b]}return a},100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(r.p,100),r.n)+5",
+  "hi": "((g,a,b)=>a*b/g(a,b))((a,b)=>{while(b){[a,b]=[b,a%b]}return a},100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(r.p,100),r.n)*z+((g,a,b)=>a*b/g(a,b))((a,b)=>{while(b){[a,b]=[b,a%b]}return a},100/((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(r.p,100),r.n)-5",
+  "res": "Math.round(dd*pc*f)/100",
+  "pcd": "pc/100"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Санның {p4}%-ы {A} болса, сол санды тауып, оның (1/{m}) бөлігін тап.",
+   "fields": [
+    {
+     "answer": "ans1"
+    }
+   ],
+   "explain": "Сан: {A} : {p4} · 100 = {x}. (1/{m}) бөлігі: {ans1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "x",
+     "msg": "Бұл санның өзі. Енді оның бөлігін тап."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "k санының ({ab.a}/{ab.b}) бөлігі {M} санының {pq}%-ына тең. ({ce.c}/{ce.d})k неге тең?",
+   "answer": "ans2",
+   "distractors": [
+    "kk",
+    "tg",
+    "Math.round((M*pq/100*ce.c/ce.d)*10)/10",
+    "Math.round((ans2*2)*10)/10",
+    "Math.round((ans2+4)*10)/10",
+    "Math.round((kk*ab.a/ab.b*ab.a/ab.b)*10)/10"
+   ],
+   "hints": [
+    "k-ны таптың, енді ({ce.c}/{ce.d})-ге көбейт.",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "{M} санының {pq}%-ы: {tg}. k = {tg} : ({ab.a}/{ab.b}) = {kk}. ({ce.c}/{ce.d})k = {ans2}."
+  },
+  {
+   "type": "number",
+   "text": "Баланың кітаптар саны {lo} мен {hi} арасында. Кітаптардың {r.p}%-ы роман, ал (1/{r.n}) бөлігі өлең жинағы. Балада барлығы неше кітап бар?",
+   "fields": [
+    {
+     "answer": "B",
+     "unit": "кітап"
+    }
+   ],
+   "explain": "{r.p}% пен (1/{r.n}) бөлігі бүтін сан болуы үшін кітап саны {den} санына еселі болуы керек. Аралықта тек {B}."
+  },
+  {
+   "type": "number",
+   "text": "d санының {pc}%-ының {f} бөлігі {res} болса, d санын тап.",
+   "fields": [
+    {
+     "answer": "dd",
+     "label": "d ="
+    }
+   ],
+   "explain": "d · {pcd} · {f} = {res}, d = {dd}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "res*100/pc",
+     "msg": "Бөлшекті ({f}) ескермедің."
+    },
+    {
+     "field": 0,
+     "answer": "res/f",
+     "msg": "Пайызды ({pc}%) ескермедің."
+    }
+   ]
+  }
+ ]
+}
