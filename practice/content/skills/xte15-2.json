@@ -277,7 +277,7 @@
   "AND": "(a,o,b,p)=>SOL(x=>H(a,o,x)&&H(b,p,x)?1:-1,'>',1)",
   "OR": "(a,o,b,p)=>SOL(x=>H(a,o,x)||H(b,p,x)?1:-1,'>',1)",
   "ONE": "(a,o)=>SOL(x=>H(a,o,x)?1:-1,'>',1)",
-  "SYS": "(a,o,b,p)=>{const c=AND(a,o,b,p),s1=ONE(a,o),s2=ONE(b,p);if(c==='∅'||c===s1||c===s2)return ['§','§','§','§'];const l=[OR(a,o,b,p),AND(a,FLIP(o),b,p),AND(a,o,b,FLIP(p)),AND(a,STR(o),b,STR(p)),s1,s2,WP(c,-1),AND(a,FLIP(o),b,FLIP(p)),WP(c,1)].filter(z=>z!=='∅'&&z!=='x ∈ R');const k=Math.abs(Math.round(a.v*7+b.v*13+o.charCodeAt(0)+p.charCodeAt(0)*3))%5;const head=l.slice(0,6);return U(c,head.slice(k).concat(head.slice(0,k),l.slice(6)));}",
+  "SYS": "(a,o,b,p)=>{const c=AND(a,o,b,p),s1=ONE(a,o),s2=ONE(b,p);if(c==='∅'||c===s1||c===s2)return ['§','§','§','§'];const l=[OR(a,o,b,p),AND(a,FLIP(o),b,p),AND(a,o,b,FLIP(p)),AND(a,STR(o),b,STR(p)),s1,s2,/2πn/.test(c)?'∅':WP(c,-1),AND(a,FLIP(o),b,FLIP(p)),WP(c,1)].filter(z=>z!=='∅'&&z!=='x ∈ R');const k=Math.abs(Math.round(a.v*7+b.v*13+o.charCodeAt(0)+p.charCodeAt(0)*3))%5;const head=l.slice(0,6);return U(c,head.slice(k).concat(head.slice(0,k),l.slice(6)));}",
   "STD": "[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330]",
   "ANG": "d=>d===0?'0':PI(d*4,720)",
   "PT": "(a,o,b,p,seed)=>{const rad=d=>d*Math.PI/180;const good=[],half=[],none=[];for(const d of STD){const x=rad(d),h=H(a,o,x),g=H(b,p,x);(h&&g?good:h||g?half:none).push(d);}if(!good.length||half.length+none.length<3)return ['§','§','§','§'];const g=good[seed%good.length];const bad=half.slice(seed%Math.max(1,half.length)).concat(half.slice(0,seed%Math.max(1,half.length)),none);return [g,bad[0],bad[1],bad[2]].map(ANG);}",
