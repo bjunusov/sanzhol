@@ -1,0 +1,97 @@
+{
+ "id": "wcb07-2",
+ "title": "Көпмүшені екімүшенің дәрежесі түрінде жазу",
+ "source": "Grade 10 textbooks, wcb07-2",
+ "params": {
+  "L": {
+   "pick": [
+    {
+     "u": "x",
+     "v": "a"
+    },
+    {
+     "u": "a",
+     "v": "b"
+    },
+    {
+     "u": "m",
+     "v": "n"
+    },
+    {
+     "u": "x",
+     "v": "y"
+    },
+    {
+     "u": "p",
+     "v": "q"
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    5
+   ]
+  }
+ },
+ "derive": {
+  "SUP": "(n)=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "E": "(()=>{const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};return (u,v,k,s,n)=>{let t='';for(let i=0;i<=n;i++){const c=C(n,i)*Math.pow(k,i);let m=(c===1?'':c);if(n-i>0)m+=u+(n-i>1?SUP(n-i):'');if(i>0)m+=v+(i>1?SUP(i):'');t+=i===0?m:((s<0&&i%2===1)?' − ':' + ')+m}return t}})()",
+  "B": "(u,v,k,s,n)=>'('+u+(s<0?' − ':' + ')+(k===1?'':k)+v+')'+SUP(n)",
+  "poly": "E(L.u,L.v,k,s,n)",
+  "o": "[B(L.u,L.v,k,s,n),B(L.u,L.v,k,-s,n),B(L.u,L.v,k+1,s,n),B(L.u,L.v,k,s,n===3?4:n-1)]",
+  "c2": "n*(n-1)/2*k*k",
+  "masked": "poly.replace(' + '+c2+L.u+(n-2>1?SUP(n-2):'')+L.v+'²',' + ▢'+L.u+(n-2>1?SUP(n-2):'')+L.v+'²')",
+  "sg": "s<0?'−':'+'",
+  "form": "'('+L.u+' '+sg+' t'+L.v+')'+SUP(n)",
+  "kn": "Math.pow(k,n)",
+  "last": "(s<0&&n%2===1?'−':'')+Math.pow(k,n)+L.v+SUP(n)",
+  "sup": "SUP(n)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Көпмүшені екімүшенің дәрежесі түрінде жазыңыз:\n{poly}",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бірінші мүше {L.u}{sup}, соңғы мүше {last}. Сондықтан жауабы: {o.0}."
+  },
+  {
+   "type": "number",
+   "text": "{poly} = {form}. t санын табыңыз.",
+   "fields": [
+    {
+     "answer": "k"
+    }
+   ],
+   "explain": "Соңғы мүше (t·{L.v}){sup} = {kn}{L.v}{sup}, сондықтан t = {k}."
+  },
+  {
+   "type": "number",
+   "text": "Көпмүше екімүшенің дәрежесі болып табылады. ▢ орнында қандай сан тұр?\n{masked}",
+   "fields": [
+    {
+     "answer": "c2"
+    }
+   ],
+   "explain": "Үшінші коэффициент: C({n};2) · {k}² = {c2}."
+  }
+ ]
+}

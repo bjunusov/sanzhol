@@ -1,0 +1,167 @@
+{
+ "id": "wpl08-3",
+ "title": "Бүтін түбірін тауып жоғары дәрежелі теңдеуді шешу",
+ "source": "Grade 10 textbooks, wpl08-3",
+ "params": {
+  "r1": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r2": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "r3": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "b": {
+   "pick": [
+    -2,
+    -1,
+    1,
+    2
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "f": {
+   "pick": [
+    -4,
+    -3,
+    -1,
+    1,
+    3,
+    4,
+    5
+   ]
+  },
+  "g": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2
+   ]
+  }
+ },
+ "where": [
+  "r1<r2 && r2<r3",
+  "r1+r2!==0 && r1+r3!==0 && r2+r3!==0",
+  "b*b<4*c",
+  "f*f-4*g>0",
+  "Math.sqrt(f*f-4*g)%1!==0",
+  "r*r+f*r+g!==0"
+ ],
+ "derive": {
+  "N": "(n)=>(n<0?'−':'')+String(Math.abs(n))",
+  "SUP": "(k)=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Q": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;return r===0?s+w:s+(w?w:'')+'('+r+'/'+d+')'}",
+  "P": "(cs,v)=>{v=v||'x';let s='';const d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=d-i,a=Math.abs(c);const body=k===0?String(a):(a===1?'':a)+v+(k>1?SUP(k):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'}",
+  "MUL": "(...ps)=>ps.reduce((a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r},[1])",
+  "RT": "(rs)=>MUL(...rs.map(r=>[1,-r]))",
+  "F": "(r)=>r===0?'x':'(x '+(r>0?'− ':'+ ')+Math.abs(r)+')'",
+  "FS": "(rs)=>{const m={};rs.forEach(r=>{m[r]=(m[r]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(r=>F(r)+(m[r]>1?SUP(m[r]):'')).join('')}",
+  "L": "(es)=>{const seen=[];es.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{if(!seen.includes(e[1]))seen.push(e[1])});return seen.length?'x = '+seen.join('; '):'Нақты түбірі жоқ'}",
+  "I": "(...rs)=>rs.map(r=>[r,N(r)])",
+  "FR": "(n,d)=>[n/d,Q(n,d)]",
+  "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
+  "cs": "RT([r1,r2,r3])",
+  "lhs": "P([1,cs[1],0,0])",
+  "rhs": "P([-cs[2],-cs[3]])",
+  "a0": "L(I(r1,r2,r3))",
+  "a1": "L(I(-r1,-r2,-r3))",
+  "a2": "L(I(r1,r2,-r3))",
+  "a3": "L(I(r1,-r2,r3))",
+  "e2": "P(MUL(RT([r1,r2]),[1,b,c]))",
+  "b0": "L(I(r1,r2))",
+  "b1": "L(I(-r1,-r2))",
+  "b2": "L(I(r1,-r2))",
+  "b3": "L([...I(r1,r2),...QR(1,b,-c)])",
+  "e3": "P(MUL([1,-r],[1,f,g]))",
+  "g0": "L([...I(r),...QR(1,f,g)])",
+  "g1": "L([...I(-r),...QR(1,f,g)])",
+  "g2": "L([...I(r),...QR(1,-f,g)])",
+  "g3": "L(I(r))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {e2} = 0 (нақты түбірлері)",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бүтін түбірлерді бөлгіштерден табамыз, дәрежені төмендетеміз. Қалған квадрат үшмүшенің дискриминанты теріс."
+  },
+  {
+   "type": "text",
+   "text": "Виет теоремасын қолданып, теңдеуді шешіңдер: {lhs} = {rhs}",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлық мүшені бір жаққа жинап, бос мүшенің бөлгіштерін тексереміз: {a0}."
+  },
+  {
+   "type": "text",
+   "text": "Бүтін түбірін тауып, теңдеуді шешіңдер: {e3} = 0",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {r} — түбір. Бөлгеннен кейін шыққан квадрат теңдеуді дискриминант арқылы шешеміз."
+  }
+ ]
+}

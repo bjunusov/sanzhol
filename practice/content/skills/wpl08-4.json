@@ -1,0 +1,206 @@
+{
+ "id": "wpl08-4",
+ "title": "Симметриялы төртінші дәрежелі теңдеуді шешу",
+ "source": "Grade 10 textbooks, wpl08-4",
+ "params": {
+  "p": {
+   "pick": [
+    {
+     "n": 5,
+     "d": 2
+    },
+    {
+     "n": 10,
+     "d": 3
+    },
+    {
+     "n": -5,
+     "d": 2
+    },
+    {
+     "n": -10,
+     "d": 3
+    },
+    {
+     "n": 3,
+     "d": 1
+    },
+    {
+     "n": 4,
+     "d": 1
+    },
+    {
+     "n": -3,
+     "d": 1
+    },
+    {
+     "n": -4,
+     "d": 1
+    },
+    {
+     "n": 5,
+     "d": 1
+    },
+    {
+     "n": -5,
+     "d": 1
+    },
+    {
+     "n": 6,
+     "d": 1
+    },
+    {
+     "n": 1,
+     "d": 1
+    },
+    {
+     "n": 0,
+     "d": 1
+    },
+    {
+     "n": -1,
+     "d": 1
+    }
+   ]
+  },
+  "q": {
+   "pick": [
+    {
+     "n": 5,
+     "d": 2
+    },
+    {
+     "n": 10,
+     "d": 3
+    },
+    {
+     "n": -5,
+     "d": 2
+    },
+    {
+     "n": -10,
+     "d": 3
+    },
+    {
+     "n": 3,
+     "d": 1
+    },
+    {
+     "n": 4,
+     "d": 1
+    },
+    {
+     "n": -3,
+     "d": 1
+    },
+    {
+     "n": -4,
+     "d": 1
+    },
+    {
+     "n": 5,
+     "d": 1
+    },
+    {
+     "n": -5,
+     "d": 1
+    },
+    {
+     "n": 6,
+     "d": 1
+    },
+    {
+     "n": 1,
+     "d": 1
+    },
+    {
+     "n": 0,
+     "d": 1
+    },
+    {
+     "n": -1,
+     "d": 1
+    }
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(p.n)>2*p.d",
+  "q.n!==p.n",
+  "q.n!==-p.n",
+  "p.d*q.d<=6"
+ ],
+ "derive": {
+  "N": "(n)=>(n<0?'−':'')+String(Math.abs(n))",
+  "SUP": "(k)=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Q": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;return r===0?s+w:s+(w?w:'')+'('+r+'/'+d+')'}",
+  "P": "(cs,v)=>{v=v||'x';let s='';const d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=d-i,a=Math.abs(c);const body=k===0?String(a):(a===1?'':a)+v+(k>1?SUP(k):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'}",
+  "MUL": "(...ps)=>ps.reduce((a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r},[1])",
+  "RT": "(rs)=>MUL(...rs.map(r=>[1,-r]))",
+  "F": "(r)=>r===0?'x':'(x '+(r>0?'− ':'+ ')+Math.abs(r)+')'",
+  "FS": "(rs)=>{const m={};rs.forEach(r=>{m[r]=(m[r]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(r=>F(r)+(m[r]>1?SUP(m[r]):'')).join('')}",
+  "L": "(es)=>{const seen=[];es.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{if(!seen.includes(e[1]))seen.push(e[1])});return seen.length?'x = '+seen.join('; '):'Нақты түбірі жоқ'}",
+  "I": "(...rs)=>rs.map(r=>[r,N(r)])",
+  "FR": "(n,d)=>[n/d,Q(n,d)]",
+  "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
+  "rs": "(s)=>Math.abs(s.n)>2*s.d?QR(s.d,-s.n,s.d):[]",
+  "big": "(s)=>Math.abs(s.n)>2*s.d",
+  "neg": "(s)=>({n:-s.n,d:s.d})",
+  "sh": "(s)=>({n:s.n+s.d,d:s.d})",
+  "cs": "MUL([p.d,-p.n,p.d],[q.d,-q.n,q.d])",
+  "k": "cs[0]",
+  "a": "cs[1]",
+  "b": "cs[2]",
+  "e": "P(cs)",
+  "a0": "L([...rs(p),...rs(q)])",
+  "a1": "L([...rs(neg(p)),...rs(neg(q))])",
+  "a2": "L([...rs(p),...rs(neg(q))])",
+  "a3": "L([...rs(neg(p)),...rs(q)])",
+  "tq": "(x,y,z)=>P([x,y,z],'t')+' = 0'",
+  "b0": "tq(k,a,b-2*k)",
+  "b1": "tq(k,a,b)",
+  "b2": "tq(k,a,b+2*k)",
+  "b3": "tq(k,-a,b-2*k)",
+  "co": "(c)=>Math.abs(c)===1?'':Math.abs(c)",
+  "form": "co(k)+(k===1?'x² + (1/x²)':'(x² + (1/x²))')+(a===0?'':(a>0?' + ':' − ')+co(a)+'(x + (1/x))')+(b===0?'':(b>0?' + ':' − ')+Math.abs(b))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Симметриялы теңдеуді шешіңдер: {e} = 0",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі жағын x²-қа бөліп, t = x + (1/x) деп белгілейміз. Сонда {b0}."
+  },
+  {
+   "type": "text",
+   "text": "{e} = 0 теңдеуінде t = x + (1/x) алмастыруын жасаса, қандай теңдеу шығады?",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x² + (1/x²) = t² − 2 болғандықтан: {b0}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңдер: {form} = 0",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "answerIndex": "0",
+   "explain": "t = x + (1/x) деп белгілейміз, x² + (1/x²) = t² − 2. Сонда {b0}."
+  }
+ ]
+}

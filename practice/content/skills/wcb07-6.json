@@ -1,0 +1,98 @@
+{
+ "id": "wcb07-6",
+ "title": "Бином арқылы жуық мәнді есептеу",
+ "source": "Grade 10 textbooks, wcb07-6",
+ "params": {
+  "x": {
+   "pick": [
+    0.001,
+    0.002,
+    0.003,
+    0.004,
+    0.005,
+    0.01,
+    0.012,
+    0.015,
+    0.02
+   ]
+  },
+  "n": {
+   "int": [
+    4,
+    15
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "n*x<=0.2"
+ ],
+ "derive": {
+  "SUP": "(n)=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "base": "Math.round((1+x)*1000)/1000",
+  "low": "Math.round((1-x)*1000)/1000",
+  "up": "Math.round((1+n*x)*1000)/1000",
+  "dn": "Math.round((1-n*x)*1000)/1000",
+  "D": "(v)=>String(Math.round(v*1000)/1000).replace('.',',')",
+  "xs": "D(x)",
+  "nx": "D(n*x)",
+  "sn": "SUP(n)",
+  "bs": "D(1+sg*x)",
+  "mark": "sg>0?'+':'−'",
+  "anti": "sg>0?'−':'+'",
+  "o": "['1 '+mark+' '+n+' · '+xs,'1 '+anti+' '+n+' · '+xs,'1 '+mark+' '+xs+SUP(n),n+' '+mark+' '+n+' · '+xs]"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "(1 + x)ⁿ ≈ 1 + nx формуласын қолданып, жуық мәнін табыңыз: {base}{sn}",
+   "fields": [
+    {
+     "answer": "up"
+    }
+   ],
+   "explain": "{base}{sn} = (1 + {x}){sn} ≈ 1 + {n} · {x} = {up}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(n*(1+x)*1000)/1000",
+     "msg": "Дәреже көрсеткішін негізге көбейтпеңіз: 1 + nx формуласын қолданыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "(1 − x)ⁿ ≈ 1 − nx формуласын қолданып, жуық мәнін табыңыз: {low}{sn}",
+   "fields": [
+    {
+     "answer": "dn"
+    }
+   ],
+   "explain": "{low}{sn} = (1 − {x}){sn} ≈ 1 − {n} · {x} = {dn}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "up",
+     "msg": "Таңбаны тексеріңіз: негіз 1-ден кіші."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{bs}{sn} мәнін жуықтап есептеу үшін қай өрнек дұрыс?",
+   "options": [
+    "{o.0}",
+    "{o.1}",
+    "{o.2}",
+    "{o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(1 ± x)ⁿ ≈ 1 ± nx, мұнда x = {xs}, n = {n}."
+  }
+ ]
+}

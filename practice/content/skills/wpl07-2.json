@@ -1,0 +1,296 @@
+{
+ "id": "wpl07-2",
+ "title": "Түбірлерден тұратын өрнекті табу және жаңа теңдеу құру",
+ "source": "Grade 10 textbooks, wpl07-2",
+ "params": {
+  "a1": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "a2": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "a3": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "a0": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    -1,
+    -2,
+    3
+   ]
+  },
+  "kind": {
+   "pick": [
+    {
+     "t": "кері",
+     "k": 0
+    },
+    {
+     "t": "қарама-қарсы",
+     "k": 1
+    }
+   ]
+  },
+  "s": {
+   "pick": [
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "p": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "ex": {
+   "pick": [
+    {
+     "t": "α² + β²",
+     "k": 0
+    },
+    {
+     "t": "(1/α) + (1/β)",
+     "k": 1
+    },
+    {
+     "t": "α³ + β³",
+     "k": 2
+    },
+    {
+     "t": "(α/β) + (β/α)",
+     "k": 3
+    }
+   ]
+  },
+  "u": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "w": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "sm": {
+   "pick": [
+    {
+     "t": "x₁² + x₂² + x₃²",
+     "k": 0
+    },
+    {
+     "t": "x₁³ + x₂³ + x₃³",
+     "k": 1
+    }
+   ]
+  }
+ },
+ "where": [
+  "s*s-4*p>0",
+  "Math.abs(s)!==Math.abs(p)",
+  "a1!==a2 && a1!==a3",
+  "a0!==Math.abs(a3)",
+  "s*s!==2*p && s*s!==4*p"
+ ],
+ "derive": {
+  "N": "(n)=>(n<0?'−':'')+String(Math.abs(n))",
+  "SUP": "(k)=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "Q": "(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;const s=n<0?'−':'';const m=Math.abs(n),w=Math.floor(m/d),r=m-w*d;return r===0?s+w:s+(w?w:'')+'('+r+'/'+d+')'}",
+  "P": "(cs,v)=>{v=v||'x';let s='';const d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=d-i,a=Math.abs(c);const body=k===0?String(a):(a===1?'':a)+v+(k>1?SUP(k):'');s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'}",
+  "MUL": "(...ps)=>ps.reduce((a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r},[1])",
+  "RT": "(rs)=>MUL(...rs.map(r=>[1,-r]))",
+  "F": "(r)=>r===0?'x':'(x '+(r>0?'− ':'+ ')+Math.abs(r)+')'",
+  "FS": "(rs)=>{const m={};rs.forEach(r=>{m[r]=(m[r]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(r=>F(r)+(m[r]>1?SUP(m[r]):'')).join('')}",
+  "L": "(es)=>{const seen=[];es.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{if(!seen.includes(e[1]))seen.push(e[1])});return seen.length?'x = '+seen.join('; '):'Нақты түбірі жоқ'}",
+  "I": "(...rs)=>rs.map(r=>[r,N(r)])",
+  "FR": "(n,d)=>[n/d,Q(n,d)]",
+  "QR": "(A,B,C)=>{if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;if(D<0)return [];const q=Math.round(Math.sqrt(D));if(q*q===D)return D===0?[FR(-B,2*A)]:[FR(-B-q,2*A),FR(-B+q,2*A)];let k=1;for(let i=2;i*i<=D;i++)if(D%(i*i)===0)k=i;const m=D/(k*k);const g=G(G(B,k),2*A);const p=-B/g,kk=k/g,den=2*A/g;const rad=(kk===1?'':kk)+'√'+m;const core=p?N(p)+' ± '+rad:'±'+rad;return [[-B/(2*A),den===1?core:'('+core+') : '+den]]}",
+  "orig": "[a0,a1,a2,a3]",
+  "rev": "orig.slice().reverse()",
+  "alt": "orig.map((c,i)=>i%2?-c:c)",
+  "lead": "m*(kind.k===0?a3:a0)",
+  "mm": "(cs)=>P(cs.map(c=>c*m))",
+  "e": "P(orig)",
+  "o0": "mm(kind.k===0?rev:alt)",
+  "o1": "mm(kind.k===0?[a3,-a2,a1,-a0]:rev)",
+  "o2": "mm(kind.k===0?alt:[a0,a1,a2,-a3])",
+  "o3": "P(kind.k===0?[m*a3,a2,a1,a0]:[m*a0,-a1,a2,-a3])",
+  "q": "P([1,-s,p])",
+  "vals": "[Q(s*s-2*p,1),Q(s,p),Q(s*s*s-3*p*s,1),Q(s*s-2*p,p)]",
+  "x0": "vals[ex.k]",
+  "alts": "[[Q(s*s+2*p,1),Q(s*s,1),Q(s*s-p,1),Q(-s*s+2*p,1)],[Q(-s,p),Q(p,s),Q(-p,s),Q(1,s)],[Q(s*s*s+3*p*s,1),Q(s*s*s,1),Q(s*s*s-p*s,1),Q(-(s*s*s-3*p*s),1)],[Q(s*s,p),Q(s*s+2*p,p),Q(s*s-2*p,1),Q(-(s*s-2*p),p)]][ex.k].filter(v=>v!==x0).filter((v,i,l)=>l.indexOf(v)===i)",
+  "x1": "alts[0]",
+  "x2": "alts[1]",
+  "x3": "alts[2]",
+  "sum": "s*s-2*p",
+  "pr": "p*p",
+  "n0": "P([1,-sum,pr])+' = 0'",
+  "n1": "P([1,sum,pr])+' = 0'",
+  "n2": "P([1,-s*s,pr])+' = 0'",
+  "n3": "P([1,-sum,p])+' = 0'",
+  "cub": "P([1,0,u,w])",
+  "c0": "N(sm.k===0?-2*u:-3*w)",
+  "c1": "N(sm.k===0?2*u:3*w)",
+  "c2": "N(sm.k===0?-u:-w)",
+  "c3": "N(sm.k===0?u*u:-3*u)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Түбірлері {e} көпмүшесінің түбірлеріне {kind.t} болатын көпмүшені табыңдар (x³ алдындағы коэффициент: {lead}).",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Кері түбірлер үшін коэффициенттер кері ретпен жазылады, қарама-қарсы түбірлер үшін x орнына −x қойылады. Содан кейін бас коэффициенті сәйкес санға көбейтеміз."
+  },
+  {
+   "type": "text",
+   "text": "α және β — {q} = 0 теңдеуінің түбірлері. Түбірлерді таппай, {ex.t} өрнегінің мәнін есептеңдер.",
+   "options": [
+    "{x0}",
+    "{x1}",
+    "{x2}",
+    "{x3}"
+   ],
+   "answerIndex": "0",
+   "explain": "α + β = {s}, αβ = {p}. Өрнекті осы екі сан арқылы жазамыз: {x0}."
+  },
+  {
+   "type": "text",
+   "text": "α және β — {q} = 0 теңдеуінің түбірлері. Түбірлері α² және β² болатын теңдеуді табыңдар.",
+   "options": [
+    "{n0}",
+    "{n1}",
+    "{n2}",
+    "{n3}"
+   ],
+   "answerIndex": "0",
+   "explain": "α² + β² = (α + β)² − 2αβ = {sum}, α²β² = (αβ)² = {pr}."
+  },
+  {
+   "type": "text",
+   "text": "x₁, x₂, x₃ — {cub} = 0 теңдеуінің түбірлері. {sm.t} қосындысын табыңдар.",
+   "options": [
+    "{c0}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x₁ + x₂ + x₃ = 0, сондықтан x₁² + x₂² + x₃² = −2p және x₁³ + x₂³ + x₃³ = 3x₁x₂x₃ = −3q."
+  }
+ ]
+}

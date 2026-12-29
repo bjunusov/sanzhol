@@ -1,0 +1,157 @@
+{
+ "id": "wlm06-4",
+ "title": "0/0 шегін түйіндес өрнекке көбейтуді жіктеумен біріктіріп табу",
+ "source": "Grade 10 textbooks, wlm06-4",
+ "params": {
+  "z": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "b": {
+   "int": [
+    -5,
+    6
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "x1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "pr": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    11
+   ]
+  }
+ },
+ "where": [
+  "b!==z*z",
+  "b!==x1",
+  "b!==0"
+ ],
+ "derive": {
+  "s": "(x)=>(x<0?'−':'')+String(Math.round(Math.abs(x)*10000)/10000).replace('.',',')",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}",
+  "fr": "(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d}const c=g(n,d);n/=c;d/=c;const m=n<0?'−':'';return d===1?m+Math.abs(n):m+'('+Math.abs(n)+'/'+d+')'}",
+  "Q": "(n,d,l)=>{const c=fr(n,d);const a=[...(l||[]).filter(p=>p[1]!==0).map(p=>fr(p[0],p[1])),fr(-n,d),n!==0?fr(d,n):'1',fr(n+d,d),fr(2*n,d),fr(n-d,d),fr(n+2*d,d)];return [c,...[...new Set(a)].filter(x=>x!==c).slice(0,3)]}",
+  "P": "(k,v)=>{v=v||'x';const n=k.length-1;let t='';k.forEach((c,i)=>{if(!c)return;const p=n-i,a=Math.abs(c);const body=(a===1&&p>0?'':String(a).replace('.',','))+(p>0?v+(p>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[p]:''):'');t+=t?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return t||'0'}",
+  "mul": "(a,b)=>{const r=Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return r}",
+  "a": "z*z",
+  "t1": "P(mul([1,-a],[1,-b]))",
+  "as": "s(a)",
+  "o1": "Q(2*z*(a-b),1,[[a-b,1],[a-b,2*z],[2*z,1],[0,1]])",
+  "c": "z*z-j*x1",
+  "in2": "c===0?j+'x':c>0?j+'x + '+c:j+'x − '+(-c)",
+  "t2": "P(mul([1,-x1],[1,-b]))",
+  "o2": "Q(2*z*(x1-b),j,[[2*z*(x1-b),1],[(x1-b),j],[x1-b,2*z*j],[0,1]])",
+  "hs": "h*h",
+  "x3": "h*h*h*h*h*h",
+  "o3": "Q(1,2*h*3*h*h*h*h,[[1,3*h*h*h*h],[1,2*h],[2*h,3*h*h*h*h],[0,1]])",
+  "cc": "q+u*u",
+  "x4": "q+u*u",
+  "a4": "cc",
+  "sq": "cc*cc",
+  "o4": "Q(-1,4*u*cc,[[1,4*u*cc],[-1,2*cc],[-1,2*u],[0,1]])",
+  "o5": "Q(3*pr,1,[[pr,1],[2*pr,1],[3,1],[0,1]])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→{as}) ({t1})/(√x − {z}).",
+   "options": [
+    "{o1.0}",
+    "{o1.1}",
+    "{o1.2}",
+    "{o1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Квадрат үшмүшені жіктейміз және √x + {z} өрнегіне көбейтеміз, сонда (x − {as}) қысқарады."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→{x1}) ({t2})/(√({in2}) − {z}).",
+   "options": [
+    "{o2.0}",
+    "{o2.1}",
+    "{o2.2}",
+    "{o2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлімнің түйіндесіне көбейтсек, бөлімде {j}(x − {x1}) шығады. Алымды жіктеп қысқартамыз."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→{hs}) (√x − {h})/(x³ − {x3}).",
+   "options": [
+    "{o3.0}",
+    "{o3.1}",
+    "{o3.2}",
+    "{o3.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x³ − {x3} кубтар айырымы, ал x − {hs} = (√x − {h})(√x + {h})."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→{x4}) ({u} − √(x − {q}))/(x² − {sq}).",
+   "options": [
+    "{o4.0}",
+    "{o4.1}",
+    "{o4.2}",
+    "{o4.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Түйіндеске көбейтсек, алымда {a4} − x шығады. x² − {sq} = (x − {a4})(x + {a4})."
+  },
+  {
+   "type": "text",
+   "text": "Шекті табыңыз: lim(x→{pr}) (x√x − {pr}√{pr})/(√x − √{pr}).",
+   "options": [
+    "{o5.0}",
+    "{o5.1}",
+    "{o5.2}",
+    "{o5.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√x = t десек, (t³ − (√{pr})³)/(t − √{pr}) = t² + t√{pr} + {pr}."
+  }
+ ]
+}
