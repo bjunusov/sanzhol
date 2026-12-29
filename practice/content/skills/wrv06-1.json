@@ -1,0 +1,170 @@
+{
+ "id": "wrv06-1",
+ "title": "Қасиеттерді қолданып математикалық күтімді табу",
+ "source": "Grade 10 textbooks, RV06-1",
+ "params": {
+  "mx": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "my": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "x1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "dx": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "y1": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "dy": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "a*mx+b*my-c>0",
+  "mx!==my"
+ ],
+ "derive": {
+  "R": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b]}const s=n*d<0?'−':'';const x=Math.abs(n)/a,y=Math.abs(d)/a;return n===0?'0':s+(y===1?String(x):'('+x+'/'+y+')')}",
+  "rn": "(x)=>Math.round(x*1e6)/1e6",
+  "D": "(x)=>String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−')",
+  "SUP": "(x)=>String(x).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "z1": "a*mx+b*my+c",
+  "z2": "a*mx-b*my-c",
+  "z2s": "D(z2)",
+  "w1": "D(a*mx-b*my+c)",
+  "w2": "D(a*mx+b*my-c)",
+  "w3": "D(mx-my-c)",
+  "byv": "b*my",
+  "ax": "a*mx",
+  "x2": "x1+dx",
+  "y2": "y1+dy",
+  "PX": "D(u/10)+'; '+D(1-u/10)",
+  "PY": "D(v/10)+'; '+D(1-v/10)",
+  "MX": "rn((x1*u+(x1+dx)*(10-u))/10)",
+  "MY": "rn((y1*v+(y1+dy)*(10-v))/10)",
+  "MXs": "D(MX)",
+  "MYs": "D(MY)",
+  "zt": "rn(a*MX+b*MY)",
+  "zxy": "rn(MX*MY)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "M(X) = {mx}, M(Y) = {my}. Z = {a}X + {b}Y + {c} шамасының математикалық күтімін табыңыз.",
+   "fields": [
+    {
+     "label": "M(Z)",
+     "answer": "z1"
+    }
+   ],
+   "explain": "M(Z) = {a} · {mx} + {b} · {my} + {c} = {z1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a*mx+b*my",
+     "msg": "Тұрақты {c} санын да қосыңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "M(X) = {mx}, M(Y) = {my}. M({a}X − {b}Y − {c}) неге тең?",
+   "options": [
+    "{z2s}",
+    "{w1}",
+    "{w2}",
+    "{w3}"
+   ],
+   "answerIndex": "0",
+   "explain": "M = {a} · {mx} − {b} · {my} − {c} = {z2s}."
+  },
+  {
+   "type": "number",
+   "text": "X пен Y — тәуелсіз кездейсоқ шамалар.\nX: {x1}; {x2}, P: {PX}\nY: {y1}; {y2}, P: {PY}\nZ = {a}X + {b}Y. M(Z)-ті табыңыз.",
+   "fields": [
+    {
+     "label": "M(Z)",
+     "answer": "zt"
+    }
+   ],
+   "explain": "M(X) = {MXs}, M(Y) = {MYs}, M(Z) = {a} · M(X) + {b} · M(Y) = {zt}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "rn(MX+MY)",
+     "msg": "{a} және {b} коэффициенттерін ескеріңіз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "X пен Y — тәуелсіз кездейсоқ шамалар.\nX: {x1}; {x2}, P: {PX}\nY: {y1}; {y2}, P: {PY}\nM(XY)-ті табыңыз.",
+   "fields": [
+    {
+     "label": "M(XY)",
+     "answer": "zxy"
+    }
+   ],
+   "explain": "Тәуелсіз шамалар үшін M(XY) = M(X) · M(Y) = {MXs} · {MYs} = {zxy}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "rn(MX+MY)",
+     "msg": "Бұл M(X + Y); мұнда көбейту керек."
+    }
+   ]
+  }
+ ]
+}

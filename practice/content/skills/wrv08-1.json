@@ -1,0 +1,141 @@
+{
+ "id": "wrv08-1",
+ "title": "Бернулли формуласымен тура k рет орындалу ықтималдығын табу",
+ "source": "Grade 10 textbooks, RV08-1",
+ "params": {
+  "n": {
+   "int": [
+    3,
+    4
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    5,
+    8
+   ]
+  },
+  "j": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "t": {
+   "int": [
+    6,
+    10
+   ]
+  }
+ },
+ "where": [
+  "k<n",
+  "a!==5"
+ ],
+ "derive": {
+  "R": "(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){[a,b]=[b,a%b]}const s=n*d<0?'−':'';const x=Math.abs(n)/a,y=Math.abs(d)/a;return n===0?'0':s+(y===1?String(x):'('+x+'/'+y+')')}",
+  "rn": "(x)=>Math.round(x*1e6)/1e6",
+  "D": "(x)=>String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−')",
+  "SUP": "(x)=>String(x).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')",
+  "C": "(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}",
+  "p": "D(a/10)",
+  "q": "D(1-a/10)",
+  "cnk": "C(n,k)",
+  "sk": "SUP(k)",
+  "snk": "SUP(n-k)",
+  "ans": "rn(C(n,k)*Math.pow(a,k)*Math.pow(10-a,n-k)/Math.pow(10,n))",
+  "noC": "rn(Math.pow(a,k)*Math.pow(10-a,n-k)/Math.pow(10,n))",
+  "swp": "rn(C(n,k)*Math.pow(10-a,k)*Math.pow(a,n-k)/Math.pow(10,n))",
+  "tj": "t-j",
+  "sj": "SUP(j)",
+  "st": "SUP(t-j)",
+  "f0": "'C('+t+';'+j+') · (1/6)'+sj+' · (5/6)'+st",
+  "f1": "'(1/6)'+sj+' · (5/6)'+st",
+  "f2": "'C('+t+';'+j+') · (5/6)'+sj+' · (1/6)'+st",
+  "f3": "'C('+t+';'+j+') · (1/6)'+sj+' · (5/6)'+SUP(t)",
+  "tot": "Math.pow(2,m)",
+  "cm": "C(m,j)",
+  "o0": "R(cm,tot)",
+  "o1": "R(1,tot)",
+  "o2": "R(j,m)",
+  "o3": "R(cm*2,tot)",
+  "T4": "Math.pow(4,n)",
+  "w": "C(n,k)*Math.pow(3,n-k)",
+  "u0": "R(w,T4)",
+  "u1": "R(Math.pow(3,n-k),T4)",
+  "u2": "R(C(n,k)*Math.pow(3,k),T4)",
+  "u3": "R(k,n)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Тәуелсіз {n} тәжірибе жасалды. Әрқайсысында A оқиғасының орындалу ықтималдығы {p}. A тура {k} рет орындалу ықтималдығын табыңыз.",
+   "fields": [
+    {
+     "answer": "ans"
+    }
+   ],
+   "explain": "P = C({n};{k}) · {p}{sk} · {q}{snk} = {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "noC",
+     "msg": "C({n};{k}) көбейткішін ұмытпаңыз."
+    },
+    {
+     "field": 0,
+     "answer": "swp",
+     "msg": "p мен q орнын ауыстырып алдыңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Ойын сүйегі {t} рет лақтырылды. «Үш» ұпайының дәл {j} рет түсу ықтималдығы қай өрнекпен табылады?",
+   "options": [
+    "{f0}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бернулли формуласы: n = {t}, k = {j}, p = (1/6), q = (5/6)."
+  },
+  {
+   "type": "text",
+   "text": "Тиын {m} рет лақтырылды. «Сан» жағының дәл {j} рет түсу ықтималдығын табыңыз.",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "C({m};{j}) : {tot} = {cm} : {tot} = {o0}."
+  },
+  {
+   "type": "text",
+   "text": "Тестте {n} сұрақ бар, әр сұрақта 4 жауап, біреуі ғана дұрыс. Оқушы кездейсоқ белгілейді. Дәл {k} сұраққа дұрыс жауап беру ықтималдығы неге тең?",
+   "options": [
+    "{u0}",
+    "{u1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "explain": "p = (1/4), q = (3/4). C({n};{k}) · p{sk} · q{snk} = {u0}."
+  }
+ ]
+}
