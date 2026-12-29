@@ -1,0 +1,210 @@
+{
+ "id": "wdr09-7",
+ "title": "Күрделі функциясы бар көбейтінді мен бөліндінің туындысын табу",
+ "source": "Grade 10 textbooks, wdr09-7",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -1,
+    1,
+    3,
+    4,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "q": {
+   "pick": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+   ]
+  },
+  "fn": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "derive": {
+  "S": "(n)=>String(n).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')",
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "W": "(b,n)=>n===1?'('+b+')':'('+b+')'+S(n)",
+  "K": "(k,r)=>{if(k===0)return '0';const m=Math.abs(k);return (k<0?'−':'')+(m===1?'':M(m)+(/^(sin|cos|tg|ctg|arc)/.test(r)?' ':''))+r}",
+  "kx": "k+'x'",
+  "A": "['cos '+kx+' − '+K(k,'x · sin '+kx), 'cos '+kx+' + '+K(k,'x · sin '+kx), '−'+K(k,'sin '+kx), 'cos '+kx+' − x · sin '+kx]",
+  "A2": "['sin '+kx+' + '+K(k,'x · cos '+kx), 'sin '+kx+' − '+K(k,'x · cos '+kx), K(k,'cos '+kx), 'sin '+kx+' + x · cos '+kx]",
+  "u": "P([[a,'x'],[b,'']])",
+  "g": "P([[1,'x²'],[-c,'']])",
+  "rt": "'√('+u+')'",
+  "t2": "a%2===0?(a===2?'':M(a/2))+'('+g+') : '+rt:a+'('+g+') : (2'+rt+')'",
+  "B": "['2x · '+rt+' + '+t2, '2x · '+rt+' − '+t2, '2x · '+a+' : (2'+rt+')', '2x · '+rt+' + ('+g+') : (2'+rt+')']",
+  "l1": "P([[a,'x'],[b,'']])",
+  "l2": "P([[p,'x'],[q,'']])",
+  "C": "[m*a+W(l1,m-1)+W(l2,n)+' + '+n*p+W(l1,m)+(n===2?'('+l2+')':W(l2,n-1)), m*a*n*p+W(l1,m-1)+(n===2?'('+l2+')':W(l2,n-1)), m+W(l1,m-1)+W(l2,n)+' + '+n+W(l1,m)+(n===2?'('+l2+')':W(l2,n-1)), m*a+W(l1,m-1)+W(l2,n)+' − '+n*p+W(l1,m)+(n===2?'('+l2+')':W(l2,n-1))]",
+  "s": "'√(x − '+c+')'",
+  "num": "K(k,'cos '+kx)+' · '+s",
+  "sub": "'sin '+kx+' : (2'+s+')'",
+  "D": "['('+num+' − '+sub+') : (x − '+c+')', '('+num+' + '+sub+') : (x − '+c+')', '('+num+' − '+sub+') : '+s, K(k,'cos '+kx)+' : (1 : (2'+s+'))']",
+  "sq": "'√(1 + x²)'",
+  "E": "['x cos x : '+sq+' − '+sq+' · sin x', 'x cos x : '+sq+' + '+sq+' · sin x', '−x sin x : '+sq, 'cos x : (2'+sq+') − '+sq+' · sin x']",
+  "G": "['(1 + 2x²) : '+sq, '1 : '+sq, sq+' + x : (2'+sq+')', 'x : '+sq]",
+  "H": "['(2x · cos '+kx+' + '+k+'(x² + '+c+') · sin '+kx+') : cos² '+kx, '(2x · cos '+kx+' − '+k+'(x² + '+c+') · sin '+kx+') : cos² '+kx, '−2x : ('+k+' sin '+kx+')', '(2x · cos '+kx+' + (x² + '+c+') · sin '+kx+') : cos² '+kx]",
+  "J": "['cos √x · cos(x² + '+c+') : (2√x) − 2x sin √x · sin(x² + '+c+')', 'cos √x · cos(x² + '+c+') : (2√x) + 2x sin √x · sin(x² + '+c+')', 'cos √x · sin(x² + '+c+') · 2x : (2√x)', 'cos √x · cos(x² + '+c+') − sin √x · sin(x² + '+c+')']",
+  "ms": "S(m)",
+  "ns": "S(n)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "f(x) = x · cos {kx} болса, f′(x) неге тең?",
+   "options": [
+    "{A.0}",
+    "{A.1}",
+    "{A.2}",
+    "{A.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көбейтінді ережесі: x′ · cos {kx} + x · (cos {kx})′, ал (cos {kx})′ = −{k} sin {kx}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = x · sin {kx} болса, f′(x) неге тең?",
+   "options": [
+    "{A2.0}",
+    "{A2.1}",
+    "{A2.2}",
+    "{A2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x′ · sin {kx} + x · (sin {kx})′, ал (sin {kx})′ = {k} cos {kx}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = ({g}) · √({u}) функциясының туындысын табыңдар.",
+   "options": [
+    "{B.0}",
+    "{B.1}",
+    "{B.2}",
+    "{B.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "({g})′ = 2x, (√({u}))′ = {a} : (2√({u}))."
+  },
+  {
+   "type": "text",
+   "text": "y = ({l1}){ms} · ({l2}){ns} функциясының туындысын табыңдар.",
+   "options": [
+    "{C.0}",
+    "{C.1}",
+    "{C.2}",
+    "{C.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(uv)′ = u′v + uv′. Әр жақшаның ішкі туындысына ({a} және {p}) көбейтуді ұмытпаңыз."
+  },
+  {
+   "type": "text",
+   "text": "y = sin {kx} : √(x − {c}) функциясының туындысын табыңдар.",
+   "options": [
+    "{D.0}",
+    "{D.1}",
+    "{D.2}",
+    "{D.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(u : v)′ = (u′v − uv′) : v², мұндағы v² = x − {c}."
+  },
+  {
+   "type": "text",
+   "text": "y = √(1 + x²) · cos x функциясының туындысын табыңдар.",
+   "options": [
+    "{E.0}",
+    "{E.1}",
+    "{E.2}",
+    "{E.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(√(1 + x²))′ = x : √(1 + x²), (cos x)′ = −sin x."
+  },
+  {
+   "type": "text",
+   "text": "y = x · √(1 + x²) функциясының туындысын табыңдар.",
+   "options": [
+    "{G.0}",
+    "{G.1}",
+    "{G.2}",
+    "{G.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "√(1 + x²) + x · x : √(1 + x²) = (1 + 2x²) : √(1 + x²)."
+  },
+  {
+   "type": "text",
+   "text": "y = (x² + {c}) : cos {kx} функциясының туындысын табыңдар.",
+   "options": [
+    "{H.0}",
+    "{H.1}",
+    "{H.2}",
+    "{H.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Бөлінді ережесі: (cos {kx})′ = −{k} sin {kx}, сондықтан алымда «плюс» шығады."
+  },
+  {
+   "type": "text",
+   "text": "y = sin √x · cos(x² + {c}) функциясының туындысын табыңдар.",
+   "options": [
+    "{J.0}",
+    "{J.1}",
+    "{J.2}",
+    "{J.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(sin √x)′ = cos √x : (2√x), (cos(x² + {c}))′ = −2x sin(x² + {c})."
+  }
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "id": "wdr09-4",
+ "title": "Аргументі сызықтық тригонометриялық функцияның туындысын табу",
+ "source": "Grade 10 textbooks, wdr09-4",
+ "params": {
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "sh": {
+   "pick": [
+    {
+     "t": "π/3"
+    },
+    {
+     "t": "π/4"
+    },
+    {
+     "t": "π/6"
+    },
+    {
+     "t": "1"
+    },
+    {
+     "t": "2"
+    },
+    {
+     "t": "5"
+    }
+   ]
+  },
+  "sg": {
+   "pick": [
+    {
+     "s": " + "
+    },
+    {
+     "s": " − "
+    }
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "A": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    4
+   ]
+  }
+ },
+ "derive": {
+  "S": "(n)=>String(n).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')",
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "GC": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=GC(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}",
+  "K": "(k,r)=>{if(k===0)return '0';const m=Math.abs(k);return (k<0?'−':'')+(m===1?'':M(m)+(/^(sin|cos|tg|ctg|arc)/.test(r)?' ':''))+r}",
+  "arg": "k+'x'+sg.s+sh.t",
+  "S1": "[K(k,'cos('+arg+')'), 'cos('+arg+')', K(-k,'cos('+arg+')'), K(k,'sin('+arg+')')]",
+  "C1": "[K(-k,'sin('+arg+')'), K(k,'sin('+arg+')'), '−sin('+arg+')', K(-k,'cos('+arg+')')]",
+  "rev": "c+' − '+k+'x'",
+  "C2": "[K(k,'sin('+rev+')'), K(-k,'sin('+rev+')'), 'sin('+rev+')', K(k,'cos('+rev+')')]",
+  "S2": "[K(-k,'cos('+rev+')'), K(k,'cos('+rev+')'), 'cos('+rev+')', K(-k,'sin('+rev+')')]",
+  "T": "[k+' : cos²('+arg+')', '1 : cos²('+arg+')', '−'+k+' : cos²('+arg+')', k+' : sin²('+arg+')']",
+  "Q": "['−'+k+' : sin²('+arg+')', k+' : sin²('+arg+')', '−1 : sin²('+arg+')', '−'+k+' : cos²('+arg+')']",
+  "H": "[FR(1,d)+' · cos(x/'+d+')', 'cos(x/'+d+')', K(d,'cos(x/'+d+')'), '−'+FR(1,d)+' · cos(x/'+d+')']",
+  "val": "A*k",
+  "Hf": "FR(1,d)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "y = sin({arg}) функциясының туындысын табыңдар.",
+   "options": [
+    "{S1.0}",
+    "{S1.1}",
+    "{S1.2}",
+    "{S1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(sin u)′ = cos u · u′, u′ = {k}."
+  },
+  {
+   "type": "text",
+   "text": "y = cos({arg}) функциясының туындысын табыңдар.",
+   "options": [
+    "{C1.0}",
+    "{C1.1}",
+    "{C1.2}",
+    "{C1.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(cos u)′ = −sin u · u′, u′ = {k}."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = cos({rev}) болса, f′(x) неге тең?",
+   "options": [
+    "{C2.0}",
+    "{C2.1}",
+    "{C2.2}",
+    "{C2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {rev}, u′ = −{k}. Екі «минус» көбейіп, «плюс» береді."
+  },
+  {
+   "type": "text",
+   "text": "f(x) = sin({rev}) болса, f′(x) неге тең?",
+   "options": [
+    "{S2.0}",
+    "{S2.1}",
+    "{S2.2}",
+    "{S2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "u = {rev}, u′ = −{k}, сондықтан f′(x) = −{k} cos({rev})."
+  },
+  {
+   "type": "text",
+   "text": "y = tg({arg}) функциясының туындысын табыңдар.",
+   "options": [
+    "{T.0}",
+    "{T.1}",
+    "{T.2}",
+    "{T.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(tg u)′ = u′ : cos²u."
+  },
+  {
+   "type": "text",
+   "text": "y = ctg({arg}) функциясының туындысын табыңдар.",
+   "options": [
+    "{Q.0}",
+    "{Q.1}",
+    "{Q.2}",
+    "{Q.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(ctg u)′ = −u′ : sin²u."
+  },
+  {
+   "type": "text",
+   "text": "y = sin(x/{d}) функциясының туындысын табыңдар.",
+   "options": [
+    "{H.0}",
+    "{H.1}",
+    "{H.2}",
+    "{H.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x/{d} өрнегінің туындысы {Hf}-ге тең, оны cos(x/{d}) өрнегіне көбейтеміз."
+  },
+  {
+   "type": "choice",
+   "text": "f(x) = {A} sin {k}x болса, f′(0) мәнін табыңдар.",
+   "answer": "val",
+   "distractors": [
+    "A",
+    "k",
+    "A+k",
+    "A*k*k"
+   ],
+   "hints": [
+    "Аргументтің туындысына ({k}) көбейтуді ұмытпаңыз.",
+    "Алдындағы {A} көбейткішін де ескеріңіз.",
+    "",
+    ""
+   ],
+   "explain": "f′(x) = {val} cos {k}x, cos 0 = 1."
+  }
+ ]
+}

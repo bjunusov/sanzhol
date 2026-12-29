@@ -1,0 +1,94 @@
+{
+ "id": "wdr13-5",
+ "title": "Графикте жатпайтын нүктеден жүргізілген жанаманың теңдеуін жазу",
+ "source": "Grade 10 textbooks, wdr13-5",
+ "params": {
+  "p": {
+   "int": [
+    -7,
+    6
+   ]
+  },
+  "q": {
+   "int": [
+    -6,
+    8
+   ]
+  },
+  "xa": {
+   "int": [
+    -2,
+    3
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "p*p+q*q>0"
+ ],
+ "derive": {
+  "M": "(n)=>(n<0?'−':'')+String(Math.abs(n)).replace('.',',')",
+  "GC": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "FR": "(n,d)=>{if(d<0){n=-n;d=-d}const g=GC(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}",
+  "P": "(t)=>{let s='';for(const [k,v] of t){if(!k)continue;const m=Math.abs(k);s+=(s?(k<0?' − ':' + '):(k<0?'−':''))+(m===1&&v?'':M(m))+v}return s||'0'}",
+  "LN": "(kn,kd,bn,bd)=>{if(kd<0){kn=-kn;kd=-kd}if(bd<0){bn=-bn;bd=-bd}let s='';if(kn){const k=FR(Math.abs(kn),kd);s=(kn<0?'−':'')+(k==='1'?'':k)+'x'}if(bn){const b=FR(Math.abs(bn),bd);s+=s?(bn<0?' − ':' + ')+b:(bn<0?'−':'')+b}return 'y = '+(s||'0')}",
+  "L": "(k,b)=>LN(k,1,b,1)",
+  "f": "P([[1,'x²'],[p,'x'],[q,'']])",
+  "ya": "xa*xa+p*xa+q-d*d",
+  "t1": "xa-d",
+  "t2": "xa+d",
+  "ln": "(t)=>L(2*t+p,q-t*t)",
+  "pair": "(a,b)=>a+' және '+b",
+  "A": "[pair(ln(t1),ln(t2)), pair(L(2*t1+p,q+t1*t1),L(2*t2+p,q+t2*t2)), pair(L(t1+p,q-t1*t1),L(t2+p,q-t2*t2)), pair(ln(xa-2*d),ln(xa+2*d)), pair(L(2*t1+p,ya),L(2*t2+p,ya)), pair(ln(t1+1),ln(t2+1)), pair(ln(t1-1),ln(t2-1))]",
+  "A2": "[...new Set(A)].slice(0,4)",
+  "xs": "(a,b)=>'x = '+M(a)+' және x = '+M(b)",
+  "B": "[xs(t1,t2), xs(-t2,-t1), xs(xa-2*d,xa+2*d), xs(xa,xa+d), xs(t1-1,t2+1), xs(t1+1,t2+1)]",
+  "B2": "[...new Set(B)].slice(0,4)",
+  "C": "[ln(t2), ln(t1), L(2*t2+p,q+t2*t2), L(2*xa+p,ya-(2*xa+p)*xa), ln(xa+2*d), ln(t2+1), ln(t2+2)]",
+  "C2": "[...new Set(C)].slice(0,4)",
+  "d2": "d*d"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "A({xa}; {ya}) нүктесі арқылы y = {f} функциясының графигіне жүргізілген жанамалардың теңдеулерін жазыңдар (A нүктесі графикте жатпайды).",
+   "options": [
+    "{A2.0}",
+    "{A2.1}",
+    "{A2.2}",
+    "{A2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жанасу нүктесі t болсын: y = f(t) + f′(t)(x − t). A нүктесін қойсақ, t = {t1} немесе t = {t2}."
+  },
+  {
+   "type": "text",
+   "text": "A({xa}; {ya}) нүктесінен y = {f} параболасына екі жанама жүргізілген. Жанасу нүктелерінің абсциссаларын табыңдар.",
+   "options": [
+    "{B2.0}",
+    "{B2.1}",
+    "{B2.2}",
+    "{B2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "(t − ({xa}))² = {d2} теңдеуіне келеміз: t = {t1}, t = {t2}."
+  },
+  {
+   "type": "text",
+   "text": "M({xa}; {ya}) нүктесі арқылы y = {f} параболасына жүргізілген екі жанаманың бұрыштық коэффициенті үлкенірегінің теңдеуін жазыңдар.",
+   "options": [
+    "{C2.0}",
+    "{C2.1}",
+    "{C2.2}",
+    "{C2.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Жанасу абсциссалары {t1} және {t2}. Көлбеулігі үлкені t = {t2} нүктесінде."
+  }
+ ]
+}
