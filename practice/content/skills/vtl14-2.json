@@ -104,28 +104,38 @@
      "r": 2
     },
     {
-     "ab": 12,
-     "ac": 10,
-     "r": 2
-    },
-    {
      "ab": 9,
      "ac": 6,
      "r": 1
     },
     {
      "ab": 10,
+     "ac": 12,
+     "r": 2
+    },
+    {
+     "ab": 10,
      "ac": 15,
-     "r": 3
+     "r": 1
+    },
+    {
+     "ab": 12,
+     "ac": 8,
+     "r": 2
     },
     {
      "ab": 8,
      "ac": 12,
-     "r": 3
+     "r": 1
     },
     {
      "ab": 15,
-     "ac": 12,
+     "ac": 10,
+     "r": 1
+    },
+    {
+     "ab": 12,
+     "ac": 6,
      "r": 2
     }
    ]
@@ -174,11 +184,11 @@
   "(bc*j.c*10)%(j.c+j.b)===0",
   "(bc*j.b*10)%(j.c+j.b)===0",
   "j.c<bc+j.b && j.b<bc+j.c && bc<j.b+j.c",
-  "((Math.round(1/(1/g.ab+g.r/g.ac)*10000)/10000)*100)%1<1e-9",
+  "Math.abs((g.ab*g.ac*100/(g.ac+g.r*g.ab))-Math.round(g.ab*g.ac*100/(g.ac+g.r*g.ab)))<1e-6",
   "(m+n)<=7"
  ],
  "derive": {
-  "am": "Math.round(1/(1/g.ab+g.r/g.ac)*10000)/10000",
+  "am": "g.ab*g.ac/(g.ac+g.r*g.ab)",
   "mn": "m+n",
   "gf": "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(2*m*n,(m+n)*(m+n))"
  },
@@ -302,12 +312,14 @@
    "distractors": [
     "am+g.r*am",
     "2*(am+am)",
-    "g.ab+g.ac"
+    "g.ab+g.ac",
+    "2*am"
    ],
    "explain": "AM = x болса, NP = x, AP = MN = {g.r}x. Ұқсастықтан x : {g.ab} + {g.r}x : {g.ac} = 1.",
    "unit": "см",
    "hints": [
     "Бұл периметрдің жартысы.",
+    "",
     "",
     ""
    ]

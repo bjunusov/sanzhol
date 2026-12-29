@@ -74,6 +74,24 @@
     1,
     10
    ]
+  },
+  "sp": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "sq": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "sx": {
+   "int": [
+    1,
+    20
+   ]
   }
  },
  "where": [
@@ -84,7 +102,12 @@
   "v1": "((p, H) => {\n    const { q, c, x, f } = p; const P = q + c;\n    const A = P * P, B = q * q;\n    if (f === 0) { const a = A - x, b = x - B; return { t: `Теңдеуді шешіңдер: √(${H.lin(\"x\", a)}) − √(${H.lin(\"x\", -b)}) = ${c}`, a: x, m: A - B, mm: \"Квадраттағанда (a − b)² формуласын толық қолдан.\", e: `√(${H.lin(\"x\", a)}) = ${c} + √(${H.lin(\"x\", -b)}). Квадраттап шешсек, x = ${x}. Тексеру: ${P} − ${q} = ${c}.` }; }\n    const a = A + x, b = B + x; return { t: `Теңдеуді шешіңдер: √(${a} − x) − √(${b} − x) = ${c}`, a: x, m: A - B, mm: \"Квадраттағанда (a − b)² формуласын толық қолдан.\", e: `Квадраттап шешсек, x = ${x}. Тексеру: ${P} − ${q} = ${c}.` };\n  })({q,c,x,f,lo,len,t,ex,u,v,a,b}, H)",
   "v2": "((p, H) => {\n    const { lo, len, t, ex } = p; const hi = lo + len;\n    const S = len + (t === 2 ? 2 * ex : t === 1 ? 0 : -1);\n    const two = (u, v) => `${H.n(u)}; ${H.n(v)}`;\n    const seg = `[${H.n(lo)}; ${H.n(hi)}]`;\n    const right = t === 2 ? two(lo - ex, hi + ex) : t === 1 ? seg : \"түбірі жоқ\";\n    return { t: `Теңдеуді шешіңдер: |${H.lin(\"x\", -lo)}| + |${H.lin(\"x\", -hi)}| = ${S}`, o: H.opts(right, [\"түбірі жоқ\", seg, two(lo, hi), two(lo - ex, hi + ex), two(lo - 2 * ex, hi + 2 * ex), H.n(hi + ex)]), e: `Сан түзуінде ${H.n(lo)} және ${H.n(hi)} нүктелеріне дейінгі қашықтықтар қосындысы кемінде ${len}. ${t === 2 ? \"Қосынды үлкен болғандықтан, аралықтың сыртында екі түбір бар.\" : t === 1 ? \"Оң жағы дәл ең кіші мәнге тең, сондықтан аралықтың барлық нүктесі түбір.\" : \"Қосынды \" + len + \" санынан кіші бола алмайды.\"}` };\n  })({q,c,x,f,lo,len,t,ex,u,v,a,b}, H)",
   "v3": "((p, H) => {\n    const { u, v } = p; const s = u + v, pr = u * v;\n    return { t: `Теңдеуді шешіңдер: x² − ${s}|x| + ${pr} = 0`, o: H.opts(H.set([-u, -v, u, v]), [H.set([u, v]), H.set([-u, -v]), H.set([-s, s]), \"түбірі жоқ\"]), e: `|x| = t ≥ 0 деп алсақ, t = ${u} немесе t = ${v}. Әрқайсысынан x = ±t.` };\n  })({q,c,x,f,lo,len,t,ex,u,v,a,b}, H)",
-  "v4": "((p, H) => {\n    const { a, b } = p; const roots = [];\n    for (const x of [-a, a]) if (x < b) roots.push(x);\n    roots.push(b);\n    return { t: `Теңдеуді шешіңдер: (x² − ${a * a}) · √(${b} − x) = 0`, o: H.opts(H.set(roots), [H.set([-a, a]), H.set([-a, a, b]), H.set([-a, b]), H.set([a, b]), H.set([b])]), e: `Анықталу облысы x ≤ ${b}. Сосын x² = ${a * a} немесе ${b} − x = 0.` };\n  })({q,c,x,f,lo,len,t,ex,u,v,a,b}, H)"
+  "v4": "((p, H) => {\n    const { a, b } = p; const roots = [];\n    for (const x of [-a, a]) if (x < b) roots.push(x);\n    roots.push(b);\n    return { t: `Теңдеуді шешіңдер: (x² − ${a * a}) · √(${b} − x) = 0`, o: H.opts(H.set(roots), [H.set([-a, a]), H.set([-a, a, b]), H.set([-a, b]), H.set([a, b]), H.set([b])]), e: `Анықталу облысы x ≤ ${b}. Сосын x² = ${a * a} немесе ${b} − x = 0.` };\n  })({q,c,x,f,lo,len,t,ex,u,v,a,b}, H)",
+  "sa": "sp*sp-sx",
+  "sb": "(sp+sq)*(sp+sq)-sx",
+  "ssum": "2*sp+sq",
+  "st1": "sa===0?'x':(sa>0?'x + '+sa:'x − '+(-sa))",
+  "st2": "sb===0?'x':(sb>0?'x + '+sb:'x − '+(-sb))"
  },
  "variants": [
   {
@@ -139,6 +162,16 @@
    ],
    "answerIndex": "0",
    "explain": "{v4.e}"
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңдер: √({st1}) + √({st2}) = {ssum}",
+   "fields": [
+    {
+     "answer": "sx"
+    }
+   ],
+   "explain": "Бір түбірді оң жаққа шығарып, квадраттаймыз. Тексеру: x = {sx} болғанда {sp} + ({sp} + {sq}) = {ssum}."
   }
  ]
 }

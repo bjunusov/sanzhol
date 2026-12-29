@@ -152,6 +152,35 @@
     5,
     6
    ]
+  },
+  "la": {
+   "pick": [
+    0.5,
+    1.5,
+    2,
+    4,
+    5
+   ]
+  },
+  "lb": {
+   "pick": [
+    4,
+    6,
+    8,
+    10,
+    12
+   ]
+  },
+  "cs": {
+   "pick": [
+    0.8,
+    0.6,
+    0.5,
+    0.4,
+    -0.6,
+    -0.5,
+    -0.8
+   ]
   }
  },
  "where": [
@@ -161,7 +190,7 @@
  "derive": {
   "al": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const R=(k,r)=>{if(k===0||r===0)return '0';for(let i=Math.floor(Math.sqrt(r));i>1;i--)if(r%(i*i)===0){k*=i;r/=i*i;break}return r===1?F(k):(k===1?'':k===-1?'−':F(k))+'√'+r};return (g.r==1?F(m):R(m,g.r))})()",
   "dot": "g.r==3 ? g.s*3*m*n/2 : g.r==2 ? g.s*m*n : g.s*m*n/2",
-  "L0": "[...new Set([(g.a+'°'),((180-g.a==g.a?45:180-g.a)+'°'),((g.a==60?30:g.a==30?60:g.a==120?150:g.a==150?120:60)+'°'),((g.a==135?120:135)+'°')])]",
+  "L0": "[...new Set([(g.a+'°'),((180-g.a==g.a?45:180-g.a)+'°'),((g.a==60?30:g.a==30?60:g.a==120?150:g.a==150?120:60)+'°'),((g.a==135?120:135)+'°'),'90°','30°'])]",
   "o0_0": "L0[0]===undefined?'-0':L0[0]",
   "o0_1": "L0[1]===undefined?'-1':L0[1]",
   "o0_2": "L0[2]===undefined?'-2':L0[2]",
@@ -187,7 +216,9 @@
   "o3_0": "L3[0]===undefined?'-0':L3[0]",
   "o3_1": "L3[1]===undefined?'-1':L3[1]",
   "o3_2": "L3[2]===undefined?'-2':L3[2]",
-  "o3_3": "L3[3]===undefined?'-3':L3[3]"
+  "o3_3": "L3[3]===undefined?'-3':L3[3]",
+  "ld": "Math.round(la*lb*cs*1e4)/1e4",
+  "Zc": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return [...new Set([F(lb),F(Math.abs(ld/la)),F(2*lb),F(lb/2),F(la*lb),F(lb+1)])]})()"
  },
  "variants": [
   {
@@ -212,7 +243,7 @@
     "{o1_3}"
    ],
    "answerIndex": "L1.length>=4?0:-1",
-   "explain": "|b⃗| = a⃗·b⃗ : (|a⃗|·cos {ang}°)."
+   "explain": "|b⃗| = a⃗·b⃗ : (|a⃗|·cos {ang}°) = {n}."
   },
   {
    "type": "text",
@@ -237,6 +268,18 @@
    ],
    "answerIndex": "L3.length>=4?0:-1",
    "explain": "cos(a⃗, b⃗) = a⃗·b⃗ : (|a⃗|·|b⃗|) = {x} : {pr}."
+  },
+  {
+   "type": "text",
+   "text": "|a⃗| = {la}, cos(a⃗, b⃗) = {cs}, a⃗·b⃗ = {ld}. |b⃗| неге тең?",
+   "options": [
+    "{Zc.0}",
+    "{Zc.1}",
+    "{Zc.2}",
+    "{Zc.3}"
+   ],
+   "answerIndex": "Zc.length>=4?0:-1",
+   "explain": "|b⃗| = a⃗·b⃗ : (|a⃗|·cos(a⃗, b⃗)) = {ld} : ({la} · ({cs})) = {lb}."
   }
  ]
 }

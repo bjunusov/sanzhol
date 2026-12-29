@@ -76,7 +76,8 @@
   "v1": "((p, H) => {\n    const { r, s, gr, gs } = p;\n    const f1 = [1 * r, -(r * r + 1) * gr, r], f2 = [s, -(s * s + 1) * gs, s];\n    const c = [0, 0, 0, 0, 0]; f1.forEach((x, i) => f2.forEach((y, j) => (c[i + j] += x * y)));\n    const roots = (u, g) => [[g * u, String((g * u < 0 ? \"−\" : \"\") + u)], [g / u, H.fr(g, u)]];\n    const str = (a, b) => [...roots(r, a), ...roots(s, b)].sort((x, y) => x[0] - y[0]).map((x) => x[1]).join(\"; \");\n    return { t: `Қайтымды теңдеуді шешіңдер: ${H.poly(c)} = 0`, o: H.opts(str(gr, gs), [str(-gr, -gs), str(gr, -gs), str(-gr, gs), `${H.n(gr * r)}; ${H.n(gs * s)}`]), e: `x²-қа бөліп, t = x + 1/x деп аламыз: t = ${H.fr(gr * (r * r + 1), r)} немесе t = ${H.fr(gs * (s * s + 1), s)}.` };\n  })({r,s,gr,gs,b,c,k,m,f}, H)",
   "v2": "((p, H) => {\n    const { b, c } = p; const q = (B, C) => `${H.poly([1, B, C], \"t\")} = 0`;\n    return { t: `${H.poly([1, b, c, b, 1])} = 0 теңдеуіне t = x + 1/x алмастыруын жасасақ, қандай теңдеу шығады?`, o: H.opts(q(b, c - 2), [q(b, c), q(b, c + 2), q(b, c - 1), q(-b, c - 2)]), e: `x²-қа бөлеміз: x² + 1/x² = t² − 2. Сонда ${q(b, c - 2)}.` };\n  })({r,s,gr,gs,b,c,k,m,f}, H)",
   "v3": "((p, H) => {\n    const { k, m } = p; const eq = H.poly([1, k, -m * m, -k * m * m]);\n    return { t: `Теңдеуді шешіңдер: ${eq} = 0`, o: H.opts(H.set([-k, -m, m]), [H.set([k, -m, m]), H.set([-k, m]), H.set([-k, -m * m, m * m]), H.set([k, m])]), e: `Топтаймыз: x²(x ${H.sg(k).trim()}) − ${m * m}(x ${H.sg(k).trim()}) = 0.` };\n  })({r,s,gr,gs,b,c,k,m,f}, H)",
-  "v4": "((p, H) => {\n    const { k, m, f } = p;\n    if (f === 0) return { t: `Теңдеуді шешіңдер: x⁴ − ${k * k}x² = 0`, o: H.opts(H.set([-k, 0, k]), [H.set([-k, k]), H.set([0, k]), H.set([-k * k, 0, k * k]), H.set([0, k * k])]), e: `x²(x² − ${k * k}) = 0.` };\n    return { t: `Теңдеуді шешіңдер: ${H.poly([1, k + m, k * m, 0])} = 0`, o: H.opts(H.set([-k, -m, 0]), [H.set([k, m, 0]), H.set([-k, -m]), H.set([0, -k * m]), H.set([-k, m, 0])]), e: `x-ті жақша сыртына шығарамыз: x(x + ${k})(x + ${m}) = 0.` };\n  })({r,s,gr,gs,b,c,k,m,f}, H)"
+  "v4": "((p, H) => {\n    const { k, m, f } = p;\n    if (f === 0) return { t: `Теңдеуді шешіңдер: x⁴ − ${k * k}x² = 0`, o: H.opts(H.set([-k, 0, k]), [H.set([-k, k]), H.set([0, k]), H.set([-k * k, 0, k * k]), H.set([0, k * k])]), e: `x²(x² − ${k * k}) = 0.` };\n    return { t: `Теңдеуді шешіңдер: ${H.poly([1, k + m, k * m, 0])} = 0`, o: H.opts(H.set([-k, -m, 0]), [H.set([k, m, 0]), H.set([-k, -m]), H.set([0, -k * m]), H.set([-k, m, 0])]), e: `x-ті жақша сыртына шығарамыз: x(x + ${k})(x + ${m}) = 0.` };\n  })({r,s,gr,gs,b,c,k,m,f}, H)",
+  "v6": "((p, H) => {\n    const { r, gr } = p; const g = gr * r;\n    const c = [r, r - gr * (r * r + 1), r - gr * (r * r + 1), r];\n    const roots = (u) => [[-1, \"−1\"], [u, H.n(u)], [1 / u, H.fr(u < 0 ? -1 : 1, Math.abs(u))]];\n    const str = (a) => a.sort((x, y) => x[0] - y[0]).map((x) => x[1]).join(\"; \");\n    return { t: `Теңдеуді шешіңдер: ${H.poly(c)} = 0`, o: H.opts(str(roots(g)), [str(roots(-g)), str([[1, \"1\"], ...roots(g).slice(1)]), str(roots(g).slice(1)), str([[1, \"1\"], ...roots(-g).slice(1)])]), e: `x = −1 түбір, сондықтан сол жағы (x + 1)(${H.poly([r, -gr * (r * r + 1), r])}) түрінде жіктеледі.` };\n  })({r,gr}, H)"
  },
  "variants": [
   {
@@ -126,6 +127,18 @@
    ],
    "answerIndex": "0",
    "explain": "{v4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v6.t}",
+   "options": [
+    "{v6.o.0}",
+    "{v6.o.1}",
+    "{v6.o.2}",
+    "{v6.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v6.e}"
   }
  ]
 }

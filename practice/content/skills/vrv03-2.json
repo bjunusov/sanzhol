@@ -83,6 +83,58 @@
     1,
     -1
    ]
+  },
+  "rq": {
+   "pick": [
+    [
+     7,
+     4,
+     14,
+     1
+    ],
+    [
+     3,
+     2,
+     6,
+     1
+    ],
+    [
+     4,
+     3,
+     8,
+     1
+    ],
+    [
+     5,
+     3,
+     10,
+     1
+    ],
+    [
+     3,
+     5,
+     9,
+     2
+    ],
+    [
+     4,
+     7,
+     12,
+     1
+    ],
+    [
+     6,
+     5,
+     3,
+     1
+    ],
+    [
+     5,
+     4,
+     15,
+     2
+    ]
+   ]
   }
  },
  "where": [
@@ -96,7 +148,8 @@
   "v1": "((p, H) => {\n    const { i, j, k, l, n: nn } = p;\n    const A = H.pq(\"a\", i, 3), B = H.pq(\"b\", -j, 6);\n    const ea = i - k * nn, eb = -j + 2 * l * nn; // ea in thirds, eb in sixths\n    const f = (x, y) => (H.pq(\"a\", x, 3) === \"1\" ? \"\" : H.pq(\"a\", x, 3)) + (H.pq(\"b\", y, 6) === \"1\" ? \"\" : H.pq(\"b\", y, 6)) || \"1\";\n    return { t: `Ықшамдаңдар: ${A}${B} · (${H.pq(\"a\", -k, 3)}${H.pq(\"b\", l, 3)})${H.sup(nn)}`, o: H.opts(f(ea, eb), [f(i - k, -j + 2 * l), f(i + k * nn, eb), f(ea, -j - 2 * l * nn), f(i - k + nn, eb), f(ea, -eb)]), e: `Жақшадағы көрсеткіштерді ${nn}-ге көбейтіп, бірдей негіздердің көрсеткіштерін қосамыз: ${f(ea, eb)}.` };\n  })({i,j,k,l,n,ind,out,inn,m,base,nq,mp,s}, H)",
   "v2": "((p, H) => {\n    const { ind, out, inn, m } = p;\n    const num = out * ind + m, den = ind * inn * 1; // inn-th root of (y^out · ind-th root of y^m)\n    const R = (i, s) => (i === 2 ? \"√\" : i === 3 ? \"∛\" : i === 4 ? \"∜\" : H.sup(i) + \"√\") + s;\n    const e = H.pq(\"y\", num, den);\n    return { t: `Дәреже түрінде жазыңдар (y > 0): ${R(inn, `(${H.pw(\"y\", out)} · ${R(ind, H.pw(\"y\", m))})`)}`, o: H.opts(e, [H.pq(\"y\", out + m, ind * inn), H.pq(\"y\", out * m, ind * inn), H.pq(\"y\", num, ind + inn), H.pq(\"y\", out * inn * ind + m, inn * ind), H.pq(\"y\", -out * ind + m, den), H.pq(\"y\", num, ind)]), e: `Ішкі түбір ${H.pq(\"y\", m, ind)}. Көрсеткіштерді қосып, ${inn}-ге бөлеміз: ${e}.` };\n  })({i,j,k,l,n,ind,out,inn,m,base,nq,mp,s}, H)",
   "v3": "((p, H) => {\n    const { base, nq, mp } = p; const x = base ** nq;\n    return { t: `Есептеңдер: ${x}${H.sup(mp + \"/\" + nq)}`, a: base ** mp, m: x * mp / nq, mm: \"Дәреже көрсеткіші көбейткіш емес: алдымен түбір ал.\", e: `${x} = ${base}${H.sup(nq)}, сондықтан ${x}${H.sup(mp + \"/\" + nq)} = ${base}${H.sup(mp)} = ${base ** mp}.` };\n  })({i,j,k,l,n,ind,out,inn,m,base,nq,mp,s}, H)",
-  "v4": "((p, H) => {\n    const { i, j } = p;\n    // x = t^(1/i), y = t^(±1/j)\n    const s = p.s; const rel = (x, y) => (s > 0 ? `${H.pw(\"x\", x)} = ${H.pw(\"y\", y)}` : `${H.pw(\"x\", x)} · ${H.pw(\"y\", y)} = 1`);\n    const alt = (x, y) => (s > 0 ? `${H.pw(\"x\", x)} · ${H.pw(\"y\", y)} = 1` : `${H.pw(\"x\", x)} = ${H.pw(\"y\", y)}`);\n    return { t: `x = ${H.pq(\"t\", 1, i)}, y = ${H.pq(\"t\", s, j)} (t > 0). x пен y арасындағы тәуелділікті көрсетіңдер.`, o: H.opts(rel(i, j), [rel(j, i), alt(i, j), alt(j, i), \"x + y = t\"]), e: `t-ны екі өрнектен табамыз: t = ${H.pw(\"x\", i)} және t = ${H.pw(\"y\", s * j)}. Теңестіреміз.` };\n  })({i,j,k,l,n,ind,out,inn,m,base,nq,mp,s}, H)"
+  "v4": "((p, H) => {\n    const { i, j } = p;\n    // x = t^(1/i), y = t^(±1/j)\n    const s = p.s; const rel = (x, y) => (s > 0 ? `${H.pw(\"x\", x)} = ${H.pw(\"y\", y)}` : `${H.pw(\"x\", x)} · ${H.pw(\"y\", y)} = 1`);\n    const alt = (x, y) => (s > 0 ? `${H.pw(\"x\", x)} · ${H.pw(\"y\", y)} = 1` : `${H.pw(\"x\", x)} = ${H.pw(\"y\", y)}`);\n    return { t: `x = ${H.pq(\"t\", 1, i)}, y = ${H.pq(\"t\", s, j)} (t > 0). x пен y арасындағы тәуелділікті көрсетіңдер.`, o: H.opts(rel(i, j), [rel(j, i), alt(i, j), alt(j, i), \"x + y = t\"]), e: `t-ны екі өрнектен табамыз: t = ${H.pw(\"x\", i)} және t = ${H.pw(\"y\", s * j)}. Теңестіреміз.` };\n  })({i,j,k,l,n,ind,out,inn,m,base,nq,mp,s}, H)",
+  "v6": "((p, H) => {\n    const [n1, k1, n2, k2] = p.rq;\n    const R = (i) => (i === 2 ? \"√\" : i === 3 ? \"∛\" : i === 4 ? \"∜\" : H.sup(i) + \"√\");\n    const top = k1 * n2 - k2 * n1, bot = n1 * n2;\n    const ans = H.pq(\"x\", top, bot);\n    return { t: `Ықшамдаңдар (x > 0): ${R(n1)}${H.pw(\"x\", k1)} : ${R(n2)}${H.pw(\"x\", k2)}`, o: H.opts(ans, [H.pq(\"x\", k1 * n2 + k2 * n1, bot), H.pq(\"x\", k1 - k2, n1), H.pq(\"x\", k1 * n2, n1 * k2), H.pq(\"x\", k1 - k2, n2), H.pq(\"x\", -top, bot)]), e: `Түбірлерді дәрежеге ауыстырып, көрсеткіштерін азайтамыз: ${H.pq(\"x\", k1, n1)} : ${H.pq(\"x\", k2, n2)} = ${ans}.` };\n  })({rq}, H)"
  },
  "variants": [
   {
@@ -151,6 +204,18 @@
    ],
    "answerIndex": "0",
    "explain": "{v4.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v6.t}",
+   "options": [
+    "{v6.o.0}",
+    "{v6.o.1}",
+    "{v6.o.2}",
+    "{v6.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v6.e}"
   }
  ]
 }

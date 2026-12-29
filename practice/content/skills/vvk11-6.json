@@ -81,6 +81,28 @@
     5,
     6
    ]
+  },
+  "rd": {
+   "pick": [
+    {
+     "t": "AC⃗",
+     "k": 3
+    },
+    {
+     "t": "BD⃗",
+     "k": 1
+    }
+   ]
+  },
+  "R": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
   }
  },
  "where": [
@@ -116,7 +138,9 @@
   "o3_0": "L3[0]===undefined?'-0':L3[0]",
   "o3_1": "L3[1]===undefined?'-1':L3[1]",
   "o3_2": "L3[2]===undefined?'-2':L3[2]",
-  "o3_3": "L3[3]===undefined?'-3':L3[3]"
+  "o3_3": "L3[3]===undefined?'-3':L3[3]",
+  "Zh": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return [...new Set([F(rd.k*side*side),F((4-rd.k)*side*side),F(2*side*side),F(4*side*side),F(5*side*side)])]})()",
+  "Zo": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');return [...new Set([F(6*R*R),F(3*R*R),F(9*R*R),F(4*R*R)])]})()"
  },
  "variants": [
   {
@@ -153,7 +177,7 @@
     "{o2_3}"
    ],
    "answerIndex": "L2.length>=4?0:-1",
-   "explain": "AB⃗ ⊥ BC⃗, сондықтан AB⃗·BC⃗ = 0 және өрнек {side}² + {k}²·{side}² болады.",
+   "explain": "AB⃗ ⊥ BC⃗, сондықтан AB⃗·BC⃗ = 0 және өрнек {side}² + {k}²·{side}² = {sv} болады.",
    "figure": {
     "type": "shape",
     "items": [
@@ -197,7 +221,31 @@
     "{o3_3}"
    ],
    "answerIndex": "L3.length>=4?0:-1",
-   "explain": "Қабырға {P3} : 3 = {side}. (AB⃗ − {k}AC⃗)² = AB² − 2·{k}·AB⃗·AC⃗ + {k}²·AC², мұндағы AB⃗·AC⃗ = {side}²·cos 60°."
+   "explain": "Қабырға {P3} : 3 = {side}. (AB⃗ − {k}AC⃗)² = AB² − 2·{k}·AB⃗·AC⃗ + {k}²·AC², мұндағы AB⃗·AC⃗ = {side}²·cos 60°. Жауабы: {tv}."
+  },
+  {
+   "type": "text",
+   "text": "ABCD ромбысының қабырғасы {side} бірлік, ∠A = 60°. {rd.t} векторының скаляр квадратын табыңыз.",
+   "options": [
+    "{Zh.0}",
+    "{Zh.1}",
+    "{Zh.2}",
+    "{Zh.3}"
+   ],
+   "answerIndex": "Zh.length>=4?0:-1",
+   "explain": "Диагональды қабырға векторлары арқылы жазамыз (AC⃗ = AB⃗ + AD⃗, BD⃗ = AD⃗ − AB⃗) және AB⃗·AD⃗ = {side}²·cos 60° екенін ескереміз. Жауабы: {Zh.0}."
+  },
+  {
+   "type": "text",
+   "text": "Радиусы {R} болатын шеңберге іштей тең қабырғалы ABC үшбұрышы салынған, M — шеңбердің кез келген нүктесі. MA² + MB² + MC² қосындысын табыңыз.",
+   "options": [
+    "{Zo.0}",
+    "{Zo.1}",
+    "{Zo.2}",
+    "{Zo.3}"
+   ],
+   "answerIndex": "Zo.length>=4?0:-1",
+   "explain": "O — центр болсын. MA⃗ = OA⃗ − OM⃗, ал OA⃗ + OB⃗ + OC⃗ = 0⃗. Квадраттарды қосқанда 3R² + 3R² = 6R² = {Zo.0}."
   }
  ]
 }

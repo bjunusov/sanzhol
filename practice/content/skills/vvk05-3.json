@@ -4,8 +4,11 @@
  "source": "Grade 9 textbooks, vvk05-3",
  "params": {
   "u": {
-   "int": [
+   "pick": [
+    -2,
+    -1,
     2,
+    3,
     4
    ]
   },
@@ -97,11 +100,13 @@
   "Q": "(x)=>{for(let d=1;d<=60;d++)if(Math.abs(x*d-Math.round(x*d))<1e-7)return [Math.round(x*d),d];return [x,1]}",
   "EX": "(c,s,t)=>LC([[...Q(c[0]),s],[...Q(c[1]),t]])",
   "OP": "(c,s,t)=>{const [x,y]=c;return U([c,[y,x],[-x,-y],[x,-y],[-x,y],[2*x,y],[x,2*y],[x/2,y/2],[x+1,y],[x,y+1]].map(k=>EX(k,s,t)))}",
-  "ex": "u+'x⃗ '+(v<0?'− '+(-v===1?'':-v):'+ '+(v===1?'':v))+'y⃗'+(vd>1?' / '+vd:'')",
+  "ex": "(u===-1?'−':u<0?'−'+(-u):u)+'x⃗ '+(v<0?'− '+(-v===1?'':-v):'+ '+(v===1?'':v))+'y⃗'+(vd>1?' / '+vd:'')",
   "o": "(()=>{const c=[u+v/vd,u-v/vd];return OP(c,'m⃗','n⃗')})()",
   "e": "U([PT(-r,p),PT(r,p),PT(p,-r),PT(-p,r),PT(p,r)])",
   "f": "U([PT(p,-r),PT(p,r),PT(-p,r),PT(r,-p),PT(-r,p)])",
-  "g": "(()=>{const D=k*s+l,c=w==='m⃗'?[s/D,l/D]:[-1/D,k/D];return OP(c,'a⃗','b⃗')})()"
+  "g": "(()=>{const D=k*s+l,c=w==='m⃗'?[s/D,l/D]:[-1/D,k/D];return OP(c,'a⃗','b⃗')})()",
+  "ls": "l===1?'':l",
+  "ss": "s===1?'':s"
  },
  "variants": [
   {
@@ -142,7 +147,7 @@
   },
   {
    "type": "text",
-   "text": "a⃗ = {k}m⃗ − {l}n⃗, b⃗ = m⃗ + {s}n⃗. {w} векторын a⃗ және b⃗ арқылы жіктеңдер.",
+   "text": "a⃗ = {k}m⃗ − {ls}n⃗, b⃗ = m⃗ + {ss}n⃗. {w} векторын a⃗ және b⃗ арқылы жіктеңдер.",
    "options": [
     "{g.0}",
     "{g.1}",

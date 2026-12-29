@@ -104,6 +104,30 @@
     1,
     -1
    ]
+  },
+  "k": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "ax": {
+   "pick": [
+    {
+     "n": "Ox",
+     "i": 0
+    },
+    {
+     "n": "Oy",
+     "i": 1
+    }
+   ]
   }
  },
  "where": [
@@ -129,7 +153,9 @@
   "o2_1": "L2[1]===undefined?'-1':L2[1]",
   "o2_2": "L2[2]===undefined?'-2':L2[2]",
   "o2_3": "L2[3]===undefined?'-3':L2[3]",
-  "mo": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return ('x = '+TM([[x,''],[i*t.p,'t']])+', y = '+TM([[y,''],[j*t.q,'t']]))})()"
+  "mo": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};return ('x = '+TM([[x,''],[i*t.p,'t']])+', y = '+TM([[y,''],[j*t.q,'t']]))})()",
+  "Zk": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const TM=list=>{let s='';for(const [c,v] of list){if(!c)continue;const m=Math.abs(c);const body=(m===1&&v?'':F(m))+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'};const Y=(k,b)=>'y = '+TM([[k,'x'],[b,'']]);return [...new Set([Y(k,y-k*x),Y(k,y+k*x),Y(-k,y+k*x),Y(k,x-k*y),Y(k,y)])]})()",
+  "Za": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const a=['y = '+F(y),'x = '+F(x),'x = '+F(y),'y = '+F(x)];return ax.i==0?a:[a[1],a[0],a[3],a[2]]})()"
  },
  "variants": [
   {
@@ -142,7 +168,7 @@
     "{o0_3}"
    ],
    "answerIndex": "L0.length>=4?0:-1",
-   "explain": "Канондық теңдеу: (x − x₀) : p = (y − y₀) : q. Пропорциядан q(x − x₀) − p(y − y₀) = 0."
+   "explain": "Канондық теңдеу: (x − x₀) : p = (y − y₀) : q. Пропорциядан q(x − x₀) − p(y − y₀) = 0. Теңдеуі: {o0_0}."
   },
   {
    "type": "text",
@@ -184,6 +210,30 @@
      "msg": "Вектордың ұзындығы координаталарының қосындысы емес."
     }
    ]
+  },
+  {
+   "type": "text",
+   "text": "Бұрыштық коэффициенті {k} болатын және M₀({x}; {y}) нүктесі арқылы өтетін түзудің теңдеуін табыңыз.",
+   "options": [
+    "{Zk.0}",
+    "{Zk.1}",
+    "{Zk.2}",
+    "{Zk.3}"
+   ],
+   "answerIndex": "Zk.length>=4?0:-1",
+   "explain": "y − y₀ = k(x − x₀), бұдан {Zk.0}."
+  },
+  {
+   "type": "text",
+   "text": "M₀({x}; {y}) нүктесі арқылы өтетін және {ax.n} өсіне параллель түзудің теңдеуін табыңыз.",
+   "options": [
+    "{Za.0}",
+    "{Za.1}",
+    "{Za.2}",
+    "{Za.3}"
+   ],
+   "answerIndex": "Za.length>=4?0:-1",
+   "explain": "{ax.n} өсіне параллель түзудің бойындағы нүктелердің бір координатасы тұрақты болады: {Za.0}."
   }
  ]
 }

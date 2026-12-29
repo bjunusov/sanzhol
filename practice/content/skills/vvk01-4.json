@@ -73,6 +73,11 @@
      "v": "DO",
      "f": false,
      "h": true
+    },
+    {
+     "v": "AC",
+     "f": false,
+     "h": false
     }
    ]
   },
@@ -240,7 +245,9 @@
   "s2": "2*s",
   "ad": "h+k",
   "bc": "k",
-  "to": "U(tv==='CD'?[h+'√2',RT(h*h+ad*ad),String(h),String(2*h),RT(h*h+bc*bc)]:tv==='BD'?[RT(h*h+ad*ad),RT(h*h+bc*bc),String(h+ad),h+'√2',String(ad)]:[RT(h*h+bc*bc),RT(h*h+ad*ad),String(h+bc),h+'√2',String(bc),String(h)])"
+  "to": "U(tv==='CD'?[h+'√2',RT(h*h+ad*ad),String(h),String(2*h),RT(h*h+bc*bc)]:tv==='BD'?[RT(h*h+ad*ad),RT(h*h+bc*bc),String(h+ad),h+'√2',String(ad)]:[RT(h*h+bc*bc),RT(h*h+ad*ad),String(h+bc),h+'√2',String(bc),String(h)])",
+  "n1": "h+2*k",
+  "n2": "h+k"
  },
  "variants": [
   {
@@ -248,7 +255,7 @@
    "text": "ABCD тіктөртбұрышының диагональдары O нүктесінде қиылысады. AB = {t.x} см, AD = {t.y} см. |{w.v}⃗| неге тең?",
    "fields": [
     {
-     "answer": "w.h?t.z/2:(w.f?t.x:t.y)",
+     "answer": "w.v==='AC'?t.z:(w.h?t.z/2:(w.f?t.x:t.y))",
      "unit": "см"
     }
    ],
@@ -761,6 +768,202 @@
        0
       ],
       "label": "D",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABCD квадратының қабырғасы {s} см. |AC⃗| неге тең?",
+   "options": [
+    "{s}√2 см",
+    "{s2} см",
+    "{s}√3 см",
+    "{s} см"
+   ],
+   "answerIndex": "0",
+   "explain": "Квадраттың диагоналі қабырғасынан √2 есе ұзын: {s}√2 см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        4
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       4,
+       4
+      ],
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "ABCD трапециясында MN — орта сызық (M — AB ортасы, N — CD ортасы), BC = {h} см, AD = {n1} см. |MN⃗| неге тең?",
+   "fields": [
+    {
+     "answer": "n2",
+     "unit": "см"
+    }
+   ],
+   "explain": "Орта сызық табандардың қосындысының жартысына тең: ({h} + {n1}) : 2 = {n2} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Орта сызық үшін табандарды қосып, 2-ге бөліңіз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        6,
+        4
+       ],
+       [
+        10,
+        0
+       ]
+      ],
+      "vertices": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       1,
+       2
+      ],
+      "to": [
+       8,
+       2
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       1,
+       2
+      ],
+      "label": "M",
+      "dir": 180
+     },
+     {
+      "kind": "point",
+      "at": [
+       8,
+       2
+      ],
+      "label": "N",
+      "dir": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "ABC теңқабырғалы үшбұрышының қабырғасы {s2} см, AA₁ — медиана. |AA₁⃗| неге тең?",
+   "options": [
+    "{s}√3 см",
+    "{s} см",
+    "{s2}√3 см",
+    "{s}√2 см"
+   ],
+   "answerIndex": "0",
+   "explain": "Медиана биіктік те болады: √({s2}² − {s}²) = {s}√3 см.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        3,
+        5.196
+       ],
+       [
+        6,
+        0
+       ]
+      ],
+      "vertices": [
+       "B",
+       "A",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       3,
+       5.196
+      ],
+      "to": [
+       3,
+       0
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       3,
+       0
+      ],
+      "label": "A₁",
       "dir": 270
      }
     ]

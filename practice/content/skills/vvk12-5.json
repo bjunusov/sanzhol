@@ -81,6 +81,14 @@
     140,
     160
    ]
+  },
+  "kk": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
   }
  },
  "derive": {
@@ -105,7 +113,8 @@
   "o2_0": "L2[0]===undefined?'-0':L2[0]",
   "o2_1": "L2[1]===undefined?'-1':L2[1]",
   "o2_2": "L2[2]===undefined?'-2':L2[2]",
-  "o2_3": "L2[3]===undefined?'-3':L2[3]"
+  "o2_3": "L2[3]===undefined?'-3':L2[3]",
+  "Zk": "(()=>{const F=n=>String(Math.round(n*1e4)/1e4).replace('.',',').replace('-','−');const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?F(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};return [...new Set([Q(2*kk,kk*kk+1),Q(kk,kk*kk+1),Q(kk*kk-1,kk*kk+1),'0',Q(1,2)])]})()"
  },
  "variants": [
   {
@@ -118,7 +127,7 @@
     "{o0_3}"
    ],
    "answerIndex": "L0.length>=4?0:-1",
-   "explain": "|{g.t}|² = |a⃗|² ± 2a⃗·b⃗ + |b⃗|² = {N}."
+   "explain": "|{g.t}|² = |a⃗|² ± 2a⃗·b⃗ + |b⃗|² = {N}, сондықтан |{g.t}| = {o0_0}."
   },
   {
    "type": "text",
@@ -142,7 +151,7 @@
     "{o2_3}"
    ],
    "answerIndex": "L2.length>=4?0:-1",
-   "explain": "AC⃗ = AB⃗ + AD⃗ = 2a⃗ − b⃗. AC² = 4·{u}² − 4·a⃗·b⃗ + {v}², мұндағы a⃗·b⃗ = {uv}."
+   "explain": "AC⃗ = AB⃗ + AD⃗ = 2a⃗ − b⃗. AC² = 4·{u}² − 4·a⃗·b⃗ + {v}², мұндағы a⃗·b⃗ = {uv}. Сонда AC = {o2_0}."
   },
   {
    "type": "choice",
@@ -158,6 +167,18 @@
    ],
    "explain": "Ұзындықтары тең болғанда a⃗ + b⃗ векторы ромбының диагоналі, ол бұрышты қақ бөледі.",
    "unit": "°"
+  },
+  {
+   "type": "text",
+   "text": "|a⃗| = |b⃗| және a⃗ ⊥ b⃗. a⃗ + {kk}b⃗ және {kk}a⃗ + b⃗ векторларының арасындағы бұрыштың косинусын табыңыз.",
+   "options": [
+    "{Zk.0}",
+    "{Zk.1}",
+    "{Zk.2}",
+    "{Zk.3}"
+   ],
+   "answerIndex": "Zk.length>=4?0:-1",
+   "explain": "|a⃗| = 1 деп алсақ, скаляр көбейтінді 2·{kk}, ал әр вектордың ұзындығының квадраты {kk}² + 1. Жауабы: {Zk.0}."
   }
  ]
 }

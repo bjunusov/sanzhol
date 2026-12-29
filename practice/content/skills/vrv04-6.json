@@ -119,6 +119,36 @@
      "e": "Безу теоремасы бойынша қалдық f(2)."
     }
    ]
+  },
+  "ba": {
+   "pick": [
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "bp": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "bq": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "br": {
+   "int": [
+    1,
+    12
+   ]
   }
  },
  "where": [
@@ -129,7 +159,8 @@
   "v1": "((p, H) => {\n    const { a, n: nn, c, d } = p;\n    const val = a ** nn + c * a + d; const P = `x${H.sup(nn)} ${c > 0 ? \"+\" : \"−\"} ${Math.abs(c) === 1 ? \"\" : Math.abs(c)}x${H.sg(d)}`;\n    return { t: `${P} көпмүшесін ${H.lin(\"x\", -a)} екімүшесіне бөлгендегі қалдықты табыңдар.`, o: H.opts(H.n(val), [H.n((-a) ** nn - c * a + d), H.n(-val), H.n(d), H.n(val + 2), H.n(a ** nn - c * a + d), H.n(1 + c + d)]), e: `Безу теоремасы: қалдық f(${H.n(a)}) мәніне тең, яғни ${H.n(val)}.` };\n  })({a,n,c,d,k,P,t,r1,r2,r3,c2,q}, H)",
   "v2": "((p, H) => {\n    const { k, P, t } = p; const q = t * k; // f(-k)=0\n    const A = (-k * k * k + P * k * k + q) / k;\n    return { t: `a-ның қандай мәнінде x³ + ${P}x² + ax${H.sg(q)} көпмүшесі x + ${k} екімүшесіне қалдықсыз бөлінеді?`, o: H.opts(H.n(A), [H.n(-A), H.n((k * k * k + P * k * k + q) / -k), H.n(A + 2 * k), H.n(A - k), H.n(A + 1)]), e: `f(−${k}) = 0 болуы керек: ${H.n(-k * k * k)} + ${P * k * k} − ${k}a${H.sg(q)} = 0, a = ${H.n(A)}.` };\n  })({a,n,c,d,k,P,t,r1,r2,r3,c2,q}, H)",
   "v3": "((p, H) => {\n    const { r1, r2, r3 } = p; const b = -(r1 + r2 + r3), c = r1 * r2 + r1 * r3 + r2 * r3, d = -r1 * r2 * r3;\n    const eq = H.poly([1, b, c, d]);\n    return { t: `${eq} көпмүшесінің бүтін түбірлерін табыңдар.`, o: H.opts(H.set([r1, r2, r3]), [H.set([-r1, -r2, -r3]), H.set([r1, -r2, r3]), H.set([-r1, r2, r3]), H.set([r1, r2, -r3])]), e: `Бос мүшенің бөлгіштерін тексереміз. Жіктелуі: (${H.lin(\"x\", -r1)})(${H.lin(\"x\", -r2)})(${H.lin(\"x\", -r3)}).` };\n  })({a,n,c,d,k,P,t,r1,r2,r3,c2,q}, H)",
-  "v4": "((p, H) => {\n    const { c2, q } = p; const bb = q + 1, a = c2 + q, b = c2 * q; // (x^2+x+c)(x+q)\n    return { t: `a және b-ның қандай мәндерінде x³ + ${bb}x² + ax + b көпмүшесі x² + x + ${c2} көпмүшесіне қалдықсыз бөлінеді?`, o: H.opts(`a = ${a}, b = ${b}`, [`a = ${c2}, b = ${b}`, `a = ${c2 + bb}, b = ${c2 * bb}`, `a = ${b}, b = ${a}`, `a = ${c2 - q}, b = ${b}`]), e: `Бөлінді x + ${q} болуы керек: (x² + x + ${c2})(x + ${q}). Ашсақ a = ${c2} + ${q}, b = ${c2} · ${q}.` };\n  })({a,n,c,d,k,P,t,r1,r2,r3,c2,q}, H)"
+  "v4": "((p, H) => {\n    const { c2, q } = p; const bb = q + 1, a = c2 + q, b = c2 * q; // (x^2+x+c)(x+q)\n    return { t: `a және b-ның қандай мәндерінде x³ + ${bb}x² + ax + b көпмүшесі x² + x + ${c2} көпмүшесіне қалдықсыз бөлінеді?`, o: H.opts(`a = ${a}, b = ${b}`, [`a = ${c2}, b = ${b}`, `a = ${c2 + bb}, b = ${c2 * bb}`, `a = ${b}, b = ${a}`, `a = ${c2 - q}, b = ${b}`]), e: `Бөлінді x + ${q} болуы керек: (x² + x + ${c2})(x + ${q}). Ашсақ a = ${c2} + ${q}, b = ${c2} · ${q}.` };\n  })({a,n,c,d,k,P,t,r1,r2,r3,c2,q}, H)",
+  "v7": "((p, H) => {\n    const { ba: a, bp: m, bq: q, br: r } = p;\n    const f = H.poly([1, m - a, q - a * m, r - a * q]);\n    const Q = (c1, c0) => H.poly([1, c1, c0]);\n    const pair = (c1, c0, rem) => `бөлінді ${Q(c1, c0)}, қалдық ${H.n(rem)}`;\n    return { t: `${f} көпмүшесін ${H.lin(\"x\", -a)} екімүшесіне қалдықпен бөліңдер.`, o: H.opts(pair(m, q, r), [pair(m, q, -r), pair(m - 2 * a, q, r), pair(-m, q, r), pair(m, -q, r), pair(m, q, r - a * q)]), e: `Бөлгенде ${f} = (${H.lin(\"x\", -a)})(${Q(m, q)}) + ${r}.` };\n  })({ba,bp,bq,br}, H)"
  },
  "variants": [
   {
@@ -191,6 +222,18 @@
    ],
    "answerIndex": "0",
    "explain": "{qv5.e}"
+  },
+  {
+   "type": "text",
+   "text": "{v7.t}",
+   "options": [
+    "{v7.o.0}",
+    "{v7.o.1}",
+    "{v7.o.2}",
+    "{v7.o.3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{v7.e}"
   }
  ]
 }

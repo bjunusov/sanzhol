@@ -92,6 +92,74 @@
      "h": 30
     }
    ]
+  },
+  "inc": {
+   "pick": [
+    {
+     "a": 6,
+     "b": 4,
+     "c": 5,
+     "p": 3,
+     "q": 2
+    },
+    {
+     "a": 7,
+     "b": 6,
+     "c": 8,
+     "p": 2,
+     "q": 1
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "c": 7,
+     "p": 3,
+     "q": 1
+    },
+    {
+     "a": 8,
+     "b": 5,
+     "c": 7,
+     "p": 3,
+     "q": 2
+    },
+    {
+     "a": 9,
+     "b": 7,
+     "c": 8,
+     "p": 5,
+     "q": 3
+    },
+    {
+     "a": 10,
+     "b": 7,
+     "c": 8,
+     "p": 3,
+     "q": 2
+    }
+   ]
+  },
+  "sx": {
+   "pick": [
+    3,
+    4,
+    5
+   ]
+  },
+  "sy": {
+   "pick": [
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "su": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
   }
  },
  "where": [
@@ -100,7 +168,9 @@
   "((g.h)*g.e*10)%(g.s+g.e)===0",
   "(m*u*v)+(n*u*v)>((m+n)*u)*1.15",
   "(m*u*v)+((m+n)*u)>(n*u*v)*1.1",
-  "(Math.sqrt(Math.max(0,(m*u*v)*(m*u*v)-(((m*u*v)*(m*u*v)-(n*u*v)*(n*u*v)+((m+n)*u)*((m+n)*u))/(2*((m+n)*u)))**2))*14/((m+n)*u))>4"
+  "(Math.sqrt(Math.max(0,(m*u*v)*(m*u*v)-(((m*u*v)*(m*u*v)-(n*u*v)*(n*u*v)+((m+n)*u)*((m+n)*u))/(2*((m+n)*u)))**2))*14/((m+n)*u))>4",
+  "sx<sy",
+  "sx*(su+1)+sy>sy*su"
  ],
  "derive": {
   "AB": "m*u*v",
@@ -115,7 +185,9 @@
   "gc": "((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(m,n)",
   "cx": "0",
   "bx": "(AB*AB-BC*BC+AC*AC)/(2*AC)*14/AC",
-  "by": "Math.sqrt(Math.max(0,AB*AB-((AB*AB-BC*BC+AC*AC)/(2*AC))**2))*14/AC"
+  "by": "Math.sqrt(Math.max(0,AB*AB-((AB*AB-BC*BC+AC*AC)/(2*AC))**2))*14/AC",
+  "sS": "(sx+sy)*su",
+  "sAC": "sx+sy"
  },
  "variants": [
   {
@@ -256,6 +328,45 @@
     "r бүкіл биіктікке (s + a/2) қатынасы арқылы табылады.",
     "Бұл төбеден центрге дейінгі қашықтық."
    ]
+  },
+  {
+   "type": "number",
+   "text": "△ABC-да BC = {inc.a} см, AC = {inc.b} см, AB = {inc.c} см. AA1 биссектрисасын іштей сызылған шеңбердің O центрі қандай қатынаста бөледі? AO : OA1 қатынасын қысқартылған түрде жазыңыз.",
+   "fields": [
+    {
+     "answer": "inc.p",
+     "label": "AO үлесі",
+     "unit": "бөлік"
+    },
+    {
+     "answer": "inc.q",
+     "label": "OA1 үлесі",
+     "unit": "бөлік"
+    }
+   ],
+   "explain": "AO : OA1 = (AB + AC) : BC = ({inc.c} + {inc.b}) : {inc.a}."
+  },
+  {
+   "type": "number",
+   "text": "△ABC-да AB + BC = {sS} см. BD биссектрисасы AC қабырғасын AD = {sx} см және DC = {sy} см кесінділерге бөледі. AB, BC және AC қабырғаларын табыңыз.",
+   "fields": [
+    {
+     "answer": "sx*su",
+     "label": "AB =",
+     "unit": "см"
+    },
+    {
+     "answer": "sy*su",
+     "label": "BC =",
+     "unit": "см"
+    },
+    {
+     "answer": "sAC",
+     "label": "AC =",
+     "unit": "см"
+    }
+   ],
+   "explain": "AB : BC = AD : DC = {sx} : {sy}, AB + BC = {sS}. AC = AD + DC."
   }
  ]
 }
