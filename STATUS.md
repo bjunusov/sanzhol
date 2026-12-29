@@ -394,3 +394,5 @@ deeper version to replace the old one on the site. The old version is kept in `p
 - Typed decimal answers: margin narrowed from 0,011 to 0,005 (practice/engine.js).
 - Percent ("sortirovka paiz"): 190 skills (OJ-OL) replace the 129 P skills. Live (merged in PR 196).
 - Teacher sent Excel files of the three sorts; sorting files are session scratch files.
+- Signed numbers ("sortirovka on teris"): 134 skills replaced by 194 (prefixes OM, ON, OP, OR); old topic in practice/content/archive/signed-numbers.json.
+- "sortirovka bolshek 2": sorted, teacher chose to keep the old skills (not built).

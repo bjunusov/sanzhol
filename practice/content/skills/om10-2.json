@@ -1,0 +1,161 @@
+{
+ "id": "om10-2",
+ "title": "Аралас саннан үлкен санды азайту: жауабы теріс",
+ "source": "OM10-2 (Аралас саннан үлкен санды азайту: жауабы теріс)",
+ "params": {
+  "n1": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "d1": {
+   "pick": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    14,
+    15
+   ]
+  },
+  "n2": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "d2": {
+   "pick": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    9,
+    14,
+    15,
+    21
+   ]
+  },
+  "t": {
+   "int": [
+    0,
+    11
+   ]
+  },
+  "w1": {
+   "pick": [
+    1,
+    2,
+    3,
+    3,
+    4,
+    5,
+    7,
+    12,
+    15,
+    21
+   ]
+  },
+  "g": {
+   "pick": [
+    0,
+    1,
+    1,
+    1,
+    2,
+    2
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "n1<d1&&Array.from({length:d1},(_,i)=>i+2).every(q=>n1%q||d1%q)",
+  "n2<d2&&Array.from({length:d2},(_,i)=>i+2).every(q=>n2%q||d2%q)",
+  "d1*d2<=150||d1%d2==0||d2%d1==0",
+  "kind==1||(g>0?true:n2*d1>n1*d2)"
+ ],
+ "derive": {
+  "F": "(n)=>(n<0?'−':'')+String(Math.round(Math.abs(n)*1e6)/1e6).replace('.',',')",
+  "B": "(n)=>n<0?'('+F(n)+')':F(n)",
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}",
+  "Q": "(n,d)=>{const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);const g=G(n,d)||1;n/=g;d/=g;const w=Math.floor(n/d),r=n-w*d;return s+(r==0?String(w):(w?w:'')+'('+r+'/'+d+')')}",
+  "DQ": "(n,d)=>{let e=d/(G(n,d)||1);while(e%2==0)e/=2;while(e%5==0)e/=5;return e==1?F(n/d):Q(n,d)}",
+  "PM": "(r,ws,t,f,step)=>{const ok=ws.map(Math.abs).filter(x=>x>1e-9&&Math.abs(x-Math.abs(r))>1e-9);const w=ok.length?ok[t%ok.length]:Math.abs(r)+step;return [f(r),f(-r),f(w),f(-w)]}",
+  "Lc": "kind==1?d1:(d1*d2/G(d1,d2))",
+  "A": "(w1*d1+n1)*Lc/d1",
+  "w2": "kind==1?w1+g+1:w1+g",
+  "Bn": "kind==1?w2*Lc:(w2*d2+n2)*Lc/d2",
+  "R": "Bn-A",
+  "a": "Q(A,Lc)",
+  "b": "Q(Bn,Lc)",
+  "r": "Q(R,Lc)",
+  "part": "Math.abs(w2-w1)*Lc+Math.abs((kind==1?0:n2*Lc/d2)-n1*Lc/d1)",
+  "oL": "PM(-R,[part,A+Bn,R+Lc,Math.abs(R-Lc),R+1],t,(v)=>Q(v,Lc),1)",
+  "o0": "oL[0]",
+  "o1": "oL[1]",
+  "o2": "oL[2]",
+  "o3": "oL[3]",
+  "mL": "(()=>{const out=[Bn];for(const c of [Math.abs(A-R),Bn+Lc,A+R+1,Math.abs(Bn-Lc),Bn+1,Bn+2*Lc]){if(out.length<4&&c>0&&!out.includes(c))out.push(c)}return out.map(v=>Q(v,Lc))})()",
+  "m0": "mL[0]",
+  "m1": "mL[1]",
+  "m2": "mL[2]",
+  "m3": "mL[3]",
+  "kL": "['−('+b+' − '+a+')', b+' − '+a, '−('+b+' + '+a+')', a+' + '+b]",
+  "k0": "kL[0]",
+  "k1": "kL[1]",
+  "k2": "kL[2]",
+  "k3": "kL[3]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {a} − {b}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Азайғыш азайтқыштан кіші: {a} − {b} = −({b} − {a}). Ортақ бөлім {Lc}. Жауабы: −{r}."
+  },
+  {
+   "type": "text",
+   "text": "Бос орынға қандай сан келеді? {a} − □ = −{r}",
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "□ = {a} + {r} = {b}."
+  },
+  {
+   "type": "text",
+   "text": "{a} − {b} өрнегіне тең өрнекті табыңыз.",
+   "options": [
+    "{k0}",
+    "{k1}",
+    "{k2}",
+    "{k3}"
+   ],
+   "answerIndex": "0",
+   "explain": "a < b болса, a − b = −(b − a)."
+  }
+ ]
+}

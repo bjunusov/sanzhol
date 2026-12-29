@@ -1,0 +1,127 @@
+{
+ "id": "or09-1",
+ "title": "Айнымалы көбейткішті бір жақшаны ашып біріктіру",
+ "source": "OR09-1 (Айнымалы көбейткішті бір жақшаны ашып біріктіру)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    999999
+   ]
+  },
+  "v": {
+   "pick": [
+    "x",
+    "y",
+    "a"
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    16
+   ]
+  },
+  "s": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "t": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "lay": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "LIB": "(function LIB(seed) {\n  let s = seed % 2147483647 || 1;\n  for (let i = 0; i < 5; i++) s = (s * 48271) % 2147483647;\n  const rnd = (n) => { s = (s * 48271) % 2147483647; return Math.floor((s / 2147483647) * n); };\n  const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };\n  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a) || 1);\n  const Q = (n, d) => { const g = gcd(n, d) * (d < 0 ? -1 : 1); return [n / g, d / g]; };\n  const add = (a, b) => Q(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);\n  const mul = (a, b) => Q(a[0] * b[0], a[1] * b[1]);\n  const neg = (a) => [-a[0], a[1]];\n  const abs = (a) => [Math.abs(a[0]), a[1]];\n  const num = (x) => { const p = String(x).split(\".\"); const d = 10 ** (p[1] || \"\").length; return Q(Number(p.join(\"\")), d); };\n  // \"-4b^2\", \"2/3x^2y\", \"2_1/7\", \"3*5x\" (a written product of numbers)\n  function T(str) {\n    let t = String(str), sg = 1, m, c = [1, 1], f = \"d\", pre = null;\n    if (t[0] === \"-\" || t[0] === \"+\") { sg = t[0] === \"-\" ? -1 : 1; t = t.slice(1); }\n    if ((m = t.match(/^(\\d+)\\*(?=\\d)/))) { pre = Number(m[1]); t = t.slice(m[0].length); }\n    if ((m = t.match(/^(\\d+)_(\\d+)\\/(\\d+)/))) { c = Q(m[1] * m[3] + Number(m[2]), Number(m[3])); f = \"m\"; }\n    else if ((m = t.match(/^(\\d+)\\/(\\d+)/))) { c = Q(Number(m[1]), Number(m[2])); f = \"f\"; }\n    else if ((m = t.match(/^\\d+(\\.\\d+)?/))) c = num(m[0]);\n    if (m) t = t.slice(m[0].length);\n    const v = {};\n    t.replace(/([a-z])(?:\\^(\\d+))?/g, (q, l, e) => { v[l] = (v[l] || 0) + Number(e || 1); });\n    const base = c;\n    if (pre !== null) c = mul(c, [pre, 1]);\n    return { c: mul(c, [sg, 1]), v, f, pre, base };\n  }\n  const sup = (n) => String(n).replace(/\\d/g, (d) => \"⁰¹²³⁴⁵⁶⁷⁸⁹\"[d]);\n  const vs = (v) => Object.keys(v).map((l) => l + (v[l] > 1 ? sup(v[l]) : \"\")).join(\"\");\n  const key = (v) => Object.keys(v).sort().map((l) => l + v[l]).join(\".\");\n  function mag(c, f, hasV) {\n    const a = Math.abs(c[0]), d = c[1];\n    if (a === d && hasV) return \"\";\n    if (f === \"d\") return String(Math.round((a / d) * 1e6) / 1e6).replace(\".\", \",\");\n    if (d === 1) return String(a);\n    if (f === \"m\" && a > d) return Math.floor(a / d) + \"(\" + (a % d) + \"/\" + d + \")\";\n    return \"(\" + a + \"/\" + d + \")\";\n  }\n  const body = (t, f) => (t.pre !== null && t.pre !== undefined ? t.pre + \"·\" + mag(t.base, t.f, false) + vs(t.v) : mag(t.c, f || t.f, Object.keys(t.v).length > 0) + vs(t.v));\n  const join = (list, f) => (list.length ? list.map((t, i) => (t.c[0] < 0 ? (i ? \" − \" : \"−\") : i ? \" + \" : \"\") + body(t, f)).join(\"\") : \"0\");\n  // a node is a term string or a group [multiplier, items, writtenAfter]\n  const parse = (n) => (Array.isArray(n) ? { g: true, m: T(n[0] === \"+\" || n[0] === \"-\" ? n[0] + \"1\" : n[0]), items: n[1].map(parse), after: !!n[2] } : T(n));\n  function show(items) {\n    return items.map((n, i) => {\n      const x = n.g ? n.m : n, minus = x.c[0] < 0;\n      const lead = i ? (minus ? \" − \" : \" + \") : minus ? \"−\" : \"\";\n      if (!n.g) return lead + body(n);\n      const inner = \"(\" + show(n.items) + \")\";\n      const one = Math.abs(x.c[0]) === x.c[1] && !Object.keys(x.v).length;\n      if (n.after && !one) {\n        const k = body(x);\n        return (i ? \" + \" : \"\") + inner + \"·\" + (minus ? \"(−\" + k + \")\" : k);\n      }\n      return lead + (one ? \"\" : body(x)) + inner;\n    }).join(\"\");\n  }\n  function times(m, t, expMode) {\n    const v = {};\n    for (const l of \"abcdkmnpxyzt\") {\n      const p = m.v[l] || 0, q = t.v[l] || 0;\n      if (!p && !q) continue;\n      v[l] = !p || !q ? p + q : expMode === \"keep\" ? q : expMode === \"mult\" ? p * q : p + q;\n    }\n    const order = Object.assign({}, m.v, t.v), o = {};\n    Object.keys(order).sort().forEach((l) => { o[l] = v[l]; });\n    const f = m.f === \"d\" && t.f === \"d\" ? \"d\" : \"f\";\n    return { c: mul(m.c, t.c), v: o, f };\n  }\n  const flat = (t) => ({ c: t.c, v: t.v, f: t.f });\n  // opened brackets in order; mode/target describe one typical mistake\n  function expand(items, mode, target) {\n    let gi = 0;\n    const walk = (list) => {\n      let out = [];\n      for (const n of list) {\n        if (!n.g) { out.push(flat(n)); continue; }\n        const id = gi++, hit = mode && (target === -1 || target === id);\n        const inner = walk(n.items);\n        const sign = Math.abs(n.m.c[0]) === n.m.c[1] && !Object.keys(n.m.v).length;\n        let m = n.m;\n        if (hit && mode === \"drop\") m = { c: abs(m.c), v: m.v, f: m.f };\n        inner.forEach((t, j) => {\n          let r;\n          if (hit && mode === \"first\" && j > 0) r = t;\n          else if (hit && mode === \"nosign\" && j > 0) r = times({ c: abs(m.c), v: m.v, f: m.f }, t);\n          else r = times(m, t, hit && (mode === \"keep\" || mode === \"mult\") ? mode : \"\");\n          if (sign) r = { c: r.c, v: r.v, f: t.f };\n          out.push(r);\n        });\n      }\n      return out;\n    };\n    const terms = walk(items);\n    return { terms, groups: gi };\n  }\n  function combine(list) {\n    const map = new Map();\n    for (const t of list) {\n      const k = key(t.v), old = map.get(k);\n      if (old) { old.c = add(old.c, t.c); if (t.f !== \"d\") old.f = \"f\"; } else map.set(k, { c: t.c, v: t.v, f: t.f });\n    }\n    return [...map.values()];\n  }\n  const rank = (a, b) => {\n    const deg = (t) => Object.values(t.v).reduce((x, y) => x + y, 0);\n    if (deg(a) !== deg(b)) return deg(b) - deg(a);\n    for (const l of \"abcdkmnpxyzt\") if ((a.v[l] || 0) !== (b.v[l] || 0)) return (b.v[l] || 0) - (a.v[l] || 0);\n    return 0;\n  };\n  const nz = (list) => list.filter((t) => t.c[0] !== 0);\n  const canon = (list) => nz(combine(list)).map((t) => t.c.join(\"/\") + \":\" + key(t.v)).sort().join(\";\");\n\n  function make(spec, opt) {\n    opt = opt || {};\n    const items = spec.map(parse);\n    const open = expand(items).terms;\n    const all = combine(open);\n    const poly = !opt.mono;\n    const simp = (l) => { const r = nz(combine(l)); return opt.mono ? r : r.sort(rank); };\n    const res = simp(open);\n    let bad = !res.length || (!opt.cancel && res.length !== all.length) || (opt.mono && res.length !== open.length);\n    const fracIn = JSON.stringify(items).includes('\"f\":\"f\"');\n    const fm = opt.res || (fracIn ? \"f\" : \"d\");\n    for (const t of open.concat(res)) if (fm === \"d\" && (Math.abs(t.c[0] * 1000) % t.c[1] !== 0)) bad = true;\n    for (const t of res) if (Math.abs(t.c[0]) > 2000 * t.c[1] || t.c[1] > 100) bad = true;\n    const str = (l) => join(l, fm);\n    const expr = show(items);\n    const right = canon(res);\n\n    // typical wrong openings\n    const groups = expand(items).groups;\n    const hasVarM = items.some(function f(n) { return n.g && (Object.keys(n.m.v).length > 0 || n.items.some(f)); });\n    const wrongOpen = [];\n    const modes = [\"first\", \"nosign\", \"drop\"].concat(hasVarM ? [\"keep\", \"mult\"] : []);\n    for (const md of modes) for (let g = -1; g < groups; g++) wrongOpen.push(expand(items, md, g).terms);\n    const wrong = wrongOpen.map(simp);\n    if (opt.order && !items[0].g && items[1] && items[1].g) {\n      const k = { c: add(items[0].c, items[1].m.c), v: {}, f: \"d\" };\n      wrong.push(simp(items[1].items.map((t) => times(k, t))));\n    }\n    if (poly && res.length > 1) {\n      for (let i = 0; i < res.length; i++) for (let j = 0; j < res.length; j++) if (i !== j && (key(res[j].v) === \"\" || rnd(3) === 0)) {\n        const l = res.filter((x, q) => q !== j).map((x) => (x === res[i] ? { c: add(x.c, res[j].c), v: x.v, f: x.f } : x));\n        wrong.push(nz(l));\n      }\n    }\n    const seen = new Set([right]), opts = [];\n    const take = (l) => { const c = canon(l); if (l.length && !seen.has(c) && l.every((t) => t.c[1] <= 1000)) { seen.add(c); opts.push(str(nz(l))); } };\n    for (const l of mix(wrong)) if (opts.length < 3) take(l);\n    for (const i of mix(res.map((x, q) => q))) if (opts.length < 3) take(res.map((x, q) => (q === i ? { c: neg(x.c), v: x.v, f: x.f } : x)));\n    for (const d of mix([1, -1, 2, -2])) if (opts.length < 3) take(res.map((x, q) => (q === 0 ? { c: add(x.c, [d, 1]), v: x.v, f: x.f } : x)));\n    if (opts.length < 3) bad = true;\n    while (opts.length < 3) opts.push(\"\");\n\n    // missing term\n    const signed = (t) => (t.c[0] < 0 ? \"− \" : \"+ \") + body(t, fm);\n    const at = rnd(res.length || 1), v = res[at] || { c: [1, 1], v: {}, f: \"d\" };\n    const gap = str(res).split(/ (?=[+−] )/);\n    gap[at] = \"☐\";\n    let other = null;\n    for (const l of mix(wrong)) {\n      const t = l.find((x) => key(x.v) === key(v.v));\n      if (t && t.c[1] <= 100 && abs(t.c).join() !== abs(v.c).join()) { other = t.c; break; }\n    }\n    if (!other) other = add(abs(v.c), [abs(v.c)[0] > 2 * abs(v.c)[1] && rnd(2) ? -2 : 2, 1]);\n    const blank = [v.c, neg(v.c), other, neg(other)].map((c) => signed({ c, v: v.v, f: v.f }));\n\n    // two-step solution with at most one wrong step\n    const which = rnd(3);\n    let s1 = open, s2 = res;\n    if (which === 0) {\n      const c = mix(wrongOpen).find((l) => l.every((t) => t.c[1] <= 100) && canon(l) !== right && simp(l).length);\n      if (c) { s1 = c; s2 = simp(c); } else bad = true;\n    } else if (which === 1) {\n      const i = rnd(res.length || 1);\n      const parts = open.filter((t) => res[i] && key(t.v) === key(res[i].v));\n      let c = neg(v.c);\n      if (res[i]) {\n        c = neg(res[i].c);\n        const sum = parts.reduce((a, t) => add(a, abs(t.c)), [0, 1]);\n        if (parts.length > 1 && abs(sum).join() !== abs(res[i].c).join() && rnd(2)) c = sum;\n      }\n      s2 = res.map((x, q) => (q === i ? { c, v: x.v, f: x.f } : x));\n    }\n\n    // one wrong term in a product\n    const errAt = !opt.mono || rnd(4) === 0 ? -1 : rnd(open.length);\n    const w = open.slice();\n    if (errAt >= 0) {\n      const g = items.find((n) => n.g);\n      const inner = g.items[errAt], right0 = open[errAt];\n      const cands = [{ c: neg(right0.c), v: right0.v, f: right0.f }];\n      cands.push({ c: inner.c[0] * g.m.c[0] < 0 ? neg(abs(inner.c)) : abs(inner.c), v: right0.v, f: right0.f });\n      cands.push(times(g.m, inner, \"keep\"), times(g.m, inner, \"mult\"));\n      cands.push({ c: add(g.m.c, inner.c), v: right0.v, f: right0.f });\n      w[errAt] = mix(cands.filter((t) => t.c[0] !== 0 && t.c[1] <= 100 && canon([t]) !== canon([right0])))[0] || cands[0];\n    }\n    const three = mix(w.map((x, q) => q).filter((q) => q !== errAt)).slice(0, errAt < 0 ? 3 : 2).concat(errAt < 0 ? [] : [errAt]).sort();\n    const cell = three.map((q) => q + 1 + \"-мүше: \" + signed(w[q]));\n    const fixed = errAt < 0 ? 3 : three.indexOf(errAt);\n\n    return {\n      bad, expr, res: str(res), opened: str(open), o: [str(res)].concat(opts),\n      gap: gap.join(\" \"), blank, s1: str(s1), s2: str(s2), step: which === 0 ? 0 : which === 1 ? 1 : 2,\n      wline: str(w), cell, fixed\n    };\n  }\n  return { make, mix, rnd };\n})",
+  "E": "[\n    [c+v, [k+v, [a+\"\", s+v]]],\n    [a+v+\"^2\", [-k+v, [b+\"\", s*m+v]]],\n    [c+v, [k+v, [v, s*a+\"\"]], [\"+\", [m+v, b+\"\"]]],\n    [a+v, [-k+v, [b+\"\", s+v]], t*c*3+\"\"]\n  ][lay]",
+  "Q": "LIB(seed).make(E, {})",
+  "expr": "Q.expr",
+  "res": "Q.res",
+  "o0": "Q.o[0]",
+  "o1": "Q.o[1]",
+  "o2": "Q.o[2]",
+  "o3": "Q.o[3]",
+  "gap": "Q.gap",
+  "g0": "Q.blank[0]",
+  "g1": "Q.blank[1]",
+  "g2": "Q.blank[2]",
+  "g3": "Q.blank[3]",
+  "opened": "Q.opened",
+  "s1": "Q.s1",
+  "s2": "Q.s2"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнекті ықшамдаңыз:\n{expr}",
+   "options": [
+    "{o0}",
+    "{o1}",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "Q.bad ? -1 : 0",
+   "explain": "Жақшаларды ашамыз: {opened}. Ұқсас мүшелерді біріктіреміз: {res}"
+  },
+  {
+   "type": "text",
+   "text": "Бос орынға қай мүше сәйкес келеді?\n{expr} = {gap}",
+   "options": [
+    "{g0}",
+    "{g1}",
+    "{g2}",
+    "{g3}"
+   ],
+   "answerIndex": "Q.bad ? -1 : 0",
+   "explain": "Жақшаларды ашамыз: {opened}. Ұқсас мүшелерді біріктіреміз: {res}"
+  },
+  {
+   "type": "text",
+   "text": "Оқушы өрнекті екі қадаммен ықшамдады:\n{expr}\n1-қадам: {s1}\n2-қадам: {s2}\nҚай қадамда қате жіберілген?",
+   "options": [
+    "1-қадамда",
+    "2-қадамда",
+    "Қате жоқ"
+   ],
+   "shuffle": false,
+   "answerIndex": "Q.bad ? -1 : Q.step",
+   "explain": "Жақшаларды ашамыз: {opened}. Ұқсас мүшелерді біріктіреміз: {res}"
+  }
+ ]
+}
