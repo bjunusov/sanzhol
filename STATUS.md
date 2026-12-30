@@ -413,3 +413,5 @@ deeper version to replace the old one on the site. The old version is kept in `p
 - Teacher sent Excel files of the three sorts; sorting files are session scratch files.
 - Signed numbers ("sortirovka on teris"): 134 skills replaced by 194 (prefixes OM, ON, OP, OR); old topic in practice/content/archive/signed-numbers.json.
 - "sortirovka bolshek 2": sorted, teacher chose to keep the old skills (not built).
+- Ratio and proportion ("sortirovka katinas"): 132 skills replaced by 172 (prefixes OS, OT, OU, OV); old topic in practice/content/archive/ratio-proportion.json.
+  Source questions with no correct option (answers are computed): A05-Q24, A06-Q22, A06-Q34, A10-Q9, A10-Q28, A13-Q30, A19-Q81, A20-Q4, N01-Q11, N05-Q9; impossible triangles A12-Q2/Q4/Q5, A14-Q2/Q5/Q6/Q9; A18-Q13 is missing a number. Kazakh wording needs a native check.

@@ -1,0 +1,529 @@
+{
+ "id": "ot01-1",
+ "title": "Қосынды мен қатынас бойынша сандарды табу",
+ "source": "ot01-1 (Қосынды мен қатынас бойынша сандарды табу)",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "a": 1,
+     "b": 2
+    },
+    {
+     "a": 1,
+     "b": 3
+    },
+    {
+     "a": 1,
+     "b": 4
+    },
+    {
+     "a": 1,
+     "b": 5
+    },
+    {
+     "a": 1,
+     "b": 6
+    },
+    {
+     "a": 1,
+     "b": 7
+    },
+    {
+     "a": 1,
+     "b": 8
+    },
+    {
+     "a": 1,
+     "b": 9
+    },
+    {
+     "a": 1,
+     "b": 10
+    },
+    {
+     "a": 1,
+     "b": 11
+    },
+    {
+     "a": 1,
+     "b": 12
+    },
+    {
+     "a": 2,
+     "b": 3
+    },
+    {
+     "a": 2,
+     "b": 5
+    },
+    {
+     "a": 2,
+     "b": 7
+    },
+    {
+     "a": 2,
+     "b": 9
+    },
+    {
+     "a": 2,
+     "b": 11
+    },
+    {
+     "a": 3,
+     "b": 4
+    },
+    {
+     "a": 3,
+     "b": 5
+    },
+    {
+     "a": 3,
+     "b": 7
+    },
+    {
+     "a": 3,
+     "b": 8
+    },
+    {
+     "a": 3,
+     "b": 10
+    },
+    {
+     "a": 3,
+     "b": 11
+    },
+    {
+     "a": 4,
+     "b": 5
+    },
+    {
+     "a": 4,
+     "b": 7
+    },
+    {
+     "a": 4,
+     "b": 9
+    },
+    {
+     "a": 4,
+     "b": 11
+    },
+    {
+     "a": 5,
+     "b": 6
+    },
+    {
+     "a": 5,
+     "b": 7
+    },
+    {
+     "a": 5,
+     "b": 8
+    },
+    {
+     "a": 5,
+     "b": 9
+    },
+    {
+     "a": 5,
+     "b": 11
+    },
+    {
+     "a": 5,
+     "b": 12
+    },
+    {
+     "a": 6,
+     "b": 7
+    },
+    {
+     "a": 6,
+     "b": 11
+    },
+    {
+     "a": 7,
+     "b": 8
+    },
+    {
+     "a": 7,
+     "b": 9
+    },
+    {
+     "a": 7,
+     "b": 10
+    },
+    {
+     "a": 7,
+     "b": 11
+    },
+    {
+     "a": 7,
+     "b": 12
+    },
+    {
+     "a": 8,
+     "b": 9
+    },
+    {
+     "a": 8,
+     "b": 11
+    },
+    {
+     "a": 9,
+     "b": 10
+    },
+    {
+     "a": 9,
+     "b": 11
+    },
+    {
+     "a": 10,
+     "b": 11
+    },
+    {
+     "a": 11,
+     "b": 12
+    }
+   ]
+  },
+  "sw": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    20
+   ]
+  },
+  "kk": {
+   "int": [
+    3,
+    30
+   ]
+  },
+  "g1": {
+   "int": [
+    12,
+    18
+   ]
+  },
+  "g2": {
+   "int": [
+    8,
+    11
+   ]
+  },
+  "g3": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "km": {
+   "int": [
+    50,
+    300
+   ]
+  },
+  "wh": {
+   "pick": [
+    0,
+    2
+   ]
+  }
+ },
+ "where": [
+  "(t.a+t.b)*k<=400"
+ ],
+ "derive": {
+  "a": "t.a",
+  "b": "t.b",
+  "m": "sw?t.b:t.a",
+  "n": "sw?t.a:t.b",
+  "ss": "a+b",
+  "S": "ss*k",
+  "X1": "m*k",
+  "X2": "n*k",
+  "sm": "a*k",
+  "bg": "b*k",
+  "X": "a*kk",
+  "T": "(a+b)*kk",
+  "w1": "X1+k",
+  "w2": "X2-k",
+  "v1": "X1+1",
+  "v2": "X2-1",
+  "sg": "g1+g2+g3",
+  "M": "sg*km",
+  "gx": "wh===0?g1:g3",
+  "ans": "gx*km",
+  "askw": "wh===0?'Жасы ең үлкен':'Жасы ең кіші'",
+  "d1": "m*(k+1)",
+  "d2": "n*(k+1)",
+  "e2": "n*k+k",
+  "f1": "m*k+k"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Екі санның қосындысы {S}, ал олардың қатынасы {m} : {n}. Осы сандарды табыңыз.",
+   "fields": [
+    {
+     "label": "Бірінші сан:",
+     "answer": "m*k"
+    },
+    {
+     "label": "Екінші сан:",
+     "answer": "n*k"
+    }
+   ],
+   "explain": "Барлығы {m} + {n} = {ss} бөлік. 1 бөлік = {S} : {ss} = {k}. Сандар: {X1} және {X2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "n*k",
+     "msg": "Қатынастың ретін шатастырма."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Екі қорапта барлығы {S} қарындаш бар. Олардағы қарындаш сандарының қатынасы {m} : {n}. Әр қорапта неше қарындаш бар?",
+   "fields": [
+    {
+     "label": "Бірінші қорап:",
+     "answer": "m*k"
+    },
+    {
+     "label": "Екінші қорап:",
+     "answer": "n*k"
+    }
+   ],
+   "explain": "Барлығы {m} + {n} = {ss} бөлік. 1 бөлік = {S} : {ss} = {k}. Сандар: {X1} және {X2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "n*k",
+     "msg": "Қатынастың ретін шатастырма."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Ұзындығы {S} см лента {m} : {n} қатынасында екіге бөлінді. Әр бөліктің ұзындығы неше сантиметр?",
+   "fields": [
+    {
+     "label": "Бірінші бөлік:",
+     "answer": "m*k"
+    },
+    {
+     "label": "Екінші бөлік:",
+     "answer": "n*k"
+    }
+   ],
+   "explain": "Барлығы {m} + {n} = {ss} бөлік. 1 бөлік = {S} : {ss} = {k}. Сандар: {X1} және {X2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "n*k",
+     "msg": "Қатынастың ретін шатастырма."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Екі себетте барлығы {S} алма бар. Алма сандарының қатынасы {m} : {n}. Әр себетте неше алма бар?",
+   "fields": [
+    {
+     "label": "Бірінші себет:",
+     "answer": "m*k"
+    },
+    {
+     "label": "Екінші себет:",
+     "answer": "n*k"
+    }
+   ],
+   "explain": "Барлығы {m} + {n} = {ss} бөлік. 1 бөлік = {S} : {ss} = {k}. Сандар: {X1} және {X2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "n*k",
+     "msg": "Қатынастың ретін шатастырма."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қосындысы {S}, қатынасы {m} : {n} болатын екі санды табыңыз.",
+   "options": [
+    "{X1} және {X2}",
+    "{d1} және {d2}",
+    "{X1} және {e2}",
+    "{f1} және {X2}"
+   ],
+   "hints": [
+    "",
+    "Екі санның қосындысы берілген санға тең болуы керек.",
+    "Қосындысы да, қатынасы да сай болуы керек.",
+    "Қосындысы да, қатынасы да сай болуы керек."
+   ],
+   "answerIndex": "0",
+   "explain": "1 бөлік = {S} : {ss} = {k}. Сандар: {X1} және {X2}."
+  },
+  {
+   "type": "choice",
+   "text": "Екі санның қатынасы {m} : {n}, ал қосындысы {S}. Кіші санды табыңыз.",
+   "answer": "a*k",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((S/a)*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(S-a*k*2+a*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((S*a/b)*100)/100)"
+   ],
+   "hints": [
+    "Бұл — үлкен сан.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "Қатынас мүшесі санның өзі емес.",
+    "Қосындыны бөліктердің барлық санына бөлу керек.",
+    "",
+    "Бүтін — {a} + {b} бөлік."
+   ],
+   "explain": "1 бөлік = {S} : {ss} = {k}. Кіші сан: {a} · {k} = {sm}."
+  },
+  {
+   "type": "choice",
+   "text": "Екі санның қатынасы {m} : {n}, ал қосындысы {S}. Үлкен санды табыңыз.",
+   "answer": "b*k",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((S/b)*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(S-k)"
+   ],
+   "hints": [
+    "Бұл — кіші сан.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "Қатынас мүшесі санның өзі емес.",
+    "Қосындыны бөліктердің барлық санына бөлу керек.",
+    ""
+   ],
+   "explain": "1 бөлік = {S} : {ss} = {k}. Үлкен сан: {b} · {k} = {bg}."
+  },
+  {
+   "type": "choice",
+   "text": "Екі топтағы адам санының қатынасы {a} : {b}. Кіші топта {X} адам бар. Екі топта барлығы неше адам бар?",
+   "answer": "T",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*kk)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X*b)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X+b-a)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((X*b/(a+b))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X+a+b)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X*(a+b))"
+   ],
+   "hints": [
+    "Бұл — тек екінші топтың саны.",
+    "Алдымен бір бөліктің мәнін тап.",
+    "",
+    "{X} — барлығы емес, бір топтың саны.",
+    "",
+    "Алдымен бір бөліктің мәнін тап."
+   ],
+   "explain": "1 бөлік = {X} : {a} = {kk}. Барлығы ({a} + {b}) · {kk} = {T}."
+  },
+  {
+   "type": "choice",
+   "text": "Бақтағы алмұрт пен алма ағаштары санының қатынасы {a} : {b}. Алмұрт ағашы — {X} түп. Бақта барлығы неше ағаш бар?",
+   "answer": "T",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*kk)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X*b)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X+b-a)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((X*b/(a+b))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X+a+b)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X*(a+b))"
+   ],
+   "hints": [
+    "Бұл — тек екінші топтың саны.",
+    "Алдымен бір бөліктің мәнін тап.",
+    "",
+    "{X} — барлығы емес, бір топтың саны.",
+    "",
+    "Алдымен бір бөліктің мәнін тап."
+   ],
+   "explain": "1 бөлік = {X} : {a} = {kk}. Барлығы ({a} + {b}) · {kk} = {T}."
+  },
+  {
+   "type": "choice",
+   "text": "Үйірмедегі ұл балалар мен қыз балалар санының қатынасы {a} : {b}. Ұл балалар саны {X}. Үйірмеде барлығы неше бала бар?",
+   "answer": "T",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*kk)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X*b)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X+b-a)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((X*b/(a+b))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X+a+b)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(X*(a+b))"
+   ],
+   "hints": [
+    "Бұл — тек екінші топтың саны.",
+    "Алдымен бір бөліктің мәнін тап.",
+    "",
+    "{X} — барлығы емес, бір топтың саны.",
+    "",
+    "Алдымен бір бөліктің мәнін тап."
+   ],
+   "explain": "1 бөлік = {X} : {a} = {kk}. Барлығы ({a} + {b}) · {kk} = {T}."
+  },
+  {
+   "type": "number",
+   "text": "Үш баланың жастары {g1}, {g2} және {g3}. Олар {M} теңгені жастарына тура пропорционал бөлді. {askw} бала неше теңге алды?",
+   "fields": [
+    {
+     "label": "",
+     "answer": "ans",
+     "unit": "теңге"
+    }
+   ],
+   "explain": "Барлық бөлік: {g1} + {g2} + {g3} = {sg}. 1 бөлік = {M} : {sg} = {km} теңге. Жауабы: {gx} · {km} = {ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "km",
+     "msg": "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((M/3)*100)/100",
+     "msg": "Ақша тең емес, жасқа пропорционал бөлінеді."
+    }
+   ]
+  }
+ ]
+}
