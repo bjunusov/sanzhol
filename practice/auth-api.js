@@ -32,7 +32,7 @@ window.AuthAPI = (() => {
     adopt: async (hash) => {
       const q = new URLSearchParams(String(hash || "").replace(/^#/, ""));
       if (q.get("error_description")) throw new Error(q.get("error_description").replace(/\+/g, " "));
-      const at = q.get("access_token"); if (!at) throw new Error("no token");
+      const at = q.get("access_token"); if (!at) throw new Error("Кіру сілтемесі ескірген немесе толық емес. Қайтадан кіріп көріңіз.");
       let email = ""; try { const u = await (await fetch(C.url + "/auth/v1/user", { headers: { apikey: C.key, Authorization: "Bearer " + at } })).json(); email = u.email || ""; } catch (e) {}
       keep({ access_token: at, refresh_token: q.get("refresh_token"), expires_in: +q.get("expires_in") || 3600, user: { email } });
       return true;
