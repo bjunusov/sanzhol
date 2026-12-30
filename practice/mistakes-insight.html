@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — қателер талдауы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{overflow-x:hidden}
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .bar{display:inline-block;height:12px;border-radius:6px;background:#e0663a;vertical-align:middle}
+  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px;margin:8px 0}.card b.t{display:block}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🧠 Қателер талдауы</h1>
+  <p class="sub">Оқушылар қай дағдыда ең көп қателеседі және <b>қандай қате ойлауға</b> түседі (мысалы, «қосудың орнына көбейтті»). Сабақта бір қатені бүкіл топпен талдау бір оқушымен бөлек жұмыс істегеннен тиімді. Санжол қате жауаптың өзін емес, тек санын және қатенің түрін санайды.</p>
+  <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="cloud">Бұлт (мектептің барлық оқушысы)</option><option value="local">Осы браузердегі есептер</option></select></div><div><label>Топ</label><select id="grp"><option value="">Барлығы</option></select></div></div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const code = (id) => id.replace("-", ".").toUpperCase();
+let TITLE = {}, RECS = [];
+// ---- pure logic (unit-tested in Node) -------------------------------------------------- pure begin
+// recs: [{id, d, group, p:{mk:[[skill, answers, wrong, [[tag, count],...]], ...]}}]; only each student's LATEST report counts (the counters are cumulative).
+function latestPerStudent(recs) { const by = {}; for (const r of recs) if (!by[r.id] || r.d > by[r.id].d) by[r.id] = r; return Object.values(by); }
+function analyse(recs, o) {
+  o = Object.assign({ minAns: 10, minStu: 3, gapShare: 0.6 }, o || {});
+  const L = latestPerStudent(recs), SK = {}; let withData = 0, totA = 0, totW = 0;
+  for (const r of L) {
+    const mk = (r.p && r.p.mk) || []; if (mk.length) withData++;
+    for (const [sid, a, w, tags] of mk) {
+      const s = (SK[sid] ||= { id: sid, a: 0, w: 0, stu: 0, stuW: 0, tags: {} }); s.a += a; s.w += w; s.stu++; if (w > 0) s.stuW++; totA += a; totW += w;
+      for (const [t, n] of tags || []) { const x = (s.tags[t] ||= { t, n: 0 }); x.n += n; }
+    }
+  }
+  const skills = Object.values(SK).map((s) => { const tg = Object.values(s.tags).sort((x, y) => y.n - x.n), tagged = tg.reduce((u, x) => u + x.n, 0);
+    return { id: s.id, a: s.a, w: s.w, stu: s.stu, stuW: s.stuW, rate: s.a ? Math.round((100 * s.w) / s.a) : 0, tags: tg, tagged, unexplained: s.w ? Math.max(0, Math.round((100 * (s.w - tagged)) / s.w)) : 0 }; });
+  const ok = skills.filter((s) => s.a >= o.minAns && s.stu >= o.minStu);
+  const top = ok.slice().sort((x, y) => y.w - x.w);
+  const patterns = []; for (const s of ok) for (const t of s.tags) patterns.push({ id: s.id, t: t.t, n: t.n, share: Math.round((100 * t.n) / s.w) });
+  patterns.sort((x, y) => y.n - x.n);
+  const gaps = ok.filter((s) => s.w >= 10 && s.unexplained >= Math.round(o.gapShare * 100)).sort((x, y) => y.w - x.w);
+  return { students: L.length, withData, answers: totA, wrong: totW, top, patterns, gaps, skills };
+}
+// ------------------------------------------------------------------------------------------ pure end
+async function records() {
+  if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, d: x.date, group: x.group || "", p: x }));
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
+  return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, d: r.d, group: r.group || "", p: r.p }));
+}
+function draw() {
+  const g = $("grp").value, A = analyse(RECS.filter((r) => !g || r.group === g));
+  if (!A.students) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ.</div>'; return; }
+  if (!A.withData) { $("out").innerHTML = `<div class="note warn">Қателер деректері әлі жиналмаған. Оқушылар сайттың жаңа нұсқасымен жаттығып, карточкамен кіріп, есеп бұлтқа түскенде осында көрінеді (әдетте бірнеше күн). Тексерілген оқушы: ${A.students}.</div>`; return; }
+  const tl = (id) => `<b>${esc(code(id))}</b> ${esc(TITLE[id] || "")}`;
+  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${A.withData}</b><span>оқушыдан дерек бар (${A.students} ішінен)</span></div><div class="kpi"><b>${A.answers}</b><span>жауап</span></div><div class="kpi"><b>${A.wrong}</b><span>қате жауап</span></div><div class="kpi"><b>${A.answers ? Math.round((100 * A.wrong) / A.answers) : 0}%</b><span>қате үлесі</span></div></div>
+  <div class="note warn">Дағды тізімге кіруі үшін кемінде 10 жауап және 3 оқушы керек. Дерек аз болса, қорытынды жасамаңыз.</div>
+  <h2>🔻 Ең көп қателесетін дағдылар</h2>
+  ${A.top.length ? `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th><th>Қате</th><th>Жауап</th><th>Қате %</th><th>Қателескен оқушы</th><th></th></tr>${A.top.slice(0, 15).map((s) => `<tr><td class="n">${tl(s.id)}</td><td>${s.w}</td><td>${s.a}</td><td>${s.rate}%</td><td>${s.stuW} / ${s.stu}</td><td><span class="bar" style="width:${Math.max(3, s.rate)}px"></span></td></tr>`).join("")}</table></div>` : '<div class="note">Әзірге жеткілікті дерек жоқ.</div>'}
+  <h2>🧩 Типтік қателер (қате ойлау түрлері)</h2><p class="sub">Сабақта осыны бүкіл топқа түсіндірсеңіз, бір оқушыға жеке түсіндіргеннен көбірек көмектеседі.</p>
+  ${A.patterns.length ? A.patterns.slice(0, 12).map((p) => `<div class="card"><b class="t">${esc(p.t.replace(/#/g, "…"))}</b><small>${tl(p.id)} · ${p.n} рет · осы дағдыдағы қателердің ${p.share}%</small></div>`).join("") : '<div class="note">Түсіндірмесі бар қателер әлі жоқ.</div>'}
+  <h2>🕳 Түсіндірмесі жоқ қателер (мазмұнға тапсырма)</h2><p class="sub">Бұл дағдыларда қате көп, бірақ қатенің себебі сайтта жазылмаған (қате жауапқа «💡 ықтимал қате» кеңесі жоқ). Кеңес қосу керек.</p>
+  ${A.gaps.length ? `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th><th>Қате</th><th>Түсіндірмесіз %</th></tr>${A.gaps.slice(0, 15).map((s) => `<tr><td class="n">${tl(s.id)}</td><td>${s.w}</td><td>${s.unexplained}%</td></tr>`).join("")}</table></div><div class="row"><button class="dbtn" id="ex">⬇ Тізім (ID) мазмұн чатына</button></div><p class="sub">Файлда тек дағды кодтары мен сандар бар.</p>` : '<div class="note">Табылмады.</div>'}`;
+  const ex = $("ex"); if (ex) ex.onclick = () => { const out = { at: new Date().toISOString().slice(0, 10), group: g, gaps: A.gaps.map((s) => [s.id, s.w, s.unexplained]), top: A.top.slice(0, 15).map((s) => [s.id, s.w, s.a]) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = "mistakes-skill-ids.json"; a.click(); };
+}
+async function load() {
+  $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  try { RECS = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  const gs = [...new Set(RECS.map((r) => r.group).filter(Boolean))].sort(), cur = $("grp").value;
+  $("grp").innerHTML = '<option value="">Барлығы</option>' + gs.map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
+  draw();
+}
+$("src").onchange = load; $("grp").onchange = draw; load();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
