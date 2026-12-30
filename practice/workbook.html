@@ -39,6 +39,7 @@
   <section id="sheet"></section>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="figure.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -56,7 +57,7 @@ const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
 const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let E, TT = {}, P = [], LINKS = {}, STU = [];
 // ---- pure: the weak skills of one student, weakest first. s = [[id, score, mastered, last]]
-const weakOf = (s, n) => (s || []).filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]).slice(0, n);
+const weakOf = (s, n) => (s || []).filter(SZWeak.is).sort((a, b) => a[1] - b[1]).slice(0, n);
 // ---- pure: ordered booklet plan for one student: [{id, kind: "warm"|"weak", score}]. warm-ups come first, at most 1 per each of the 2 weakest skills, never repeating a skill
 function plan(s, n, warm, P, links, isDone) {
   const weak = weakOf(s, n), seen = new Set(weak.map((y) => y[0])), out = [];

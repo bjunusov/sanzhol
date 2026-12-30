@@ -28,6 +28,7 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="mascot.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -69,7 +70,7 @@ function render() {
   // chapters: share mastered among the skills the student has touched in that chapter
   const per = {}; for (const [id, sc, ms] of x.s) { const c = CH[id] || "?", p = (per[c] ||= { t: 0, m: 0 }); p.t++; if (ms) p.m++; }
   const chaps = Object.entries(per).filter(([c]) => c !== "?").map(([c, p]) => ({ c, n: CHN[c] || c, pc: Math.round((100 * p.m) / p.t), ...p })).sort((a, b) => b.pc - a.pc || b.m - a.m);
-  const strong = chaps.filter((c) => c.m >= 1).slice(0, 3), weakSk = x.s.filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]).slice(0, 8);
+  const strong = chaps.filter((c) => c.m >= 1).slice(0, 3), weakSk = x.s.filter(SZWeak.is).sort((a, b) => a[1] - b[1]).slice(0, 8);
   const mood = idle !== null && idle > 7 ? "think" : dm > 0 ? "cheer" : "happy";
   const adv = idle !== null && idle > 7 ? `Соңғы ${idle} күн жаттықпаған. Жеке хабарласып, 10 минуттық қысқа жаттығудан бастатыңыз.` : (x.mn || 0) >= tgt ? "Апталық мақсат орындалды — жария түрде мақтап қойыңыз." : weakSk.length ? `Келесі қадам: «${esc(TITLE[weakSk[0][0]] || code(weakSk[0][0]))}» дағдысын бірге қайталаңыз.` : "Әлсіз дағды жоқ. Қиынырақ тақырыпқа өтуге болады.";
   const d = (v) => (v === null ? "" : `<small class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${v > 0 ? "▲ +" : v < 0 ? "▼ " : "• "}${v} соңғы аптада</small>`);

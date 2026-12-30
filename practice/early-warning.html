@@ -30,6 +30,7 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="class-data.js"></script>
@@ -59,7 +60,7 @@ function analyse(x, all, A, tgt) {
   if ((x.mn || 0) < tgt / 2 && idle !== null && idle <= 7) { flags.push(`аптада ${x.mn || 0} мин (мақсат ${tgt})`); sev += 1.5; }
   if (!x.st && (x.a30 || 0) >= 5) { flags.push("қатар күндер үзілген"); sev += 1; }
   for (const d of x.silent ? [] : A) { if (d.d >= today) continue; const h = (x.hw || {})[d.id], done = h ? d.sk.filter((k) => h[k] && h[k][1]).length : 0; if (done < d.sk.length) { flags.push(`үй тапсырмасы орындалмаған: «${d.t}» (${done}/${d.sk.length})`); sev += 2; } }
-  const weak = x.s.filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]);
+  const weak = x.s.filter(SZWeak.is).sort((a, b) => a[1] - b[1]);
   return { x, flags, sev, idle, weak };
 }
 function action(r) {

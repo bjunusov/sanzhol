@@ -17,7 +17,7 @@
   table.h td.n,table.h th.n{position:sticky;left:0;background:#fff;z-index:3;text-align:left;padding:4px 12px;white-space:nowrap;font-weight:700;border-right:2px solid #dde5ee;min-width:130px}
   table.h thead th.n{background:#f4f8fd;z-index:4}
   table.h td.c{width:26px;height:26px;border:1px solid #fff;cursor:pointer}
-  td.c.m{background:#2fa35b}td.c.y{background:#f3c545}td.c.r{background:#e5534b}td.c.o{background:#eef2f7}
+  td.c.m{background:#2fa35b}td.c.y{background:#f3c545}td.c.r{background:#e5534b}td.c.s{background:#a9cdf5}td.c.o{background:#eef2f7}
   td.c:hover{outline:3px solid #1d2b3a;outline-offset:-3px}
   .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
   .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
@@ -31,10 +31,11 @@
   <h1>🗺 Сынып картасы</h1>
   <p class="sub noprint">Қатарда — оқушы, бағанда — дағды. Түсі бір қарағанда кімге не қиын екенін көрсетеді. Шаршыны бассаңыз — оқушының толық есебі ашылады.</p>
   <div class="row noprint"><label>Топ <select id="g"></select></label><label>Тарау <select id="c"></select></label><label>Сұрыптау <select id="o"><option value="weak">Көмек керектер жоғарыда</option><option value="name">Аты бойынша</option></select></label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
-  <div class="leg"><span><i style="background:#2fa35b"></i>игерілген</span><span><i style="background:#f3c545"></i>жаттығып жүр (60–99)</span><span><i style="background:#e5534b"></i>қиын (60-тан төмен)</span><span><i style="background:#eef2f7;border:1px solid #dde5ee"></i>әлі жаттықпаған</span></div>
+  <div class="leg"><span><i style="background:#2fa35b"></i>игерілген</span><span><i style="background:#f3c545"></i>жаттығып жүр (60–99)</span><span><i style="background:#a9cdf5"></i>жаңа бастады</span><span><i style="background:#e5534b"></i>қиын (60-тан төмен)</span><span><i style="background:#eef2f7;border:1px solid #dde5ee"></i>әлі жаттықпаған</span></div>
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="class-data.js"></script>
@@ -62,16 +63,16 @@ function chapters() { // only chapters where at least one student has practised,
   const cnt = {}; for (const x of latest()) for (const y of x.s) { const c = CH[y[0]]; if (c) cnt[c] = (cnt[c] || 0) + 1; }
   $("c").innerHTML = '<option value="*">Ең көп жаттығылған дағдылар</option>' + Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map((c) => `<option value="${esc(c)}">${esc(CHN[c] || c)} (${cnt[c]})</option>`).join("");
 }
-const cls = (y) => (!y ? "o" : y[2] ? "m" : y[1] >= 60 ? "y" : "r");
+const cls = (y) => (!y ? "o" : y[2] ? "m" : SZWeak.is(y) ? "r" : y[1] >= 60 ? "y" : "s");
 function render() {
   const rows = latest(), c = $("c").value, hit = {};
   for (const x of rows) for (const y of x.s) if (c === "*" || CH[y[0]] === c) hit[y[0]] = (hit[y[0]] || 0) + 1;
   let ids = Object.keys(hit).sort((a, b) => hit[b] - hit[a] || (a < b ? -1 : 1)); const cut = ids.length > 40; ids = ids.slice(0, 40).sort();
   if (!ids.length) { $("out").innerHTML = '<p class="sub">Бұл тарауда әзірге жаттығу жоқ.</p>'; return; }
-  const bad = (x) => x.s.filter((y) => ids.includes(y[0]) && !y[2] && y[1] < 60).length;
+  const bad = (x) => x.s.filter((y) => ids.includes(y[0]) && SZWeak.is(y)).length;
   const data = rows.map((x) => { const m = {}; for (const y of x.s) m[y[0]] = y; return { x, m, bad: bad(x) }; });
   data.sort($("o").value === "name" ? (a, b) => a.x.name.localeCompare(b.x.name, "kk") : (a, b) => b.bad - a.bad || a.x.name.localeCompare(b.x.name, "kk"));
-  const hardest = ids.map((id) => [id, data.filter((d) => d.m[id] && !d.m[id][2] && d.m[id][1] < 60).length]).filter((h) => h[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const hardest = ids.map((id) => [id, data.filter((d) => d.m[id] && SZWeak.is(d.m[id])).length]).filter((h) => h[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
   $("out").innerHTML = (hardest.length ? `<div class="bad"><b>⚠️ Көпшілікке қиын дағдылар:</b><br>${hardest.map(([id, n]) => `• ${code(id)} ${esc(TITLE[id] || "")} — ${n} оқушы қиналды`).join("<br>")}<br><small>Сабақта осыларды түсіндіріп шығу керек.</small></div>` : '<div class="bad" style="background:#effaf3;border-color:#bfe3cc">🎉 Қиын дағды жоқ — сынып жақсы жүріп жатыр.</div>') +
     `<div class="scroll"><table class="h"><thead><tr><th class="n">Оқушы</th>${ids.map((id) => `<th class="sk" title="${esc(code(id) + " " + (TITLE[id] || ""))}"><div>${code(id)} ${esc((TITLE[id] || "").slice(0, 26))}</div></th>`).join("")}</tr></thead><tbody>` +
     data.map((d) => `<tr><td class="n">${esc(d.x.name)}${d.bad ? ` <small class="dn" style="color:#c0392b">${d.bad}</small>` : ""}</td>${ids.map((id) => { const y = d.m[id]; return `<td class="c ${cls(y)}" data-k="${esc(d.x.key)}" title="${esc(d.x.name + " · " + code(id) + " " + (TITLE[id] || "") + (y ? " · " + y[1] + "/100" : " · әлі жаттықпаған"))}"></td>`; }).join("")}</tr>`).join("") + `</tbody></table></div>` +

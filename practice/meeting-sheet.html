@@ -47,6 +47,7 @@
   <section id="sheets"></section>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -72,7 +73,7 @@ function summary(L) {
 }
 // mean score per chapter (only chapters with >= MIN_CH skills), sk2ch: skill id -> chapter id
 function chapterStats(s, sk2ch) {
-  const by = {}; for (const y of s || []) { const c = sk2ch[y[0]]; if (c) (by[c] ||= []).push(y[1]); }
+  const by = {}; for (const y of s || []) { const c = sk2ch[y[0]]; if (c && !SZWeak.early(y)) (by[c] ||= []).push(y[1]); } // a skill just started without trouble says nothing about the chapter
   return Object.keys(by).filter((c) => by[c].length >= MIN_CH).map((c) => ({ ch: c, n: by[c].length, avg: Math.round(mean(by[c])) }));
 }
 // up to 3 strongest (avg >= 60) and 3 weakest (avg < 80) chapters, never the same chapter twice
@@ -85,7 +86,7 @@ function pickChapters(st) {
 // the 3 weakest skills (needs >= MIN_SK skills); skills already mastered or scoring 80+ are not "weak"
 function weakSkills(s) {
   if (!s || s.length < MIN_SK) return [];
-  return s.filter((y) => !y[2] && y[1] < 80).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map((y) => ({ id: y[0], score: Math.round(y[1]) }));
+  return s.filter((y) => !y[2] && y[1] < 80 && !SZWeak.early(y)).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map((y) => ({ id: y[0], score: Math.round(y[1]) }));
 }
 // 3 short recommendations; chTitle(id) gives a chapter title. Fixed order of rules, first three that apply
 function advice(sm, picks, chTitle) {

@@ -75,6 +75,7 @@
   <p class="note">💡 Деректер екі жолмен келеді: оқушылар карточкамен кірсе — бұлттан («Кабинет»), әйтпесе — оқушы кодтарын «Нәтижелер» бетіне қойсаңыз.</p>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="mascot.js"></script>
@@ -101,7 +102,7 @@ async function init() {
   const L = Object.values(latest), newest = L.reduce((m, r) => (r.d > m ? r.d : m), "");
   const last = (r) => (r.p.s || []).map((y) => y[3]).filter(Boolean).sort().pop() || r.d, idle = (r) => dd(today, last(r));
   const act7 = L.filter((r) => idle(r) <= 7).length, att = L.filter((r) => idle(r) > 7).sort((a, b) => idle(b) - idle(a)), age = dd(today, newest);
-  const hard = {}; for (const r of L) for (const y of r.p.s || []) if (!y[2] && y[1] < 60) hard[y[0]] = (hard[y[0]] || 0) + 1;
+  const hard = {}; for (const r of L) for (const y of r.p.s || []) if (SZWeak.is(y)) hard[y[0]] = (hard[y[0]] || 0) + 1;
   const hardest = Object.entries(hard).sort((a, b) => b[1] - a[1])[0];
   const byG = {}; for (const r of L) (byG[r.group || "(топсыз)"] ||= []).push(r);
   const gs = Object.entries(byG).map(([g, a]) => [g, a.reduce((s, r) => s + (r.p.m || 0), 0) / a.length]).sort((a, b) => b[1] - a[1]);

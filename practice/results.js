@@ -567,7 +567,7 @@ function renderPractice() {
   const g = $("pgf").value, so = $("pso").value, today = new Date().toISOString().slice(0, 10);
   const days = (d) => Math.floor((new Date(today) - new Date(d)) / 864e5);
   let rows = Object.values(latest).filter((x) => g === "*" || x.group === g).map((x) => {
-    const sk = x.s.map(([id, sc, m, last]) => ({ id, sc, m, last })), weak = sk.filter((y) => !y.m && y.sc < 60);
+    const sk = x.s.map((y) => ({ id: y[0], sc: y[1], m: y[2], last: y[3], w: SZWeak.is(y) })), weak = sk.filter((y) => y.w);
     const lastAct = sk.map((y) => y.last).filter(Boolean).sort().pop() || "", idle = lastAct ? days(lastAct) : 999;
     return { ...x, sk, weak, lastAct, idle, hist: all.filter((y) => y.key === x.key).sort((a, b) => (a.date < b.date ? -1 : 1)) };
   });
@@ -655,7 +655,7 @@ function renderPractice() {
       ${r.hist.length > 1 ? `<p class="sub">Өзгеріс: ${r.hist.map((h) => `${esc(h.date)}: ${h.m} игерілген, ${h.r} дұрыс жауап`).join(" → ")}</p>` : ""}
       ${r.rw && r.rw.length ? `<p><b>🎁 Ашқан сыйлықтары (беруді ұмытпаңыз):</b> ${r.rw.map((id) => { const cf = store.get("sanzhol.classcfgs", []).find((c) => id.startsWith(c.id)); const rw = cf && cf.rw[+id.slice(cf.id.length)]; return rw ? esc((rw.i || "") + " " + rw.x) : ""; }).filter(Boolean).join("; ") || "—"}</p>` : ""}
       ${r.pl && Object.keys(r.pl).length ? `<p><b>Деңгейін анықтау тесті:</b> ${Object.entries(r.pl).map(([c, l]) => `${esc(chapName[c] || c)} — ${l}/5`).join("; ")}</p>` : ""}
-      <p><b>Әлсіз дағдылар (60-тан төмен, игерілмеген):</b></p>${weak.length ? weak.map((y) => `<div class="srow"><div class="stitle"><a href="./#/skill/${y.id}" target="_blank">${code(y.id)}</a> ${esc(titles[y.id] || "")}</div><b class="pv">${y.sc}/100</b></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ.</p>'}`;
+      <p><b>Әлсіз дағдылар (қатесі көп, 60-тан төмен):</b></p>${weak.length ? weak.map((y) => `<div class="srow"><div class="stitle"><a href="./#/skill/${y.id}" target="_blank">${code(y.id)}</a> ${esc(titles[y.id] || "")}</div><b class="pv">${y.sc}/100</b></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ.</p>'}`;
   };
 }
 $("pgf").addEventListener("change", renderPractice); $("pso").addEventListener("change", renderPractice);

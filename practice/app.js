@@ -187,7 +187,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   const items = [], link = (h, t) => `<a class="btn alt tl" href="${h}">${t}</a>`;
   if (!L.length && window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Оқушылар карточкамен кіргенде нәтижелері бұлтқа өздігінен түседі: код жинаудың қажеті жоқ.</p>${link("today.html", "✅ Бүгін не істеу керек")} ${link("early-warning.html", "🚨 Назар аудару")}</div>`;
   if (!L.length) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Әзірге оқушылардың есебі жоқ. Бастау үшін: 1) оқушыларға үй тапсырмасының сілтемесін жіберіңіз; 2) олар «Жетістіктер» бетінен есеп кодын жібереді; 3) кодтарды «Нәтижелер» бетіне қойыңыз.</p>${link("homework.html", "Үй тапсырмасын жасау")} ${link("results.html", "Нәтижелер")}</div>`;
-  const rows = L.map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { ...x, idle: last ? dd(last) : 999, weak: x.s.filter((y) => !y[2] && y[1] < 60) }; });
+  const rows = L.map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { ...x, idle: last ? dd(last) : 999, weak: x.s.filter(SZWeak.is) }; });
   const quiet = rows.filter((r) => r.idle > 7);
   if (quiet.length) items.push(`<li>😴 <b>${quiet.length}</b> оқушы 7 күннен артық жаттықпады: ${quiet.slice(0, 4).map((r) => esc(r.name)).join(", ")}${quiet.length > 4 ? "…" : ""} ${link("results.html", "Қарау")}</li>`);
   const toks = (n) => String(n).toLowerCase().split(/\s+/).filter(Boolean), loose = (a, b) => { const A = toks(a), B = toks(b), [m, g] = A.length <= B.length ? [A, B] : [B, A]; return m.length && m.every((t) => g.includes(t)); };
@@ -223,7 +223,7 @@ function bindAutoHw(index) {
   go.onclick = () => {
     const g = document.getElementById("ahg").value, today = new Date().toISOString().slice(0, 10), latest = {};
     for (const x of store.get("sanzhol.practice", [])) if ((x.group || "") === g && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
-    const cnt = {}; for (const r of Object.values(latest)) for (const y of r.s) if (!y[2] && y[1] < 60) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
+    const cnt = {}; for (const r of Object.values(latest)) for (const y of r.s) if (SZWeak.is(y)) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
     let ids = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([id]) => id).filter((id) => findSkill(index, id)).slice(0, 5);
     const out = document.getElementById("ahout");
     if (ids.length < 3) { out.innerHTML = `<p class="sub">Әлсіз дағдылар аз (${ids.length}). «Үй тапсырмасы» бетінде өзіңіз таңдаңыз.</p><a class="btn alt" href="homework.html" style="display:block;text-align:center;text-decoration:none">Қолмен жасау</a>`; return; }
@@ -829,9 +829,10 @@ function recordPractice(right) {
   checkBadges();
 }
 function buildReport(n, g) {
+  const mkc = store.get("sanzhol.mk", {}); // answers and wrong answers per skill: tells "just started" from "struggling" (weak.js)
   const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
   const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), rw: Object.keys(store.get("sanzhol.rewards", {})), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
-    s: Object.entries(progress).filter(([, p]) => p.score || p.mastered || p.last).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : "", boxOf(p)]) };
+    s: Object.entries(progress).filter(([, p]) => p.score || p.mastered || p.last).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : "", boxOf(p), ...(mkc[id] ? [mkc[id].a, mkc[id].w] : [])]) };
   return rep;
 }
 // ---- cloud sync: a logged-in student's report is saved to the school database when something changed: on opening, after a session, every 2 minutes while practising
@@ -1128,7 +1129,8 @@ async function smartPage(index) {
   app.innerHTML = '<p class="sub">Саған жаттығу жинап жатырмыз…</p>';
   const P = await pathData(index), here = (id) => !!findSkill(index, id), pr = (id) => progress[id] || {}, now = Date.now();
   const open = {}; for (const m of mistakes()) if (!m.fixed) open[m.sid] = (open[m.sid] || 0) + 1;
-  const isWeak = (id) => !isDone(id) && (pr(id).score < 60 || open[id]), rested = (id) => now - (pr(id).last || 0) > 4 * 36e5;
+  const mk = store.get("sanzhol.mk", {}), row = (id) => [id, pr(id).score, 0, "", 0, (mk[id] || {}).a, (mk[id] || {}).w];
+  const isWeak = (id) => !isDone(id) && (SZWeak.is(row(id)) || open[id]), rested = (id) => now - (pr(id).last || 0) > 4 * 36e5;
   const due = dueList(index).map((x) => x.id), rev = due.filter((id) => !isWeak(id));
   const gaps = [...store.get("sanzhol.diagplan", []).flatMap((x) => x.weak || []), ...Object.values(store.get("sanzhol.placement", {})).flatMap((v) => v.gaps || [])].filter((id) => !isDone(id) && !pr(id).last);
   const weak = [...new Set([...Object.keys(progress).filter((id) => isWeak(id) && pr(id).last && rested(id)).sort((a, b) => (open[b] || 0) - (open[a] || 0) || pr(a).score - pr(b).score), ...gaps])].filter(here);
@@ -1136,7 +1138,7 @@ async function smartPage(index) {
   // where the student is now: the chapter of the last practised skill, then the next chapters of the same grade
   let lastId = null, lastT = 0; for (const id in progress) if ((pr(id).last || 0) > lastT && here(id)) { lastT = pr(id).last; lastId = id; }
   const ci = lastId ? P.findIndex((c) => c.skills.some((x) => x.id === lastId)) : -1, ahead = ci < 0 ? [] : P.slice(ci).filter((c) => c.grade === P[ci].grade).slice(0, 4);
-  const started = ci < 0 ? [] : P[ci].skills.filter((x) => !isDone(x.id) && pr(x.id).last && pr(x.id).score >= 60 && !due.includes(x.id)).sort((a, b) => pr(b.id).last - pr(a.id).last).map((x) => x.id);
+  const started = ci < 0 ? [] : P[ci].skills.filter((x) => !isDone(x.id) && pr(x.id).last && !isWeak(x.id) && !due.includes(x.id)).sort((a, b) => pr(b.id).last - pr(a.id).last).map((x) => x.id);
   const lv = (c) => (store.get("sanzhol.placement", {})[c.chap.id] || {}).level || 1, fresh = ahead.flatMap((c) => c.skills.filter((x) => !pr(x.id).last && !isDone(x.id) && (x.difficulty || 3) >= lv(c) - 1)).slice(0, 2).map((x) => x.id);
   const set = SZSmart.pick({ hw: smHomework(index), rev, weak, base, cont: started.length >= 3 ? started : [], fresh });
   if (location.hash.slice(2).split("/")[0] !== "smart") return; // the student left while it was loading

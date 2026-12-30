@@ -33,6 +33,7 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -66,7 +67,7 @@ function render() {
   // attention: activated students idle > 7 days or never practised
   const att = []; for (const x of groups) for (const s of x.g.students) { if (!s.claimed) continue; const r = latest[s.id]; const idle = r ? idleOf(r) : null; if (idle === null || idle > 7) att.push({ s, g: x.g.name, idle }); }
   att.sort((a, b) => (b.idle ?? 99) - (a.idle ?? 99));
-  const hard = {}; for (const x of all) for (const y of x.r.p.s || []) if (!y[2] && y[1] < 60) hard[y[0]] = (hard[y[0]] || 0) + 1;
+  const hard = {}; for (const x of all) for (const y of x.r.p.s || []) if (SZWeak.is(y)) hard[y[0]] = (hard[y[0]] || 0) + 1;
   const hardest = Object.entries(hard).sort((a, b) => b[1] - a[1]).slice(0, 6);
   // activity chart: students who reported per day, last 14 days
   const days = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10)), cnt = days.map((d) => (byDay[d] ? byDay[d].size : 0)), mx = Math.max(1, ...cnt);
