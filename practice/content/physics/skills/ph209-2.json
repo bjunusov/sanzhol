@@ -1,0 +1,536 @@
+{
+ "strict": true,
+ "id": "ph209-2",
+ "title": "Көлбеу жазықтықтағы дененің үдеуін немесе тарту күшін табу",
+ "source": "F9-AT-3-16-12, F9-AR-3-15-17, F9-AR-3-15-27, F9-AS-3-6-7, F9-AS-3-P-30",
+ "params": {
+  "A": {
+   "pick": [
+    {
+     "d": 30,
+     "s": 0.5,
+     "c": 0.87
+    },
+    {
+     "d": 37,
+     "s": 0.6,
+     "c": 0.8
+    },
+    {
+     "d": 53,
+     "s": 0.8,
+     "c": 0.6
+    },
+    {
+     "d": 60,
+     "s": 0.87,
+     "c": 0.5
+    }
+   ]
+  },
+  "A0": {
+   "pick": [
+    {
+     "d": 30,
+     "s": 0.5,
+     "c": 0.87
+    },
+    {
+     "d": 53,
+     "s": 0.8,
+     "c": 0.6
+    },
+    {
+     "d": 60,
+     "s": 0.87,
+     "c": 0.5
+    }
+   ]
+  },
+  "mu": {
+   "pick": [
+    0.1,
+    0.2,
+    0.25,
+    0.4,
+    0.5
+   ]
+  },
+  "m": {
+   "pick": [
+    20,
+    30,
+    40,
+    50,
+    60,
+    80
+   ]
+  },
+  "a": {
+   "pick": [
+    0.5,
+    1,
+    1.5,
+    2
+   ]
+  },
+  "o": {
+   "pick": [
+    "қорап",
+    "жәшік",
+    "шана",
+    "білеуше"
+   ]
+  },
+  "T": {
+   "pick": [
+    {
+     "h": 1,
+     "L": 5
+    },
+    {
+     "h": 1,
+     "L": 4
+    },
+    {
+     "h": 3,
+     "L": 20
+    },
+    {
+     "h": 1,
+     "L": 10
+    },
+    {
+     "h": 3,
+     "L": 25
+    }
+   ]
+  },
+  "k": {
+   "pick": [
+    10,
+    20,
+    30
+   ]
+  },
+  "M": {
+   "pick": [
+    1000,
+    1400,
+    1600,
+    2000,
+    2500
+   ]
+  },
+  "c": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "dF": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "Math.abs((10*(A.s-mu*A.c))*100-Math.round((10*(A.s-mu*A.c))*100))<1e-6",
+  "A.s-mu*A.c>0.05",
+  "Math.abs((m*(a+10*(A.s+mu*A.c)))*100-Math.round((m*(a+10*(A.s+mu*A.c)))*100))<1e-6",
+  "!(A.d===30&&(mu===0.2||mu===0.3))",
+  "Math.abs((M*10*T.h/T.L/1000)*100-Math.round((M*10*T.h/T.L/1000)*100))<1e-6",
+  "M*10*T.h/T.L/1000>dF+0.5"
+ ],
+ "derive": {
+  "a0": "Math.round((10*A.s)*100)/100",
+  "b0": "Math.round((10*A0.s)*100)/100",
+  "ad": "Math.round((10*(A.s-mu*A.c))*100)/100",
+  "F": "Math.round((m*(a+10*(A.s+mu*A.c)))*100)/100",
+  "hh": "T.h*k",
+  "LL": "T.L*k",
+  "down": "Math.round((M*10*T.h/T.L/1000)*100)/100",
+  "Fe": "Math.round((down+(c-1)*(-1)*dF)*100)/100",
+  "res": "['үдей','бірқалыпты','баяулай'][c]",
+  "sg": "['>','=','<'][c]"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Үйкеліссіз көлбеу жазықтықтың бұрышы {A0.d}°. Оның үстіне қойып жіберілген {o} қандай үдеумен төмен сырғанайды? g = 10 м/с², sin {A0.d}° = {A0.s}, cos {A0.d}° = {A0.c}.",
+   "fields": [
+    {
+     "label": "a",
+     "unit": "м/с²",
+     "answer": "b0"
+    }
+   ],
+   "explain": "Жазықтық бойымен ma = mg·sin α, a = g·sin α = 10·{A0.s} = {b0} м/с².",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((10*A0.c)*100)/100",
+     "msg": "Қозғалыс бойында sin α тұрады."
+    },
+    {
+     "field": 0,
+     "answer": "10",
+     "msg": "Дене еркін құламайды: құраушы g·sin α."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "((A0.d)>45?7.5:10)",
+        0
+       ],
+       [
+        "((A0.d)>45?7.5:10)",
+        "((A0.d)>45?7.5:10)*Math.tan((A0.d)*Math.PI/180)"
+       ]
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "A0.d",
+      "label": "α",
+      "size": 30
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "((A0.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A0.d)*Math.PI/180)-(0)*Math.sin((A0.d)*Math.PI/180)",
+        "((A0.d)>45?7.5:10)*Math.tan((A0.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A0.d)*Math.PI/180)+(0)*Math.cos((A0.d)*Math.PI/180)"
+       ],
+       [
+        "((A0.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A0.d)*Math.PI/180)-(0)*Math.sin((A0.d)*Math.PI/180)",
+        "((A0.d)>45?7.5:10)*Math.tan((A0.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A0.d)*Math.PI/180)+(0)*Math.cos((A0.d)*Math.PI/180)"
+       ],
+       [
+        "((A0.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A0.d)*Math.PI/180)-(1.5)*Math.sin((A0.d)*Math.PI/180)",
+        "((A0.d)>45?7.5:10)*Math.tan((A0.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A0.d)*Math.PI/180)+(1.5)*Math.cos((A0.d)*Math.PI/180)"
+       ],
+       [
+        "((A0.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A0.d)*Math.PI/180)-(1.5)*Math.sin((A0.d)*Math.PI/180)",
+        "((A0.d)>45?7.5:10)*Math.tan((A0.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A0.d)*Math.PI/180)+(1.5)*Math.cos((A0.d)*Math.PI/180)"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "((A0.d)>45?7.5:10)*(0.55)+(0)*Math.cos((A0.d)*Math.PI/180)-(0.75)*Math.sin((A0.d)*Math.PI/180)",
+       "((A0.d)>45?7.5:10)*Math.tan((A0.d)*Math.PI/180)*(0.55)+(0)*Math.sin((A0.d)*Math.PI/180)+(0.75)*Math.cos((A0.d)*Math.PI/180)"
+      ],
+      "text": "m"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Бұрышы {A.d}° еңіс тақтаймен {o} төмен сырғанап барады, үйкеліс коэффициенті {mu}. Үдеуі қандай? g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}.",
+   "fields": [
+    {
+     "label": "a",
+     "unit": "м/с²",
+     "answer": "ad"
+    }
+   ],
+   "explain": "a = g(sin α − μ·cos α) = 10·({A.s} − {mu}·{A.c}) = {ad} м/с².",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((10*(A.s+mu*A.c))*100)/100",
+     "msg": "Төмен сырғанағанда үйкеліс жоғары бағытталады, сондықтан азайтылады."
+    },
+    {
+     "field": 0,
+     "answer": "a0",
+     "msg": "Үйкелісті ескеріңдер."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((10*(A.s-mu))*100)/100",
+     "msg": "N = mg·cos α, үйкеліс μ·mg·cos α."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "((A.d)>45?7.5:10)",
+        0
+       ],
+       [
+        "((A.d)>45?7.5:10)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)"
+       ]
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "A.d",
+      "label": "α",
+      "size": 30
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A.d)*Math.PI/180)-(0)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A.d)*Math.PI/180)+(0)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A.d)*Math.PI/180)-(0)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A.d)*Math.PI/180)+(0)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A.d)*Math.PI/180)-(1.5)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A.d)*Math.PI/180)+(1.5)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A.d)*Math.PI/180)-(1.5)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A.d)*Math.PI/180)+(1.5)*Math.cos((A.d)*Math.PI/180)"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "((A.d)>45?7.5:10)*(0.55)+(0)*Math.cos((A.d)*Math.PI/180)-(0.75)*Math.sin((A.d)*Math.PI/180)",
+       "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(0)*Math.sin((A.d)*Math.PI/180)+(0.75)*Math.cos((A.d)*Math.PI/180)"
+      ],
+      "text": "m"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Жүкшығыр массасы {m} кг жүкті бұрышы {A.d}° еңіс бетпен жоғары {a} м/с² үдеумен тартады. Үйкеліс коэффициенті {mu}. Арқанның тарту күші қандай (арқан бетке параллель)? g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}.",
+   "fields": [
+    {
+     "label": "F",
+     "unit": "Н",
+     "answer": "F"
+    }
+   ],
+   "explain": "F − mg·sin α − μ·mg·cos α = ma. F = {m}·({a} + 10·({A.s} + {mu}·{A.c})) = {F} Н.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((m*(a+10*(A.s-mu*A.c)))*100)/100",
+     "msg": "Жоғары қозғалғанда үйкеліс төмен бағытталады."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((m*10*(A.s+mu*A.c))*100)/100",
+     "msg": "ma қосылғышын ұмытпаңдар."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((m*(a+10*A.s))*100)/100",
+     "msg": "Үйкелісті ескеріңдер."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "((A.d)>45?7.5:10)",
+        0
+       ],
+       [
+        "((A.d)>45?7.5:10)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)"
+       ]
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "A.d",
+      "label": "α",
+      "size": 30
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A.d)*Math.PI/180)-(0)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A.d)*Math.PI/180)+(0)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A.d)*Math.PI/180)-(0)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A.d)*Math.PI/180)+(0)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A.d)*Math.PI/180)-(1.5)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A.d)*Math.PI/180)+(1.5)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A.d)*Math.PI/180)-(1.5)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A.d)*Math.PI/180)+(1.5)*Math.cos((A.d)*Math.PI/180)"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "((A.d)>45?7.5:10)*(0.55)+(0)*Math.cos((A.d)*Math.PI/180)-(0.75)*Math.sin((A.d)*Math.PI/180)",
+       "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(0)*Math.sin((A.d)*Math.PI/180)+(0.75)*Math.cos((A.d)*Math.PI/180)"
+      ],
+      "text": "m"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Массасы {m} кг {o} бетке параллель {F} Н күшпен {A.d}° еңіс бойымен жоғары сүйреліп барады, μ = {mu}. Үдеуін табыңдар. g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}.",
+   "fields": [
+    {
+     "label": "a",
+     "unit": "м/с²",
+     "answer": "a"
+    }
+   ],
+   "explain": "ma = F − mg·sin α − μ·mg·cos α, a = {F}/{m} − 10·({A.s} + {mu}·{A.c}) = {a} м/с².",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((F/m)*100)/100",
+     "msg": "Ауырлық құраушысы мен үйкелісті азайтыңдар."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((F/m-10*A.s)*100)/100",
+     "msg": "Үйкеліс күшін де азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((F/m-10*(A.s-mu*A.c))*100)/100",
+     "msg": "Үйкеліс қозғалысқа қарсы, яғни төмен бағытталған."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "((A.d)>45?7.5:10)",
+        0
+       ],
+       [
+        "((A.d)>45?7.5:10)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)"
+       ]
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "A.d",
+      "label": "α",
+      "size": 30
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A.d)*Math.PI/180)-(0)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A.d)*Math.PI/180)+(0)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A.d)*Math.PI/180)-(0)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A.d)*Math.PI/180)+(0)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(1.1)*Math.cos((A.d)*Math.PI/180)-(1.5)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(1.1)*Math.sin((A.d)*Math.PI/180)+(1.5)*Math.cos((A.d)*Math.PI/180)"
+       ],
+       [
+        "((A.d)>45?7.5:10)*(0.55)+(-1.1)*Math.cos((A.d)*Math.PI/180)-(1.5)*Math.sin((A.d)*Math.PI/180)",
+        "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(-1.1)*Math.sin((A.d)*Math.PI/180)+(1.5)*Math.cos((A.d)*Math.PI/180)"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "((A.d)>45?7.5:10)*(0.55)+(0)*Math.cos((A.d)*Math.PI/180)-(0.75)*Math.sin((A.d)*Math.PI/180)",
+       "((A.d)>45?7.5:10)*Math.tan((A.d)*Math.PI/180)*(0.55)+(0)*Math.sin((A.d)*Math.PI/180)+(0.75)*Math.cos((A.d)*Math.PI/180)"
+      ],
+      "text": "m"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Массасы {M} кг машина әр {LL} м жолда {hh} м биіктейтін еңіспен жоғары бара жатыр. Қозғалтқыштың тарту күші {Fe} кН. Кедергіні ескермегенде машина қалай қозғалады? g = 10 м/с².",
+   "options": [
+    "Үдей қозғалады",
+    "Бірқалыпты қозғалады",
+    "Баяулай қозғалады"
+   ],
+   "answerIndex": "c",
+   "explain": "Төмен тартатын құраушы mg·sin α = {M}·10·{hh}/{LL} = {down} кН. Тарту күші {Fe} кН {sg} {down} кН, демек машина {res} қозғалады.",
+   "shuffle": false
+  }
+ ]
+}
