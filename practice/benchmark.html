@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — әділ салыстыру</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{overflow-x:hidden}main{max-width:1000px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left;white-space:nowrap}table.t th{background:#f4f8fd}
+  .up{color:#1b7a3d;font-weight:700}.dn{color:#b3261e;font-weight:700}.eq{color:#5b6b7c}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px}.tag.g{background:#e3f6ea;color:#1b7a3d}.tag.r{background:#fde8e6;color:#b3261e}.tag.n{background:#eef3f9;color:#4a5b6c}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>⚖️ Әділ салыстыру</h1>
+  <p class="sub">Күшті топ әрқашан жоғары тұрады, бірақ ол <b>жақсы оқытқанын</b> білдірмейді. Мұнда топтар <b>бастапқы деңгейі бірдей оқушылармен</b> салыстырылады: күтілгеннен көп өскен топ жоғары. Бұл — қолдау қайда керек екенін көру үшін, ұстазды немесе мектепті жазалау үшін емес.</p>
+  <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+// ---- pure. recs: [{id, group, d, p:{s:[[skill,score,mastered,last]]}}]
+// one growth number per student: first vs latest report on the skills they share (>=3 skills, >=7 days apart)
+function students(recs, o) {
+  o = Object.assign({ minDays: 7, minSkills: 3 }, o || {});
+  const by = {}; for (const r of recs) (by[r.id] ||= []).push(r);
+  const out = [];
+  for (const id in by) { const L = by[id].sort((a, b) => (a.d < b.d ? -1 : 1)), f = L[0], l = L[L.length - 1];
+    if (dnum(l.d) - dnum(f.d) < o.minDays) continue;
+    const fm = {}; for (const [s, sc] of f.p.s || []) fm[s] = sc;
+    const pairs = (l.p.s || []).filter(([s]) => s in fm).map(([s, sc]) => [fm[s], sc]);
+    if (pairs.length < o.minSkills) continue;
+    const base = mean(pairs.map((x) => x[0])), now = mean(pairs.map((x) => x[1]));
+    out.push({ id, group: l.group, base, now, g: now - base, days: (l.p && l.p.a30) || 0 }); }
+  return out;
+}
+// expected growth = the average growth of ALL students who started in the same 20-point band (fallback: everyone)
+function benchmark(recs, o) {
+  o = Object.assign({ minN: 5 }, o || {});
+  const S = students(recs, o), all = S.length ? mean(S.map((s) => s.g)) : 0, band = (b) => Math.min(4, Math.floor(b / 20)), B = {};
+  for (const s of S) (B[band(s.base)] ||= []).push(s.g);
+  const exp = (s) => (B[band(s.base)].length >= o.minN ? mean(B[band(s.base)]) : all);
+  const G = {}; for (const s of S) (G[s.group] ||= []).push({ ...s, va: s.g - exp(s) });
+  const groups = Object.entries(G).map(([group, L]) => { const va = L.map((x) => x.va), m = mean(va), sd = L.length > 1 ? Math.sqrt(va.reduce((a, x) => a + (x - m) ** 2, 0) / (L.length - 1)) : 0, se = sd / Math.sqrt(L.length);
+    return { group, n: L.length, base: mean(L.map((x) => x.base)), now: mean(L.map((x) => x.now)), growth: mean(L.map((x) => x.g)), va: m, se, days: mean(L.map((x) => x.days)), flag: L.length < o.minN ? "few" : m - 2 * se > 0 ? "up" : m + 2 * se < 0 ? "down" : "same" }; });
+  return { students: S.length, meanGrowth: S.length ? all : null, groups: groups.sort((a, b) => (a.flag === "few") - (b.flag === "few") || b.va - a.va) };
+}
+const rnd = (x) => Math.round(x), sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(rnd(x)), cl = (x) => (x > 0 ? "up" : x < 0 ? "dn" : "eq");
+async function records() {
+  if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, group: x.group || "", d: x.date, p: x }));
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
+  return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, group: r.group || "", d: r.d, p: r.p }));
+}
+async function load() {
+  let recs; try { recs = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  const B = benchmark(recs);
+  if (!B.students) { $("out").innerHTML = '<div class="note">Салыстыруға деректер жоқ: оқушы кемінде 7 күн айырмамен екі рет жаттығып, кемінде 3 ортақ дағдысы болуы керек.</div>'; return; }
+  const tag = { up: '<span class="tag g">күтілгеннен жоғары</span>', down: '<span class="tag r">күтілгеннен төмен</span>', same: '<span class="tag n">күтілгендей</span>', few: '<span class="tag n">аз дерек</span>' };
+  $("out").innerHTML = `<div class="note warn">Салыстырылған оқушы: <b>${B.students}</b> · барлығының орташа өсімі: <b>${sg(B.meanGrowth)}</b> ұпай. «Күтілгеннен» = бастапқы деңгейі бірдей (20 ұпайлық аралық) барлық оқушының орташа өсімі. Белгі тек айырмашылық кездейсоқтыққа қарағанда анық болғанда қойылады; топта кемінде 5 оқушы керек. Бұл мұғалімнің сапасын емес, жаттығу белсенділігін, оқушы құрамын және тақырыпты да көрсетуі мүмкін.</div>
+  <div class="scroll"><table class="t"><tr><th style="text-align:left">Топ</th><th>Оқушы</th><th>Басында</th><th>Қазір</th><th>Өсім</th><th>Күтілгеннен</th><th>Орташа белсенділік (күн/30)</th><th></th></tr>${B.groups.map((g) => `<tr><td class="n"><b>${esc(g.group || "(топсыз)")}</b></td><td>${g.n}</td><td>${rnd(g.base)}%</td><td>${rnd(g.now)}%</td><td class="${cl(g.growth)}">${sg(g.growth)}</td><td class="${g.flag === "few" ? "eq" : cl(g.va)}">${g.flag === "few" ? "·" : sg(g.va)}</td><td>${g.days.toFixed(1)}</td><td>${tag[g.flag]}</td></tr>`).join("")}</table></div>
+  <p class="sub">Қолдау керек топтар үшін <a href="intervention.html">араласу жоспарын</a> жасаңыз.</p>`;
+}
+$("src").onchange = load; load();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
