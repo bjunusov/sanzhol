@@ -1,0 +1,708 @@
+{
+ "id": "ph174-3",
+ "title": "Қорытқы векторды салу арқылы табу",
+ "source": "F9-AT-1-2-10, F9-AR-1-2-8, F9-AR-1-2-9, F9-MK-1-2-11, F9-MK-1-2-12, F9-MK-1-2-13, F9-AS-1-P-5, F9-AS-1-P-6, F9-AS-1-P-7, F9-AS-1-P-8, F9-AS-1-P-10",
+ "strict": true,
+ "params": {
+  "ax": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "ay": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "bx": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "by": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "cx": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "cy": {
+   "int": [
+    -3,
+    3
+   ]
+  },
+  "per": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "where": [
+  "Math.hypot(ax,ay)>=2",
+  "Math.hypot(bx,by)>=2",
+  "Math.hypot(cx,cy)>=2",
+  "Math.abs((ax)*(by)-(ay)*(bx))>=0.5*Math.hypot(ax,ay)*Math.hypot(bx,by)",
+  "Math.abs((ax)*(cy)-(ay)*(cx))>=0.5*Math.hypot(ax,ay)*Math.hypot(cx,cy)",
+  "Math.abs((bx)*(cy)-(by)*(cx))>=0.5*Math.hypot(bx,by)*Math.hypot(cx,cy)",
+  "ax!==0||ay!==0",
+  "bx!==0||by!==0",
+  "cx!==0||cy!==0",
+  "ax*by-ay*bx!==0",
+  "ax*cy-ay*cx!==0",
+  "bx*cy-by*cx!==0",
+  "ax+bx-cx!==0||ay+by-cy!==0",
+  "Math.abs(ax+bx-cx)<=6&&Math.abs(ay+by-cy)<=6"
+ ],
+ "derive": {
+  "sx": "ax+bx",
+  "sy": "ay+by",
+  "r2": "(ax+bx)*(ax+bx)+(ay+by)*(ay+by)",
+  "s": "\"(\" + String(ax+bx).replace(\"-\",\"−\") + \"; \" + String(ay+by).replace(\"-\",\"−\") + \")\"",
+  "d1": "\"(\" + String(ax-bx).replace(\"-\",\"−\") + \"; \" + String(ay-by).replace(\"-\",\"−\") + \")\"",
+  "d2": "\"(\" + String(bx-ax).replace(\"-\",\"−\") + \"; \" + String(by-ay).replace(\"-\",\"−\") + \")\"",
+  "m": "\"(\" + String(-ax-bx).replace(\"-\",\"−\") + \"; \" + String(-ay-by).replace(\"-\",\"−\") + \")\"",
+  "t1": "\"(\" + String(ax+bx-cx).replace(\"-\",\"−\") + \"; \" + String(ay+by-cy).replace(\"-\",\"−\") + \")\"",
+  "t2": "\"(\" + String(ax+bx+cx).replace(\"-\",\"−\") + \"; \" + String(ay+by+cy).replace(\"-\",\"−\") + \")\"",
+  "t3": "\"(\" + String(ax-bx-cx).replace(\"-\",\"−\") + \"; \" + String(ay-by-cy).replace(\"-\",\"−\") + \")\"",
+  "t4": "\"(\" + String(-ax-bx+cx).replace(\"-\",\"−\") + \"; \" + String(-ay-by+cy).replace(\"-\",\"−\") + \")\"",
+  "u1": "\"(\" + String(bx).replace(\"-\",\"−\") + \"; \" + String(by).replace(\"-\",\"−\") + \")\"",
+  "u2": "\"(\" + String(-bx).replace(\"-\",\"−\") + \"; \" + String(-by).replace(\"-\",\"−\") + \")\"",
+  "u3": "\"(\" + String(2*ax+bx).replace(\"-\",\"−\") + \"; \" + String(2*ay+by).replace(\"-\",\"−\") + \")\"",
+  "u4": "\"(\" + String(-2*ax-bx).replace(\"-\",\"−\") + \"; \" + String(-2*ay-by).replace(\"-\",\"−\") + \")\"",
+  "q": "[[ax+bx,ay+by],[ax-bx,ay-by],[bx-ax,by-ay],[-ax-bx,-ay-by]]",
+  "q0x": "q[(4-per)%4][0]",
+  "q0y": "q[(4-per)%4][1]",
+  "q1x": "q[(5-per)%4][0]",
+  "q1y": "q[(5-per)%4][1]",
+  "q2x": "q[(6-per)%4][0]",
+  "q2y": "q[(6-per)%4][1]",
+  "q3x": "q[(7-per)%4][0]",
+  "q3y": "q[(7-per)%4][1]",
+  "lab": "[\"K\",\"L\",\"M\",\"N\"][per]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте a⃗ мен b⃗ векторлары берілген. R⃗ = a⃗ + b⃗ векторын координата басынан салсақ, оның ұшы қай нүктеде болады?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ax",
+       "ay"
+      ],
+      "label": "a"
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(-1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(-1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "bx",
+       "by"
+      ],
+      "label": "b"
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(-1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(-1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     }
+    ],
+    "alt": "Координата басынан шыққан векторлар"
+   },
+   "options": [
+    "{s}",
+    "{d1}",
+    "{d2}",
+    "{m}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Бұл айырым. Векторларды қосу керек.",
+    "Бұл айырым. Векторларды қосу керек.",
+    "Бағыты кері шықты, таңбаларды тексеріңдер."
+   ],
+   "explain": "b⃗ векторын a⃗ ұшынан бастап саламыз (не параллелограмм құрамыз). R⃗ ұшы: {s}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте a⃗ мен b⃗ векторлары берілген. d⃗ = a⃗ − b⃗ векторын координата басынан салсақ, оның ұшы қай нүктеде болады?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ax",
+       "ay"
+      ],
+      "label": "a"
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(-1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(-1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "bx",
+       "by"
+      ],
+      "label": "b"
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(-1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(-1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     }
+    ],
+    "alt": "Координата басынан шыққан векторлар"
+   },
+   "options": [
+    "{d1}",
+    "{s}",
+    "{d2}",
+    "{m}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Бұл қосынды. b⃗ орнына −b⃗ қосыңдар.",
+    "Бұл b⃗ − a⃗. Ретіне назар аударыңдар.",
+    ""
+   ],
+   "explain": "a⃗ − b⃗ = a⃗ + (−b⃗). Ұшы: {d1}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте a⃗ мен b⃗ векторлары берілген. Нүктелердің қайсысы координата басынан салынған a⃗ + b⃗ векторының ұшы болады?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ax",
+       "ay"
+      ],
+      "label": "a"
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(-1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(-1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "bx",
+       "by"
+      ],
+      "label": "b"
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(-1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(-1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     }
+    ],
+    "points": [
+     {
+      "x": "q0x",
+      "y": "q0y",
+      "label": "K"
+     },
+     {
+      "x": "q1x",
+      "y": "q1y",
+      "label": "L"
+     },
+     {
+      "x": "q2x",
+      "y": "q2y",
+      "label": "M"
+     },
+     {
+      "x": "q3x",
+      "y": "q3y",
+      "label": "N"
+     }
+    ],
+    "alt": "Координата басынан шыққан векторлар"
+   },
+   "options": [
+    "K",
+    "L",
+    "M",
+    "N"
+   ],
+   "answerIndex": "per",
+   "shuffle": false,
+   "explain": "Параллелограмм құрсақ, диагональдың ұшы {lab} нүктесіне келеді."
+  },
+  {
+   "type": "text",
+   "text": "Суретте a⃗, b⃗, c⃗ векторлары берілген. R⃗ = a⃗ + b⃗ − c⃗ векторын координата басынан салсақ, оның ұшы қай нүктеде болады?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ax",
+       "ay"
+      ],
+      "label": "a"
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(-1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(-1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "bx",
+       "by"
+      ],
+      "label": "b"
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(-1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(-1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "cx",
+       "cy"
+      ],
+      "label": "c"
+     },
+     {
+      "from": [
+       "cx",
+       "cy"
+      ],
+      "to": [
+       "(cx)-(0.5*(cx)-(1)*0.25*(cy))/Math.hypot(cx,cy)",
+       "(cy)-(0.5*(cy)+(1)*0.25*(cx))/Math.hypot(cx,cy)"
+      ]
+     },
+     {
+      "from": [
+       "cx",
+       "cy"
+      ],
+      "to": [
+       "(cx)-(0.5*(cx)-(-1)*0.25*(cy))/Math.hypot(cx,cy)",
+       "(cy)-(0.5*(cy)+(-1)*0.25*(cx))/Math.hypot(cx,cy)"
+      ]
+     }
+    ],
+    "alt": "Координата басынан шыққан векторлар"
+   },
+   "options": [
+    "{t1}",
+    "{t2}",
+    "{t3}",
+    "{t4}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "c⃗ векторын қоспай, азайтыңдар.",
+    "b⃗ қосылады, c⃗ азайтылады.",
+    ""
+   ],
+   "explain": "a⃗ + b⃗ векторына −c⃗ қосамыз. Ұшы: {t1}."
+  },
+  {
+   "type": "text",
+   "text": "Суретте a⃗ векторы мен R⃗ = a⃗ + b⃗ қосындысы берілген. b⃗ векторын координата басынан салсақ, оның ұшы қай нүктеде болады?",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "sx",
+       "sy"
+      ],
+      "label": "R"
+     },
+     {
+      "from": [
+       "sx",
+       "sy"
+      ],
+      "to": [
+       "(sx)-(0.5*(sx)-(1)*0.25*(sy))/Math.hypot(sx,sy)",
+       "(sy)-(0.5*(sy)+(1)*0.25*(sx))/Math.hypot(sx,sy)"
+      ]
+     },
+     {
+      "from": [
+       "sx",
+       "sy"
+      ],
+      "to": [
+       "(sx)-(0.5*(sx)-(-1)*0.25*(sy))/Math.hypot(sx,sy)",
+       "(sy)-(0.5*(sy)+(-1)*0.25*(sx))/Math.hypot(sx,sy)"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ax",
+       "ay"
+      ],
+      "label": "a"
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(-1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(-1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     }
+    ],
+    "alt": "Координата басынан шыққан векторлар"
+   },
+   "options": [
+    "{u1}",
+    "{u2}",
+    "{u3}",
+    "{u4}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Бұл a⃗ − R⃗. b⃗ = R⃗ − a⃗.",
+    "Бұл R⃗ + a⃗. Белгісіз қосылғышты азайтумен табамыз.",
+    ""
+   ],
+   "explain": "b⃗ = R⃗ − a⃗. Ұшы: {u1}."
+  },
+  {
+   "type": "number",
+   "text": "Суретте a⃗ мен b⃗ векторлары берілген. |a⃗ + b⃗|² неге тең? Ұзындық бірлігі: торкөз қабырғасы.",
+   "figure": {
+    "type": "plane",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -6,
+     6
+    ],
+    "segments": [
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "ax",
+       "ay"
+      ],
+      "label": "a"
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       "ax",
+       "ay"
+      ],
+      "to": [
+       "(ax)-(0.5*(ax)-(-1)*0.25*(ay))/Math.hypot(ax,ay)",
+       "(ay)-(0.5*(ay)+(-1)*0.25*(ax))/Math.hypot(ax,ay)"
+      ]
+     },
+     {
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "bx",
+       "by"
+      ],
+      "label": "b"
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     },
+     {
+      "from": [
+       "bx",
+       "by"
+      ],
+      "to": [
+       "(bx)-(0.5*(bx)-(-1)*0.25*(by))/Math.hypot(bx,by)",
+       "(by)-(0.5*(by)+(-1)*0.25*(bx))/Math.hypot(bx,by)"
+      ]
+     }
+    ],
+    "alt": "Координата басынан шыққан векторлар"
+   },
+   "fields": [
+    {
+     "answer": "sx*sx+sy*sy"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "ax*ax+ay*ay+bx*bx+by*by",
+     "msg": "Алдымен векторларды қосып, содан кейін квадраттаңдар."
+    }
+   ],
+   "explain": "Қосынды вектордың проекциялары: {sx} және {sy}. |R⃗|² = ({sx})² + ({sy})² = {r2}."
+  }
+ ]
+}
