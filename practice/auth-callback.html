@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — кіру</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main id="app" style="max-width:460px;margin:0 auto;padding:18px"><p class="sub">Кіру жүріп жатыр…</p></main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+(async () => {
+  const app = document.getElementById("app");
+  try {
+    await AuthAPI.adopt(location.hash);
+    let next = "account.html"; try { next = sessionStorage.getItem("sz.after") || next; sessionStorage.removeItem("sz.after"); } catch (e) {}
+    if (!/^[\w.\-]+(#[\w=&%.\-]*)?$/.test(next)) next = "account.html"; // only pages of this site
+    history.replaceState(null, "", "auth-callback.html"); location.replace(next);
+  } catch (e) {
+    app.innerHTML = `<h1>Кіру мүмкін болмады</h1><p class="sub">${String(e.message).replace(/[<>&]/g, "")}</p><p><a href="account.html">Мұғалім кабинеті</a> · <a href="parent.html#me">Ата-ана аккаунты</a></p>`;
+  }
+})();
+</script>
+</body>
+</html>

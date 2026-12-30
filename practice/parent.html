@@ -60,10 +60,10 @@ async function meView(app) {
   const form = (msg) => { app.innerHTML = `<h1>👪 Ата-ана аккаунты</h1><p class="sub">Бір рет тіркеліп, баланың жаттығуын әрдайым осы жерден көріңіз. Сілтемені қайта-қайта ашудың қажеті жоқ.</p>
     <label class="sub">E-mail<input id="em" type="email" autocomplete="username" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 8px"></label>
     <label class="sub">Құпиясөз (кемінде 6 таңба)<input id="pw" type="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 8px"></label>
-    <div style="display:flex;gap:8px"><button class="btn2" id="in">Кіру</button><button class="btn2" id="up" style="background:#fff;color:#2f7de1">Тіркелу</button></div><p class="sub" id="er" style="color:#c0392b">${esc(msg || "")}</p><p class="sub"><a href="reset.html">Құпиясөзді ұмыттым</a></p>`;
+    <div style="display:flex;gap:8px"><button class="btn2" id="in">Кіру</button><button class="btn2" id="up" style="background:#fff;color:#2f7de1">Тіркелу</button></div><div style="margin-top:8px"><button class="btn2" id="gg" style="background:#fff;color:#2f7de1">🔵 Google арқылы кіру</button></div><p class="sub" id="er" style="color:#c0392b">${esc(msg || "")}</p><p class="sub"><a href="reset.html">Құпиясөзді ұмыттым</a></p>`;
     const go = async (reg) => { const em = $("em").value.trim(), pw = $("pw").value; if (!em || pw.length < 6) { $("er").textContent = "E-mail және кемінде 6 таңбалы құпиясөз жазыңыз."; return; }
       try { if (reg) { try { await AuthAPI.signUp(em, pw); } catch (e) { if (/already/i.test(e.message)) await AuthAPI.signIn(em, pw); else throw e; } } else await AuthAPI.signIn(em, pw); meView(app); } catch (e) { $("er").textContent = /Invalid login/i.test(e.message) ? "E-mail немесе құпиясөз дұрыс емес." : "Қате: " + e.message; } };
-    $("in").onclick = () => go(false); $("up").onclick = () => go(true); };
+    $("in").onclick = () => go(false); $("up").onclick = () => go(true); $("gg").onclick = () => AuthAPI.google("parent.html#me"); };
   if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return form("");
   let C; try { C = await AuthAPI.rpc("parent_children"); } catch (e) { if (/not a parent/.test(e.message)) C = []; else { AuthAPI.signOut(); return form("Қайта кіріңіз."); } }
   const N = PN();
