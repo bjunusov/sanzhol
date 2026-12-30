@@ -185,6 +185,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   for (const x of reps) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
   const L = Object.values(latest), R = store.get("sanzhol.roster", {}), A = store.get("sanzhol.assign", []);
   const items = [], link = (h, t) => `<a class="btn alt tl" href="${h}">${t}</a>`;
+  if (!L.length && window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Оқушылар карточкамен кіргенде нәтижелері бұлтқа өздігінен түседі: код жинаудың қажеті жоқ.</p>${link("today.html", "✅ Бүгін не істеу керек")} ${link("early-warning.html", "🚨 Назар аудару")}</div>`;
   if (!L.length) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Әзірге оқушылардың есебі жоқ. Бастау үшін: 1) оқушыларға үй тапсырмасының сілтемесін жіберіңіз; 2) олар «Жетістіктер» бетінен есеп кодын жібереді; 3) кодтарды «Нәтижелер» бетіне қойыңыз.</p>${link("homework.html", "Үй тапсырмасын жасау")} ${link("results.html", "Нәтижелер")}</div>`;
   const rows = L.map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { ...x, idle: last ? dd(last) : 999, weak: x.s.filter((y) => !y[2] && y[1] < 60) }; });
   const quiet = rows.filter((r) => r.idle > 7);
