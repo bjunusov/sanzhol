@@ -13,6 +13,10 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - 2026-12-30: chapters 3-10 built the same way (sorted, designed, reviewed, fixed): 177 skills in total for grade 5 KK, chapters `kz5-1`…`kz5-10`; chapters 1-2 merged, 3-10 not yet merged. Fixes after review were not re-reviewed. Teacher check still needed: meanings and proverbs not in the book, new sentences/texts, native Kazakh wording. Textbook errors not followed: Sun as planet (p.158), Hubble/Kepler and Cassini (p.165, 167), walking behind a stopped bus, car count 49+59≠109 (p.121), Herodotus dates (p.172).
 - 2026-12-30: Kazakh switched on (`live: true`) at the owner's request. The teacher's wording check is still open.
 - The welcome popup, tab title and calendar reminder no longer name a subject.
+- 2026-12-30: grade 6 KK (Атамура 2018, Әрінова), all 10 chapters: 196 skills, chapters `kz6-1`…`kz6-10`; sorted, built, reviewed, fixed (fixes not re-reviewed). On the session branch, not merged; because the subject is live, merging shows grade 6 to students. No sample page for grade 6 yet.
+  - Teacher check: new sentences, explanations and proverb meanings (native Kazakh); proverbs not from the book; dysphemism examples (kz290-2); quotes and authors (kz267, kz287); Begalin library date 1951; «Су атасы/анасы».
+  - Textbook errors not followed: ancient wonders sizes, Манас peak, «Астана»/«ЭКСПО» origin, capital year, Қажымұқан birth year, London 2012 medals, Винокуров's Grand Tour, water and river claims (ch6), library facts (ch9: Seattle, Strahov, Yale), p.199 and p.206 (ch10).
+- 2026-12-30: sentences that matched the textbooks word for word were reworded (grades 5 and 6). Kept: folk proverbs and letter lists. The check only compares sentences of 6+ words. Older commits still hold the old wording.
 
 ## Physics (started 2026-12-29)
 
