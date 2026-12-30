@@ -19,6 +19,9 @@ for (const file of targets) {
       const q = E.makeQuestion(skill);
       total++; seen.add(q.text + JSON.stringify(q.figure || "")); types[q.type] = (types[q.type] || 0) + 1;
       if (/[{}]|NaN|undefined|Infinity/.test(q.text + q.explain + (q.unit || "") + E.correctText(q))) throw new Error("bad text: " + q.text);
+      const hints = [...(q.mistakes || []).map((m) => m.msg), ...Object.values(q.msgs || {})];
+      const badHint = hints.find((h) => /[{}]|NaN|undefined|Infinity/.test(h || ""));
+      if (badHint) throw new Error("bad hint: " + badHint);
       // makeQuestion already rejects a wrong description; this also checks the stored form (test links) can be drawn
       if (q.figure && !F.svg(JSON.parse(JSON.stringify(q.figure))).includes("<svg")) throw new Error("picture cannot be drawn: " + q.text);
       if (q.type === "choice") {

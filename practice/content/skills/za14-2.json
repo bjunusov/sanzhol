@@ -1,0 +1,163 @@
+{
+ "id": "za14-2",
+ "title": "Жақшасы бар теңсіздіктер жүйесін шешу",
+ "source": "Теңдеулер мен теңсіздіктер жүйесі (za14-2)",
+ "params": {
+  "shape": {
+   "pick": [
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  "L": {
+   "int": [
+    -9,
+    8
+   ]
+  },
+  "len": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "sl": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "sr": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "end": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "swap": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "up": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "dd": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "f1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "f2": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "k1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "k2": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "c1": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "c2": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "p1": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "p2": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "m2": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "((P)=>{const {shape,L,len,sl,sr,end,swap,up,dd,f1,f2,k1,k2,c1,c2,p1,p2,m1,m2}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;const br=(s,left)=>left?(s?'(':'['):(s?')':']');const seg=(l,sl,r,sr)=>br(sl,true)+M(l)+'; '+M(r)+br(sr,false);const ray=(gr,z,s)=>gr?br(s,true)+M(z)+'; +∞)':'(−∞; '+M(z)+br(s,false);const sym=(gr,s)=>gr?(s?'>':'≥'):(s?'<':'≤');const sol=(gr,z,s)=>'x'+sym(gr,s)+M(z);const R0=L+len;if((f1===3&&f2===3))return null;const mk=([gr,z,s],j)=>{const f=j?f2:f1,k=j?k2:k1,c=j?c2:c1,h=(j?p2:p1),sg=j?m2:m1;let a,cc,p,left;const m=h*sg;if(f===3){const n=k,q=sg*h+n*z;if(Math.abs(q)>40)return null;return {t:LIN([[k,'x'],[sg*h,'']])+' '+sym(gr,s)+' '+M(q),r:sol(gr,z,s),g:n<0};}if(f===1){a=-k;p=k*h;left=k+'('+h+'−x)';cc=0;}else{a=k;p=-k*m;left=k+'(x'+(m>0?'−'+m:'+'+(-m))+')';cc=f===2?c:0;if(f===2&&c===k)return null;}const n=a-cc,q=p+n*z;if(Math.abs(q)>60)return null;const right=cc?LIN([[cc,'x'],[q,'']]):M(q);return {t:left+' '+sym(n>0?gr:1-gr,s)+' '+right,r:sol(gr,z,s),g:n<0};};if(L>=R0)return null;const cnt=R0-L+1-(sl?1:0)-(sr?1:0);if(cnt<1)return null;const lo=[1,L,sl],hi=[0,R0,sr];const i1=mk(lo,0),i3=mk(hi,1);if(!i1||!i3)return null;let first=i1,e2,r2,o,ng;if(shape===0){e2=i3.t;r2=i3.r;ng=i3.g;const atR=end===1;const B=atR?R0:L;let W=-B;if(atR?W<=L:W>=R0)W=B+up*dd;if(W===B||(atR?W<=L:W>=R0))return null;const l2=atR?L:W,h2=atR?W:R0;o=[seg(L,sl,R0,sr),seg(L,1-sl,R0,1-sr),seg(l2,sl,h2,sr),seg(l2,1-sl,h2,1-sr)];}else{const gr=shape===1?1:0;const f=mk([gr,L,sl],0),g=mk([gr,R0,sr],1);if(!f||!g)return null;e2=g.t;r2=g.r;ng=g.g;const big=gr?[R0,sr]:[L,sl],small=gr?[L,sl]:[R0,sr];o=[ray(gr,big[0],big[1]),ray(gr,small[0],small[1]),ray(1-gr,big[0],big[1]),ray(1-gr,small[0],small[1])];first=f;}if(!DIST(o))return null;const sw=swap===1;return {note:first.g||ng?'Теріс санға бөлгенде теңсіздік таңбасы ауысады. ':'',e1:sw?e2:first.t,e2:sw?first.t:e2,r1:sw?r2:first.r,r2:sw?first.r:r2,e1b:i1.t,r1b:i1.r,e3:i3.t,r3:i3.r,sg:seg(L,sl,R0,sr),cnt,c1:sl+sr===0?cnt-2:cnt+1,c2:sl+sr===2?cnt+2:cnt-1,o0:o[0],o1:o[1],o2:o[2],o3:o[3]};})({shape,L,len,sl,sr,end,swap,up,dd,f1,f2,k1,k2,c1,c2,p1,p2,m1,m2})!==null"
+ ],
+ "derive": {
+  "R": "((P)=>{const {shape,L,len,sl,sr,end,swap,up,dd,f1,f2,k1,k2,c1,c2,p1,p2,m1,m2}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;const br=(s,left)=>left?(s?'(':'['):(s?')':']');const seg=(l,sl,r,sr)=>br(sl,true)+M(l)+'; '+M(r)+br(sr,false);const ray=(gr,z,s)=>gr?br(s,true)+M(z)+'; +∞)':'(−∞; '+M(z)+br(s,false);const sym=(gr,s)=>gr?(s?'>':'≥'):(s?'<':'≤');const sol=(gr,z,s)=>'x'+sym(gr,s)+M(z);const R0=L+len;if((f1===3&&f2===3))return null;const mk=([gr,z,s],j)=>{const f=j?f2:f1,k=j?k2:k1,c=j?c2:c1,h=(j?p2:p1),sg=j?m2:m1;let a,cc,p,left;const m=h*sg;if(f===3){const n=k,q=sg*h+n*z;if(Math.abs(q)>40)return null;return {t:LIN([[k,'x'],[sg*h,'']])+' '+sym(gr,s)+' '+M(q),r:sol(gr,z,s),g:n<0};}if(f===1){a=-k;p=k*h;left=k+'('+h+'−x)';cc=0;}else{a=k;p=-k*m;left=k+'(x'+(m>0?'−'+m:'+'+(-m))+')';cc=f===2?c:0;if(f===2&&c===k)return null;}const n=a-cc,q=p+n*z;if(Math.abs(q)>60)return null;const right=cc?LIN([[cc,'x'],[q,'']]):M(q);return {t:left+' '+sym(n>0?gr:1-gr,s)+' '+right,r:sol(gr,z,s),g:n<0};};if(L>=R0)return null;const cnt=R0-L+1-(sl?1:0)-(sr?1:0);if(cnt<1)return null;const lo=[1,L,sl],hi=[0,R0,sr];const i1=mk(lo,0),i3=mk(hi,1);if(!i1||!i3)return null;let first=i1,e2,r2,o,ng;if(shape===0){e2=i3.t;r2=i3.r;ng=i3.g;const atR=end===1;const B=atR?R0:L;let W=-B;if(atR?W<=L:W>=R0)W=B+up*dd;if(W===B||(atR?W<=L:W>=R0))return null;const l2=atR?L:W,h2=atR?W:R0;o=[seg(L,sl,R0,sr),seg(L,1-sl,R0,1-sr),seg(l2,sl,h2,sr),seg(l2,1-sl,h2,1-sr)];}else{const gr=shape===1?1:0;const f=mk([gr,L,sl],0),g=mk([gr,R0,sr],1);if(!f||!g)return null;e2=g.t;r2=g.r;ng=g.g;const big=gr?[R0,sr]:[L,sl],small=gr?[L,sl]:[R0,sr];o=[ray(gr,big[0],big[1]),ray(gr,small[0],small[1]),ray(1-gr,big[0],big[1]),ray(1-gr,small[0],small[1])];first=f;}if(!DIST(o))return null;const sw=swap===1;return {note:first.g||ng?'Теріс санға бөлгенде теңсіздік таңбасы ауысады. ':'',e1:sw?e2:first.t,e2:sw?first.t:e2,r1:sw?r2:first.r,r2:sw?first.r:r2,e1b:i1.t,r1b:i1.r,e3:i3.t,r3:i3.r,sg:seg(L,sl,R0,sr),cnt,c1:sl+sr===0?cnt-2:cnt+1,c2:sl+sr===2?cnt+2:cnt-1,o0:o[0],o1:o[1],o2:o[2],o3:o[3]};})({shape,L,len,sl,sr,end,swap,up,dd,f1,f2,k1,k2,c1,c2,p1,p2,m1,m2})"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздіктер жүйесін шешіңіз:\n{R.e1}\n{R.e2}",
+   "options": [
+    "{R.o0}",
+    "{R.o1}",
+    "{R.o2}",
+    "{R.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Біріншісінен {R.r1}, екіншісінен {R.r2}. {R.note}Ортақ бөлігі: {R.o0}."
+  },
+  {
+   "type": "number",
+   "text": "Жүйенің неше бүтін шешімі бар?\n{R.e1b}\n{R.e3}",
+   "fields": [
+    {
+     "answer": "R.cnt"
+    }
+   ],
+   "explain": "Біріншісінен {R.r1b}, екіншісінен {R.r3}. Ортақ бөлігі {R.sg}, ондағы бүтін сандар саны: {R.cnt}.",
+   "mistakes": [
+    {
+     "answer": "R.c1",
+     "msg": "Аралықтың шеттері кіретін-кірмейтінін тексеріңіз."
+    },
+    {
+     "answer": "R.c2",
+     "msg": "Аралықтың шеттері кіретін-кірмейтінін тексеріңіз."
+    }
+   ]
+  }
+ ]
+}

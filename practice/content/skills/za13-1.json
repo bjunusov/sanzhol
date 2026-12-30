@@ -1,0 +1,130 @@
+{
+ "id": "za13-1",
+ "title": "Жүйені шешіп, x+y қосындысын табу",
+ "source": "Теңдеулер мен теңсіздіктер жүйесі (za13-1)",
+ "params": {
+  "x0": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "y0": {
+   "int": [
+    -9,
+    12
+   ]
+  },
+  "a1": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "b1": {
+   "pick": [
+    -5,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "a2": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "b2": {
+   "pick": [
+    -5,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "s1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "s2": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "((P)=>{const {x0,y0,a1,b1,a2,b2,s1,s2}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;if(!x0||!y0||G(a1,b1)!==1||G(a2,b2)!==1||a1*b2===a2*b1)return null;const e=[a1,b1,a1*x0+b1*y0],f=[a2,b2,a2*x0+b2*y0];if(!e[2]||!f[2]||Math.abs(e[2])>60||Math.abs(f[2])>60)return null;const V=GRID(x0,y0,e,f,s1,s2);if(!V||!INBOX(V,-9,12))return null;const S=V.map(q=>q[0]+q[1]);if(S.some(z=>z<=0)||!DIST(S))return null;const lin=(z)=>LIN([[z[0],'x'],[z[1],'y']])+'='+M(z[2]);return {e1:lin(e),e2:lin(f),x:M(x0),y:M(y0),v:S[0],v2:2*S[0],dif:Math.abs(x0-y0),prod:x0*y0,s0:S[0],s1:S[1],s2:S[2],s3:S[3]};})({x0,y0,a1,b1,a2,b2,s1,s2})!==null"
+ ],
+ "derive": {
+  "R": "((P)=>{const {x0,y0,a1,b1,a2,b2,s1,s2}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;if(!x0||!y0||G(a1,b1)!==1||G(a2,b2)!==1||a1*b2===a2*b1)return null;const e=[a1,b1,a1*x0+b1*y0],f=[a2,b2,a2*x0+b2*y0];if(!e[2]||!f[2]||Math.abs(e[2])>60||Math.abs(f[2])>60)return null;const V=GRID(x0,y0,e,f,s1,s2);if(!V||!INBOX(V,-9,12))return null;const S=V.map(q=>q[0]+q[1]);if(S.some(z=>z<=0)||!DIST(S))return null;const lin=(z)=>LIN([[z[0],'x'],[z[1],'y']])+'='+M(z[2]);return {e1:lin(e),e2:lin(f),x:M(x0),y:M(y0),v:S[0],v2:2*S[0],dif:Math.abs(x0-y0),prod:x0*y0,s0:S[0],s1:S[1],s2:S[2],s3:S[3]};})({x0,y0,a1,b1,a2,b2,s1,s2})"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Жүйені шешіңіз:\n{R.e1}\n{R.e2}\nx+y қосындысын табыңыз.",
+   "fields": [
+    {
+     "label": "x+y =",
+     "answer": "R.v"
+    }
+   ],
+   "explain": "Жүйені шешсек, x = {R.x}, y = {R.y}. x+y = {R.v}.",
+   "mistakes": [
+    {
+     "answer": "R.dif",
+     "msg": "Айырма емес, қосынды керек: x пен y таңбаларын да тексеріңіз."
+    },
+    {
+     "answer": "R.prod",
+     "msg": "Көбейтіндіні емес, қосындыны табу керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіп, x+y мәнін табыңыз:\n{R.e1}\n{R.e2}",
+   "options": [
+    "{R.s0}",
+    "{R.s1}",
+    "{R.s2}",
+    "{R.s3}"
+   ],
+   "answerIndex": "0",
+   "explain": "x = {R.x}, y = {R.y}, сондықтан x+y = {R.v}.",
+   "hints": [
+    "",
+    "Табылған x пен y мәндерін екінші теңдеуге қойып тексеріңіз.",
+    "Табылған x пен y мәндерін бірінші теңдеуге қойып тексеріңіз.",
+    "x пен y мәндерін екі теңдеуге де қойып тексеріңіз."
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеулер жүйесі берілген:\n{R.e1}\n{R.e2}\nx пен y қосындысын екі еселесек, неше шығады?",
+   "fields": [
+    {
+     "answer": "2*R.v"
+    }
+   ],
+   "explain": "x = {R.x}, y = {R.y}, x+y = {R.v}. Екі еселесек: 2·{R.v} = {R.v2}.",
+   "mistakes": [
+    {
+     "answer": "R.v",
+     "msg": "Қосындыны екі еселеуді ұмытпаңыз."
+    }
+   ]
+  }
+ ]
+}
