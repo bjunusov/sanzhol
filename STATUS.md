@@ -11,7 +11,8 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Open speaking/writing/listening tasks were not turned into questions.
 - 2026-12-30: chapter 2 «Киім. Сән. Талғам» (book pages 24-39), 17 skills `kz11-1`…`kz18-2`, topic `kz-clothes`, chapter `kz5-2`; designed, built and reviewed, merged. To confirm: style glossary (kz14-1, not in book); proverb meanings (kz17-2); a fifth proverb not in the book; commas for қыстырма/одағай (kz16-3); new texts and sentence pairs (kz18).
 - 2026-12-30: chapters 3-10 built the same way (sorted, designed, reviewed, fixed): 177 skills in total for grade 5 KK, chapters `kz5-1`…`kz5-10`; chapters 1-2 merged, 3-10 not yet merged. Fixes after review were not re-reviewed. Teacher check still needed: meanings and proverbs not in the book, new sentences/texts, native Kazakh wording. Textbook errors not followed: Sun as planet (p.158), Hubble/Kepler and Cassini (p.165, 167), walking behind a stopped bus, car count 49+59≠109 (p.121), Herodotus dates (p.172).
-- Before the subject goes live: the welcome popup still says «математиканы» in Kazakh subject.
+- 2026-12-30: Kazakh switched on (`live: true`) at the owner's request. The teacher's wording check is still open.
+- The welcome popup, tab title and calendar reminder no longer name a subject.
 
 ## Physics (started 2026-12-29)
 
