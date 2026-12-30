@@ -56,8 +56,38 @@ async function show(c) {
     <h3>👤 Оқушылар</h3><div class="scroll"><table class="t"><tr><th style="text-align:left">Оқушы</th><th>Топ</th><th>Ұпай</th>${[...Array(n)].map((_, i) => `<th>${i + 1}</th>`).join("")}</tr>
     ${S.map((s) => `<tr><td class="n">${esc(nm(s))}</td><td>${esc(s.group)}</td><td><b>${s.score}/${n}</b> (${pct(s)}%)</td>${[...Array(n)].map((_, i) => `<td class="${s.answers[i] === key[i] ? "ok" : s.answers[i] === "-" ? "na" : "no"}">${s.answers[i] === key[i] ? "✓" : esc(s.answers[i])}</td>`).join("")}</tr>`).join("")}
     <tr><td class="n"><b>Дұрыс, %</b></td><td></td><td>${avg}%</td>${qa.map((p) => `<td><small>${p}</small></td>`).join("")}</tr></table></div>
-    <button class="btn3" id="csv">⬇ Excel (CSV)</button>`;
+    <button class="btn3" id="csv">⬇ Excel (CSV)</button>
+    ${sk.length ? `<h3>📚 Үй тапсырмасын өздігінен жасау</h3><div id="asg"></div>` : ""}`;
+  if (sk.length) assignBox(R, S, key, sk, qa, nm);
   $("csv").onclick = () => { const t = "Оқушы,Топ,Ұпай,%\n" + S.map((s) => `"${nm(s)}","${s.group}",${s.score},${pct(s)}`).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t], { type: "text/csv;charset=utf-8" })); a.download = "test-" + c + ".csv"; a.click(); };
+}
+// ---- auto-assign: homework made from this test's mistakes. A homework link is the same kind the "Үй тапсырмасы" page makes (no names inside).
+const packJ = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const hwLink = (d) => new URL("./#/hw/" + packJ(d), location.href).href;
+const due7 = () => new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+function assignBox(R, S, key, sk, qa, nm) {
+  const mt = 45, mk = (title, g, ids) => ({ id: "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: title, g, d: due7(), m: "n", n: 5, mt, sk: ids });
+  const weakOf = (s) => [...new Set(sk.filter((id, i) => id && s.answers[i] !== key[i]))].slice(0, 12);
+  const clsMap = {}; sk.forEach((id, i) => { if (id) (clsMap[id] ||= []).push(qa[i]); });
+  const clsWeak = Object.entries(clsMap).map(([id, v]) => [id, v.reduce((x, y) => x + y, 0) / v.length]).filter(([, p]) => p < 60).sort((x, y) => x[1] - y[1]).map(([id]) => id).slice(0, 15);
+  const groups = [...new Set(S.map((s) => s.group))];
+  const who = S.map((s) => ({ s, w: weakOf(s) }));
+  const box = $("asg");
+  box.innerHTML = `<div class="note"><b>Бүкіл топқа:</b> ${clsWeak.length ? `тестте 60%-дан төмен болған ${clsWeak.length} дағды.` : "барлық дағды 60%-дан жоғары, ортақ тапсырма керек емес."}${clsWeak.length ? ` Топ: <select id="agrp">${groups.map((g) => `<option>${esc(g)}</option>`).join("")}</select> <button class="btn3" id="acls">Ортақ тапсырма жасау</button>` : ""}<div id="aclsout"></div></div>
+    <div class="note"><b>Әр оқушыға жеке:</b> әр оқушының өзі қателескен дағдылары (көп дегенде 12). Оқушы сілтемені ашады — сол дағдыларды ғана жаттықтырады.<br>
+    <button class="btn3" id="aall">📋 Барлық хабарламаны көшіру</button> <span id="aallm" class="sub"></span></div>
+    <div class="scroll"><table class="t">${who.map(({ s, w }, i) => `<tr><td class="n">${esc(nm(s))}</td><td>${w.length ? `<small>${w.map((x) => code(x)).join(", ")}</small>` : "✅ қате жоқ"}</td><td>${w.length ? `<button class="btn3" data-cp="${i}">Көшіру</button> <a class="btn3" style="text-decoration:none;display:inline-block" target="_blank" data-wa="${i}">WhatsApp</a>` : ""}</td></tr>`).join("")}</table></div>`;
+  const msgFor = (s, w) => { const d = mk("Қайталау · " + R.title, s.group, w); return `${nm(s)}, қателескен дағдыларды қайталайық (${d.d} дейін):\n${hwLink(d)}`; };
+  const cache = {}; const M = (i) => (cache[i] ||= msgFor(who[i].s, who[i].w));
+  box.querySelectorAll("[data-wa]").forEach((x) => { x.href = "https://wa.me/?text=" + encodeURIComponent(M(+x.dataset.wa)); });
+  box.onclick = async (e) => {
+    const b = e.target.closest("[data-cp]"); if (b) { try { await navigator.clipboard.writeText(M(+b.dataset.cp)); b.textContent = "Көшірілді ✓"; } catch (er) {} return; }
+    if (e.target.id === "aall") { const t = who.map((x, i) => x.w.length ? M(i) : null).filter(Boolean).join("\n\n"); try { await navigator.clipboard.writeText(t); $("aallm").textContent = "✅ Көшірілді — әр оқушыға өз хабарламасын жіберіңіз"; } catch (er) { $("aallm").textContent = "Көшіру мүмкін болмады"; } }
+    if (e.target.id === "acls") { const g = $("agrp").value, d = mk("Қайталау: " + R.title, g, clsWeak);
+      let A = []; try { A = JSON.parse(localStorage.getItem("sanzhol.assign")) || []; } catch (er) {} A.push({ ...d, created: new Date().toISOString().slice(0, 10), auto: true }); localStorage.setItem("sanzhol.assign", JSON.stringify(A));
+      const link = hwLink(d), msg = `Үй тапсырмасы (${d.d} дейін): ${link}`;
+      $("aclsout").innerHTML = `<p>✅ Жасалды (${clsWeak.map(code).join(", ")}). Орындалуы «Топ есебінде» көрінеді.</p><textarea readonly style="width:100%;height:60px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea> <a class="btn3" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a>`; }
+  };
 }
 init();
 </script>
