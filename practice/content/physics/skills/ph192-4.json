@@ -1,0 +1,1408 @@
+{
+ "id": "ph192-4",
+ "title": "Координаталық тордан жұлдыздың координаталарын оқу және белгілеу",
+ "source": "F9-AR-2-9-5, F9-AR-2-9-6, F9-AR-2-9-9",
+ "strict": true,
+ "params": {
+  "al": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "dd": {
+   "int": [
+    30,
+    60
+   ],
+   "step": 30
+  },
+  "h4": {
+   "int": [
+    0,
+    90
+   ],
+   "step": 30
+  },
+  "hh": {
+   "int": [
+    0,
+    60
+   ],
+   "step": 30
+  },
+  "az": {
+   "int": [
+    30,
+    330
+   ],
+   "step": 30
+  },
+  "av": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "dv": {
+   "pick": [
+    -45,
+    -30,
+    15,
+    30,
+    45
+   ]
+  },
+  "al2": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "dv2": {
+   "pick": [
+    -45,
+    -30,
+    15,
+    30,
+    45
+   ]
+  },
+  "k": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "where": [
+  "az!==180",
+  "!(az===30&&(hh===60||h4===60))"
+ ],
+ "derive": {
+  "dt": "(dv<0?'−':'+')+Math.abs(dv)",
+  "dn": "(dv<0?'+':'−')+Math.abs(dv)",
+  "a2": "av<=6?av+1:av-1",
+  "tx": "al2",
+  "ty": "(dv2<0?'−':'+')+Math.abs(dv2)",
+  "px": "(()=>{const r=[];let j=0;for(let i=0;i<4;i++)r.push(i===k?al2:[((al2+2+q)%11)+1,((al2+5+q)%11)+1,((al2+8+q)%11)+1][j++]);return r;})()",
+  "py": "(()=>{const r=[];let j=0;const o=[-dv2,dv2,dv2>0?(dv2<=30?dv2+30:dv2-15):(dv2>=-30?dv2-30:dv2+15)];for(let i=0;i<4;i++)r.push(i===k?dv2:o[j++]);return r;})()",
+  "nm": "'ABCD'[k]",
+  "zz": "90-hh",
+  "ra": "360-az"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Суретте экваторлық координаталар торы берілген. M нүктесінің тік шарықтауы α неше сағат?",
+   "fields": [
+    {
+     "unit": "сағ",
+     "answer": "av"
+    }
+   ],
+   "explain": "M нүктесінен төмен не жоғары α осіне түсеміз: α = {av} сағ.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(dv)",
+     "msg": "Бұл — δ мәні. α көлденең осьтен оқылады."
+    }
+   ],
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     12
+    ],
+    "y": [
+     -60,
+     60
+    ],
+    "yStep": 15,
+    "xName": "α, сағ",
+    "yName": "δ, °",
+    "points": [
+     {
+      "x": "av",
+      "y": "dv",
+      "label": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі M нүктесінің экваторлық координаталарын анықтаңдар.",
+   "options": [
+    "α = {av} сағ, δ = {dt}°",
+    "α = {av} сағ, δ = {dn}°",
+    "α = {a2} сағ, δ = {dt}°",
+    "α = {a2} сағ, δ = {dn}°"
+   ],
+   "answerIndex": "0",
+   "explain": "α көлденең осьтен, δ тік осьтен оқылады: α = {av} сағ, δ = {dt}°.",
+   "hints": [
+    "",
+    "δ таңбасына назар аударыңдар: нүкте α осінен жоғары ма, төмен бе?",
+    "α мәнін көлденең осьтен қайта санаңдар.",
+    "Екі координатаны да осьтерден қайта оқыңдар."
+   ],
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     12
+    ],
+    "y": [
+     -60,
+     60
+    ],
+    "yStep": 15,
+    "xName": "α, сағ",
+    "yName": "δ, °",
+    "points": [
+     {
+      "x": "av",
+      "y": "dv",
+      "label": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суреттегі нүктелердің қайсысының координаталары α = {tx} сағ, δ = {ty}°?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answerIndex": "k",
+   "explain": "Координаталары α = {tx} сағ, δ = {ty}° нүкте — {nm}.",
+   "shuffle": false,
+   "figure": {
+    "type": "plane",
+    "x": [
+     0,
+     12
+    ],
+    "y": [
+     -60,
+     60
+    ],
+    "yStep": 15,
+    "xName": "α, сағ",
+    "yName": "δ, °",
+    "points": [
+     {
+      "x": "px[0]",
+      "y": "py[0]",
+      "label": "A"
+     },
+     {
+      "x": "px[1]",
+      "y": "py[1]",
+      "label": "B"
+     },
+     {
+      "x": "px[2]",
+      "y": "py[2]",
+      "label": "C"
+     },
+     {
+      "x": "px[3]",
+      "y": "py[3]",
+      "label": "D"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте аспанның солтүстік жартышары берілген: центрде дүние полюсі (δ = 90°), сыртқы шеңбер — аспан экваторы. M нүктесінің тік шарықтауы α неше сағат?",
+   "fields": [
+    {
+     "unit": "сағ",
+     "answer": "al"
+    }
+   ],
+   "explain": "α сағаттары сағат тілі бағытымен саналады: α = {al} сағ.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "24-al",
+     "msg": "Санақ 0h-тан сағат тілі бағытымен жүреді."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 1
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 2
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 3
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.0,
+       3.5
+      ],
+      "text": "0h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 60,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       3.031
+      ],
+      "text": "2h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 30,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       1.75
+      ],
+      "text": "4h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 0,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       0.0
+      ],
+      "text": "6h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -30,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       -1.75
+      ],
+      "text": "8h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -60,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       -3.031
+      ],
+      "text": "10h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -90,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.0,
+       -3.5
+      ],
+      "text": "12h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -120,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       -3.031
+      ],
+      "text": "14h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -150,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       -1.75
+      ],
+      "text": "16h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -180,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.5,
+       -0.0
+      ],
+      "text": "18h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -210,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       1.75
+      ],
+      "text": "20h"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": -240,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       3.031
+      ],
+      "text": "22h"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.966,
+       0.259
+      ],
+      "text": "60°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.932,
+       0.518
+      ],
+      "text": "30°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2.898,
+       0.776
+      ],
+      "text": "0°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "(3-dd/30)*Math.cos((90-15*al)*Math.PI/180)",
+       "(3-dd/30)*Math.sin((90-15*al)*Math.PI/180)"
+      ],
+      "label": "M",
+      "dir": "90-15*al+215"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте горизонттық координаталар торы берілген: центрде зенит, сыртқы шеңбер — көкжиек. M нүктесінің азимуты неше градус?",
+   "fields": [
+    {
+     "unit": "°",
+     "answer": "az"
+    }
+   ],
+   "explain": "Азимут оңтүстік нүктесінен (Оң) батысқа (Б) қарай саналады: A = {az}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "360-az",
+     "msg": "Азимутты оңтүстіктен батысқа қарай санаңдар."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 1
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 2
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 3
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 270,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.0,
+       -3.5
+      ],
+      "text": "Оң 0°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 300,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       -3.031
+      ],
+      "text": "30°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 330,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       -1.75
+      ],
+      "text": "60°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 360,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       -0.0
+      ],
+      "text": "Б 90°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 390,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       1.75
+      ],
+      "text": "120°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 420,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       3.031
+      ],
+      "text": "150°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 450,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.0,
+       3.5
+      ],
+      "text": "С 180°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 480,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       3.031
+      ],
+      "text": "210°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 510,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       1.75
+      ],
+      "text": "240°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 540,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.5,
+       0.0
+      ],
+      "text": "Ш 270°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 570,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       -1.75
+      ],
+      "text": "300°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 600,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       -3.031
+      ],
+      "text": "330°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.259,
+       -0.966
+      ],
+      "text": "60°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.518,
+       -1.932
+      ],
+      "text": "30°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.776,
+       -2.898
+      ],
+      "text": "0°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "(3-hh/30)*Math.cos((270+az)*Math.PI/180)",
+       "(3-hh/30)*Math.sin((270+az)*Math.PI/180)"
+      ],
+      "label": "M",
+      "dir": "270+az+215"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте горизонттық тор берілген: центрде зенит, сыртқы шеңбер — көкжиек. M нүктесінің биіктігі h қандай?",
+   "options": [
+    "0°",
+    "30°",
+    "60°",
+    "90°"
+   ],
+   "answerIndex": "h4/30",
+   "explain": "Көкжиекте h = 0°, центрде (зенитте) 90°. M нүктесі үшін h = {h4}°.",
+   "shuffle": false,
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 1
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 2
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 3
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 270,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.0,
+       -3.5
+      ],
+      "text": "Оң 0°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 300,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       -3.031
+      ],
+      "text": "30°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 330,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       -1.75
+      ],
+      "text": "60°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 360,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       -0.0
+      ],
+      "text": "Б 90°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 390,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       1.75
+      ],
+      "text": "120°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 420,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       3.031
+      ],
+      "text": "150°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 450,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.0,
+       3.5
+      ],
+      "text": "С 180°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 480,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       3.031
+      ],
+      "text": "210°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 510,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       1.75
+      ],
+      "text": "240°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 540,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.5,
+       0.0
+      ],
+      "text": "Ш 270°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 570,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       -1.75
+      ],
+      "text": "300°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 600,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       -3.031
+      ],
+      "text": "330°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.259,
+       -0.966
+      ],
+      "text": "60°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.518,
+       -1.932
+      ],
+      "text": "30°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.776,
+       -2.898
+      ],
+      "text": "0°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "(3-h4/30)*Math.cos((270+az)*Math.PI/180)",
+       "(3-h4/30)*Math.sin((270+az)*Math.PI/180)"
+      ],
+      "label": "M",
+      "dir": "270+az+215"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте горизонттық тор берілген: центрде зенит, сыртқы шеңбер — көкжиек. M нүктесінің координаталарын таңдаңдар.",
+   "options": [
+    "h = {hh}°, A = {az}°",
+    "h = {zz}°, A = {az}°",
+    "h = {hh}°, A = {ra}°",
+    "h = {zz}°, A = {ra}°"
+   ],
+   "answerIndex": "0",
+   "explain": "Шеңберден h, радиустан A оқылады: h = {hh}°, A = {az}°.",
+   "hints": [
+    "",
+    "Биіктік көкжиектен (сыртқы шеңберден) центрге қарай өседі.",
+    "Азимутты оңтүстіктен батысқа қарай санаңдар.",
+    "Санақтың басын да, бағытын да тексеріңдер."
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 1
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 2
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 3
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 270,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.0,
+       -3.5
+      ],
+      "text": "Оң 0°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 300,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       -3.031
+      ],
+      "text": "30°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 330,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       -1.75
+      ],
+      "text": "60°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 360,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       -0.0
+      ],
+      "text": "Б 90°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 390,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.031,
+       1.75
+      ],
+      "text": "120°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 420,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.75,
+       3.031
+      ],
+      "text": "150°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 450,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.0,
+       3.5
+      ],
+      "text": "С 180°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 480,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       3.031
+      ],
+      "text": "210°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 510,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       1.75
+      ],
+      "text": "240°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 540,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.5,
+       0.0
+      ],
+      "text": "Ш 270°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 570,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.031,
+       -1.75
+      ],
+      "text": "300°"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 600,
+      "length": 3,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       -1.75,
+       -3.031
+      ],
+      "text": "330°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.259,
+       -0.966
+      ],
+      "text": "60°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.518,
+       -1.932
+      ],
+      "text": "30°"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.776,
+       -2.898
+      ],
+      "text": "0°"
+     },
+     {
+      "kind": "point",
+      "at": [
+       "(3-hh/30)*Math.cos((270+az)*Math.PI/180)",
+       "(3-hh/30)*Math.sin((270+az)*Math.PI/180)"
+      ],
+      "label": "M",
+      "dir": "270+az+215"
+     }
+    ]
+   }
+  }
+ ]
+}
