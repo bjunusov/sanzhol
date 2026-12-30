@@ -13,6 +13,8 @@
   .box{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 16px;margin:10px 0}
   .rc{border:2px solid #f0c9c6;background:#fff8f7;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}.rc b.p{color:#a5281f}
   .ch{border-bottom:1px solid #edf1f6;padding:8px 0}.ch h4{margin:0 0 4px;font-size:16px}.ch label{display:inline-block;border:2px solid #dde5ee;border-radius:10px;padding:3px 9px;margin:3px 4px 3px 0;font-size:14px;cursor:pointer}.ch label.on{border-color:#2fa35b;background:#effaf2}.ch label.off{border-color:#e9a3a0;background:#fff5f4;text-decoration:line-through;color:#8a8a8a}.ch input{display:none}.ch select{font:inherit;font-size:14px;padding:3px 6px;border:2px solid #dde5ee;border-radius:8px;max-width:210px}
+  details.gr{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin:8px 0}details.gr>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
+  .addb{font:inherit;font-size:14px;padding:3px 9px;border:2px dashed #b9c6d6;border-radius:8px;background:#fff;color:#2f7de1;cursor:pointer}
   .av{font-size:12px;font-weight:700;color:#5b6b7c}
 </style>
 </head>
@@ -21,7 +23,7 @@
 <main>
   <h1>🕸 Білім графы: алдымен не керек?</h1>
   <p class="sub">Тарау қай тараудан кейін өтілуі керек екенін көрсететін карта. Оқушы қиындап қалғанда сайт <b>алдыңғы тарауға</b> қайтаруды ұсынады, ал мұғалімге «Негізгі себеп» көрсетіледі: қай тақырыпты алдымен түзету керек.</p>
-  <div class="note warn">⚠️ Бұл — <b>жоба</b> (4–7 сыныптар, арифметика мен алгебра тізбегі). Мұғалім тексеріп, қате байланыстарды өшіріп, жетіспейтінін қосуы керек. Өзгерістер тек осы браузерде сақталады, бірақ «Жүктеу» батырмасымен файл жіберсеңіз, мен негізгі картаға енгіземін.</div>
+  <div class="note warn">⚠️ Бұл — <b>жоба</b> (1–11 сыныптар, тарау атаулары бойынша құрылған). Мұғалім тексеріп, қате байланыстарды өшіріп, жетіспейтінін қосуы керек. Өзгерістер тек осы браузерде сақталады, бірақ «Жүктеу» батырмасымен файл жіберсеңіз, мен негізгі картаға енгіземін.</div>
   <div class="row"><div><label>Дерек көзі (негізгі себеп үшін)</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
   <div id="rc"></div>
   <h2>🔎 Дағды үшін ұсынылатын «алдыңғы» дағдылар</h2>
@@ -42,7 +44,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const RK = "sanzhol.prereq.review"; // {chapter: {off:[prereq ids rejected], add:[prereq ids added]}}
-let DRAFT = {}, CHN = {}, CHORDER = [], SK2CH = {}, REC = [];
+const OPENG = new Set(); // grades the teacher has opened (only these are drawn: 187 chapters at once is too heavy for a phone)
+let DRAFT = {}, GR = {}, CHN = {}, CHORDER = [], SK2CH = {}, REC = [];
 const effective = (rev) => { const L = {}; for (const c in DRAFT) L[c] = DRAFT[c].filter((p) => !((rev[c] || {}).off || []).includes(p)); for (const c in rev) L[c] = [...new Set([...(L[c] || []), ...(rev[c].add || [])])]; return L; };
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 // ---- pure: reports -> chapter average (mean over students of their average on that chapter's skills; chapters with 2+ students)
@@ -60,7 +63,7 @@ async function init() {
   const V = "?v=" + (window.SANZHOL_V || "");
   try { DRAFT = (await (await fetch("content/prereq-links.json" + V)).json()).links;
     const cur = await SZ.all("curriculum.json", V), map = (await SZ.all("curriculum-map.json", V)).map, sec2ch = {};
-    for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
+    for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; GR[c.id] = String(g.grade); CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
     for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) { $("list").innerHTML = '<div class="note">Қате: карта жүктелмеді.</div>'; return; }
   $("src").onchange = refresh; refresh();
 }
@@ -72,14 +75,27 @@ function render() {
     : Object.keys(byRoot).length ? `<h2>🎯 Негізгі себеп: осы жерден бастаңыз</h2>${Object.entries(byRoot).sort((a, b) => A[a[0]] - A[b[0]]).map(([r, cs]) => `<div class="rc"><b class="p">${A[r]}%</b> <b>${esc(CHN[r] || r)}</b> — осы тарау әлсіз, сондықтан келесілер де төмен: ${cs.map((c) => `${esc(CHN[c] || c)} (${A[c]}%)`).join("; ")}.<br><small><a href="homework.html">Осы тарауға үй тапсырмасы →</a></small></div>`).join("")}`
     : '<div class="note">✅ Төмен нәтижелі тарау мен оның алдыңғы тарауларындағы жүйелі әлсіздік табылмады.</div>';
   const chapters = [...new Set([...Object.keys(DRAFT), ...Object.keys(rev)])].sort((a, b) => (CHORDER.indexOf(a) + 1 || 999) - (CHORDER.indexOf(b) + 1 || 999));
-  const all = CHORDER;
-  $("list").innerHTML = chapters.map((c) => { const r = rev[c] || {}, shown = [...new Set([...(DRAFT[c] || []), ...(r.add || [])])];
-    return `<div class="ch"><h4>${esc(CHN[c] || c)} ${A[c] != null ? `<span class="av">· ${A[c]}%</span>` : ""}</h4><span class="sub">алдын ала керек:</span> ${shown.map((p) => { const off = (r.off || []).includes(p); return `<label class="${off ? "off" : "on"}" title="${off ? "өшірілген" : (DRAFT[c] || []).includes(p) ? "жоба" : "қосылған"}"><input type="checkbox" data-c="${c}" data-p="${p}" ${off ? "" : "checked"}>${esc(CHN[p] || p)}</label>`; }).join("") || "—"}
-      <select data-add="${c}"><option value="">+ тарау қосу…</option>${all.filter((x) => x !== c && !shown.includes(x)).map((x) => `<option value="${x}">${esc(CHN[x] || x)}</option>`).join("")}</select></div>`; }).join("");
-  $("list").querySelectorAll("[data-p]").forEach((i) => (i.onchange = () => { const rv = get(RK, {}), c = i.dataset.c, p = i.dataset.p, o = (rv[c] ||= { off: [], add: [] });
+  const byG = {}; for (const c of chapters) (byG[GR[c] || "Басқа"] ||= []).push(c);
+  $("list").innerHTML = [...new Set(chapters.map((c) => GR[c] || "Басқа"))].map((g) => { const ed = byG[g].filter((c) => rev[c] && ((rev[c].off || []).length || (rev[c].add || []).length)).length;
+    return `<details class="gr" data-g="${esc(g)}"${OPENG.has(g) ? " open" : ""}><summary>${esc(/^\d+$/.test(g) ? g + "-сынып" : g)} <span class="av">· ${byG[g].length} тарау${ed ? " · өзгертілгені " + ed : ""}</span></summary><div class="gb"></div></details>`; }).join("");
+  $("list").querySelectorAll("details.gr").forEach((d) => { const g = d.dataset.g, box = d.querySelector(".gb"), fill = () => { if (!box.innerHTML) { box.innerHTML = byG[g].map((c) => chapterHtml(c, rev, A)).join(""); bindChapters(box); } };
+    if (d.open) fill(); d.ontoggle = () => { if (d.open) { OPENG.add(g); fill(); } else OPENG.delete(g); }; });
+}
+const linksShown = (c, rev) => [...new Set([...(DRAFT[c] || []), ...((rev[c] || {}).add || [])])];
+function chapterHtml(c, rev, A) {
+  const r = rev[c] || {};
+  return `<div class="ch"><h4>${esc(CHN[c] || c)} ${A[c] != null ? `<span class="av">· ${A[c]}%</span>` : ""}</h4><span class="sub">алдын ала керек:</span> ${linksShown(c, rev).map((p) => { const off = (r.off || []).includes(p); return `<label class="${off ? "off" : "on"}" title="${off ? "өшірілген" : (DRAFT[c] || []).includes(p) ? "жоба" : "қосылған"}"><input type="checkbox" data-c="${c}" data-p="${p}" ${off ? "" : "checked"}>${esc(CHN[p] || p)}</label>`; }).join("") || "—"}
+      <button type="button" class="addb" data-add="${c}">+ тарау қосу…</button></div>`;
+}
+function bindChapters(box) {
+  box.querySelectorAll("[data-p]").forEach((i) => (i.onchange = () => { const rv = get(RK, {}), c = i.dataset.c, p = i.dataset.p, o = (rv[c] ||= { off: [], add: [] });
     o.off = (o.off || []).filter((x) => x !== p); o.add = o.add || []; if (!i.checked) { if ((DRAFT[c] || []).includes(p)) o.off.push(p); else o.add = o.add.filter((x) => x !== p); } localStorage.setItem(RK, JSON.stringify(rv)); render(); }));
-  $("list").querySelectorAll("[data-add]").forEach((s) => (s.onchange = () => { if (!s.value) return; const rv = get(RK, {}), c = s.dataset.add, o = (rv[c] ||= { off: [], add: [] }); o.add = [...new Set([...(o.add || []), s.value])]; o.off = o.off || [];
-    const test = effective(rv); if (SZPrereq.wouldCycle(effective(get(RK, {})), c, s.value)) { alert("Бұл байланыс шеңбер жасайды (A → B → A). Қосылмады."); return; } localStorage.setItem(RK, JSON.stringify(rv)); render(); }));
+  // the long list of chapters is built only for the chapter whose button was pressed
+  box.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => { const c = b.dataset.add, shown = linksShown(c, get(RK, {})), s = document.createElement("select");
+    s.innerHTML = '<option value="">тарауды таңдаңыз…</option>' + CHORDER.filter((x) => x !== c && !shown.includes(x)).map((x) => `<option value="${x}">${esc(CHN[x] || x)}</option>`).join("");
+    s.onchange = () => { if (!s.value) return; const rv = get(RK, {}); if (SZPrereq.wouldCycle(effective(rv), c, s.value)) { alert("Бұл байланыс шеңбер жасайды (A → B → A). Қосылмады."); s.value = ""; return; }
+      const o = (rv[c] ||= { off: [], add: [] }); o.off = o.off || []; o.add = [...new Set([...(o.add || []), s.value])]; localStorage.setItem(RK, JSON.stringify(rv)); render(); };
+    b.replaceWith(s); s.focus(); }));
 }
 $("dl").onclick = () => { const rev = get(RK, {}), out = { note: "Teacher review of the draft prerequisite map (chapter ids only)", effective: effective(rev), changes: rev, at: new Date().toISOString().slice(0, 10) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = "prereq-review.json"; a.click(); };
 $("rs").onclick = () => { if (confirm("Барлық өзгерісті тастап, жобаға оралу керек пе?")) { localStorage.removeItem(RK); render(); } };
