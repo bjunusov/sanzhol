@@ -61,7 +61,7 @@ async function start() {
 function render(ov) {
   const now = Date.now(), S = (ov.schools || []).map((s) => ({ ...s, st: status(s, now) })), D = ov.districts || [], W = (ov.weeks || []).slice().sort((a, b) => b.wk - a.wk), mx = Math.max(1, ...W.map((w) => w.active));
   const sum = (k) => S.reduce((a, s) => a + (+s[k] || 0), 0), need = S.filter((s) => s.st[0] === "r"), fd = (wk) => new Date(now - wk * 7 * DAY).toISOString().slice(5, 10);
-  OUT.innerHTML = `<p class="sub">${esc(AuthAPI.email())} <button class="dbtn" id="so" style="margin-left:10px">Шығу</button></p>
+  OUT.innerHTML = `<p class="sub">${esc(AuthAPI.email())} <button class="dbtn" id="so" style="margin-left:10px">Шығу</button></p><p><a class="dbtn" href="question-reports.html">⚑ Сұрақ шағымдары</a></p>
   <div class="kpis"><div class="kpi"><b>${S.length}</b><span>мектеп / орталық</span></div><div class="kpi"><b>${D.length}</b><span>аудан</span></div><div class="kpi"><b>${sum("registered")}<small style="font-size:14px"> / ${sum("students")}</small></b><span>оқушы тіркелді / тізімде</span></div><div class="kpi"><b>${sum("a7")}</b><span>7 күнде жаттықты</span></div><div class="kpi"><b>${sum("staff")}</b><span>мұғалім және әкімші</span></div></div>
   <h3>📅 Платформадағы белсенді оқушылар (12 апта)</h3>
   <div class="wk">${W.map((w) => `<div title="${w.active} оқушы"><span>${w.active}</span><i style="height:${Math.round((100 * w.active) / mx)}%"></i><span>${fd(w.wk)}</span></div>`).join("")}</div>
