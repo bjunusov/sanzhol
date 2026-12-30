@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — аудан / округ</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px;max-width:100%}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
+  .err{color:#b3261e}.ok{color:#1b7a3d}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:13px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .c0{background:#fff;color:#b7c2ce}.c1{background:#f7c9c5}.c2{background:#fff2b3}.c3{background:#a9dfb5}
+  .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1px solid #cfd8e3}
+  .best{outline:3px solid #2fa35b;outline-offset:-3px}.worst{outline:3px solid #e5534b;outline-offset:-3px}
+  .dcode{font-size:28px;letter-spacing:3px;font-weight:800;color:#1d2b3a}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🏛 Аудан / округ</h1>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OUT = $("out"), SK2CH = {}, CHN = {}, CHORDER = [];
+const msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
+const cls = (p) => (p == null ? "c0" : p < 40 ? "c1" : p < 70 ? "c2" : "c3"), pc = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+// ---- pure: school rows from district_overview -> chapter averages (weighted by number of students per skill) and totals
+function analyse(schools, sk2ch) {
+  return schools.map((s) => { const ch = {}, all = { sum: 0, n: 0 };
+    for (const k of s.skills || []) { const c = sk2ch[k.k] || "?"; (ch[c] ||= { sum: 0, n: 0 }); ch[c].sum += k.p * k.n; ch[c].n += k.n; all.sum += k.p * k.n; all.n += k.n; }
+    const chp = {}; for (const c in ch) chp[c] = { p: Math.round(ch[c].sum / ch[c].n), n: ch[c].n };
+    return { ...s, ch: chp, avg: all.n ? Math.round(all.sum / all.n) : null }; });
+}
+function loginForm(note) {
+  OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">Аудан (округ) өкілі үшін жеке аккаунт. Мектеп аккаунтымен емес, жаңа e-mail-мен тіркеліңіз (құпиясөз кемінде 8 таңба).</p>
+    <div class="row"><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="құпиясөз" autocomplete="current-password"></div>
+    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub" href="reset.html">Құпиясөзді ұмыттым</a></div><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
+  const go = async (up) => { const em = $("em").value.trim(), pw = $("pw").value; if (!em || pw.length < 8) return msg("E-mail және 8+ таңбалы құпиясөз керек.", true);
+    try { if (up) { const r = await AuthAPI.signUp(em, pw); if (r === "confirm") return loginForm("Хатты тексеріп, сілтемені басыңыз, содан кейін «Кіру»."); } else await AuthAPI.signIn(em, pw); start(); } catch (e) { msg(e.message || "Қате", true); } };
+  $("in").onclick = () => go(false); $("up").onclick = () => go(true);
+}
+function setupForm() {
+  OUT.innerHTML = `<div class="card"><h2>Ауданды (округті) құру</h2><p class="sub">Атауын жазыңыз. Сізге <b>аудан коды</b> беріледі: оны мектеп әкімшілері «Кабинет» бетінде енгізсе, мектептің жиынтық сандары осында көрінеді.</p>
+    <div class="row"><input id="dn" placeholder="Мыс.: Алматы қ., Бостандық ауданы" maxlength="80" style="min-width:280px"><button class="dbtn solid" id="mk">Құру</button></div><p id="m"></p><p class="sub"><button class="dbtn" id="so">Шығу</button></p></div>`;
+  $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
+  $("mk").onclick = async () => { try { await AuthAPI.rpc("district_setup", { p_name: $("dn").value }); start(); } catch (e) { msg(/belongs to a school/.test(e.message) ? "Бұл аккаунт мектепке тіркелген. Басқа e-mail-мен тіркеліңіз." : e.message, true); } };
+}
+async function start() {
+  if (!AuthAPI.ok) { OUT.innerHTML = '<div class="note">Бұлт қосылмаған.</div>'; return; }
+  if (!AuthAPI.signedIn()) return loginForm();
+  let me; try { me = await AuthAPI.rpc("district_me"); } catch (e) { return loginForm(); }
+  if (!me) return setupForm();
+  let ov; try { ov = await AuthAPI.rpc("district_overview"); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  try { const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, sec2ch = {};
+    for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
+    for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) {}
+  render(me, ov);
+}
+function render(me, ov) {
+  const S = analyse(ov.schools || [], SK2CH), tot = (k) => S.reduce((a, s) => a + (+s[k] || 0), 0);
+  const withAvg = S.filter((s) => s.avg != null), best = withAvg.length > 1 ? Math.max(...withAvg.map((s) => s.avg)) : null, worst = withAvg.length > 1 ? Math.min(...withAvg.map((s) => s.avg)) : null;
+  const chs = [...new Set(S.flatMap((s) => Object.keys(s.ch)))].sort((a, b) => (CHORDER.indexOf(a) + 1 || 999) - (CHORDER.indexOf(b) + 1 || 999));
+  const dist = chs.map((c) => { const v = S.map((s) => s.ch[c]).filter(Boolean), n = v.reduce((a, x) => a + x.n, 0); return [c, Math.round(v.reduce((a, x) => a + x.p * x.n, 0) / n)]; }).sort((a, b) => a[1] - b[1]);
+  const allN = S.reduce((a, s) => a + Object.values(s.ch).reduce((b, x) => b + x.n, 0), 0), allP = S.reduce((a, s) => a + Object.values(s.ch).reduce((b, x) => b + x.n * x.p, 0), 0);
+  OUT.innerHTML = `<p class="sub"><b>${esc(me.name)}</b> · ${esc(AuthAPI.email())} <button class="dbtn" id="so" style="margin-left:10px">Шығу</button></p>
+  <div class="card"><h2>🔑 Аудан коды</h2><div class="row"><span class="dcode" id="dc">${esc(me.code)}</span><button class="dbtn" id="cp">Көшіру</button><button class="dbtn" id="rs">Жаңа код жасау</button></div>
+    <p class="sub">Мектеп әкімшісі <span style="font-weight:800">Кабинет → «Аудан/округпен бөлісу»</span> бөліміне кодты енгізгенде ғана мектеп осында қосылады. Мектеп кез келген уақытта шыға алады. Жаңа код ескісін ауыстырады (қосылған мектептерге әсер етпейді).</p><p id="m"></p></div>
+  ${S.length ? `<div class="kpis"><div class="kpi"><b>${S.length}</b><span>мектеп</span></div><div class="kpi"><b>${tot("students")}</b><span>оқушы тізімде</span></div><div class="kpi"><b>${pc(tot("registered"), tot("students"))}%</b><span>тіркелді</span></div><div class="kpi"><b>${pc(tot("a7"), tot("registered"))}%</b><span>7 күнде жаттықты</span></div><div class="kpi"><b>${allN ? Math.round(allP / allN) + "%" : "·"}</b><span>орташа нәтиже</span></div></div>
+  <h3>🏫 Мектептер</h3><div class="scroll"><table class="t"><tr><th style="text-align:left">Мектеп</th><th>Топ</th><th>Оқушы</th><th>Тіркелді</th><th>7 күнде</th><th>30 күнде</th><th>Орташа нәтиже</th></tr>
+  ${S.map((s) => `<tr><td class="n"><b>${esc(s.name)}</b></td><td>${s.groups}</td><td>${s.students}</td><td>${pc(s.registered, s.students)}%</td><td>${pc(s.a7, s.registered)}%</td><td>${pc(s.a30, s.registered)}%</td><td class="${cls(s.avg)} ${s.avg != null && s.avg === best ? "best" : s.avg != null && s.avg === worst ? "worst" : ""}"><b>${s.avg == null ? "·" : s.avg + "%"}</b></td></tr>`).join("")}</table></div>
+  <p class="sub">«7/30 күнде» = тіркелген оқушылардың қанша пайызының есебі бұлтқа түсті. Мектептер құрамы әртүрлі: салыстырғанда сақ болыңыз.</p>
+  <h3>🗺 Тарау × мектеп картасы (әлсізінен)</h3>
+  ${dist.length ? `<div class="leg"><span><i class="c1"></i>0–39%</span><span><i class="c2"></i>40–69%</span><span><i class="c3"></i>70–100%</span><span><i class="c0"></i>деректер жоқ</span></div>
+  <div class="scroll"><table class="t"><tr><th style="text-align:left">Тарау</th>${S.map((s) => `<th>${esc(s.name)}</th>`).join("")}<th>Аудан</th></tr>
+  ${dist.map(([c, a]) => `<tr><td class="n">${esc(CHN[c] || "Тарауға тіркелмеген дағдылар")}</td>${S.map((s) => { const x = s.ch[c]; return `<td class="${cls(x ? x.p : null)}">${x ? x.p + "%" : "·"}</td>`; }).join("")}<td class="${cls(a)}"><b>${a}%</b></td></tr>`).join("")}</table></div>` : '<div class="note">Тарау бойынша деректер әлі жеткіліксіз (бір дағды бойынша 5+ оқушы жаттығуы керек).</div>'}
+  <p class="sub">🔒 Құпиялылық: аудан тек мектеп бойынша жиынтық сандарды көреді — оқушылардың аты, нөмірі, топ атаулары немесе жеке нәтижелері берілмейді. Дағды бойынша орташа тек 5-тен көп оқушы жаттыққанда ғана көрсетіледі.</p>`
+  : '<div class="note">Әзірге бірде-бір мектеп қосылмаған. Кодты мектеп әкімшілеріне беріңіз.</div>'}`;
+  $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
+  $("cp").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(me.code).then(() => msg("Код көшірілді.")); };
+  $("rs").onclick = async () => { if (!confirm("Жаңа код жасалсын ба? Ескі код жарамсыз болады.")) return; try { const r = await AuthAPI.rpc("district_code_reset"); me.code = r.code; $("dc").textContent = r.code; msg("Жаңа код жасалды."); } catch (e) { msg(e.message, true); } };
+}
+start();
+</script>
+</body>
+</html>
