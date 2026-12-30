@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — болжам</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{overflow-x:hidden}main{max-width:1000px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left;white-space:nowrap}table.t th{background:#f4f8fd}
+  .rng{position:relative;display:inline-block;width:110px;height:12px;background:#eef3f9;border-radius:6px;vertical-align:middle}.rng i{position:absolute;top:0;height:12px;background:#9cc4f5;border-radius:6px}.rng b{position:absolute;top:-2px;width:3px;height:16px;background:#1f5fb8;border-radius:2px}
+  .up{color:#1b7a3d;font-weight:700}.dn{color:#b3261e;font-weight:700}.eq{color:#5b6b7c}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🔮 Болжам</h1>
+  <p class="sub">Оқушының қазіргі жаттығу қарқыны өзгермесе, бірнеше аптадан кейін ұпайы қандай болады? Болжам әрқашан <b>аралық</b> ретінде беріледі: аралық кең болса — болжам сенімсіз.</p>
+  <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div><div><label>Қанша күннен кейін</label><select id="hz"><option>14</option><option selected>30</option><option>60</option></select></div><div><label>Топ</label><select id="grp"></select></div></div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), rnd = (x) => Math.round(x), clamp = (x) => Math.max(0, Math.min(100, x));
+// ---- pure. One point per report: mean score over the skills of the LATEST report that this report also contains (>=3), so a growing skill list does not fake progress.
+function series(L) {
+  const last = L[L.length - 1], keys = (last.p.s || []).map((x) => x[0]), pts = [];
+  for (const r of L) { const m = {}; for (const [s, sc] of r.p.s || []) m[s] = sc; const v = keys.filter((k) => k in m).map((k) => m[k]); if (v.length >= 3) pts.push([dnum(r.d), v.reduce((a, b) => a + b, 0) / v.length]); }
+  const byDay = {}; for (const [d, v] of pts) byDay[d] = v; // one point per day, the later one wins
+  return Object.entries(byDay).map(([d, v]) => [+d, v]).sort((a, b) => a[0] - b[0]);
+}
+// straight-line fit with a prediction interval (about 90%: t ~ 2 for small n, widened for tiny n)
+const TV = { 2: 6.3, 3: 2.92, 4: 2.35, 5: 2.13, 6: 2.02, 7: 1.94, 8: 1.9 };
+function forecast(L, h, o) {
+  o = Object.assign({ minPts: 4, minSpan: 14 }, o || {});
+  const P = series(L); if (P.length < o.minPts || P[P.length - 1][0] - P[0][0] < o.minSpan) return null;
+  const n = P.length, mx = P.reduce((a, p) => a + p[0], 0) / n, my = P.reduce((a, p) => a + p[1], 0) / n, sxx = P.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = P.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
+  const b = sxy / sxx, a = my - b * mx, sse = P.reduce((s, p) => s + (p[1] - (a + b * p[0])) ** 2, 0), se = Math.sqrt(sse / (n - 2)), t = TV[n - 2] || 1.7;
+  const x0 = P[P.length - 1][0], now = clamp(a + b * x0), f = a + b * (x0 + h), half = t * se * Math.sqrt(1 + 1 / n + (x0 + h - mx) ** 2 / sxx);
+  const to70 = now >= 70 ? 0 : b > 0.05 ? Math.ceil((70 - now) / b) : null;
+  return { n, now, slope: b * 7, f: clamp(f), lo: clamp(f - half), hi: clamp(f + half), width: clamp(f + half) - clamp(f - half), to70, sure: clamp(f + half) - clamp(f - half) <= 30 };
+}
+async function records() {
+  if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name || "", group: x.group || "", d: x.date, p: x }));
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
+  const N = get("sanzhol.acct.names", {}); return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
+}
+let RECS = [];
+async function load() { try { RECS = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  const gs = [...new Set(RECS.map((r) => r.group))]; $("grp").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); draw(); }
+function draw() {
+  const h = +$("hz").value, G = $("grp").value, by = {}; for (const r of RECS) if (G === "*" || r.group === G) (by[r.id] ||= []).push(r);
+  const rows = []; let few = 0; for (const id in by) { const L = by[id].sort((a, b) => (a.d < b.d ? -1 : 1)), f = forecast(L, h); if (!f) { few++; continue; } rows.push({ name: L[L.length - 1].name || "—", group: L[L.length - 1].group, f }); }
+  rows.sort((a, b) => a.f.f - b.f.f);
+  if (!rows.length) { $("out").innerHTML = `<div class="note">Болжамға деректер жеткіліксіз: оқушының кемінде 4 есебі, 2 аптаға созылған болуы керек.${few ? " Жеткіліксіз оқушы: " + few + "." : ""}</div>`; return; }
+  const sure = rows.filter((r) => r.f.sure), low = sure.filter((r) => r.f.hi < 40).length;
+  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${rows.length}</b><span>болжам жасалған оқушы</span></div><div class="kpi"><b>${few}</b><span>деректері аз</span></div><div class="kpi"><b>${rows.filter((r) => r.f.f < 40 && r.f.lo < 40).length}</b><span>${h} күннен кейін 40%-дан төмен болуы мүмкін</span></div><div class="kpi"><b>${low}</b><span>сенімді түрде 40%-дан төмен</span></div></div>
+  <div class="note warn">Болжам — тек соңғы есептерге түзу сызық жүргізу. Оқушы көбірек жаттықса немесе тақырып өзгерсе, нәтиже басқаша болады. Көк белгі — болжам, ашық көк жолақ — мүмкін аралық. Аралық 30 ұпайдан кең болса «сенімсіз» деп белгіленеді.</div>
+  <div class="scroll"><table class="t"><tr><th style="text-align:left">Оқушы</th><th>Топ</th><th>Қазір</th><th>Апталық өсім</th><th>${h} күннен кейін</th><th>Аралық</th><th>70%-ға жету</th></tr>${rows.map((r) => `<tr><td class="n"><b>${esc(r.name)}</b></td><td>${esc(r.group)}</td><td>${rnd(r.f.now)}%</td><td class="${r.f.slope > 0.5 ? "up" : r.f.slope < -0.5 ? "dn" : "eq"}">${r.f.slope > 0 ? "+" : r.f.slope < 0 ? "−" : ""}${Math.abs(r.f.slope).toFixed(1)}</td><td><b>${rnd(r.f.f)}%</b> ${r.f.sure ? "" : '<span class="eq">(сенімсіз)</span>'}</td><td><span class="rng"><i style="left:${rnd(r.f.lo * 1.1)}px;width:${Math.max(3, rnd((r.f.hi - r.f.lo) * 1.1))}px"></i><b style="left:${rnd(r.f.f * 1.1)}px"></b></span> ${rnd(r.f.lo)}–${rnd(r.f.hi)}</td><td>${r.f.to70 === 0 ? "✓" : !r.f.sure ? '<span class="eq">белгісіз</span>' : r.f.to70 == null ? '<span class="eq">осы қарқынмен жетпейді</span>' : "~" + r.f.to70 + " күн"}</td></tr>`).join("")}</table></div>`;
+}
+$("src").onchange = load; $("hz").onchange = draw; $("grp").onchange = draw; load();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
