@@ -5,10 +5,12 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 ## Kazakh language (started 2026-12-29)
 - Drive folder `kazakh language`: 58 textbooks, grades 1-11 (43 KK, 15 RU by file names), scanned PDFs in parts.
 - Grade 5 KK Атамура 2017, chapter 1 (book pages 4-23): 22 skills `kz01-1`…`kz10-2`, topic `kz-culture`, in `content/kazakh/`. Built and checked; subject hidden (`live:false`); teacher has not reviewed questions or Kazakh.
-- 2026-12-29 quality pass (branch, not yet merged): independent checks fixed wrong keys (e.g. plural after л), added wrong-answer hints for `text` variants (engine), no repeat of the last 8 questions, larger banks. New Kazakh wording (passages, proverb meanings, wishes, hints) still needs the teacher.
-- 2026-12-29 question-reviewer loop on all 22 skills: FIX findings applied and re-reviewed (notes were in the session scratchpad). Not yet merged.
+- 2026-12-29 quality pass (merged): independent checks fixed wrong keys (e.g. plural after л), added wrong-answer hints for `text` variants (engine), no repeat of the last 8 questions, larger banks. New Kazakh wording (passages, proverb meanings, wishes, hints) still needs the teacher.
+- 2026-12-29 question-reviewer loop on all 22 skills: FIX findings applied and re-reviewed (notes were in the session scratchpad).
 - To confirm: assimilation type of қолхат, есейе келе, перзентхана, көп білген (left out); style sample texts (book gives only names); extra pronunciation words; proverb wording; у is listed both as consonant and in у/и/я/ю (book).
 - Open speaking/writing/listening tasks were not turned into questions.
+- 2026-12-30: chapter 2 «Киім. Сән. Талғам» (book pages 24-39), 17 skills `kz11-1`…`kz18-2`, topic `kz-clothes`, chapter `kz5-2`; designed, built and reviewed, not yet merged. To confirm: style glossary (kz14-1, not in book); proverb meanings (kz17-2); a fifth proverb not in the book; commas for қыстырма/одағай (kz16-3); new texts and sentence pairs (kz18).
+- Before the subject goes live: the welcome popup still says «математиканы» in Kazakh subject.
 
 ## Physics (started 2026-12-29)
 - Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
@@ -24,6 +26,7 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Chapter 7 (work, power, energy): 41 skills `ph52-1`…`ph57-8`, topic `ph-energy`. Built and independently checked (hidden); teacher review pending.
 - Chapter 7 book errors to tell the teacher: ex. 7.3 key no. 2 (24,5 J, not kJ) and no. 6 (energy at 50 cm is about 104 J); p186 example gives kx/2 as the spring force; p183 formula 7.7 sign; several 7.1 keys use g = 10.
 - Chapter 8 (simple machines, moments, efficiency): 37 skills `ph58-1`…`ph64-8`, topic `ph-machines`. Built, checked and passed the question-reviewer quality loop (hidden); teacher review pending.
+- Chapter 9 (space and Earth, calendar): 40 skills `ph65-1`…`ph76-4`, topic `ph-space`. Built and passed the question-reviewer loop (hidden); teacher review pending.
 - Chapter 8 book errors to tell the teacher: ex. 8.2 key no. 1 (about 531 J and 83 %, not 900 J and 50 %); 8.1 no. 3 key gives the steam force, not the load; 8.1 no. 4 (416,7 kg, not 425); p201 direction of the moment of force; p204 motion through the centre of mass.
 - Tools take `SZ_SUBJECT=physics` (sorting-tool, check-skills, check-coverage). Skills with typed numbers use `"strict": true` (exact answer).
 - To confirm: textbook p26 figure (opposite vectors labelled a1 - b1); percentage difference (ph10-5) is defined by us; the first-visit welcome text still says mathematics.

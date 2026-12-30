@@ -3,6 +3,12 @@
  "title": "Стандарт түрдегі сандарды көбейту",
  "source": "F7-E22-4",
  "params": {
+  "j": {
+   "pick": [
+    0,
+    1
+   ]
+  },
   "A": {
    "int": [
     12,
@@ -79,7 +85,7 @@
   "l2": "String(B).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(i-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "r1": "String(A*B).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(2*i-1+carry).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "r2": "String(A*B).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(2*i-2+carry).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
-  "r3": "String(A*B).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(2*i+carry).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "r3": "String(A*B).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String((j?2*i-3:2*i)+carry).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "r4": "String((A+B)*10).replace(/0+$/,'').replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(2*i-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "es": "String(p+q+carry).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "ss": "String(p+q).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
@@ -127,7 +133,7 @@
      "answer": "n"
     }
    ],
-   "explain": "Жауабы: {r1}.",
+   "explain": "Алдыңғы сандарды көбейтеміз: {xs} · {ys} = {pr}. Көрсеткіштерді қосамыз: {u} + {w} = {s}. Стандарт түрге келтірсек: {ms} · 10{ns}.",
    "mistakes": [
     {
      "field": 0,
@@ -151,7 +157,7 @@
     "{r4} м²"
    ],
    "answerIndex": "0",
-   "explain": "S = ұзындық · ен = {r1} м²."
+   "explain": "S = ({l1}) · ({l2}): алдыңғы сандарды көбейтіп, көрсеткіштерді қосамыз. S = {r1} м²."
   }
  ]
 }
