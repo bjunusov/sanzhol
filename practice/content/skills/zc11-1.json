@@ -1,0 +1,271 @@
+{
+ "id": "zc11-1",
+ "title": "||x|±a|=b қабаттасқан теңдеуін шешу",
+ "source": "zc11-1 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "k": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "pv": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "qv": {
+   "int": [
+    1,
+    16
+   ]
+  },
+  "pl": {
+   "pick": [
+    2.5,
+    3.8,
+    1.5,
+    4.2,
+    6.4,
+    0.7,
+    2.8,
+    5.6
+   ]
+  },
+  "big": {
+   "pick": [
+    8,
+    12.5,
+    9.5,
+    21.2,
+    14,
+    17.5,
+    10.3
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "tt": {
+   "int": [
+    1,
+    14
+   ]
+  },
+  "ax": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "mx": {
+   "pick": [
+    1.6,
+    2.4,
+    1.2,
+    3.5,
+    0.8,
+    2.8
+   ]
+  },
+  "my": {
+   "pick": [
+    4.4,
+    5.2,
+    3.6,
+    6.8,
+    7.4
+   ]
+  },
+  "sq": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "ds": {
+   "pick": [
+    2,
+    4,
+    5
+   ]
+  },
+  "wn": {
+   "int": [
+    1,
+    4
+   ]
+  }
+ },
+ "where": [
+  "pv!==qv||Math.random()<0.7",
+  "!(k===2&&pv===5&&qv===3)&&!(k===2&&pv===2&&qv===3)&&!(pv===1&&qv===3)&&!(pv===6&&qv===11)",
+  "(pv>qv?pv-qv:0)%1===0",
+  "(pv+qv)%k===0||(2*(pv+qv))%k===0",
+  "(Math.abs(pv-qv)*2)%k===0",
+  "tt!==c",
+  "((tt-c)%ax===0&&tt>c)||tt<c",
+  "my>mx",
+  "wn<ds"
+ ],
+ "derive": {
+  "S": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*1e4)/1e4).replace('.',',')",
+  "F": "(v)=>{if(Math.abs(v*100-Math.round(v*100))<1e-7)return S(v);for(let d=3;d<=200;d++){const n=v*d;if(Math.abs(n-Math.round(n))<1e-7)return (v<0?'−':'')+'('+Math.abs(Math.round(n))+'/'+d+')';}return S(v)}",
+  "G": "(v)=>v>0?' + '+S(v):v<0?' − '+S(-v):''",
+  "L": "(a,b)=>(a===1?'x':a===-1?'−x':S(a)+'x')+G(b)",
+  "K": "(a)=>a===1?'x':S(a)+'x'",
+  "U": "(l)=>[...l].sort((p,q)=>p-q).filter((v,i,s)=>!i||Math.abs(v-s[i-1])>1e-7)",
+  "SET": "(l)=>l.length?U(l).map(F).join('; '):'түбірі жоқ'",
+  "SUM": "(l)=>U(l).reduce((s,v)=>s+v,0)",
+  "MK": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const seen=new Set([key]);const pool=[];for(const c of cands.map(c=>[Math.random()-(c[2]===2?10:c[2]?0.6:0),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])){if(!seen.has(c[0])){seen.add(c[0]);pool.push(c)}}let t=pool.slice(0,3);const k=val(key);if(!nofill&&k!==null&&pool.every(c=>val(c[0])!==null||!/\\d/.test(c[0]))){const pos=k>=0&&pool.every(c=>!(val(c[0])<0));const nums=pool.filter(c=>val(c[0])!==null);const lo=nums.filter(c=>val(c[0])<k),hi=nums.filter(c=>val(c[0])>k);for(const d of [1,2,3,4].sort(()=>Math.random()-0.5)){for(const [side,v] of [[lo,k-d],[hi,k+d]]){const str=F(v);if((v>=0||!pos)&&!seen.has(str)){seen.add(str);side.push([str,''])}}}const r=Math.min(lo.length,Math.floor(Math.random()*4));t=[...lo.slice(0,r),...hi.slice(0,3-r)];if(t.length<3)t=[...t,...lo.slice(r)].slice(0,3)}while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "PM": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const k=val(key);if(k===null||k===0||(k>0&&!cands.some(c=>val(c[0])<0)))return MK(key,cands,nofill);const shuf=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);const A=(c)=>Math.abs(val(c[0]));const K0=Math.abs(k);const neg=F(-k);const negC=cands.find(c=>c[0]===neg)||[neg,'Таңбаны тексер.'];const forced=cands.filter(c=>c[2]===2&&c[0]!==key);let base=shuf(cands.filter(c=>c[2]!==2&&val(c[0])!==null));if(!nofill)base=base.concat(shuf([1,2,3,4,5,6]).flatMap(d=>shuf([k+d,k-d])).map(v=>[F(v),'']));const abs=[K0,0,...forced.map(A)];base=base.filter(c=>{if(abs.some(b=>Math.abs(A(c)-b)<1e-9))return false;abs.push(A(c));return true});const take=(n)=>{const hi=base.filter(c=>A(c)>K0),lo=base.filter(c=>A(c)<K0);const nh=Math.floor(Math.random()*(n+1));let t=[...hi.slice(0,nh),...lo.slice(0,n-nh)];if(t.length<n)t=[...t,...base.filter(c=>!t.includes(c))].slice(0,n);return t};const two=(c)=>c?[c,[F(-val(c[0])),c[1]]]:[];const r=Math.random();const slots=3-forced.length;let t;if(slots===3)t=r<0.34?[negC,...two(take(1)[0])]:r<0.54?[negC,...take(2)]:r<0.74?(()=>{const a=take(2);return [...two(a[0]),...a.slice(1)]})():take(3);else t=r<0.35?[negC,...take(1)]:r<0.7?two(take(1)[0]):take(2);t=[...forced,...t];const seen=new Set([key]);t=t.filter(c=>!seen.has(c[0])&&seen.add(c[0])).slice(0,3);while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "a": "pv",
+  "b": "qv",
+  "u": "[...new Set([a+b,a-b])].filter(v=>v>=0)",
+  "roots": "U(u.flatMap(v=>[v/k,-v/k]))",
+  "ins": "'|'+K(k)+'|'",
+  "e": "'|'+(k===1?'|x|':'|'+K(k)+'|')+' − '+a+'| = '+b",
+  "e1": "k===1?'||x| − '+a+'| = '+b:'||'+K(k)+'| − '+a+'| = '+b",
+  "R": "(l)=>U(l.flatMap(v=>[v,-v]))",
+  "key": "SET(roots)",
+  "A": "MK(key,[[SET(R([(a+b)/k])),'Сыртқы модульден −'+b+' жағдайы да шығады.',a>b],[SET(roots.filter(v=>v>0)),'|x| модулінен екі таңбалы түбір шығады.',1],[SET(R([Math.abs(a-b)/k])),'Сыртқы модульден +'+b+' жағдайы да шығады.'],[SET(R([(a+b)/k,Math.abs(a-b)/k])),'Ішкі модуль теріс санға тең бола алмайды.',b>=a],[SET(R(u.map(v=>v+1))),'Есептеуді тексер.'],[SET(R(u)),'Соңында коэффициентке бөлуді ұмытпа.',k>1],[SET(R([a/k,b/k])),'Алдымен |x| модуліне қатысты өрнектің мәнін тап.',1]])",
+  "vals": "'|'+K(k)+'| = '+u.join(' не ')",
+  "n": "String(roots.length)",
+  "pn": "pl",
+  "bg": "big",
+  "up": "Math.round((big-pl)*100)/100",
+  "up2": "Math.round((big+pl)*100)/100",
+  "B": "PM(S(-up*up),[[S(up*up),'Түбірлер қарама-қарсы таңбалы, көбейтіндісі теріс.',1],['0','Түбірлерді қоспай, көбейту керек.'],[S(-up2*up2),'|x| теріс санға тең бола алмайды, ал азайтуды тексер.',1],[S(up2*up2),'|x| мәнін табу үшін азайту керек.'],[S(-2*up),'Қосынды емес, көбейтінді керек.'],[S(2*up),'Қосынды емес, көбейтінді керек.'],[S(-up),'Екі түбірді де көбейт.']])",
+  "up3": "Math.round((mx+my)*100)/100",
+  "mxf": "mx",
+  "C": "MK(SET(R([up3])),[[SET(R([up3,Math.round((my-mx)*100)/100])),'|x| теріс санға тең бола алмайды.',1],[SET([-up3]),'Модульден оң түбір де шығады.'],[SET([up3]),'Модульден теріс түбір де шығады.'],[SET(R([Math.round((my-mx)*100)/100])),'|x| мәнін табу үшін азайтылған санды қайта қос.',1],[SET([-up3,Math.round((my-mx)*100)/100]),'Түбірлер қарама-қарсы жұп болуы керек.'],[SET(R([my])),'Ішкі модульдегі санды ескер.']])",
+  "T": "tt",
+  "d2": "2*tt+d",
+  "inx": "'|'+c+' + |'+K(ax)+'||'",
+  "nat": "tt>c?S((tt-c)/ax):'түбірі жоқ'",
+  "concl": "tt>c?'|'+ax+'x| = '+(tt-c)+', натурал түбірі x = '+nat+'.':'|'+ax+'x| теріс бола алмайды, түбірі жоқ.'",
+  "D": "MK(nat,[[tt>c?'түбірі жоқ':S(c-tt),tt>c?'Модуль мәні оң шықты, түбір бар.':'Модуль теріс санға тең бола алмайды.',1],[S(tt+c),'Модульді ашқанда '+c+' санын азайту керек.',1],[S(tt),'Модуль ішіндегі өрнектен x мәнін тап.',1],[S(Math.abs(tt-c)),'Соңында коэффициентке бөл.'],[S(2*tt),'Ұқсас модульдерді жинағанда 2-ге бөл.'],[S(d),'Модульдерді бір жаққа жинап шеш.'],[S(tt+d),'Модульдерді бір жаққа жинап шеш.']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e1}",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "Сыртқы модульді ашамыз: {vals} (теріс мән болмайды). Түбірлері: {key}."
+  },
+  {
+   "type": "text",
+   "text": "{e1} теңдеуінің неше түбірі бар?",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "roots.length-1",
+   "shuffle": false,
+   "explain": "Түбірлері: {key}.",
+   "hints": [
+    "Барлық жағдайды қарастыр.",
+    "Барлық жағдайды қарастыр, теріс мәнді алып таста.",
+    "Барлық жағдайды қайта тексер.",
+    "Ішкі модуль теріс санға тең бола алмайды."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "||x| + {pn}| = {bg} теңдеуінің түбірлерінің көбейтіндісін табыңыз.",
+   "options": [
+    "{B.o.0}",
+    "{B.o.1}",
+    "{B.o.2}",
+    "{B.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h.1}",
+    "{B.h.2}",
+    "{B.h.3}"
+   ],
+   "explain": "|x| + {pn} = {bg}, сондықтан |x| = {up}. Түбірлері −{up} және {up}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: ||x| − {mxf}| = {my}",
+   "options": [
+    "{C.o.0}",
+    "{C.o.1}",
+    "{C.o.2}",
+    "{C.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{C.h.1}",
+    "{C.h.2}",
+    "{C.h.3}"
+   ],
+   "explain": "|x| − {mxf} = {my} не −{my}. |x| теріс болмайды, сондықтан |x| = {up3}."
+  },
+  {
+   "type": "text",
+   "text": "|{c} + |{ax}x|| + {d} = {d2} − |{c} + |{ax}x|| теңдеуінің натурал түбірін табыңыз.",
+   "options": [
+    "{D.o.0}",
+    "{D.o.1}",
+    "{D.o.2}",
+    "{D.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{D.h.1}",
+    "{D.h.2}",
+    "{D.h.3}"
+   ],
+   "explain": "Модульдерді бір жаққа жинаймыз: 2·|{c} + |{ax}x|| = {d2} − {d}, яғни {c} + |{ax}x| = {tt}. {concl}"
+  },
+  {
+   "type": "number",
+   "text": "||x| − {a}| = {b} теңдеуінің ең үлкен түбірін табыңыз.",
+   "fields": [
+    {
+     "answer": "a+b"
+    }
+   ],
+   "explain": "|x| − {a} = ±{b}. Ең үлкен |x| = {a} + {b}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(a-b)",
+     "msg": "Бұл кіші түбір. |x| үшін үлкен мәнді ал."
+    }
+   ]
+  }
+ ]
+}

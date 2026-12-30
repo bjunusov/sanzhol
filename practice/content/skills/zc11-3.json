@@ -1,0 +1,168 @@
+{
+ "id": "zc11-3",
+ "title": "Қабаттасқан модульді теңдеудің оң не теріс түбірлерімен жұмыс",
+ "source": "zc11-3 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "h": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    11
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "sw": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "sg": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "zz": {
+   "pick": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const r=[c+d,c-d].filter(k=>k>0).flatMap(k=>[h+k,h-k]);return r.every(x=>x!==0)&&r.some(x=>x>0)&&r.some(x=>x<0)})()",
+  "c!==d"
+ ],
+ "derive": {
+  "S": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*1e4)/1e4).replace('.',',')",
+  "F": "(v)=>{if(Math.abs(v*100-Math.round(v*100))<1e-7)return S(v);for(let d=3;d<=200;d++){const n=v*d;if(Math.abs(n-Math.round(n))<1e-7)return (v<0?'−':'')+'('+Math.abs(Math.round(n))+'/'+d+')';}return S(v)}",
+  "G": "(v)=>v>0?' + '+S(v):v<0?' − '+S(-v):''",
+  "L": "(a,b)=>(a===1?'x':a===-1?'−x':S(a)+'x')+G(b)",
+  "K": "(a)=>a===1?'x':S(a)+'x'",
+  "U": "(l)=>[...l].sort((p,q)=>p-q).filter((v,i,s)=>!i||Math.abs(v-s[i-1])>1e-7)",
+  "SET": "(l)=>l.length?U(l).map(F).join('; '):'түбірі жоқ'",
+  "SUM": "(l)=>U(l).reduce((s,v)=>s+v,0)",
+  "MK": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const seen=new Set([key]);const pool=[];for(const c of cands.map(c=>[Math.random()-(c[2]===2?10:c[2]?0.6:0),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])){if(!seen.has(c[0])){seen.add(c[0]);pool.push(c)}}let t=pool.slice(0,3);const k=val(key);if(!nofill&&k!==null&&pool.every(c=>val(c[0])!==null||!/\\d/.test(c[0]))){const pos=k>=0&&pool.every(c=>!(val(c[0])<0));const nums=pool.filter(c=>val(c[0])!==null);const lo=nums.filter(c=>val(c[0])<k),hi=nums.filter(c=>val(c[0])>k);for(const d of [1,2,3,4].sort(()=>Math.random()-0.5)){for(const [side,v] of [[lo,k-d],[hi,k+d]]){const str=F(v);if((v>=0||!pos)&&!seen.has(str)){seen.add(str);side.push([str,''])}}}const r=Math.min(lo.length,Math.floor(Math.random()*4));t=[...lo.slice(0,r),...hi.slice(0,3-r)];if(t.length<3)t=[...t,...lo.slice(r)].slice(0,3)}while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "PM": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const k=val(key);if(k===null||k===0||(k>0&&!cands.some(c=>val(c[0])<0)))return MK(key,cands,nofill);const shuf=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);const A=(c)=>Math.abs(val(c[0]));const K0=Math.abs(k);const neg=F(-k);const negC=cands.find(c=>c[0]===neg)||[neg,'Таңбаны тексер.'];const forced=cands.filter(c=>c[2]===2&&c[0]!==key);let base=shuf(cands.filter(c=>c[2]!==2&&val(c[0])!==null));if(!nofill)base=base.concat(shuf([1,2,3,4,5,6]).flatMap(d=>shuf([k+d,k-d])).map(v=>[F(v),'']));const abs=[K0,0,...forced.map(A)];base=base.filter(c=>{if(abs.some(b=>Math.abs(A(c)-b)<1e-9))return false;abs.push(A(c));return true});const take=(n)=>{const hi=base.filter(c=>A(c)>K0),lo=base.filter(c=>A(c)<K0);const nh=Math.floor(Math.random()*(n+1));let t=[...hi.slice(0,nh),...lo.slice(0,n-nh)];if(t.length<n)t=[...t,...base.filter(c=>!t.includes(c))].slice(0,n);return t};const two=(c)=>c?[c,[F(-val(c[0])),c[1]]]:[];const r=Math.random();const slots=3-forced.length;let t;if(slots===3)t=r<0.34?[negC,...two(take(1)[0])]:r<0.54?[negC,...take(2)]:r<0.74?(()=>{const a=take(2);return [...two(a[0]),...a.slice(1)]})():take(3);else t=r<0.35?[negC,...take(1)]:r<0.7?two(take(1)[0]):take(2);t=[...forced,...t];const seen=new Set([key]);t=t.filter(c=>!seen.has(c[0])&&seen.add(c[0])).slice(0,3);while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "roots": "U([c+d,c-d].filter(k=>k>0).flatMap(k=>[h+k,h-k]))",
+  "lst": "SET(roots)",
+  "vin": "sg?(h>0?h+' − x':'−x − '+(-h)):'x'+G(-h)",
+  "e": "sw?'|'+c+' − |'+vin+'|| + '+m+' = '+(m+d):'||'+vin+'| − '+c+'| = '+d",
+  "h0": "zz?Math.sign(h)*(c+d+Math.abs(h)):h",
+  "vin0": "sg?(h0>0?h0+' − x':'−x − '+(-h0)):'x'+G(-h0)",
+  "e0": "sw?'|'+c+' − |'+vin0+'|| + '+m+' = '+(m+d):'||'+vin0+'| − '+c+'| = '+d",
+  "roots0": "U([c+d,c-d].filter(k=>k>0).flatMap(k=>[h0+k,h0-k]))",
+  "why0": "'Түбірлері: '+SET(roots0)",
+  "nn0": "roots0.filter(x=>x<0).length",
+  "np0": "roots0.filter(x=>x>0).length",
+  "neg": "roots.filter(x=>x<0)",
+  "pos": "roots.filter(x=>x>0)",
+  "sn": "SUM(neg)",
+  "sp": "SUM(pos)",
+  "nn": "neg.length",
+  "np": "pos.length",
+  "A": "PM(S(sn),[[S(-sn),'Теріс түбірлердің қосындысы теріс болады.',1],[S(SUM(roots)),'Тек теріс түбірлерді қос.',1],[S(sp),'Оң емес, теріс түбірлерді қос.',1],[S(neg[0]),'Барлық теріс түбірді қос.',neg.length>1],[S(sn+2*h),'Модуль ішіндегі санның таңбасын тексер.'],[S(sn-2),'Есептеуді тексер.'],[S(-sp),'Теріс түбірлерді дұрыс таңда.']])",
+  "why": "'Түбірлері: '+lst"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e0} теңдеуінің неше теріс түбірі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "nn0",
+   "shuffle": false,
+   "explain": "{why0}. Олардың теріс болатындарын санаймыз."
+  },
+  {
+   "type": "text",
+   "text": "{e0} теңдеуінің неше оң түбірі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "np0",
+   "shuffle": false,
+   "explain": "{why0}. Олардың оң болатындарын санаймыз."
+  },
+  {
+   "type": "number",
+   "text": "{e} теңдеуінің оң түбірлерінің қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "sp"
+    }
+   ],
+   "explain": "{why}. Тек оң түбірлерді қосамыз.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "SUM(roots)",
+     "msg": "Теріс түбірлерді қоспа."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{e} теңдеуінің теріс түбірлерінің қосындысын табыңыз.",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "{why}. Тек теріс түбірлерді қосамыз."
+  }
+ ]
+}

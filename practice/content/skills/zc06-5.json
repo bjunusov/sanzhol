@@ -1,0 +1,114 @@
+{
+ "id": "zc06-5",
+ "title": "Модуль тек сандарда болатын сызықтық теңдеуді шешу",
+ "source": "ZX модуль: Модуль тек сандарда болатын сызықтық теңдеуді шешу",
+ "params": {
+  "seed": {
+   "int": [
+    0,
+    9999999
+   ]
+  }
+ },
+ "derive": {
+  "H": "((seed)=>{\n  let s = (seed * 2654435761 + 12345) >>> 0;\n  const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };\n  const I = (a, b) => a + Math.floor(rnd() * (b - a + 1));\n  const P = (arr) => arr[I(0, arr.length - 1)];\n  const SH = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = I(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };\n  const G = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = G(n, d); return [n / g || 0, d / g]; };\n  const D = (x) => R(Math.round(x * 1000), 1000);\n  const add = (p, q) => R(p[0] * q[1] + q[0] * p[1], p[1] * q[1]);\n  const neg = (p) => R(-p[0], p[1]);\n  const sub = (p, q) => add(p, neg(q));\n  const mul = (p, q) => R(p[0] * q[0], p[1] * q[1]);\n  const div = (p, q) => R(p[0] * q[1], p[1] * q[0]);\n  const val = (p) => p[0] / p[1];\n  const short = (p) => 100 % p[1] === 0;\n  const clean = (p) => short(p) || p[1] <= 12;\n  const F = (p) => {\n    const sg = p[0] < 0 ? \"−\" : \"\", n = Math.abs(p[0]), d = p[1];\n    if (d === 1) return sg + n;\n    if (100 % d === 0) return sg + String(n / d).replace(\".\", \",\");\n    const w = Math.floor(n / d);\n    return sg + (w ? w : \"\") + \"(\" + (n - w * d) + \"/\" + d + \")\";\n  };\n  const N = (x) => { const r = Math.round(x * 10000) / 10000; return (r < 0 ? \"−\" : \"\") + String(Math.abs(r)).replace(\".\", \",\"); };\n  const br = (t) => (t[0] === \"−\" ? \"(\" + t + \")\" : t);\n  const term = (a, first) => (a[0] < 0 ? \"−\" : first ? \"\" : \"+\") + (a[1] === 1 && Math.abs(a[0]) === 1 ? \"\" : F([Math.abs(a[0]), a[1]])) + \"x\";\n  const cst = (b, first) => (b[0] === 0 && !first ? \"\" : (b[0] < 0 ? \"−\" : first ? \"\" : \"+\") + F([Math.abs(b[0]), b[1]]));\n  // a·x+b written either way round\n  const lin = (a, b, rev) => (rev && b[0] !== 0 ? cst(b, true) + term(a, false) : term(a, true) + cst(b, false));\n  // roots of |a·x+b| = m, ascending\n  const roots = (a, b, m) => { const r = [div(sub(m, b), a), div(sub(neg(m), b), a)]; return val(r[0]) < val(r[1]) ? r : [r[1], r[0]]; };\n  const set = (r) => r.map(F).join(\"; \");\n  const distinct = (a) => new Set(a).size === a.length;\n  const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map((p) => [x, ...p])));\n;return (function(){const ASIMPLE=[1,1,2,2,3,4,5,-1,-2,-3];function solveText(inr, a, b, m) {\n  const x1 = div(sub(m, b), a), x2 = div(sub(neg(m), b), a);\n  return inr + \" = \" + F(m) + \" немесе \" + inr + \" = \" + F(neg(m)) + \". Түбірлері: \" + set(roots(a, b, m)) + \".\";\n};function pickEq(as, maxm, ok) {\n  for (let i = 0; i < 4000; i++) {\n    const a = D(P(as)), b = D(P([-1, 1]) * I(1, 12)), m = D(I(1, maxm));\n    const r = roots(a, b, m);\n    if (!r.every(clean)) continue;\n    const q = { a, b, m, r, rev: P([0, 0, 1]) };\n    if (!ok || ok(q)) return q;\n  }\n  throw new Error(\"no equation\");\n};function gridSets(q, w) {\n  const f = (b, m) => set(roots(q.a, b, m));\n  return { o0: f(q.b, q.m), o1: f(neg(q.b), q.m), o2: f(q.b, w), o3: f(neg(q.b), w) };\n};\n  const xs = P([\"x\", \"y\", \"a\", \"m\"]);\n  const pm = (x) => (x < 0 ? \"−\" + N(-x) : N(x));\n  // |−k|·x = −n : (−(1/q)) ,  |−k|·x = |n| − d\n  const small = I(0, 1);\n  let k, x, q, lhs, A;\n  do { k = P([I(11, 95) / 10, I(101, 499) / 100]); x = P([2, 3, 4, 5, 0.5, 1.5, 2.5, 6, 8]); q = P([2, 4, 5]); } while (Math.abs(k * x / q * 1000 - Math.round(k * x / q * 1000)) > 1e-6);\n  const n = Math.round(k * x / q * 1000) / 1000;\n  A = { eq: \"|−\" + N(k) + \"|·\" + xs + \" = −\" + N(n) + \" : (−(1/\" + q + \"))\", v: x, w: n / k / q < 0.001 ? -1 : Math.round((n / q / k) * 100) / 100, x: xs, ex: \"|−\" + N(k) + \"| = \" + N(k) + \". Оң жағы: −\" + N(n) + \" : (−(1/\" + q + \")) = \" + N(k * x) + \". \" + xs + \" = \" + N(k * x) + \" : \" + N(k) + \" = \" + N(x) + \".\" };\n  // tiny coefficient\n  const c = P([0.012, 0.018, 0.024, 0.036, 0.015, 0.025, 0.004, 0.006]), ans = P([100, 200, 300, 400, 500, 50, 250]);\n  const prod = Math.round(c * ans * 1000) / 1000, sm = I(11, 49) / 10, lg = Math.round((prod + sm) * 1000) / 1000;\n  const Bq = { eq: \"|−\" + N(c) + \"|·\" + xs + \" = |−\" + N(lg) + \"| − \" + N(sm), v: ans, w: Math.round(((lg + sm) / c) * 100) / 100, x: xs, ex: \"|−\" + N(c) + \"| = \" + N(c) + \", |−\" + N(lg) + \"| = \" + N(lg) + \". \" + N(c) + \"·\" + xs + \" = \" + N(prod) + \", \" + xs + \" = \" + N(prod) + \" : \" + N(c) + \" = \" + ans + \".\" };\n  // x = |A−B| : (p/10 − (−(1/s) + t))\n  let s, t, den, a1, a2, res;\n  for (;;) {\n    s = P([2, 4, 5]); t = P([1, 2]); const p = P([1, 3, 7, 9, 11, 13]); const g = p / 20;\n    den = Math.round((g - (t - 1 / s)) * 1000) / 1000; res = P([4, 5, 8, 10, 12, 15, 16, 18, 20]);\n    const top = den * res;\n    a2 = I(1101, 2999) / 100; a1 = Math.round((a2 + top) * 100) / 100;\n    if (den > 0 && Math.abs(top * 100 - Math.round(top * 100)) < 1e-6 && top > 0) {\n      lhs = \"(\" + p + \"/20) − (−(1/\" + s + \") + \" + t + \")\";\n      break;\n    }\n  }\n  const Cq = { eq: xs + \" = |\" + N(a2) + \" − \" + N(a1) + \"| : (\" + lhs + \")\", v: res, x: xs, ex: \"|\" + N(a2) + \" − \" + N(a1) + \"| = \" + N(a1 - a2) + \". Жақшаның мәні: \" + lhs + \" = \" + N(den) + \". \" + xs + \" = \" + N(a1 - a2) + \" : \" + N(den) + \" = \" + res + \".\" };\n  // a·x − (|−m| − |−n|) = c\n  let ka, xv, m1, m2, rhs;\n  for (;;) {\n    ka = I(2, 6); xv = I(11, 39) / 10; m1 = I(21, 99) / 10; m2 = I(11, 49) / 10;\n    rhs = Math.round((ka * xv - (m1 - m2)) * 10) / 10;\n    if (m1 > m2 && rhs > 0) break;\n  }\n  const wv = Math.round(((rhs + m1 + m2) / ka) * 100) / 100;\n  const Eq = { eq: ka + xs + \" − (|−\" + N(m1) + \"| − |−\" + N(m2) + \"|) = \" + N(rhs), v: xv, w: wv, x: xs, ex: \"Жақшаның мәні: \" + N(m1) + \" − \" + N(m2) + \" = \" + N(m1 - m2) + \". \" + ka + xs + \" = \" + N(rhs) + \" + \" + N(m1 - m2) + \" = \" + N(rhs + m1 - m2) + \", \" + xs + \" = \" + N(xv) + \".\" };\n  // p − b·x = −c·x − |−d|\n  let p, b, cc, d, sol;\n  for (;;) {\n    b = I(3, 9); cc = I(1, b - 1); sol = I(2, 40); d = I(3, 40); p = b * sol - cc * sol - d;\n    if (p > 0) break;\n  }\n  const cx = (v) => (v === 1 ? \"\" : v) + xs;\n  const Gq = { eq: p + \" − \" + cx(b) + \" = −\" + cx(cc) + \" − |−\" + d + \"|\", v: sol, w: Math.abs(p - d) / (b - cc), x: xs, ex: \"|−\" + d + \"| = \" + d + \". \" + p + \" + \" + d + \" = \" + cx(b) + \" − \" + cx(cc) + \", \" + (p + d) + \" = \" + cx(b - cc) + \", \" + xs + \" = \" + sol + \".\" };\n  // signed answer: |−a|·x = −b  or |a|·x = |−b|  or −|−a|·x = b\n  let ca, root, step;\n  ca = I(2, 9); root = P([-1, -1, 1]) * P([I(2, 9), I(1, 9) + 0.5]);\n  const rv = Math.round(Math.abs(ca * root) * 10) / 10;\n  const form = root < 0 ? P([0, 1]) : P([2, 3]);\n  const eqs = [\"|−\" + ca + \"|·\" + xs + \" = −\" + N(rv), \"−|−\" + ca + \"|·\" + xs + \" = |−\" + N(rv) + \"|\", \"|−\" + ca + \"|·\" + xs + \" = |−\" + N(rv) + \"|\", \"−|−\" + ca + \"|·\" + xs + \" = −\" + N(rv)][form];\n  const other = P([Math.round((rv - ca) * 10) / 10, rv + ca, Math.round(rv * ca * 10) / 10]);\n  const ar = Math.abs(root), r1 = (n) => Math.round(n * 10) / 10;\n  const cands = [Math.abs(r1(rv - ca)), rv + ca, r1(rv * ca), r1(ar - 1), r1(ar / ca), r1(ar - 0.5), ar + 1];\n  const less = I(0, 1), side = cands.filter((n) => n > 0 && (less ? n < ar : n > ar));\n  const ow = side.length ? P(side) : Math.abs(other) && Math.abs(other) !== ar ? Math.abs(other) : rv + ca;\n  const Hq = { eq: eqs, o0: pm(root), o1: pm(-root), o2: pm(ow), o3: pm(-ow), x: xs, ex: \"Модульдерді есептесек, \" + (form === 1 || form === 3 ? \"коэффициент −\" + ca : \"коэффициент \" + ca) + \" болады. Оң жағын осы коэффициентке бөлеміз: \" + xs + \" = \" + pm(root) + \".\" };\n  return { A, B: Bq, C: Cq, D: Eq, E: Gq, F: Hq };\n})();})(seed)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {H.A.eq}",
+   "fields": [
+    {
+     "answer": "H.A.v"
+    }
+   ],
+   "explain": "{H.A.ex}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.A.w",
+     "msg": "Бөлшекке бөлу — кері санға көбейту."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {H.B.eq}",
+   "fields": [
+    {
+     "answer": "H.B.v"
+    }
+   ],
+   "explain": "{H.B.ex}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.B.w",
+     "msg": "Модульден кейінгі санды азайту керек, қосу емес."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз:\n{H.C.eq}",
+   "fields": [
+    {
+     "answer": "H.C.v"
+    }
+   ],
+   "explain": "{H.C.ex}"
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {H.D.eq}",
+   "fields": [
+    {
+     "answer": "H.D.v"
+    }
+   ],
+   "explain": "{H.D.ex}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.D.w",
+     "msg": "Жақшаның ішінде модульдердің айырмасы тұр."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {H.E.eq}",
+   "fields": [
+    {
+     "answer": "H.E.v"
+    }
+   ],
+   "explain": "{H.E.ex}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.E.w",
+     "msg": "Санды теңдеудің екінші жағына көшіргенде таңбасы өзгереді."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {H.F.eq}",
+   "options": [
+    "{H.F.o0}",
+    "{H.F.o1}",
+    "{H.F.o2}",
+    "{H.F.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Таңбаны тексеріңіз.",
+    "Коэффициентке бөлу керек.",
+    "Коэффициентке бөлу керек."
+   ],
+   "explain": "{H.F.ex}"
+  }
+ ]
+}

@@ -44,6 +44,8 @@ function unwrap(s) {
 const rich = (t) => stair(String(esc(t))
   // long expressions without spaces may wrap after + − = on a phone
   .replace(/\S{20,}/g, (s) => s.replace(/(?<=[\p{L}\d)²³])([+−=])/gu, "$1\u200B")))
+  // a short |x + 4| stays on one line
+  .replace(/\|[^|<>=]{1,12}\|/g, (s) => s.replace(/ /g, "\u00a0"))
   .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
   .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
   .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)

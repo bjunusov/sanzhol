@@ -1,0 +1,213 @@
+{
+ "id": "zf04-1",
+ "title": "Берілген шектен ең үлкен не ең кіші бүтін санды табу",
+ "source": "zf04-1 (Берілген шектен ең үлкен не ең кіші бүтін санды табу)",
+ "params": {
+  "q": {
+   "int": [
+    4,
+    12
+   ]
+  },
+  "d": {
+   "pick": [
+    64,
+    32,
+    48,
+    25,
+    16,
+    24
+   ]
+  },
+  "c": {
+   "pick": [
+    12.5,
+    2.5,
+    4.5,
+    7.5,
+    1.5
+   ]
+  },
+  "e": {
+   "pick": [
+    0.4,
+    0.5,
+    0.2,
+    2,
+    5
+   ]
+  },
+  "v": {
+   "int": [
+    5,
+    40
+   ]
+  },
+  "den": {
+   "pick": [
+    48,
+    24,
+    36,
+    12,
+    18
+   ]
+  },
+  "mm": {
+   "pick": [
+    90,
+    72,
+    144,
+    96,
+    120
+   ]
+  },
+  "e2": {
+   "pick": [
+    0.5,
+    0.2,
+    4,
+    8
+   ]
+  },
+  "a": {
+   "int": [
+    -25,
+    25
+   ]
+  },
+  "fr": {
+   "pick": [
+    0,
+    0,
+    0.2,
+    0.5,
+    0.8
+   ]
+  },
+  "rel": {
+   "pick": [
+    "<",
+    "≤",
+    ">",
+    "≥"
+   ]
+  },
+  "r": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "a!==0",
+  "Math.abs(q*c/e*10-Math.round(q*c/e*10))<1e-9 && q*c/e>3 && q*c/e<500",
+  "Math.abs(v*mm/den/e2*10-Math.round(v*mm/den/e2*10))<1e-9 && v*mm/den/e2<1000"
+ ],
+ "derive": {
+  "nf": "(v)=>String(Math.round(v*1000)/1000).replace('.',',').replace('-','−')",
+  "par": "(v)=>v<0?'('+nf(v)+')':nf(v)",
+  "E": "(terms)=>{let s='';for(const [c,v] of terms){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(v&&Math.abs(a-1)<1e-9)?v:nf(a)+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}",
+  "maxI": "(t,s)=>s?Math.ceil(t-1e-9)-1:Math.floor(t+1e-9)",
+  "minI": "(t,s)=>s?Math.floor(t+1e-9)+1:Math.ceil(t-1e-9)",
+  "SUM": "(a,b)=>a>b?0:(a+b)*(b-a+1)/2",
+  "PROD": "(a,b)=>{let p=1;for(let i=a;i<=b;i++)p*=i;return p===0?0:p}",
+  "lst": "(a,b)=>{const x=[];for(let i=a;i<=b;i++)x.push(nf(i));return x.length>8?x.slice(0,3).join('; ')+'; …; '+x.slice(-2).join('; '):x.join('; ')}",
+  "qt": "(n,d)=>Number.isInteger(n*100/d)?nf(n/d):'('+nf(n)+'/'+d+')'",
+  "FL": "(r)=>({'<':'>','≤':'≥','>':'<','≥':'≤'})[r]",
+  "W": "(k,c,r,step,mn)=>{const rd=x=>Math.round(x*1000)/1000+0;k=rd(k);const seen=new Set([k]);const lo=[],hi=[];for(const [v,m] of c.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])){const u=rd(v);if(!Number.isFinite(u)||seen.has(u)||(mn!==null&&u<mn))continue;seen.add(u);(u<k?lo:hi).push([u,m])}const add=(arr,dir,n)=>{for(let i=1;arr.length<n&&i<60;i++){const u=rd(k+dir*i*step);if(seen.has(u)||(mn!==null&&u<mn))continue;seen.add(u);arr.push([u,''])}};add(lo,-1,r);const nl=Math.min(r,lo.length);add(hi,1,3-nl);return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+  "A": "q*d",
+  "V": "Math.round(q*c/e*1000)/1000",
+  "cs": "nf(c)",
+  "es": "nf(e)",
+  "AN": "maxI(V,true)",
+  "Awhy": "Number.isInteger(V)?'Қатаң теңсіздік, сондықтан ең үлкен натурал мән '+AN+'.':'Бұл саннан кіші ең үлкен натурал сан: '+AN+'.'",
+  "B1": "v*den",
+  "V2": "Math.round(v*mm/den/e2*1000)/1000",
+  "e2s": "nf(e2)",
+  "V3": "Math.round(v*mm/den/e2*1000)/1000",
+  "V3s": "nf(V3)",
+  "Bk": "maxI(V3,true)",
+  "Bww": "W(Bk,[[maxI(V3,true)+1,'Шекара санның шешімге кіретін-кірмейтінін таңбаға қарап тексеріңіз.'],[maxI(V3,true)-1,''],[maxI(v*mm*e2/den,true),'Ондық бөлшекке бөлуді тексеріңіз.'],[maxI(v*mm/den,true),'Соңғы бөлуді орындауды ұмытпаңыз.'],[Math.round(V3)+4,'']],r,1,1)",
+  "Bw1": "Bww[0][0]",
+  "Bh1": "Bww[0][1]",
+  "Bw2": "Bww[1][0]",
+  "Bh2": "Bww[1][1]",
+  "Bw3": "Bww[2][0]",
+  "Bh3": "Bww[2][1]",
+  "t": "a+fr",
+  "ts": "nf(Math.round((a+fr)*10)/10)",
+  "up": "rel==='<'||rel==='≤'",
+  "strict": "rel==='<'||rel==='>'",
+  "word": "up?'ең үлкен':'ең кіші'",
+  "sign": "(rel==='<'||rel==='≤')?-1:1",
+  "why": "(rel==='<'||rel==='≤')?'кіші':'үлкен'",
+  "note": "(rel==='≤'||rel==='≥')?' (немесе оған тең)':''",
+  "Ck": "up?maxI(t,strict):minI(t,strict)",
+  "Cww": "W(Ck,[[Ck+1,'Шекара санның шешімге кіретін-кірмейтінін таңбаға қарап тексеріңіз.'],[Ck-1,'Шекара санның шешімге кіретін-кірмейтінін таңбаға қарап тексеріңіз.'],[-Ck,'Теріс сандарда үлкен-кішіні сан түзуінен тексеріңіз.'],[0,'Шекараға ең жақын бүтін санды алыңыз.']],r,1,null)",
+  "Cw1": "Cww[0][0]",
+  "Ch1": "Cww[0][1]",
+  "Cw2": "Cww[1][0]",
+  "Ch2": "Cww[1][1]",
+  "Cw3": "Cww[2][0]",
+  "Ch3": "Cww[2][1]"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "m < ({A} : {d}) · {cs} : {es} болса, m-нің ең үлкен натурал мәні нешеге тең?",
+   "fields": [
+    {
+     "answer": "AN"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "AN+1",
+     "msg": "Шекара санның шешімге кіретін-кірмейтінін таңбаға қарап тексеріңіз."
+    },
+    {
+     "field": 0,
+     "answer": "maxI(q*c*e,true)",
+     "msg": "Ондық бөлшекке бөлуді тексеріңіз: бөлудің орнына көбейткен сияқтысыз."
+    }
+   ],
+   "explain": "Өрнектің мәні: {q} · {cs} : {es} = {V}. {Awhy}"
+  },
+  {
+   "type": "choice",
+   "text": "k < {B1} : {den} · {mm} : {den} : {e2s} болса, k-нің ең үлкен натурал мәні нешеге тең?",
+   "answer": "Bk",
+   "distractors": [
+    "Bw1",
+    "Bw2",
+    "Bw3"
+   ],
+   "hints": [
+    "{Bh1}",
+    "{Bh2}",
+    "{Bh3}"
+   ],
+   "explain": "Амалдарды солдан оңға қарай орындаймыз, нәтиже {V3s}. Одан кіші ең үлкен натурал сан {Bk}."
+  },
+  {
+   "type": "text",
+   "text": "x {rel} {ts} теңсіздігінің {word} бүтін шешімін табыңыз.",
+   "options": [
+    "{Ck}",
+    "{Cw1}",
+    "{Cw2}",
+    "{Cw3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Ch1}",
+    "{Ch2}",
+    "{Ch3}"
+   ],
+   "explain": "x саны шекарадан {why}{note} болуы керек, шекара: {ts}. Сұралған бүтін мән: {Ck}."
+  }
+ ]
+}

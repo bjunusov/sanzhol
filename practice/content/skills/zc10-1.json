@@ -1,0 +1,159 @@
+{
+ "id": "zc10-1",
+ "title": "Модульді теңдеу түбірлері жататын аралықты табу",
+ "source": "ZX модуль: Модульді теңдеу түбірлері жататын аралықты табу",
+ "params": {
+  "form": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "v": {
+   "pick": [
+    0.5,
+    1,
+    1.5,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "m": {
+   "pick": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "c": {
+   "pick": [
+    -9,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    2.3,
+    -4.5,
+    4.5
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "R": {
+   "pick": [
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "style": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "form!==3||(v*R/5*10===Math.round(v*R/5*10))",
+  "form===2||form===0||form===1||form===3",
+  "form!==2||(e-3*k+v)>0",
+  "(form!==0&&form!==1)||k*v-e>0",
+  "Math.abs((v-(form===3?0:c))/(form===2?1:m)*10-Math.round((v-(form===3?0:c))/(form===2?1:m)*10))<1e-6",
+  "Math.abs((-v-(form===3?0:c))/(form===2?1:m)*10-Math.round((-v-(form===3?0:c))/(form===2?1:m)*10))<1e-6"
+ ],
+ "derive": {
+  "L": "(()=>{ const M='−'; const r4=v=>Math.round(v*1e4)/1e4+0; const N=v=>{v=r4(v);return (v<0?M:'')+String(Math.abs(v)).replace('.',',')}; const P=v=>v<0?'('+N(v)+')':N(v); const dec=(v,k)=>Math.abs(v*10**k-Math.round(v*10**k))<1e-7; const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}; const Fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?N(n):(n<0?M:'')+'('+Math.abs(n)+'/'+d+')'}; const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]); const pick=a=>a[Math.floor(Math.random()*a.length)]; const tx=(m,v)=>(m===1?'':m===-1?M:N(m))+(v||'x'); const lin=(m,c,rev)=>rev&&c?N(c)+(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(Math.abs(m)))+'x':tx(m)+(c>0?' + '+N(c):c<0?' − '+N(-c):''); const bar=(m,c,rev)=>'|'+lin(m,c,rev)+'|'; const sg=c=>c<0?' − '+N(-c):' + '+N(c); const set=a=>[...new Set(a.map(r4))].sort((x,y)=>x-y).map(N).join('; '); const NS='Шешімі жоқ'; /* items: [[text,hint],...], the key first */ const mk=(items,ok)=>{const good=ok!==false&&items.length===4&&new Set(items.map(i=>i[0])).size===4;while(items.length<4)items.push(['?'+items.length,'']);return{o:items.map(i=>i[0]),h:items.map((i,j)=>j?i[1]||'':''),ok:good}}; /* first three different wrong items */ const four=(key,cands,ok)=>{const seen=new Set([key]),w=[];for(const c of cands){if(!seen.has(c[0])){seen.add(c[0]);w.push(c)}}return mk([[key,''],...w.slice(0,3)],ok&&w.length>=3)}; /* key + 3 of the other corners, with \"no solution\" always among the options */ const withNS=(key,corners,noSol,ok)=>{if(noSol){const c=sh([key,...corners]).slice(0,3);return mk([[NS,''],...c],ok)}return mk([key,...sh(corners).slice(0,2),[NS,'Модульдің мәні оң болса, түбірлер бар.']],ok)}; /* key is a positive number; choose 3 wrong values so that the key gets a random size rank */ const ranked=(key,cands,ok,n)=>{n=n||3;const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(v>0&&dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=sh(u.filter(x=>x[0]<key)),hi=sh(u.filter(x=>x[0]>key));let k=Math.floor(Math.random()*(n+1)),w=null;for(let t=0;t<=n&&!w;t++){const r=(k+t)%(n+1);if(lo.length>=r&&hi.length>=n-r)w=lo.slice(0,r).concat(hi.slice(0,n-r))}return w}; const rankS=(key,cands,ok)=>{const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=u.filter(x=>x[0]<key),hi=u.filter(x=>x[0]>key);const k=Math.floor(Math.random()*4);let w=null;for(let t=0;t<4&&!w;t++){const r=(k+t)%4;if(lo.length>=r&&hi.length>=3-r)w=lo.slice(0,r).concat(hi.slice(0,3-r))}return mk([[N(key),''],...(w||[]).map(x=>[N(x[0]),x[1]])],ok&&!!w)}; /* three wrong positive values for a choice question; the key gets a random size rank */ const wrong=(v,m)=>ranked(v,m.concat([[v-1,''],[v/2,''],[v-0.5,''],[v/4,''],[v-2,''],[v+1,''],[v*2,''],[v+2,''],[v/5,''],[v+0.5,'']]),true)||[[v+1,''],[v+2,''],[v+3,'']]; return{rankS,wrong,M,N,P,r4,dec,G,Fr,sh,pick,tx,lin,bar,sg,set,NS,mk,four,withNS,ranked}; })() ",
+  "mm": "form===2?1:m",
+  "cc": "form===3?0:c",
+  "r1": "L.r4((-v-cc)/mm)",
+  "r2": "L.r4((v-cc)/mm)",
+  "u": "L.bar(mm,cc)",
+  "Pn": "L.r4(v*7/R*5)",
+  "eq": "(()=>{if(form===0)return L.N(k*v-e)+' = '+k+u+' − '+e; if(form===1)return '−'+e+' + '+k+u+' = '+L.N(k*v-e); if(form===2)return e+' − '+k+'·(3 − '+u+') = '+(k===2?'':k-1)+u+' + '+L.N(e-3*k+v); return '('+L.N(L.r4(v*R/5))+'/'+u+') = ('+R+'/5)';})()",
+  "iv": "(()=>{const F=[[-30,30]]; const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const br=(a,b)=>style?L.N(a)+' < x < '+L.N(b):'('+L.N(a)+'; '+L.N(b)+')'; const lo=Math.ceil(r1)-1,hi=Math.floor(r2)+1; for(let tr=0;tr<200;tr++){ const pos=rnd(0,3),L0=lo-rnd(0,3),R0=hi+rnd(0,3); const list=[];list[pos]=[L0,R0]; let d=Math.floor(R0-r2)+1+rnd(0,1); for(let i=pos-1;i>=0;i--){list[i]=[L0-d,R0-d];d+=rnd(1,3)} d=Math.floor(r1-L0)+1+rnd(0,1); for(let i=pos+1;i<4;i++){list[i]=[L0+d,R0+d];d+=rnd(1,3)} const has=(p,x)=>x>p[0]&&x<p[1]; if(list.some((p,i)=>i!==pos&&((has(p,r1)&&has(p,r2))||[r1,r2].some(x=>x===p[0]||x===p[1]))))continue; const msg=p=>has(p,r1)?'Бұл аралыққа үлкен түбір кірмейді.':has(p,r2)?'Бұл аралыққа кіші түбір кірмейді.':'Екі түбірді де тауып, аралықпен салыстырыңыз.'; return L.mk([[br(L0,R0),''],...list.filter((p,i)=>i!==pos).map(p=>[br(p[0],p[1]),msg(p)])]); } return L.mk([['a','']],false);})()",
+  "st": "(()=>{return (form===3?'Пропорциядан ':'Модульді жалғыз қалдырамыз: ')+u+' = '+L.N(v)+', түбірлері '+L.N(r1)+' және '+L.N(r2)+'.';})()",
+  "A": "Math.floor(r1)-(Math.floor(c*7+e)%3===0?-1:1)-((e*3+k)%2)*0",
+  "cnt": "(e+k)%3",
+  "I2": "(()=>{const lo=Math.ceil(r1)-1,hi=Math.floor(r2)+1,s=1+(e%3); let a,b; if(cnt===2){a=lo-(k%3);b=hi+(e%4)} else if(cnt===1){if(k%2){a=lo-s;b=Math.ceil(r2)-1}else{a=Math.floor(r1)+1;b=hi+s}} else{if(k%3===0){a=hi+(e%2);b=a+2+s}else if(k%3===1){b=lo-(e%2);a=b-2-s}else{a=Math.floor(r1)+1;b=Math.ceil(r2)-1}} const has=x=>x>a&&x<b; const ok=b-a>=1&&[r1,r2].every(x=>x!==a&&x!==b); return{t:'('+L.N(a)+'; '+L.N(b)+')',n:(has(r1)?1:0)+(has(r2)?1:0),ok};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеудің екі түбірі де қай аралыққа тиісті?\n{eq}",
+   "options": [
+    "{iv.o.0}",
+    "{iv.o.1}",
+    "{iv.o.2}",
+    "{iv.o.3}"
+   ],
+   "answerIndex": "iv.ok?0:-1",
+   "hints": [
+    "",
+    "{iv.h.1}",
+    "{iv.h.2}",
+    "{iv.h.3}"
+   ],
+   "explain": "{st}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің екі түбірі де қай аралыққа тиісті?\n{eq}",
+   "options": [
+    "{iv.o.0}",
+    "{iv.o.1}",
+    "{iv.o.2}",
+    "{iv.o.3}"
+   ],
+   "answerIndex": "iv.ok?0:-1",
+   "hints": [
+    "",
+    "{iv.h.1}",
+    "{iv.h.2}",
+    "{iv.h.3}"
+   ],
+   "explain": "{st}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің неше түбірі {I2.t} аралығына тиісті?\n{eq}",
+   "options": [
+    "Екеуі де",
+    "Біреуі ғана",
+    "Бірде-бірі"
+   ],
+   "answerIndex": "I2.ok?2-I2.n:-1",
+   "shuffle": false,
+   "explain": "{st}"
+  }
+ ]
+}

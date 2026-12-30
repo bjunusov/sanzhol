@@ -1,0 +1,257 @@
+{
+ "id": "zc10-6",
+ "title": "Модульдер қосындысынан белгісіздерді табу",
+ "source": "zc10-6 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "a": {
+   "pick": [
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "b": {
+   "pick": [
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "m": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "t": {
+   "pick": [
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "p": {
+   "int": [
+    -9,
+    8
+   ]
+  },
+  "len": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "f": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "g": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "where": [
+  "a!==b&&a!==-b",
+  "g<len",
+  "!(a===4&&b===-3)"
+ ],
+ "derive": {
+  "S": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*1e4)/1e4).replace('.',',')",
+  "F": "(v)=>{if(Math.abs(v*100-Math.round(v*100))<1e-7)return S(v);for(let d=3;d<=200;d++){const n=v*d;if(Math.abs(n-Math.round(n))<1e-7)return (v<0?'−':'')+'('+Math.abs(Math.round(n))+'/'+d+')';}return S(v)}",
+  "G": "(v)=>v>0?' + '+S(v):v<0?' − '+S(-v):''",
+  "L": "(a,b)=>(a===1?'x':a===-1?'−x':S(a)+'x')+G(b)",
+  "K": "(a)=>a===1?'x':S(a)+'x'",
+  "U": "(l)=>[...l].sort((p,q)=>p-q).filter((v,i,s)=>!i||Math.abs(v-s[i-1])>1e-7)",
+  "SET": "(l)=>l.length?U(l).map(F).join('; '):'түбірі жоқ'",
+  "SUM": "(l)=>U(l).reduce((s,v)=>s+v,0)",
+  "MK": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const seen=new Set([key]);const pool=[];for(const c of cands.map(c=>[Math.random()-(c[2]===2?10:c[2]?0.6:0),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])){if(!seen.has(c[0])){seen.add(c[0]);pool.push(c)}}let t=pool.slice(0,3);const k=val(key);if(!nofill&&k!==null&&pool.every(c=>val(c[0])!==null||!/\\d/.test(c[0]))){const pos=k>=0&&pool.every(c=>!(val(c[0])<0));const nums=pool.filter(c=>val(c[0])!==null);const lo=nums.filter(c=>val(c[0])<k),hi=nums.filter(c=>val(c[0])>k);for(const d of [1,2,3,4].sort(()=>Math.random()-0.5)){for(const [side,v] of [[lo,k-d],[hi,k+d]]){const str=F(v);if((v>=0||!pos)&&!seen.has(str)){seen.add(str);side.push([str,''])}}}const r=Math.min(lo.length,Math.floor(Math.random()*4));t=[...lo.slice(0,r),...hi.slice(0,3-r)];if(t.length<3)t=[...t,...lo.slice(r)].slice(0,3)}while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "PM": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const k=val(key);if(k===null||k===0||(k>0&&!cands.some(c=>val(c[0])<0)))return MK(key,cands,nofill);const shuf=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);const A=(c)=>Math.abs(val(c[0]));const K0=Math.abs(k);const neg=F(-k);const negC=cands.find(c=>c[0]===neg)||[neg,'Таңбаны тексер.'];const forced=cands.filter(c=>c[2]===2&&c[0]!==key);let base=shuf(cands.filter(c=>c[2]!==2&&val(c[0])!==null));if(!nofill)base=base.concat(shuf([1,2,3,4,5,6]).flatMap(d=>shuf([k+d,k-d])).map(v=>[F(v),'']));const abs=[K0,0,...forced.map(A)];base=base.filter(c=>{if(abs.some(b=>Math.abs(A(c)-b)<1e-9))return false;abs.push(A(c));return true});const take=(n)=>{const hi=base.filter(c=>A(c)>K0),lo=base.filter(c=>A(c)<K0);const nh=Math.floor(Math.random()*(n+1));let t=[...hi.slice(0,nh),...lo.slice(0,n-nh)];if(t.length<n)t=[...t,...base.filter(c=>!t.includes(c))].slice(0,n);return t};const two=(c)=>c?[c,[F(-val(c[0])),c[1]]]:[];const r=Math.random();const slots=3-forced.length;let t;if(slots===3)t=r<0.34?[negC,...two(take(1)[0])]:r<0.54?[negC,...take(2)]:r<0.74?(()=>{const a=take(2);return [...two(a[0]),...a.slice(1)]})():take(3);else t=r<0.35?[negC,...take(1)]:r<0.7?two(take(1)[0]):take(2);t=[...forced,...t];const seen=new Set([key]);t=t.filter(c=>!seen.has(c[0])&&seen.add(c[0])).slice(0,3);while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "e1": "'|x'+G(-a)+'| + |y'+G(-b)+'|'",
+  "e1r": "'|'+(a>0?a+' − x':'−x − '+(-a))+'| + |y'+G(-b)+'|'",
+  "expr": "[['x − y',a-b],['x + y',a+b],['y − x',b-a],['2x + y',2*a+b],['x − 2y',a-2*b]]",
+  "pick": "expr[f]",
+  "ask": "pick[0]",
+  "val": "pick[1]",
+  "A": "PM(S(val),[[S(-val),'Әр модульдің ішін нөлге теңестіргенде таңбаны дұрыс ал.',1],[S(f===0?a+b:a-b),'Сұралған өрнекті мұқият оқы.',1],[S(f<2?-a-b:a+b),'Айнымалылардың таңбасын тексер.',1],['Анықтау мүмкін емес','Модульдер теріс болмайды, сондықтан әрқайсысы нөлге тең.'],[S(val+2*b),'y мәнінің таңбасын тексер.'],['0','Нөлге тең болатыны модульдердің іші, ал сұралған өрнек емес.']])",
+  "y": "m*t",
+  "x": "t",
+  "z": "x+y",
+  "sum3": "x+y+z",
+  "yt": "'|y'+G(-y)+'|'",
+  "mx": "m+'x − y'",
+  "B": "PM(S(sum3),[[S(x+y),'z мәнін де қос.',1],[S(-sum3),'Таңбаны тексер.',1],[S(x+y+x-y),'z = x + y екенін тексер.',1],[S(y+m*y+y+m*y),'x мәнін табу үшін y санын бөлу керек.'],[S(sum3+t),'Есептеуді қайта тексер.'],[S(2*y),'x мәнін де ескер.'],['Анықтау мүмкін емес','Әр модуль нөлге тең, сондықтан мәндер бірмәнді табылады.']])",
+  "q": "p+len",
+  "e2": "'|x'+G(-p)+'| + |x'+G(-q)+'|'",
+  "C": "PM(S(p),[[S(q),'Бұл ең үлкен түбір.',1],[S(-p),'Модуль нөлге айналатын нүктенің таңбасын тексер.',1],[S(-q),'Таңбаны тексер.'],[S((p+q)/2),'Бұл кесіндінің ортасы. Кесіндінің барлық нүктесі түбір.'],[S(p-len),'Қашықтықтардың қосындысын тексер.',1],[S(p+g),'Бұдан кіші түбір де бар.']])",
+  "cnt": "len+1",
+  "isum": "(p+q)*(len+1)/2",
+  "D": "PM(S(isum),[[S(p+q),'Тек шеткі екеуі емес, кесіндідегі барлық бүтін санды қос.',1],[S(-isum),'Таңбаны тексер.'],[S(isum-p),'Шеткі сандарды да қос.'],[S(isum-q),'Шеткі сандарды да қос.'],[S((p+q)*len/2),'Бүтін сандардың санын дұрыс сана.',1],[S(cnt),'Санын емес, қосындысын табу керек.']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e1} = 0 теңдігі берілген. {ask} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "Модульдердің қосындысы 0 болса, әрқайсысы 0. Сондықтан x = {a}, y = {b}."
+  },
+  {
+   "type": "text",
+   "text": "{e1r} ≤ 0 теңсіздігі орындалса, {ask} неге тең?",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "Модульдер теріс болмайды, сондықтан қосынды тек 0 бола алады. x = {a}, y = {b}."
+  },
+  {
+   "type": "text",
+   "text": "|x + y − z| + {yt} + |{mx}| = 0. x + y + z қосындысын табыңыз.",
+   "options": [
+    "{B.o.0}",
+    "{B.o.1}",
+    "{B.o.2}",
+    "{B.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h.1}",
+    "{B.h.2}",
+    "{B.h.3}"
+   ],
+   "explain": "Әр модуль 0: y = {y}, x = {x}, z = x + y = {z}."
+  },
+  {
+   "type": "text",
+   "text": "{e2} = {len} теңдеуінің ең кіші түбірін табыңыз.",
+   "options": [
+    "{C.o.0}",
+    "{C.o.1}",
+    "{C.o.2}",
+    "{C.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{C.h.1}",
+    "{C.h.2}",
+    "{C.h.3}"
+   ],
+   "explain": "Бұл x-тен {p} және {q} нүктелеріне дейінгі қашықтықтардың қосындысы. Ол {len} болатын нүктелер: {p} және {q} сандарының арасындағы бүкіл кесінді."
+  },
+  {
+   "type": "number",
+   "text": "{e2} = {len} теңдеуінің неше бүтін түбірі бар?",
+   "fields": [
+    {
+     "answer": "cnt"
+    }
+   ],
+   "explain": "{p} және {q} сандарының арасындағы әр нүкте түбір. Шеттерімен бірге {cnt} бүтін сан бар.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "2",
+     "msg": "Тек екі түбір емес: бүкіл кесінді түбір болады."
+    },
+    {
+     "field": 0,
+     "answer": "len",
+     "msg": "Кесіндінің екі шетін де сана."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{e2} = {len} теңдеуінің барлық бүтін түбірлерінің қосындысын табыңыз.",
+   "options": [
+    "{D.o.0}",
+    "{D.o.1}",
+    "{D.o.2}",
+    "{D.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{D.h.1}",
+    "{D.h.2}",
+    "{D.h.3}"
+   ],
+   "explain": "Түбірлер: {p} және {q} сандарының арасындағы кесінді. Ондағы {cnt} бүтін санды қосамыз."
+  }
+ ]
+}

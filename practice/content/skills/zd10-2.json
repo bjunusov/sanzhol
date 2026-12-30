@@ -1,0 +1,172 @@
+{
+ "id": "zd10-2",
+ "title": "Әртүрлі түрде берілген түзулерден параллель емесін табу",
+ "source": "zd10-2 (Әртүрлі түрде берілген түзулерден параллель емесін табу)",
+ "params": {
+  "sl": {
+   "pick": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     5
+    ]
+   ]
+  },
+  "sg": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "odd": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "rot": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "step": {
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "t0": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "d": {
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "g": {
+   "pick": [
+    2,
+    3
+   ]
+  },
+  "g2": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "Z": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',')",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "FS": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);return d===1?s+n:s+'('+n+'/'+d+')'}",
+  "CF": "(n,d)=>{const s=FS(n,d);return s==='1'?'':s==='−1'?'−':s}",
+  "T": "(list)=>{let s='';for(const [c,v] of list){if(c===0)continue;const a=Math.abs(c);const body=(v&&a===1)?v:Z(a)+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}",
+  "p": "sl[0]",
+  "q": "sl[1]",
+  "ts": "[0,1,2,3,4].map(i=>{const t=t0+i*d;return t>=3?t+1:t})",
+  "LN": "(n,w,b,f)=>{const n2=n*w>0?1:-1;const P1=Math.abs(n),Q=Math.abs(w),N=n2*P1;const coef=Q===1?CF(N,1):(Q===2||Q===4||Q===5)&&f===0&&Math.abs(N/Q)!==1?Z(N/Q):CF(N,Q);const S=(v)=>Math.abs(v)===1?(v<0?'−':'')+'x':Z(v)+'x';if(f===0)return 'y = '+coef+'x'+SG(b);if(f===1)return T([[-N*g,'x'],[Q*g,'y']])+' = '+Z(Q*g*b);if(f===2){const m=Q===1?g:g2;const c=m*N/Q;return T([[m,'y']])+' = '+((Math.round(c*10)===c*10)?S(c):CF(m*N,Q)+'x')+SG(m*b)}if(f===3){return T([[N*g,'x']])+' = '+T([[-Q*g*b,''],[Q*g,'y']])}const inv=Q/N,xc=-Q*b/N;const cy=Math.abs(inv)===1?CF(inv,1):P1===1?Z(inv):CF(Q,N);return 'x = '+cy+'y'+SG(xc)}",
+  "par": "sg*p",
+  "on": "kind===0?-sg*p:kind===1?sg*q:(sg*p*2)",
+  "ow": "kind===0?q:kind===1?p:q",
+  "Ls": "[0,1,2,3,4].map(i=>{const f=(i*step+rot)%5;const b=ts[i]*p*(i===odd&&kind===1?q:1);return i===odd?LN(on,ow,b,f):LN(par,q,b,f)})",
+  "l0": "Ls[0]",
+  "l1": "Ls[1]",
+  "l2": "Ls[2]",
+  "l3": "Ls[3]",
+  "l4": "Ls[4]",
+  "no": "odd+1",
+  "k": "FS(par,q)",
+  "ko": "FS(on,ow)",
+  "lodd": "Ls[odd]",
+  "four": "[0,1,2,3].map(i=>{const f=(i*step+rot)%4+1;const o=i===odd%4;const b=ts[i]*p*(o&&kind===1?q:1);return o?LN(on,ow,b,f):LN(par,q,b,f)})",
+  "m0": "four[0]",
+  "m1": "four[1]",
+  "m2": "four[2]",
+  "m3": "four[3]",
+  "base": "LN(par,q,ts[4]*p,0)",
+  "mo": "odd%4",
+  "lm": "four[odd%4]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Бес түзудің төртеуі өзара параллель, ал біреуі оларға параллель емес. Сол түзуді табыңыз.",
+   "options": [
+    "{l0}",
+    "{l1}",
+    "{l2}",
+    "{l3}",
+    "{l4}"
+   ],
+   "answerIndex": "odd",
+   "explain": "Әр теңдеуді y = kx + m түріне келтіреміз. Төрт түзуде k = {k}, ал {lodd} түзуінде k = {ko}.",
+   "shuffle": false
+  },
+  {
+   "type": "number",
+   "text": "Мына түзулердің біреуі қалғандарына параллель емес. Оның нөмірін жазыңыз.\n1) {l0}\n2) {l1}\n3) {l2}\n4) {l3}\n5) {l4}",
+   "fields": [
+    {
+     "label": "Нөмірі",
+     "answer": "no"
+    }
+   ],
+   "explain": "Әр теңдеуден y-ті өрнектейміз. Төртеуінде k = {k}, ал {no} нөмірлі түзуде k = {ko}."
+  },
+  {
+   "type": "text",
+   "text": "Қай түзу {base} түзуіне параллель ЕМЕС?",
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "mo",
+   "explain": "Берілген түзуде k = {k}. {lm} теңдеуінде k = {ko}, сондықтан ол параллель емес.",
+   "shuffle": false
+  }
+ ]
+}

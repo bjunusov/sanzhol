@@ -1,0 +1,201 @@
+{
+ "id": "zc10-4",
+ "title": "Оң жағында да айнымалысы бар модульді теңдеуді шешу",
+ "source": "zc10-4 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "c": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "b": {
+   "pick": [
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "d": {
+   "int": [
+    -12,
+    12
+   ]
+  },
+  "e": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(c)!==a",
+  "[(d-b)/(a-c),-(d+b)/(a+c)].every(x=>[1,2,3,4,5,6].some(k=>Math.abs(x*k-Math.round(x*k))<1e-9)&&Math.abs(x)<=20&&Math.abs(c*x+d)>1e-9)",
+  "Math.abs((d-b)/(a-c)+(d+b)/(a+c))>1e-9",
+  "c*(d-b)/(a-c)+d>0||-c*(d+b)/(a+c)+d>0||Math.random()<0.05",
+  "[(e-b)/(a-c),-(e+b)/(a+c)].every(x=>[1,2,3,4,5,6].some(k=>Math.abs(x*k-Math.round(x*k))<1e-9))",
+  "Math.abs((e-b)/(a-c)+(e+b)/(a+c))>1e-9"
+ ],
+ "derive": {
+  "S": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*1e4)/1e4).replace('.',',')",
+  "F": "(v)=>{if(Math.abs(v*100-Math.round(v*100))<1e-7)return S(v);for(let d=3;d<=200;d++){const n=v*d;if(Math.abs(n-Math.round(n))<1e-7)return (v<0?'−':'')+'('+Math.abs(Math.round(n))+'/'+d+')';}return S(v)}",
+  "G": "(v)=>v>0?' + '+S(v):v<0?' − '+S(-v):''",
+  "L": "(a,b)=>(a===1?'x':a===-1?'−x':S(a)+'x')+G(b)",
+  "K": "(a)=>a===1?'x':S(a)+'x'",
+  "U": "(l)=>[...l].sort((p,q)=>p-q).filter((v,i,s)=>!i||Math.abs(v-s[i-1])>1e-7)",
+  "SET": "(l)=>l.length?U(l).map(F).join('; '):'түбірі жоқ'",
+  "SUM": "(l)=>U(l).reduce((s,v)=>s+v,0)",
+  "MK": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const seen=new Set([key]);const pool=[];for(const c of cands.map(c=>[Math.random()-(c[2]===2?10:c[2]?0.6:0),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])){if(!seen.has(c[0])){seen.add(c[0]);pool.push(c)}}let t=pool.slice(0,3);const k=val(key);if(!nofill&&k!==null&&pool.every(c=>val(c[0])!==null||!/\\d/.test(c[0]))){const pos=k>=0&&pool.every(c=>!(val(c[0])<0));const nums=pool.filter(c=>val(c[0])!==null);const lo=nums.filter(c=>val(c[0])<k),hi=nums.filter(c=>val(c[0])>k);for(const d of [1,2,3,4].sort(()=>Math.random()-0.5)){for(const [side,v] of [[lo,k-d],[hi,k+d]]){const str=F(v);if((v>=0||!pos)&&!seen.has(str)){seen.add(str);side.push([str,''])}}}const r=Math.min(lo.length,Math.floor(Math.random()*4));t=[...lo.slice(0,r),...hi.slice(0,3-r)];if(t.length<3)t=[...t,...lo.slice(r)].slice(0,3)}while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "PM": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const k=val(key);if(k===null||k===0||(k>0&&!cands.some(c=>val(c[0])<0)))return MK(key,cands,nofill);const shuf=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);const A=(c)=>Math.abs(val(c[0]));const K0=Math.abs(k);const neg=F(-k);const negC=cands.find(c=>c[0]===neg)||[neg,'Таңбаны тексер.'];const forced=cands.filter(c=>c[2]===2&&c[0]!==key);let base=shuf(cands.filter(c=>c[2]!==2&&val(c[0])!==null));if(!nofill)base=base.concat(shuf([1,2,3,4,5,6]).flatMap(d=>shuf([k+d,k-d])).map(v=>[F(v),'']));const abs=[K0,0,...forced.map(A)];base=base.filter(c=>{if(abs.some(b=>Math.abs(A(c)-b)<1e-9))return false;abs.push(A(c));return true});const take=(n)=>{const hi=base.filter(c=>A(c)>K0),lo=base.filter(c=>A(c)<K0);const nh=Math.floor(Math.random()*(n+1));let t=[...hi.slice(0,nh),...lo.slice(0,n-nh)];if(t.length<n)t=[...t,...base.filter(c=>!t.includes(c))].slice(0,n);return t};const two=(c)=>c?[c,[F(-val(c[0])),c[1]]]:[];const r=Math.random();const slots=3-forced.length;let t;if(slots===3)t=r<0.34?[negC,...two(take(1)[0])]:r<0.54?[negC,...take(2)]:r<0.74?(()=>{const a=take(2);return [...two(a[0]),...a.slice(1)]})():take(3);else t=r<0.35?[negC,...take(1)]:r<0.7?two(take(1)[0]):take(2);t=[...forced,...t];const seen=new Set([key]);t=t.filter(c=>!seen.has(c[0])&&seen.add(c[0])).slice(0,3);while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "x1": "(d-b)/(a-c)",
+  "x2": "-(d+b)/(a+c)",
+  "x3": "(d+b)/(a-c)",
+  "v": "[x1,x2].filter(x=>c*x+d>0)",
+  "lhs": "L(a,b)",
+  "rhs": "d===0?L(c,0):L(c,d)",
+  "key": "SET(v)",
+  "ck": "'x = '+F(x1)+' және x = '+F(x2)",
+  "why": "U([x1,x2]).map(x=>F(x)+(c*x+d>0?' жарайды':' жарамайды')).join(', ')",
+  "A": "MK(key,[[SET([x1,x2]),'Модуль теріс болмайды, сондықтан табылған түбірді оң жаққа қойып тексер.',v.length===1],[SET([x1]),'Екі жағдайды да қарастырып, екеуін де тексер.'],[SET([x2]),'Екі жағдайды да қарастырып, екеуін де тексер.'],[SET([x1,x3]),'Модульді ашқанда екінші жағдайда оң жақтың барлық мүшесінің таңбасы өзгереді.',1],[SET([-x1,-x2]),'Түбірлердің таңбасын тексер.'],[SET([x3]),'Модульді ашқанда екінші жағдайда оң жақтың барлық мүшесінің таңбасы өзгереді.'],[SET([-x1]),'Түбірдің таңбасын тексер.'],['түбірі жоқ','Екі жағдайды да шешіп көр.']])",
+  "s": "SUM(v)",
+  "B": "PM(F(s),[[F(x1+x2),'Модуль теріс болмайды, сондықтан табылған түбірді оң жаққа қойып тексер.',v.length===1],[F(x1),'Барлық жарамды түбірді тауып қос.',v.length===2],[F(x2),'Барлық жарамды түбірді тауып қос.'],[F(-s),'Таңбаны тексер.'],[F(x1+x3),'Модульді ашқанда екінші жағдайда оң жақтың барлық мүшесінің таңбасы өзгереді.',1],[F(x1-x2),'Түбірлерді азайтпай, қосу керек.'],[F(x1*x2),'Көбейтінді емес, қосынды керек.']])",
+  "y1": "(e-b)/(a-c)",
+  "y2": "-(e+b)/(a+c)",
+  "rhs2": "L(c,e)",
+  "fy1": "F(y1)",
+  "fy2": "F(y2)",
+  "fys": "F(y1+y2)",
+  "sf": "F(s)",
+  "C": "PM(F(y1+y2),[[F(y1),'Модульдердің ішіндегі өрнектер тең не қарама-қарсы: екі жағдай бар.',1],[F(y2),'Екі жағдайдың екеуін де шеш.'],[F(-(y1+y2)),'Таңбаны тексер.',1],[F(y1-y2),'Түбірлерді қосу керек.'],[F(y1+(e+b)/(a-c)),'Қарама-қарсы жағдайда жақшаның ішіндегі екі мүшенің де таңбасы өзгереді.',1],[F(y1*y2),'Көбейтінді емес, қосынды керек.']])",
+  "n": "String(v.length)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: |{lhs}| = {rhs}",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "Екі жағдай: {ck}. Тексеру (оң жақ теріс болмауы керек): {why}. Жауабы: {key}."
+  },
+  {
+   "type": "text",
+   "text": "|{lhs}| = {rhs} теңдеуінің түбірлерінің қосындысын табыңыз. Түбір біреу болса, соны жазыңыз.",
+   "options": [
+    "{B.o.0}",
+    "{B.o.1}",
+    "{B.o.2}",
+    "{B.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h.1}",
+    "{B.h.2}",
+    "{B.h.3}"
+   ],
+   "explain": "Екі жағдай: {ck}. Тексеру: {why}. Жауабы: {sf}."
+  },
+  {
+   "type": "text",
+   "text": "|{lhs}| = |{rhs2}| теңдеуінің түбірлерінің қосындысын табыңыз.",
+   "options": [
+    "{C.o.0}",
+    "{C.o.1}",
+    "{C.o.2}",
+    "{C.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{C.h.1}",
+    "{C.h.2}",
+    "{C.h.3}"
+   ],
+   "explain": "Ішіндегі өрнектер тең не қарама-қарсы. Мұнда бөгде түбір болмайды. x = {fy1} және x = {fy2}, қосындысы {fys}."
+  },
+  {
+   "type": "text",
+   "text": "|{lhs}| = {rhs} теңдеуінің неше түбірі бар?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "шексіз көп"
+   ],
+   "answerIndex": "v.length",
+   "shuffle": false,
+   "explain": "Екі жағдай: {ck}. Тексеру: {why}.",
+   "hints": [
+    "Модуль теріс болмайды, сондықтан табылған түбірді оң жаққа қойып тексер.",
+    "Модуль теріс болмайды, сондықтан табылған түбірді оң жаққа қойып тексер.",
+    "Модуль теріс болмайды, сондықтан табылған түбірді оң жаққа қойып тексер.",
+    "Бұл теңдеуде екіден артық түбір болмайды."
+   ]
+  }
+ ]
+}

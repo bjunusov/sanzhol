@@ -1,0 +1,172 @@
+{
+ "id": "zc09-3",
+ "title": "Екі жағында бірдей |x-a| бар теңдеуді шешу",
+ "source": "ZX модуль: Екі жағында бірдей |x-a| бар теңдеуді шешу",
+ "params": {
+  "form": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "h": {
+   "int": [
+    -9,
+    9
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r2": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k1": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "k2": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "c1": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "neg": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "dn": {
+   "pick": [
+    2,
+    4,
+    5
+   ]
+  },
+  "num": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "dc": {
+   "pick": [
+    0.3,
+    1.3,
+    2.4,
+    4.4,
+    0.5,
+    1.5
+   ]
+  }
+ },
+ "where": [
+  "form!==2||num<dn"
+ ],
+ "derive": {
+  "L": "(()=>{ const M='−'; const r4=v=>Math.round(v*1e4)/1e4+0; const N=v=>{v=r4(v);return (v<0?M:'')+String(Math.abs(v)).replace('.',',')}; const P=v=>v<0?'('+N(v)+')':N(v); const dec=(v,k)=>Math.abs(v*10**k-Math.round(v*10**k))<1e-7; const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}; const Fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?N(n):(n<0?M:'')+'('+Math.abs(n)+'/'+d+')'}; const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]); const pick=a=>a[Math.floor(Math.random()*a.length)]; const tx=(m,v)=>(m===1?'':m===-1?M:N(m))+(v||'x'); const lin=(m,c,rev)=>rev&&c?N(c)+(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(Math.abs(m)))+'x':tx(m)+(c>0?' + '+N(c):c<0?' − '+N(-c):''); const bar=(m,c,rev)=>'|'+lin(m,c,rev)+'|'; const sg=c=>c<0?' − '+N(-c):' + '+N(c); const set=a=>[...new Set(a.map(r4))].sort((x,y)=>x-y).map(N).join('; '); const NS='Шешімі жоқ'; /* items: [[text,hint],...], the key first */ const mk=(items,ok)=>{const good=ok!==false&&items.length===4&&new Set(items.map(i=>i[0])).size===4;while(items.length<4)items.push(['?'+items.length,'']);return{o:items.map(i=>i[0]),h:items.map((i,j)=>j?i[1]||'':''),ok:good}}; /* first three different wrong items */ const four=(key,cands,ok)=>{const seen=new Set([key]),w=[];for(const c of cands){if(!seen.has(c[0])){seen.add(c[0]);w.push(c)}}return mk([[key,''],...w.slice(0,3)],ok&&w.length>=3)}; /* key + 3 of the other corners, with \"no solution\" always among the options */ const withNS=(key,corners,noSol,ok)=>{if(noSol){const c=sh([key,...corners]).slice(0,3);return mk([[NS,''],...c],ok)}return mk([key,...sh(corners).slice(0,2),[NS,'Модульдің мәні оң болса, түбірлер бар.']],ok)}; /* key is a positive number; choose 3 wrong values so that the key gets a random size rank */ const ranked=(key,cands,ok,n)=>{n=n||3;const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(v>0&&dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=sh(u.filter(x=>x[0]<key)),hi=sh(u.filter(x=>x[0]>key));let k=Math.floor(Math.random()*(n+1)),w=null;for(let t=0;t<=n&&!w;t++){const r=(k+t)%(n+1);if(lo.length>=r&&hi.length>=n-r)w=lo.slice(0,r).concat(hi.slice(0,n-r))}return w}; const rankS=(key,cands,ok)=>{const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=u.filter(x=>x[0]<key),hi=u.filter(x=>x[0]>key);const k=Math.floor(Math.random()*4);let w=null;for(let t=0;t<4&&!w;t++){const r=(k+t)%4;if(lo.length>=r&&hi.length>=3-r)w=lo.slice(0,r).concat(hi.slice(0,3-r))}return mk([[N(key),''],...(w||[]).map(x=>[N(x[0]),x[1]])],ok&&!!w)}; /* three wrong positive values for a choice question; the key gets a random size rank */ const wrong=(v,m)=>ranked(v,m.concat([[v-1,''],[v/2,''],[v-0.5,''],[v/4,''],[v-2,''],[v+1,''],[v*2,''],[v+2,''],[v/5,''],[v+0.5,'']]),true)||[[v+1,''],[v+2,''],[v+3,'']]; return{rankS,wrong,M,N,P,r4,dec,G,Fr,sh,pick,tx,lin,bar,sg,set,NS,mk,four,withNS,ranked}; })() ",
+  "noSol": "neg===0",
+  "val": "noSol?-r:r",
+  "u": "L.bar(1,-h)",
+  "K": "form===2?L.r4(num/dn+1):k1+k2",
+  "p": "form===2?dc:(form===1?(c1===10?11:c1)-10:c1)",
+  "q": "L.r4(p+K*val)",
+  "co": "k=>(k===1?'':k)+u",
+  "eq": "(()=>{if(form===0)return co(k1)+L.sg(p)+' = '+(q?L.N(q)+' − ':'−')+co(k2); if(form===1)return (q?L.N(q)+' − ':'−')+co(k1)+' = '+L.N(p)+' + '+co(k2); return '('+num+'/'+dn+')'+u+' + '+L.N(p)+' = '+(q?L.N(q)+' − ':'−')+u;})()",
+  "ex": "'Бірдей модульдерді бір жаққа жинаймыз: '+L.N(K)+'·'+u+' = '+L.N(K*val)+', сонда '+u+' = '+L.N(val)+'. '+(noSol?'Модуль теріс болмайды, шешімі жоқ.':'Түбірлері: '+L.set([h-r,h+r])+'.')",
+  "eqp": "(()=>{const q2=L.r4(p+K*r); if(form===0)return co(k1)+L.sg(p)+' = '+(q2?L.N(q2)+' − ':'−')+co(k2); if(form===1)return (q2?L.N(q2)+' − ':'−')+co(k1)+' = '+L.N(p)+' + '+co(k2); return '('+num+'/'+dn+')'+u+' + '+L.N(p)+' = '+(q2?L.N(q2)+' − ':'−')+u;})()",
+  "exp": "'Бірдей модульдерді бір жаққа жинаймыз: '+L.N(K)+'·'+u+' = '+L.N(K*r)+', сонда '+u+' = '+L.N(r)+'.'",
+  "pr": "(d,h)=>L.set([h-d,h+d])",
+  "Y": "(()=>{const d2=r2!==r?r2:r+1; const O=L.withNS([pr(r,h),''],[[pr(r,-h),'Модуль ішіндегі таңбаны тексеріңіз.'],[pr(d2,h),'Модульдің алдындағы коэффициенттерді таңбаларымен біріктіріңіз.'],[pr(d2,-h),'']],noSol,h!==0); if(noSol)O.h=O.o.map((z,i)=>i?'Модуль неше санына тең? Таңбасына қараңыз.':'');else O.h=O.h.map((z,i)=>O.o[i]===L.NS?'Модуль оң санға тең болса, түбірлер бар.':z); return O;})()",
+  "pd": "L.r4(h*h-r*r)",
+  "P2": "(()=>{const a=h*h-r*r; const cl=[h*h+r*r,h*h,r*r,2*Math.abs(h),Math.abs(h*h-(r+1)**2),Math.abs(h*h-(r-1)**2)].filter(z=>z>0&&z!==Math.abs(a)); const lw=cl.filter(z=>z<Math.abs(a)),hg=cl.filter(z=>z>Math.abs(a)); const b=L.pick(lw.length&&(Math.random()<0.5||!hg.length)?lw:hg); return L.mk([[L.N(a),''],[L.N(-a),'Екі түбірді тауып, таңбаларымен көбейтіңіз.'],[L.N(b),'Екі түбірді тауып, таңбаларымен көбейтіңіз.'],[L.N(-b),'']],a!==0&&h!==0);})()",
+  "W0": "L.wrong(r,[[L.r4(K*r/(form===2?Math.abs(1-num/dn):Math.abs(k1-k2))),'Модульді екінші жаққа өткізгенде таңбасы өзгереді.'],[L.r4(Math.abs(p+(p+K*r))/K),'Санды екінші жаққа өткізгенде таңбасы өзгереді.'],[L.r4(K*r),'Коэффициентке бөлуді ұмытпаңыз.']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "options": [
+    "{Y.o.0}",
+    "{Y.o.1}",
+    "{Y.o.2}",
+    "{Y.o.3}"
+   ],
+   "answerIndex": "Y.ok?0:-1",
+   "hints": [
+    "",
+    "{Y.h.1}",
+    "{Y.h.2}",
+    "{Y.h.3}"
+   ],
+   "explain": "{ex}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "options": [
+    "{Y.o.0}",
+    "{Y.o.1}",
+    "{Y.o.2}",
+    "{Y.o.3}"
+   ],
+   "answerIndex": "Y.ok?0:-1",
+   "hints": [
+    "",
+    "{Y.h.1}",
+    "{Y.h.2}",
+    "{Y.h.3}"
+   ],
+   "explain": "{ex}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің түбірлерінің көбейтіндісін табыңыз:\n{eqp}",
+   "options": [
+    "{P2.o.0}",
+    "{P2.o.1}",
+    "{P2.o.2}",
+    "{P2.o.3}"
+   ],
+   "answerIndex": "P2.ok?0:-1",
+   "hints": [
+    "",
+    "{P2.h.1}",
+    "{P2.h.2}",
+    "{P2.h.3}"
+   ],
+   "explain": "{exp} Көбейтіндісі: {pd}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді ықшамдап, {u} өрнегінің мәнін табыңыз:\n{eqp}",
+   "answer": "r",
+   "distractors": [
+    "W0[0][0]",
+    "W0[1][0]",
+    "W0[2][0]"
+   ],
+   "hints": [
+    "{W0.0.1}",
+    "{W0.1.1}",
+    "{W0.2.1}"
+   ],
+   "explain": "{exp}"
+  }
+ ]
+}

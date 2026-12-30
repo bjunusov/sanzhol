@@ -1,0 +1,155 @@
+{
+ "id": "zc07-5",
+ "title": "Модульді оқшаулаған соң шешім жоқ екенін анықтау",
+ "source": "ZX модуль: Модульді оқшаулаған соң шешім жоқ екенін анықтау",
+ "params": {
+  "m": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "x0": {
+   "int": [
+    -6,
+    6
+   ]
+  },
+  "val": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+   ]
+  },
+  "form": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "A": {
+   "int": [
+    2,
+    40
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "cnt": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "w": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "derive": {
+  "L": "(()=>{ const M='−'; const r4=v=>Math.round(v*1e4)/1e4+0; const N=v=>{v=r4(v);return (v<0?M:'')+String(Math.abs(v)).replace('.',',')}; const P=v=>v<0?'('+N(v)+')':N(v); const dec=(v,k)=>Math.abs(v*10**k-Math.round(v*10**k))<1e-7; const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}; const Fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?N(n):(n<0?M:'')+'('+Math.abs(n)+'/'+d+')'}; const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]); const pick=a=>a[Math.floor(Math.random()*a.length)]; const tx=(m,v)=>(m===1?'':m===-1?M:N(m))+(v||'x'); const lin=(m,c,rev)=>rev&&c?N(c)+(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(Math.abs(m)))+'x':tx(m)+(c>0?' + '+N(c):c<0?' − '+N(-c):''); const bar=(m,c,rev)=>'|'+lin(m,c,rev)+'|'; const sg=c=>c<0?' − '+N(-c):' + '+N(c); const set=a=>[...new Set(a.map(r4))].sort((x,y)=>x-y).map(N).join('; '); const NS='Шешімі жоқ'; /* items: [[text,hint],...], the key first */ const mk=(items,ok)=>{const good=ok!==false&&items.length===4&&new Set(items.map(i=>i[0])).size===4;while(items.length<4)items.push(['?'+items.length,'']);return{o:items.map(i=>i[0]),h:items.map((i,j)=>j?i[1]||'':''),ok:good}}; /* first three different wrong items */ const four=(key,cands,ok)=>{const seen=new Set([key]),w=[];for(const c of cands){if(!seen.has(c[0])){seen.add(c[0]);w.push(c)}}return mk([[key,''],...w.slice(0,3)],ok&&w.length>=3)}; /* key + 3 of the other corners, with \"no solution\" always among the options */ const withNS=(key,corners,noSol,ok)=>{if(noSol){const c=sh([key,...corners]).slice(0,3);return mk([[NS,''],...c],ok)}return mk([key,...sh(corners).slice(0,2),[NS,'Модульдің мәні оң болса, түбірлер бар.']],ok)}; /* key is a positive number; choose 3 wrong values so that the key gets a random size rank */ const ranked=(key,cands,ok,n)=>{n=n||3;const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(v>0&&dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=sh(u.filter(x=>x[0]<key)),hi=sh(u.filter(x=>x[0]>key));let k=Math.floor(Math.random()*(n+1)),w=null;for(let t=0;t<=n&&!w;t++){const r=(k+t)%(n+1);if(lo.length>=r&&hi.length>=n-r)w=lo.slice(0,r).concat(hi.slice(0,n-r))}return w}; const rankS=(key,cands,ok)=>{const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=u.filter(x=>x[0]<key),hi=u.filter(x=>x[0]>key);const k=Math.floor(Math.random()*4);let w=null;for(let t=0;t<4&&!w;t++){const r=(k+t)%4;if(lo.length>=r&&hi.length>=3-r)w=lo.slice(0,r).concat(hi.slice(0,3-r))}return mk([[N(key),''],...(w||[]).map(x=>[N(x[0]),x[1]])],ok&&!!w)}; /* three wrong positive values for a choice question; the key gets a random size rank */ const wrong=(v,m)=>ranked(v,m.concat([[v-1,''],[v/2,''],[v-0.5,''],[v/4,''],[v-2,''],[v+1,''],[v*2,''],[v+2,''],[v/5,''],[v+0.5,'']]),true)||[[v+1,''],[v+2,''],[v+3,'']]; return{rankS,wrong,M,N,P,r4,dec,G,Fr,sh,pick,tx,lin,bar,sg,set,NS,mk,four,withNS,ranked}; })() ",
+  "E": "(()=>{const c=-m*x0, u=L.bar(m,c), V=kind===0?-val:val; const mk1=(form,V,A,u)=>{ if(form===0)return{eq:A+' − '+u+' = '+L.N(A-V),st:u+' = '+A+' − '+L.P(A-V)}; if(form===1)return{eq:k+u+' + '+A+' = '+L.N(k*V+A),st:u+' = ('+L.N(k*V+A)+' − '+A+') : '+k}; if(form===2){const d=k,f=1+j%3,e=V+f*d;return{eq:'(−'+u+'/'+d+') + ('+e+'/'+d+') = '+f,st:u+' = '+e+' − '+f+'·'+d,bad:e<=0}} if(form===3){const a=r4(A/10),b=r4(a-V/10);return{eq:L.N(a)+' − ('+u+'/10) = '+L.N(b),st:u+' = ('+L.N(a)+' − '+L.P(b)+')·10',bad:b<=0}} return{eq:L.N(-k)+u+' + '+A+' = '+L.N(A-k*V-j*V)+' + '+j+u,st:'−'+(k+j)+'·'+u+' = '+L.N(-(k+j)*V)}; }; const r4=L.r4; const two=form===4; let mm=m,cc=c,uu=u,z; if(two){mm=1;cc=-x0;uu=L.bar(1,cc);const bu=L.bar(t,t*cc);z={eq:L.N(-k)+bu+' + '+A+' = '+L.N(A-(k*t+j)*V)+' + '+(j===1?'':j)+uu,st:bu+' = '+t+uu+', сондықтан −'+(k*t+j)+uu+' = '+L.N(-(k*t+j)*V)}} else z=mk1(form,V,A,u); const h=-cc/mm, r=val/Math.abs(mm), r2=(val+1+w)/Math.abs(mm); const pr=(h,r)=>L.set([h-r,h+r]); const corners=[[pr(-h,r),'Модуль ішіндегі таңбаны тексеріңіз.'],[pr(h,r2),'Модульді жалғыз қалдырғанда амалдарды тексеріңіз.'],[pr(-h,r2),'']]; const key=[pr(h,r),'']; const ok=!z.bad&&h!==0&&L.dec(h,2)&&L.dec(r,2)&&L.dec(r2,2); const res=uu+' = '+L.N(V); const O=L.withNS(key,corners,V<0,ok); if(V<0){O.h=O.o.map((x,i)=>i?'Модульді жалғыз қалдырыңыз: ол теріс санға тең бола ала ма?':'')} const ex=z.st+', яғни '+res+'. '+(V<0?'Модуль теріс болмайды, сондықтан теңдеудің шешімі жоқ.':'Түбірлері: '+pr(h,r)+'.'); return{eq:z.eq,O,ex,u:uu};})()",
+  "C": "(()=>{const V=[val,0,-val][cnt], u=L.bar(m,-m*x0); const e=A, eq=form%2===0?e+' − '+u+' = '+L.N(e-V):k+u+' + '+e+' = '+L.N(k*V+e); const names=['Екі түбір','Бір түбір','Түбірі жоқ']; return{eq,idx:cnt,ex:'Модульді жалғыз қалдырамыз: '+u+' = '+L.N(V)+'. '+(V>0?'Оң санға екі түбір сәйкес келеді.':V===0?'Модуль нөлге тең болса, бір түбір болады.':'Модуль теріс болмайды, түбір жоқ.')};})()",
+  "Q": "(()=>{const xs=L.sh([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8]).slice(0,4); const u=i=>L.bar(1,-xs[i]); const ks=L.sh([2,3,4,5]); const ws=L.sh([val,val+2,val+3,val+5,val+7]); const forms=L.sh([0,1,2,3]); const eqn=(f,i,V)=>{const a=A+i*3+1; if(f===0)return a+' − '+u(i)+' = '+L.N(a-V); if(f===1)return u(i)+' + '+a+' = '+L.N(a+V); if(f===2)return L.N(-ks[i])+u(i)+' + '+a+' = '+L.N(a-ks[i]*V); return ks[i]+u(i)+' − '+a+' = '+L.N(ks[i]*V-a)}; const items=forms.map((f,i)=>[eqn(f,i,i===0?-ws[0]:ws[i]),'Бұл теңдеуде модуль оң санға тең болады.']); return L.mk(items);})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{E.eq}",
+   "options": [
+    "{E.O.o.0}",
+    "{E.O.o.1}",
+    "{E.O.o.2}",
+    "{E.O.o.3}"
+   ],
+   "answerIndex": "E.O.ok?0:-1",
+   "hints": [
+    "",
+    "{E.O.h.1}",
+    "{E.O.h.2}",
+    "{E.O.h.3}"
+   ],
+   "explain": "{E.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{E.eq}",
+   "options": [
+    "{E.O.o.0}",
+    "{E.O.o.1}",
+    "{E.O.o.2}",
+    "{E.O.o.3}"
+   ],
+   "answerIndex": "E.O.ok?0:-1",
+   "hints": [
+    "",
+    "{E.O.h.1}",
+    "{E.O.h.2}",
+    "{E.O.h.3}"
+   ],
+   "explain": "{E.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің неше түбірі бар?\n{C.eq}",
+   "options": [
+    "Екі түбір",
+    "Бір түбір",
+    "Түбірі жоқ"
+   ],
+   "answerIndex": "C.idx",
+   "shuffle": false,
+   "explain": "{C.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеудің шешімі жоқ?",
+   "options": [
+    "{Q.o.0}",
+    "{Q.o.1}",
+    "{Q.o.2}",
+    "{Q.o.3}"
+   ],
+   "answerIndex": "Q.ok?0:-1",
+   "hints": [
+    "",
+    "{Q.h.1}",
+    "{Q.h.2}",
+    "{Q.h.3}"
+   ],
+   "explain": "Әр теңдеуде модульді жалғыз қалдырамыз. Модуль теріс санға тең болып шықса, шешімі жоқ."
+  }
+ ]
+}
