@@ -41,6 +41,7 @@
       <label>Апталық мақсат (мин) <input type="number" id="hmt" min="10" max="300" value="45" style="width:80px"></label></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
     <div class="row"><button class="dbtn solid" id="make">Сілтеме жасау</button><span id="count" class="sub"></span></div>
+    <div id="cloudbox"></div>
     <p id="msg" class="sub" style="color:#c0392b"></p>
     <div id="out"></div>
   </section>
@@ -97,6 +98,35 @@ $("make").onclick = () => {
   $("out").innerHTML = `<div class="box" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 16px;margin-top:12px"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз. Тапсырма осы браузерде сақталды: нәтижелер бетінде орындалуын көресіз.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="dbtn" id="cp">Көшіру</button></div>`;
   $("cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("cp").textContent = "Көшірілді ✓"; } catch (e) {} };
 };
+</script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+// ---- cloud homework: send to a whole group (students see it on their home page), and see who has done it
+const fdate = (s) => String(s).slice(5, 10);
+// pure: how many of a group's students (latest report each) did every skill of an assignment
+function hwStats(reports, a) {
+  const latest = {}; for (const r of reports) if (r.group === a.group && (!latest[r.id] || r.d > latest[r.id].d)) latest[r.id] = r;
+  const L = Object.values(latest); let done = 0;
+  for (const r of L) { const h = (r.p && r.p.hw && r.p.hw[a.id]) || {}; if (a.skills.every((k) => h[k] && h[k][1])) done++; }
+  return { reported: L.length, done };
+}
+async function cloudBox() {
+  const box = $("cloudbox"); if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
+  let ov, list, reps = []; try { [ov, list] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); } catch (e) { return; }
+  if (!ov) return; const role = ov.me.role, G = ov.groups || [], can = role === "admin" || role === "teacher";
+  try { reps = (await AuthAPI.rpc("acct_reports")) || []; } catch (e) {}
+  const rows = (list || []).filter((a) => !a.archived).map((a) => { const g = a.group, st = hwStats(reps, { id: a.id, group: g, skills: a.skills }), late = a.due < new Date().toISOString().slice(0, 10);
+    return `<div class="box" style="background:#fff;border:2px solid ${late ? "#f0c36d" : "#dde5ee"};border-radius:14px;padding:8px 14px;margin:8px 0"><b>${esc(a.title)}</b> <small>👥 ${esc(g)} · ⏰ ${fdate(a.due)}${late ? " (мерзімі өтті)" : ""} · ${a.skills.length} дағды</small><div>✅ орындады: <b>${st.done}</b> / есеп жіберген: ${st.reported}</div>${can && a.mine ? `<button class="dbtn" data-end="${a.id}">🗄 Мұрағатқа</button>` : ""}</div>`; }).join("");
+  box.innerHTML = `<h2>☁ Топқа жіберу</h2>${can ? `<p class="sub">Жоғарыда дағдыларды таңдаңыз. Оқушылар тапсырманы басты беттен көреді (сілтеме керек емес), ата-ана мерзімін көреді. Орындалуын оқушының есебінен көресіз.</p>
+    <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub"></p>` : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
+    <h3>Жіберілген тапсырмалар</h3>${rows || '<p class="sub">Әзірге жоқ.</p>'}`;
+  if ($("csend")) $("csend").onclick = async () => {
+    const sk = picked(), cm = $("cm"); if (!sk.length) { cm.textContent = "Алдымен дағдыларды таңдаңыз."; return; } if (sk.length > 40) { cm.textContent = "40 дағдыдан артық болмасын."; return; }
+    try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); await cloudBox(); $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = e.message; } };
+  box.querySelectorAll("[data-end]").forEach((b) => (b.onclick = async () => { if (!confirm("Тапсырманы мұрағатқа жіберу керек пе? Оқушыларға көрінбейді.")) return; try { await AuthAPI.rpc("acct_hw_archive", { p_id: b.dataset.end }); cloudBox(); } catch (e) { alert(e.message); } }));
+}
+cloudBox();
 </script>
 <script src="teachernav.js"></script>
 </body>

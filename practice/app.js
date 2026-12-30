@@ -116,7 +116,7 @@ async function route() {
     if (page === "challenge") return challengePage(index, a);
     if (page === "boss") return bossRun(index, a);
     if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
-    homePage(index); annBox(); wgBox(); return;
+    homePage(index); annBox(); wgBox(); hwBox(index); return;
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
   }
@@ -133,6 +133,21 @@ async function annBox() {
     const KI = { test: "📝", olympiad: "🏆", exam: "📚", holiday: "🌴", deadline: "⏰", event: "📌" }, t0 = Math.floor(Date.now() / 864e5);
     const when = (e) => { const d = Math.floor(new Date(e.start + "T00:00:00Z").getTime() / 864e5) - t0; return d < 0 ? "қазір жүріп жатыр" : d === 0 ? "бүгін" : d === 1 ? "ертең" : d + " күннен кейін"; };
     b.insertAdjacentHTML("afterend", `<div id="annbox">${ku.map((k) => `<div style="background:linear-gradient(135deg,#fff8e1,#ffe9a8);border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>🌟 Мұғалімнен: ${KK[k.kind] || "⭐"}!</b>${k.note ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(k.note)}</div>` : ""}</div>`).join("")}${l.map((x) => `<div style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}<small style="display:block;color:#7a5b00">${x.whole ? "бүкіл мектепке" : "тобыңызға"}</small></div>`).join("")}${cal.length ? `<div style="background:#f4f8fd;border:2px solid #cfe0f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📅 Алда</b>${cal.map((e) => `<div style="font-size:14px;margin-top:3px">${KI[e.kind] || "📌"} <b>${esc(e.title)}</b> · <span style="color:#2a5ea8">${when(e)}</span> <small style="color:#5b6b7c">(${e.start.slice(8)}.${e.start.slice(5, 7)})</small></div>`).join("")}</div>` : ""}</div>`);
+  } catch (e) {}
+}
+// homework the teacher sent to the group from the cloud: put it into the same store as link homework and show a card on the home page (cached 5 minutes)
+async function hwBox(index) {
+  try {
+    const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
+    let c; try { c = JSON.parse(sessionStorage.getItem("sz.hwc")); } catch (e) {}
+    if (!c || Date.now() - c.t > 3e5) { c = { t: Date.now(), l: (await AuthAPI.rpc("stu_hw")) || [] }; sessionStorage.setItem("sz.hwc", JSON.stringify(c)); }
+    if (!c.l.length) return; const defs = hwDefs(); for (const d of c.l) defs[d.id] = { id: d.id, t: d.t, g: d.g, d: d.d, m: d.m, n: d.n, sk: d.sk }; store.set("sanzhol.hwdefs", defs);
+    const b = document.querySelector(".bub"); if (!b || document.getElementById("hwbox")) return; const today = dayKey();
+    const rows = c.l.map((d) => { const def = defs[d.id], ok = def.sk.filter((x) => hwDone(def, x)).length, left = Math.ceil((new Date(def.d) - new Date(today)) / 864e5);
+      const link = "#/hw/" + btoa(unescape(encodeURIComponent(JSON.stringify(def)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      return { ok, n: def.sk.length, left, html: `<a class="card hwrow${ok === def.sk.length ? " done" : ""}" href="${link}"><b>${ok === def.sk.length ? "✅" : "📚"} ${esc(def.t)}</b><span>${ok} / ${def.sk.length} · ${left > 0 ? left + " күн қалды" : left === 0 ? "бүгін!" : "мерзімі өтті"}</span></a>` }; })
+      .sort((x, y) => (x.ok === x.n) - (y.ok === y.n) || x.left - y.left).slice(0, 3);
+    b.insertAdjacentHTML("afterend", `<div id="hwbox"><h2>📚 Үй тапсырмасы</h2>${rows.map((r) => r.html).join("")}</div>`);
   } catch (e) {}
 }
 function homePage(index) {
