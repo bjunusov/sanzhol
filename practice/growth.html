@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — өсу</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:960px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+  .row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi.g{border-color:#9bd3ac}.kpi.r{border-color:#e9a3a0}.kpi.y{border-color:#f0c36d}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .up{color:#1d6b3a;font-weight:800}.dn{color:#a5281f;font-weight:800}.eq{color:#7a8794;font-weight:700}
+  .bar{position:relative;background:#eef2f7;border-radius:5px;height:10px;min-width:120px;margin:2px 0}.bar i{position:absolute;left:0;top:0;height:100%;border-radius:5px}.bar i.b{background:#cbd5e1}.bar i.a{background:#2f7de1;height:50%;top:50%}.bar i.b{height:50%}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>📈 Өсу: тест бұрын және қазір</h1>
+  <p class="sub">Екі бұлт тестін салыстырады: бірдей дағдылар бойынша әр оқушы мен топ қаншалықты өскенін көрсетеді. Қайта тестті «Тест» бетінде тестің жанындағы «🔁 Қайта тест» батырмасымен жасаңыз.</p>
+  <div id="pick"></div>
+  <div id="out"></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const names = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
+const TITLE = {}, code = (id) => String(id).toUpperCase().replace(/-/g, ".");
+const pct = (r, w) => (w ? Math.round((100 * r) / w) : 0);
+// the pure comparison (also used by the tests): before/after = results of acct_test_results
+function compare(B, A) {
+  const sb = new Set((B.skills || []).filter(Boolean)), shared = [...new Set((A.skills || []).filter((x) => x && sb.has(x)))];
+  const score = (R, s) => { let r = 0, t = 0; (R.skills || []).forEach((id, i) => { if (id && shared.includes(id)) { t++; if (s.answers[i] === R.key[i]) r++; } }); return [r, t]; };
+  const bySk = (R) => { const o = {}; (R.skills || []).forEach((id, i) => { if (!id || !shared.includes(id)) return; const o2 = (o[id] ||= [0, 0]); R.subs.forEach((s) => { o2[1]++; if (s.answers[i] === R.key[i]) o2[0]++; }); }); return o; };
+  const ma = new Map(A.subs.map((s) => [s.id, s]));
+  const stu = B.subs.filter((s) => ma.has(s.id)).map((s) => { const [rb, tb] = score(B, s), [ra, ta] = score(A, ma.get(s.id)); return { id: s.id, num: s.num, group: s.group, b: pct(rb, tb), a: pct(ra, ta) }; });
+  const kb = bySk(B), ka = bySk(A);
+  const sk = shared.map((id) => ({ id, b: pct(...kb[id]), a: pct(...ka[id]) })).sort((x, y) => (x.a - x.b) - (y.a - y.b));
+  return { shared, stu, sk };
+}
+async function init() {
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("pick").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
+  let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("pick").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  L = L.filter((t) => t.subs > 0).sort((a, b) => String(a.created).localeCompare(String(b.created)));
+  if (L.length < 2) { $("pick").innerHTML = '<div class="note">Салыстыру үшін кемінде екі тест керек, оларды оқушылар тапсырған болуы тиіс. «Тест» бетінде тесттің жанындағы «🔁 Қайта тест» арқылы жаңасын жасап, бұлтқа жариялаңыз.</div>'; return; }
+  const opt = (t, sel) => `<option value="${t.code}"${sel ? " selected" : ""}>${esc(t.title)} · ${String(t.created).slice(0, 10)} (${t.subs})</option>`;
+  $("pick").innerHTML = `<div class="row"><div><label>Бұрынғы тест</label><select id="sb">${L.map((t, i) => opt(t, i === L.length - 2)).join("")}</select></div><div><label>Қазіргі тест</label><select id="sa">${L.map((t, i) => opt(t, i === L.length - 1)).join("")}</select></div></div>`;
+  $("sb").onchange = $("sa").onchange = run; run();
+}
+async function run() {
+  const cb = $("sb").value, ca = $("sa").value; if (cb === ca) { $("out").innerHTML = '<div class="note">Екі түрлі тест таңдаңыз.</div>'; return; }
+  $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  let B, A; try { [B, A] = await Promise.all([AuthAPI.rpc("acct_test_results", { p_code: cb }), AuthAPI.rpc("acct_test_results", { p_code: ca })]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  const C = compare(B, A), N = names(), nm = (s) => N[s.id] || "Оқушы №" + s.num;
+  if (!C.shared.length) { $("out").innerHTML = '<div class="note">Бұл екі тестте ортақ дағды жоқ, салыстыру мүмкін емес. Қайта тестті «🔁 Қайта тест» батырмасымен жасаңыз — ол сол дағдыларды сақтайды.</div>'; return; }
+  if (!C.stu.length) { $("out").innerHTML = '<div class="note">Екі тестті де тапсырған оқушы жоқ.</div>'; return; }
+  const avg = (k) => Math.round(C.stu.reduce((x, s) => x + s[k], 0) / C.stu.length), ab = avg("b"), aa = avg("a");
+  const up = C.stu.filter((s) => s.a - s.b >= 5), dn = C.stu.filter((s) => s.a - s.b <= -5), eq = C.stu.length - up.length - dn.length;
+  const dl = (d) => (d > 0 ? `<span class="up">▲ +${d}</span>` : d < 0 ? `<span class="dn">▼ ${d}</span>` : `<span class="eq">＝ 0</span>`);
+  const still = C.sk.filter((k) => k.a < 60).sort((x, y) => x.a - y.a);
+  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${ab}% → ${aa}%</b><span>топтың орташасы (${C.shared.length} ортақ дағды)</span></div><div class="kpi g"><b>${up.length}</b><span>өсті (5%+)</span></div><div class="kpi y"><b>${eq}</b><span>өзгерген жоқ</span></div><div class="kpi r"><b>${dn.length}</b><span>төмендеді</span></div></div>
+    ${still.length ? `<div class="note">⚠️ Қайта тесттен кейін де әлсіз (60%-дан төмен): ${still.map((k) => `<b>${code(k.id)}</b> ${k.a}%`).join(", ")}. <a href="cloud-tests.html#${esc(ca)}">Үй тапсырмасын жасау →</a></div>` : '<div class="note">✅ Барлық ортақ дағды 60%-дан жоғары.</div>'}
+    <h3>🎯 Дағдылар бойынша</h3><div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th><th>Бұрын</th><th>Қазір</th><th style="min-width:130px">Көрініс</th><th>Өзгеріс</th></tr>${C.sk.map((k) => `<tr><td class="n"><a href="index.html#/skill/${esc(k.id)}" target="_blank">${code(k.id)}</a> ${esc(TITLE[k.id] || "")}</td><td>${k.b}%</td><td><b>${k.a}%</b></td><td><div class="bar"><i class="b" style="width:${k.b}%"></i><i class="a" style="width:${k.a}%"></i></div></td><td>${dl(k.a - k.b)}</td></tr>`).join("")}</table></div>
+    <h3>👤 Оқушылар (өсуі ең көптен)</h3><div class="scroll"><table class="t"><tr><th style="text-align:left">Оқушы</th><th>Топ</th><th>Бұрын</th><th>Қазір</th><th>Өзгеріс</th></tr>${[...C.stu].sort((x, y) => (y.a - y.b) - (x.a - x.b)).map((s) => `<tr><td class="n">${esc(nm(s))}</td><td>${esc(s.group)}</td><td>${s.b}%</td><td><b>${s.a}%</b></td><td>${dl(s.a - s.b)}</td></tr>`).join("")}</table></div>
+    <p class="sub">Тек екі тестті де тапсырған оқушылар мен екеуінде де кездесетін дағдылар есептелді.</p>`;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
