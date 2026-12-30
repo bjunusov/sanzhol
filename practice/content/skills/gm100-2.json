@@ -1,0 +1,429 @@
+{
+ "id": "gm100-2",
+ "title": "Жартылай шеңбер мен түзу қабырғалардан тұратын фигура периметрі",
+ "source": "GM100.2 (Жартылай шеңбер және түзу қабырғалар)",
+ "params": {
+  "k": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "b": {
+   "int": [
+    8,
+    60
+   ]
+  },
+  "a": {
+   "int": [
+    6,
+    60
+   ],
+   "step": 2
+  },
+  "n": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    3
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "x": {
+   "int": [
+    8,
+    20
+   ]
+  },
+  "y": {
+   "int": [
+    6,
+    18
+   ]
+  },
+  "z": {
+   "int": [
+    6,
+    18
+   ]
+  }
+ },
+ "where": [
+  "b > 0.62*7*k",
+  "b < 1.6*7*k",
+  "x+y > z+3",
+  "x+z > y+3",
+  "y+z > x+3"
+ ],
+ "derive": {
+  "d": "7*k",
+  "G0": "11*k",
+  "G1": "11*k+2*b",
+  "G2": "11*k+2*b+7*k",
+  "G3": "22*k+2*b",
+  "G4": "11*k+b",
+  "h": "a/2",
+  "N0": "Math.round((3.14*a/2)*100)/100",
+  "N1": "Math.round((3.14*a/2+2*a)*100)/100",
+  "N2": "Math.round((3.14*a/2+4*a)*100)/100",
+  "A": "n*u",
+  "B": "m*u",
+  "cnt": "2*(n+m)",
+  "Fa": "Math.round((1.57*u)*100)/100",
+  "F1": "Math.round((1.57*u*2*(n+m))*100)/100",
+  "F0": "2*u*(n+m)",
+  "F2": "Math.round((3.14*u*2*(n+m))*100)/100",
+  "F3": "Math.round((1.57*u*(n+m))*100)/100",
+  "F4": "Math.round((3.14*u*2*(n+m)*2)*100)/100",
+  "W1": "Math.round((1.57*(x+y+z))*100)/100",
+  "W2": "Math.round((3.14*(x+y+z))*100)/100",
+  "W3": "Math.round((1.57*(x+y+z)+x+y+z)*100)/100"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Суретте тең бүйірлі ABC үшбұрышы мен AC қабырғасына салынған жартылай шеңбер бар. AC = {d} см, AB = BC = {b} см. Тұтас сызықтармен шектелген фигураның периметрін табыңыз. (π = (22/7))",
+   "answer": "G1",
+   "distractors": [
+    "G0",
+    "G2",
+    "G3",
+    "G4",
+    "2*b+7*k",
+    "22*k+b"
+   ],
+   "unit": "см",
+   "explain": "Жартылай шеңбер: (22/7) · {d} : 2 = {G0} см. Периметр: {G0} + 2 · {b} = {G1} см.",
+   "hints": [
+    "Үшбұрыштың екі қабырғасы қосылмады.",
+    "AC фигураның ішінде жатыр, ол периметрге кірмейді.",
+    "Жартылай емес, толық шеңбер алынды.",
+    "Екі бүйір қабырғаның біреуі ғана қосылды.",
+    "Доғаның орнына диаметр қосылды.",
+    "Толық шеңбер алынып, бір қабырға ғана қосылды."
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=Array.from({length:37},(_,i)=>{const t=((0)+(180)*i/36)*Math.PI/180;return [(5)+(5)*Math.cos(t),(0)+(5)*Math.sin(t)]});return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "5",
+        "-Math.sqrt(Math.max(1,(10*b/d)*(10*b/d)-25))"
+       ],
+       [
+        10,
+        0
+       ]
+      ],
+      "dashed": true,
+      "vertices": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "5",
+       "-Math.sqrt(Math.max(1,(10*b/d)*(10*b/d)-25))"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5",
+       "-Math.sqrt(Math.max(1,(10*b/d)*(10*b/d)-25))"
+      ],
+      "to": [
+       10,
+       0
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       5,
+       1.2
+      ],
+      "text": "{d} см"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "2.5-2.2",
+       "(-Math.sqrt(Math.max(1,(10*b/d)*(10*b/d)-25)))/2-0.6"
+      ],
+      "text": "{b} см"
+     }
+    ],
+    "alt": "Үшбұрыш және жартылай шеңбер"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Қабырғасы {a} см шаршының жоғарғы екі бұрышынан радиусы қабырғаның жартысына тең ширек дөңгелектер боялған. Боялмаған бөліктің периметрін табыңыз. (π = 3,14)",
+   "fields": [
+    {
+     "answer": "N1",
+     "unit": "см"
+    }
+   ],
+   "explain": "Екі ширек доға бірге: 3,14 · {h} = {N0} см. Түзу бөліктері: төменгі қабырға {a} см және екі жарты қабырға {h} см-ден. Барлығы: {N0} + {a} + 2 · {h} = {N1} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "N0",
+     "msg": "Тек доғалар есептелді. Түзу қабырғаларды да қосыңыз."
+    },
+    {
+     "field": 0,
+     "answer": "N2",
+     "msg": "Шаршының толық периметрі қосылды. Боялған бөліктер жағындағы кесінділер кірмейді."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        0,
+        10
+       ]
+      ]
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       10
+      ],
+      "r": 5,
+      "from": 270,
+      "to": 360,
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       10,
+       10
+      ],
+      "r": 5,
+      "from": 180,
+      "to": 270,
+      "fill": true
+     }
+    ],
+    "alt": "Шаршы және екі боялған ширек дөңгелек"
+   }
+  },
+  {
+   "type": "choice",
+   "text": "Қабырғалары {A} м және {B} м тіктөртбұрыш гүлзар суреттегідей бірдей жарты дөңгелек шарбақпен қоршалды (жоғарыдан көрініс). Шарбаққа неше метр сым керек? (π = 3,14)",
+   "answer": "F1",
+   "distractors": [
+    "F0",
+    "F2",
+    "F3",
+    "F4",
+    "Math.round((1.57*u*(2*n+m))*100)/100",
+    "4*u*(n+m)"
+   ],
+   "unit": "м",
+   "explain": "Әр доғаның диаметрі {u} м, барлығы {cnt} доға бар. Бір доға: 3,14 · {u} : 2 = {Fa} м. Барлығы: {cnt} · {Fa} = {F1} м.",
+   "hints": [
+    "Бұл гүлзардың түзу периметрі. Шарбақ доға бойымен жүреді.",
+    "Жартылай емес, толық шеңберлер алынды.",
+    "Тек екі көрші қабырғадағы доғалар саналды.",
+    "Доғаның диаметрі радиус ретінде алынды.",
+    "Бір қабырғадағы доғалар саналмады.",
+    "Доғаның орнына екі диаметр алынды."
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "n",
+        0
+       ],
+       [
+        "n",
+        "m"
+       ],
+       [
+        0,
+        "m"
+       ]
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=0;j<Math.ceil(n/2);j++){const cx=0+(1)*(j+0.5),cy=0+(0)*(j+0.5);for(let i=0;i<=12;i++){const t=(180+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=Math.ceil(n/2);j<n;j++){const cx=0+(1)*(j+0.5),cy=0+(0)*(j+0.5);for(let i=0;i<=12;i++){const t=(180+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=0;j<Math.ceil(m/2);j++){const cx=n+(0)*(j+0.5),cy=0+(1)*(j+0.5);for(let i=0;i<=12;i++){const t=(270+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=Math.ceil(m/2);j<m;j++){const cx=n+(0)*(j+0.5),cy=0+(1)*(j+0.5);for(let i=0;i<=12;i++){const t=(270+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=0;j<Math.ceil(n/2);j++){const cx=n+(-1)*(j+0.5),cy=m+(0)*(j+0.5);for(let i=0;i<=12;i++){const t=(0+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=Math.ceil(n/2);j<n;j++){const cx=n+(-1)*(j+0.5),cy=m+(0)*(j+0.5);for(let i=0;i<=12;i++){const t=(0+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=0;j<Math.ceil(m/2);j++){const cx=0+(0)*(j+0.5),cy=m+(-1)*(j+0.5);for(let i=0;i<=12;i++){const t=(90+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=[];for(let j=Math.ceil(m/2);j<m;j++){const cx=0+(0)*(j+0.5),cy=m+(-1)*(j+0.5);for(let i=0;i<=12;i++){const t=(90+i*180/12)*Math.PI/180;p.push([cx+0.5*Math.cos(t),cy+0.5*Math.sin(t)])}}return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "n/2",
+       "m-0.3*m/2"
+      ],
+      "text": "{A} м"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "n-0.45-0.08*n",
+       "m*0.35"
+      ],
+      "text": "{B} м"
+     }
+    ],
+    "alt": "Гүлзар айналасындағы шарбақ"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Сымнан үш жартылай шеңбер иілді. Олардың диаметрлері қабырғалары {x} см, {y} см және {z} см үшбұрыштың қабырғаларымен беттеседі. Сымның ұзындығын табыңыз. (π = 3,14)",
+   "fields": [
+    {
+     "answer": "W1",
+     "unit": "см"
+    }
+   ],
+   "explain": "Әр доға: 3,14 · d : 2. Барлығы: 3,14 · ({x} + {y} + {z}) : 2 = {W1} см.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "W2",
+     "msg": "Жартылай емес, толық шеңберлер есептелді."
+    },
+    {
+     "field": 0,
+     "answer": "x+y+z",
+     "msg": "Бұл үшбұрыштың периметрі. Сым доғалар бойымен жүреді."
+    },
+    {
+     "field": 0,
+     "answer": "W3",
+     "msg": "Пунктир қабырғалар сымға кірмейді."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "x",
+        0
+       ],
+       [
+        "(x*x+z*z-y*y)/(2*x)",
+        "Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2))"
+       ]
+      ],
+      "dashed": true,
+      "sides": [
+       "{x} см",
+       "{y} см",
+       "{z} см"
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=Array.from({length:37},(_,i)=>{const t=((Math.atan2((0)-(0),(0)-(x))*180/Math.PI)+(180)*i/36)*Math.PI/180;return [(((0)+(x))/2)+(Math.hypot((x)-(0),(0)-(0))/2)*Math.cos(t),(((0)+(0))/2)+(Math.hypot((x)-(0),(0)-(0))/2)*Math.sin(t)]});return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=Array.from({length:37},(_,i)=>{const t=((Math.atan2((0)-(Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2))),(x)-((x*x+z*z-y*y)/(2*x)))*180/Math.PI)+(180)*i/36)*Math.PI/180;return [(((x)+((x*x+z*z-y*y)/(2*x)))/2)+(Math.hypot(((x*x+z*z-y*y)/(2*x))-(x),(Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2)))-(0))/2)*Math.cos(t),(((0)+(Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2))))/2)+(Math.hypot(((x*x+z*z-y*y)/(2*x))-(x),(Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2)))-(0))/2)*Math.sin(t)]});return p.concat(p.slice(1,-1).reverse())})()"
+     },
+     {
+      "kind": "polygon",
+      "points": "(()=>{const p=Array.from({length:37},(_,i)=>{const t=((Math.atan2((Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2)))-(0),((x*x+z*z-y*y)/(2*x))-(0))*180/Math.PI)+(180)*i/36)*Math.PI/180;return [((((x*x+z*z-y*y)/(2*x))+(0))/2)+(Math.hypot((0)-((x*x+z*z-y*y)/(2*x)),(0)-(Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2))))/2)*Math.cos(t),(((Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2)))+(0))/2)+(Math.hypot((0)-((x*x+z*z-y*y)/(2*x)),(0)-(Math.sqrt(z*z-Math.pow((x*x+z*z-y*y)/(2*x),2))))/2)*Math.sin(t)]});return p.concat(p.slice(1,-1).reverse())})()"
+     }
+    ],
+    "alt": "Үшбұрыш және үш жартылай шеңбер"
+   }
+  }
+ ]
+}
