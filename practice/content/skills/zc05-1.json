@@ -1,0 +1,234 @@
+{
+ "id": "zc05-1",
+ "title": "Қатынас бойынша координаталық түзудегі нүктені табу",
+ "source": "ZX модуль: Қатынас бойынша координаталық түзудегі нүктені табу",
+ "params": {
+  "seed": {
+   "int": [
+    0,
+    9999999
+   ]
+  }
+ },
+ "derive": {
+  "H": "((seed)=>{\n  let s = (seed * 2654435761 + 12345) >>> 0;\n  const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };\n  const I = (a, b) => a + Math.floor(rnd() * (b - a + 1));\n  const P = (arr) => arr[I(0, arr.length - 1)];\n  const SH = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = I(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };\n  const G = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = G(n, d); return [n / g || 0, d / g]; };\n  const D = (x) => R(Math.round(x * 1000), 1000);\n  const add = (p, q) => R(p[0] * q[1] + q[0] * p[1], p[1] * q[1]);\n  const neg = (p) => R(-p[0], p[1]);\n  const sub = (p, q) => add(p, neg(q));\n  const mul = (p, q) => R(p[0] * q[0], p[1] * q[1]);\n  const div = (p, q) => R(p[0] * q[1], p[1] * q[0]);\n  const val = (p) => p[0] / p[1];\n  const short = (p) => 100 % p[1] === 0;\n  const clean = (p) => short(p) || p[1] <= 12;\n  const F = (p) => {\n    const sg = p[0] < 0 ? \"−\" : \"\", n = Math.abs(p[0]), d = p[1];\n    if (d === 1) return sg + n;\n    if (100 % d === 0) return sg + String(n / d).replace(\".\", \",\");\n    const w = Math.floor(n / d);\n    return sg + (w ? w : \"\") + \"(\" + (n - w * d) + \"/\" + d + \")\";\n  };\n  const N = (x) => { const r = Math.round(x * 10000) / 10000; return (r < 0 ? \"−\" : \"\") + String(Math.abs(r)).replace(\".\", \",\"); };\n  const br = (t) => (t[0] === \"−\" ? \"(\" + t + \")\" : t);\n  const term = (a, first) => (a[0] < 0 ? \"−\" : first ? \"\" : \"+\") + (a[1] === 1 && Math.abs(a[0]) === 1 ? \"\" : F([Math.abs(a[0]), a[1]])) + \"x\";\n  const cst = (b, first) => (b[0] === 0 && !first ? \"\" : (b[0] < 0 ? \"−\" : first ? \"\" : \"+\") + F([Math.abs(b[0]), b[1]]));\n  // a·x+b written either way round\n  const lin = (a, b, rev) => (rev && b[0] !== 0 ? cst(b, true) + term(a, false) : term(a, true) + cst(b, false));\n  // roots of |a·x+b| = m, ascending\n  const roots = (a, b, m) => { const r = [div(sub(m, b), a), div(sub(neg(m), b), a)]; return val(r[0]) < val(r[1]) ? r : [r[1], r[0]]; };\n  const set = (r) => r.map(F).join(\"; \");\n  const distinct = (a) => new Set(a).size === a.length;\n  const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map((p) => [x, ...p])));\n;return (function () {\n  const Z = (x) => N(x);\n  const PL = (x) => (x < 0 ? \"(\" + N(x) + \")\" : N(x));\n  const fig = (pts, given) => {\n    const xs = pts.map((p) => p[1]), lo = Math.min(...xs), hi = Math.max(...xs);\n    const pad = Math.max(1, Math.round((hi - lo) / 8));\n    const from = Math.floor(lo) - pad, to = Math.ceil(hi) + pad;\n    return { from, to, step: to - from, given, x0: xs[0], x1: xs[1], x2: xs[2], x3: xs[3] === undefined ? xs[2] : xs[3] };\n  };\n  const mn = () => { let m, n; do { m = I(1, 6); n = I(1, 7); } while (m === n || G(m, n) !== 1); return [m, n]; };\n  const base = (ok) => { for (;;) { const [m, n] = mn(), u = P([1, 1, 2, 2, 3, 4, 5, 0.5]), a = I(-20, 8); const c = a + m * u, b = c + n * u; if (ok(a, b, c)) return { m, n, u, a, b, c }; } };\n  // 1: A, B given, find C between them\n  let q = base((a, b, c) => c > 0);\n  const A = { a: Z(q.a), b: Z(q.b), m: q.m, n: q.n, v: q.c, w: q.a + q.n * q.u, fg: fig([[\"A\", q.a], [\"C\", q.c], [\"B\", q.b]], [q.a, q.b]), ex: \"AB = \" + Z(q.b) + \" − \" + PL(q.a) + \" = \" + Z(q.b - q.a) + \". Барлығы \" + q.m + \" + \" + q.n + \" = \" + (q.m + q.n) + \" бөлік, бір бөлік \" + Z(q.u) + \". C = \" + Z(q.a) + \" + \" + q.m + \"·\" + Z(q.u) + \" = \" + Z(q.c) + \".\" };\n  // 2: A, C given, find B\n  q = base((a, b) => b > 0);\n  const B = { a: Z(q.a), c: Z(q.c), m: q.m, n: q.n, v: q.b, w: q.c + q.m * q.u, fg: fig([[\"A\", q.a], [\"C\", q.c], [\"B\", q.b]], [q.a, q.c]), ex: \"AC = \" + Z(q.c) + \" − \" + PL(q.a) + \" = \" + Z(q.c - q.a) + \". Бұл \" + q.m + \" бөлік, сондықтан бір бөлік \" + Z(q.u) + \". CB = \" + q.n + \"·\" + Z(q.u) + \" = \" + Z(q.n * q.u) + \", B = \" + Z(q.c) + \" + \" + Z(q.n * q.u) + \" = \" + Z(q.b) + \".\" };\n  // 3: four points, B and C given\n  let k, m, n, ab, b4, c4, d4, a4;\n  for (;;) {\n    k = I(2, 4); [m, n] = mn(); ab = m * I(1, 3); b4 = I(-12, 6); c4 = b4 + k * ab; a4 = b4 - ab; d4 = c4 + (ab / m) * n;\n    if (d4 > 0 && ab * k <= 24) break;\n  }\n  const C = { b: Z(b4), c: Z(c4), k, m, n, v: d4, w: c4 + ab, fg: fig([[\"A\", a4], [\"B\", b4], [\"C\", c4], [\"D\", d4]], [b4, c4]), ex: \"BC = \" + (c4 - b4) + \", сондықтан AB = \" + (c4 - b4) + \" : \" + k + \" = \" + ab + \". CD = \" + ab + \" : \" + m + \" · \" + n + \" = \" + (d4 - c4) + \". D = \" + Z(c4) + \" + \" + (d4 - c4) + \" = \" + Z(d4) + \".\" };\n  // 4: four points, A and B given, BC is a part of AB, CD several times BC\n  let p, t, bc, a5, b5, c5, d5;\n  for (;;) {\n    p = I(2, 4); t = I(2, 4); bc = I(1, 4); a5 = I(-18, 4); b5 = a5 + p * bc; c5 = b5 + bc; d5 = c5 + t * bc;\n    if (d5 > 0) break;\n  }\n  const E = { a: Z(a5), b: Z(b5), p, t, v: d5, w: b5 + t * bc, fg: fig([[\"A\", a5], [\"B\", b5], [\"C\", c5], [\"D\", d5]], [a5, b5]), ex: \"AB = \" + (b5 - a5) + \". BC = \" + (b5 - a5) + \" : \" + p + \" = \" + bc + \", CD = \" + t + \"·\" + bc + \" = \" + t * bc + \". D = \" + Z(b5) + \" + \" + bc + \" + \" + t * bc + \" = \" + Z(d5) + \".\" };\n  // 5: |AB| : |AC| = m : n, C beyond B\n  let s, r, u5, a6;\n  for (;;) { r = I(1, 5); s = I(2, 7); u5 = I(2, 9); a6 = I(-12, 6); if (s > r && G(r, s) === 1 && a6 + s * u5 > 0) break; }\n  const half = I(0, 1);\n  const F5 = { a: Z(a6), b: Z(a6 + r * u5), r: half ? N(r / 2) : r, s: half ? N(s / 2) : s, v: a6 + s * u5, w: a6 + r * u5 + s * u5, ex: (half ? \"|AB| : |AC| = \" + N(r / 2) + \" : \" + N(s / 2) + \" = \" + r + \" : \" + s + \". \" : \"\") + \"AB = \" + r * u5 + \". Бұл \" + r + \" бөлік, бір бөлік \" + u5 + \". AC = \" + s + \"·\" + u5 + \" = \" + s * u5 + \", C = \" + Z(a6) + \" + \" + s * u5 + \" = \" + Z(a6 + s * u5) + \".\" };\n  // 6: choose the coordinate (may be negative)\n  let z, c6, sw, step;\n  for (;;) {\n    z = base((a, b, c) => true); c6 = z.c; sw = z.a + z.n * z.u; step = P([-1, 1]) * P([z.u, 2 * z.u, 1, 2]);\n    if (distinct([c6, sw, c6 + step, sw + step])) break;\n  }\n  const H6 = { a: Z(z.a), b: Z(z.b), m: z.m, n: z.n, o0: Z(c6), o1: Z(sw), o2: Z(c6 + step), o3: Z(sw + step), fg: fig([[\"A\", z.a], [\"C\", z.c], [\"B\", z.b]], [z.a, z.b]), ex: \"Бір бөлік: (\" + Z(z.b) + \" − \" + PL(z.a) + \") : \" + (z.m + z.n) + \" = \" + Z(z.u) + \". C = \" + Z(z.a) + \" + \" + z.m + \"·\" + Z(z.u) + \" = \" + Z(c6) + \".\" };\n  return { A, B, C, D: E, E: F5, F: H6 };\n})();})(seed)"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "C нүктесі A({H.A.a}) мен B({H.A.b}) нүктелерінің арасында жатыр және |AC| : |CB| = {H.A.m} : {H.A.n}. C нүктесінің координатасын табыңыз.",
+   "fields": [
+    {
+     "answer": "H.A.v"
+    }
+   ],
+   "explain": "{H.A.ex}",
+   "figure": {
+    "type": "numberline",
+    "from": "H.A.fg.from",
+    "to": "H.A.fg.to",
+    "step": "H.A.fg.step",
+    "numbers": "H.A.fg.given",
+    "points": [
+     {
+      "x": "H.A.fg.x0",
+      "label": "A"
+     },
+     {
+      "x": "H.A.fg.x1",
+      "label": "C"
+     },
+     {
+      "x": "H.A.fg.x2",
+      "label": "B"
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.A.w",
+     "msg": "Қатынастағы сандардың ретін тексеріңіз: бөліктер қай кесіндіге тиесілі екенін анықтаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Координаталық түзуде C нүктесі A мен B арасында орналасқан. A({H.B.a}), C({H.B.c}) және |AC| : |CB| = {H.B.m} : {H.B.n}. B нүктесінің координатасын табыңыз.",
+   "fields": [
+    {
+     "answer": "H.B.v"
+    }
+   ],
+   "explain": "{H.B.ex}",
+   "figure": {
+    "type": "numberline",
+    "from": "H.B.fg.from",
+    "to": "H.B.fg.to",
+    "step": "H.B.fg.step",
+    "numbers": "H.B.fg.given",
+    "points": [
+     {
+      "x": "H.B.fg.x0",
+      "label": "A"
+     },
+     {
+      "x": "H.B.fg.x1",
+      "label": "C"
+     },
+     {
+      "x": "H.B.fg.x2",
+      "label": "B"
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.B.w",
+     "msg": "Қатынастағы сандардың ретін тексеріңіз: бөліктер қай кесіндіге тиесілі екенін анықтаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "A, B, C, D нүктелері координаталық түзуде осы ретпен орналасқан. B({H.C.b}), C({H.C.c}), {H.C.k}·|AB| = |BC| және |AB| : |CD| = {H.C.m} : {H.C.n}. D нүктесінің координатасын табыңыз.",
+   "fields": [
+    {
+     "answer": "H.C.v"
+    }
+   ],
+   "explain": "{H.C.ex}",
+   "figure": {
+    "type": "numberline",
+    "from": "H.C.fg.from",
+    "to": "H.C.fg.to",
+    "step": "H.C.fg.step",
+    "numbers": "H.C.fg.given",
+    "points": [
+     {
+      "x": "H.C.fg.x0",
+      "label": "A"
+     },
+     {
+      "x": "H.C.fg.x1",
+      "label": "B"
+     },
+     {
+      "x": "H.C.fg.x2",
+      "label": "C"
+     },
+     {
+      "x": "H.C.fg.x3",
+      "label": "D"
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.C.w",
+     "msg": "Алдымен AB мен CD ұзындықтарын бөлек табыңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "A, B, C, D нүктелері координаталық түзуде осы ретпен орналасқан. A({H.D.a}), B({H.D.b}), |AB| = {H.D.p}·|BC| және |CD| = {H.D.t}·|BC|. D нүктесінің координатасын табыңыз.",
+   "fields": [
+    {
+     "answer": "H.D.v"
+    }
+   ],
+   "explain": "{H.D.ex}",
+   "figure": {
+    "type": "numberline",
+    "from": "H.D.fg.from",
+    "to": "H.D.fg.to",
+    "step": "H.D.fg.step",
+    "numbers": "H.D.fg.given",
+    "points": [
+     {
+      "x": "H.D.fg.x0",
+      "label": "A"
+     },
+     {
+      "x": "H.D.fg.x1",
+      "label": "B"
+     },
+     {
+      "x": "H.D.fg.x2",
+      "label": "C"
+     },
+     {
+      "x": "H.D.fg.x3",
+      "label": "D"
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.D.w",
+     "msg": "BC кесіндісінің ұзындығын қосуды ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "A, B, C нүктелері координаталық түзуде осы ретпен орналасқан. A({H.E.a}), B({H.E.b}) және |AB| : |AC| = {H.E.r} : {H.E.s}. C нүктесінің координатасын табыңыз.",
+   "fields": [
+    {
+     "answer": "H.E.v"
+    }
+   ],
+   "explain": "{H.E.ex}",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.E.w",
+     "msg": "AC кесіндісі A нүктесінен басталады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A({H.F.a}) мен B({H.F.b}) нүктелерінің арасындағы C нүктесі үшін |AC| : |CB| = {H.F.m} : {H.F.n}. C нүктесінің координатасын табыңыз.",
+   "options": [
+    "{H.F.o0}",
+    "{H.F.o1}",
+    "{H.F.o2}",
+    "{H.F.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Қатынастағы сандардың ретін тексеріңіз: бөліктер қай кесіндіге тиесілі екенін анықтаңыз.",
+    "Бір бөліктің ұзындығын қайта есептеңіз.",
+    "Бір бөліктің ұзындығын қайта есептеңіз."
+   ],
+   "explain": "{H.F.ex}",
+   "figure": {
+    "type": "numberline",
+    "from": "H.F.fg.from",
+    "to": "H.F.fg.to",
+    "step": "H.F.fg.step",
+    "numbers": "H.F.fg.given",
+    "points": [
+     {
+      "x": "H.F.fg.x0",
+      "label": "A"
+     },
+     {
+      "x": "H.F.fg.x1",
+      "label": "C"
+     },
+     {
+      "x": "H.F.fg.x2",
+      "label": "B"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "id": "zc13-2",
+ "title": "|ax+b|>c теңсіздігін шешу",
+ "source": "zc13-2 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "a": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "l": {
+   "int": [
+    -12,
+    8
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    14
+   ]
+  },
+  "ns": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "rev": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "a*w%2===0",
+  "(a*(2*l+w))%2===0",
+  "2*l+w!==0",
+  "l<0",
+  "l+w>=0"
+ ],
+ "derive": {
+  "S": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*1e4)/1e4).replace('.',',')",
+  "F": "(v)=>{if(Math.abs(v*100-Math.round(v*100))<1e-7)return S(v);for(let d=3;d<=200;d++){const n=v*d;if(Math.abs(n-Math.round(n))<1e-7)return (v<0?'−':'')+'('+Math.abs(Math.round(n))+'/'+d+')';}return S(v)}",
+  "G": "(v)=>v>0?' + '+S(v):v<0?' − '+S(-v):''",
+  "L": "(a,b)=>(a===1?'x':a===-1?'−x':S(a)+'x')+G(b)",
+  "K": "(a)=>a===1?'x':S(a)+'x'",
+  "U": "(l)=>[...l].sort((p,q)=>p-q).filter((v,i,s)=>!i||Math.abs(v-s[i-1])>1e-7)",
+  "SET": "(l)=>l.length?U(l).map(F).join('; '):'түбірі жоқ'",
+  "SUM": "(l)=>U(l).reduce((s,v)=>s+v,0)",
+  "MK": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const seen=new Set([key]);const pool=[];for(const c of cands.map(c=>[Math.random()-(c[2]===2?10:c[2]?0.6:0),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])){if(!seen.has(c[0])){seen.add(c[0]);pool.push(c)}}let t=pool.slice(0,3);const k=val(key);if(!nofill&&k!==null&&pool.every(c=>val(c[0])!==null||!/\\d/.test(c[0]))){const pos=k>=0&&pool.every(c=>!(val(c[0])<0));const nums=pool.filter(c=>val(c[0])!==null);const lo=nums.filter(c=>val(c[0])<k),hi=nums.filter(c=>val(c[0])>k);for(const d of [1,2,3,4].sort(()=>Math.random()-0.5)){for(const [side,v] of [[lo,k-d],[hi,k+d]]){const str=F(v);if((v>=0||!pos)&&!seen.has(str)){seen.add(str);side.push([str,''])}}}const r=Math.min(lo.length,Math.floor(Math.random()*4));t=[...lo.slice(0,r),...hi.slice(0,3-r)];if(t.length<3)t=[...t,...lo.slice(r)].slice(0,3)}while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "PM": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const k=val(key);if(k===null||k===0||(k>0&&!cands.some(c=>val(c[0])<0)))return MK(key,cands,nofill);const shuf=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);const A=(c)=>Math.abs(val(c[0]));const K0=Math.abs(k);const neg=F(-k);const negC=cands.find(c=>c[0]===neg)||[neg,'Таңбаны тексер.'];const forced=cands.filter(c=>c[2]===2&&c[0]!==key);let base=shuf(cands.filter(c=>c[2]!==2&&val(c[0])!==null));if(!nofill)base=base.concat(shuf([1,2,3,4,5,6]).flatMap(d=>shuf([k+d,k-d])).map(v=>[F(v),'']));const abs=[K0,0,...forced.map(A)];base=base.filter(c=>{if(abs.some(b=>Math.abs(A(c)-b)<1e-9))return false;abs.push(A(c));return true});const take=(n)=>{const hi=base.filter(c=>A(c)>K0),lo=base.filter(c=>A(c)<K0);const nh=Math.floor(Math.random()*(n+1));let t=[...hi.slice(0,nh),...lo.slice(0,n-nh)];if(t.length<n)t=[...t,...base.filter(c=>!t.includes(c))].slice(0,n);return t};const two=(c)=>c?[c,[F(-val(c[0])),c[1]]]:[];const r=Math.random();const slots=3-forced.length;let t;if(slots===3)t=r<0.34?[negC,...two(take(1)[0])]:r<0.54?[negC,...take(2)]:r<0.74?(()=>{const a=take(2);return [...two(a[0]),...a.slice(1)]})():take(3);else t=r<0.35?[negC,...take(1)]:r<0.7?two(take(1)[0]):take(2);t=[...forced,...t];const seen=new Set([key]);t=t.filter(c=>!seen.has(c[0])&&seen.add(c[0])).slice(0,3);while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "IN": "(l,u,s)=>(s?'[':'(')+F(l)+'; '+F(u)+(s?']':')')",
+  "OUT": "(l,u,s)=>'(−∞; '+F(l)+(s?']':')')+' ∪ '+(s?'[':'(')+F(u)+'; +∞)'",
+  "u": "l+w",
+  "c": "a*w/2",
+  "b": "-a*(2*l+w)/2",
+  "sym": "ns?'≥':'>'",
+  "vin": "rev?(b===0?L(-a,0):S(-b)+' − '+K(a)):L(a,b)",
+  "e": "'|'+vin+'| '+sym+' '+c",
+  "key": "OUT(l,u,ns)",
+  "A": "MK(key,[[OUT(l,u,1-ns),'Қатаң не қатаң емес таңбаға сай жақшаны таңда.',1],[OUT(-u,-l,ns),'Модуль ішіндегі сандардың таңбасын тексер.',1],[OUT(-u,-l,1-ns),'Шеттерінің таңбасын және жақшаны тексер.'],[IN(l,u,ns),'«Үлкен» таңбасы екі сәуле береді.',1],['('+(ns?'':'')+F(u)+'; +∞)','Теріс жақтағы жағдайды да қарастыр.'],[OUT(-c/a,c/a,ns),'Модуль ішіндегі бос мүшені ескер.'],[OUT(-c-b,c-b,ns),'Соңында коэффициентке бөл.',a>1],[OUT((-c+b)/a,(c+b)/a,ns),'Бос мүшені өткізгенде таңбасы өзгереді.']].map(p=>ns&&p[0][0]==='('&&p[1].startsWith('Теріс')?['['+F(u)+'; +∞)',p[1]]:p))",
+  "neg": "ns?Math.floor(l+1e-9):Math.ceil(l-1e-9)-1",
+  "B": "(()=>{const lo=[1,2,3,4,5,6].sort(()=>Math.random()-0.5).map(d=>[S(neg-d),'Бұдан үлкен теріс шешім бар.']);const hi=[];for(let v=neg+1;v<0&&v<=neg+6;v++)hi.push([S(v),'Санды теңсіздікке қойып тексер.']);hi.sort(()=>Math.random()-0.5);const nh=Math.min(hi.length,Math.floor(Math.random()*4));const t=[...hi.slice(0,nh),...lo.slice(0,3-nh)];return {o:[S(neg),...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}})()",
+  "pos": "Math.max(1,ns?Math.ceil(u-1e-9):Math.floor(u+1e-9)+1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңіз: {e}",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "A {sym} {c} не −A {sym} {c}. Жауабы: {key}."
+  },
+  {
+   "type": "text",
+   "text": "{e} теңсіздігінің шешімдер жиынын көрсетіңіз.",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "Екі теңсіздікке жіктейміз. Жауабы: {key}."
+  },
+  {
+   "type": "text",
+   "text": "{e} теңсіздігінің ең үлкен теріс бүтін шешімін табыңыз.",
+   "options": [
+    "{B.o.0}",
+    "{B.o.1}",
+    "{B.o.2}",
+    "{B.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h.1}",
+    "{B.h.2}",
+    "{B.h.3}"
+   ],
+   "explain": "Шешімі: {key}. Теріс бүтін сандардың ең үлкені {neg}."
+  },
+  {
+   "type": "number",
+   "text": "{e} теңсіздігінің ең кіші натурал шешімін табыңыз.",
+   "fields": [
+    {
+     "answer": "pos"
+    }
+   ],
+   "explain": "Шешімі: {key}. Натурал сандардың ең кішісі {pos}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.ceil(u)",
+     "msg": "Шекара шешімге кіре ме, тексер."
+    }
+   ]
+  }
+ ]
+}

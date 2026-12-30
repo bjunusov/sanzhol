@@ -1,0 +1,165 @@
+{
+ "id": "zc09-2",
+ "title": "Бөлшек не ондық коэффициентті |x| теңдеуін шешу",
+ "source": "ZX модуль: Бөлшек не ондық коэффициентті |x| теңдеуін шешу",
+ "params": {
+  "kind": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    11
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "neg": {
+   "int": [
+    0,
+    5
+   ]
+  },
+  "dc": {
+   "pick": [
+    1.2,
+    1.5,
+    1.8,
+    2.4,
+    2.5,
+    3.2,
+    0.6,
+    0.8
+   ]
+  },
+  "dk": {
+   "pick": [
+    0.25,
+    0.4,
+    0.5,
+    0.65,
+    0.8,
+    1.2,
+    1.5,
+    0.2
+   ]
+  },
+  "r0": {
+   "pick": [
+    2,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    15,
+    20,
+    30
+   ]
+  }
+ },
+ "where": [
+  "kind!==3||Math.abs(r0*dk*10-Math.round(r0*dk*10))<1e-7"
+ ],
+ "derive": {
+  "L": "(()=>{ const M='−'; const r4=v=>Math.round(v*1e4)/1e4+0; const N=v=>{v=r4(v);return (v<0?M:'')+String(Math.abs(v)).replace('.',',')}; const P=v=>v<0?'('+N(v)+')':N(v); const dec=(v,k)=>Math.abs(v*10**k-Math.round(v*10**k))<1e-7; const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}; const Fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?N(n):(n<0?M:'')+'('+Math.abs(n)+'/'+d+')'}; const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]); const pick=a=>a[Math.floor(Math.random()*a.length)]; const tx=(m,v)=>(m===1?'':m===-1?M:N(m))+(v||'x'); const lin=(m,c,rev)=>rev&&c?N(c)+(m<0?' − ':' + ')+(Math.abs(m)===1?'':N(Math.abs(m)))+'x':tx(m)+(c>0?' + '+N(c):c<0?' − '+N(-c):''); const bar=(m,c,rev)=>'|'+lin(m,c,rev)+'|'; const sg=c=>c<0?' − '+N(-c):' + '+N(c); const set=a=>[...new Set(a.map(r4))].sort((x,y)=>x-y).map(N).join('; '); const NS='Шешімі жоқ'; /* items: [[text,hint],...], the key first */ const mk=(items,ok)=>{const good=ok!==false&&items.length===4&&new Set(items.map(i=>i[0])).size===4;while(items.length<4)items.push(['?'+items.length,'']);return{o:items.map(i=>i[0]),h:items.map((i,j)=>j?i[1]||'':''),ok:good}}; /* first three different wrong items */ const four=(key,cands,ok)=>{const seen=new Set([key]),w=[];for(const c of cands){if(!seen.has(c[0])){seen.add(c[0]);w.push(c)}}return mk([[key,''],...w.slice(0,3)],ok&&w.length>=3)}; /* key + 3 of the other corners, with \"no solution\" always among the options */ const withNS=(key,corners,noSol,ok)=>{if(noSol){const c=sh([key,...corners]).slice(0,3);return mk([[NS,''],...c],ok)}return mk([key,...sh(corners).slice(0,2),[NS,'Модульдің мәні оң болса, түбірлер бар.']],ok)}; /* key is a positive number; choose 3 wrong values so that the key gets a random size rank */ const ranked=(key,cands,ok,n)=>{n=n||3;const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(v>0&&dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=sh(u.filter(x=>x[0]<key)),hi=sh(u.filter(x=>x[0]>key));let k=Math.floor(Math.random()*(n+1)),w=null;for(let t=0;t<=n&&!w;t++){const r=(k+t)%(n+1);if(lo.length>=r&&hi.length>=n-r)w=lo.slice(0,r).concat(hi.slice(0,n-r))}return w}; const rankS=(key,cands,ok)=>{const u=[];for(const c of sh(cands)){const v=r4(c[0]);if(dec(v,2)&&Math.abs(v-key)>1e-9&&!u.some(x=>x[0]===v))u.push([v,c[1]])}const lo=u.filter(x=>x[0]<key),hi=u.filter(x=>x[0]>key);const k=Math.floor(Math.random()*4);let w=null;for(let t=0;t<4&&!w;t++){const r=(k+t)%4;if(lo.length>=r&&hi.length>=3-r)w=lo.slice(0,r).concat(hi.slice(0,3-r))}return mk([[N(key),''],...(w||[]).map(x=>[N(x[0]),x[1]])],ok&&!!w)}; /* three wrong positive values for a choice question; the key gets a random size rank */ const wrong=(v,m)=>ranked(v,m.concat([[v-1,''],[v/2,''],[v-0.5,''],[v/4,''],[v-2,''],[v+1,''],[v*2,''],[v+2,''],[v/5,''],[v+0.5,'']]),true)||[[v+1,''],[v+2,''],[v+3,'']]; return{rankS,wrong,M,N,P,r4,dec,G,Fr,sh,pick,tx,lin,bar,sg,set,NS,mk,four,withNS,ranked}; })() ",
+  "F": "[[[3,4],[1,6]],[[2,3],[1,4]],[[5,6],[3,8]],[[4,5],[1,3]],[[7,9],[1,6]],[[1,2],[1,5]],[[5,8],[1,4]],[[3,5],[2,9]],[[7,10],[1,4]],[[5,12],[2,9]],[[4,9],[1,6]],[[3,4],[2,5]]][i]",
+  "G3": "[[[4,5],[11,12],[7,15]],[[1,2],[2,3],[1,4]],[[5,6],[3,4],[2,3]],[[2,5],[3,10],[1,4]],[[1,3],[5,6],[1,2]],[[3,8],[1,2],[1,4]],[[2,9],[5,6],[1,3]],[[7,10],[2,5],[1,2]],[[5,12],[3,4],[1,3]],[[3,5],[1,3],[4,15]],[[1,6],[4,9],[5,18]],[[3,4],[5,8],[1,2]]][i]",
+  "noSol": "neg===0",
+  "Kn": "(()=>{const fr=x=>x[0]/x[1]; const lcm=a=>a.reduce((l,x)=>l*x[1]/L.G(l,x[1]),1); if(kind===0){const d=lcm(F);return{d,num:F[0][0]*d/F[0][1]-F[1][0]*d/F[1][1]}} if(kind===1){const d=lcm(F);return{d,num:F[0][0]*d/F[0][1]+F[1][0]*d/F[1][1]}} if(kind===2){const d=lcm(G3);return{d,num:G3[0][0]*d/G3[0][1]+G3[1][0]*d/G3[1][1]-G3[2][0]*d/G3[2][1]}} return{d:100,num:Math.round(dk*100)};})()",
+  "K": "Kn.num/Kn.d",
+  "r": "(()=>{if(kind===3)return r0; const step=Kn.d/L.G(Kn.d,Math.abs(Kn.num)); return step*t;})()",
+  "n": "L.r4(K*r)",
+  "val": "noSol?-r:r",
+  "fa": "x=>'('+x[0]+'/'+x[1]+')|x|'",
+  "eq": "(()=>{const s=noSol?-n:n; if(kind===0)return fa(F[0])+' − '+fa(F[1])+' = '+L.N(s); if(kind===1){return side(s)} if(kind===2)return fa(G3[0])+' + '+fa(G3[1])+' − '+fa(G3[2])+' = '+L.N(s); return L.N(dc)+'|x| '+(noSol?'−':'+')+' '+L.N(n)+' = |'+L.tx(L.r4(dc+dk))+'|'; function side(s){return fa(F[0])+' = '+L.N(s)+' − '+fa(F[1])}})()",
+  "eqp": "(()=>{if(kind===0)return fa(F[0])+' − '+fa(F[1])+' = '+L.N(n); if(kind===1)return fa(F[0])+' = '+L.N(n)+' − '+fa(F[1]); if(kind===2)return fa(G3[0])+' + '+fa(G3[1])+' − '+fa(G3[2])+' = '+L.N(n); return L.N(dc)+'|x| + '+L.N(n)+' = |'+L.tx(L.r4(dc+dk))+'|';})()",
+  "ks": "kind===3?L.N(dk):L.Fr(Kn.num,Kn.d)",
+  "ex": "'|x| бар мүшелерді біріктіреміз: '+ks+'·|x| = '+L.N(noSol?-n:n)+', сонда |x| = '+L.N(val)+'. '+(noSol?'Модуль теріс болмайды, шешімі жоқ.':'Түбірлері: '+L.set([-r,r])+'.')",
+  "exp": "'|x| бар мүшелерді біріктіреміз: '+ks+'·|x| = '+L.N(n)+', сонда |x| = '+L.N(r)+'.'",
+  "wr": "(()=>{const q=x=>x[0]/x[1]; const c=kind===3?[n/L.r4(dc+dk),n/dc,n*dk,n/(2*dc+dk),n+dk]:kind===2?[n/(q(G3[0])+q(G3[1])+q(G3[2])),n/(q(G3[0])+q(G3[1])),n*K,n,n/q(G3[0])]:[n/(kind===0?q(F[0])+q(F[1]):Math.abs(q(F[0])-q(F[1]))),n*K,n/q(F[0]),n/q(F[1]),n]; return c.map(L.r4).filter(z=>z>0&&L.dec(z,2)&&z!==r&&z<500);})()",
+  "K1": "1",
+  "Y": "(()=>{const pm=z=>L.set([-z,z]); const extra=[r+1,r*2,r+2,r/2,r-1,r+4,r*3]; const w=L.ranked(r,wr.concat(extra).map(z=>[z,'']),true); if(noSol){const x=L.sh(wr.concat([r,r*2,r+2]).map(L.r4).filter((z,j,a)=>a.indexOf(z)===j)).slice(0,3);return L.mk([[L.NS,''],...x.map(z=>[pm(z),'|x| қандай санға тең болды? Таңбасына қараңыз.'])])} if(!w)return L.mk([['a','']],false); return L.mk([[pm(r),''],...w.slice(0,2).map(z=>[pm(z[0]),'Бөлшектерді ортақ бөлімге келтіріп, қайта біріктіріңіз.']),[L.NS,'|x| оң санға тең болса, екі түбір бар.']]);})()",
+  "W0": "L.wrong(r,[[wr[0]||r+1,'Коэффициенттерді таңбаларымен біріктіріңіз.']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "options": [
+    "{Y.o.0}",
+    "{Y.o.1}",
+    "{Y.o.2}",
+    "{Y.o.3}"
+   ],
+   "answerIndex": "Y.ok?0:-1",
+   "hints": [
+    "",
+    "{Y.h.1}",
+    "{Y.h.2}",
+    "{Y.h.3}"
+   ],
+   "explain": "{ex}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "options": [
+    "{Y.o.0}",
+    "{Y.o.1}",
+    "{Y.o.2}",
+    "{Y.o.3}"
+   ],
+   "answerIndex": "Y.ok?0:-1",
+   "hints": [
+    "",
+    "{Y.h.1}",
+    "{Y.h.2}",
+    "{Y.h.3}"
+   ],
+   "explain": "{ex}"
+  },
+  {
+   "type": "number",
+   "text": "Теңдеудің оң түбірін табыңыз:\n{eqp}",
+   "fields": [
+    {
+     "answer": "r",
+     "label": "x ="
+    }
+   ],
+   "explain": "{exp} Оң түбірі: {r}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n*K",
+     "msg": "Коэффициентке көбейту емес, бөлу керек."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "|x| неге тең?\n{eqp}",
+   "answer": "r",
+   "distractors": [
+    "W0[0][0]",
+    "W0[1][0]",
+    "W0[2][0]"
+   ],
+   "hints": [
+    "{W0.0.1}",
+    "{W0.1.1}",
+    "{W0.2.1}"
+   ],
+   "explain": "{exp}"
+  }
+ ]
+}

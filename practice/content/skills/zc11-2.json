@@ -1,0 +1,327 @@
+{
+ "id": "zc11-2",
+ "title": "||ax+b|-c|=d теңдеуі түбірлерінің қосындысын не көбейтіндісін табу",
+ "source": "zc11-2 (Модуль, функция, теңсіздік, уақыт)",
+ "params": {
+  "a": {
+   "pick": [
+    1,
+    2,
+    4,
+    5,
+    8
+   ]
+  },
+  "b": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "m": {
+   "pick": [
+    3,
+    4,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "pa": {
+   "pick": [
+    1
+   ]
+  },
+  "p": {
+   "pick": [
+    3,
+    5,
+    7,
+    9,
+    11
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    4,
+    6
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "ss": {
+   "pick": [
+    0.25,
+    0.5,
+    0.75,
+    1.5
+   ]
+  },
+  "tv": {
+   "pick": [
+    1.6,
+    2.4,
+    3.2,
+    0.8,
+    1.5
+   ]
+  },
+  "v": {
+   "pick": [
+    5,
+    10,
+    15,
+    20
+   ]
+  },
+  "ic": {
+   "pick": [
+    5,
+    10,
+    4,
+    2
+   ]
+  },
+  "ib": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "ik": {
+   "int": [
+    2,
+    30
+   ]
+  }
+ },
+ "where": [
+  "c!==d",
+  "c+d<=12",
+  "(()=>{const r=[c+d,c-d].filter(k=>k>0).flatMap(k=>[k-b,-k-b]);return Math.abs([...new Set(r)].reduce((s,x)=>s*x,1))<=500})()",
+  "Math.abs(tv*v*r+ss*r-Math.round(tv*v*r+ss*r))<1e-9",
+  "tv*v*r+ss*r-p>0",
+  "Math.abs((tv*v*r+ss*r-p)/q-ik)<1e-9"
+ ],
+ "derive": {
+  "S": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*1e4)/1e4).replace('.',',')",
+  "F": "(v)=>{if(Math.abs(v*100-Math.round(v*100))<1e-7)return S(v);for(let d=3;d<=200;d++){const n=v*d;if(Math.abs(n-Math.round(n))<1e-7)return (v<0?'−':'')+'('+Math.abs(Math.round(n))+'/'+d+')';}return S(v)}",
+  "G": "(v)=>v>0?' + '+S(v):v<0?' − '+S(-v):''",
+  "L": "(a,b)=>(a===1?'x':a===-1?'−x':S(a)+'x')+G(b)",
+  "K": "(a)=>a===1?'x':S(a)+'x'",
+  "U": "(l)=>[...l].sort((p,q)=>p-q).filter((v,i,s)=>!i||Math.abs(v-s[i-1])>1e-7)",
+  "SET": "(l)=>l.length?U(l).map(F).join('; '):'түбірі жоқ'",
+  "SUM": "(l)=>U(l).reduce((s,v)=>s+v,0)",
+  "MK": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const seen=new Set([key]);const pool=[];for(const c of cands.map(c=>[Math.random()-(c[2]===2?10:c[2]?0.6:0),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])){if(!seen.has(c[0])){seen.add(c[0]);pool.push(c)}}let t=pool.slice(0,3);const k=val(key);if(!nofill&&k!==null&&pool.every(c=>val(c[0])!==null||!/\\d/.test(c[0]))){const pos=k>=0&&pool.every(c=>!(val(c[0])<0));const nums=pool.filter(c=>val(c[0])!==null);const lo=nums.filter(c=>val(c[0])<k),hi=nums.filter(c=>val(c[0])>k);for(const d of [1,2,3,4].sort(()=>Math.random()-0.5)){for(const [side,v] of [[lo,k-d],[hi,k+d]]){const str=F(v);if((v>=0||!pos)&&!seen.has(str)){seen.add(str);side.push([str,''])}}}const r=Math.min(lo.length,Math.floor(Math.random()*4));t=[...lo.slice(0,r),...hi.slice(0,3-r)];if(t.length<3)t=[...t,...lo.slice(r)].slice(0,3)}while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "PM": "(key,cands,nofill)=>{const val=(o)=>{const m=o.match(/^(−?)(?:(\\d+(?:,\\d+)?)|\\((\\d+)\\/(\\d+)\\))$/);if(!m)return null;const x=m[2]!==undefined?Number(m[2].replace(',','.')):m[3]/m[4];return m[1]?-x:x};const k=val(key);if(k===null||k===0||(k>0&&!cands.some(c=>val(c[0])<0)))return MK(key,cands,nofill);const shuf=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);const A=(c)=>Math.abs(val(c[0]));const K0=Math.abs(k);const neg=F(-k);const negC=cands.find(c=>c[0]===neg)||[neg,'Таңбаны тексер.'];const forced=cands.filter(c=>c[2]===2&&c[0]!==key);let base=shuf(cands.filter(c=>c[2]!==2&&val(c[0])!==null));if(!nofill)base=base.concat(shuf([1,2,3,4,5,6]).flatMap(d=>shuf([k+d,k-d])).map(v=>[F(v),'']));const abs=[K0,0,...forced.map(A)];base=base.filter(c=>{if(abs.some(b=>Math.abs(A(c)-b)<1e-9))return false;abs.push(A(c));return true});const take=(n)=>{const hi=base.filter(c=>A(c)>K0),lo=base.filter(c=>A(c)<K0);const nh=Math.floor(Math.random()*(n+1));let t=[...hi.slice(0,nh),...lo.slice(0,n-nh)];if(t.length<n)t=[...t,...base.filter(c=>!t.includes(c))].slice(0,n);return t};const two=(c)=>c?[c,[F(-val(c[0])),c[1]]]:[];const r=Math.random();const slots=3-forced.length;let t;if(slots===3)t=r<0.34?[negC,...two(take(1)[0])]:r<0.54?[negC,...take(2)]:r<0.74?(()=>{const a=take(2);return [...two(a[0]),...a.slice(1)]})():take(3);else t=r<0.35?[negC,...take(1)]:r<0.7?two(take(1)[0]):take(2);t=[...forced,...t];const seen=new Set([key]);t=t.filter(c=>!seen.has(c[0])&&seen.add(c[0])).slice(0,3);while(t.length<3)t.push([key,'']);return {o:[key,...t.map(c=>c[0])],h:['',...t.map(c=>c[1])]}}",
+  "K1": "c+d",
+  "K2": "c-d",
+  "roots": "U([K1,K2].filter(k=>k>0).flatMap(k=>[(k-b)/a,(-k-b)/a]))",
+  "inner": "L(a,b)",
+  "e": "'||'+inner+'| − '+c+'| = '+d",
+  "sm": "SUM(roots)",
+  "pr": "roots.reduce((s,x)=>s*x,1)",
+  "lst": "SET(roots)",
+  "all": "U([c+d,Math.abs(c-d)].flatMap(k=>[(k-b)/a,(-k-b)/a]))",
+  "rootsp": "U([K1,K2].filter(k=>k>0).flatMap(k=>[(k-b)/pa,(-k-b)/pa]))",
+  "prp": "rootsp.reduce((s,x)=>s*x,1)",
+  "lstp": "SET(rootsp)",
+  "innerp": "L(pa,b)",
+  "allp": "U([c+d,Math.abs(c-d)].flatMap(k=>[(k-b)/pa,(-k-b)/pa]))",
+  "p1": "((b-K1)/pa)*((b+K1)/pa)",
+  "A": "PM(F(sm),[[F(SUM(all)),'Ішкі модуль теріс санға тең бола алмайды.',d>c],[F(-b*2/a),'Сыртқы модульді ашқанда екі жағдай да бар.',d<c],[F(-sm),'Түбірлердің таңбасын тексер.',1],[F(2*b/a),'Таңбаны тексер.'],['0','Ішкі өрнек ығысқан, түбірлер нөлге қатысты симметриялы емес.'],[F(-4*b/a),'Ішкі модуль теріс санға тең бола алмайды.',d>c],[F(-b/a),'Барлық түбірді тауып қос.'],[F(sm+2*K1/a),'Есептеуді тексер.']])",
+  "B": "PM(F(prp),[[F(-prp),'Түбірлердің таңбасын тексер.',1],[F(p1),'Сыртқы модульден екінші жағдай да шығады.',d<c],[F(allp.reduce((s,x)=>s*x,1)),'Ішкі модуль теріс санға тең бола алмайды.',d>c],[F(SUM(rootsp)),'Қосынды емес, көбейтінді керек.',1],[F((b*b+K1*K1)/(pa*pa)),'Есептеуді тексер.'],[F(p1*((K2*K2-b*b)/(pa*pa))),'Көбейтіндінің таңбасын тексер.'],[F((b-c-d)/pa),'Барлық түбірді тауып көбейт.'],[F(-p1),'Таңбаны тексер.']],true)",
+  "e3": "'|'+c+' + |'+inner+'|| = '+(c+d)",
+  "r3": "[(d-b)/a,(-d-b)/a]",
+  "C": "PM(F(r3[0]*r3[1]),[[F(-r3[0]*r3[1]),'Түбірлердің таңбасын тексер.',1],[F((b-2*c-d)*(b+2*c+d)/(a*a)),'Модульді ашқанда '+c+' санын азайту керек.',1],[F(r3[0]+r3[1]),'Қосынды емес, көбейтінді керек.',1],[F((b*b+d*d)/(a*a)),'Есептеуді тексер.'],[F(r3[0]),'Екі түбірді де тауып көбейт.'],[F(r3[1]),'Екі түбірді де тауып көбейт.']],true)",
+  "e4": "'('+(K1*0+d)+'/'+(d*m)+') = (||'+L(1,b)+'| − '+c+'|/'+(n*m)+')'",
+  "rr4": "U([c+n,c-n].filter(k=>k>=0).flatMap(k=>[-b+k,-b-k]))",
+  "s4": "SUM(rr4)",
+  "D": "PM(S(s4),[[S(-2*b),'Сыртқы модульден екі жағдай шығады.',c>n],[S(-4*b),'Ішкі модуль теріс санға тең бола алмайды.',n>=c],[S(-s4),'Түбірлердің таңбасын тексер.',1],[S(4*b),'Таңбаны тексер.'],['0','Түбірлер нөлге қатысты симметриялы емес.'],[S(2*b),'Таңбаны тексер.'],[S(s4+2*c),'Есептеуді тексер.']])",
+  "nm": "c+d",
+  "e5": "'((|'+nm+' − |x'+G(b)+'|| + '+n+')/'+m+') = ('+(m*(n+d*m))/m+'/'+m+')'",
+  "w5": "d*m",
+  "nn5": "n",
+  "e6": "'((|'+c+' − |x'+G(b)+'|| + '+n+')/'+m+') = '+(n+d*m)/m",
+  "dm": "d",
+  "tot": "n+d",
+  "e7": "'((|'+c+' − |x'+G(b)+'|| + '+n+')/'+m+') = ('+(n+d)*2+'/'+2*m+')'",
+  "rr7": "U([c+d,c-d].filter(k=>k>0).flatMap(k=>[-b+k,-b-k]))",
+  "s7": "SUM(rr7)",
+  "E": "PM(S(s7),[[S(-2*b),'Сыртқы модульден екі жағдай шығады.',c>d],[S(-4*b),'Ішкі модуль теріс санға тең бола алмайды.',d>=c],[S(-s7),'Түбірлердің таңбасын тексер.',1],['0','Түбірлер нөлге қатысты симметриялы емес.'],[S(4*b),'Таңбаны тексер.'],[S(2*b),'Таңбаны тексер.'],['Анықтау мүмкін емес','Пропорциядан модульдің мәнін тап, түбірлері табылады.']])",
+  "gb": "G(b)",
+  "lst3": "SET(r3)",
+  "lst4": "SET(rr4)",
+  "lst7": "SET(rr7)",
+  "in8": "L(ic,ib)",
+  "big8": "p+q*ik",
+  "e8": "'((|'+p+' + '+q+' · |'+in8+'|| : '+r+' − '+S(ss)+')/'+S(tv)+') = '+v",
+  "y1": "(-ib+ik)/ic",
+  "y2": "(-ib-ik)/ic",
+  "lst8": "SET([y1,y2])",
+  "W": "MK(SET([y1,y2]),[[SET([-y1,-y2]),'Модуль ішіндегі санның таңбасын тексер.',1],[SET([y1,-y1]),'Ішкі өрнек ығысқан: түбірлер қарама-қарсы болмайды.'],[SET([y2,-y2]),'Ішкі өрнек ығысқан: түбірлер қарама-қарсы болмайды.'],[SET([y1,-y2]),'Екі жағдайды да дұрыс шеш.',1],[SET([-y1,y2]),'Екі жағдайды да дұрыс шеш.',1],[SET([y1]),'Модульден екі жағдай шығады.']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e} теңдеуінің түбірлерінің қосындысын табыңыз.",
+   "options": [
+    "{A.o.0}",
+    "{A.o.1}",
+    "{A.o.2}",
+    "{A.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h.1}",
+    "{A.h.2}",
+    "{A.h.3}"
+   ],
+   "explain": "Сыртқы модульді ашып, теріс мәнді алып тастаймыз. Түбірлері: {lst}."
+  },
+  {
+   "type": "text",
+   "text": "||{innerp}| − {c}| = {d} теңдеуінің түбірлерінің көбейтіндісін табыңыз.",
+   "options": [
+    "{B.o.0}",
+    "{B.o.1}",
+    "{B.o.2}",
+    "{B.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h.1}",
+    "{B.h.2}",
+    "{B.h.3}"
+   ],
+   "explain": "Сыртқы модульді ашып, теріс мәнді алып тастаймыз. Түбірлері: {lstp}."
+  },
+  {
+   "type": "text",
+   "text": "{e3} теңдеуінің түбірлерінің көбейтіндісін табыңыз.",
+   "options": [
+    "{C.o.0}",
+    "{C.o.1}",
+    "{C.o.2}",
+    "{C.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{C.h.1}",
+    "{C.h.2}",
+    "{C.h.3}"
+   ],
+   "explain": "{c} + |{inner}| оң сан, сондықтан |{inner}| = {d}. Түбірлері: {lst3}. Оларды көбейтеміз."
+  },
+  {
+   "type": "text",
+   "text": "{e4} теңдеуінің түбірлерінің қосындысын табыңыз.",
+   "options": [
+    "{D.o.0}",
+    "{D.o.1}",
+    "{D.o.2}",
+    "{D.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{D.h.1}",
+    "{D.h.2}",
+    "{D.h.3}"
+   ],
+   "explain": "Пропорциядан ||x{gb}| − {c}| = {n}. Модульдерді ашамыз. Түбірлері: {lst4}. Оларды қосамыз."
+  },
+  {
+   "type": "text",
+   "text": "{e7} теңдеуінің түбірлерінің қосындысын табыңыз.",
+   "options": [
+    "{E.o.0}",
+    "{E.o.1}",
+    "{E.o.2}",
+    "{E.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{E.h.1}",
+    "{E.h.2}",
+    "{E.h.3}"
+   ],
+   "explain": "Пропорциядан |{c} − |x{gb}|| = {d}. Модульдерді ашамыз. Түбірлері: {lst7}. Оларды қосамыз."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {e8}",
+   "options": [
+    "{W.o.0}",
+    "{W.o.1}",
+    "{W.o.2}",
+    "{W.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{W.h.1}",
+    "{W.h.2}",
+    "{W.h.3}"
+   ],
+   "explain": "Ретімен кері амалдар орындаймыз: |{in8}| = {ik} болады. Түбірлері: {lst8}."
+  }
+ ]
+}
