@@ -178,6 +178,7 @@
   "n3": "a*xl-b*yl",
   "n4": "a*xh-b*yh",
   "rg": "(l,h,E)=>S(l)+\"<\"+E+\"<\"+S(h)",
+  "flt": "(c,L,H)=>c.filter(p=>p[0]<p[1]-1e-9&&!(p[0]<=L+1e-9&&p[1]>=H-1e-9))",
   "ua": "la+lw",
   "Ev2": "sa+\"a\"+(sc>0?\"+\"+sc:sc)",
   "lo2": "Math.min(sa*la+sc,sa*ua+sc)",
@@ -193,13 +194,13 @@
   "lo4": "Math.min(c2*xl+d2,c2*xh+d2)",
   "hi4": "Math.max(c2*xl+d2,c2*xh+d2)",
   "tac": "rg(lo,hi,Ev)",
-  "taw": "[...new Set([rg(Math.min(n1,n2),Math.max(n1,n2),Ev),rg(Math.min(n3,n4),Math.max(n3,n4),Ev),rg(a*xl+b*yh,a*xh+b*yl,Ev),rg(lo-1,hi,Ev),rg(lo,hi+1,Ev),rg(lo+1,hi,Ev)])].filter(x=>x!==tac)",
+  "taw": "[...new Set(flt([[Math.min(n1,n2),Math.max(n1,n2)],[Math.min(n3,n4),Math.max(n3,n4)],[a*xl+b*yh,a*xh+b*yl],[lo-1,hi-1],[lo+1,hi+1],[lo+1,hi+2]],lo,hi).map(p=>rg(p[0],p[1],Ev)))].filter(x=>x!==tac)",
   "tbc": "rg(lo2,hi2,\"b\")",
-  "tbw": "[...new Set([rg(sa*la,sa*ua,\"b\"),rg(la+sc,ua+sc,\"b\"),rg(sa*la+sc,sa*ua+sc,\"b\"),rg(lo2-1,hi2,\"b\"),rg(lo2,hi2+1,\"b\"),rg(lo2+1,hi2,\"b\")])].filter(x=>x!==tbc)",
+  "tbw": "[...new Set(flt([[sa*la,sa*ua],[la+sc,ua+sc],[sa*la+sc,sa*ua+sc],[lo2-1,hi2-1],[lo2+1,hi2+1],[lo2+1,hi2+2]],lo2,hi2).map(p=>rg(p[0],p[1],\"b\")))].filter(x=>x!==tbc)",
   "tcc": "S(lo3)+\"≤A≤\"+S(hi3)",
-  "tcw": "[...new Set([S(ql/mk+kk)+\"≤A≤\"+S(qh/mk+kk),S(ql+kk)+\"≤A≤\"+S(qh+kk),S(lo3)+\"≤A≤\"+S(qh/mk+kk),S(ql/mk)+\"≤A≤\"+S(qh/mk),S(lo3-1)+\"≤A≤\"+S(hi3),S(lo3)+\"≤A≤\"+S(hi3+1)])].filter(x=>x!==tcc)",
+  "tcw": "[...new Set(flt([[ql/mk+kk,qh/mk+kk],[ql+kk,qh+kk],[lo3,qh/mk+kk],[ql/mk,qh/mk],[lo3-1,hi3-1],[lo3+1,hi3+1],[lo3+1,hi3+2]],lo3,hi3).map(p=>S(p[0])+\"≤A≤\"+S(p[1])))].filter(x=>x!==tcc)",
   "tdc": "rg(lo4,hi4,Ev4)",
-  "tdw": "[...new Set([rg(g1,g2,Ev4),rg(lo4-1,hi4,Ev4),rg(lo4,hi4+1,Ev4),rg(c2*xl,c2*xh,Ev4),rg(lo4+1,hi4,Ev4),rg(lo4,hi4+2,Ev4)])].filter(x=>x!==tdc)"
+  "tdw": "[...new Set(flt([[g1,g2],[c2*xl,c2*xh],[lo4-1,hi4-1],[lo4+1,hi4+1],[lo4+1,hi4+2],[lo4-2,hi4-1]],lo4,hi4).map(p=>rg(p[0],p[1],Ev4)))].filter(x=>x!==tdc)"
  },
  "variants": [
   {
