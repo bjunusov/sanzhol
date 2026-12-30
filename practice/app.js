@@ -8,48 +8,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const progress = store.get("sanzhol.progress", {}); // skillId -> { score, mastered }
-// Fractions: "3/4", "(3/4)", "2(1/3)" and "2 1/3" are drawn with the numerator above the denominator.
-const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-// Staircase fractions: "(6/(1+(3/x)))" is drawn level by level. Plain "(3/4)" is left to the rules below.
-function stair(s) {
-  let out = "", i = 0;
-  while (i < s.length) {
-    if (s[i] !== "(") { out += s[i++]; continue; }
-    let depth = 0, j = i, slash = [];
-    for (; j < s.length; j++) {
-      if (s[j] === "(") depth++;
-      else if (s[j] === ")") { if (!--depth) break; }
-      else if (s[j] === "/" && depth === 1) slash.push(j);
-    }
-    if (j >= s.length) return out + s.slice(i);
-    const inner = s.slice(i + 1, j);
-    const plain = /^\d+\/\d+$/.test(inner) || /[а-яәіңғүұқөһё]|[a-z]{2}/i.test(inner);
-    if (slash.length === 1 && !plain) out += frac(stair(unwrap(s.slice(i + 1, slash[0]))), stair(unwrap(s.slice(slash[0] + 1, j))));
-    else out += "(" + stair(inner) + ")";
-    i = j + 1;
-  }
-  return out;
-}
-// drop brackets that only hold a whole numerator or denominator: "(3+x)" -> "3+x", but keep "(1/3)"
-function unwrap(s) {
-  if (s[0] !== "(" || s[s.length - 1] !== ")") return s;
-  let depth = 0, slash = false;
-  for (let i = 0; i < s.length; i++) {
-    if (s[i] === "(") depth++;
-    else if (s[i] === ")") { if (!--depth && i < s.length - 1) return s; }
-    else if (s[i] === "/" && depth === 1) slash = true;
-  }
-  return slash ? s : s.slice(1, -1);
-}
-const rich = (t) => stair(String(esc(t))
-  // long expressions without spaces may wrap after + − = on a phone
-  .replace(/\S{20,}/g, (s) => s.replace(/(?<=[\p{L}\d)²³])([+−=])/gu, "$1\u200B")))
-  // a short |x + 4| stays on one line
-  .replace(/\|[^|<>=]{1,12}\|/g, (s) => s.replace(/ /g, "\u00a0"))
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
+const { rich, frac } = window.SZMath; // fractions, powers, indexes: mathtext.js
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // "as01-3" -> "AS01.3" (the code used in the teacher's files and Excel index)
 const DIFF = ["", "Өте жеңіл", "Жеңіл", "Орташа", "Күрделі", "Өте күрделі"];
@@ -997,7 +956,7 @@ async function placeRun(R) {
   if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, Number(b.dataset.v)))));
   else if (q.type === "text") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, b.dataset.t))));
   else {
-    const inputs = [...app.querySelectorAll(".num")], go = () => inputs.every((x) => x.value.trim()) && fin(E.check(q, inputs.map((x) => x.value)));
+    const inputs = [...app.querySelectorAll("input.num")], go = () => inputs.every((x) => x.value.trim()) && fin(E.check(q, inputs.map((x) => x.value)));
     document.getElementById("go").onclick = go; document.getElementById("skip").onclick = () => fin(false);
     inputs.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); inputs[0].focus();
   }
@@ -1048,7 +1007,7 @@ async function drillRun(index, chapId) {
     const fin = (ok) => { if (busy) return; busy = true; ok ? right++ : wrong++; recordPractiseSafe(ok); next(); };
     if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)), Number(x.dataset.v))));
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t), x.dataset.t)));
-    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value)), ins.map((x) => x.value)); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
+    else { const ins = [...app.querySelectorAll("input.num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value)), ins.map((x) => x.value)); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
   const recordPractiseSafe = (ok) => { addSecs(); stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); qTick("right"); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
   next();
@@ -1090,7 +1049,7 @@ async function bossRun(index, chapId) {
     };
     if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)))));
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
-    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
+    else { const ins = [...app.querySelectorAll("input.num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
   const end = () => {
     const win = hits >= 7, first = win && !bosses[chapId] || false;
@@ -1209,14 +1168,17 @@ async function reviewPage(index) {
   reviewNext(R);
 }
 async function reviewNext(R) {
-  R.i++;
-  const id = R.queue[R.i], meta = findSkill(R.index, id);
-  if (!meta) return R.i >= R.queue.length - 1 ? reviewSummary(R) : reviewNext(R);
-  const s = await stateFor(meta, id);
+  if (R.busy || R.over) return; R.busy = true; // a double tap on "next" must not skip a question
+  let s; try {
+    let meta = null; while (!meta && R.i < R.queue.length - 1) meta = findSkill(R.index, R.queue[++R.i]);
+    if (!meta) return reviewSummary(R);
+    try { s = await stateFor(meta, R.queue[R.i]); } catch (e) { R.i--; toast("📶 Интернет жоқ. Байланыс оралғанда қайта бас."); return; }
+  } finally { R.busy = false; }
   s.review = R;
   next(s);
 }
 function reviewSummary(R) {
+  if (R.over) return; R.over = true; // counted once, however many times the button is tapped
   if (R.duel) return duelSummary(R);
   if (R.quiz) return quizSummary(R);
   if (R.smart) return smartSummary(R);
@@ -1279,7 +1241,7 @@ function draw(s) {
   if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(s, Number(b.dataset.v), b)));
   if (q.type === "text") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(s, b.dataset.t, b)));
   if (q.type === "number") {
-    const inputs = [...app.querySelectorAll(".num")];
+    const inputs = [...app.querySelectorAll("input.num")];
     const go = () => inputs.every((x) => x.value.trim()) && answer(s, inputs.map((x) => x.value), null);
     document.getElementById("go").onclick = go;
     inputs.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));

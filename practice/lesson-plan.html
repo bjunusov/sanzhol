@@ -33,6 +33,7 @@
 </main>
 <div id="sheet"></div>
 <script src="subjects.js"></script>
+<script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -43,8 +44,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const code = (id) => String(id).toUpperCase().replace(/-/g, ".");
 const V = Math.floor(Date.now() / 3600000);
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-const rich = (t) => esc(t).replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><b>${w}</b>${frac(n, d)}</span>`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d));
-const LET = "ABCDE";
+const rich = window.SZMath.rich;
+const LET = "ABCDEFGH";
 const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
 const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -113,8 +114,8 @@ async function build() {
   if (ids.length > 6) { $("msg").textContent = "Бір сабаққа 6 дағдыдан артық алмаңыз."; return; }
   const len = +$("len").value, per = len >= 90 ? 4 : len >= 45 ? 3 : 2; // practice questions per skill
   $("msg").textContent = "Жасалып жатыр…";
-  const sk = {}; await Promise.all([...new Set(ids.concat(ids.map((id) => (SIB[id] || []).find((x) => (TT[x].difficulty || 3) < (TT[id].difficulty || 3)) || id)))].map(async (id) => { sk[id] = await loadJSON("content/" + TT[id].file); }));
   const easier = (id) => (SIB[id] || []).filter((x) => (TT[x].difficulty || 3) < (TT[id].difficulty || 3)).sort((a, b) => (TT[b].difficulty || 0) - (TT[a].difficulty || 0))[0] || id;
+  const sk = {}; try { await Promise.all([...new Set(ids.concat(ids.map(easier)))].map(async (id) => { sk[id] = await loadJSON("content/" + TT[id].file); })); } catch (e) { $("msg").textContent = "Интернет жоқ. Қайта басып көріңіз."; return; }
   let n = 0; const sec = (t, m, body, cls) => `<div class="blk ${cls || ""}"><h2>${t} <small>${m}</small></h2>${body}</div>`;
   const wmin = Math.max(3, Math.round(len * 0.11)), emin = Math.round(len * 0.3), gmin = Math.round(len * 0.22), imin = Math.round(len * 0.25), xmin = Math.max(4, Math.round(len * 0.1));
   // 1 warm-up: one question per skill from an EASIER skill of the same section (or the skill itself), mixed
