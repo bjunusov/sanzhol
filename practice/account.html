@@ -54,10 +54,25 @@ function setupForm() {
   $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
   $("go").onclick = async () => { try { await AuthAPI.rpc("acct_setup", { p_school: $("sn").value, p_name: $("nm").value }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
 }
+async function distBox(role) { // consent to share anonymous school totals with a district: only the admin can join or leave
+  const B = $("distb"); if (!B) return;
+  const show = async () => { let st = null; try { st = await AuthAPI.rpc("acct_district_status"); } catch (e) {}
+    const what = "Аудан тек жиынтық сандарды көреді: оқушы саны, қанша пайызы тіркелген/жаттыққан, тарау бойынша орташа нәтиже. Оқушылардың аты, нөмірі, топ атаулары және жеке нәтижелері берілмейді.";
+    B.innerHTML = st ? `<p>✅ Мектебіңіз жиынтық сандарды бөліседі: <span style="font-weight:800">${esc(st.name)}</span></p><p class="sub">${what}</p>${role === "admin" ? '<div class="row"><button class="dbtn" id="dl">Бөлісуді тоқтату</button></div>' : ""}<p id="dm"></p>`
+      : role === "admin" ? `<p class="sub">Аудан (округ) өкілі сізге <span style="font-weight:800">аудан кодын</span> берсе, енгізіңіз — мектептің жиынтық сандары оған көрінеді. Қаламасаңыз, ештеңе істемеңіз.</p><p class="sub">${what}</p><div class="row"><input id="dcode" placeholder="Аудан коды" maxlength="8" style="text-transform:uppercase"><button class="dbtn solid" id="dj">Қосылу</button></div><p id="dm"></p>` : '<p class="sub">Мектеп аудан есебіне қосылмаған.</p>';
+    const say = (t, bad) => { const m = $("dm"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
+    if ($("dj")) $("dj").onclick = async () => { try { await AuthAPI.rpc("acct_district_join", { p_code: $("dcode").value }); show(); } catch (e) { say(/not valid/.test(e.message) ? "Код дұрыс емес." : e.message, true); } };
+    if ($("dl")) $("dl").onclick = async () => { if (!confirm("Бөлісуді тоқтату керек пе?")) return; try { await AuthAPI.rpc("acct_district_leave"); show(); } catch (e) { say(e.message, true); } };
+  };
+  show();
+}
 function home(d) {
   const nm = names();
   OUT.innerHTML = `<p class="sub">🏫 <b>${esc(d.me.school)}</b> · ${esc(d.me.name)} (${{ admin: "әкімші", director: "директор" }[d.me.role] || "мұғалім"}) · ${esc(AuthAPI.email())} <button class="dbtn" id="so" style="margin-left:10px">Шығу</button> <a class="dbtn" href="settings.html" style="text-decoration:none">⚙️ Баптаулар</a></p>
     ${d.me.role === "admin" || d.me.role === "director" ? `<div class="card"><h2>👩‍🏫 Мұғалімдер</h2>${(d.teachers || []).map((t) => `<div class="sub">• <span style="font-weight:800;color:#1d2b3a">${esc(t.name || "—")}</span> (${{ admin: "әкімші", director: "директор" }[t.role] || "мұғалім"}) · ${t.groups} топ</div>`).join("")}${d.me.role === "admin" ? `<div class="row"><button class="dbtn" id="inv">+ Мұғалімді шақыру</button><button class="dbtn" id="invd">+ Директорды шақыру (тек көреді)</button><b id="invc" style="font-size:22px;letter-spacing:2px"></b></div><p class="sub">Код 7 күн жарамды және бір рет қолданылады. Жаңа мұғалім өз e-mailімен тіркеліп, осы кодты енгізеді. Ол тек өз топтарын көреді, әкімші — барлығын. Директор барлығын көреді, бірақ ештеңені өзгерте алмайды.</p>` : ""}</div>` : ""}
+    ${d.me.role === "admin" || d.me.role === "teacher" ? `<div class="card"><a href="announce.html" style="font-weight:800;text-decoration:none">📢 Хабарландырулар</a> <span class="sub">· топқа қысқа хабар жазу</span></div>` : ""}
+    ${d.me.role === "admin" ? `<div class="card"><a href="start-school.html" style="font-weight:800;text-decoration:none">🚀 Мектепті іске қосу тізімі</a> <span class="sub" id="obp"></span> · <a href="year-switch.html" style="font-weight:800;text-decoration:none">🎓 Оқу жылын ауыстыру</a></div>` : ""}
+    ${d.me.role === "admin" || d.me.role === "director" ? `<div class="card" id="dist"><h2>🏛 Аудан/округпен бөлісу</h2><div id="distb"><p class="sub">Жүктелуде…</p></div></div>` : ""}
     ${d.me.role === "director" ? `<div class="card"><p class="sub">👁 Директор аккаунты: барлық топты көре аласыз, өзгерту мүмкін емес. Есептер: <a href="analytics.html">📈 Аналитика</a>, <a href="school-live.html">Мектеп тақтасы</a>, <a href="school-monthly.html">Айлық есеп</a>.</p></div>` : `<div class="card"><h2>Топтар</h2><div class="row"><input id="gn" placeholder="Топ атауы, мыс. 7А" maxlength="40"><button class="dbtn solid" id="ga">+ Топ қосу</button></div><p id="m"></p></div>`}
     ${d.groups.map((g) => `<div class="card" data-g="${g.id}"><h2>${esc(g.name)} <small class="sub">(${g.students.length} оқушы${d.me.role === "admin" && g.teacher ? " · " + esc(g.teacher) : ""})</small></h2>
       ${g.students.length ? `<table><tr><th>№</th><th>Аты</th><th>Логин</th><th>Алғашқы код</th><th>Күйі</th></tr>${g.students.map((s) => `<tr><td>${s.num}</td><td>${esc(s.name || nm[s.id] || "—")}</td><td><b>${esc(s.username)}</b></td><td>${s.claimed || !s.activation ? "—" : esc(s.activation)}</td><td>${s.claimed ? "✅ кірді" : "күтуде"}${d.me.role === "director" ? "" : ` <button class="dbtn" data-reissue="${s.id}" title="Жаңа карта">🔁</button>`}</td></tr>`).join("")}</table>
@@ -70,6 +85,7 @@ function home(d) {
   if ($("inv")) $("inv").onclick = async () => { try { $("invc").textContent = await AuthAPI.rpc("acct_invite_create", { p_role: "teacher" }); } catch (e) { msg("Қате: " + e.message, 1); } };
   if ($("invd")) $("invd").onclick = async () => { try { $("invc").textContent = await AuthAPI.rpc("acct_invite_create", { p_role: "director" }); } catch (e) { msg("Қате: " + e.message, 1); } };
   $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
+  distBox(d.me.role); if ($("obp")) { const gs = d.groups || [], st = gs.reduce((a, g) => a + g.students.length, 0), cl = gs.reduce((a, g) => a + g.students.filter((s) => s.claimed).length, 0); $("obp").textContent = !gs.length ? "· келесі қадам: топ жасау" : !st ? "· келесі қадам: оқушыларды қосу" : !cl ? "· келесі қадам: карточкаларды тарату" : "· қадамдарды қараңыз"; }
   if ($("ga")) $("ga").onclick = async () => { const n = $("gn").value.trim(); if (!n) return; try { await AuthAPI.rpc("acct_group_add", { p_name: n }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
   OUT.querySelectorAll("[data-add]").forEach((b) => (b.onclick = async () => {
     const gid = b.dataset.add, lines = OUT.querySelector(`[data-ta="${gid}"]`).value.split("\n").map((x) => x.trim()).filter(Boolean), keep = OUT.querySelector(`[data-keep="${gid}"]`).checked;
