@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — жаттығу тиімділігі</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.sm{font-size:13px;padding:3px 10px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .up{color:#1b7a3d;font-weight:700}.dn{color:#b3261e;font-weight:700}.eq{color:#5b6b7c}
+  .bar{display:inline-block;height:12px;border-radius:6px;background:#2f7de1;vertical-align:middle}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🔬 Жаттығу тиімділігі</h1>
+  <p class="sub">Жаттығу шынымен нәтижені көтере ме? Қай дағдыларда оқушылар «тұрып қалады», қайсысы тым қиын немесе тым оңай? Бұл — <b>мазмұнды жақсарту</b> үшін, оқушыны бағалау үшін емес.</p>
+  <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const DAY = 864e5, dn = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => (x == null ? null : Math.round(x));
+let TITLE = {};
+// ---- pure. recs: [{id, d, p:{a30, s:[[skill, score, mastered, last]]}}] -> per skill numbers, practice-days buckets, totals
+function analyse(recs, o) {
+  o = Object.assign({ minGap: 3, stuckGap: 7, minN: 5 }, o || {});
+  const by = {}; for (const r of recs) (by[r.id] ||= []).push(r); for (const k in by) by[k].sort((a, b) => (a.d < b.d ? -1 : 1));
+  const SK = {}, ST = [];
+  for (const id in by) { const L = by[id], last = L[L.length - 1], deltas = [];
+    const first = {}; for (const r of L) for (const [s, sc] of r.p.s || []) if (!first[s]) first[s] = { sc, d: r.d };
+    for (const [s, sc, m, lt] of last.p.s || []) { const a = (SK[s] ||= { n: 0, sum: 0, mast: 0, dn: 0, dsum: 0, stuck: 0 }); a.n++; a.sum += sc; if (m) a.mast++;
+      let ld = null; try { ld = lt ? new Date(lt).toISOString().slice(0, 10) : null; } catch (e) {} // last practised day; a skill not practised since its first report says nothing about the effect of practice
+      const f = first[s]; if (f && !(ld && ld <= f.d) && dn(last.d) - dn(f.d) >= o.minGap) { const d = sc - f.sc; a.dn++; a.dsum += d; deltas.push(d); if (dn(last.d) - dn(f.d) >= o.stuckGap && sc < 60 && d <= 5) a.stuck++; } }
+    ST.push({ days: (last.p && last.p.a30) || 0, delta: deltas.length >= 2 ? avg(deltas) : null }); }
+  const skills = Object.entries(SK).map(([id, a]) => ({ id, n: a.n, avg: rnd(a.sum / a.n), mast: rnd((100 * a.mast) / a.n), dn: a.dn, delta: a.dn ? rnd(a.dsum / a.dn) : null, stuck: a.dn ? Math.round((100 * a.stuck) / a.dn) : null }));
+  const B = [["0–4 күн", 0, 4], ["5–9 күн", 5, 9], ["10–19 күн", 10, 19], ["20+ күн", 20, 99]].map(([name, lo, hi]) => { const g = ST.filter((s) => s.days >= lo && s.days <= hi && s.delta != null); return { name, n: g.length, delta: g.length ? rnd(avg(g.map((s) => s.delta))) : null }; });
+  const withD = ST.filter((s) => s.delta != null);
+  return { students: ST.length, withDelta: withD.length, meanDelta: withD.length ? rnd(avg(withD.map((s) => s.delta))) : null, skills, B,
+    stuck: skills.filter((s) => s.dn >= o.minN && s.stuck >= 50).sort((a, b) => b.stuck - a.stuck),
+    hard: skills.filter((s) => s.n >= o.minN && s.avg < 40 && s.mast < 20).sort((a, b) => a.avg - b.avg),
+    easy: skills.filter((s) => s.n >= o.minN && s.avg >= 92 && s.mast >= 90).sort((a, b) => b.avg - a.avg) };
+}
+async function records() {
+  if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, d: x.date, p: x }));
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
+  return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, d: r.d, p: r.p }));
+}
+const code = (id) => id.replace("-", ".").toUpperCase(), dl = (d) => (d == null ? '<span class="eq">·</span>' : `<span class="${d > 0 ? "up" : d < 0 ? "dn" : "eq"}">${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d)}</span>`);
+const tbl = (rows, cols) => `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th>${cols.map((c) => `<th>${c[0]}</th>`).join("")}<th></th></tr>${rows.slice(0, 25).map((s) => `<tr><td class="n"><b>${code(s.id)}</b> ${esc(TITLE[s.id] || "")}</td>${cols.map((c) => `<td>${c[1](s)}</td>`).join("")}<td><a class="dbtn sm" href="index.html#/skill/${s.id}">Ашу</a></td></tr>`).join("")}</table></div>`;
+async function load() {
+  $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  let recs; try { recs = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  const A = analyse(recs), mx = Math.max(1, ...A.B.map((b) => Math.abs(b.delta || 0)));
+  if (!A.students) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ.</div>'; return; }
+  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${A.students}</b><span>оқушы</span></div><div class="kpi"><b>${A.withDelta}</b><span>салыстыруға болатын оқушы</span></div><div class="kpi"><b>${A.meanDelta == null ? "·" : (A.meanDelta > 0 ? "+" : "") + A.meanDelta}</b><span>орташа ұпай өсімі</span></div><div class="kpi"><b>${A.skills.length}</b><span>дағды деректі</span></div></div>
+  <div class="note warn">Өсім = оқушының бірінші көрінген есебі мен соңғы есебі арасындағы ұпай айырмасы (кемінде ${3} күн айырмамен, кемінде 2 дағды бойынша). Дерек аз болса, қорытынды жасамаңыз: бір дағдыға кемінде 5 оқушы керек.</div>
+  <h2>📈 Көбірек жаттыққан оқушы көбірек өседі ме?</h2>
+  <div class="scroll"><table class="t"><tr><th style="text-align:left">Соңғы 30 күнде жаттыққан күндер</th><th>Оқушы</th><th>Орташа өсім</th><th></th></tr>${A.B.map((b) => `<tr><td class="n">${b.name}</td><td>${b.n}</td><td>${b.n >= 3 ? dl(b.delta) : '<span class="eq">аз дерек</span>'}</td><td style="text-align:left">${b.n >= 3 && b.delta > 0 ? `<span class="bar" style="width:${Math.round((140 * b.delta) / mx)}px"></span>` : ""}</td></tr>`).join("")}</table></div>
+  <h2>🧱 «Тұрып қалған» дағдылар</h2><p class="sub">Оқушылар жаттығады, бірақ ұпай өспейді (7+ күнде ≤5 ұпай өсім, әлі 60%-дан төмен). Түсіндірме, есеп мәтіні немесе қиындық деңгейін тексеру керек.</p>
+  ${A.stuck.length ? tbl(A.stuck, [["Оқушы", (s) => s.dn], ["Тұрып қалған", (s) => s.stuck + "%"], ["Орташа ұпай", (s) => s.avg + "%"], ["Өсім", (s) => dl(s.delta)]]) : '<div class="note">Табылмады (немесе дерек аз).</div>'}
+  <h2>🪨 Тым қиын дағдылар</h2><p class="sub">Орташа ұпай 40%-дан төмен және игерген оқушы 20%-дан аз. Алдыңғы дағдыны қосу немесе қарапайым нұсқа керек болуы мүмкін.</p>
+  ${A.hard.length ? tbl(A.hard, [["Оқушы", (s) => s.n], ["Орташа", (s) => s.avg + "%"], ["Игерген", (s) => s.mast + "%"]]) : '<div class="note">Табылмады.</div>'}
+  <h2>🍃 Тым оңай дағдылар</h2><p class="sub">Орташа ұпай 92%+ және 90%+ игерген. Қиынырақ нұсқа қосуға болады.</p>
+  ${A.easy.length ? tbl(A.easy, [["Оқушы", (s) => s.n], ["Орташа", (s) => s.avg + "%"], ["Игерген", (s) => s.mast + "%"]]) : '<div class="note">Табылмады.</div>'}
+  <div class="row"><button class="dbtn" id="ex">⬇ Тексеруге тізім (ID)</button></div><p class="sub">Файлда тек дағды кодтары мен сандар бар (есеп мәтіні жоқ): мазмұнмен жұмыс істейтін чатқа жіберіңіз.</p>`;
+  $("ex").onclick = () => { const out = { at: new Date().toISOString().slice(0, 10), students: A.students, stuck: A.stuck.map((s) => [s.id, s.dn, s.stuck]), hard: A.hard.map((s) => [s.id, s.n, s.avg, s.mast]), easy: A.easy.map((s) => [s.id, s.n, s.avg, s.mast]) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" })); a.download = "effectiveness-ids.json"; a.click(); };
+}
+$("src").onchange = load; load();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
