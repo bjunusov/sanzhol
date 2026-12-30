@@ -53,7 +53,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const OUT = $("out"), msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.innerHTML = t; } };
 const NAMES = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
-const nm = (s) => NAMES[s.id] || "№" + s.num;
+const nm = (s) => s.name || NAMES[s.id] || "№" + s.num;
 let SEL = new Set(), GID = null;
 async function start() {
   if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) { OUT.innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }

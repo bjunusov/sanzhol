@@ -29,6 +29,9 @@
 </main>
 <script src="subjects.js"></script>
 <script src="mascot.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -43,8 +46,8 @@ async function init() {
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) s2c[x[0]] = c.id; }
     for (const id in map) CH[id] = s2c[map[id][0]];
   } catch (e) {}
-  const reps = get("sanzhol.practice", []);
-  if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  await SZClass.ready(); const reps = SZClass.practice();
+  if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort(), q = new URLSearchParams(location.search), qk = q.get("k");
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
   const first = qk && reps.find((x) => x.key === qk); if (first) $("g").value = first.group || "";
@@ -57,12 +60,12 @@ function chart(hist, key, col, label) { // one line chart per measure (own scale
   const W = 380, H = 170, P = 30, xs = hist.map((_, i) => P + (i * (W - 2 * P)) / (hist.length - 1)), mx = Math.max(1, ...hist.map((h) => h[key])), pts = hist.map((h, i) => [xs[i], H - P - ((H - 2 * P) * h[key]) / mx]);
   return `<div><b style="color:${col}">${label}</b><svg class="ch" viewBox="0 0 ${W} ${H}"><line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" stroke="#dde5ee"/><polyline points="${pts.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${col}"/><text x="${q[0]}" y="${q[1] - 9}" text-anchor="middle" font-size="12" fill="${col}" font-weight="700">${hist[i][key]}</text>`).join("")}${hist.map((h, i) => `<text x="${xs[i]}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5b6b7c">${esc(h.date.slice(5))}</text>`).join("")}</svg></div>`;
 }
-const charts = (hist) => (hist.length < 2 ? '<p class="sub">Өсу графигі үшін кемінде екі есеп керек (әр аптада жаңа код жүктеңіз).</p>' : `<div class="two">${chart(hist, "m", "#2f7de1", "Игерілген дағдылар")}${chart(hist, "r", "#e8a317", "Дұрыс жауаптар")}</div>`);
+const charts = (hist) => (hist.length < 2 ? '<p class="sub">Өсу графигі үшін әртүрлі күнгі кемінде екі есеп керек.</p>' : `<div class="two">${chart(hist, "m", "#2f7de1", "Игерілген дағдылар")}${chart(hist, "r", "#e8a317", "Дұрыс жауаптар")}</div>`);
 function render() {
-  const k = $("s").value, all = get("sanzhol.practice", []).filter((x) => x.key === k).sort((a, b) => (a.date < b.date ? -1 : 1)); if (!all.length) { $("out").innerHTML = ""; return; }
-  const x = all[all.length - 1], hist = all.map((h) => ({ date: h.date, m: h.m || 0, r: h.r || 0 })), base = [...all].reverse().find((h) => dd(x.date, h.date) >= 7) || (all.length > 1 ? all[0] : null);
+  const k = $("s").value, all = SZClass.current().filter((x) => x.key === k).sort((a, b) => (a.date < b.date ? -1 : 1)); if (!all.length) { $("out").innerHTML = ""; return; }
+  const x = all[all.length - 1], hist = SZClass.weekly(all.map((h) => ({ date: h.date, m: h.m || 0, r: h.r || 0 })), 10), base = [...all].reverse().find((h) => dd(x.date, h.date) >= 7) || (all.length > 1 ? all[0] : null);
   const dm = base ? x.m - base.m : null, dr = base ? x.r - base.r : null, last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || "", idle = last ? dd(today, last) : null;
-  const acc = x.q ? Math.round((100 * x.r) / x.q) : null, tgt = (([...get("sanzhol.assign", [])].reverse().find((d) => (!d.g || d.g === x.group) && d.mt)) || {}).mt || 45;
+  const acc = x.q ? Math.round((100 * x.r) / x.q) : null, tgt = (([...SZClass.assign()].reverse().find((d) => (!d.g || d.g === x.group) && d.mt)) || {}).mt || 45;
   // chapters: share mastered among the skills the student has touched in that chapter
   const per = {}; for (const [id, sc, ms] of x.s) { const c = CH[id] || "?", p = (per[c] ||= { t: 0, m: 0 }); p.t++; if (ms) p.m++; }
   const chaps = Object.entries(per).filter(([c]) => c !== "?").map(([c, p]) => ({ c, n: CHN[c] || c, pc: Math.round((100 * p.m) / p.t), ...p })).sort((a, b) => b.pc - a.pc || b.m - a.m);

@@ -47,7 +47,7 @@ function analyse(ov, rows, now) {
   return { G, weeks, reg: all.length, total: G.reduce((a, g) => a + g.total, 0), teachers: ov.teachers || [] };
 }
 const pc = (a, b) => (b ? Math.round((100 * a) / b) : 0), fd = (n) => new Date(n * DAY).toISOString().slice(5, 10);
-const nm = (s) => NAMES[s.id] || "№" + s.num;
+const nm = (s) => s.name || NAMES[s.id] || "№" + s.num;
 async function init() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }
   let ov, rows; try { [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }

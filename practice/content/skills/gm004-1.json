@@ -1,0 +1,621 @@
+{
+ "id": "gm004-1",
+ "title": "Сызба бойынша бұрыштарды қосу-азайту арқылы белгісіз бұрышты табу",
+ "source": "GM004.1",
+ "params": {
+  "aod": {
+   "int": [
+    100,
+    155
+   ]
+  },
+  "boe": {
+   "int": [
+    95,
+    150
+   ]
+  },
+  "a": {
+   "int": [
+    30,
+    80
+   ]
+  },
+  "b": {
+   "int": [
+    35,
+    85
+   ]
+  },
+  "x": {
+   "int": [
+    120,
+    150
+   ]
+  },
+  "y": {
+   "int": [
+    25,
+    60
+   ]
+  },
+  "al": {
+   "int": [
+    28,
+    45
+   ]
+  },
+  "be": {
+   "int": [
+    55,
+    72
+   ]
+  },
+  "ga": {
+   "int": [
+    30,
+    45
+   ]
+  },
+  "e": {
+   "int": [
+    25,
+    62
+   ]
+  }
+ },
+ "where": [
+  "aod+boe-180>=30",
+  "a+b<=145",
+  "180-al-be-ga>=20"
+ ],
+ "derive": {
+  "bod": "aod+boe-180",
+  "kod": "180-a-b",
+  "aob": "90-y",
+  "cod": "x-90",
+  "sum": "x-y",
+  "h": "10/(1/Math.tan(al*Math.PI/180)+1/Math.tan(be*Math.PI/180))",
+  "bx": "h/Math.tan(al*Math.PI/180)",
+  "dx": "bx+h/Math.tan((be+ga)*Math.PI/180)",
+  "tri": "be+ga",
+  "xb": "4/Math.tan(e*Math.PI/180)",
+  "cs": "Math.cos(e*Math.PI/180)",
+  "sn": "Math.sin(e*Math.PI/180)",
+  "lak": "90-e"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "∠AOD = {aod}°, ∠BOE = {boe}°. ∠BOD бұрышын табыңыз.",
+   "answer": "bod",
+   "distractors": [
+    "180-aod",
+    "180-boe",
+    "Math.abs(aod-boe)",
+    "360-aod-boe",
+    "(aod+boe)/2",
+    "aod+boe-90"
+   ],
+   "hints": [
+    "Бұл DOE бұрышы.",
+    "Бұл AOB бұрышы.",
+    "Бұрыштарды қосып, жазыңқы бұрышты азайтыңыз.",
+    "Қосындыдан 180°-ты азайту керек.",
+    "",
+    "Жазыңқы бұрыш 180°-қа тең."
+   ],
+   "explain": "Екі бұрышты қосқанда BOD бұрышы екі рет саналады: ∠BOD = {aod}° + {boe}° − 180° = {bod}°.",
+   "unit": "°",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -5,
+       0
+      ],
+      "to": [
+       5,
+       0
+      ],
+      "ends": [
+       "A",
+       "E"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "boe",
+      "length": 4.2,
+      "ends": [
+       "",
+       "B"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-aod",
+      "length": 4.2,
+      "ends": [
+       "",
+       "D"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "180-aod",
+      "to": "boe",
+      "label": "?",
+      "size": 30
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "KOA — жазыңқы бұрыш. Суреттегі белгісіз бұрышты (∠KOD) табыңыз.",
+   "fields": [
+    {
+     "answer": "kod",
+     "unit": "°"
+    }
+   ],
+   "explain": "∠KOD = 180° − {a}° − {b}° = {kod}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a+b",
+     "msg": "Екі бұрыштың қосындысын 180°-тан азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "180-b",
+     "msg": "Екі бұрышты да азайтыңыз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -5,
+       0
+      ],
+      "to": [
+       5,
+       0
+      ],
+      "ends": [
+       "K",
+       "A"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "a",
+      "length": 4.2,
+      "ends": [
+       "",
+       "B"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "a+b",
+      "length": 4.2,
+      "ends": [
+       "",
+       "D"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "a",
+      "label": "{a}°",
+      "size": 34
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "a",
+      "to": "a+b",
+      "label": "{b}°",
+      "size": 28
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": "a+b",
+      "to": 180,
+      "label": "?",
+      "size": 22
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "AE ⊥ CO, ∠AOD = {x}°, ∠BOC = {y}°. ∠AOB + ∠COD қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "sum",
+     "unit": "°"
+    }
+   ],
+   "explain": "∠AOB = 90° − {y}° = {aob}°, ∠COD = {x}° − 90° = {cod}°. Қосындысы {sum}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "aob",
+     "msg": "Бұл тек AOB бұрышы."
+    },
+    {
+     "field": 0,
+     "answer": "cod",
+     "msg": "Бұл тек COD бұрышы."
+    },
+    {
+     "field": 0,
+     "answer": "x+y",
+     "msg": "Алдымен AOB мен COD бұрыштарын жеке табыңыз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -5,
+       0
+      ],
+      "to": [
+       5,
+       0
+      ],
+      "ends": [
+       "A",
+       "E"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90+y",
+      "length": 4.2,
+      "ends": [
+       "",
+       "B"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": 90,
+      "length": 4.2,
+      "ends": [
+       "",
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-x",
+      "length": 4.2,
+      "ends": [
+       "",
+       "D"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суреттегі сұрақ белгісімен белгіленген бұрыштың градустық өлшемін табыңыз.",
+   "fields": [
+    {
+     "answer": "tri",
+     "unit": "°"
+    }
+   ],
+   "explain": "Оң жақтағы кіші үшбұрышта үшінші бұрыш 180° − {be}° − {ga}°. Белгісіз бұрыш онымен сыбайлас, сондықтан {be}° + {ga}° = {tri}°.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "180-be-ga",
+     "msg": "Бұл кіші үшбұрыштың бұрышы, ал сұралғаны — онымен сыбайлас бұрыш."
+    },
+    {
+     "field": 0,
+     "answer": "180-al-ga",
+     "msg": "Сол жақтағы бұрышты пайдаландыңыз. Дұрыс үшбұрышты таңдағаныңызды тексеріңіз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        "bx",
+        "h"
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "dx",
+       0
+      ],
+      "to": [
+       "bx",
+       "h"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": "al",
+      "label": "{al}°",
+      "size": 30
+     },
+     {
+      "kind": "angle",
+      "at": [
+       10,
+       0
+      ],
+      "from": "180-be",
+      "to": 180,
+      "label": "{be}°",
+      "size": 26
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "bx",
+       "h"
+      ],
+      "from": "360-be-ga",
+      "to": "360-be",
+      "label": "{ga}°",
+      "size": 40
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "dx",
+       0
+      ],
+      "from": "180-be-ga",
+      "to": 180,
+      "label": "?",
+      "size": 18
+     }
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "text": "KF түзуі GD түзуіне перпендикуляр, ∠DBE = {e}°. ∠LAK бұрышын табыңыз.",
+   "answer": "lak",
+   "distractors": [
+    "e",
+    "180-e",
+    "90+e"
+   ],
+   "hints": [
+    "Бұл DBE бұрышына тең ABC бұрышы.",
+    "Сыбайлас бұрыш алынып кеткен.",
+    "Үшбұрышта тік бұрыштан азайту керек."
+   ],
+   "explain": "∠ABC = ∠DBE = {e}° (вертикаль бұрыштар). ∠CAB = 90° − {e}° = {lak}°. ∠LAK = ∠CAB (вертикаль бұрыштар).",
+   "unit": "°",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -2.5,
+       0
+      ],
+      "to": [
+       "xb+3.5",
+       0
+      ],
+      "ends": [
+       "G",
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       -1.6
+      ],
+      "to": [
+       0,
+       6.6
+      ],
+      "ends": [
+       "F",
+       "K"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "0-2.8*cs",
+       "4+2.8*sn"
+      ],
+      "to": [
+       "xb+2.8*cs",
+       "0-2.8*sn"
+      ],
+      "ends": [
+       "L",
+       "E"
+      ]
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       0
+      ],
+      "from": 0,
+      "to": 90,
+      "right": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "xb",
+       0
+      ],
+      "from": "360-e",
+      "to": 360,
+      "label": "{e}°",
+      "size": 34
+     },
+     {
+      "kind": "angle",
+      "at": [
+       0,
+       4
+      ],
+      "from": 90,
+      "to": "180-e",
+      "label": "?",
+      "size": 24
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       4
+      ],
+      "label": "A",
+      "dir": 20
+     },
+     {
+      "kind": "point",
+      "at": [
+       "xb",
+       0
+      ],
+      "label": "B",
+      "dir": 70
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "C",
+      "dir": 225
+     }
+    ]
+   }
+  }
+ ]
+}
