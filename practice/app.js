@@ -93,10 +93,13 @@ async function route() {
 async function annBox() {
   try {
     const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
-    let c; try { c = JSON.parse(sessionStorage.getItem("sz.ann")); } catch (e) {}
-    if (!c || Date.now() - c.t > 3e5) { c = { t: Date.now(), l: await AuthAPI.rpc("stu_ann") }; sessionStorage.setItem("sz.ann", JSON.stringify(c)); }
-    const l = (c.l || []).slice(0, 3), b = document.querySelector(".bub"); if (!l.length || !b || document.getElementById("annbox")) return;
-    b.insertAdjacentHTML("afterend", `<div id="annbox">${l.map((x) => `<div style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}<small style="display:block;color:#7a5b00">${x.whole ? "бүкіл мектепке" : "тобыңызға"}</small></div>`).join("")}</div>`);
+    let c; try { c = JSON.parse(sessionStorage.getItem("sz.ann3")); } catch (e) {}
+    if (!c || Date.now() - c.t > 3e5) { const [l, cal, ku] = await Promise.all([AuthAPI.rpc("stu_ann"), AuthAPI.rpc("stu_cal").catch(() => []), AuthAPI.rpc("stu_kudos").catch(() => [])]); c = { t: Date.now(), l, cal, ku }; sessionStorage.setItem("sz.ann3", JSON.stringify(c)); }
+    const l = (c.l || []).slice(0, 3), cal = (c.cal || []).slice(0, 3), ku = (c.ku || []).filter((k) => Date.now() - new Date(k.created).getTime() < 14 * 864e5).slice(0, 2), b = document.querySelector(".bub"); if (!b || document.getElementById("annbox") || (!l.length && !cal.length && !ku.length)) return;
+    const KK = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектестің", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" };
+    const KI = { test: "📝", olympiad: "🏆", exam: "📚", holiday: "🌴", deadline: "⏰", event: "📌" }, t0 = Math.floor(Date.now() / 864e5);
+    const when = (e) => { const d = Math.floor(new Date(e.start + "T00:00:00Z").getTime() / 864e5) - t0; return d < 0 ? "қазір жүріп жатыр" : d === 0 ? "бүгін" : d === 1 ? "ертең" : d + " күннен кейін"; };
+    b.insertAdjacentHTML("afterend", `<div id="annbox">${ku.map((k) => `<div style="background:linear-gradient(135deg,#fff8e1,#ffe9a8);border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>🌟 Мұғалімнен: ${KK[k.kind] || "⭐"}!</b>${k.note ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(k.note)}</div>` : ""}</div>`).join("")}${l.map((x) => `<div style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}<small style="display:block;color:#7a5b00">${x.whole ? "бүкіл мектепке" : "тобыңызға"}</small></div>`).join("")}${cal.length ? `<div style="background:#f4f8fd;border:2px solid #cfe0f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📅 Алда</b>${cal.map((e) => `<div style="font-size:14px;margin-top:3px">${KI[e.kind] || "📌"} <b>${esc(e.title)}</b> · <span style="color:#2a5ea8">${when(e)}</span> <small style="color:#5b6b7c">(${e.start.slice(8)}.${e.start.slice(5, 7)})</small></div>`).join("")}</div>` : ""}</div>`);
   } catch (e) {}
 }
 function homePage(index) {
