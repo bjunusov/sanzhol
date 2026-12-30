@@ -269,7 +269,7 @@ function download(name, text, type) {
 }
 function renderList() {
   const L = tests();
-  $("list").innerHTML = L.length ? L.map((t) => `<div class="card" style="cursor:pointer"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn solid" data-link="${t.id}">🔗 Онлайн сілтеме</button><button class="dbtn solid" data-cloud="${t.id}">☁️ Бұлтқа жариялау</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
+  $("list").innerHTML = L.length ? L.map((t) => `<div class="card" style="cursor:pointer"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn solid" data-link="${t.id}">🔗 Онлайн сілтеме</button><button class="dbtn solid" data-cloud="${t.id}">☁️ Бұлтқа жариялау</button><button class="dbtn" data-retest="${t.id}">🔁 Қайта тест</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
 }
 // ---- online test link: the test (without answers) is packed into the link itself; no server needed
 const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -279,6 +279,23 @@ async function packTest(t) {
   return b64u(new Uint8Array(await r.arrayBuffer()));
 }
 // ---- cloud test: questions + answer key go to the school database; logged-in students answer at test.html#c=<code>, the database grades it
+// retest: the same skills (same number of questions per skill, same order), brand-new questions; compare the two on growth.html
+async function retest(t) {
+  $("msg").textContent = "Қайта тест жасалып жатыр…";
+  const items = [], skipped = [], cache = {};
+  for (const it of t.items) {
+    const meta = TT[it.skillId]; if (!meta) { skipped.push(code(it.skillId)); continue; }
+    const skill = (cache[it.skillId] ||= await loadJSON("content/" + meta.file));
+    let m = null; for (let k = 0; k < 40 && !m; k++) { const c = makeItem(skill); if (c && !items.some((x) => x.skillId === it.skillId && x.text === c.text && JSON.stringify(x.figure || "") === JSON.stringify(c.figure || ""))) m = c; }
+    if (!m) { skipped.push(code(it.skillId)); continue; }
+    items.push({ n: items.length + 1, skillId: it.skillId, text: m.text, figure: m.figure, opts: m.opts, key: LET[m.key] });
+  }
+  if (!items.length) { $("msg").textContent = "Қайта тест жасалмады."; return; }
+  const nt = { id: "T" + Date.now().toString(36), name: "Қайталау · " + t.name.replace(/^Қайталау · /, ""), date: new Date().toISOString().slice(0, 10), items };
+  store.set("sanzhol.diag.tests", [nt, ...tests()]); renderList();
+  $("msg").textContent = `Дайын: «${nt.name}» — ${items.length} сұрақ, сол дағдылар, жаңа есептер.` + (skipped.length ? ` Жасалмаған: ${skipped.join(", ")}.` : "") + " Бұлтқа жариялап, оқушыларға беріңіз; өсуді «Өсу» бетінде көресіз.";
+  $("list").scrollIntoView();
+}
 async function publishCloud(t) {
   const note = (h) => { let box = document.getElementById("linkbox"); if (!box) { box = document.createElement("div"); box.id = "linkbox"; box.style.cssText = "position:fixed;inset:0;background:rgba(20,40,80,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px"; document.body.appendChild(box); } box.innerHTML = `<div style="background:#fff;border-radius:14px;padding:16px;max-width:560px;width:100%">${h}<div class="row"><button class="dbtn" id="lkx">Жабу</button></div></div>`; $("lkx").onclick = () => box.remove(); return box; };
   if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) { note(`<h2 style="margin-top:0">Алдымен кіріңіз</h2><p class="sub">Бұлтқа жариялау үшін «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</p>`); return; }
@@ -302,6 +319,7 @@ async function showLink(t) {
   $("lkx").onclick = () => box.remove();
 }
 $("list").addEventListener("click", (e) => {
+  const rt = e.target.closest("[data-retest]"); if (rt) { e.stopPropagation(); return retest(tests().find((t) => t.id === rt.dataset.retest)).catch((er) => { $("msg").textContent = "Қате: " + er.message; }); }
   const cl = e.target.closest("[data-cloud]"); if (cl) { e.stopPropagation(); return publishCloud(tests().find((t) => t.id === cl.dataset.cloud)); }
   const lk = e.target.closest("[data-link]"); if (lk) { e.stopPropagation(); return showLink(tests().find((t) => t.id === lk.dataset.link)); }
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
