@@ -26,6 +26,8 @@
 <body>
 <header class="top"><span class="logo">Санжол</span></header>
 <main id="app"></main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
 <script src="figure.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -47,6 +49,44 @@ let T = null, ans = {}, skey = "";
 
 (async () => {
   const app = $("app");
+  if (location.hash.startsWith("#c=")) { // cloud test: logged-in student, the database grades it
+    const code = location.hash.slice(3).trim().toUpperCase();
+    if (!window.AuthAPI || !AuthAPI.ok) { app.innerHTML = "<h1>Бұлт қосылмаған</h1>"; return; }
+    if (!AuthAPI.signedIn()) { app.innerHTML = `<h1>Алдымен карточкамен кіріңіз</h1><p class="sub">Бұл тестті тапсыру үшін мұғалім берген карточкамен кіру керек. Кіргеннен кейін осы сілтемені қайта ашыңыз.</p><p><a class="btn2 solid" href="login.html">Кіру</a></p>`; return; }
+    let C; try { C = await AuthAPI.rpcPublic("test_get", { p_code: code }); } catch (e) { C = null; }
+    if (!C || !C.q) { app.innerHTML = "<h1>Тест табылмады</h1><p class='sub'>Сілтемені тексеріңіз немесе мұғалімнен қайта сұраңыз.</p>"; return; }
+    T = { i: C.i, n: C.n, q: C.q }; skey = "sanzhol.cloudtest." + code; const sv = JSON.parse(localStorage.getItem(skey) || "{}"); ans = sv.a || {};
+    document.title = "Санжол — " + T.n;
+    const TI = {}; try { const ix = await (await fetch("content/index.json")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } catch (e) {}
+    const result = (R) => {
+      const S = {}; T.q.forEach((q, i) => { const id = q[3]; if (!id) return; const s = (S[id] ||= { r: 0, n: 0 }); s.n++; if (R.ok[i] === "1") s.r++; });
+      const ids = Object.keys(S), weak = ids.filter((id) => S[id].r / S[id].n < 0.6), strong = ids.filter((id) => S[id].r / S[id].n >= 0.6), code = (id) => id.toUpperCase().replace(/-/g, ".");
+      if (ids.length) { // keep the plan on this device: the home page shows it until the skills are mastered
+        const pl = JSON.parse(localStorage.getItem("sanzhol.diagplan") || "[]").filter((x) => x.c !== T.i); pl.unshift({ c: T.i, t: T.n, d: new Date().toISOString().slice(0, 10), weak, strong }); localStorage.setItem("sanzhol.diagplan", JSON.stringify(pl.slice(0, 6)));
+      }
+      const row = (id) => `<a class="q" style="display:block;text-decoration:none;color:inherit" href="index.html#/skill/${id}"><b>${code(id)}</b> ${esc(TI[id] || "")} <small class="sub">· ${S[id].r}/${S[id].n} дұрыс</small></a>`;
+      app.innerHTML = `<div class="big">✅</div><h1>${esc(T.n)}</h1><p class="sub" style="font-size:20px">Нәтижең: <b>${R.score} / ${R.total}</b></p>
+        ${strong.length ? `<h2>💪 Күшті жақтарың</h2>${strong.map(row).join("")}` : ""}
+        ${weak.length ? `<h2>🎯 Жаттығу керек</h2><p class="sub">Осы дағдыларды басып жаттық. Жоспар басты бетте тұрады: игергенде өшеді.</p>${weak.map(row).join("")}` : ids.length ? `<p class="sub">🎉 Әлсіз дағды жоқ. Керемет!</p>` : ""}
+        <details style="margin:12px 0"><summary class="sub" style="cursor:pointer">Сұрақтар бойынша</summary>${[...R.ok].map((c, i) => `<div class="q ${c === "1" ? "" : "miss"}"><b class="n">${i + 1}.</b>${c === "1" ? "✅ дұрыс" : "❌ қате"}</div>`).join("")}</details>
+        <p class="sub">Қате болған сұрақтарды мұғаліммен талқылаңыз. Нәтиже мұғалімге өздігінен көрінеді.</p><p><a class="btn2 solid" href="./">Жаттығуға өту</a></p>`;
+    };
+    if (sv.res) return result(sv.res);
+    app.innerHTML = `<h1>${esc(T.n)}</h1><p class="sub">${T.q.length} сұрақ. Әр сұраққа бір жауап таңда. Бір рет қана тапсырасың.</p>
+      <div class="bar"><div class="prog"><i id="pg"></i></div><div class="sub" id="pt"></div></div>
+      <div id="qs">${T.q.map((q, i) => `<div class="q" id="q${i + 1}"><b class="n">${i + 1}.</b>${rich(q[0])}${window.SanzholFigure.svg(q[2])}<div class="ops">${q[1].map((o, j) => `<label data-n="${i + 1}" data-l="${LET[j]}"><input type="radio" name="r${i + 1}" ${ans[i + 1] === LET[j] ? "checked" : ""}> <b>${LET[j]}</b> ${rich(o)}</label>`).join("")}</div></div>`).join("")}</div>
+      <div class="row2"><button class="btn2 solid" id="send">Жауаптарды жіберу</button></div><p class="sub" id="err" style="color:#c0392b"></p>`;
+    const upd = () => { const n = Object.keys(ans).length; $("pg").style.width = (100 * n / T.q.length) + "%"; $("pt").textContent = `Жауап берілді: ${n} / ${T.q.length}`; document.querySelectorAll(".ops label").forEach((l) => l.classList.toggle("on", ans[l.dataset.n] === l.dataset.l)); };
+    upd(); $("qs").addEventListener("change", (e) => { const l = e.target.closest("label"); if (!l) return; ans[l.dataset.n] = l.dataset.l; localStorage.setItem(skey, JSON.stringify({ a: ans })); upd(); });
+    $("send").onclick = async () => {
+      const miss = T.q.map((q, i) => i + 1).filter((n) => !ans[n]);
+      if (miss.length && !confirm(`${miss.length} сұраққа жауап берілмеген. Бәрібір жіберу керек пе?`)) return;
+      $("send").disabled = true;
+      try { const R = await AuthAPI.rpc("test_submit", { p_code: code, p_answers: T.q.map((q, i) => ans[i + 1] || "-").join("") }); localStorage.setItem(skey, JSON.stringify({ a: ans, res: R })); result(R); }
+      catch (e) { $("send").disabled = false; const m = String(e.message); $("err").textContent = /already/.test(m) ? "Бұл тестті сен бұрын тапсырғансың." : /not a student/.test(m) ? "Тестті оқушы карточкасымен кіріп тапсыру керек." : "Қате: " + m; }
+    };
+    return;
+  }
   try { T = await unpack(location.hash.replace(/^#t=/, "")); if (!T.q || !T.i) throw 0; }
   catch { app.innerHTML = "<h1>Сілтеме дұрыс емес</h1><p class='sub'>Мұғалімнен тесттің толық сілтемесін қайта сұраңыз.</p>"; return; }
   skey = "sanzhol.online." + T.i;

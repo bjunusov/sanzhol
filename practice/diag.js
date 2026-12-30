@@ -237,7 +237,7 @@ function download(name, text, type) {
 }
 function renderList() {
   const L = tests();
-  $("list").innerHTML = L.length ? L.map((t) => `<div class="card" style="cursor:pointer"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn solid" data-link="${t.id}">🔗 Онлайн сілтеме</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
+  $("list").innerHTML = L.length ? L.map((t) => `<div class="card" style="cursor:pointer"><b>${esc(t.name)}</b><span>${t.date} · ${t.items.length} сұрақ · №${t.id}</span><div class="row"><button class="dbtn" data-open="${t.id}">Ашу</button><button class="dbtn solid" data-link="${t.id}">🔗 Онлайн сілтеме</button><button class="dbtn solid" data-cloud="${t.id}">☁️ Бұлтқа жариялау</button><button class="dbtn" data-del="${t.id}">Жою</button></div></div>`).join("") : '<p class="sub">Әзірге тест жоқ.</p>';
 }
 // ---- online test link: the test (without answers) is packed into the link itself; no server needed
 const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -245,6 +245,17 @@ async function packTest(t) {
   const o = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => (it.figure ? [it.text, it.opts, it.figure] : [it.text, it.opts])) };
   const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(o))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
   return b64u(new Uint8Array(await r.arrayBuffer()));
+}
+// ---- cloud test: questions + answer key go to the school database; logged-in students answer at test.html#c=<code>, the database grades it
+async function publishCloud(t) {
+  const note = (h) => { let box = document.getElementById("linkbox"); if (!box) { box = document.createElement("div"); box.id = "linkbox"; box.style.cssText = "position:fixed;inset:0;background:rgba(20,40,80,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px"; document.body.appendChild(box); } box.innerHTML = `<div style="background:#fff;border-radius:14px;padding:16px;max-width:560px;width:100%">${h}<div class="row"><button class="dbtn" id="lkx">Жабу</button></div></div>`; $("lkx").onclick = () => box.remove(); return box; };
+  if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) { note(`<h2 style="margin-top:0">Алдымен кіріңіз</h2><p class="sub">Бұлтқа жариялау үшін «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</p>`); return; }
+  let code; const payload = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => [it.text, it.opts, it.figure || null, it.skillId]) };
+  try { code = await AuthAPI.rpc("acct_test_publish", { p_title: t.name, p_payload: payload, p_key: t.items.map((it) => it.key).join(""), p_skills: t.items.map((it) => it.skillId) }); }
+  catch (e) { note(`<h2 style="margin-top:0">Қате</h2><p class="sub">${esc(e.message)}. Егер «function not found» болса — 009 SQL файлын әлі іске қоспаған шығарсыз.</p>`); return; }
+  const url = new URL("test.html", location.href).href.split("#")[0] + "#c=" + code, msg = `Сәлеметсіздер ме! Санжолда тест: ${t.name}. Карточкаңмен кіріп (${new URL("login.html", location.href).href}), мына сілтемені аш:\n${url}`;
+  const box = note(`<h2 style="margin-top:0">☁️ Жарияланды: ${esc(t.name)}</h2><p class="sub">Тест коды: <b style="font-size:20px">${code}</b>. Оқушылар карточкамен кіріп, сілтемені ашады; нәтиже өздігінен «Бұлт тесттері» бетінде көрінеді. Бір оқушы бір рет тапсырады.</p><textarea id="lk" readonly style="width:100%;height:100px;font:13px monospace;box-sizing:border-box">${esc(msg)}</textarea><div class="row"><button class="dbtn solid" id="lkc">Хабарламаны көшіру</button><a class="dbtn" href="cloud-tests.html">📊 Нәтижелер</a></div><p class="sub" id="lkm"></p>`);
+  $("lkc").onclick = async () => { $("lk").select(); try { await navigator.clipboard.writeText(msg); } catch { document.execCommand("copy"); } $("lkm").textContent = "Көшірілді ✔"; };
 }
 async function showLink(t) {
   const url = new URL("test.html", location.href).href.split("#")[0] + "#t=" + (await packTest(t));
@@ -259,6 +270,7 @@ async function showLink(t) {
   $("lkx").onclick = () => box.remove();
 }
 $("list").addEventListener("click", (e) => {
+  const cl = e.target.closest("[data-cloud]"); if (cl) { e.stopPropagation(); return publishCloud(tests().find((t) => t.id === cl.dataset.cloud)); }
   const lk = e.target.closest("[data-link]"); if (lk) { e.stopPropagation(); return showLink(tests().find((t) => t.id === lk.dataset.link)); }
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
   const c = e.target.closest(".card");

@@ -290,7 +290,7 @@ const figT = (q) => window.SanzholFigure.svg(q.figure);
 async function lessonPlan() {
   if (!LAST || !LAST.weak.length) { alert("Бұл топта әлсіз дағды жоқ (барлығы 60%-дан жоғары) — сабақ жоспары керек емес."); return; }
   const E = window.SanzholEngine, V = window.SANZHOL_V || "";
-  const getSk = async (id) => (await fetch(`content/skills/${id}.json?v=${V}`)).json();
+  const getSk = async (id) => (await fetch(`${SZ.file(id)}?v=${V}`)).json();
   const weak = LAST.weak.slice(0, 3), W0 = weak[0];
   // warm-up skill: the easiest skill of the same chapter that is not weak
   const sameChap = Object.keys(diffOf).filter((x) => chapOf[x] === chapOf[W0] && !LAST.weak.includes(x)).sort((a, b) => diffOf[a] - diffOf[b] || (a < b ? -1 : 1));
@@ -359,7 +359,7 @@ async function notebook(key) {
     return h + "</div>"; };
   const keys = []; let body = "", no = 0;
   for (const id of ids) {
-    const sk = await (await fetch(`content/skills/${id}.json?v=${V}`)).json(); let ex = null, pr = [];
+    const sk = await (await fetch(`${SZ.file(id)}?v=${V}`)).json(); let ex = null, pr = [];
     for (let i = 0; i < 30 && !ex; i++) { const q = E.makeQuestion(sk); if (q.type !== "order" && q.explain) ex = q; }
     for (let i = 0; i < 30 && pr.length < 2; i++) { const q = E.makeQuestion(sk); if (q.type !== "order" && (!ex || q.text + figT(q) !== ex.text + figT(ex))) pr.push(q); }
     body += `<section class="lp"><h2>${code(id)} ${esc(titles[id] || "")}</h2>` + bad[id].map((x) => {
@@ -551,7 +551,7 @@ $("pcloud").addEventListener("click", async () => {
     for (const x of rows) {
       const p = x.p || {}, key = "cloud-" + x.id, name = (x.name || NK[x.id] || "").trim() || "Оқушы №" + x.num;
       L = L.filter((y) => !(y.key === key && y.date === x.d));
-      L.push({ key, pl: {}, name, group: x.group || "", date: x.d, st: p.st || 0, a30: p.a30 || 0, r: p.r || 0, q: p.q || 0, m: p.m || 0, rv: p.rv || 0, xp: p.xp || 0, mn: p.mn || 0, rw: p.rw || [], hw: p.hw || {}, s: Array.isArray(p.s) ? p.s : [] }); n++; stu.add(x.id);
+      L.push({ key, pl: p.pl || {}, name, group: x.group || "", date: x.d, st: p.st || 0, a30: p.a30 || 0, r: p.r || 0, q: p.q || 0, m: p.m || 0, rv: p.rv || 0, xp: p.xp || 0, mn: p.mn || 0, rw: p.rw || [], hw: p.hw || {}, s: Array.isArray(p.s) ? p.s : [] }); n++; stu.add(x.id);
     }
     store.set("sanzhol.practice", L);
     m.textContent = rows.length ? `Бұлттан жүктелді: ${stu.size} оқушы, ${n} есеп.` : "Бұлтта әзірге есеп жоқ. Оқушылар карточкамен кіріп жаттықсын.";
