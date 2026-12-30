@@ -51,7 +51,7 @@ async function route() {
   window.scrollTo(0, 0);
   if (followLink(page, a)) return;
   try {
-    const index = await load(SZ.p("index.json") + "");
+    const index = await load(SZ.p("index.json") + ""); window.__szIndex = index;
     if (page === "cgrade") return cGradePage(index, a);
     if (page === "chapter") return chapterPage(index, a);
     if (page === "extra") return cGradePage(index, "6");
@@ -1128,6 +1128,29 @@ function draw(s) {
   }
 }
 
+// ---- step back: after two wrong answers in a row on a hard skill, offer the easier skills of the same section; when one of them is
+// practised well enough (70+), offer the way back. "Easier" = same section, lower difficulty (nothing invented), not yet mastered.
+const stepback = () => store.get("sanzhol.stepback", {});
+async function easierOf(id) {
+  if (!window.__szIndex) return [];
+  const P = await pathData(window.__szIndex);
+  for (const c of P) for (const x of c.secs) { const i = x.skills.findIndex((k) => k.id === id); if (i < 0) continue; const me = x.skills[i];
+    return x.skills.filter((k) => (k.difficulty || 3) < (me.difficulty || 3) && !(progress[k.id] || {}).mastered).sort((p, q) => (q.difficulty || 0) - (p.difficulty || 0)).slice(0, 2); }
+  return [];
+}
+async function stepOffer(s) {
+  const id = s.meta.id, ez = await easierOf(id);
+  if (!ez.length) return;
+  const sb = stepback(); sb[id] = { to: ez.map((k) => k.id), at: Date.now() }; store.set("sanzhol.stepback", sb);
+  const box = document.getElementById("msg"); if (!box || !document.body.contains(box)) return;
+  box.insertAdjacentHTML("beforeend", `<div class="how" style="background:#eaf4ff;border-color:#9cc4f0"><b>🪜 Қиындап кетті ме?</b> Бұл дағды алдыңғы дағдыларға сүйенеді. Алдымен жеңілірек дағдыны жаттықтырып ал, сосын осыған қайтамыз:<div style="margin-top:6px">${ez.map((k) => `<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:4px 0" href="#/skill/${k.id}">${esc(code(k.id))} · ${esc(k.title)}</a>`).join("")}</div></div>`);
+}
+function stepBackHome(sid) { // called when a skill was practised: if it was a step-back target and is good enough now, offer the way back
+  const sb = stepback(), keys = Object.keys(sb).filter((f) => sb[f].to.includes(sid));
+  if (!keys.length || (progress[sid] || {}).score < 70 && !(progress[sid] || {}).mastered) return;
+  const from = keys[0]; delete sb[from]; store.set("sanzhol.stepback", sb);
+  toast(`↩️ <b>Жарайсың!</b> Енді қиын болған дағдыға қайт: <a href="#/skill/${from}">${esc(code(from))}</a>`);
+}
 const PRAISE = ["Дұрыс!", "Тамаша!", "Керемет!", "Жарайсың!", "Дәл солай!"];
 function answer(s, response, el) {
   if (s.done) return;
@@ -1147,6 +1170,7 @@ function answer(s, response, el) {
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
   recordPractice(right); if (right) hwTick(s.meta.id);
+  s.wrongRun = right ? 0 : (s.wrongRun || 0) + 1; if (right) stepBackHome(s.meta.id);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   const qnote = s.review && s.review.quiz ? quizScore(s, right, response === "__t") : "";
@@ -1154,6 +1178,7 @@ function answer(s, response, el) {
     (!right && E.diagnose(q, response) ? `<div class="how wrongx" style="background:#fff3cd;border-color:#f0d27a"><b>💡 Ықтимал қате:</b> ${rich(E.diagnose(q, response))}</div>` : "") +
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
+  if (!right && !s.review && s.wrongRun >= 2 && s.score < 40 && !s.stepOffered) { s.stepOffered = true; stepOffer(s); }
   if (s.review) {
     const R = s.review, id = s.meta.id;
     R.res.push({ id, right });
