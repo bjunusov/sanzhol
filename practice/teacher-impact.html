@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — мұғалімдер: жүктеме және әсер</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}table.t tr.g td{background:#fbfcfe;font-size:13px;color:#46566a}table.t tr.g td.n{padding-left:22px}
+  .up{color:#1b7a3d;font-weight:700}.dn{color:#b3261e;font-weight:700}.eq{color:#5b6b7c}
+  .hb{background:#eef2f7;border-radius:5px;height:10px;overflow:hidden;display:inline-block;width:60px;vertical-align:middle}.hb i{display:block;height:100%;background:#2f7de1}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>👩‍🏫 Мұғалімдер: жүктеме және әсер</h1>
+  <p class="sub">Әр мұғалімнің топтары: оқушы саны, қанша оқушы тіркелген және жаттығып жүр, орташа нәтиже, соңғы 30 күндегі өзгеріс. <b>Көмек қайда керек екенін білу үшін</b>, мұғалімдерді бағалау үшін емес.</p>
+  <div class="note warn">⚠️ Топтардың құрамы мен деңгейі әртүрлі, сондықтан нәтижені тікелей салыстыруға болмайды. Өзгеріс (▲/▼) орташа ұпайдың 30 күн бұрынғымен айырмасы: ол орташа деңгейден гөрі жұмыстың әсерін дәлірек көрсетеді.</div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const DAY = 864e5, dn = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => (x == null ? null : Math.round(x));
+const pc = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+// ---- pure: overview (groups with teacher name) + reports -> per group, then per teacher
+function analyse(ov, rows, today) {
+  const by = {}; for (const r of rows) (by[r.id] ||= []).push(r); for (const k in by) by[k].sort((a, b) => (a.d < b.d ? -1 : 1));
+  const G = (ov.groups || []).map((g) => {
+    const reg = (g.students || []).filter((s) => s.claimed), L = reg.map((s) => by[s.id]).filter(Boolean);
+    const last = L.map((l) => l[l.length - 1]), act7 = last.filter((r) => today - dn(r.d) < 7).length;
+    const scores = last.map((r) => avg((r.p.s || []).map((x) => x[1]))).filter((x) => x != null);
+    const deltas = []; for (const l of L) { const cur = l[l.length - 1], old = [...l].reverse().find((r) => dn(cur.d) - dn(r.d) >= 21); if (!old) continue; const o = {}; for (const [id, sc] of old.p.s || []) o[id] = sc; const d = []; for (const [id, sc] of cur.p.s || []) if (o[id] != null) d.push(sc - o[id]); if (d.length >= 3) deltas.push(avg(d)); }
+    return { id: g.id, name: g.name, teacher: g.teacher || "—", students: (g.students || []).length, reg: reg.length, act7, avg: rnd(avg(scores)), delta: deltas.length >= 3 ? rnd(avg(deltas)) : null, dn: deltas.length, mn: last.reduce((a, r) => a + ((r.p && r.p.mn) || 0), 0) };
+  });
+  const T = {}; for (const g of G) (T[g.teacher] ||= { name: g.teacher, groups: [] }).groups.push(g);
+  return Object.values(T).map((t) => { const gs = t.groups, w = (k) => gs.reduce((a, g) => a + g[k], 0), sc = gs.filter((g) => g.avg != null), dl = gs.filter((g) => g.delta != null);
+    return { ...t, students: w("students"), reg: w("reg"), act7: w("act7"), mn: w("mn"), avg: sc.length ? rnd(sc.reduce((a, g) => a + g.avg * g.reg, 0) / sc.reduce((a, g) => a + g.reg, 0)) : null, delta: dl.length ? rnd(dl.reduce((a, g) => a + g.delta * g.dn, 0) / dl.reduce((a, g) => a + g.dn, 0)) : null }; }).sort((a, b) => a.name.localeCompare(b.name));
+}
+const dl = (d) => (d == null ? '<span class="eq">·</span>' : `<span class="${d > 0 ? "up" : d < 0 ? "dn" : "eq"}">${d > 0 ? "▲ +" : d < 0 ? "▼ −" : "= "}${Math.abs(d)}</span>`);
+async function start() {
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }
+  let ov, rows; try { [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  if (!ov || !(ov.groups || []).length) { $("out").innerHTML = '<div class="note">Әзірге топ жоқ.</div>'; return; }
+  const T = analyse(ov, rows, Math.floor(Date.now() / DAY)), all = (k) => T.reduce((a, t) => a + t[k], 0);
+  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${T.length}</b><span>мұғалім</span></div><div class="kpi"><b>${T.reduce((a, t) => a + t.groups.length, 0)}</b><span>топ</span></div><div class="kpi"><b>${all("students")}</b><span>оқушы</span></div><div class="kpi"><b>${pc(all("act7"), all("reg"))}%</b><span>7 күнде жаттықты (тіркелгендер)</span></div></div>
+  <div class="scroll"><table class="t"><tr><th style="text-align:left">Мұғалім / топ</th><th>Топ</th><th>Оқушы</th><th>Тіркелді</th><th>7 күнде</th><th>Орташа</th><th>30 күн өзгерісі</th><th>Минут</th></tr>
+  ${T.map((t) => `<tr><td class="n"><b>${esc(t.name)}</b></td><td>${t.groups.length}</td><td>${t.students}</td><td>${pc(t.reg, t.students)}% <span class="hb"><i style="width:${pc(t.reg, t.students)}%"></i></span></td><td>${pc(t.act7, t.reg)}%</td><td>${t.avg == null ? "·" : t.avg + "%"}</td><td>${dl(t.delta)}</td><td>${t.mn}</td></tr>${t.groups.map((g) => `<tr class="g"><td class="n">${esc(g.name)}</td><td></td><td>${g.students}</td><td>${pc(g.reg, g.students)}%</td><td>${pc(g.act7, g.reg)}%</td><td>${g.avg == null ? "·" : g.avg + "%"}</td><td>${dl(g.delta)}</td><td>${g.mn}</td></tr>`).join("")}`).join("")}</table></div>
+  <p class="sub">«Тіркелді» — карточкамен кірген оқушылар. «7 күнде» — тіркелгендердің ішіндегі белсенділері. Өзгеріс тек кемінде 3 оқушыда 3+ ортақ дағды бойынша екі есеп (21+ күн айырмамен) болғанда есептеледі. Мұғалімнің тобы жоқ болса — тізімде көрінбейді. Деректер соңғы 150 күнді қамтиды.</p>`;
+}
+start();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
