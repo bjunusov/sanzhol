@@ -21,6 +21,7 @@
 <main id="app"><p class="sub">Жүктелуде…</p></main>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="sync.js"></script>
 <script>
 const $ = (id) => document.getElementById(id), app = $("app");
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -28,7 +29,7 @@ const ROLE = { admin: "мектеп әкімшісі", teacher: "мұғалім"
 const say = (id, t, bad) => { const e = $(id); e.className = bad ? "err" : "ok"; e.textContent = t; };
 (async () => {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { app.innerHTML = `<h1>⚙️ Баптаулар</h1><div class="box"><p>Алдымен кіріңіз:</p><p><a href="login.html">Оқушы</a> · <a href="account.html">Мұғалім</a> · <a href="parent.html#me">Ата-ана</a></p></div>`; return; }
-  let me; try { me = await AuthAPI.rpc("acct_me"); } catch (e) { AuthAPI.signOut(); location.reload(); return; }
+  let me; try { me = await AuthAPI.rpc("acct_me"); } catch (e) { if (AuthAPI.expired(e)) { AuthAPI.signOut(); location.reload(); } else app.innerHTML = "<h1>Байланыс жоқ</h1><p class='sub'>Интернетті тексеріп, бетті қайта ашыңыз.</p>"; return; }
   const role = me && me.role, staff = ["admin", "teacher", "director", "head"].includes(role), fake = /@students\.sanzhol\.example$/.test(AuthAPI.email());
   app.innerHTML = `<h1>⚙️ Баптаулар</h1>
     <div class="box"><h2>Мен кіммін</h2><p>${fake ? "Оқушы аккаунты" : "E-mail: <b>" + esc(AuthAPI.email()) + "</b>"}<br>Рөлі: <b>${esc(ROLE[role] || "белгісіз")}</b>${me && me.school && role !== "parent" ? "<br>Мектеп: <b>" + esc(me.school) + "</b>" : ""}</p></div>
@@ -45,7 +46,7 @@ const say = (id, t, bad) => { const e = $(id); e.className = bad ? "err" : "ok";
   if ($("dlb")) $("dlb").onclick = async () => {
     if ($("dl").value.trim().toUpperCase() !== "ЖОЮ") return say("dlm", "«ЖОЮ» деп жазыңыз.", 1);
     if (!confirm("Аккаунт пен деректер өшіріледі. Қайтару мүмкін емес. Жалғастыру керек пе?")) return;
-    try { const r = await AuthAPI.rpc("acct_delete_me"); AuthAPI.signOut(); for (const k of ["sanzhol.profile", "sanzhol.cloud.last"]) localStorage.removeItem(k); app.innerHTML = `<h1>Аккаунт жойылды</h1><p>Қош болыңыз! ${r && r.login_removed === false ? "Логин жүйеде қалды, бірақ деректер өшірілді." : ""}</p><p><a href="./">Басты бет</a></p>`; }
+    try { const r = await AuthAPI.rpc("acct_delete_me"); AuthAPI.signOut(); if (me && me.role === "student") SZSync.forget(); else localStorage.removeItem("sanzhol.profile"); app.innerHTML = `<h1>Аккаунт жойылды</h1><p>Қош болыңыз! ${r && r.login_removed === false ? "Логин жүйеде қалды, бірақ деректер өшірілді." : ""}</p><p><a href="./">Басты бет</a></p>`; }
     catch (e) { say("dlm", /has groups/.test(e.message) ? "Алдымен топтарыңызды әкімшіге тапсырыңыз: топтары бар мұғалім өзін жоя алмайды." : /admin/.test(e.message) ? "Әкімші аккаунтын осы жерден жою мүмкін емес." : "Қате: " + e.message, 1); }
   };
 })();

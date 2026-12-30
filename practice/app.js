@@ -831,21 +831,35 @@ function recordPractice(right) {
 function buildReport(n, g) {
   const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
   const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), rw: Object.keys(store.get("sanzhol.rewards", {})), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
-    s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
+    s: Object.entries(progress).filter(([, p]) => p.score || p.mastered || p.last).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : "", boxOf(p)]) };
   return rep;
 }
-// ---- cloud sync: a logged-in student's report is saved to the school database at most every 10 minutes (no name is sent)
-async function cloudSync(force) {
+// ---- cloud sync: a logged-in student's report is saved to the school database when something changed: on opening, after a session, every 2 minutes while practising
+// and when the page is left (no name is sent). First the newest report from the student's OTHER devices is added to this one (sync.js), so that a phone never overwrites the school computer's work.
+let cloudBusy = null; const CLOUD_ME = (store.get("sanzhol.profile", {}).cloud || {}).u;
+addEventListener("storage", (e) => { if (e.key === "sanzhol.profile" && (store.get("sanzhol.profile", {}).cloud || {}).u !== CLOUD_ME) location.reload(); }); // another student signed in in another tab: this tab must not mix the two
+async function cloudPull() {
+  const me = SZSync.device(), rep = await SZSync.newest(AuthAPI, !Object.keys(progress).length); sessionStorage.setItem("sz.pulled", String(Date.now())); if (!rep || rep.dv === me) return;
+  const g = (k) => store.get("sanzhol." + k, {}), L = { progress, stats, days: store.get("sanzhol.days", []), secs: g("secs"), hw: g("hw"), mk: g("mk"), placement: g("placement"), rewards: g("rewards"), badges: g("badges") };
+  if (!SZSync.merge(L, rep)) return;
+  for (const k in L) store.set("sanzhol." + k, L[k]); if (/^#?\/?$/.test(location.hash)) route(); // the home page shows the added work at once
+}
+async function cloudSync(force, leaving) {
+  while (cloudBusy) { if (leaving) return; await cloudBusy; }
+  let free; cloudBusy = new Promise((r) => (free = r));
   try {
-    const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || !window.AuthAPI || !AuthAPI.signedIn()) return;
-    const last = +localStorage.getItem("sanzhol.cloud.last") || 0; if (!force && Date.now() - last < 600000) return;
+    const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || pr.cloud.u !== CLOUD_ME || !window.AuthAPI || !AuthAPI.signedIn()) return;
+    if (!leaving && Date.now() - (+sessionStorage.getItem("sz.pulled") || 0) > 600000) await cloudPull();
     const rep = buildReport("", pr.g || ""); delete rep.n;
     try { const mk = mkExport(); if (mk.length) rep.mk = mk; } catch (e) {}
-    await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now()));
-  } catch (e) {}
+    const secs = store.get("sanzhol.secs", {}); rep.dv = SZSync.device(); rep.dy = [...allDays()].sort().slice(-30); rep.sc = Object.fromEntries(Object.entries(secs).sort().slice(-7)); rep.bd = Object.keys(store.get("sanzhol.badges", {}));
+    const sig = pr.cloud.u + JSON.stringify(rep); let h = 0; for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) | 0;
+    if (String(h) === localStorage.getItem("sanzhol.cloud.sig")) return; // nothing new since the last time
+    await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now())); localStorage.setItem("sanzhol.cloud.sig", String(h));
+  } catch (e) {} finally { cloudBusy = null; free(); }
 }
-addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") cloudSync(); });
-setTimeout(() => cloudSync(), 4000);
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") cloudSync(false, true); });
+setTimeout(() => cloudSync(), 1500); setInterval(() => { if (document.visibilityState === "visible") cloudSync(); }, 120000);
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1><div class="sumhd"><div class="mas">${MAS(Object.keys(got).length ? "cheer" : "think")}</div><div class="bub" style="margin:0;flex:1">${Object.keys(got).length ? `${Object.keys(got).length} жетістік жинадың — тамаша! Келесісіне бірге ұмтыламыз.` : "Бірінші жетістікке аз қалды. Бүгін аз-ақ жаттығайық!"}</div></div>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}${gameMedalsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>

@@ -51,7 +51,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return; const f = (id) => L.find((s) => s.id === id);
   if (b.dataset.c) { const s = f(b.dataset.c); copyText(msg(s), "Көшірілді: " + nm(s)); }
   if (b.dataset.o) window.open(link(f(b.dataset.o)), "_blank");
-  if (b.dataset.r && confirm("Ескі сілтеме жұмыс істемейді. Жаңарту керек пе?")) { try { const s = f(b.dataset.r); s.token = await AuthAPI.rpc("acct_parent_reset", { p_student: s.id }); render(); $("cm").textContent = "Жаңа сілтеме жасалды: " + nm(s); } catch (er) { $("cm").textContent = "Қате: " + er.message; } }
+  if (b.dataset.r && confirm("Ескі сілтеме жұмыс істемейді, ал бұл баланы аккаунтына қосқан ата-ана оны енді көрмейді: жаңа сілтемемен қайта қосуы керек. Жаңарту керек пе?")) { try { const s = f(b.dataset.r); s.token = await AuthAPI.rpc("acct_parent_reset", { p_student: s.id }); render(); $("cm").textContent = "Жаңа сілтеме жасалды: " + nm(s); } catch (er) { $("cm").textContent = "Қате: " + er.message; } }
   if (b.id === "all") copyText(cur().map((s) => nm(s) + "\n" + msg(s)).join("\n\n"), "Көшірілді: " + cur().length + " хабарлама");
 });
 load();
