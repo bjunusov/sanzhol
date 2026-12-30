@@ -57,7 +57,7 @@ let T = null, ans = {}, skey = "";
     if (!C || !C.q) { app.innerHTML = "<h1>Тест табылмады</h1><p class='sub'>Сілтемені тексеріңіз немесе мұғалімнен қайта сұраңыз.</p>"; return; }
     T = { i: C.i, n: C.n, q: C.q }; skey = "sanzhol.cloudtest." + code; const sv = JSON.parse(localStorage.getItem(skey) || "{}"); ans = sv.a || {};
     document.title = "Санжол — " + T.n;
-    const TI = {}; try { const ix = await (await fetch("content/index.json")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } catch (e) {}
+    const TI = {}; try { for (const f of ["content/index.json", "content/physics/index.json"]) { const ix = await (await fetch(f)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } } catch (e) {}
     const result = (R) => {
       const S = {}; T.q.forEach((q, i) => { const id = q[3]; if (!id) return; const s = (S[id] ||= { r: 0, n: 0 }); s.n++; if (R.ok[i] === "1") s.r++; });
       const ids = Object.keys(S), weak = ids.filter((id) => S[id].r / S[id].n < 0.6), strong = ids.filter((id) => S[id].r / S[id].n >= 0.6), code = (id) => id.toUpperCase().replace(/-/g, ".");
