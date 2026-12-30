@@ -52,3 +52,13 @@ window.AuthAPI = (() => {
     rpc: async (fn, args) => { const t = await token(); if (!t) throw new Error("not signed in"); return post("/rest/v1/rpc/" + fn, args || {}, t); },
   };
 })();
+(() => {
+  // report pages with a "Дерек көзі" list: a signed-in teacher without loaded codes starts with the cloud; the choice is remembered for all of them
+  try {
+    const s = document.getElementById("src"); if (s && s.querySelector('option[value="cloud"]')) {
+      const has = JSON.parse(localStorage.getItem("sanzhol.practice") || "[]").length > 0, was = localStorage.getItem("sanzhol.src");
+      if (AuthAPI.ok && AuthAPI.signedIn()) s.value = was === "cloud" || !has ? "cloud" : "local";
+      s.addEventListener("change", () => { try { localStorage.setItem("sanzhol.src", s.value); } catch (e) {} });
+    }
+  } catch (e) {}
+})();

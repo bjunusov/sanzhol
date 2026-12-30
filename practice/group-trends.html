@@ -22,11 +22,14 @@
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main>
   <h1>📊 Топтарды салыстыру</h1>
-  <p class="sub noprint">Әр аптадағы орташа көрсеткіш: қай топ тез өсіп жатыр, қайсысы тоқтап қалды. Деректер — «Нәтижелер» бетіне жүктелген оқушы кодтарынан.</p>
+  <p class="sub noprint">Әр аптадағы орташа көрсеткіш: қай топ тез өсіп жатыр, қайсысы тоқтап қалды. Деректер — оқушылардың жаттығу есептерінен.</p>
   <div class="tabs noprint" id="tabs"></div>
   <div id="out"></div>
   <p class="noprint"><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></p>
 </main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -42,7 +45,7 @@ let cur = "m";
 const weekStart = (d) => { const t = new Date(d + "T00:00:00Z"), k = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - k); return t.toISOString().slice(0, 10); };
 const addDays = (d, n) => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 function series(metric) { // per group, per week: average of the metric over students, using each student's newest report of that week
-  const reps = get("sanzhol.practice", []), byG = {};
+  const reps = SZClass.practice(), byG = {};
   for (const x of reps) { const g = x.group || "(топсыз)", w = weekStart(x.date), c = ((byG[g] ||= {})[w] ||= {}); if (!c[x.key] || x.date > c[x.key].date) c[x.key] = x; }
   const weeks = [...new Set(Object.values(byG).flatMap((o) => Object.keys(o)))].sort();
   return { weeks, groups: Object.keys(byG).sort().map((g, i) => ({ g, col: PAL[i % PAL.length], vals: weeks.map((w) => { const L = Object.values(byG[g][w] || {}).map((x) => METRICS[metric].f(x, { end: addDays(w, 6) })).filter((v) => v !== null); return L.length ? Math.round((10 * L.reduce((a, b) => a + b, 0)) / L.length) / 10 : null; }), n: weeks.map((w) => Object.keys(byG[g][w] || {}).length) })) };
@@ -59,13 +62,13 @@ function render() {
   cur0 = cur; const S = series(cur);
   $("tabs").innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-k="${k}" class="${k === cur ? "on" : ""}">${m.t}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { cur = b.dataset.k; render(); }));
-  if (!S.weeks.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  if (!S.weeks.length) { $("out").innerHTML = SZClass.empty(); return; }
   const gain = S.groups.map((g) => { const v = g.vals.filter((x) => x !== null); return { g: g.g, d: v.length > 1 ? Math.round((v[v.length - 1] - v[0]) * 10) / 10 : null }; }).filter((x) => x.d !== null).sort((a, b) => b.d - a.d);
-  const tip = gain.length > 1 ? `<div class="tip">🏆 Ең көп өскен топ: <b>${esc(gain[0].g)}</b> (${gain[0].d > 0 ? "+" : ""}${gain[0].d}${METRICS[cur].u}). ${gain[gain.length - 1].d <= 0 ? `Назар аударыңыз: <b>${esc(gain[gain.length - 1].g)}</b> тобында өсім жоқ.` : ""}</div>` : S.weeks.length < 2 ? '<div class="tip">Өсу сызығы үшін кемінде екі аптаның деректері керек. Әр аптада жаңа оқушы кодтарын жүктеңіз.</div>' : "";
+  const tip = gain.length > 1 ? `<div class="tip">🏆 Ең көп өскен топ: <b>${esc(gain[0].g)}</b> (${gain[0].d > 0 ? "+" : ""}${gain[0].d}${METRICS[cur].u}). ${gain[gain.length - 1].d <= 0 ? `Назар аударыңыз: <b>${esc(gain[gain.length - 1].g)}</b> тобында өсім жоқ.` : ""}</div>` : S.weeks.length < 2 ? '<div class="tip">Өсу сызығы үшін кемінде екі аптаның деректері керек.</div>' : "";
   $("out").innerHTML = tip + `<div class="box"><h2>${esc(METRICS[cur].t)}</h2><div class="leg">${S.groups.map((g) => `<span><i style="background:${g.col}"></i>${esc(g.g)}</span>`).join("")}</div>${chart(S)}</div>` +
     `<div class="box"><h2>Кесте</h2><div style="overflow:auto"><table class="t"><tr><th>Топ</th>${S.weeks.map((w) => `<th>${w.slice(5)}</th>`).join("")}</tr>${S.groups.map((g) => `<tr><td class="n" style="color:${g.col}">${esc(g.g)}</td>${g.vals.map((v, i) => `<td>${v === null ? "—" : v + METRICS[cur].u}<br><small class="sub">${g.n[i] ? g.n[i] + " оқ." : ""}</small></td>`).join("")}</tr>`).join("")}</table></div><p class="sub">Күндер — аптаның дүйсенбісі. «оқ.» — сол аптада есеп берген оқушы саны.</p></div>`;
 }
-render();
+SZClass.ready().then(render);
 </script>
 <script src="teachernav.js"></script>
 </body>

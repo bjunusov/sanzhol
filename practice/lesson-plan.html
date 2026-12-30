@@ -36,6 +36,7 @@
 <script src="figure.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="class-data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -50,7 +51,7 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 let E, TT = {}, SIB = {}, TESTS = [], WEAK = [];
 // ---- weak skills of a group from the teacher's practice reports: average score of the students who practised it
 function weakFromPractice(group) {
-  const latest = {}; for (const x of get("sanzhol.practice", [])) if ((x.group || "") === group && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
+  const latest = {}; for (const x of SZClass.practice()) if ((x.group || "") === group && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
   const L = Object.values(latest), acc = {};
   for (const r of L) for (const [id, sc] of r.s || []) { const a = (acc[id] ||= [0, 0]); a[0] += sc; a[1]++; }
   const need = L.length >= 4 ? 2 : 1;
@@ -71,7 +72,7 @@ async function init() {
     for (const g of cur.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) sec[x[0]] = x[2];
     for (const k in sec) for (const id of sec[k]) SIB[id] = sec[k].filter((x) => TT[x]);
   } catch (e) {}
-  const groups = [...new Set(get("sanzhol.practice", []).map((x) => x.group || ""))].sort();
+  await SZClass.ready(); const groups = [...new Set(SZClass.practice().map((x) => x.group || ""))].sort();
   let cloud = false;
   if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { TESTS = (await AuthAPI.rpc("acct_test_list")).filter((t) => t.subs > 0); cloud = TESTS.length > 0; } catch (e) {} }
   $("pick").innerHTML = `<div class="row"><div><label>Қиналған дағдыларды қайдан алу</label><select id="src"><option value="p">Топтың жаттығу есептерінен</option>${cloud ? '<option value="t">Бұлт тестінің нәтижесінен</option>' : ""}</select></div>
@@ -86,7 +87,7 @@ async function load() {
   if ($("src").value === "t") { let R; try { R = await AuthAPI.rpc("acct_test_results", { p_code: $("tst").value }); } catch (e) { $("msg").textContent = "Қате: " + e.message; return; } WEAK = weakFromTest(R, ""); }
   else WEAK = weakFromPractice($("grp").value);
   WEAK = WEAK.filter(([id]) => TT[id]);
-  if (!WEAK.length) { $("skills").innerHTML = '<div class="note">Қиналған дағды табылмады (60%-дан төмен). Топтың жаттығу есептері «Нәтижелер» бетінде жүктелгенін немесе бұлт тесті бар екенін тексеріңіз, не болмаса басқа топ/тест таңдаңыз.</div>'; return; }
+  if (!WEAK.length) { $("skills").innerHTML = '<div class="note">Қиналған дағды табылмады (60%-дан төмен). Оқушылар әлі аз жаттыққан болуы мүмкін: басқа топты, дерек көзін немесе бұлт тестін таңдаңыз.</div>'; return; }
   const top = WEAK.slice(0, 3).map((x) => x[0]);
   $("skills").innerHTML = `<h3>Қиналған дағдылар (ең әлсізінен). Сабаққа керегін белгілеңіз:</h3>` + WEAK.slice(0, 15).map(([id, p]) => `<label class="sk"><input type="checkbox" data-id="${id}"${top.includes(id) ? " checked" : ""}> <b>${code(id)}</b> ${esc(TT[id].title)} <small>${p}%</small></label>`).join("") + `<div class="row"><button class="btn3" id="go">🧩 Сабақ жоспарын жасау</button></div>`;
   $("go").onclick = build;

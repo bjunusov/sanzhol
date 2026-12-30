@@ -27,6 +27,9 @@
     <button class="dbtn solid" id="mk">Командаларды жасау</button><button class="dbtn" id="re">🔀 Қайта араластыру</button></div><p class="sub" id="msg"></p></div>
   <div id="tm"></div><div id="lb"></div><div id="share"></div>
 </main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -34,8 +37,8 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const NAMES = [["🦁", "Арыстандар", "#e8a317"], ["🐯", "Жолбарыстар", "#e5534b"], ["🐺", "Қасқырлар", "#5b6b7c"], ["🦅", "Қырандар", "#2f7de1"], ["🐼", "Панда", "#2fa35b"], ["🦊", "Түлкілер", "#d1701a"]];
 const toks = (n) => String(n).toLowerCase().replace(/ё/g, "е").split(/\s+/).filter(Boolean);
 const loose = (a, b) => { const A = toks(a), B = toks(b), [m, g] = A.length <= B.length ? [A, B] : [B, A]; return m.length > 0 && m.every((t) => g.includes(t)); };
-const roster = () => get("sanzhol.roster", {});
-function latest(group) { const L = {}; for (const x of get("sanzhol.practice", [])) if ((x.group || "") === group && (!L[x.key] || x.date > L[x.key].date)) L[x.key] = x; return Object.values(L); }
+const roster = () => SZClass.roster();
+function latest(group) { const L = {}; for (const x of SZClass.current()) if ((x.group || "") === group && (!L[x.key] || x.date > L[x.key].date)) L[x.key] = x; return Object.values(L); }
 function build(group, k) {
   const names = roster()[group] || [], reps = latest(group);
   const strength = names.map((n) => { const r = reps.find((x) => loose(n, x.name)); return { n, s: (r ? r.m : 0) + Math.random() * 1.5 }; }).sort((a, b) => b.s - a.s);
@@ -48,20 +51,22 @@ function show() {
   const g = $("g").value, T = saved()[g];
   if (!T) { $("tm").innerHTML = ""; $("lb").innerHTML = ""; $("share").innerHTML = ""; return; }
   $("tm").innerHTML = `<div class="teams">${T.map((t) => `<div class="tm" style="--c:${t.c}"><h3>${t.e} ${esc(t.n)}</h3><ul>${t.m.map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div>`).join("")}</div>`;
-  const tgt = ([...get("sanzhol.assign", [])].reverse().find((d) => d.mt) || {}).mt || 45, reps = latest(g);
+  const tgt = ([...SZClass.assign()].reverse().find((d) => d.mt) || {}).mt || 45, reps = latest(g);
   const rows = T.map((t) => { const vals = t.m.map((n) => { const r = reps.find((x) => loose(n, x.name)); return r ? Math.min(r.mn || 0, tgt) / tgt * 100 : 0; }); const sc = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0; return { t, sc, act: vals.filter((v) => v > 0).length }; }).sort((a, b) => b.sc - a.sc);
   const med = ["🥇", "🥈", "🥉"];
-  $("lb").innerHTML = `<div class="box2"><h2 style="margin-top:0">🏆 Апталық командалық есеп</h2><p class="sub">Команда ұпайы = мүшелердің апталық минутының орташасы мақсатқа (${tgt} мин) қатысты, %. Деректер: жүктелген соңғы есептер.</p>
+  $("lb").innerHTML = `<div class="box2"><h2 style="margin-top:0">🏆 Апталық командалық есеп</h2><p class="sub">Команда ұпайы = мүшелердің апталық минутының орташасы мақсатқа (${tgt} мин) қатысты, %. Деректер: оқушылардың соңғы есептері.</p>
     ${rows.map((r, i) => `<div class="lbrow"><span class="nm">${med[i] || ""} ${r.t.e} ${esc(r.t.n)}</span><div class="bar"><i style="width:${r.sc}%;background:${r.t.c}"></i></div><span class="sc">${r.sc}%</span><small>${r.act}/${r.t.m.length}</small></div>`).join("")}
     <div class="row noprint"><button class="dbtn" onclick="document.body.classList.toggle('proj')">📽 Проектор режимі</button><button class="dbtn" onclick="window.print()">Басып шығару</button></div></div>`;
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify({ g, t: T.map((t) => ({ e: t.e, n: t.n, c: t.c, m: t.m })) })))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), link = new URL("./#/team/" + b64, location.href).href;
   $("share").innerHTML = `<div class="box2 noprint"><b>Оқушыларға сілтеме</b><p class="sub">Оқушы сілтемені ашып, өз атын таңдайды: басты бетінде команда көрінеді.</p><textarea readonly style="width:100%;height:60px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Санжол командалары: " + link)}">WhatsApp</a></div>`;
 }
 function make(k) { const g = $("g").value; if (!g) return; const names = roster()[g] || []; if (names.length < 4) { $("msg").textContent = "Алдымен «Нәтижелер» бетінде топ тізімін енгізіңіз (кемінде 4 оқушы)."; return; } $("msg").textContent = ""; const all = saved(); all[g] = build(g, Math.min(k, Math.floor(names.length / 2))); localStorage.setItem("sanzhol.teams", JSON.stringify(all)); show(); }
+SZClass.ready().then(() => {
 const groups = Object.keys(roster());
 $("g").innerHTML = groups.length ? groups.map((g) => `<option>${esc(g)}</option>`).join("") : "<option value=''>(топ тізімі жоқ)</option>";
 if (!groups.length) $("msg").textContent = "Алдымен «Нәтижелер» бетінде топ тізімін (оқушы аттарын) сақтаңыз.";
 $("mk").onclick = () => make(+$("k").value); $("re").onclick = () => make(+$("k").value); $("g").onchange = show; show();
+});
 </script>
 <script src="teachernav.js"></script>
 </body>

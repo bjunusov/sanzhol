@@ -104,13 +104,13 @@ async function runPage(browser, base, page, prof) {
   pg.on("response", (x) => { if (x.url().startsWith(base) && x.status() >= 400) r.http.push(x.status() + " " + x.url().slice(base.length)); });
   try {
     await pg.goto(base + "/" + page, { waitUntil: "load", timeout: 20000 });
-    await pg.waitForTimeout(page.includes("#") ? 2500 : 900);
+    await pg.waitForTimeout(page.includes("#") ? 2500 : 1800);
     // the admin profile looks at the cloud data where a page lets you choose the source
     if (prof.name === "admin" && await pg.$('#src option[value="cloud"]')) { await pg.selectOption("#src", "cloud"); await pg.waitForTimeout(900); }
-    const o = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, txt: (document.body.innerText || "").trim().length,
+    const o = await pg.evaluate((W) => ({ sw: document.documentElement.scrollWidth, iw: W, txt: (document.body.innerText || "").trim().length,
       junk: ((document.body.innerText || "").match(/.{0,25}(undefined|NaN|\[object|\bnull\b).{0,15}/g) || []).slice(0, 3),
       // fields and buttons cut off by the edge of the screen (not inside something that scrolls sideways)
-      cut: [...document.querySelectorAll("main input, main select, main textarea, main button, main .dbtn")].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= innerWidth + 1) return false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return false; return true; }).map((e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "")).slice(0, 4) }));
+      cut: [...document.querySelectorAll("main input, main select, main textarea, main button, main .dbtn")].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= W + 1) return false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return false; return true; }).map((e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "")).slice(0, 4) }), WIDE ? 1280 : devices["iPhone 13"].viewport.width); // not innerWidth: a phone zooms out when a page is too wide, and then nothing looks wrong
     r.junk = o.junk; r.cut = o.cut;
     r.txt = o.txt; r.rpcs = cnt.rpcs;
     if (o.txt < 15) r.blank = true;

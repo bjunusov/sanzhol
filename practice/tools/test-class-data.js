@@ -1,0 +1,15 @@
+// Checks for practice/class-data.js. Run: node practice/tools/test-class-data.js
+const D = require("../class-data.js"); let n = 0; const ok = (c, m) => { n++; if (!c) { console.log("FAIL " + m); process.exitCode = 1; } };
+const rows = [{ id: "a", num: 1, group: "7А", name: "Айша", d: "2026-12-01", p: { m: 3, r: 10, q: 20, mn: 50, s: [["x", 40, 0, "2026-12-01"]] } }, { id: "a", num: 1, group: "7А", name: null, d: "2026-12-10", p: { m: 5, r: 30, q: 40, mn: 60, s: [] } }, { id: "b", num: 2, group: "7А", d: "2026-12-29", p: { mn: 20 } }];
+const R = D.toRecs(rows, { a: "Айша К" }), ov = { groups: [{ name: "7А", students: [{ id: "a", num: 1, claimed: true }, { id: "b", num: 2, claimed: true }, { id: "c", num: 3, claimed: false }] }, { name: "8Б", students: [{ id: "d", num: 1, name: "Нұрлан" }] }] };
+ok(R[0].name === "Айша" && R[1].name === "Айша К" && R[2].name === "№2" && R[2].noname && !R[0].noname, "names: saved in the cloud, then this browser, then the number");
+ok(R[2].m === 0 && Array.isArray(R[2].s) && R[0].key === "a" && R[0].date === "2026-12-01", "missing numbers are 0, same shape as loaded codes");
+const S = D.silentOf(ov, R, {}); ok(S.map((x) => x.key).join() === "c,d" && S[0].claimed === false && S[1].claimed === true && S[1].name === "Нұрлан" && S[1].group === "8Б", "students without a report");
+ok(JSON.stringify(D.rosterOf(ov, { a: "Айша" })) === JSON.stringify({ "7А": ["Айша", "№2", "№3"], "8Б": ["Нұрлан"] }), "class list");
+const F = D.fresh(R, "2026-12-30"); ok(F[0].mn === 50 && F[1].mn === 0 && F[2].mn === 20 && R[1].mn === 60, "old week minutes are not counted as this week; history and input untouched");
+const H = D.hwOf([{ id: "h", title: "T", group: "7А", due: "2026-12-31", skills: ["x"] }, { id: "o", title: "old", group: "7А", due: "2026-10-01", skills: ["x"] }, { id: "z", archived: true, due: "2026-12-31" }], "2026-12-30"); ok(H.length === 1 && H[0].t === "T" && H[0].g === "7А" && H[0].d === "2026-12-31" && H[0].sk[0] === "x", "homework: archived and older than a month left out");
+const L = [{ key: "loc", group: "5А" }], c = (o) => D.choose({ local: L, cloud: R, saved: null, ...o });
+ok(c({}) === "cloud" && c({ saved: "local" }) === "local" && c({ cloud: null, saved: "cloud" }) === "local" && c({ local: [], saved: "local" }) === "cloud" && c({ cloud: [] }) === "local", "source: cloud first, own choice kept, no login = browser");
+ok(c({ k: "loc" }) === "local" && c({ k: "a", saved: "local" }) === "cloud" && c({ g: "5А" }) === "local" && c({ k: "nobody", saved: "local" }) === "local", "a link to a student or group opens the source that has it");
+const hist = Array.from({ length: 60 }, (_, i) => ({ date: new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10), m: i })), W = D.weekly(hist, 10); ok(W.length <= 10 && W[W.length - 1].m === 59 && W.every((x, i) => !i || x.m > W[i - 1].m) && D.weekly(hist.slice(0, 5), 10).length === 5, "chart: one point a week, newest kept");
+if (!process.exitCode) console.log("OK " + n + " checks");
