@@ -33,6 +33,7 @@
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="plans.js"></script>
+<script src="hw-status.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -106,6 +107,7 @@ function measure(base, now, T) {
 // ---- page
 const TODAY = (() => { const q = new URLSearchParams(location.search).get("today"); return /^\d{4}-\d{2}-\d{2}$/.test(q || "") ? q : new Date().toISOString().slice(0, 10); })();
 const TXT = {
+  hw: ["📚 Үй тапсырмасының мерзімі келді", "Бітірмеген оқушыларды көріп, дайын хабарламаны көшіріп жіберіңіз.", "Кім бітірмегенін көру"],
   plans: ["📋 Араласу жоспарларын қараңыз", "Мерзімі жақындаған немесе аяқталған жоспардың нәтижесін қарап, жалғастыру не тәсілді өзгерту керегін шешіңіз.", "Жоспарларға өту"],
   groups: ["👥 Белсенді емес топтар", "Топта көп оқушы жаттықпай жүр: сабақта барлығына еске салыңыз немесе топқа хабарлама жіберіңіз.", "Назар аударатындар"],
   idle: ["💤 7+ күн жаттықпағандар", "Оқушымен немесе ата-анасымен байланысыңыз, 10 минуттық қысқа жаттығудан бастатыңыз.", "Назар аударатындар"],
@@ -113,7 +115,7 @@ const TXT = {
   praise: ["🌟 Мақтауға лайық оқушылар", "Бірнеше дағды игерілуге жақын: оқушыны мақтаңыз, бұл көңілін көтереді.", "Мақтау беру"]
 };
 const VERD = { ok: "✅ Жұмыс істеді", mid: "🟡 Біраз жақсарды", no: "🔴 Өзгеріс жоқ", few: "Деректер аз" };
-let RECS = [], CPLANS = [];
+let RECS = [], CPLANS = [], CHW = [];
 async function records() {
   if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name, group: x.group || "", d: x.date, p: x }));
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
@@ -123,7 +125,8 @@ async function records() {
 }
 function draw() {
   const plans = [...CPLANS, ...SZPlans.localOnly(get("sanzhol.interventions", []))], cards = buildCards(RECS, plans, TODAY, snapshot, measure), tk = tickedFor(get("sanzhol.today", {}), TODAY);
-  if (!RECS.length && !plans.length) { $("out").innerHTML = '<div class="note">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</div>'; return; }
+  if (CHW.length) { cards.push({ id: "hw", prio: 90, count: CHW.length, items: names(CHW, (h) => `${h.group} · ${h.title}: ${h.open}/${h.n} бітірмеді`), link: "homework.html#cloudbox" }); cards.sort((a, b) => b.prio - a.prio); }
+  if (!RECS.length && !plans.length && !CHW.length) { $("out").innerHTML = '<div class="note">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</div>'; return; }
   if (!cards.length) { $("out").innerHTML = '<div class="ok">🎉 Бүгін бәрі тыныш: шұғыл істейтін ештеңе жоқ. Оқушылар жақсы жаттығып жүр!</div>'; return; }
   $("out").innerHTML = cards.map((c) => {
     const t = TXT[c.id], cls = c.prio >= 80 ? "hi" : c.prio >= 60 ? "mid" : "lo";
@@ -135,7 +138,7 @@ function draw() {
   }).join("");
   document.querySelectorAll("[data-t]").forEach((b) => (b.onchange = () => { localStorage.setItem("sanzhol.today", JSON.stringify(setTick(get("sanzhol.today", {}), TODAY, b.dataset.t, b.checked))); draw(); }));
 }
-async function reload() { try { RECS = await records(); CPLANS = []; if ($("src").value === "cloud") try { CPLANS = (await AuthAPI.rpc("acct_plan_list")).filter((r) => !r.closed).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); } catch (e) {} } catch (e) { $("out").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; } draw(); }
+async function reload() { try { RECS = await records(); CPLANS = []; CHW = []; if ($("src").value === "cloud") try { const [o, l] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); CHW = SZHw.urgent(l, o.groups, RECS, TODAY); } catch (e) {} if ($("src").value === "cloud") try { CPLANS = (await AuthAPI.rpc("acct_plan_list")).filter((r) => !r.closed).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); } catch (e) {} } catch (e) { $("out").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; } draw(); }
 $("src").onchange = reload; reload();
 </script>
 <script src="teachernav.js"></script>
