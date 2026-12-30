@@ -106,7 +106,7 @@
   function diagnose(q, response) {
     if (q.type === "choice") return (q.msgs && q.msgs[round2(Number(response))]) || "";
     if (q.type === "text") return (q.msgs && Object.prototype.hasOwnProperty.call(q.msgs, response) && q.msgs[response]) || "";
-    if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => Math.abs(parse(response[x.field]) - x.answer) < tol(x.answer, q.strict)); return m ? m.msg : ""; }
+    if (q.type === "number" && q.mistakes) { const m = q.mistakes.find((x) => { const v = parse(response[x.field]), f = q.fields && q.fields[x.field]; return Math.abs(v - x.answer) < tol(x.answer, q.strict) && !(f && Math.abs(v - f.answer) < tol(f.answer, q.strict)); }); return m ? m.msg : ""; }
     return "";
   }
   function correctText(q) {
