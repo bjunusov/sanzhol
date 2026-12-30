@@ -5,20 +5,25 @@ window.AuthAPI = (() => {
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
   const save = (s) => { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); };
   const post = async (path, body, token) => {
-    const r = await fetch(C.url + path, { method: "POST", headers: { apikey: C.key, Authorization: "Bearer " + (token || C.key), "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const b = JSON.stringify(body || {}), r = await fetch(C.url + path, { method: "POST", keepalive: b.length < 20000, headers: { apikey: C.key, Authorization: "Bearer " + (token || C.key), "Content-Type": "application/json" }, body: b }); // keepalive: a report still arrives when the page is being closed
     const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
-    if (!r.ok) throw new Error((j && (j.msg || j.message || j.error_description || j.error)) || "HTTP " + r.status);
+    if (!r.ok) throw Object.assign(new Error((j && (j.msg || j.message || j.error_description || j.error)) || "HTTP " + r.status), { status: r.status });
     return j;
   };
+  let renewing = null; // several calls at once share one renewal
   const keep = (j) => { const s = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, email: j.user && j.user.email }; save(s); return s; };
   async function token() {
     let s = load(); if (!s) return null;
-    if (Date.now() > s.exp) { try { s = keep(await post("/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh })); } catch (e) { save(null); return null; } }
+    if (Date.now() > s.exp) {
+      try { s = await (renewing ||= post("/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh }).then(keep).finally(() => (renewing = null))); }
+      catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 429) { const n = load(); if (n && n.refresh !== s.refresh) return n.access; save(null); return null; } throw e; } // no internet or a busy server is no reason to sign anybody out; another tab may have renewed it
+    }
     return s.access;
   }
   return {
     ok: !!(C.url && C.key),
     signedIn: () => !!load(),
+    expired: (e) => /not signed in|JWT/i.test(e.message) || e.status === 401, // the session is really over (not just "no internet")
     email: () => (load() || {}).email || "",
     signUp: async (email, password) => { const j = await post("/auth/v1/signup", { email, password }); if (j && j.access_token) { keep(j); return "in"; } return "confirm"; },
     signIn: async (email, password) => { keep(await post("/auth/v1/token?grant_type=password", { email, password })); },

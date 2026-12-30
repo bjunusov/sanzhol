@@ -122,7 +122,7 @@ async function start() {
   if (!AuthAPI.ok) return (OUT.innerHTML = '<p class="err">Бұлт баптауы жоқ.</p>');
   if (!AuthAPI.signedIn()) return loginForm();
   try { const d = await AuthAPI.rpc("acct_overview"); if (!d) { const me = await AuthAPI.rpc("acct_me"); if (!me) return setupForm(); OUT.innerHTML = '<p class="err">Бұл аккаунт мұғалім емес.</p>'; return; } home(d); }
-  catch (e) { if (/not signed in|JWT/i.test(e.message)) { AuthAPI.signOut(); loginForm(); } else OUT.innerHTML = `<p class="err">Қате: ${esc(e.message)}</p>`; }
+  catch (e) { if (AuthAPI.expired(e)) { AuthAPI.signOut(); loginForm(); } else OUT.innerHTML = `<p class="err">Қате: ${esc(e.message)}</p>`; }
 }
 start();
 </script>
