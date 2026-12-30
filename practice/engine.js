@@ -29,8 +29,10 @@
       return fmt(v);
     }));
   }
+  // a hint can come from a derived string that itself holds {placeholders}, so fill it twice
+  const fillHint = (tpl, vars) => fill(fill(tpl, vars), vars);
   // real minus signs, and brackets around a negative number that follows an operation: "x + (−5)"
-  const tidy = (t) => t.replace(/(^|[ (;|])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?(?:\(\d+\/\d+\))?[a-z²³]*)/g, "$1 ($2)");
+  const tidy = (t) => t.replace(/(^|[ (;|=])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?(?:\(\d+\/\d+\))?[a-z²³]*)/g, "$1 ($2)");
 
   function drawParams(skill) {
     const v = {};
@@ -61,13 +63,13 @@
       if (variant.type === "number") {
         q.fields = variant.fields.map((f) => ({ label: f.label ? fill(f.label, v) : "", unit: f.unit ? fill(f.unit, v) : "", answer: evalExpr(f.answer, v) }));
         // optional mistakes: [{field?:0, answer:"expr", msg:"text"}] = typical wrong numbers and what causes them
-        q.mistakes = (variant.mistakes || []).map((m) => ({ field: m.field || 0, answer: evalExpr(m.answer, v), msg: fill(m.msg, v) }));
+        q.mistakes = (variant.mistakes || []).map((m) => ({ field: m.field || 0, answer: evalExpr(m.answer, v), msg: fillHint(m.msg, v) }));
       } else if (variant.type === "choice") {
         const correct = evalExpr(variant.answer, v);
         const wrong = [...new Set(variant.distractors.map((d) => round2(evalExpr(d, v))))].filter((x) => Number.isFinite(x) && x > 0 && x !== correct);
         // optional hints[i] = Kazakh message for distractors[i] (what the student most likely did wrong)
         q.msgs = {};
-        (variant.hints || []).forEach((h, i) => { if (h && variant.distractors[i]) { const val = round2(evalExpr(variant.distractors[i], v)); if (val !== correct && !(val in q.msgs)) q.msgs[val] = fill(h, v); } });
+        (variant.hints || []).forEach((h, i) => { if (h && variant.distractors[i]) { const val = round2(evalExpr(variant.distractors[i], v)); if (val !== correct && !(val in q.msgs)) q.msgs[val] = fillHint(h, v); } });
         if (wrong.length < 3) continue;
         q.options = shuffle([correct, ...shuffle(wrong).slice(0, 3)]);
         q.answer = correct;
@@ -81,7 +83,7 @@
         q.options = variant.shuffle === false ? opts : shuffle(opts);
         // optional hints[i] = message shown when the student taps options[i] ("" for the right one)
         q.msgs = {};
-        (variant.hints || []).forEach((h, i) => { if (h && i !== idx && i < opts.length) q.msgs[opts[i]] = fill(h, v); });
+        (variant.hints || []).forEach((h, i) => { if (h && i !== idx && i < opts.length) q.msgs[opts[i]] = fillHint(h, v); });
       } else if (variant.type === "order") {
         q.steps = variant.steps.map((s) => fill(s, v)); // correct order
       } else throw new Error("Unknown type " + variant.type);
