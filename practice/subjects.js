@@ -5,7 +5,7 @@
 window.SZ = (() => {
   const LIST = [
     { id: "math", title: "Математика", icon: "➗", live: true },
-    { id: "physics", title: "Физика", icon: "⚛️", live: false },
+    { id: "physics", title: "Физика", icon: "⚛️", live: true },
     { id: "kazakh", title: "Қазақ тілі", icon: "📖", live: false },
   ];
   const KEY = "sanzhol.subject";
