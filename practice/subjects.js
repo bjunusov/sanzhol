@@ -13,6 +13,8 @@ window.SZ = (() => {
   const cur = () => { let id = "math"; try { id = localStorage.getItem(KEY) || "math"; } catch (e) {} return (live().find((s) => s.id === id) || LIST[0]).id; };
   return {
     list: LIST, live, cur,
+    // generator file of any skill id, whatever subject is picked (physics ids start "ph", Kazakh "kz")
+    file: (id) => "content/" + (/^ph\d/.test(id) ? "physics/" : /^kz\d/.test(id) ? "kazakh/" : "") + "skills/" + id + ".json",
     info: () => LIST.find((s) => s.id === cur()),
     set: (id) => { try { localStorage.setItem(KEY, id); } catch (e) {} },
     // path of a structure file for the current subject: p("index.json") -> "content/index.json" (math) or "content/physics/index.json"
