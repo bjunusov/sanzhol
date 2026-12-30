@@ -16,7 +16,7 @@ begin
   return json_build_object(
     'schools', coalesce((select json_agg(x order by x.created desc) from (
       select s.id, s.name, s.created_at as created, d.name as district,
-        (select count(*) from groups g where g.school_id = s.id) as groups,
+        (select count(*) from groups g where g.school_id = s.id and g.archived_at is null) as groups,
         (select count(*) from profiles p where p.school_id = s.id and p.role in ('admin','teacher','director')) as staff,
         (select count(*) from students st where st.school_id = s.id) as students,
         (select count(*) from students st where st.school_id = s.id and st.auth_user_id is not null) as registered,
