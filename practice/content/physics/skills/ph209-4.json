@@ -1,0 +1,625 @@
+{
+ "strict": true,
+ "id": "ph209-4",
+ "title": "Бұрыш жасай түсірілген күш кезіндегі қозғалысты есептеу",
+ "source": "F9-MK-3-17-11, F9-MK-3-17-16",
+ "params": {
+  "A": {
+   "pick": [
+    {
+     "d": 30,
+     "s": 0.5,
+     "c": 0.87
+    },
+    {
+     "d": 37,
+     "s": 0.6,
+     "c": 0.8
+    },
+    {
+     "d": 53,
+     "s": 0.8,
+     "c": 0.6
+    },
+    {
+     "d": 60,
+     "s": 0.87,
+     "c": 0.5
+    }
+   ]
+  },
+  "m": {
+   "pick": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    20
+   ]
+  },
+  "F": {
+   "pick": [
+    20,
+    30,
+    40,
+    50,
+    60
+   ]
+  },
+  "mu": {
+   "pick": [
+    0.1,
+    0.2,
+    0.25,
+    0.3,
+    0.4
+   ]
+  },
+  "t": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "o": {
+   "pick": [
+    "шана",
+    "жәшік",
+    "қорап",
+    "чемодан"
+   ]
+  }
+ },
+ "where": [
+  "Math.abs(((F*A.c-mu*(m*10-F*A.s))/m)*100-Math.round(((F*A.c-mu*(m*10-F*A.s))/m)*100))<1e-6",
+  "Math.abs(((F*A.c-mu*(m*10+F*A.s))/m)*100-Math.round(((F*A.c-mu*(m*10+F*A.s))/m)*100))<1e-6",
+  "F*A.s<m*10-2",
+  "F*A.c-mu*(m*10+F*A.s)>1",
+  "!(m===5)"
+ ],
+ "derive": {
+  "Np": "Math.round((m*10-F*A.s)*100)/100",
+  "Nd": "Math.round((m*10+F*A.s)*100)/100",
+  "f": "Math.round((mu*(m*10-F*A.s))*100)/100",
+  "a": "Math.round(((F*A.c-mu*(m*10-F*A.s))/m)*100)/100",
+  "ad": "Math.round(((F*A.c-mu*(m*10+F*A.s))/m)*100)/100",
+  "s": "Math.round(((F*A.c-mu*(m*10-F*A.s))/m*t*t/2)*100)/100",
+  "F0": "Math.round(mu*m*10/(A.c+mu*A.s)*10)/10"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Массасы {m} кг {o} горизонталь еденде. Оған горизонтпен {A.d}° бұрыш жасай жоғары қарай {F} Н күш түсірілген, μ = {mu}. Үдеуін табыңдар. g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}.",
+   "fields": [
+    {
+     "label": "a",
+     "unit": "м/с²",
+     "answer": "a"
+    }
+   ],
+   "explain": "N = mg − F·sin α = {Np} Н; үйкеліс μN = {f} Н; a = (F·cos α − μN)/m = {a} м/с².",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(((F*A.c-mu*m*10)/m)*100)/100",
+     "msg": "N = mg − F·sin α екенін ескеріңдер."
+    },
+    {
+     "field": 0,
+     "answer": "ad",
+     "msg": "Жоғары тартқанда F·sin α салмақты азайтады."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round(((F-mu*(m*10-F*A.s))/m)*100)/100",
+     "msg": "Горизонталь құраушы F·cos α."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        2,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       1.0
+      ],
+      "text": "m"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5,
+       1
+      ],
+      "angle": "A.d",
+      "length": 4,
+      "label": "F"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       1
+      ],
+      "to": [
+       9,
+       1
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       5,
+       1
+      ],
+      "from": 0,
+      "to": "A.d",
+      "label": "α",
+      "size": 34
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Массасы {m} кг {o} еденмен {F} Н күшпен сүйреледі; күш горизонтпен {A.d}° жасап жоғары бағытталған. Еденнің денеге әсер ететін реакция күші қандай? g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}.",
+   "fields": [
+    {
+     "label": "N",
+     "unit": "Н",
+     "answer": "Np"
+    }
+   ],
+   "explain": "Тік бағытта N + F·sin α = mg, N = {m}·10 − {F}·{A.s} = {Np} Н.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "m*10",
+     "msg": "F·sin α тік құраушысын ескеріңдер."
+    },
+    {
+     "field": 0,
+     "answer": "Nd",
+     "msg": "Жоғары бағытталған құраушы N-ді азайтады."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((m*10-F*A.c)*100)/100",
+     "msg": "Тік құраушы F·sin α."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        2,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       1.0
+      ],
+      "text": "m"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5,
+       1
+      ],
+      "angle": "A.d",
+      "length": 4,
+      "label": "F"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       1
+      ],
+      "to": [
+       9,
+       1
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       5,
+       1
+      ],
+      "from": 0,
+      "to": "A.d",
+      "label": "α",
+      "size": 34
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Массасы {m} кг {o} еденде тұр. Оны {F} Н күшпен горизонтпен {A.d}° жасай төмен қарай итереді, μ = {mu}. Үдеуі қандай болады? g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}.",
+   "fields": [
+    {
+     "label": "a",
+     "unit": "м/с²",
+     "answer": "ad"
+    }
+   ],
+   "explain": "N = mg + F·sin α = {Nd} Н; a = (F·cos α − μN)/m = ({F}·{A.c} − {mu}·{Nd})/{m} = {ad} м/с².",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a",
+     "msg": "Төмен итергенде F·sin α N-ді арттырады."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round(((F*A.c-mu*m*10)/m)*100)/100",
+     "msg": "N мәні mg-дан үлкен."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        2,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       1.0
+      ],
+      "text": "m"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "2-4*Math.cos((A.d)*Math.PI/180)",
+       "1+4*Math.sin((A.d)*Math.PI/180)"
+      ],
+      "angle": "-(A.d)",
+      "length": 4
+     },
+     {
+      "kind": "text",
+      "at": [
+       "1.4-4*Math.cos((A.d)*Math.PI/180)",
+       "1+4*Math.sin((A.d)*Math.PI/180)"
+      ],
+      "text": "F"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "2-4*Math.cos((A.d)*Math.PI/180)",
+       "1+4*Math.sin((A.d)*Math.PI/180)"
+      ],
+      "to": [
+       2,
+       "1+4*Math.sin((A.d)*Math.PI/180)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       "2-4*Math.cos((A.d)*Math.PI/180)",
+       "1+4*Math.sin((A.d)*Math.PI/180)"
+      ],
+      "from": "-(A.d)",
+      "to": 0,
+      "label": "α",
+      "size": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Тыныштықтағы {o} (массасы {m} кг) горизонтпен {A.d}° жоғары бағытталған {F} Н күшпен тартыла бастады, μ = {mu}. {t} с ішінде қандай жол жүреді? g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}. Жауабын жүздікке дейін дөңгелектеңдер.",
+   "fields": [
+    {
+     "label": "s",
+     "unit": "м",
+     "answer": "s"
+    }
+   ],
+   "explain": "N = mg − F·sin α = {Np} Н, a = (F·cos α − μN)/m = {a} м/с², s = at²/2 = {a}·{t}²/2 = {s} м.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((a*t*t)*100)/100",
+     "msg": "s = at²/2: екіге бөлуді ұмытпаңдар."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round(((F*A.c-mu*m*10)/m*t*t/2)*100)/100",
+     "msg": "N-ді F·sin α арқылы түзетіңдер."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        2,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       1.0
+      ],
+      "text": "m"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5,
+       1
+      ],
+      "angle": "A.d",
+      "length": 4,
+      "label": "F"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       1
+      ],
+      "to": [
+       9,
+       1
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       5,
+       1
+      ],
+      "from": 0,
+      "to": "A.d",
+      "label": "α",
+      "size": 34
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Горизонтпен {A.d}° жасай жоғары бағытталған арқанмен массасы {m} кг {o} бірқалыпты сүйреледі, μ = {mu}. Арқандағы күш қандай? g = 10 м/с², sin {A.d}° = {A.s}, cos {A.d}° = {A.c}. Жауабын ондыққа дейін дөңгелектеңдер.",
+   "fields": [
+    {
+     "label": "F",
+     "unit": "Н",
+     "answer": "F0"
+    }
+   ],
+   "explain": "F·cos α = μ(mg − F·sin α), F = μmg/(cos α + μ·sin α) = {mu}·{m}·10/({A.c} + {mu}·{A.s}) ≈ {F0} Н.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(mu*m*10/A.c*10)/10",
+     "msg": "N = mg − F·sin α екенін ескеріңдер."
+    },
+    {
+     "field": 0,
+     "answer": "mu*m*10",
+     "msg": "Күш бұрыш жасай түсірілген: құраушыларға жіктеңдер."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        2,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.5,
+       1.0
+      ],
+      "text": "m"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5,
+       1
+      ],
+      "angle": "A.d",
+      "length": 4,
+      "label": "F"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       1
+      ],
+      "to": [
+       9,
+       1
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "angle",
+      "at": [
+       5,
+       1
+      ],
+      "from": 0,
+      "to": "A.d",
+      "label": "α",
+      "size": 34
+     }
+    ]
+   }
+  }
+ ]
+}
