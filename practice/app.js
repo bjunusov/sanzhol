@@ -83,12 +83,22 @@ async function route() {
     if (page === "challenge") return challengePage(index, a);
     if (page === "boss") return bossRun(index, a);
     if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
-    return homePage(index);
+    homePage(index); annBox(); return;
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
   }
 }
 
+// announcements from the teacher (cloud students only): shown under the mascot bubble on the home page, cached 5 minutes
+async function annBox() {
+  try {
+    const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
+    let c; try { c = JSON.parse(sessionStorage.getItem("sz.ann")); } catch (e) {}
+    if (!c || Date.now() - c.t > 3e5) { c = { t: Date.now(), l: await AuthAPI.rpc("stu_ann") }; sessionStorage.setItem("sz.ann", JSON.stringify(c)); }
+    const l = (c.l || []).slice(0, 3), b = document.querySelector(".bub"); if (!l.length || !b || document.getElementById("annbox")) return;
+    b.insertAdjacentHTML("afterend", `<div id="annbox">${l.map((x) => `<div style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}<small style="display:block;color:#7a5b00">${x.whole ? "бүкіл мектепке" : "тобыңызға"}</small></div>`).join("")}</div>`);
+  } catch (e) {}
+}
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
