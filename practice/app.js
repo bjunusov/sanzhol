@@ -31,11 +31,25 @@ async function load(path) {
   return cache[path];
 }
 
+// a link to a skill, topic, chapter or homework of the other subject switches to that subject first
+function followLink(page, a) {
+  if (!a || !["skill", "topic", "chapter", "boss", "hw"].includes(page)) return false;
+  let id = a;
+  if (page === "hw") try { id = JSON.parse(atob(a.replace(/-/g, "+").replace(/_/g, "/"))).sk[0]; } catch (e) { return false; }
+  const want = /^ph/.test(id) ? "physics" : /^kz/.test(id) ? "kazakh" : "math";
+  if (want === SZ.cur()) return false;
+  SZ.set(want);
+  if (SZ.cur() !== want) return false; // that subject is switched off, or the browser blocks storage
+  location.reload();
+  return true;
+}
+
 async function route() {
   try { seasonRoll(); } catch (e) {}
   applyUi();
   const [, page, a] = location.hash.split("/");
   window.scrollTo(0, 0);
+  if (followLink(page, a)) return;
   try {
     const index = await load(SZ.p("index.json") + "");
     if (page === "cgrade") return cGradePage(index, a);
