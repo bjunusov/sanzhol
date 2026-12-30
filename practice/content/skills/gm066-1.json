@@ -1,0 +1,469 @@
+{
+ "id": "gm066-1",
+ "title": "Сызбадағы әртүрлі бұрыштарды санау",
+ "source": "GM066.1 (Бұрыштарды санау)",
+ "params": {
+  "k": {
+   "pick": [
+    3,
+    4,
+    4,
+    5
+   ]
+  },
+  "a": {
+   "int": [
+    15,
+    50
+   ],
+   "step": 5
+  },
+  "b": {
+   "int": [
+    15,
+    50
+   ],
+   "step": 5
+  },
+  "c": {
+   "int": [
+    15,
+    50
+   ],
+   "step": 5
+  },
+  "d": {
+   "int": [
+    15,
+    50
+   ],
+   "step": 5
+  },
+  "e": {
+   "int": [
+    15,
+    50
+   ],
+   "step": 5
+  },
+  "base": {
+   "pick": [
+    0,
+    0,
+    5,
+    10,
+    15
+   ]
+  }
+ },
+ "where": [
+  "[a,b,c,d,e].slice(0,k).reduce((x,y)=>x+y,0) <= 165-base",
+  "[a,b,c,d,e].slice(0,k).reduce((x,y)=>x+y,0) >= 70"
+ ],
+ "derive": {
+  "sums": "(()=>{const q=[a,b,c,d,e].slice(0,k),s=[];for(let i=0;i<k;i++){let t=0;for(let j=i;j<k;j++){t+=q[j];s.push(t)}}return [...new Set(s)].sort((x,y)=>x-y)})()",
+  "n": "sums.length",
+  "list": "sums.join('; ')",
+  "all": "k*(k+1)/2",
+  "m": "sums[Math.floor(sums.length/2)-1]",
+  "big": "sums.filter((x)=>x>m).length",
+  "t0": "a+'°'",
+  "t1": "b+'°'",
+  "t2": "c+'°'",
+  "t3": "k>3?d+'°':''",
+  "t4": "k>4?e+'°':''"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Суретте O нүктесінен шыққан сәулелер мен көршілес бұрыштардың өлшемдері берілген. Неше түрлі бұрыш өлшемін табуға болады?",
+   "fields": [
+    {
+     "answer": "n",
+     "unit": ""
+    }
+   ],
+   "explain": "Бір бұрыштан да, қатар тұрған бірнеше бұрыштың қосындысынан да бұрыш шығады. Әртүрлі өлшемдер (градус): {list}. Барлығы {n}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "all",
+     "msg": "Өлшемі бірдей бұрыштарды бір рет қана санаңыз."
+    },
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Қатар тұрған бұрыштарды біріктіргенде де бұрыш шығады."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(5,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "text",
+      "at": [
+       "0<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)+a/2)*Math.PI/180) : 0",
+       "0<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)+a/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "1<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)+b/2)*Math.PI/180) : 0",
+       "1<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)+b/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "2<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)+c/2)*Math.PI/180) : 0",
+       "2<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)+c/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "3<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)+d/2)*Math.PI/180) : 0",
+       "3<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)+d/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "4<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)+e/2)*Math.PI/180) : 0",
+       "4<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)+e/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t4}"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ],
+    "alt": "Бір нүктеден шыққан сәулелер"
+   }
+  },
+  {
+   "type": "choice",
+   "text": "Сызбаға қарап, градустық өлшемдері әртүрлі бұрыштардың санын анықтаңыз.",
+   "answer": "n",
+   "distractors": [
+    "k",
+    "all",
+    "n-2",
+    "n-1",
+    "n+1",
+    "n+2"
+   ],
+   "unit": "",
+   "explain": "Барлық мүмкін өлшемдер (градус): {list}. Барлығы {n}.",
+   "hints": [
+    "Тек жеке бұрыштар саналды. Қосылған бұрыштар да бар.",
+    "Өлшемі бірдей бұрыштар қайталап саналды.",
+    "Бірнеше өлшем қалып қойды.",
+    "Бірнеше өлшем қалып қойды.",
+    "Бір өлшем артық саналды.",
+    "Бір өлшем артық саналды."
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(5,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "text",
+      "at": [
+       "0<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)+a/2)*Math.PI/180) : 0",
+       "0<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)+a/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "1<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)+b/2)*Math.PI/180) : 0",
+       "1<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)+b/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "2<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)+c/2)*Math.PI/180) : 0",
+       "2<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)+c/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "3<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)+d/2)*Math.PI/180) : 0",
+       "3<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)+d/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "4<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)+e/2)*Math.PI/180) : 0",
+       "4<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)+e/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t4}"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ],
+    "alt": "Бір нүктеден шыққан сәулелер"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте O төбесінен сәулелер жүргізілген. Өлшемі {m}° мәнінен үлкен болатын, төбесі O бұрыштардың неше түрлі өлшемі бар?",
+   "fields": [
+    {
+     "answer": "big",
+     "unit": ""
+    }
+   ],
+   "explain": "Әртүрлі өлшемдер (градус): {list}. Оның ішінде {m}° мәнінен үлкендерінің саны: {big}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "n",
+     "msg": "Берілген мәннен үлкен бұрыштарды ғана санаңыз."
+    }
+   ],
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "base+[a,b,c,d,e].slice(0,Math.min(5,k)).reduce((x,y)=>x+y,0)",
+      "length": 10
+     },
+     {
+      "kind": "text",
+      "at": [
+       "0<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)+a/2)*Math.PI/180) : 0",
+       "0<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(0,k)).reduce((x,y)=>x+y,0)+a/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "1<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)+b/2)*Math.PI/180) : 0",
+       "1<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(1,k)).reduce((x,y)=>x+y,0)+b/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "2<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)+c/2)*Math.PI/180) : 0",
+       "2<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(2,k)).reduce((x,y)=>x+y,0)+c/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "3<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)+d/2)*Math.PI/180) : 0",
+       "3<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(3,k)).reduce((x,y)=>x+y,0)+d/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "4<k ? 7.6*Math.cos((base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)+e/2)*Math.PI/180) : 0",
+       "4<k ? 7.6*Math.sin((base+[a,b,c,d,e].slice(0,Math.min(4,k)).reduce((x,y)=>x+y,0)+e/2)*Math.PI/180) : -1.3"
+      ],
+      "text": "{t4}"
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ],
+      "label": "O",
+      "dir": 270
+     }
+    ],
+    "alt": "Бір нүктеден шыққан сәулелер"
+   }
+  }
+ ]
+}

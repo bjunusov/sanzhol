@@ -1,0 +1,1213 @@
+{
+ "id": "gm016-2",
+ "title": "Тор көзінің өлшемі не ауданы 1 емес болғанда фигура ауданын табу",
+ "source": "GM016.2 (Тор көзінің өлшемі не ауданы 1 емес болғанда фигура ауданын табу)",
+ "params": {
+  "ta": {
+   "int": [
+    5,
+    9
+   ]
+  },
+  "tb": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "th": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "to": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "qw": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "qh": {
+   "int": [
+    4,
+    6
+   ]
+  },
+  "qp": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "qq": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "qr": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "qs": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "k": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    9
+   ]
+  },
+  "rw": {
+   "int": [
+    4,
+    8
+   ]
+  },
+  "rh": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "rt": {
+   "int": [
+    0,
+    8
+   ]
+  },
+  "z": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "tb<=ta-2",
+  "to<=ta-tb",
+  "to!==ta-tb||to>0",
+  "qp<qh&&qr<qh",
+  "qq<qw&&qs<qw",
+  "rt<=rw"
+ ],
+ "derive": {
+  "tP": "[[0,0],[ta,0],[to+tb,th],[to,th]]",
+  "tS": "(ta+tb)*th/2",
+  "qP": "[[0,qp],[qs,0],[qw,qr],[qq,qh]]",
+  "qS": "(p=>Math.abs(p.reduce((s,a,i)=>s+a[0]*p[(i+1)%p.length][1]-p[(i+1)%p.length][0]*a[1],0))/2)(qP)",
+  "qB": "qw*qh",
+  "c1": "qs*qp/2",
+  "c2": "(qw-qs)*qr/2",
+  "c3": "(qw-qq)*(qh-qr)/2",
+  "c4": "qq*(qh-qp)/2",
+  "rP": "[[0,rh],[rt,0],[rw,rh]]",
+  "rS": "rw*rh/2",
+  "c2a": "c*c",
+  "A1": "qS*c*c",
+  "A2": "rS*k",
+  "A3": "tS*c*c",
+  "A4": "tS*k",
+  "h00": "z>0?\"Бұл тор көздердің саны ғана: бір шаршының ауданына көбейтіңіз.\":\"Бұрыштардағы үшбұрыштарды азайтыңыз.\"",
+  "h01": "z>1?\"Бір шаршының ауданы қабырғасының квадратына тең.\":\"Бұрыштардағы үшбұрыштардың бәрін азайтқаныңызды тексеріңіз.\"",
+  "h02": "z>2?\"\":\"\"",
+  "h10": "z>0?\"Тор көздер санын бір шаршының ауданына көбейтіңіз.\":\"Шаршының ауданын квадраттаудың керегі жоқ.\"",
+  "h11": "z>1?\"\":\"Трапеция ауданында 2-ге бөлу керек.\"",
+  "h12": "z>2?\"\":\"\""
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Тордағы әр шаршының қабырғасы {c} см. Боялған төртбұрыштың ауданын табыңыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Торға салынған боялған фигура",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(-1,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(-1,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(0,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(0,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(1,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(1,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(2,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(2,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(3,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(3,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(4,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(4,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(5,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(5,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(6,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(6,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(7,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(7,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(8,qw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(8,qw+1)",
+       "qh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(-1,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(-1,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(0,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(0,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(1,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(1,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(2,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(2,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(3,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(3,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(4,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(4,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(5,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(5,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(6,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(6,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(7,qh+1)"
+      ],
+      "to": [
+       "qw+1",
+       "Math.min(7,qh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "qP",
+      "fill": true
+     }
+    ]
+   },
+   "answer": "A1",
+   "unit": "см²",
+   "distractors": [
+    "z>0?(qS):(qB*c*c)",
+    "z>1?(qS*c):((qS+c1)*c*c)",
+    "z>2?((qS-c2)*c*c):((qS+1)*c*c)"
+   ],
+   "hints": [
+    "{h00}",
+    "{h01}",
+    "{h02}"
+   ],
+   "explain": "Фигурада {qS} тор көз бар. Бір тор көздің ауданы {c} · {c} = {c2a} см². Барлығы: {qS} · {c2a} = {A1} см²."
+  },
+  {
+   "type": "number",
+   "text": "Тордағы бір шаршының ауданы {k} см². Боялған үшбұрыштың ауданын табыңыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Торға салынған боялған фигура",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(-1,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(-1,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(0,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(0,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(1,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(1,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(2,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(2,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(3,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(3,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(4,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(4,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(5,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(5,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(6,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(6,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(7,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(7,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(8,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(8,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(9,rw+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(9,rw+1)",
+       "rh+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(-1,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(-1,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(0,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(0,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(1,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(1,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(2,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(2,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(3,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(3,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(4,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(4,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(5,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(5,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(6,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(6,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(7,rh+1)"
+      ],
+      "to": [
+       "rw+1",
+       "Math.min(7,rh+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "rP",
+      "fill": true
+     }
+    ]
+   },
+   "fields": [
+    {
+     "unit": "см²",
+     "answer": "A2"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "rS",
+     "msg": "Тор көздер санын бір шаршының ауданына көбейтіңіз."
+    },
+    {
+     "answer": "rS*k*2",
+     "msg": "Үшбұрыш ауданында 2-ге бөлуді ұмытпаңыз."
+    },
+    {
+     "answer": "rS*k*k",
+     "msg": "{k} см² — шаршының ауданы, оны квадраттаудың керегі жоқ."
+    }
+   ],
+   "explain": "Үшбұрышта {rw} · {rh} : 2 = {rS} тор көз бар. Аудан: {rS} · {k} = {A2} см²."
+  },
+  {
+   "type": "number",
+   "text": "Тордағы әр шаршының қабырғасы {c} см. Боялған трапецияның ауданын табыңыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Торға салынған боялған фигура",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(-1,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(-1,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(0,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(0,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(1,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(1,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(2,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(2,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(3,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(3,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(4,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(4,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(5,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(5,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(6,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(6,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(7,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(7,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(8,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(8,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(9,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(9,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(10,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(10,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(-1,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(-1,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(0,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(0,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(1,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(1,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(2,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(2,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(3,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(3,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(4,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(4,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(5,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(5,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(6,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(6,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tP",
+      "fill": true
+     }
+    ]
+   },
+   "fields": [
+    {
+     "unit": "см²",
+     "answer": "A3"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "tS",
+     "msg": "Бір шаршының ауданы 1 см² емес."
+    },
+    {
+     "answer": "tS*c",
+     "msg": "Қабырға да, биіктік те {c} есе ұзын, сондықтан ауданды квадратына көбейтіңіз."
+    }
+   ],
+   "explain": "Трапецияда {tS} тор көз бар. Бір тор көздің ауданы {c2a} см². Аудан: {tS} · {c2a} = {A3} см²."
+  },
+  {
+   "type": "choice",
+   "text": "Тордағы бір шаршының ауданы {k} см². Боялған трапецияның ауданын табыңыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Торға салынған боялған фигура",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(-1,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(-1,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(0,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(0,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(1,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(1,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(2,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(2,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(3,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(3,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(4,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(4,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(5,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(5,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(6,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(6,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(7,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(7,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(8,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(8,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(9,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(9,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(10,ta+1)",
+       -1
+      ],
+      "to": [
+       "Math.min(10,ta+1)",
+       "th+1"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(-1,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(-1,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(0,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(0,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(1,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(1,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(2,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(2,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(3,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(3,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(4,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(4,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(5,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(5,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -1,
+       "Math.min(6,th+1)"
+      ],
+      "to": [
+       "ta+1",
+       "Math.min(6,th+1)"
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tP",
+      "fill": true
+     }
+    ]
+   },
+   "answer": "A4",
+   "unit": "см²",
+   "distractors": [
+    "z>0?(tS):(tS*k*k)",
+    "z>1?(tb*th*k):((ta+tb)*th*k)",
+    "z>2?((tS-1)*k):(ta*th*k)"
+   ],
+   "hints": [
+    "{h10}",
+    "{h11}",
+    "{h12}"
+   ],
+   "explain": "Трапецияда {tS} тор көз бар. Аудан: {tS} · {k} = {A4} см²."
+  }
+ ]
+}

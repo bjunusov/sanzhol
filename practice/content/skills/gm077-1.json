@@ -1,0 +1,681 @@
+{
+ "id": "gm077-1",
+ "title": "Кеңістіктік фигураға жетіспейтін кубтарды санау",
+ "source": "GM077.1 (Кеңістіктік фигураға жетіспейтін кубтарды санау)",
+ "params": {
+  "b": {
+   "pick": [
+    {
+     "W": 3,
+     "D": 3,
+     "Z": 3
+    },
+    {
+     "W": 3,
+     "D": 3,
+     "Z": 3
+    },
+    {
+     "W": 3,
+     "D": 3,
+     "Z": 3
+    },
+    {
+     "W": 4,
+     "D": 3,
+     "Z": 3
+    },
+    {
+     "W": 3,
+     "D": 4,
+     "Z": 3
+    },
+    {
+     "W": 4,
+     "D": 4,
+     "Z": 2
+    },
+    {
+     "W": 3,
+     "D": 3,
+     "Z": 4
+    },
+    {
+     "W": 4,
+     "D": 3,
+     "Z": 2
+    }
+   ]
+  },
+  "r0": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r1": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r2": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r3": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r4": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r5": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r6": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r7": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r8": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r9": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r10": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r11": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r12": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r13": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r14": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  },
+  "r15": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "where": [
+  "[r8,r12][b.W-3]===1"
+ ],
+ "derive": {
+  "h": "(()=>{const r=[r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,r13,r14,r15];const h=[];for(let i=b.W-1;i>=0;i--){h[i]=[];for(let j=0;j<b.D;j++)h[i][j]=Math.min(b.Z,Math.max(r[i*4+j],j?h[i][j-1]:0,i<b.W-1?h[i+1][j]:0));}h[0][b.D-1]=b.Z;return h;})()",
+  "V": "b.W*b.D*b.Z",
+  "have": "h.reduce((s,c)=>s+c.reduce((a,x)=>a+x,0),0)",
+  "miss": "V-have",
+  "pr": "(([x,y,z])=>[x+0.5*y,z+0.4*y])",
+  "tops": "h.flatMap((c,i)=>c.map((z,j)=>[[i,j,z],[i+1,j,z],[i+1,j+1,z],[i,j+1,z]].map(pr)))",
+  "faces": "h.flatMap((c,i)=>c.flatMap((z,j)=>{const out=[];for(let k=j?h[i][j-1]:0;k<z;k++)out.push([[i,j,k],[i+1,j,k],[i+1,j,k+1],[i,j,k+1]].map(pr));for(let k=i<b.W-1?h[i+1][j]:0;k<z;k++)out.push([[i+1,j,k],[i+1,j+1,k],[i+1,j+1,k+1],[i+1,j,k+1]].map(pr));return out;}))",
+  "W": "b.W",
+  "D": "b.D",
+  "Z": "b.Z",
+  "rows": "h[0].map((_,j)=>h.map((c)=>c[j]).join(', ')).join('; ')"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Суреттегі фигураны {W} × {D} × {Z} текшеден тұратын толық параллелепипедке дейін толықтыру үшін тағы неше текше керек?",
+   "figure": {
+    "type": "shape",
+    "alt": "Текшелерден құралған фигура",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "faces[0]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[1]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[2]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[3]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[4]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[5]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[6]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[7]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[8]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[9]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[10]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[11]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[12]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[13]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[14]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[15]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[16]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[17]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[18]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[19]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[20]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[21]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[22]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[23]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[0]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[1]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[2]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[3]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[4]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[5]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[6]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[7]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[8]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[9]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[10]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[11]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[12]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[13]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[14]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[15]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     }
+    ]
+   },
+   "fields": [
+    {
+     "answer": "miss"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "have",
+     "msg": "Бұл фигурадағы текшелердің саны, ал жетіспейтіні сұралып тұр."
+    },
+    {
+     "answer": "V",
+     "msg": "Бұл толық фигурадағы барлық текше."
+    }
+   ],
+   "explain": "Бағандарды қатар-қатарымен санаңыз: әр бағанның биіктігін қосыңыз. Алдыңғы қатардан артқы қатарға қарай: {rows}. Суретте барлығы {have} текше. Толық фигурада {W} · {D} · {Z} = {V}. Жетіспейтіні: {V} − {have} = {miss}."
+  },
+  {
+   "type": "number",
+   "text": "Суретте бірдей кішкентай текшелерден құралған фигура берілген. Толық параллелепипедтің өлшемдері {W} × {D} × {Z} текше. Неше текше жетіспейді?",
+   "fields": [
+    {
+     "answer": "miss"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "have",
+     "msg": "Бұл фигурадағы текшелердің саны, ал жетіспейтіні сұралып тұр."
+    },
+    {
+     "answer": "V",
+     "msg": "Бұл толық фигурадағы барлық текше."
+    }
+   ],
+   "explain": "Бағандарды қатар-қатарымен санаңыз: әр бағанның биіктігін қосыңыз. Алдыңғы қатардан артқы қатарға қарай: {rows}. Суретте барлығы {have} текше. Толық фигурада {W} · {D} · {Z} = {V}. Жетіспейтіні: {V} − {have} = {miss}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Текшелерден құралған фигура",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "faces[0]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[1]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[2]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[3]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[4]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[5]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[6]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[7]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[8]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[9]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[10]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[11]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[12]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[13]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[14]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[15]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[16]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[17]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[18]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[19]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[20]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[21]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[22]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "faces[23]||faces[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[0]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[1]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[2]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[3]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[4]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[5]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[6]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[7]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[8]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[9]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[10]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[11]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[12]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[13]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[14]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tops[15]||[faces[0][0],faces[0][0],faces[0][0]]",
+      "fill": true
+     }
+    ]
+   }
+  }
+ ]
+}
