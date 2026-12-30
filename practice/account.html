@@ -13,7 +13,7 @@
   table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e5ebf2;padding:6px 8px;text-align:left;font-size:15px}th{background:#f2f6fb}
   .err{color:#c0392b}.ok{color:#2fa35b}
   #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:14px;z-index:50}#sheet.open{display:block}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lc{border:2px dashed #7a8794;border-radius:10px;padding:10px 14px;break-inside:avoid;font-size:15px;line-height:1.5}.lc b.big{font-size:22px;letter-spacing:.05em}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lc{border:2px dashed #7a8794;border-radius:10px;padding:10px 14px;break-inside:avoid;font-size:15px;line-height:1.5}.lc b.big{font-size:22px;letter-spacing:.05em}.lc{display:flex;gap:10px;align-items:center;justify-content:space-between}.lc .qr{flex:none;width:92px;height:92px}.lc .qr svg{width:100%;height:100%}.lc .tx{min-width:0}
   @media print{.top,#app,.noprint,#tnav{display:none!important}#sheet.open{position:static;padding:0}}
 </style>
 </head>
@@ -21,6 +21,7 @@
 <header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">мұғалім кабинеті</span></header>
 <main id="app"><h1>👩‍🏫 Мұғалім кабинеті</h1><div id="out"><p class="sub">Жүктелуде…</p></div></main>
 <div id="sheet"></div>
+<script src="vendor/qrcode.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -78,16 +79,18 @@ function home(d) {
   }));
   OUT.querySelectorAll("[data-print]").forEach((b) => (b.onclick = () => printCards(d, b.dataset.print)));
 }
+const cardUrl = (base, s) => base + "login.html#u=" + encodeURIComponent(s.username) + "&c=" + encodeURIComponent(s.activation);
+function qrSvg(url) { try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { return ""; } }
 function printOne(r) { // one new card right after "reissue"
   const nm = names(), base = location.href.replace(/account\.html.*$/, "");
   $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" onclick="window.print()">🖨 Басып шығару</button><button class="dbtn" id="cx">Жабу</button><span class="sub">Жаңа карта: ескі логин жұмыс істемейді. Оқушы ${esc(base)}login.html бетінде осы логин мен кодпен кіріп, жаңа құпиясөз ойлайды.</span></div>
-    <div class="cards"><div class="lc"><b>Санжол</b> · жаңа карта<br>👤 ${esc(nm[r.id] || "№" + r.num)}<br>Логин: <b class="big">${esc(r.username)}</b><br>Алғашқы код: <b class="big">${esc(r.activation)}</b><br><small>${esc(base)}login.html</small></div></div>`;
+    <div class="cards"><div class="lc"><div class="tx"><b>Санжол</b> · жаңа карта<br>👤 ${esc(nm[r.id] || "№" + r.num)}<br>Логин: <b class="big">${esc(r.username)}</b><br>Алғашқы код: <b class="big">${esc(r.activation)}</b><br><small>${esc(base)}login.html</small></div><div class="qr">${qrSvg(cardUrl(base, r))}</div></div></div>`;
   $("sheet").classList.add("open"); $("cx").onclick = () => $("sheet").classList.remove("open");
 }
 function printCards(d, gid) {
   const g = d.groups.find((x) => x.id === gid), nm = names(), base = location.href.replace(/account\.html.*$/, "");
-  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" onclick="window.print()">🖨 Басып шығару</button><button class="dbtn" id="cx">Жабу</button><span class="sub">Карталарды кесіп оқушыларға беріңіз. Алғашқы код тек бір рет қолданылады.</span></div>
-    <div class="cards">${g.students.filter((s) => !s.claimed).map((s) => `<div class="lc"><b>Санжол</b> · ${esc(d.me.school)} · ${esc(g.name)}<br>👤 ${esc(s.name || nm[s.id] || "№" + s.num)}<br>Логин: <b class="big">${esc(s.username)}</b><br>Алғашқы код: <b class="big">${esc(s.activation)}</b><br><small>${esc(base)}</small></div>`).join("")}</div>`;
+  $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn solid" onclick="window.print()">🖨 Басып шығару</button><button class="dbtn" id="cx">Жабу</button><span class="sub">Карталарды кесіп оқушыларға беріңіз. Оқушы QR кодты телефон камерасымен сканерлесе, логин мен код өздігінен толады — тек пароль ойлап табады. Алғашқы код тек бір рет қолданылады.</span></div>
+    <div class="cards">${g.students.filter((s) => !s.claimed).map((s) => `<div class="lc"><div class="tx"><b>Санжол</b> · ${esc(d.me.school)} · ${esc(g.name)}<br>👤 ${esc(s.name || nm[s.id] || "№" + s.num)}<br>Логин: <b class="big">${esc(s.username)}</b><br>Алғашқы код: <b class="big">${esc(s.activation)}</b><br><small>${esc(base)}</small></div><div class="qr">${qrSvg(cardUrl(base, s))}</div></div>`).join("")}</div>`;
   $("sheet").classList.add("open"); $("cx").onclick = () => $("sheet").classList.remove("open");
 }
 async function start() {

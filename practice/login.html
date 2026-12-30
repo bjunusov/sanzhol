@@ -61,7 +61,10 @@
   (async () => {
     if (!A.ok) { app.innerHTML = "<p>Бұл бет әзірге қолжетімсіз.</p>"; return; }
     if (A.signedIn()) { try { const m = await A.rpc("stu_me"); if (m) return show(m); } catch (e) {} }
-    form("new");
+    // a printed QR card opens this page as login.html#u=<login>&c=<code>: fill both in, the student only invents a password
+    const q = new URLSearchParams(location.hash.slice(1)), qu = q.get("u"), qc = q.get("c");
+    await form("new");
+    if (qu) { $("#u").value = qu; if (qc && $("#c")) $("#c").value = qc; history.replaceState(null, "", "login.html"); setTimeout(() => $("#p").focus(), 50); }
   })();
 })();
 </script>
