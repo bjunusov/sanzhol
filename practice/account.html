@@ -35,11 +35,13 @@ const msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" :
 function loginForm(note) {
   OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">E-mail және құпиясөз (кемінде 8 таңба). Алғаш рет келсеңіз «Тіркелу» басыңыз.</p>
     <div class="row"><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="құпиясөз" autocomplete="current-password"></div>
-    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub" href="reset.html">Құпиясөзді ұмыттым</a></div><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
+    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub" href="reset.html">Құпиясөзді ұмыттым</a></div>
+    <div class="row"><button class="dbtn" id="gg">🔵 Google арқылы кіру</button></div><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
   const go = async (fn) => { const e = $("em").value.trim(), p = $("pw").value; if (!e || p.length < 8) return msg("E-mail мен 8+ таңбалы құпиясөз керек", 1);
     try { if (fn === "up") { const r = await AuthAPI.signUp(e, p); if (r === "confirm") return msg("Поштаңызға хат жіберілді: ішіндегі сілтемені басып, кейін «Кіру» басыңыз.", 0); } else await AuthAPI.signIn(e, p); start(); }
     catch (x) { msg(/Invalid login/i.test(x.message) ? "E-mail немесе құпиясөз дұрыс емес (немесе пошта расталмаған)" : /already/i.test(x.message) ? "Бұл e-mail тіркелген — «Кіру» басыңыз" : "Қате: " + x.message, 1); } };
   $("in").onclick = () => go("in"); $("up").onclick = () => go("up");
+  $("gg").onclick = () => AuthAPI.google("account.html");
 }
 function setupForm() {
   OUT.innerHTML = `<div class="card"><h2>Алғашқы баптау</h2><p class="sub">Орталығыңыздың атын және өз атыңызды жазыңыз. Сіз осы орталықтың әкімшісі боласыз.</p>
