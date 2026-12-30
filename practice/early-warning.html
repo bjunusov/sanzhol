@@ -37,7 +37,7 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
 const TITLE = {}, code = (id) => id.toUpperCase().replace(/-/g, ".");
 async function init() {
-  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   const reps = get("sanzhol.practice", []);
   if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();

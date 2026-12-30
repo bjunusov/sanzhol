@@ -42,7 +42,7 @@ const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((
 const TITLE = {}, code = (id) => id.toUpperCase().replace(/-/g, "."), NK = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
 let DATA = null;
 async function load() {
-  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="msg">Алдымен <a href="account.html">Кабинетке</a> кіріңіз (мұғалім немесе әкімші ретінде).</div>'; return; }
   try {
     const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]);

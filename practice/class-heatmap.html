@@ -43,8 +43,8 @@ const TITLE = {}, CH = {}, CHN = {}, code = (id) => id.toUpperCase().replace(/-/
 async function init() {
   const v = "?v=" + (window.SANZHOL_V || "");
   try {
-    const ix = await (await fetch(SZ.p("index.json") + v)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title;
-    const cur = await (await fetch(SZ.p("curriculum.json") + v)).json(), map = (await (await fetch(SZ.p("curriculum-map.json") + v)).json()).map, s2c = {};
+    const ix = await SZ.all("index.json", v); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title;
+    const cur = await SZ.all("curriculum.json", v), map = (await SZ.all("curriculum-map.json", v)).map, s2c = {};
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) s2c[x[0]] = c.id; }
     for (const id in map) CH[id] = s2c[map[id][0]];
   } catch (e) {}
