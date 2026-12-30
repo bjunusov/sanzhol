@@ -20,6 +20,7 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
 - **Grade 8 chapter 1 «Жылу құбылыстары» (heat):** 64 skills `ph77-1`…`ph93-2`, topic `ph-heat`, five author sets (question ids only), passed the question-reviewer loop. Kazakh not native-checked, teacher review pending.
 - **Grade 8 chapter 2 «Заттың агрегаттық күйлері»:** 47 skills `ph94-1`…`ph106-2`, topic `ph-states`, five author sets (ids only), passed the question-reviewer loop. Kazakh not native-checked, teacher review pending. PH98.4, PH102.3 rest on only 2 exercises.
+- **Grade 8 chapter 3 «Термодинамика негіздері»:** 39 skills `ph107-1`…`ph119-1`, topic `ph-thermo`, five author sets (ids only; 54 project/broken tasks unassigned), passed the question-reviewer loop. Kazakh not native-checked, teacher review pending.
 - Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics was hidden then (switched on 2026-12-30); the teacher has not reviewed the questions or Kazakh.
 - Chapter 3 (mechanical motion): 33 skills `ph15-1`…`ph22-6`, topic `ph-motion`, in `content/physics/`. Built, checked and merged (hidden); teacher review pending.
 - Chapter 4 (density): 31 skills `ph23-1`…`ph30-3`, topic `ph-density`. Built, independently checked and merged (hidden); teacher review pending.
