@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — бүгін не істеу керек</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{overflow-x:hidden}main{max-width:760px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .tc{background:#fff;border:2px solid #dde5ee;border-left:8px solid #2f7de1;border-radius:14px;padding:12px 16px;margin:12px 0;min-width:0}
+  .tc.hi{border-left-color:#e5534b}.tc.mid{border-left-color:#f3c545}.tc.lo{border-left-color:#2fa35b}.tc.done{opacity:.55}
+  .tc h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .cnt{font-size:22px;font-weight:800}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips span{font-size:12.5px;font-weight:700;background:#eef3f9;color:#34475a;border-radius:20px;padding:3px 10px;max-width:100%;overflow-wrap:anywhere}
+  .act{background:#f4f8fd;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0;overflow-wrap:anywhere}
+  .dbtn{font:inherit;font-size:14px;font-weight:700;padding:6px 12px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;text-decoration:none;display:inline-block}
+  .tick{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:14px;margin-left:8px}.tick input{width:20px;height:20px}
+  .ok{background:#effaf3;border:2px solid #bfe3cc;border-radius:14px;padding:14px 18px}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .v{font-weight:700;margin:4px 0}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>✅ Бүгін не істеу керек</h1>
+  <p class="sub">Барлық талдау беттерінің қысқаша қорытындысы: ең маңыздысы жоғарыда. Істегенін белгілеңіз — белгі тек бүгінге сақталады.</p>
+  <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+// ==PURE-START==
+// recs: [{id, name, group, d: "YYYY-MM-DD", p: {s: [[skill, score, mastered, lastDate]]}}]
+const DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY);
+const IDLE_DAYS = 7, DROP_PTS = 10, GROUP_SHARE = 0.4, MIN_GROUP = 3, PLAN_SOON = 7, PLAN_KEEP = 14, NEAR_LO = 80, NEAR_HI = 99, NEAR_MIN = 3, SHOW = 3;
+function latestRecs(recs) { const m = {}; for (const r of recs) if (!m[r.id] || r.d >= m[r.id].d) m[r.id] = r; return Object.values(m); }
+function idleDays(r, today) { const l = (r.p.s || []).map((y) => y[3]).filter(Boolean).sort().pop(); return l ? dnum(today) - dnum(l) : null; }
+const isIdle = (r, today) => { const i = idleDays(r, today); return i === null || i >= IDLE_DAYS; };
+function avgOf(r) { const s = r.p.s || []; return s.length ? s.reduce((a, y) => a + y[1], 0) / s.length : null; }
+// 1) no practice for 7+ days (never practised counts too)
+function findIdle(recs, today) { return latestRecs(recs).filter((r) => isIdle(r, today)).map((r) => ({ id: r.id, name: r.name, group: r.group, days: idleDays(r, today) })); }
+// 2) latest average is 10+ points under the previous report's
+function findDrops(recs, today) {
+  const out = [];
+  for (const x of latestRecs(recs)) {
+    const prev = recs.filter((y) => y.id === x.id && y.d < x.d).sort((a, b) => (a.d < b.d ? 1 : -1))[0];
+    if (!prev) continue; const a1 = avgOf(x), a0 = avgOf(prev);
+    if (a1 !== null && a0 !== null && a0 - a1 >= DROP_PTS) out.push({ id: x.id, name: x.name, group: x.group, from: Math.round(a0), to: Math.round(a1) });
+  }
+  return out;
+}
+// 3) plans ending within 7 days, or ended up to 14 days ago. measureFn/snapshotFn are copied from intervention.html
+function findPlans(plans, recs, today, snapshotFn, measureFn) {
+  const out = [];
+  for (const p of plans) {
+    const left = dnum(p.end) - dnum(today); if (left > PLAN_SOON || left < -PLAN_KEEP) continue;
+    out.push({ id: p.id, group: p.group, chapter: p.chapter, left, ended: left <= 0, verdict: measureFn(p.base, snapshotFn(recs, p.group, p.targets)).verdict });
+  }
+  return out.sort((a, b) => a.left - b.left);
+}
+// 4) groups (3+ students) where 40%+ are idle
+function findIdleGroups(recs, today) {
+  const g = {}; for (const r of latestRecs(recs)) { const k = r.group || ""; (g[k] ||= { n: 0, idle: 0 }).n++; if (isIdle(r, today)) g[k].idle++; }
+  return Object.entries(g).filter(([, v]) => v.n >= MIN_GROUP && v.idle / v.n >= GROUP_SHARE).map(([k, v]) => ({ group: k, n: v.n, idle: v.idle })).sort((a, b) => b.idle / b.n - a.idle / a.n || (a.group < b.group ? -1 : 1));
+}
+// 5) praise: 3+ skills with score 80-99 that are not mastered yet
+function findPraise(recs) {
+  return latestRecs(recs).map((r) => ({ id: r.id, name: r.name, group: r.group, k: (r.p.s || []).filter((y) => y[1] >= NEAR_LO && y[1] <= NEAR_HI && !y[2]).length })).filter((x) => x.k >= NEAR_MIN).sort((a, b) => b.k - a.k);
+}
+const names = (list, f) => { const a = list.slice(0, SHOW).map(f), more = list.length - a.length; return more > 0 ? a.concat("+" + more) : a; };
+// all cards, most urgent first (priority is numeric, bigger = more urgent)
+function buildCards(recs, plans, today, snapshotFn, measureFn) {
+  const cards = [], idle = findIdle(recs, today), drops = findDrops(recs, today), pl = findPlans(plans, recs, today, snapshotFn, measureFn), ig = findIdleGroups(recs, today), pr = findPraise(recs);
+  if (pl.length) cards.push({ id: "plans", prio: pl.some((p) => p.ended) ? 95 : 75, count: pl.length, items: names(pl, (p) => p.group + " · " + p.chapter + (p.ended ? " (аяқталды)" : " (" + p.left + " күн)")), plans: pl, link: "intervention.html" });
+  if (ig.length) cards.push({ id: "groups", prio: 85 + Math.min(ig.length, 4), count: ig.length, items: names(ig, (g) => (g.group || "(топсыз)") + " " + g.idle + "/" + g.n), link: "early-warning.html" });
+  if (idle.length) cards.push({ id: "idle", prio: 80 + Math.min(idle.length, 4), count: idle.length, items: names(idle, (x) => x.name), link: "early-warning.html" });
+  if (drops.length) cards.push({ id: "drops", prio: 70 + Math.min(drops.length, 4), count: drops.length, items: names(drops, (x) => x.name + " " + x.from + "→" + x.to + "%"), link: "early-warning.html" });
+  if (pr.length) cards.push({ id: "praise", prio: 30 + Math.min(pr.length, 4), count: pr.length, items: names(pr, (x) => x.name), link: "kudos.html" });
+  return cards.sort((a, b) => b.prio - a.prio);
+}
+function tickedFor(store, today) { return (store && store[today]) || {}; }
+function setTick(store, today, id, on) { const d = { ...tickedFor(store, today) }; if (on) d[id] = true; else delete d[id]; return { [today]: d }; } // other dates are dropped
+// ==PURE-END==
+// ---- copied verbatim from intervention.html (pure): latest, snapshot, measure
+const latest = (recs, group) => { const m = {}; for (const r of recs) if (r.group === group && (!m[r.id] || r.d >= m[r.id].d)) m[r.id] = r; return m; };
+function snapshot(recs, group, targets) {
+  const L = latest(recs, group), out = {};
+  for (const id in L) { const m = {}; for (const [s, sc, ms] of L[id].p.s || []) m[s] = [sc, ms]; out[id] = { avg: targets.reduce((a, s) => a + (m[s] ? m[s][0] : 0), 0) / targets.length, mast: targets.filter((s) => m[s] && m[s][1]).length }; }
+  return out;
+}
+function measure(base, now, T) {
+  const ids = Object.keys(base).filter((i) => now[i]), n = ids.length, mean = (f) => (n ? ids.reduce((a, i) => a + f(i), 0) / n : null);
+  const ab = mean((i) => base[i].avg), an = mean((i) => now[i].avg), mb = mean((i) => base[i].mast), mn = mean((i) => now[i].mast);
+  const improved = ids.filter((i) => now[i].avg - base[i].avg >= 5).length, worse = ids.filter((i) => now[i].avg - base[i].avg <= -5).length;
+  const delta = n ? an - ab : null;
+  return { n, ab, an, delta, mb, mn, improved, worse, verdict: n < 3 ? "few" : delta >= 10 ? "ok" : delta >= 3 ? "mid" : "no" };
+}
+// ---- page
+const TODAY = (() => { const q = new URLSearchParams(location.search).get("today"); return /^\d{4}-\d{2}-\d{2}$/.test(q || "") ? q : new Date().toISOString().slice(0, 10); })();
+const TXT = {
+  plans: ["📋 Араласу жоспарларын қараңыз", "Мерзімі жақындаған немесе аяқталған жоспардың нәтижесін қарап, жалғастыру не тәсілді өзгерту керегін шешіңіз.", "Жоспарларға өту"],
+  groups: ["👥 Белсенді емес топтар", "Топта көп оқушы жаттықпай жүр: сабақта барлығына еске салыңыз немесе топқа хабарлама жіберіңіз.", "Назар аударатындар"],
+  idle: ["💤 7+ күн жаттықпағандар", "Оқушымен немесе ата-анасымен байланысыңыз, 10 минуттық қысқа жаттығудан бастатыңыз.", "Назар аударатындар"],
+  drops: ["📉 Орташа ұпайы төмендегендер", "Оқушымен әлсіз дағдыны бірге қайталаңыз, жеңілірек тапсырмаға оралыңыз.", "Назар аударатындар"],
+  praise: ["🌟 Мақтауға лайық оқушылар", "Бірнеше дағды игерілуге жақын: оқушыны мақтаңыз, бұл көңілін көтереді.", "Мақтау беру"]
+};
+const VERD = { ok: "✅ Жұмыс істеді", mid: "🟡 Біраз жақсарды", no: "🔴 Өзгеріс жоқ", few: "Деректер аз" };
+let RECS = [];
+async function records() {
+  if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name, group: x.group || "", d: x.date, p: x }));
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
+  const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]), NAMES = get("sanzhol.acct.names", {}), nm = {};
+  for (const g of ov.groups || []) for (const s of g.students || []) nm[s.id] = NAMES[s.id] || "№" + s.num;
+  return rows.map((r) => ({ id: r.id, name: nm[r.id] || "№?", group: r.group || "", d: r.d, p: r.p }));
+}
+function draw() {
+  const plans = get("sanzhol.interventions", []), cards = buildCards(RECS, plans, TODAY, snapshot, measure), tk = tickedFor(get("sanzhol.today", {}), TODAY);
+  if (!RECS.length && !plans.length) { $("out").innerHTML = '<div class="note">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</div>'; return; }
+  if (!cards.length) { $("out").innerHTML = '<div class="ok">🎉 Бүгін бәрі тыныш: шұғыл істейтін ештеңе жоқ. Оқушылар жақсы жаттығып жүр!</div>'; return; }
+  $("out").innerHTML = cards.map((c) => {
+    const t = TXT[c.id], cls = c.prio >= 80 ? "hi" : c.prio >= 60 ? "mid" : "lo";
+    const ver = c.plans ? c.plans.slice(0, 3).map((p) => `<div class="v">${esc(p.group)}: ${VERD[p.verdict]}</div>`).join("") : "";
+    return `<div class="tc ${cls}${tk[c.id] ? " done" : ""}" data-id="${c.id}" data-prio="${c.prio}"><h3><span>${t[0]}</span><span class="cnt">${c.count}</span></h3>
+    <div class="chips">${c.items.map((i) => `<span>${esc(i)}</span>`).join("")}</div>${ver}
+    <div class="act">👉 ${esc(t[1])}</div>
+    <a class="dbtn" href="${c.link}">${t[2]}</a><label class="tick"><input type="checkbox" data-t="${c.id}" ${tk[c.id] ? "checked" : ""}> істелді</label></div>`;
+  }).join("");
+  document.querySelectorAll("[data-t]").forEach((b) => (b.onchange = () => { localStorage.setItem("sanzhol.today", JSON.stringify(setTick(get("sanzhol.today", {}), TODAY, b.dataset.t, b.checked))); draw(); }));
+}
+async function reload() { try { RECS = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; } draw(); }
+$("src").onchange = reload; reload();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
