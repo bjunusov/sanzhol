@@ -61,11 +61,12 @@ function draw() {
   const skRows = Object.entries(sk).map(([k, v]) => [k, v[0], v[1], pct(v[0], v[1])]).sort((a, b) => a[3] - b[3]);
   const stRows = Object.entries(per).map(([n, p]) => [n, p.g, p.r, p.t, pct(p.r, p.t), p.pts]).sort((a, b) => a[4] - b[4]);
   $("out").innerHTML = `<div class="row"><label>Топ <select id="grpsel"><option value="__all">Барлығы</option>${groups.map((g) => `<option value="${esc(g)}" ${g === sel ? "selected" : ""}>${esc(g || "(топсыз)")}</option>`).join("")}</select></label>
-    <button class="dbtn" id="csv">⬇ Excel (CSV)</button></div>
+    <button class="dbtn" id="csv">⬇ Excel (CSV)</button> <button class="dbtn" id="delall" type="button">🗑 Барлық сақталған ойындарды өшіру</button></div>
     <h2>Әлсіз дағдылар (ең төменгісі бірінші)</h2><table><tr><th>Дағды</th><th>Дұрыс / барлығы</th><th>Үлес</th></tr>${skRows.map((s) => `<tr><td><b>${esc(TT[s[0]] ? code(s[0]) : s[0])}</b> ${esc(TT[s[0]] ? TT[s[0]].title : "")}</td><td>${s[1]} / ${s[2]}</td><td>${bar(s[3])}</td></tr>`).join("")}</table>
     <h2>Оқушылар (ең әлсізі бірінші)</h2><table><tr><th>Оқушы</th><th>Ойын</th><th>Дұрыс жауап</th><th>Үлес</th><th>Ұпай</th></tr>${stRows.map((s) => `<tr><td>${esc(s[0])}</td><td>${s[1]}</td><td>${s[2]} / ${s[3]}</td><td>${bar(s[4])}</td><td>${s[5]}</td></tr>`).join("")}</table>
     <h2>Ойындар</h2><table><tr><th>Күні</th><th>Топ</th><th>Сұрақ</th><th>Қатысушы</th><th>Жеңімпаз</th></tr>${G.map((g) => `<tr><td>${new Date(g.played_at).toLocaleString("kk-KZ")}</td><td>${esc(g.group_name || "—")}</td><td>${g.questions}</td><td>${g.players}</td><td>${esc((g.rows[0] || {}).name || "—")}</td></tr>`).join("")}</table>`;
   $("grpsel").onchange = draw;
+  $("delall").onclick = async () => { if (!confirm("Осы мұғалім кодымен сақталған БАРЛЫҚ ойын нәтижелері біржола өшеді. Жалғастырамыз ба?")) return; try { await LiveAPI.del(LiveAPI.tkey(), null); GAMES = []; draw(); alert("Өшірілді."); } catch (e) { alert("Қате: " + e.message); } };
   $("csv").onclick = () => { const L = [["date", "group", "student", "rank", "score", "right", "total"]]; G.forEach((g) => g.rows.forEach((r) => L.push([g.played_at, g.group_name || "", r.name, r.rank, r.score, r.right, r.total]))); const b = new Blob(["\ufeff" + L.map((l) => l.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n")], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "sanzhol-live-results.csv"; a.click(); };
 }
 tkBox(load);
