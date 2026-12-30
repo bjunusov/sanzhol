@@ -1,0 +1,78 @@
+{
+ "id": "za08-5",
+ "title": "Екі жағында да өрнек бар күрделі бөлшекті жүйені шешу",
+ "source": "Теңдеулер мен теңсіздіктер жүйесі (za08-5)",
+ "params": {
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2
+   ]
+  },
+  "seed": {
+   "int": [
+    1,
+    2000000000
+   ]
+  }
+ },
+ "where": [
+  "((P)=>{const {kind,seed}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;let z=seed;const rn=(n)=>{z=(z*48271)%2147483647;return z%n};const SP={\"x0\":{\"int\":[1,14]},\"y0\":{\"int\":[1,14]},\"a\":{\"int\":[1,5]},\"c\":{\"int\":[1,5]},\"p\":{\"int\":[2,5]},\"q\":{\"int\":[2,5]},\"r\":{\"int\":[2,7]},\"s\":{\"int\":[2,5]},\"t\":{\"int\":[2,5]},\"k\":{\"int\":[2,3]},\"m\":{\"int\":[2,3]},\"h\":{\"pick\":[0.5,1.5,2.5]},\"kd\":{\"pick\":[0.2,0.3,0.4,0.5,0.6,0.8,0.9,1.2,1.5]},\"e\":{\"int\":[1,6]},\"f\":{\"int\":[1,6]},\"g\":{\"int\":[1,11]},\"s1\":{\"pick\":[1,-1]},\"s2\":{\"pick\":[1,-1]}};for(let it=0;it<20000;it++){const Q={};for(const k in SP){const s=SP[k];Q[k]=s.pick?s.pick[rn(s.pick.length)]:s.int[0]+rn(s.int[1]-s.int[0]+1)}const r=((Q)=>{const {x0,y0,a,c,p,q,r,s,t,k,m,h,kd,e,f,g,s1,s2}=Q;const near=(z)=>Math.abs(z-Math.round(z))<1e-7;const sgn=(z)=>z>0?'+'+M(z):M(z);let e1,e2,L1,L2;if(kind===0){const b=q*((x0+a)/p-k*(x0-y0)/r)-y0;const d=y0-t*((x0-c)/s-(m*y0-x0));if(x0===y0||!near(b)||!near(d))return null;const B=Math.round(b),D=Math.round(d);if(B===0||D===0||Math.abs(B)>9||Math.abs(D)>9||p===q||s===t)return null;e1='(x+'+a+'/'+p+')−(y'+sgn(B)+'/'+q+')=('+k+'(x−y)/'+r+')';e2='(x−'+c+'/'+s+')−(y'+sgn(-D)+'/'+t+')='+m+'y−x';L1=NZ(1/p-k/r,-1/q+k/r,B/q-a/p);L2=NZ(1/s+1,-1/t-m,c/s-D/t);}else if(kind===1){const N=(x0-h)/p+kd*(y0-e)/2;const Mm=(2*x0-g)/q-(y0-f)/s;if(!near(N)||Math.round(N)<1||Math.round(N)>9)return null;if(!near(Mm*4)||Math.abs(Mm)<0.2||Math.abs(Mm)>3||s<3)return null;e1='(x−'+M(h)+'/'+p+')='+Math.round(N)+'−('+M(kd)+'(y−'+e+')/2)';e2='(y−'+f+'/'+s+')=(2x−'+g+'/'+q+')'+(Mm>0?'−':'+')+M(Math.abs(Mm));L1=NZ(1/p,kd/2,Math.round(N)+h/p+kd*e/2);L2=NZ(-2/q,1/s,f/s-g/q-Mm);}else{const c1=x0+y0-(a*x0+c*y0)/p;const c2=k*(x0-y0)-(x0+e*y0)/r;if(!near(c1)||!near(c2))return null;const C1=Math.round(c1),C2=Math.round(c2);if(C1<1||C1>12||C2<1||C2>12)return null;e1='x+y=('+LIN([[a,'x'],[c,'y']])+'/'+p+')+'+C1;e2=k+'(x−y)−'+C2+'=('+LIN([[1,'x'],[e,'y']])+'/'+r+')';L1=NZ(1-a/p,1-c/p,C1);L2=NZ(k-1/r,-k-e/r,C2);}if(!L1||!L2||!L1[0]||!L1[1]||!L2[0]||!L2[1])return null;if([L1[0],L1[1],L2[0],L2[1]].some(z=>Math.abs(z)>9*G(L1[0],L1[1])&&Math.abs(z)>9*G(L2[0],L2[1])))return null;const V=GRID(x0,y0,L1,L2,s1,s2);if(!V||!INBOX(V,1,14))return null;const lin=(z)=>LIN([[z[0],'x'],[z[1],'y']])+'='+M(z[2]);return {e1,e2,l1:lin(L1),l2:lin(L2),x:x0,y:y0,v:x0+y0,dif:Math.abs(x0-y0),prod:x0*y0,o0:PR(V[0]),o1:PR(V[1]),o2:PR(V[2]),o3:PR(V[3])};})(Q);if(r)return r;}return null;})({kind,seed})!==null"
+ ],
+ "derive": {
+  "R": "((P)=>{const {kind,seed}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;let z=seed;const rn=(n)=>{z=(z*48271)%2147483647;return z%n};const SP={\"x0\":{\"int\":[1,14]},\"y0\":{\"int\":[1,14]},\"a\":{\"int\":[1,5]},\"c\":{\"int\":[1,5]},\"p\":{\"int\":[2,5]},\"q\":{\"int\":[2,5]},\"r\":{\"int\":[2,7]},\"s\":{\"int\":[2,5]},\"t\":{\"int\":[2,5]},\"k\":{\"int\":[2,3]},\"m\":{\"int\":[2,3]},\"h\":{\"pick\":[0.5,1.5,2.5]},\"kd\":{\"pick\":[0.2,0.3,0.4,0.5,0.6,0.8,0.9,1.2,1.5]},\"e\":{\"int\":[1,6]},\"f\":{\"int\":[1,6]},\"g\":{\"int\":[1,11]},\"s1\":{\"pick\":[1,-1]},\"s2\":{\"pick\":[1,-1]}};for(let it=0;it<20000;it++){const Q={};for(const k in SP){const s=SP[k];Q[k]=s.pick?s.pick[rn(s.pick.length)]:s.int[0]+rn(s.int[1]-s.int[0]+1)}const r=((Q)=>{const {x0,y0,a,c,p,q,r,s,t,k,m,h,kd,e,f,g,s1,s2}=Q;const near=(z)=>Math.abs(z-Math.round(z))<1e-7;const sgn=(z)=>z>0?'+'+M(z):M(z);let e1,e2,L1,L2;if(kind===0){const b=q*((x0+a)/p-k*(x0-y0)/r)-y0;const d=y0-t*((x0-c)/s-(m*y0-x0));if(x0===y0||!near(b)||!near(d))return null;const B=Math.round(b),D=Math.round(d);if(B===0||D===0||Math.abs(B)>9||Math.abs(D)>9||p===q||s===t)return null;e1='(x+'+a+'/'+p+')−(y'+sgn(B)+'/'+q+')=('+k+'(x−y)/'+r+')';e2='(x−'+c+'/'+s+')−(y'+sgn(-D)+'/'+t+')='+m+'y−x';L1=NZ(1/p-k/r,-1/q+k/r,B/q-a/p);L2=NZ(1/s+1,-1/t-m,c/s-D/t);}else if(kind===1){const N=(x0-h)/p+kd*(y0-e)/2;const Mm=(2*x0-g)/q-(y0-f)/s;if(!near(N)||Math.round(N)<1||Math.round(N)>9)return null;if(!near(Mm*4)||Math.abs(Mm)<0.2||Math.abs(Mm)>3||s<3)return null;e1='(x−'+M(h)+'/'+p+')='+Math.round(N)+'−('+M(kd)+'(y−'+e+')/2)';e2='(y−'+f+'/'+s+')=(2x−'+g+'/'+q+')'+(Mm>0?'−':'+')+M(Math.abs(Mm));L1=NZ(1/p,kd/2,Math.round(N)+h/p+kd*e/2);L2=NZ(-2/q,1/s,f/s-g/q-Mm);}else{const c1=x0+y0-(a*x0+c*y0)/p;const c2=k*(x0-y0)-(x0+e*y0)/r;if(!near(c1)||!near(c2))return null;const C1=Math.round(c1),C2=Math.round(c2);if(C1<1||C1>12||C2<1||C2>12)return null;e1='x+y=('+LIN([[a,'x'],[c,'y']])+'/'+p+')+'+C1;e2=k+'(x−y)−'+C2+'=('+LIN([[1,'x'],[e,'y']])+'/'+r+')';L1=NZ(1-a/p,1-c/p,C1);L2=NZ(k-1/r,-k-e/r,C2);}if(!L1||!L2||!L1[0]||!L1[1]||!L2[0]||!L2[1])return null;if([L1[0],L1[1],L2[0],L2[1]].some(z=>Math.abs(z)>9*G(L1[0],L1[1])&&Math.abs(z)>9*G(L2[0],L2[1])))return null;const V=GRID(x0,y0,L1,L2,s1,s2);if(!V||!INBOX(V,1,14))return null;const lin=(z)=>LIN([[z[0],'x'],[z[1],'y']])+'='+M(z[2]);return {e1,e2,l1:lin(L1),l2:lin(L2),x:x0,y:y0,v:x0+y0,dif:Math.abs(x0-y0),prod:x0*y0,o0:PR(V[0]),o1:PR(V[1]),o2:PR(V[2]),o3:PR(V[3])};})(Q);if(r)return r;}return null;})({kind,seed})"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шешіңіз:\n{R.e1}\n{R.e2}\nЖауабы (x; y) түрінде.",
+   "options": [
+    "{R.o0}",
+    "{R.o1}",
+    "{R.o2}",
+    "{R.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Екі теңдеуді де бөлімнен құтқарып ықшамдаймыз: {R.l1} және {R.l2}. Шешімі: x = {R.x}, y = {R.y}.",
+   "hints": [
+    "",
+    "Бұл жұп тек бірінші теңдеуді қанағаттандырады. Екінші теңдеуге де қойып тексеріңіз.",
+    "Бұл жұп тек екінші теңдеуді қанағаттандырады. Бірінші теңдеуге де қойып тексеріңіз.",
+    "Бұл жұп теңдеулерді қанағаттандырмайды. Мәндерді орнына қойып тексеріңіз."
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Жүйені шешіңіз:\n{R.e1}\n{R.e2}\nx+y қосындысын табыңыз.",
+   "fields": [
+    {
+     "label": "x+y =",
+     "answer": "R.v"
+    }
+   ],
+   "explain": "Ықшамдағанда {R.l1} және {R.l2}. x = {R.x}, y = {R.y}, қосындысы {R.v}.",
+   "mistakes": [
+    {
+     "answer": "R.prod",
+     "msg": "Көбейтіндіні емес, қосындыны табу керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Жүйені шешіңіз:\n{R.e1}\n{R.e2}\nx пен y мәндерін жазыңыз.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "R.x"
+    },
+    {
+     "label": "y =",
+     "answer": "R.y"
+    }
+   ],
+   "explain": "Ықшамдағанда {R.l1} және {R.l2}. Осыдан x = {R.x}, y = {R.y}."
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+{
+ "id": "za03-3",
+ "title": "Екі теңдеуді де көбейтіп, бөлшек шешім табу",
+ "source": "ZX жүйелер: Екі теңдеуді де көбейтіп, бөлшек шешім табу",
+ "params": {
+  "c1": {
+   "int": [
+    -10,
+    16
+   ]
+  },
+  "c2": {
+   "int": [
+    -10,
+    16
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "g1": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  "g2": {
+   "pick": [
+    1
+   ]
+  },
+  "h1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "h2": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "s": {
+   "pick": [
+    "x",
+    "y"
+   ]
+  },
+  "k1": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "k2": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "who": {
+   "int": [
+    0,
+    2
+   ]
+  },
+  "mode": {
+   "int": [
+    0,
+    19
+   ]
+  },
+  "dl": {
+   "int": [
+    0,
+    5
+   ]
+  },
+  "dl2": {
+   "int": [
+    0,
+    5
+   ]
+  },
+  "tr": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "rank": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "seed": {
+   "int": [
+    0,
+    41
+   ]
+  }
+ },
+ "where": [
+  "a%c!==0&&c%a!==0",
+  "b%d!==0&&d%b!==0",
+  "a*g1*d*h2-c*g2*b*h1!==0",
+  "(()=>{const gc=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const a1=(a*g1),b1=(b*h1),a2=(c*g2),b2=(d*h2);const dt=a1*b2-a2*b1;if(!dt)return false;const nx=c1*b2-c2*b1,ny=a1*c2-a2*c1;const gx=gc(nx,dt),gy=gc(ny,dt);const dx=Math.abs(dt)/gx,dy=Math.abs(dt)/gy;return (dx>1||dy>1)&&dx<=46&&dy<=46&&Math.abs(nx)/gx<=70&&Math.abs(ny)/gy<=70})()"
+ ],
+ "derive": {
+  "H": "(()=>{const a1_=(a*g1),b1_=(b*h1),a2_=(c*g2),b2_=(d*h2),c1_=c1,c2_=c2;const xd=a1_*b2_-a2_*b1_,yd=xd;const xn=c1_*b2_-c2_*b1_,yn=a1_*c2_-a2_*c1_;const v=s;return (function helper(K) { const G = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }; const R = (n, d) => { const g = G(n, d); if (d < 0) { n = -n; d = -d; } return [n / g, d / g]; }; const F = (q) => (q[0] < 0 ? \"\\u2212\" : \"\") + (q[1] === 1 ? String(Math.abs(q[0])) : \"(\" + Math.abs(q[0]) + \"/\" + q[1] + \")\"); const N = (n) => F([n, 1]); const term = (a, u, first) => (a < 0 ? \"\\u2212\" : first ? \"\" : \"+\") + (Math.abs(a) === 1 ? \"\" : Math.abs(a)) + u; const eq = (a, b, c) => (a < 0 && b > 0 ? term(b, \"y\", true) + term(a, \"x\") : term(a, \"x\", true) + term(b, \"y\")) + \"=\" + N(c); const x = R(K.xn, K.xd), y = R(K.yn, K.yd); const D = (x[1] * y[1]) / G(x[1], y[1]); const add = (q, k) => R(q[0] * D + k * q[1], q[1] * D); const neg = (q) => [-q[0], q[1]]; const val = (q) => q[0] / q[1]; const pr = (p) => \"(\" + F(p[0]) + \"; \" + F(p[1]) + \")\"; const line = (a, b, k) => { const g = G(a, b); return [add(x, (k * b) / g), add(y, (-k * a) / g)]; }; const key = [x, y]; const ks = [-2, -1, 1, 2], ds = [-3, -2, -1, 1, 2, 3]; const fits = (p) => { const a = val(p[0]), b = val(p[1]), frac = p[0][1] > 1 || p[1][1] > 1; if (K.type === \"nat\") return true; if (K.type === \"neg\") return a < 0 || b < 0; if (K.type === \"frac\") return frac; if (K.type === \"negfrac\") return a < 0 || b < 0 || frac; return true; }; let w1, w2, w3, opts, good4 = false, best = null; const size = (p) => val(p[0]) + val(p[1]); const negs = (p) => val(p[0]) < 0 || val(p[1]) < 0; for (let j = 0; j < 400 && !good4; j++) { const c1 = line(K.a1, K.b1, ks[(K.k1 + j) % 4]); const c2 = line(K.a2, K.b2, ks[(K.k2 + Math.floor(j / 4)) % 4]); const who = (K.who + Math.floor(j / 5)) % 3, base = [key, c1, c2][who], mode = (K.mode + 7 * j) % 20; const dl = ds[(K.dl + Math.floor(j / 3)) % 6], dl2 = ds[(K.dl2 + Math.floor(j / 7)) % 6]; const other = who === 2 ? c2 : c1; const c3 = mode < 10 ? [add(base[0], dl), add(base[1], dl2)] : mode === 10 ? [c1[0], c2[1]] : mode === 11 ? [c2[0], c1[1]] : mode < 15 ? [key[0], other[1]] : mode < 18 ? [other[0], key[1]] : mode === 18 ? [neg(base[0]), base[1]] : [base[0], neg(base[1])]; const set = [key, c1, c2, c3]; if (!set.every(fits) || new Set(set.map(pr)).size !== 4) continue; if (K.type === \"nat\" && set.filter(negs).length > 1) continue; if (!best) best = set; if (set.filter((p) => size(p) < size(key)).length === (K.tr + Math.floor(j / 250)) % 4) { best = set; good4 = true; } } opts = best || [key, key, key, key]; w1 = opts[1]; w2 = opts[2]; w3 = opts[3]; good4 = !!best; const H = { e1: eq(K.a1, K.b1, K.c1), e2: eq(K.a2, K.b2, K.c2), x: F(x), y: F(y), xv: val(x), yv: val(y), pair: pr(key), w1: pr(w1), w2: pr(w2), w3: pr(w3) }; H.ok = good4; const vx = K.v === \"x\"; const k1 = vx ? K.a1 : K.b1, k2 = vx ? K.a2 : K.b2, o1 = vx ? K.b1 : K.a1, o2 = vx ? K.b2 : K.a2; const L = Math.abs(k1 * k2) / G(k1, k2), m1 = L / Math.abs(k1), m2 = L / Math.abs(k2), sg = k1 * k2 > 0 ? -1 : 1; const rc = m1 * o1 + sg * m2 * o2, rr = m1 * K.c1 + sg * m2 * K.c2, u = vx ? \"y\" : \"x\"; H.v = K.v; H.u = u; H.m1 = m1; H.m2 = m2; H.m = m1 === 1 ? m2 : m1; H.mi = m1 === 1 ? 2 : 1; H.op = sg < 0 ? \"азайтамыз\" : \"қосамыз\"; const mul = (m, i) => (m === 1 ? i + \"-теңдеу өзгеріссіз қалады\" : i + \"-теңдеудің екі жағын да \" + m + \" санына көбейтеміз\"); const pre = m1 === 1 && m2 === 1 ? \"\" : mul(m1, 1) + \", \" + mul(m2, 2) + \". \"; const how = sg < 0 ? \"Бірінші теңдеуден екіншісін азайтамыз\" : \"Теңдеулерді мүшелеп қосамыз\"; const res = term(rc, u, true) + \"=\" + N(rr); const uv = u === \"x\" ? H.x : H.y, vv = u === \"x\" ? H.y : H.x; H.ex = pre + how + \": \" + res + (Math.abs(rc) === 1 && rc > 0 ? \"\" : \", бұдан \" + u + \"=\" + uv) + \". Осы мәнді теңдеулердің біріне қойсақ, \" + K.v + \"=\" + vv + \". Жауабы: \" + H.pair + \".\"; const rank = (t, seed) => { const same = (p, q) => p[0] === q[0] && p[1] === q[1]; const step = (k) => R(t[0] * D + k * t[1], t[1] * D); const other = same(t, x) ? y : x; let pool = [neg(t), other, neg(other), w1[0], w1[1], w2[0], w2[1], step(1), step(-1), step(2), step(-2), step(3), step(-3), step(4), step(-4), step(5), step(-5)]; if (K.type === \"frac\" || K.type === \"negfrac\") pool = pool.filter((q) => q[1] > 1 || t[1] === 1); const seen = [], lo = [], hi = []; const start = seed % 7; pool = pool.slice(start).concat(pool.slice(0, start)); for (const q of pool) { if (same(q, t) || seen.some((s) => same(s, q))) continue; seen.push(q); (val(q) < val(t) ? lo : hi).push(q); } const r = K.rank; if (lo.length < r || hi.length < 3 - r) return null; return [t].concat(lo.slice(0, r), hi.slice(0, 3 - r)).map(F); }; const ox = rank(x, K.seed), oy = rank(y, K.seed + 3); H.okx = !!ox; H.oky = !!oy; (ox || [\"\", \"\", \"\", \"\"]).forEach((s, i) => (H[\"x\" + i] = s)); (oy || [\"\", \"\", \"\", \"\"]).forEach((s, i) => (H[\"y\" + i] = s)); const X = val(x), Y = val(y); const list = K.pure ? [[\"x\\u00b7y\", X * Y], [\"x\\u00b2+y\\u00b2\", X * X + Y * Y], [\"2x\\u2212y\", 2 * X - Y], [\"y\\u22122x\", Y - 2 * X], [\"\\u22122x\\u2212y\", -2 * X - Y], [\"x+2y\", X + 2 * Y]] : [[\"x\\u2212y\", X - Y], [\"y\\u2212x\", Y - X], [\"x\\u00b7y\", X * Y], [\"\\u2212x\\u2212y\", -X - Y], [\"x\\u00b2+y\\u00b2\", X * X + Y * Y], [\"x+y\", X + Y]]; const lin = { \"x\\u2212y\": [1, -1], \"y\\u2212x\": [-1, 1], \"\\u2212x\\u2212y\": [-1, -1], \"x+y\": [1, 1], \"2x\\u2212y\": [2, -1], \"y\\u22122x\": [-2, 1], \"\\u22122x\\u2212y\": [-2, -1], \"x+2y\": [1, 2] }; const shown = (n) => !!lin[n] && [[K.a1, K.b1], [K.a2, K.b2]].some(([a, b]) => a * lin[n][1] === b * lin[n][0]); const good = list.filter((e) => e[1] > 0 && !shown(e[0])); const e = good[K.seed % good.length] || [\"x\\u00b2+y\\u00b2\", 1]; H.en = e[0]; H.ev = e[1]; H.s = K.c1; H.big = Math.max(X, Y); H.small = Math.min(X, Y); return H; })({a1:a1_,b1:b1_,c1:c1_,a2:a2_,b2:b2_,c2:c2_,xn:xn,xd:xd,yn:yn,yd:yd,v:v,type:'frac',pure:false,k1:k1,k2:k2,who:who,mode:mode,dl:dl,dl2:dl2,tr:tr,rank:rank,seed:seed});})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шешіңіз:\n{H.e1}\n{H.e2}",
+   "options": [
+    "{H.pair}",
+    "{H.w1}",
+    "{H.w2}",
+    "{H.w3}"
+   ],
+   "answerIndex": "H.ok?0:-1",
+   "hints": [
+    "",
+    "Бұл жұп тек бірінші теңдеуге сәйкес келеді. Екінші теңдеуге де қойып тексеріңіз.",
+    "Бұл жұп тек екінші теңдеуге сәйкес келеді. Бірінші теңдеуге де қойып тексеріңіз.",
+    "Жұпты екі теңдеуге де қойып, таңбаларын тексеріңіз."
+   ],
+   "explain": "{H.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Жүйені шешіңіз:\n{H.e1}\n{H.e2}\nОсы жүйенің шешіміндегі x неге тең?",
+   "options": [
+    "{H.x0}",
+    "{H.x1}",
+    "{H.x2}",
+    "{H.x3}"
+   ],
+   "answerIndex": "H.okx?0:-1",
+   "explain": "{H.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Жүйені шешіңіз:\n{H.e1}\n{H.e2}\nОсы жүйенің шешіміндегі y неге тең?",
+   "options": [
+    "{H.y0}",
+    "{H.y1}",
+    "{H.y2}",
+    "{H.y3}"
+   ],
+   "answerIndex": "H.oky?0:-1",
+   "explain": "{H.ex}"
+  },
+  {
+   "type": "number",
+   "text": "{H.e1}\n{H.e2}\n{H.v} айнымалысын жою үшін әр теңдеуді қандай санға көбейту керек? Ең кіші натурал сандарды жазыңыз.",
+   "fields": [
+    {
+     "label": "1-теңдеу:",
+     "answer": "H.m1"
+    },
+    {
+     "label": "2-теңдеу:",
+     "answer": "H.m2"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "H.m2",
+     "msg": "Көбейткіштердің орнын ауыстырып алдыңыз: әр теңдеуді екіншісінің коэффициентіне қарап көбейтіңіз."
+    }
+   ],
+   "explain": "{H.v} алдындағы коэффициенттердің модульдерінің ең кіші ортақ еселігін табамыз. {H.ex}"
+  }
+ ]
+}

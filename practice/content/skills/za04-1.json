@@ -1,0 +1,235 @@
+{
+ "id": "za04-1",
+ "title": "Нөлге теңестірілген теңдеуді ретке келтіріп шешу",
+ "source": "ZA04.1 (Нөлге теңестірілген теңдеуді ретке келтіріп шешу)",
+ "params": {
+  "xS": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "yS": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "xP": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "yP": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "om": {
+   "int": [
+    0,
+    5
+   ]
+  },
+  "ot1": {
+   "pick": [
+    1,
+    -1,
+    2,
+    -2
+   ]
+  },
+  "ot2": {
+   "pick": [
+    1,
+    -1,
+    2,
+    -2
+   ]
+  },
+  "ou": {
+   "pick": [
+    0,
+    1,
+    -1,
+    2,
+    -2,
+    3,
+    -3
+   ]
+  },
+  "ov": {
+   "pick": [
+    0,
+    1,
+    -1,
+    2,
+    -2,
+    3,
+    -3
+   ]
+  },
+  "a1": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    -1,
+    -2
+   ]
+  },
+  "b1": {
+   "pick": [
+    1,
+    1,
+    -1,
+    2,
+    3,
+    -2
+   ]
+  },
+  "a2": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    -2,
+    -3
+   ]
+  },
+  "b2": {
+   "pick": [
+    1,
+    -1,
+    2,
+    -2,
+    3,
+    -3,
+    -4,
+    5
+   ]
+  },
+  "sw": {
+   "pick": [
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "xS!==yS&&xP!==yP",
+  "a1*b2-a2*b1!==0",
+  "Math.abs(a1)===1||Math.abs(b1)===1",
+  "a2*xS+b2*yS!==0",
+  "a2*xP+b2*yP!==0"
+ ],
+ "derive": {
+  "L": "(function lib(){\n const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n const M=\"−\";\n const N=v=>(v<0?M:\"\")+String(Math.round(Math.abs(v)*100)/100).replace(\".\",\",\");\n const R=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;return d===1?N(n):(n<0?M:\"\")+\"(\"+Math.abs(n)+\"/\"+d+\")\"};\n const term=(c,v)=>!c?\"\":v===\"\"?N(c):(c<0?M:\"\")+(Math.abs(c)===1?\"\":N(Math.abs(c)))+v;\n const join=a=>a.filter(s=>s).reduce((s,t)=>s+(s&&t[0]!==M?\"+\":\"\")+t,\"\")||\"0\";\n const lin=(...p)=>join(p.map(t=>term(t[0],t[1])));\n const br=(k,s)=>(k<0?M:\"\")+(Math.abs(k)===1?\"\":Math.abs(k))+\"(\"+s+\")\";\n const eq=(a,b,c)=>lin([a,\"x\"],[b,\"y\"])+\"=\"+N(c);\n const sol=(l1,l2)=>{let D=l1[0]*l2[1]-l2[0]*l1[1],x=l1[2]*l2[1]-l2[2]*l1[1],y=l1[0]*l2[2]-l2[0]*l1[2];\n  const k=[D,x,y].every(v=>Math.abs(v-Math.round(v))<1e-9)?1:100;D=Math.round(D*k);x=Math.round(x*k);y=Math.round(y*k);\n  if(D<0){D=-D;x=-x;y=-y}const g=G(G(x,y),D)||1;return{xn:x/g,yn:y/g,D:D/g,x:x/D,y:y/D}};\n const pair=(x,y,D)=>\"(\"+R(x,D)+\"; \"+R(y,D)+\")\";\n // four answer pairs: the key first; wrong pairs either form a 2x2 grid or satisfy one of the equations\n const opts=(l1,l2,m,t1,t2,u,v)=>{const s=sol(l1,l2),X=s.xn,Y=s.yn,D=s.D;\n  const on=(l,t)=>{let a=Math.round(l[0]*100),b=Math.round(l[1]*100);const g=G(a,b)||1;a/=g;b/=g;return Math.max(Math.abs(a),Math.abs(b))>9?null:[X+t*b,Y-t*a]};\n  const p1=on(l1,t1),p2=on(l2,t2);let w;\n  if(m<2||!p1||!p2||[...l1.slice(0,2),...l2.slice(0,2)].includes(0)){const x2=u===0?-X:X+u,y2=v===0?-Y:Y+v;w=[[x2,Y],[X,y2],[x2,y2]]}\n  else w=[p1,p2,[[X,p1[1]],[p2[0],Y],[X,-Y],[Y,X]][m-2]];\n  const all=[[X,Y],...w];const on1=(l,p)=>Math.abs(l[0]*p[0]+l[1]*p[1]-l[2]*D)<1e-7;\n  const h=all.map((p,i)=>!i?\"\":on1(l1,p)?\"Бұл жұп тек бірінші теңдеуді қанағаттандырады. Екіншісіне де қойып тексеріңіз.\":on1(l2,p)?\"Бұл жұп тек екінші теңдеуді қанағаттандырады. Біріншісіне де қойып тексеріңіз.\":p[0]===Y&&p[1]===X?\"x пен y мәндерінің орны ауысып кеткен.\":\"Жұпты екі теңдеуге де қойып тексеріңіз.\");\n  return{o:all.map(p=>pair(p[0],p[1],D)),h,key:pair(X,Y,D),x:R(X,D),y:R(Y,D),ok:D<=40&&Math.abs(X/D)<=60&&Math.abs(Y/D)<=60}};\n // rewritten equation: 2x2 grid of (right/wrong left side) x (right/wrong constant)\n const grid=(A,B,C,Bw,Cw)=>({o:[eq(A,B,C),eq(A,Bw,C),eq(A,B,Cw),eq(A,Bw,Cw)],ok:A!==0&&B!==0&&Bw!==0&&Bw!==B&&Cw!==C});\n const sg=v=>v<0?M:\"+\";\n return{G,N,R,term,join,lin,br,eq,sol,pair,opts,grid,sg,M};\n})()",
+  "lc": "(a,b)=>a*b/L.G(a,b)",
+  "nm": "(a,b,s)=>L.lin([a,'x'],[b,'y'],[s||0,''])",
+  "mk": "(x,y)=>{const c1=a1*x+b1*y,f=-(a2*x+b2*y);const l=sw?L.lin([b2,'y'],[a2,'x'],[f,'']):L.lin([a2,'x'],[b2,'y'],[f,'']);return{e1:L.eq(a1,b1,c1),e2:l+'=0',l1:[a1,b1,c1],l2:[a2,b2,-f],f}}",
+  "S": "mk(xS,yS)",
+  "Q": "mk(xP,yP)",
+  "SE1": "L.eq(...S.l1)",
+  "SE2": "L.eq(...S.l2)",
+  "QE1": "L.eq(...Q.l1)",
+  "QE2": "L.eq(...Q.l2)",
+  "O": "L.opts(S.l1,S.l2,om,ot1,ot2,ou,ov)",
+  "W": "L.grid(a2,b2,-S.f,-b2,S.f)",
+  "X": "(()=>{\n const R=L.R,N=L.N,T=L.term,G=L.G;\n const val=(l1,l2)=>{const s=L.sol(l1,l2);return{x:R(s.xn,s.D),y:R(s.yn,s.D),p:L.pair(s.xn,s.yn,s.D)}};\n const ex=(l1,l2)=>{const s=val(l1,l2),l=[l1,l2];\n  for(let i=0;i<2;i++){const z=l[i][0]===0?0:l[i][1]===0?1:-1;if(z<0)continue;const v=z===0?'y':'x',u=z===0?'x':'y';\n   return (i+1)+'-теңдеуден '+v+'='+s[v]+'. Осы мәнді '+(2-i)+'-теңдеуге қойсақ, '+u+'='+s[u]+'. Жауабы: '+s.p+'.'}\n  const lcm=k=>Math.abs(l1[k]*l2[k])/G(l1[k],l2[k]);\n  const k=lcm(0)<=lcm(1)?0:1,v=k?'y':'x',u=k?'x':'y',o=1-k,k1=l1[k],k2=l2[k],M=lcm(k),m1=M/Math.abs(k1),m2=M/Math.abs(k2),sg=k1*k2>0?-1:1;\n  const rc=m1*l1[o]+sg*m2*l2[o],rr=m1*l1[2]+sg*m2*l2[2];\n  const mul=(m,i)=>m===1?'':i+'-теңдеудің екі жағын да '+m+' санына көбейтеміз. ';\n  return mul(m1,1)+mul(m2,2)+(sg<0?'Бірінші теңдеуден екіншісін мүшелеп азайтамыз':'Теңдеулерді мүшелеп қосамыз')+': '+T(rc,u)+'='+N(rr)+(rc===1?'':', бұдан '+u+'='+s[u])+'. Осы мәнді 1-теңдеуге қойсақ, '+v+'='+s[v]+'. Жауабы: '+s.p+'.'};\n const cf=(n,d,v)=>{const c=R(n,d);return (c==='1'?'':c==='−1'?'−':c)+v};\n const sub=(l1,l2,n,V,K,J,pn,pd,q,c)=>{const s=val(l1,l2),rhs=L.join([cf(pn,pd,V),q?N(q):'']),cn=K*pd+J*pn,right=c-J*q;\n  const res=cf(cn,pd,V)+'='+N(right);\n  return n+' орнына өрнекті қоямыз: '+L.join([T(K,V),L.br(J,rhs)])+'='+N(c)+'. Ықшамдасақ: '+res+(res===V+'='+s[V]?'':', бұдан '+V+'='+s[V])+'. Өрнекке қойсақ, '+n+'='+s[n]+'. Жауабы: '+s.p+'.'};\n return{ex,sub}})()",
+  "EXS": "X.ex(S.l1,S.l2)",
+  "EXQ": "X.ex(Q.l1,Q.l2)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеулер жүйесін шешіңіз:\n{S.e1}\n{S.e2}",
+   "options": [
+    "{O.o.0}",
+    "{O.o.1}",
+    "{O.o.2}",
+    "{O.o.3}"
+   ],
+   "answerIndex": "O.ok&&(S.f!==0)?0:-1",
+   "hints": [
+    "",
+    "{O.h.1}",
+    "{O.h.2}",
+    "{O.h.3}"
+   ],
+   "explain": "Бос мүшенің таңбасын өзгертіп, оны оң жаққа шығарамыз: {SE2}. {EXS}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді ax+by=c түріне келтіріңіз:\n{S.e2}",
+   "options": [
+    "{W.o.0}",
+    "{W.o.1}",
+    "{W.o.2}",
+    "{W.o.3}"
+   ],
+   "answerIndex": "W.ok&&S.f!==0?0:-1",
+   "hints": [
+    "",
+    "Мүшелердің орнын ауыстырғанда y алдындағы таңба өзгермеуі керек.",
+    "Бос мүше теңдіктің оң жағына өткенде таңбасы өзгереді.",
+    "Мүшелердің орнын ауыстырғанда y алдындағы таңба өзгермеуі керек."
+   ],
+   "explain": "Бос мүшені оң жаққа таңбасын өзгертіп шығарамыз: {SE2}."
+  },
+  {
+   "type": "number",
+   "text": "Жүйені шешіп, x пен y мәндерін жазыңыз:\n{Q.e1}\n{Q.e2}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "L.sol(Q.l1,Q.l2).x"
+    },
+    {
+     "label": "y =",
+     "answer": "L.sol(Q.l1,Q.l2).y"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "L.sol(Q.l1,Q.l2).y",
+     "msg": "x пен y мәндерінің орны ауысқан сияқты."
+    }
+   ],
+   "explain": "Бос мүшенің таңбасын өзгертіп, оны оң жаққа шығарамыз: {QE2}. {EXQ}"
+  }
+ ]
+}

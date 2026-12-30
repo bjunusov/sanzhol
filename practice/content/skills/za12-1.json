@@ -1,0 +1,151 @@
+{
+ "id": "za12-1",
+ "title": "Үш теңдеуді қосып, x+y+z қосындысын табу",
+ "source": "Теңдеулер мен теңсіздіктер жүйесі (za12-1)",
+ "params": {
+  "kind": {
+   "pick": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "x0": {
+   "int": [
+    -4,
+    9
+   ]
+  },
+  "y0": {
+   "int": [
+    -4,
+    9
+   ]
+  },
+  "z0": {
+   "int": [
+    -4,
+    9
+   ]
+  },
+  "h": {
+   "pick": [
+    0,
+    0,
+    0.5
+   ]
+  },
+  "K": {
+   "int": [
+    4,
+    9
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "d": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "f": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "su": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "((P)=>{const {kind,x0,y0,z0,h,K,a,b,c,d,e,f,sg,su}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;let e1,e2,e3,k,S,T,mid;if(kind===0){const g=K-a-d,hh=K-b-e,i=K-c-f;if([g,hh,i].some(z=>z<1||z>5))return null;const det=a*(e*i-f*hh)-b*(d*i-f*g)+c*(d*hh-e*g);if(!det)return null;const Z=z0+h;const rows=[[a,b,c],[d,e,f],[g,hh,i]];const rhs=rows.map(r=>r[0]*x0+r[1]*y0+r[2]*Z);if(rhs.some(z=>!Number.isInteger(z)||Math.abs(z)>60||z===0))return null;[e1,e2,e3]=rows.map((r,j)=>LIN([[r[0],'x'],[r[1],'y'],[r[2],'z']])+'='+M(rhs[j]));k=K;S=x0+y0+Z;T=rhs[0]+rhs[1]+rhs[2];}else{const Z=z0+2*h;const s=[x0+y0,x0+Z,y0+Z];if(s.some(z=>z<=0)||!DIST(s))return null;e1='x+y='+s[0];e2='x+z='+s[1];e3='y+z='+s[2];k=2;S=x0+y0+Z;T=s[0]+s[1]+s[2];}if(S<=0||T<=0)return null;const T2=T+sg*(kind===0?k:2),u=kind===0?k+su:3;if(T2*k===T*u)return null;if(T2<=0)return null;const sum=(n,t)=>n+'(x+y+z)='+M(t);return {e1,e2,e3,k,S,T,third:T/3,w1:k-1,q0:sum(k,T),q1:sum(k,T2),q2:sum(u,T),q3:sum(u,T2)};})({kind,x0,y0,z0,h,K,a,b,c,d,e,f,sg,su})!==null"
+ ],
+ "derive": {
+  "R": "((P)=>{const {kind,x0,y0,z0,h,K,a,b,c,d,e,f,sg,su}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;let e1,e2,e3,k,S,T,mid;if(kind===0){const g=K-a-d,hh=K-b-e,i=K-c-f;if([g,hh,i].some(z=>z<1||z>5))return null;const det=a*(e*i-f*hh)-b*(d*i-f*g)+c*(d*hh-e*g);if(!det)return null;const Z=z0+h;const rows=[[a,b,c],[d,e,f],[g,hh,i]];const rhs=rows.map(r=>r[0]*x0+r[1]*y0+r[2]*Z);if(rhs.some(z=>!Number.isInteger(z)||Math.abs(z)>60||z===0))return null;[e1,e2,e3]=rows.map((r,j)=>LIN([[r[0],'x'],[r[1],'y'],[r[2],'z']])+'='+M(rhs[j]));k=K;S=x0+y0+Z;T=rhs[0]+rhs[1]+rhs[2];}else{const Z=z0+2*h;const s=[x0+y0,x0+Z,y0+Z];if(s.some(z=>z<=0)||!DIST(s))return null;e1='x+y='+s[0];e2='x+z='+s[1];e3='y+z='+s[2];k=2;S=x0+y0+Z;T=s[0]+s[1]+s[2];}if(S<=0||T<=0)return null;const T2=T+sg*(kind===0?k:2),u=kind===0?k+su:3;if(T2*k===T*u)return null;if(T2<=0)return null;const sum=(n,t)=>n+'(x+y+z)='+M(t);return {e1,e2,e3,k,S,T,third:T/3,w1:k-1,q0:sum(k,T),q1:sum(k,T2),q2:sum(u,T),q3:sum(u,T2)};})({kind,x0,y0,z0,h,K,a,b,c,d,e,f,sg,su})"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Жүйе берілген:\n{R.e1}\n{R.e2}\n{R.e3}\nx+y+z мәнін табыңыз.",
+   "fields": [
+    {
+     "label": "x+y+z =",
+     "answer": "R.S"
+    }
+   ],
+   "explain": "Үш теңдеуді қосамыз: {R.q0}. Екі жағын {R.k} санына бөлеміз: x+y+z = {R.S}.",
+   "mistakes": [
+    {
+     "answer": "R.T",
+     "msg": "Қосындыны x, y, z алдында шыққан ортақ коэффициентке бөлу керек."
+    },
+    {
+     "answer": "R.third",
+     "msg": "Теңдеулер санына емес, x, y, z алдындағы ортақ коэффициентке бөлеміз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Егер төмендегі үш теңдік орындалса, x+y+z неге тең?\n{R.e1}\n{R.e2}\n{R.e3}",
+   "fields": [
+    {
+     "answer": "R.S"
+    }
+   ],
+   "explain": "Теңдіктерді мүшелеп қосқанда {R.q0} шығады, бұдан x+y+z = {R.S}.",
+   "mistakes": [
+    {
+     "answer": "R.T",
+     "msg": "Қосқаннан кейін ортақ коэффициентке бөлуді ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Үш теңдеуді мүшелеп қосып, ортақ көбейткішті жақша сыртына шығарғанда не шығады?\n{R.e1}\n{R.e2}\n{R.e3}",
+   "options": [
+    "{R.q0}",
+    "{R.q1}",
+    "{R.q2}",
+    "{R.q3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Сол жақтарын да, оң жақтарын да қосамыз: {R.q0}."
+  }
+ ]
+}

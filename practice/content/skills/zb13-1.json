@@ -1,0 +1,140 @@
+{
+ "id": "zb13-1",
+ "title": "Ең төменде 1+1/x бар, қосулы үш қабатты теңдеуді шешу",
+ "source": "ZB13.1 (Ең төменде 1+1/x бар, қосулы үш қабатты теңдеуді шешу)",
+ "params": {
+  "X0": {
+   "pick": [
+    0.2,
+    0.25,
+    0.5,
+    0.5,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12
+   ]
+  },
+  "nn": {
+   "pick": [
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    10
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "w": {
+   "int": [
+    2,
+    10
+   ]
+  },
+  "e": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "of": {
+   "pick": [
+    "plain",
+    "plain",
+    "plus"
+   ]
+  },
+  "PI": {
+   "int": [
+    0,
+    11
+   ]
+  },
+  "SI": {
+   "int": [
+    0,
+    8
+   ]
+  },
+  "MM": {
+   "int": [
+    1,
+    3
+   ]
+  }
+ },
+ "where": [
+  "(()=>{const u=nn/X0;return Math.abs(u*100-Math.round(u*100))<1e-7&&u<=10&&Math.abs(t*(1+u)-Math.round(t*(1+u)))<1e-7&&w*(b+t)<=120})()",
+  "(()=>{ const FR=v=>{for(let d=1;d<=2000;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-7)return [n,d]}return [NaN,1]}; const Fs=v=>{const [n,d]=FR(v);const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}; const par=s=>s[0]==='−'?'('+s+')':s; const int=v=>Math.abs(v-Math.round(v))<1e-7; const wrap=s=>{if(s==='x')return s;if(s[0]==='('){let d=0;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')'&&!--d)return i===s.length-1?s:'('+s+')'}}return '('+s+')'}; const M={os:'Бүтін қосылғышты теңдіктің екінші жағына шығарғанда таңбасын тексер.',oi:'Белгісіз бөлімді табу үшін алымды бөлшектің мәніне бөл, керісінше емес.',oa:'Бөлудің орнына азайтып жібердің.',q:'Қосылғышты екінші жаққа шығарғанда таңбадан қателестің.',p:'Бөлшектің алдындағы минусты жоғалтып алдың.',i:'Бір қабатта бөлшекті төңкеріп алдың: белгісіз бөлім алымды бөлшектің мәніне бөлгенге тең.',a:'Бір қабатта бөлудің орнына азайттың.',st:'Бір қабатты ашпай қалдырдың.',hs:'Соңғы қадамда таңбадан қателестің.',hg:'Соңғы қадамда x-тің коэффициентіне бөлуді ұмыттың.',sg:'x-тің таңбасын тексер.'}; const X=X0;const IN={inv:true,g:1,h:1,n:nn,s:'1+('+nn+'/x)'}; const LY=[{kind:'a',b:b,t:t}]; const OUT={form:of,w:w,e:of==='plain'?0:e};const NEG=false; const RES=(()=>{ const Z={ok:false}; const v0=IN.inv?IN.h+IN.n/(IN.g*X):IN.g*X+IN.h; if(!Number.isFinite(v0)||Math.abs(v0)<1e-9)return Z; let prev=v0,S=IN.s;const L=[]; for(const y of LY){ const p=y.kind==='s'?-1:1,q=y.kind==='r'?-y.b:y.b; const c=y.c!==undefined?y.c:y.t*Math.abs(prev); if(!int(c)||c<1||c>2000)return Z; const C=Math.round(c); const v=q+p*C/prev; if(Math.abs(v)<1e-9)return Z; const D=wrap(S);S=y.kind==='a'?y.b+'+('+C+'/'+D+')':y.kind==='s'?y.b+'−('+C+'/'+D+')':'('+C+'/'+D+')−'+y.b; L.push({p,q,c:C,prev,v});prev=v; } const A=OUT.A!==undefined?OUT.A:OUT.w*prev; if(OUT.A===undefined&&(!int(A)||A<1||A>2000))return Z; const Ar=OUT.A!==undefined?A:Math.round(A),w=Ar/prev,e=OUT.e,f=OUT.form; const sg=f==='front'?-1:1,E=f==='plain'?0:f==='tail'?-e:e,R=E+sg*w; const es=OUT.es||Fs(e); const RS=OUT.es&&int(R*10)&&!int(R)?String(Math.round(R*10)/10).replace('.',','):Fs(R); if(RS.length>9||/NaN/.test(RS))return Z; const frac='('+Ar+'/'+wrap(S)+')'; const lhs=f==='plain'?frac:f==='plus'?es+'+'+frac:f==='after'?frac+'+'+es:f==='tail'?frac+'−'+es:es+'−'+frac; const n=L.length; const solve=m=>{ const wm=sg*(R-(m==='os'?-E:E)); let y=m==='oi'?wm/Ar:m==='oa'?Ar-wm:Ar/wm; for(let k=n-1;k>=0;k--){ if(m==='st'&&k===0)break; const l=L[k],z=y-(m==='q'+k?-l.q:l.q); y=m==='i'+k?z/(l.p*l.c):m==='a'+k?l.c-l.p*z:m==='p'+k?l.c/z:l.p*l.c/z; } const h=m==='hs'?-IN.h:IN.h; if(IN.inv)return IN.n/(IN.g*(y-h)); if(m==='hg')return (y-h)*Math.sign(IN.g); return (y-h)/IN.g; }; if(!(Math.abs(solve('')-X)<1e-6))return Z; const K=X,KD=FR(K)[1]; const muts=['os','oi','oa','st','hs','hg']; for(let k=0;k<n;k++)muts.push('q'+k,'i'+k,'a'+k,'p'+k); const real=[]; for(const m of muts){ if(m==='os'&&E===0)continue; if(m==='hg'&&(IN.inv||Math.abs(IN.g)===1))continue; if(m.startsWith('p')&&L[+m.slice(1)].p===1)continue; if(m==='st'&&n<2)continue; const v=solve(m); if(!Number.isFinite(v)||Math.abs(v)<1e-9||Math.abs(v)>2000)continue; const [fn,d]=FR(v); if(!Number.isFinite(fn)||!(d<=12||d===KD)||Math.abs(Math.abs(v)-Math.abs(K))<1e-9)continue; if(real.some(r=>Math.abs(Math.abs(r.v)-Math.abs(v))<1e-9))continue; real.push({v,msg:M[m]||M[m[0]]}); } const rot=a=>a.length?a.slice(PI%a.length).concat(a.slice(0,PI%a.length)):a; const rr=rot(real); const step=1/KD; const extra=[K+1,K-1,K+2,K-2,K+step,K-step,2*K,K+3,K-3,K+4,K+5,K+6].map(v=>({v,msg:''})); const uniq=list=>{const o=[];for(const c of list){const a=Math.abs(c.v);if(a<1e-9||Math.abs(a-Math.abs(K))<1e-9||o.some(r=>Math.abs(Math.abs(r.v)-a)<1e-9))continue;o.push(c)}return o}; if(NEG){ const all=uniq(rr.concat(rot(extra))); const lo=all.filter(c=>Math.abs(c.v)<Math.abs(K)),hi=all.filter(c=>Math.abs(c.v)>Math.abs(K)); const nl=Math.min(lo.length,PI%4),three=lo.slice(0,nl).concat(hi.slice(0,3-nl)); for(const c of all){if(three.length<3&&!three.includes(c))three.push(c)} Z.o0=Fs(K);three.forEach((c,i)=>{Z['o'+(i+1)]=Fs(-Math.abs(c.v));Z['h'+(i+1)]=c.msg}); }else{ const isI=v=>Math.abs(v-Math.round(v))<1e-7,AK=Math.abs(K),big=(PI+SI)%2===0; const near=[1,2,3,4,5,6].flatMap(i=>[AK+i,AK-i]).concat(KD>1?[1,2,3,4].flatMap(i=>[Math.floor(AK)+i/KD,Math.ceil(AK)-i/KD]):[]).filter(v=>v>0&&FR(v)[1]<=12||v>0&&FR(v)[1]===KD); const cands=uniq(rr.concat(rot(near.map(v=>({v,msg:''}))),extra)).filter(c=>isI(c.v)===isI(K)&&Number.isFinite(FR(c.v)[0])); const mm=cands.find(c=>(Math.abs(c.v)>AK)===big)||cands[0]||uniq(rr.concat(extra))[0]; Z.o0=Fs(K);Z.o1=Fs(-K);Z.o2=Fs(mm.v);Z.o3=Fs(-mm.v);Z.h1=M.sg;Z.h2=mm.msg;Z.h3=''; } if(K>0&&int(K*100)){ const pool=uniq(rr.filter(c=>c.v>0&&c.v<=3*K+20&&int(c.v*100)).concat(rot([K+1,K-1,K+2,K-2,K+3,K-3,K-0.5,K/2,K+4,K+5,K-1.5,K-4,K*0.75,K*0.25,K-0.25].filter(v=>v>0&&int(v*100)).map(v=>({v,msg:''}))))); const nb=Math.floor(PI/3),lo=pool.filter(c=>c.v<K),hi=pool.filter(c=>c.v>K),nl=Math.min(lo.length,nb),all=lo.slice(0,nl).concat(hi.slice(0,3-nl)); for(const c of pool){if(all.length<3&&!all.includes(c))all.push(c)} for(let i=0;i<3;i++){Z['d'+i]=all[i].v;Z['g'+i]=all[i].msg} Z.x=K;Z.v0=Math.round(v0*1e6)/1e6; Z.mx=real.find(c=>c.v>0)||{v:K+1,msg:''}; } const P=KD*(KD===1&&MM===3?2:1)*(MM===2?2:1); const off=P*K>0?1+SI:Math.ceil(1-P*K)+SI; Z.ask=(P===1?'x':P+'x')+'+'+off; Z.askv=Math.round(P*K+off); Z.askm=Math.round(-P*K+off); Z.eq=lhs+'='+RS; Z.L0=IN.s;Z.v0s=Fs(v0);Z.K=Fs(K); let ex='Сырттан ішке қарай шешеміз. '; if(f!=='plain')ex+='Алдымен бөлшектің мәнін табамыз: '+Fs(w)+'. '; ex+=Math.abs(w-1)<1e-9?'Бөлшек 1-ге тең, сондықтан оның бөлімі алымына тең: '+Ar+'. ':'Сыртқы бөлшектің бөлімі: '+Ar+' : '+par(Fs(w))+' = '+Fs(prev)+'. '; for(let k=n-1;k>=0;k--){const l=L[k];ex+='Келесі қабат: '+l.c+' : (…) = '+Fs(l.p*(l.v-l.q))+', сонда (…) = '+Fs(l.prev)+'. ';} ex+=(IN.s==='x'?'Жауабы: x = '+Fs(K)+'.':'Соңында '+IN.s+' = '+Fs(v0)+', бұдан x = '+Fs(K)+'.'); Z.ex=ex; if([Z.o0,Z.o1,Z.o2,Z.o3,Z.ex,Z.eq,Z.K].some(s=>/NaN|undefined|Infinity/.test(s)))return Z; Z.ok=true; return Z;})(); return RES;})().ok"
+ ],
+ "derive": {
+  "Z": "(()=>{ const FR=v=>{for(let d=1;d<=2000;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-7)return [n,d]}return [NaN,1]}; const Fs=v=>{const [n,d]=FR(v);const s=n<0?'−':'';return d===1?s+Math.abs(n):s+'('+Math.abs(n)+'/'+d+')'}; const par=s=>s[0]==='−'?'('+s+')':s; const int=v=>Math.abs(v-Math.round(v))<1e-7; const wrap=s=>{if(s==='x')return s;if(s[0]==='('){let d=0;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')'&&!--d)return i===s.length-1?s:'('+s+')'}}return '('+s+')'}; const M={os:'Бүтін қосылғышты теңдіктің екінші жағына шығарғанда таңбасын тексер.',oi:'Белгісіз бөлімді табу үшін алымды бөлшектің мәніне бөл, керісінше емес.',oa:'Бөлудің орнына азайтып жібердің.',q:'Қосылғышты екінші жаққа шығарғанда таңбадан қателестің.',p:'Бөлшектің алдындағы минусты жоғалтып алдың.',i:'Бір қабатта бөлшекті төңкеріп алдың: белгісіз бөлім алымды бөлшектің мәніне бөлгенге тең.',a:'Бір қабатта бөлудің орнына азайттың.',st:'Бір қабатты ашпай қалдырдың.',hs:'Соңғы қадамда таңбадан қателестің.',hg:'Соңғы қадамда x-тің коэффициентіне бөлуді ұмыттың.',sg:'x-тің таңбасын тексер.'}; const X=X0;const IN={inv:true,g:1,h:1,n:nn,s:'1+('+nn+'/x)'}; const LY=[{kind:'a',b:b,t:t}]; const OUT={form:of,w:w,e:of==='plain'?0:e};const NEG=false; const RES=(()=>{ const Z={ok:false}; const v0=IN.inv?IN.h+IN.n/(IN.g*X):IN.g*X+IN.h; if(!Number.isFinite(v0)||Math.abs(v0)<1e-9)return Z; let prev=v0,S=IN.s;const L=[]; for(const y of LY){ const p=y.kind==='s'?-1:1,q=y.kind==='r'?-y.b:y.b; const c=y.c!==undefined?y.c:y.t*Math.abs(prev); if(!int(c)||c<1||c>2000)return Z; const C=Math.round(c); const v=q+p*C/prev; if(Math.abs(v)<1e-9)return Z; const D=wrap(S);S=y.kind==='a'?y.b+'+('+C+'/'+D+')':y.kind==='s'?y.b+'−('+C+'/'+D+')':'('+C+'/'+D+')−'+y.b; L.push({p,q,c:C,prev,v});prev=v; } const A=OUT.A!==undefined?OUT.A:OUT.w*prev; if(OUT.A===undefined&&(!int(A)||A<1||A>2000))return Z; const Ar=OUT.A!==undefined?A:Math.round(A),w=Ar/prev,e=OUT.e,f=OUT.form; const sg=f==='front'?-1:1,E=f==='plain'?0:f==='tail'?-e:e,R=E+sg*w; const es=OUT.es||Fs(e); const RS=OUT.es&&int(R*10)&&!int(R)?String(Math.round(R*10)/10).replace('.',','):Fs(R); if(RS.length>9||/NaN/.test(RS))return Z; const frac='('+Ar+'/'+wrap(S)+')'; const lhs=f==='plain'?frac:f==='plus'?es+'+'+frac:f==='after'?frac+'+'+es:f==='tail'?frac+'−'+es:es+'−'+frac; const n=L.length; const solve=m=>{ const wm=sg*(R-(m==='os'?-E:E)); let y=m==='oi'?wm/Ar:m==='oa'?Ar-wm:Ar/wm; for(let k=n-1;k>=0;k--){ if(m==='st'&&k===0)break; const l=L[k],z=y-(m==='q'+k?-l.q:l.q); y=m==='i'+k?z/(l.p*l.c):m==='a'+k?l.c-l.p*z:m==='p'+k?l.c/z:l.p*l.c/z; } const h=m==='hs'?-IN.h:IN.h; if(IN.inv)return IN.n/(IN.g*(y-h)); if(m==='hg')return (y-h)*Math.sign(IN.g); return (y-h)/IN.g; }; if(!(Math.abs(solve('')-X)<1e-6))return Z; const K=X,KD=FR(K)[1]; const muts=['os','oi','oa','st','hs','hg']; for(let k=0;k<n;k++)muts.push('q'+k,'i'+k,'a'+k,'p'+k); const real=[]; for(const m of muts){ if(m==='os'&&E===0)continue; if(m==='hg'&&(IN.inv||Math.abs(IN.g)===1))continue; if(m.startsWith('p')&&L[+m.slice(1)].p===1)continue; if(m==='st'&&n<2)continue; const v=solve(m); if(!Number.isFinite(v)||Math.abs(v)<1e-9||Math.abs(v)>2000)continue; const [fn,d]=FR(v); if(!Number.isFinite(fn)||!(d<=12||d===KD)||Math.abs(Math.abs(v)-Math.abs(K))<1e-9)continue; if(real.some(r=>Math.abs(Math.abs(r.v)-Math.abs(v))<1e-9))continue; real.push({v,msg:M[m]||M[m[0]]}); } const rot=a=>a.length?a.slice(PI%a.length).concat(a.slice(0,PI%a.length)):a; const rr=rot(real); const step=1/KD; const extra=[K+1,K-1,K+2,K-2,K+step,K-step,2*K,K+3,K-3,K+4,K+5,K+6].map(v=>({v,msg:''})); const uniq=list=>{const o=[];for(const c of list){const a=Math.abs(c.v);if(a<1e-9||Math.abs(a-Math.abs(K))<1e-9||o.some(r=>Math.abs(Math.abs(r.v)-a)<1e-9))continue;o.push(c)}return o}; if(NEG){ const all=uniq(rr.concat(rot(extra))); const lo=all.filter(c=>Math.abs(c.v)<Math.abs(K)),hi=all.filter(c=>Math.abs(c.v)>Math.abs(K)); const nl=Math.min(lo.length,PI%4),three=lo.slice(0,nl).concat(hi.slice(0,3-nl)); for(const c of all){if(three.length<3&&!three.includes(c))three.push(c)} Z.o0=Fs(K);three.forEach((c,i)=>{Z['o'+(i+1)]=Fs(-Math.abs(c.v));Z['h'+(i+1)]=c.msg}); }else{ const isI=v=>Math.abs(v-Math.round(v))<1e-7,AK=Math.abs(K),big=(PI+SI)%2===0; const near=[1,2,3,4,5,6].flatMap(i=>[AK+i,AK-i]).concat(KD>1?[1,2,3,4].flatMap(i=>[Math.floor(AK)+i/KD,Math.ceil(AK)-i/KD]):[]).filter(v=>v>0&&FR(v)[1]<=12||v>0&&FR(v)[1]===KD); const cands=uniq(rr.concat(rot(near.map(v=>({v,msg:''}))),extra)).filter(c=>isI(c.v)===isI(K)&&Number.isFinite(FR(c.v)[0])); const mm=cands.find(c=>(Math.abs(c.v)>AK)===big)||cands[0]||uniq(rr.concat(extra))[0]; Z.o0=Fs(K);Z.o1=Fs(-K);Z.o2=Fs(mm.v);Z.o3=Fs(-mm.v);Z.h1=M.sg;Z.h2=mm.msg;Z.h3=''; } if(K>0&&int(K*100)){ const pool=uniq(rr.filter(c=>c.v>0&&c.v<=3*K+20&&int(c.v*100)).concat(rot([K+1,K-1,K+2,K-2,K+3,K-3,K-0.5,K/2,K+4,K+5,K-1.5,K-4,K*0.75,K*0.25,K-0.25].filter(v=>v>0&&int(v*100)).map(v=>({v,msg:''}))))); const nb=Math.floor(PI/3),lo=pool.filter(c=>c.v<K),hi=pool.filter(c=>c.v>K),nl=Math.min(lo.length,nb),all=lo.slice(0,nl).concat(hi.slice(0,3-nl)); for(const c of pool){if(all.length<3&&!all.includes(c))all.push(c)} for(let i=0;i<3;i++){Z['d'+i]=all[i].v;Z['g'+i]=all[i].msg} Z.x=K;Z.v0=Math.round(v0*1e6)/1e6; Z.mx=real.find(c=>c.v>0)||{v:K+1,msg:''}; } const P=KD*(KD===1&&MM===3?2:1)*(MM===2?2:1); const off=P*K>0?1+SI:Math.ceil(1-P*K)+SI; Z.ask=(P===1?'x':P+'x')+'+'+off; Z.askv=Math.round(P*K+off); Z.askm=Math.round(-P*K+off); Z.eq=lhs+'='+RS; Z.L0=IN.s;Z.v0s=Fs(v0);Z.K=Fs(K); let ex='Сырттан ішке қарай шешеміз. '; if(f!=='plain')ex+='Алдымен бөлшектің мәнін табамыз: '+Fs(w)+'. '; ex+=Math.abs(w-1)<1e-9?'Бөлшек 1-ге тең, сондықтан оның бөлімі алымына тең: '+Ar+'. ':'Сыртқы бөлшектің бөлімі: '+Ar+' : '+par(Fs(w))+' = '+Fs(prev)+'. '; for(let k=n-1;k>=0;k--){const l=L[k];ex+='Келесі қабат: '+l.c+' : (…) = '+Fs(l.p*(l.v-l.q))+', сонда (…) = '+Fs(l.prev)+'. ';} ex+=(IN.s==='x'?'Жауабы: x = '+Fs(K)+'.':'Соңында '+IN.s+' = '+Fs(v0)+', бұдан x = '+Fs(K)+'.'); Z.ex=ex; if([Z.o0,Z.o1,Z.o2,Z.o3,Z.ex,Z.eq,Z.K].some(s=>/NaN|undefined|Infinity/.test(s)))return Z; Z.ok=true; return Z;})(); return RES;})()",
+  "U": "'('+nn+'/x)'"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз:\n{Z.eq}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "Z.x"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "Z.mx.v",
+     "msg": "{Z.mx.msg}"
+    }
+   ],
+   "explain": "{Z.ex}"
+  },
+  {
+   "type": "choice",
+   "text": "x-тің мәнін табыңыз:\n{Z.eq}",
+   "answer": "Z.x",
+   "distractors": [
+    "Z.d0",
+    "Z.d1",
+    "Z.d2"
+   ],
+   "hints": [
+    "{Z.g0}",
+    "{Z.g1}",
+    "{Z.g2}"
+   ],
+   "explain": "{Z.ex}"
+  },
+  {
+   "type": "number",
+   "text": "Теңдеуді сырттан ішке қарай ашыңыз. {U} бөлшегінің мәні неге тең?\n{Z.eq}",
+   "fields": [
+    {
+     "answer": "nn/X0"
+    }
+   ],
+   "explain": "{Z.ex}"
+  }
+ ]
+}

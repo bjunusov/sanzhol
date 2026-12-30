@@ -1,0 +1,211 @@
+{
+ "id": "za08-4",
+ "title": "Бөлшектерді азайту және теріс алымы бар жүйені шешу",
+ "source": "Теңдеулер мен теңсіздіктер жүйесі (za08-4)",
+ "params": {
+  "x0": {
+   "int": [
+    -10,
+    10
+   ]
+  },
+  "y0": {
+   "int": [
+    -10,
+    10
+   ]
+  },
+  "a1": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    -1
+   ]
+  },
+  "b1": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    -1,
+    -2,
+    -3
+   ]
+  },
+  "c1": {
+   "pick": [
+    1,
+    1,
+    2,
+    3
+   ]
+  },
+  "d1": {
+   "pick": [
+    1,
+    2,
+    3,
+    -1,
+    -2,
+    -3
+   ]
+  },
+  "p1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "q1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "o1": {
+   "pick": [
+    -1
+   ]
+  },
+  "a2": {
+   "pick": [
+    1,
+    2,
+    3,
+    -1
+   ]
+  },
+  "b2": {
+   "pick": [
+    1,
+    2,
+    3,
+    -1,
+    -2,
+    -3
+   ]
+  },
+  "c2": {
+   "pick": [
+    1,
+    1,
+    2,
+    3
+   ]
+  },
+  "d2": {
+   "pick": [
+    1,
+    2,
+    3,
+    -1,
+    -2,
+    -3
+   ]
+  },
+  "p2": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "q2": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "o2": {
+   "pick": [
+    -1,
+    -1,
+    1
+   ]
+  },
+  "s1": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "s2": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "ask": {
+   "pick": [
+    1,
+    -1
+   ]
+  }
+ },
+ "where": [
+  "((P)=>{const {x0,y0,a1,b1,c1,d1,p1,q1,o1,a2,b2,c2,d2,p2,q2,o2,s1,s2,ask}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;if(p1===q1||p2===q2)return null;const make=(a,b,p,c,d,q,o)=>{const L=LCM(p,q),m=L/p,n=L/q;const A=m*a+o*n*c,B=m*b+o*n*d;const rn=A*x0+B*y0,g=G(rn,L);if(rn===0||L/g>12||Math.abs(rn/L)>12)return null;const r=FR(rn,L);return {A,B,C:rn,L,r,wB:m*b-o*n*d,wC:rn/L,eq:'('+LIN([[a,'x'],[b,'y']])+'/'+p+')'+(o<0?'−':'+')+'('+LIN([[c,'x'],[d,'y']])+'/'+q+')='+r}};const E=make(a1,b1,p1,c1,d1,q1,o1),F=make(a2,b2,p2,c2,d2,q2,o2);if(!E||!F||!E.A||!E.B||!F.A||!F.B)return null;if(E.A*F.B-F.A*E.B===0)return null;const red=(t)=>{const g=G(G(t.A,t.B),t.C);return [t.A/g,t.B/g,t.C/g]};const u=red(E),w=red(F);if([u[0],u[1],w[0],w[1]].some(z=>Math.abs(z)>9))return null;const V=GRID(x0,y0,u,w,s1,s2);if(!V||!INBOX(V,-10,10))return null;const val=x0+ask*y0;if(val<=0)return null;if(V.some(q=>q[0]+ask*q[1]<=0))return null;const lin=(A,B,C)=>LIN([[A,'x'],[B,'y']])+'='+M(C);if(E.wB===0||E.wB===E.B||E.wC===E.C)return null;const eqs=[lin(E.A,E.B,E.C),lin(E.A,E.wB,E.C),E.wC%1===0?lin(E.A,E.B,E.wC):LIN([[E.A,'x'],[E.B,'y']])+'='+E.r,E.wC%1===0?lin(E.A,E.wB,E.wC):LIN([[E.A,'x'],[E.wB,'y']])+'='+E.r];if(!DIST(eqs))return null;const det=E.A*F.B-F.A*E.B;const wx=(E.C*F.wB-F.C*E.wB)/(E.A*F.wB-F.A*E.wB),wy=(E.A*F.C-F.A*E.C)/(E.A*F.wB-F.A*E.wB);const bad=Number.isFinite(wx+ask*wy)?wx+ask*wy:-999;return {e1:E.eq,e2:F.eq,l1:lin(u[0],u[1],u[2]),l2:lin(w[0],w[1],w[2]),L1:E.L,x:M(x0),y:M(y0),v:val,bad:bad===val?-999:bad,swap:x0-ask*y0,op:ask>0?'+':'−',o0:PR(V[0]),o1:PR(V[1]),o2:PR(V[2]),o3:PR(V[3]),q0:eqs[0],q1:eqs[1],q2:eqs[2],q3:eqs[3]};})({x0,y0,a1,b1,c1,d1,p1,q1,o1,a2,b2,c2,d2,p2,q2,o2,s1,s2,ask})!==null"
+ ],
+ "derive": {
+  "R": "((P)=>{const {x0,y0,a1,b1,c1,d1,p1,q1,o1,a2,b2,c2,d2,p2,q2,o2,s1,s2,ask}=P;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};const LCM=(a,b)=>a*b/G(a,b);const M=(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',');const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d);n/=g;d/=g;return d===1?M(n):(n<0?'−':'')+'('+Math.abs(n)+'/'+d+')'};const LIN=(t)=>{let s='';for(const [c,v] of t){if(c===0)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+(a===1&&v?'':M(a))+v}return s||'0'};const PR=(q)=>'('+M(q[0])+'; '+M(q[1])+')';const NZ=(a,b,c)=>{for(let s=1;s<=600;s++){const t=[a*s,b*s,c*s];if(t.every(z=>Math.abs(z-Math.round(z))<1e-7)){const r=t.map(Math.round);const g=G(G(r[0],r[1]),r[2]);const sg=r[0]<0?-1:1;return r.map(z=>sg*z/g)}}return null};const GRID=(x,y,e1,e2,s1,s2)=>{const g1=G(e1[0],e1[1]),g2=G(e2[0],e2[1]);const u=[s1*e1[1]/g1,-s1*e1[0]/g1],w=[s2*e2[1]/g2,-s2*e2[0]/g2];if(u[0]*w[1]-u[1]*w[0]===0)return null;return [[x,y],[x+u[0],y+u[1]],[x+w[0],y+w[1]],[x+u[0]+w[0],y+u[1]+w[1]]]};const INBOX=(V,lo,hi)=>V.every(q=>q.every(z=>z>=lo&&z<=hi));const DIST=(a)=>new Set(a).size===a.length;if(p1===q1||p2===q2)return null;const make=(a,b,p,c,d,q,o)=>{const L=LCM(p,q),m=L/p,n=L/q;const A=m*a+o*n*c,B=m*b+o*n*d;const rn=A*x0+B*y0,g=G(rn,L);if(rn===0||L/g>12||Math.abs(rn/L)>12)return null;const r=FR(rn,L);return {A,B,C:rn,L,r,wB:m*b-o*n*d,wC:rn/L,eq:'('+LIN([[a,'x'],[b,'y']])+'/'+p+')'+(o<0?'−':'+')+'('+LIN([[c,'x'],[d,'y']])+'/'+q+')='+r}};const E=make(a1,b1,p1,c1,d1,q1,o1),F=make(a2,b2,p2,c2,d2,q2,o2);if(!E||!F||!E.A||!E.B||!F.A||!F.B)return null;if(E.A*F.B-F.A*E.B===0)return null;const red=(t)=>{const g=G(G(t.A,t.B),t.C);return [t.A/g,t.B/g,t.C/g]};const u=red(E),w=red(F);if([u[0],u[1],w[0],w[1]].some(z=>Math.abs(z)>9))return null;const V=GRID(x0,y0,u,w,s1,s2);if(!V||!INBOX(V,-10,10))return null;const val=x0+ask*y0;if(val<=0)return null;if(V.some(q=>q[0]+ask*q[1]<=0))return null;const lin=(A,B,C)=>LIN([[A,'x'],[B,'y']])+'='+M(C);if(E.wB===0||E.wB===E.B||E.wC===E.C)return null;const eqs=[lin(E.A,E.B,E.C),lin(E.A,E.wB,E.C),E.wC%1===0?lin(E.A,E.B,E.wC):LIN([[E.A,'x'],[E.B,'y']])+'='+E.r,E.wC%1===0?lin(E.A,E.wB,E.wC):LIN([[E.A,'x'],[E.wB,'y']])+'='+E.r];if(!DIST(eqs))return null;const det=E.A*F.B-F.A*E.B;const wx=(E.C*F.wB-F.C*E.wB)/(E.A*F.wB-F.A*E.wB),wy=(E.A*F.C-F.A*E.C)/(E.A*F.wB-F.A*E.wB);const bad=Number.isFinite(wx+ask*wy)?wx+ask*wy:-999;return {a1:u,a2:w,e1:E.eq,e2:F.eq,l1:lin(u[0],u[1],u[2]),l2:lin(w[0],w[1],w[2]),L1:E.L,x:M(x0),y:M(y0),v:val,bad:bad===val?-999:bad,swap:x0-ask*y0,op:ask>0?'+':'−',o0:PR(V[0]),o1:PR(V[1]),o2:PR(V[2]),o3:PR(V[3]),q0:eqs[0],q1:eqs[1],q2:eqs[2],q3:eqs[3]};})({x0,y0,a1,b1,c1,d1,p1,q1,o1,a2,b2,c2,d2,p2,q2,o2,s1,s2,ask})",
+  "L": "(function lib(){\n const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n const M=\"−\";\n const N=v=>(v<0?M:\"\")+String(Math.round(Math.abs(v)*100)/100).replace(\".\",\",\");\n const R=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;return d===1?N(n):(n<0?M:\"\")+\"(\"+Math.abs(n)+\"/\"+d+\")\"};\n const term=(c,v)=>!c?\"\":v===\"\"?N(c):(c<0?M:\"\")+(Math.abs(c)===1?\"\":N(Math.abs(c)))+v;\n const join=a=>a.filter(s=>s).reduce((s,t)=>s+(s&&t[0]!==M?\"+\":\"\")+t,\"\")||\"0\";\n const lin=(...p)=>join(p.map(t=>term(t[0],t[1])));\n const br=(k,s)=>(k<0?M:\"\")+(Math.abs(k)===1?\"\":Math.abs(k))+\"(\"+s+\")\";\n const eq=(a,b,c)=>lin([a,\"x\"],[b,\"y\"])+\"=\"+N(c);\n const sol=(l1,l2)=>{let D=l1[0]*l2[1]-l2[0]*l1[1],x=l1[2]*l2[1]-l2[2]*l1[1],y=l1[0]*l2[2]-l2[0]*l1[2];\n  const k=[D,x,y].every(v=>Math.abs(v-Math.round(v))<1e-9)?1:100;D=Math.round(D*k);x=Math.round(x*k);y=Math.round(y*k);\n  if(D<0){D=-D;x=-x;y=-y}const g=G(G(x,y),D)||1;return{xn:x/g,yn:y/g,D:D/g,x:x/D,y:y/D}};\n const pair=(x,y,D)=>\"(\"+R(x,D)+\"; \"+R(y,D)+\")\";\n // four answer pairs: the key first; wrong pairs either form a 2x2 grid or satisfy one of the equations\n const opts=(l1,l2,m,t1,t2,u,v)=>{const s=sol(l1,l2),X=s.xn,Y=s.yn,D=s.D;\n  const on=(l,t)=>{let a=Math.round(l[0]*100),b=Math.round(l[1]*100);const g=G(a,b)||1;a/=g;b/=g;return Math.max(Math.abs(a),Math.abs(b))>9?null:[X+t*b,Y-t*a]};\n  const p1=on(l1,t1),p2=on(l2,t2);let w;\n  if(m<2||!p1||!p2||[...l1.slice(0,2),...l2.slice(0,2)].includes(0)){const x2=u===0?-X:X+u,y2=v===0?-Y:Y+v;w=[[x2,Y],[X,y2],[x2,y2]]}\n  else w=[p1,p2,[[X,p1[1]],[p2[0],Y],[X,-Y],[Y,X]][m-2]];\n  const all=[[X,Y],...w];const on1=(l,p)=>Math.abs(l[0]*p[0]+l[1]*p[1]-l[2]*D)<1e-7;\n  const h=all.map((p,i)=>!i?\"\":on1(l1,p)?\"Бұл жұп тек бірінші теңдеуді қанағаттандырады. Екіншісіне де қойып тексеріңіз.\":on1(l2,p)?\"Бұл жұп тек екінші теңдеуді қанағаттандырады. Біріншісіне де қойып тексеріңіз.\":p[0]===Y&&p[1]===X?\"x пен y мәндерінің орны ауысып кеткен.\":\"Жұпты екі теңдеуге де қойып тексеріңіз.\");\n  return{o:all.map(p=>pair(p[0],p[1],D)),h,key:pair(X,Y,D),x:R(X,D),y:R(Y,D),ok:D<=40&&Math.abs(X/D)<=60&&Math.abs(Y/D)<=60}};\n // rewritten equation: 2x2 grid of (right/wrong left side) x (right/wrong constant)\n const grid=(A,B,C,Bw,Cw)=>({o:[eq(A,B,C),eq(A,Bw,C),eq(A,B,Cw),eq(A,Bw,Cw)],ok:A!==0&&B!==0&&Bw!==0&&Bw!==B&&Cw!==C});\n const sg=v=>v<0?M:\"+\";\n return{G,N,R,term,join,lin,br,eq,sol,pair,opts,grid,sg,M};\n})()",
+  "X": "(()=>{\n const R=L.R,N=L.N,T=L.term,G=L.G;\n const val=(l1,l2)=>{const s=L.sol(l1,l2);return{x:R(s.xn,s.D),y:R(s.yn,s.D),p:L.pair(s.xn,s.yn,s.D)}};\n const ex=(l1,l2)=>{const s=val(l1,l2),l=[l1,l2];\n  for(let i=0;i<2;i++){const z=l[i][0]===0?0:l[i][1]===0?1:-1;if(z<0)continue;const v=z===0?'y':'x',u=z===0?'x':'y';\n   return (i+1)+'-теңдеуден '+v+'='+s[v]+'. Осы мәнді '+(2-i)+'-теңдеуге қойсақ, '+u+'='+s[u]+'. Жауабы: '+s.p+'.'}\n  const lcm=k=>Math.abs(l1[k]*l2[k])/G(l1[k],l2[k]);\n  const k=lcm(0)<=lcm(1)?0:1,v=k?'y':'x',u=k?'x':'y',o=1-k,k1=l1[k],k2=l2[k],M=lcm(k),m1=M/Math.abs(k1),m2=M/Math.abs(k2),sg=k1*k2>0?-1:1;\n  const rc=m1*l1[o]+sg*m2*l2[o],rr=m1*l1[2]+sg*m2*l2[2];\n  const mul=(m,i)=>m===1?'':i+'-теңдеудің екі жағын да '+m+' санына көбейтеміз. ';\n  return mul(m1,1)+mul(m2,2)+(sg<0?'Бірінші теңдеуден екіншісін мүшелеп азайтамыз':'Теңдеулерді мүшелеп қосамыз')+': '+T(rc,u)+'='+N(rr)+(rc===1?'':', бұдан '+u+'='+s[u])+'. Осы мәнді 1-теңдеуге қойсақ, '+v+'='+s[v]+'. Жауабы: '+s.p+'.'};\n const cf=(n,d,v)=>{const c=R(n,d);return (c==='1'?'':c==='−1'?'−':c)+v};\n const sub=(l1,l2,n,V,K,J,pn,pd,q,c)=>{const s=val(l1,l2),rhs=L.join([cf(pn,pd,V),q?N(q):'']),cn=K*pd+J*pn,right=c-J*q;\n  const res=cf(cn,pd,V)+'='+N(right);\n  return n+' орнына өрнекті қоямыз: '+L.join([T(K,V),L.br(J,rhs)])+'='+N(c)+'. Ықшамдасақ: '+res+(res===V+'='+s[V]?'':', бұдан '+V+'='+s[V])+'. Өрнекке қойсақ, '+n+'='+s[n]+'. Жауабы: '+s.p+'.'};\n return{ex,sub}})()",
+  "EXR": "X.ex(R.a1,R.a2)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Жүйені шешіңіз:\n{R.e1}\n{R.e2}\nЖауабы (x; y) түрінде.",
+   "options": [
+    "{R.o0}",
+    "{R.o1}",
+    "{R.o2}",
+    "{R.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Ортақ бөлімге көбейтіп, алдында минус тұрған алымның барлық мүшесінің таңбасын өзгертеміз: {R.l1} және {R.l2}. {EXR}",
+   "hints": [
+    "",
+    "Бұл жұп тек бірінші теңдеуді қанағаттандырады. Екінші теңдеуге де қойып тексеріңіз.",
+    "Бұл жұп тек екінші теңдеуді қанағаттандырады. Бірінші теңдеуге де қойып тексеріңіз.",
+    "Бұл жұп теңдеулерді қанағаттандырмайды. Мәндерді орнына қойып тексеріңіз."
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Жүйені шешіңіз:\n{R.e1}\n{R.e2}\nx{R.op}y мәнін табыңыз.",
+   "fields": [
+    {
+     "label": "x{R.op}y =",
+     "answer": "R.v"
+    }
+   ],
+   "explain": "Бөлімнен құтылсақ: {R.l1} және {R.l2}. {EXR} Сонда x{R.op}y={R.v}.",
+   "mistakes": [
+    {
+     "answer": "R.bad",
+     "msg": "Бөлшек алдындағы минус алымның екінші мүшесіне де таралады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{R.e1}\nОсы теңдеудің екі жағын {R.L1} санына көбейтіп, ықшамдағанда қандай теңдеу шығады?",
+   "options": [
+    "{R.q0}",
+    "{R.q1}",
+    "{R.q2}",
+    "{R.q3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{R.L1} санына көбейтіп, жақшаны таңбасымен ашамыз: {R.q0}.",
+   "hints": [
+    "",
+    "Бөлшек алдындағы минус алымның екі мүшесіне де таралады.",
+    "Теңдеудің оң жағын да сол санға көбейту керек.",
+    "Минусты бүкіл алымға таратып, оң жағын да көбейтіңіз."
+   ]
+  }
+ ]
+}
