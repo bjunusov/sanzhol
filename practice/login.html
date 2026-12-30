@@ -29,7 +29,7 @@
   const show = (m) => { // after login: save group into the profile so teachers see the right group, then go home
     const p = JSON.parse(localStorage.getItem("sanzhol.profile") || "{}"); p.g = m.group; if (m.name) p.n = m.name; p.cloud = { u: m.username, num: m.num };
     localStorage.setItem("sanzhol.profile", JSON.stringify(p)); if (m.name) localStorage.setItem("sanzhol.name", m.name);
-    app.innerHTML = `<h1>🦅 Сәлем!</h1><div class="me"><b>${m.name ? m.name.replace(/</g, "&lt;") : "Оқушы № " + m.num}</b><br>${m.group.replace(/</g, "&lt;")} тобы · ${m.school.replace(/</g, "&lt;")}</div><p class="sub">Сен жүйеге кірдің. Топ аты сақталды — мұғалім нәтижеңді дұрыс топта көреді.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="./">Жаттығуға өту</a><button class="btn alt" id="out" style="margin-top:10px">Шығу</button>`;
+    app.innerHTML = `<h1>🦅 Сәлем!</h1><div class="me"><b>${m.name ? m.name.replace(/</g, "&lt;") : "Оқушы № " + m.num}</b><br>${m.group.replace(/</g, "&lt;")} тобы · ${m.school.replace(/</g, "&lt;")}</div><p class="sub">Сен жүйеге кірдің. Топ аты сақталды — мұғалім нәтижеңді дұрыс топта көреді.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="./">Жаттығуға өту</a><button class="btn alt" id="out" style="margin-top:10px">Шығу</button> <a href="settings.html" class="btn alt" style="text-decoration:none;display:inline-block;margin-top:10px">⚙️ Баптаулар</a>`;
     $("#out").onclick = () => { A.signOut(); location.reload(); };
   };
   async function form(mode) {
@@ -61,7 +61,10 @@
   (async () => {
     if (!A.ok) { app.innerHTML = "<p>Бұл бет әзірге қолжетімсіз.</p>"; return; }
     if (A.signedIn()) { try { const m = await A.rpc("stu_me"); if (m) return show(m); } catch (e) {} }
-    form("new");
+    // a printed QR card opens this page as login.html#u=<login>&c=<code>: fill both in, the student only invents a password
+    const q = new URLSearchParams(location.hash.slice(1)), qu = q.get("u"), qc = q.get("c");
+    await form("new");
+    if (qu) { $("#u").value = qu; if (qc && $("#c")) $("#c").value = qc; history.replaceState(null, "", "login.html"); setTimeout(() => $("#p").focus(), 50); }
   })();
 })();
 </script>

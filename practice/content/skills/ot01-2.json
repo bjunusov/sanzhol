@@ -1,0 +1,438 @@
+{
+ "id": "ot01-2",
+ "title": "Бүтін сан не шама бойынша бөліктердің айырмасын табу",
+ "source": "ot01-2 (Бүтін сан не шама бойынша бөліктердің айырмасын табу)",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "a": 1,
+     "b": 2
+    },
+    {
+     "a": 1,
+     "b": 3
+    },
+    {
+     "a": 1,
+     "b": 4
+    },
+    {
+     "a": 1,
+     "b": 5
+    },
+    {
+     "a": 1,
+     "b": 6
+    },
+    {
+     "a": 1,
+     "b": 7
+    },
+    {
+     "a": 1,
+     "b": 8
+    },
+    {
+     "a": 1,
+     "b": 9
+    },
+    {
+     "a": 1,
+     "b": 10
+    },
+    {
+     "a": 1,
+     "b": 11
+    },
+    {
+     "a": 2,
+     "b": 3
+    },
+    {
+     "a": 2,
+     "b": 5
+    },
+    {
+     "a": 2,
+     "b": 7
+    },
+    {
+     "a": 2,
+     "b": 9
+    },
+    {
+     "a": 2,
+     "b": 11
+    },
+    {
+     "a": 3,
+     "b": 4
+    },
+    {
+     "a": 3,
+     "b": 5
+    },
+    {
+     "a": 3,
+     "b": 7
+    },
+    {
+     "a": 3,
+     "b": 8
+    },
+    {
+     "a": 3,
+     "b": 10
+    },
+    {
+     "a": 3,
+     "b": 11
+    },
+    {
+     "a": 4,
+     "b": 5
+    },
+    {
+     "a": 4,
+     "b": 7
+    },
+    {
+     "a": 4,
+     "b": 9
+    },
+    {
+     "a": 4,
+     "b": 11
+    },
+    {
+     "a": 5,
+     "b": 6
+    },
+    {
+     "a": 5,
+     "b": 7
+    },
+    {
+     "a": 5,
+     "b": 8
+    },
+    {
+     "a": 5,
+     "b": 9
+    },
+    {
+     "a": 5,
+     "b": 11
+    },
+    {
+     "a": 6,
+     "b": 7
+    },
+    {
+     "a": 6,
+     "b": 11
+    },
+    {
+     "a": 7,
+     "b": 8
+    },
+    {
+     "a": 7,
+     "b": 9
+    },
+    {
+     "a": 7,
+     "b": 10
+    },
+    {
+     "a": 7,
+     "b": 11
+    },
+    {
+     "a": 8,
+     "b": 9
+    },
+    {
+     "a": 8,
+     "b": 11
+    },
+    {
+     "a": 9,
+     "b": 10
+    },
+    {
+     "a": 9,
+     "b": 11
+    },
+    {
+     "a": 10,
+     "b": 11
+    }
+   ]
+  },
+  "k": {
+   "int": [
+    3,
+    40
+   ]
+  },
+  "km": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "kgk": {
+   "pick": [
+    100,
+    150,
+    200,
+    250,
+    300,
+    50,
+    120
+   ]
+  },
+  "dr": {
+   "pick": [
+    {
+     "a": 3.5,
+     "b": 4.5
+    },
+    {
+     "a": 2.5,
+     "b": 5.5
+    },
+    {
+     "a": 1.5,
+     "b": 2.5
+    },
+    {
+     "a": 4.5,
+     "b": 5.5
+    },
+    {
+     "a": 2.5,
+     "b": 3.5
+    },
+    {
+     "a": 1.5,
+     "b": 4.5
+    },
+    {
+     "a": 3.5,
+     "b": 6.5
+    },
+    {
+     "a": 0.5,
+     "b": 3.5
+    }
+   ]
+  },
+  "kd": {
+   "int": [
+    2,
+    18
+   ]
+  }
+ },
+ "where": [
+  "(t.a+t.b)*k<=1000",
+  "(t.a+t.b)*km<=180",
+  "(t.a+t.b)*km>=30",
+  "(t.a+t.b)*km%5===0",
+  "(t.a+t.b)*kgk%500===0",
+  "(t.a+t.b)*kgk<=6000",
+  "(dr.a+dr.b)*kd/2<=120"
+ ],
+ "derive": {
+  "a": "t.a",
+  "b": "t.b",
+  "ss": "a+b",
+  "T": "ss*k",
+  "D": "(b-a)*k",
+  "Mn": "ss*km",
+  "hr": "Mn<60?Mn+' минут':(Mn%60?Math.floor(Mn/60)+' сағат '+Mn%60+' минут':Mn/60+' сағат')",
+  "Dm": "(b-a)*km",
+  "h100": "Math.floor(Mn/60)*100+Mn%60",
+  "gm": "ss*kgk",
+  "kg": "gm/1000",
+  "Dg": "(b-a)*kgk",
+  "da": "dr.a",
+  "db": "dr.b",
+  "Td": "Math.round(((dr.a+dr.b)*kd/2)*100)/100",
+  "ud": "Math.round((kd/2)*100)/100",
+  "Dd": "Math.round(((dr.b-dr.a)*kd/2)*100)/100"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "{T} санын {a} : {b} қатынасында екі санға бөлді. Үлкені кішісінен қаншаға артық?",
+   "answer": "D",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((T/(b-a))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b-a)"
+   ],
+   "hints": [
+    "Бұл — үлкен бөлік, айырманы тап.",
+    "Бұл — кіші бөлік, айырманы тап.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "Бүтінді бөліктердің қосындысына бөлу керек.",
+    "Бөліктердің айырмасын бір бөліктің мәніне көбейт."
+   ],
+   "explain": "1 бөлік = {T} : {ss} = {k}. Айырма: ({b} − {a}) · {k} = {D}."
+  },
+  {
+   "type": "choice",
+   "text": "Ұзындығы {T} м арқанды {a} : {b} қатынасында екіге бөлді. Ұзын бөлігі қысқасынан неше метр артық?",
+   "answer": "D",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((T/(b-a))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b-a)"
+   ],
+   "hints": [
+    "Бұл — үлкен бөлік, айырманы тап.",
+    "Бұл — кіші бөлік, айырманы тап.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "Бүтінді бөліктердің қосындысына бөлу керек.",
+    "Бөліктердің айырмасын бір бөліктің мәніне көбейт."
+   ],
+   "explain": "1 бөлік = {T} : {ss} = {k}. Айырма: ({b} − {a}) · {k} = {D}.",
+   "unit": "м"
+  },
+  {
+   "type": "choice",
+   "text": "Екі кітап сөресінде барлығы {T} кітап бар. Олардағы кітап сандарының қатынасы {a} : {b}. Бір сөреде екіншісінен неше кітап артық?",
+   "answer": "D",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((T/(b-a))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b-a)"
+   ],
+   "hints": [
+    "Бұл — үлкен бөлік, айырманы тап.",
+    "Бұл — кіші бөлік, айырманы тап.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "Бүтінді бөліктердің қосындысына бөлу керек.",
+    "Бөліктердің айырмасын бір бөліктің мәніне көбейт."
+   ],
+   "explain": "1 бөлік = {T} : {ss} = {k}. Айырма: ({b} − {a}) · {k} = {D}."
+  },
+  {
+   "type": "choice",
+   "text": "Ағайынды екі бала {T} теңгені {a} : {b} қатынасында бөлді. Біреуі екіншісінен неше теңге артық алды?",
+   "answer": "D",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a*k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(k)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((T/(b-a))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b-a)"
+   ],
+   "hints": [
+    "Бұл — үлкен бөлік, айырманы тап.",
+    "Бұл — кіші бөлік, айырманы тап.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "Бүтінді бөліктердің қосындысына бөлу керек.",
+    "Бөліктердің айырмасын бір бөліктің мәніне көбейт."
+   ],
+   "explain": "1 бөлік = {T} : {ss} = {k}. Айырма: ({b} − {a}) · {k} = {D}.",
+   "unit": "теңге"
+  },
+  {
+   "type": "number",
+   "text": "{T} санын {a} : {b} қатынасында екі санға бөлді. Шыққан сандардың айырмасын табыңыз.",
+   "fields": [
+    {
+     "label": "",
+     "answer": "D"
+    }
+   ],
+   "explain": "1 бөлік = {T} : {ss} = {k}. Айырма: ({b} − {a}) · {k} = {D}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b*k",
+     "msg": "Бұл — үлкен сан, айырманы тап."
+    },
+    {
+     "field": 0,
+     "answer": "k",
+     "msg": "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт."
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "text": "Оқушы үй тапсырмасына {hr} жұмсады. Қазақ тілі мен математикаға кеткен уақыттың қатынасы {a} : {b}. Математикаға қазақ тіліне қарағанда неше минут артық кетті?",
+   "answer": "Dm",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*km)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a*km)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(km)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((h100*(b-a)/(a+b))*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b-a)"
+   ],
+   "hints": [
+    "Бұл — математикаға кеткен бүкіл уақыт.",
+    "Бұл — қазақ тіліне кеткен уақыт.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "1 сағатта 100 емес, 60 минут бар.",
+    ""
+   ],
+   "explain": "{hr} = {Mn} мин. 1 бөлік = {Mn} : {ss} = {km} мин. Айырма: {Dm} мин.",
+   "unit": "мин"
+  },
+  {
+   "type": "choice",
+   "text": "{kg} кг тосап қайнату үшін шие мен қантты {b} : {a} қатынасында алады. Шиемен салыстырғанда қант неше грамм аз алынады?",
+   "answer": "Dg",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(a*kgk)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(b*kgk)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(kgk)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Dg/10)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Dg*10)"
+   ],
+   "hints": [
+    "Бұл — қанттың массасы.",
+    "Бұл — шиенің массасы.",
+    "Бұл — бір бөліктің мәні, енді оны керекті бөлік санына көбейт.",
+    "1 кг-да 1000 г бар.",
+    "1 кг-да 1000 г бар."
+   ],
+   "explain": "{kg} кг = {gm} г. 1 бөлік = {gm} : {ss} = {kgk} г. Айырма: {Dg} г.",
+   "unit": "г"
+  },
+  {
+   "type": "choice",
+   "text": "Қорытпада қалайы мен мырыш {da} : {db} қатынасында алынған. {Td} кг қорытпада мырыш қалайыдан неше кг артық?",
+   "answer": "Dd",
+   "distractors": [
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((db*kd/2)*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((da*kd/2)*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Math.round((kd/2)*100)/100)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(db-da)",
+    "(function(v){return v<1||Math.abs(v*4-Math.round(v*4))<1e-6||Math.abs(v*10-Math.round(v*10))<1e-6?v:Math.round(v)})(Dd*2)"
+   ],
+   "hints": [
+    "Бұл — мырыштың массасы.",
+    "Бұл — қалайының массасы.",
+    "",
+    "Қатынас мүшелерінің айырмасы килограмм емес.",
+    ""
+   ],
+   "explain": "1 бөлік = {Td} : ({da} + {db}) = {ud} кг. Айырма: ({db} − {da}) · {ud} = {Dd} кг.",
+   "unit": "кг"
+  }
+ ]
+}
