@@ -116,7 +116,7 @@ async function route() {
     if (page === "challenge") return challengePage(index, a);
     if (page === "boss") return bossRun(index, a);
     if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
-    homePage(index); annBox(); return;
+    homePage(index); annBox(); wgBox(); return;
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
   }
@@ -726,6 +726,40 @@ function bindChest() {
     addXP(30); b.outerHTML = `<div class="sub" style="font-size:18px">🎁 Қазынадан: <b>+30 XP</b> және стикер <span style="font-size:36px">${st}</span></div>`;
   };
 }
+// ---- My weekly goal: the student picks one goal for the week (right answers / new mastered skills / practice days); reaching it gives XP and a sticker;
+// weeks in a row with a reached goal give bigger rewards. Stored only on the device (store "sanzhol.wgoal"), nothing is sent to the cloud.
+const WG_TYPES = { r: { icon: "✅", name: "дұрыс жауап", opts: [30, 60, 100] }, m: { icon: "🏅", name: "дағды игеру", opts: [1, 2, 3] }, d: { icon: "📅", name: "жаттығу күні", opts: [3, 5, 7] } };
+const WG_MILE = { 2: 50, 4: 100, 8: 200, 12: 300 }; // consecutive reached weeks -> bonus XP
+const weekKey = (d = new Date()) => dayKey(new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5)); // Monday of that week (UTC, like dayKey)
+function wgProgress(g) { return g.t === "r" ? Math.max(0, stats.right - g.b.r) : g.t === "m" ? Math.max(0, mastered() - g.b.m) : [...allDays()].filter((x) => x >= g.wk).length; }
+function wgState() { // current goal, carried into a new week with fresh baselines; null if the student never chose one
+  let g = store.get("sanzhol.wgoal", null); if (!g) return null;
+  const wk = weekKey(); if (g.wk !== wk) { g = { wk, t: g.t, n: g.n, b: { r: stats.right, m: mastered() }, done: false, hist: (g.hist || []).slice(-30) }; store.set("sanzhol.wgoal", g); }
+  return g;
+}
+function wgStreak(g) { const hist = new Set(g.hist || []); let n = 0, d = new Date(); if (!g.done) d = new Date(d.getTime() - 7 * 864e5); for (;;) { const k = weekKey(d); if (hist.has(k) || (g.done && k === g.wk)) n++; else break; d = new Date(d.getTime() - 7 * 864e5); } return n; }
+function wgSet(t, n) { const old = store.get("sanzhol.wgoal", null) || {}; store.set("sanzhol.wgoal", { wk: weekKey(), t, n, b: { r: stats.right, m: mastered() }, done: false, hist: old.hist || [] }); }
+function wgCheck() { // called after every answer / review; gives the reward once per week
+  const g = wgState(); if (!g || g.done || wgProgress(g) < g.n) return;
+  g.done = true; g.hist = [...new Set([...(g.hist || []), g.wk])]; store.set("sanzhol.wgoal", g);
+  const have = store.get("sanzhol.stickers", []), left = STICKERS.filter((x) => !have.includes(x)), st = (left.length ? left : STICKERS)[Math.floor(Math.random() * (left.length || STICKERS.length))];
+  if (!have.includes(st)) { have.push(st); store.set("sanzhol.stickers", have); }
+  const run = wgStreak(g), bonus = WG_MILE[run] || 0; addXP(40 + bonus);
+  toast(`🎯 <b>Апталық мақсат орындалды!</b> +${40 + bonus} XP ${st}${run >= 2 ? `<br>🔥 ${run} апта қатарынан!` : ""}`);
+}
+function wgBox() {
+  const b = document.querySelector(".bub"); if (!b || document.getElementById("wgbox")) return;
+  let pick = false; const box = document.createElement("div"); box.id = "wgbox"; b.insertAdjacentElement("afterend", box);
+  const draw = () => {
+    const g = wgState();
+    if (!g || pick) { box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Осы аптаның мақсаты</b></div><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div style="margin:4px 0">${v.icon} ${v.name}: ${v.opts.map((n) => `<button class="btn alt" style="padding:4px 12px;margin:2px" data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</div>`; }
+    else { const T = WG_TYPES[g.t], pr = Math.min(wgProgress(g), g.n), pc = Math.round((100 * pr) / g.n), run = wgStreak(g);
+      box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Апталық мақсат: ${T.icon} ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="btn alt" style="padding:2px 10px;font-size:13px" data-wgx="1">өзгерту</button>`}</div>`; }
+    box.querySelectorAll("[data-wg]").forEach((x) => (x.onclick = () => { const [t, n] = x.dataset.wg.split(":"); wgSet(t, +n); pick = false; draw(); }));
+    box.querySelectorAll("[data-wgx]").forEach((x) => (x.onclick = () => { pick = true; draw(); }));
+  };
+  draw();
+}
 const AVATARS = ["🥚", "🐣", "🐥", "🦊", "🐺", "🦁", "🐯", "🦄", "🐲", "🦅"];
 const goalN = () => store.get("sanzhol.goal", 10);
 const dailyN = () => (store.get("sanzhol.daily", {})[dayKey()] || 0);
@@ -759,7 +793,7 @@ function toast(msg) {
   setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
 }
 function checkBadges() {
-  checkRewards();
+  checkRewards(); wgCheck();
   const got = store.get("sanzhol.badges", {});
   for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
   store.set("sanzhol.badges", got);
