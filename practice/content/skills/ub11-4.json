@@ -1,0 +1,58 @@
+{
+ "id": "ub11-4",
+ "title": "Екі теңдеудің түбірлерінің көбейтіндісін табу",
+ "source": "ub11-4 (Екі теңдеудің түбірлерінің көбейтіндісін табу)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const BAL=(x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const UN=(c,l,step)=>BAL(c,l,N,{step:step||1,lim:40,ok:(v)=>Math.abs(v*100-Math.round(v*100))<1e-7});  const EQ=(f,r)=>{ if(f===1){const k=-R(2,6),a=NZ(-9,9),b=k*(r-a);if(b===0)return EQ(f,r);return {s:N(k)+'('+T([[1,'x'],[-a,'']])+') = '+N(b),w:T([[1,'x'],[-a,'']])+' = '+N(r-a),r}} if(f===2){const a=R(2,8),c=(a+1)*r;return {s:a+'x + x = '+N(c),w:(a+1)+'x = '+N(c),r}} if(f===3){const k=R(2,7),a=R(1,9),b=R(1,9),c=-2*k*r+k*a-k*b;if(c===0||a===b)return EQ(f,r);return {s:'−'+k+'(x − '+a+') − '+k+'(x + '+b+') = '+N(c),w:T([[-2*k,'x'],[k*a-k*b,'']])+' = '+N(c),r}} if(f===4){const a=R(2,9),p=R(1,3)*3+R(1,2),q=p-3*(r+a);return {s:MX(p,3)+' − (y + '+a+') = '+MX(q,3),w:'y + '+a+' = '+MX(p,3)+' − '+(q<0?'('+MX(q,3)+')':MX(q,3))+' = '+N(r+a),r}} if(f===5){const a=R(2,9),p=R(1,3)*3+R(1,2),q=p-3*(r+a);return {s:'−(x + '+a+') + '+MX(p,3)+' = '+MX(q,3),w:'x + '+a+' = '+MX(p,3)+' − '+(q<0?'('+MX(q,3)+')':MX(q,3))+' = '+N(r+a),r}} const n=R(2,5),c=(n%2?(n+1)/2:n/2),l=[];for(let i=n;i>=1;i--)l.push([((n-i)%2?-1:1)*i,'x']);const m=r*c;if(m===0||n<3)return EQ(f,r);const sg=m<0?-1:1; let rest=Math.abs(m);const parts=[];const cnt=R(3,4);if(rest<cnt)return EQ(f,r);for(let i=cnt;i>1;i--){const v=R(1,Math.max(1,rest-i+1));parts.push(v);rest-=v}parts.push(rest); return {s:T(l)+' = '+T(parts.map(v=>[sg*v,''])),w:c+'x = '+N(m),r}};  const pair=(pos)=>{let a,b,r1,r2;const [f1,f2]=SH([1,2,3,4,5,6]);do{r1=NZ(-9,9);r2=NZ(-9,9);if(pos&&r1*r2<0)r2=-r2}while(r1===r2||r1===-r2);a=EQ(f1,r1);b=EQ(f2,r2); return {e1:a.s,e2:b.s,w1:a.w,w2:b.w,r1,r2,s1:N(r1),s2:N(r2),p2:B(r2),S:r1*r2,Ss:N(r1*r2),sum:r1+r2,neg:-(r1+r2)}}; const A=pair(Math.random()<0.5); A.u=UN(A.S,[[-A.S,'Таңбаны тексер: таңбалары бірдей сандардың көбейтіндісі оң, әртүрлісінікі теріс.'],...SH([[A.sum,'Көбейтудің орнына қосылған.'],[A.r1-A.r2,'Көбейтудің орнына азайтылған.'],[A.S+A.r1,''],[A.S-A.r2,'']])]); return {A,B:pair(true)};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{Z.A.e1} және {Z.A.e2} теңдеулерінің түбірлерінің көбейтіндісін табыңыз.",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "Бірінші теңдеу: {Z.A.w1}, түбірі {Z.A.s1}. Екінші теңдеу: {Z.A.w2}, түбірі {Z.A.s2}. Көбейтіндісі: {Z.A.s1} · {Z.A.p2} = {Z.A.Ss}."
+  },
+  {
+   "type": "number",
+   "text": "Теңдеулерді шешіп, түбірлерінің көбейтіндісін табыңыз: {Z.B.e1} және {Z.B.e2}.",
+   "fields": [
+    {
+     "answer": "Z.B.S"
+    }
+   ],
+   "explain": "Бірінші теңдеу: {Z.B.w1}, түбірі {Z.B.s1}. Екінші теңдеу: {Z.B.w2}, түбірі {Z.B.s2}. Көбейтіндісі: {Z.B.S}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.B.sum",
+     "msg": "Көбейтудің орнына қосылған."
+    },
+    {
+     "field": 0,
+     "answer": "Z.B.neg",
+     "msg": "Көбейтудің орнына қосылған, таңбасы да жоғалған."
+    }
+   ]
+  }
+ ]
+}

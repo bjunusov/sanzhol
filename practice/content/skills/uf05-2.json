@@ -1,0 +1,108 @@
+{
+  "id": "uf05-2",
+  "title": "Цифрлардың мәнін қойып, көп таңбалы сандары бар өрнекті есептеу",
+  "source": "uf05-2 (Цифрлардың мәнін қойып, көп таңбалы сандары бар өрнекті есептеу)",
+  "params": {
+    "a": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "b": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "c": {
+      "int": [
+        1,
+        9
+      ]
+    }
+  },
+  "where": [
+    "a!=b&&b!=c&&a!=c",
+    "11*(a+b)>10*c+a",
+    "![\"2,4,8\",\"4,3,2\",\"1,5,7\"].includes([a,b,c].join())"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "ab": "10*a+b",
+    "ba": "10*b+a",
+    "ca": "10*c+a",
+    "ac": "10*a+c",
+    "bc": "10*b+c",
+    "cb": "10*c+b",
+    "v1": "ab+ba-ca",
+    "v2": "ab-(ac-(bc-(ba+ca))+cb)",
+    "e1": "H.s(v2)",
+    "six": "222*(a+b+c)",
+    "s": "a+b+c",
+    "v3": "ab*c-ba",
+    "PK": "(cv,list)=>{const seen=[cv],lo=[],hi=[];list.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).forEach(z=>{const o=z[1];if(seen.some(s=>Math.abs(s-o[0])<1e-9))return;seen.push(o[0]);(o[0]<cv?lo:hi).push({s:o[1],h:o[2]})});const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "w": "PK(v2,[[ab-ac-bc-(ba+ca)-cb,'Жақша алдындағы минус ішіндегі таңбаларды өзгертеді.'],[ab-ac+bc+ba+ca+cb,'Жақшаларды ретімен ашыңыз.'],[-v2,'Соңғы нәтиженің таңбасын тексеріңіз.'],[v2-2*ca,'Жақшаларды ретімен ашыңыз.'],[v2+2*a,''],[v2-2*a,''],[v2+2*bc,'Жақшаларды ретімен ашыңыз.'],[v2-2*cb,'Жақшаларды ретімен ашыңыз.'],[v2+10,''],[v2-10,'']].map(z=>[z[0],H.s(z[0]),z[1]]))",
+    "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "W2": "BK(six,[[111*s,\"Әр цифр әр разрядта екі рет кездеседі.\"],[200*s,\"Ондықтар мен бірліктерді де қосу керек.\"],[six-100*s,\"\"],[six+111,\"\"],[220*s,\"\"],[six-222,\"\"],[six+222,\"\"],[six+100*s,\"\"],[232*s,\"\"]],222)"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "a = {a}, b = {b}, c = {c}. Мұндағы ab, ba, ca — екі таңбалы сандар. ab + ba − ca өрнегінің мәнін табыңыз.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "v1"
+        }
+      ],
+      "explain": "ab = {ab}, ba = {ba}, ca = {ca}. {ab} + {ba} − {ca} = {v1}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "a*b+b*a-c*a",
+          "msg": "ab көбейтінді емес, екі таңбалы сан."
+        },
+        {
+          "field": 0,
+          "answer": "ab+ba+ca",
+          "msg": "Соңғы амал азайту."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "ab − (ac − (bc − (ba + ca)) + cb) өрнегін есептеңіз, мұндағы a = {a}, b = {b}, c = {c} (ab, ac, bc, ba, ca, cb — екі таңбалы сандар).",
+      "options": [
+        "{e1}",
+        "{w.0.s}",
+        "{w.1.s}",
+        "{w.2.s}"
+      ],
+      "answerIndex": "0",
+      "explain": "Алдымен сандарды қоямыз, содан соң ішкі жақшадан бастап есептейміз: {e1}.",
+      "hints": [
+        "",
+        "{w.0.h}",
+        "{w.1.h}",
+        "{w.2.h}"
+      ]
+    },
+    {
+      "type": "choice",
+      "text": "abc + acb + bac + bca + cab + cba қосындысын табыңыз, мұндағы a = {a}, b = {b}, c = {c} (әрқайсысы — үш таңбалы сан).",
+      "answer": "six",
+      "distractors": [
+        "W2[0].v",
+        "W2[1].v",
+        "W2[2].v"
+      ],
+      "explain": "Әр цифр әр разрядта екі рет кездеседі: 222 · ({a} + {b} + {c}) = {six}.",
+      "hints": [
+        "{W2.0.h}",
+        "{W2.1.h}",
+        "{W2.2.h}"
+      ]
+    }
+  ]
+}

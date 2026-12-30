@@ -1,0 +1,90 @@
+{
+ "id": "ub12-1",
+ "title": "Теңдеудің түбірі қай аралықта екенін анықтау",
+ "source": "ub12-1 (Теңдеудің түбірі қай аралықта екенін анықтау)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const UN=(c,l,step)=>{const st=step||1;const f=SH([1,-1,2,-2,3,-3]).map(k=>[N(c+k*st),'']);return U(N(c),l.filter(([v])=>Math.abs(v*100-Math.round(v*100))<1e-7).map(([v,m])=>[N(v),m]).concat(f))};  const iv=(r,v)=>{const k=R(0,3);let p1,p2,p3;const lo=(g)=>Math.ceil(r)-g,hi=(g)=>Math.floor(r)+g; if(k===0){p1=hi(R(1,2));p2=p1+R(2,4);p3=p2+R(2,4)}if(k===1){p1=lo(R(1,3));p2=hi(R(1,3));p3=p2+R(2,4)}if(k===2){p2=lo(R(1,3));p3=hi(R(1,3));p1=p2-R(2,4)}if(k===3){p3=lo(R(1,2));p2=p3-R(2,4);p1=p2-R(2,4)} const o=[v+' ≤ '+N(p1),N(p1)+' < '+v+' ≤ '+N(p2),N(p2)+' < '+v+' ≤ '+N(p3),v+' > '+N(p3)];const h=['Түбірді тауып, шекаралармен салыстыр.','Жақшаны ашқандағы таңбаларды тексер.','Түбірді тауып, шекаралармен салыстыр.','Жақшаны ашқандағы таңбаларды тексер.']; return {o:[o[k],...o.filter((x,i)=>i!==k)],h:['',...h.filter((x,i)=>i!==k)]}};  let r,a,b,c,d,e,k;do{a=R(1,4);b=R(2,5);c=R(2,6);d=R(3,8);e=R(1,6);r=NZ(-8,9);k=c-a-b-d}while(k===0||a===b); const rhs=k*r+e; const A={e:'−'+T([[a,'x']])+' − ('+b+'x − ('+c+'x − ('+d+'x − '+e+'))) = '+N(rhs),w:T([[k,'x'],[e,'']])+' = '+N(rhs),x:N(r),u:iv(r,'x')}; let m,n,p,q,rb,kk,cc,vv;do{m=R(2,4);n=R(2,5);p=R(2,4);q=R(2,4);kk=R(1,3);const s=R(2,4),t=R(1,5);vv=NZ(-9,9); const coef=m*(n-p)-kk*(s-q);cc=coef;rb={s,t,coef,free:-m*n*2+m*p*3+kk*t}}while(cc===0||n===p||q===rb.s); const free=rb.free,rv=vv,right=rb.coef*rv+free; const Bq={e:m+'('+n+'(x − 2) − '+p+'(x − 3)) − '+(kk===1?'':kk)+'('+T([[rb.s,'x'],[-q,'x'],[-rb.t,'']])+') = '+N(right),w:T([[rb.coef,'x'],[free,'']])+' = '+N(right),x:N(rv),u:iv(rv,'x')}; let x0,num,den,dec;do{const g=P([[2,5],[1,5],[3,5],[1,2],[2,1],[3,1],[3,2]]);const s=NZ(-9,9),t=R(2,5),w=NZ(-9,9);num=g[1]*s;den=g[1]*1; const D=g[1]-g[0]*t,Nn=g[1]*s-g[0]*w;if(D===0)continue;x0=Nn/D;if((s===1&&t===2&&w===3&&g[0]===2&&g[1]===5)||Math.abs(x0*10-Math.round(x0*10))>1e-9||Math.abs(x0)>9||t*x0-w===0||x0-s===0)continue; dec={e:'('+T([[1,'x'],[-s,'']])+') : ('+T([[t,'x'],[-w,'']])+') = '+N(g[0]/g[1]),w:(g[1]===1?T([[1,'x'],[-s,'']]):N(g[1])+'('+T([[1,'x'],[-s,'']])+')')+' = '+T([[g[0]*t,'x'],[-g[0]*w,'']]),x:N(x0),u:iv(x0,'x')}}while(!dec); let ca,cb,h,cr,rm,pm,qm;do{ca=P([1.2,1.4,1.5,1.8,2.4]);cb=P([1.6,2.2,2.6,3.4]);h=-R(1,11);rm=h/100;pm=R(2,4);qm=R(1,3)}while(h%3===0); cr=r4(ca*(pm*rm-qm)+cb*(rm-1)); const k0=Math.floor(-h/3);const cell=(i)=>'m∈('+N(-(i+1)*0.03)+'; '+N(-i*0.03)+')';const base=Math.max(0,k0-R(0,Math.min(3,k0)));const cells=[0,1,2,3].map(i=>base+i); const Dq={e:N(ca)+'('+pm+'m − '+qm+') + '+N(cb)+'(m − 1) = '+N(cr),x:N(rm),u:U(cell(k0),cells.filter(i=>i!==k0).map(i=>[cell(i),'Түбірдің мәнін аралықтың шекараларымен салыстыр.']))}; return {A,B:Bq,C:dec,D:Dq};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеудің түбірі қай теңсіздікті қанағаттандырады? {Z.A.e}",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "Ішкі жақшадан бастап ашамыз: {Z.A.w}. Сонда x = {Z.A.x}."
+  },
+  {
+   "type": "text",
+   "text": "{Z.B.e} теңдеуінің түбірі қай теңсіздікті қанағаттандырады?",
+   "options": [
+    "{Z.B.u.o.0}",
+    "{Z.B.u.o.1}",
+    "{Z.B.u.o.2}",
+    "{Z.B.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.B.u.h.1}",
+    "{Z.B.u.h.2}",
+    "{Z.B.u.h.3}"
+   ],
+   "explain": "Жақшаларды ашып, ұқсас мүшелерді біріктіреміз: {Z.B.w}. Сонда x = {Z.B.x}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің түбірі қай теңсіздікте жатады? {Z.C.e}",
+   "options": [
+    "{Z.C.u.o.0}",
+    "{Z.C.u.o.1}",
+    "{Z.C.u.o.2}",
+    "{Z.C.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.C.u.h.1}",
+    "{Z.C.u.h.2}",
+    "{Z.C.u.h.3}"
+   ],
+   "explain": "Пропорция қасиетін қолданамыз: {Z.C.w}. Бұдан x = {Z.C.x}."
+  },
+  {
+   "type": "text",
+   "text": "{Z.D.e} теңдеуін шешіп, дұрыс тұжырымды таңдаңыз.",
+   "options": [
+    "{Z.D.u.o.0}",
+    "{Z.D.u.o.1}",
+    "{Z.D.u.o.2}",
+    "{Z.D.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.D.u.h.1}",
+    "{Z.D.u.h.2}",
+    "{Z.D.u.h.3}"
+   ],
+   "explain": "Жақшаларды ашып шешсек, m = {Z.D.x}. Осы сан жататын аралықты таңдаймыз."
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "id": "ub08-4",
+ "title": "x коэффициентімен берілген пропорцияны шешу",
+ "source": "Арифметика, теңдеулер мен пропорциялар",
+ "params": {},
+ "derive": {
+  "ri": "(a, b) => a + Math.floor(Math.random() * (b - a + 1))",
+  "pk": "(l) => l[Math.floor(Math.random() * l.length)]",
+  "nz": "(a, b) => { let v = 0; while (!v) v = ri(a, b); return v; }",
+  "gc": "(a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }",
+  "lc": "(...l) => l.reduce((a, b) => (a * b) / gc(a, b), 1)",
+  "rat": "(v) => { if (!Number.isFinite(v)) return null; for (let d = 1; d <= 2000; d++) { const n = Math.round(v * d); if (Math.abs(v * d - n) < 1e-7) return [n, d]; } return null; }",
+  "FR": "(v) => { const [n, d] = rat(v); const s = n < 0 ? '−' : ''; const m = Math.abs(n); if (d === 1) return s + m; const w = Math.floor(m / d); return s + (w ? w : '') + '(' + (m % d) + '/' + d + ')'; }",
+  "DC": "(v) => (v < 0 ? '−' : '') + String(Math.round(Math.abs(v) * 1e6) / 1e6).replace('.', ',')",
+  "clean": "(v, k) => Math.abs(v * (k || 10) - Math.round(v * (k || 10))) < 1e-7",
+  "sum": "(parts, f) => { let s = ''; for (const [c, v] of parts) { if (Math.abs(c) < 1e-9) continue; const a = Math.abs(c); const b = (v && Math.abs(a - 1) < 1e-9) ? '' : (f || FR)(a); s += (s === '' ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ')) + b + v; } return s || '0'; }",
+  "lin": "(a, b, v) => (a < 0 && b > 0) ? sum([[b, ''], [a, v || 'x']]) : sum([[a, v || 'x'], [b, '']])",
+  "opts": "(x, mist, f) => { f = f || FR; const BAL = (x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const sign = mist.find((p) => Math.abs(p[0] + x) < 1e-9); const q = rat(x)[1]; const r = BAL(x, mist, f, { step: q === 1 ? 1 : 1 / q, pos: x > 0, ok: (v) => { const t = rat(v); return !!t && t[1] <= 400 && !(f === DC && !clean(v, 1000)); } }); if (sign && sign[1]) { const i = r.o.indexOf(f(-x)); if (i > 0) r.h[i] = sign[1]; } return { o0: r.o[0], o1: r.o[1], o2: r.o[2], o3: r.o[3], h1: r.h[1], h2: r.h[2], h3: r.h[3] }; }",
+  "sopts": "(right, wrong) => { const seen = new Set([right]); const l = []; for (const [s, h] of wrong) { if (!seen.has(s)) { seen.add(s); l.push([s, h]); } } if (l.length < 3) return null; const c = l.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((p) => p[1]).slice(0, 3); return { o0: right, o1: c[0][0], o2: c[1][0], o3: c[2][0], h1: c[0][1], h2: c[1][1], h3: c[2][1] }; }",
+  "propMist": "(t, pos) => { const [a, b, c, d] = t; const pair = 3 - pos, o = [0, 1, 2, 3].filter((i) => i !== pos && i !== pair); const u = t[o[0]], w = t[o[1]], z = t[pair]; return [[z * u / w, 'Ортаңғы және шеткі мүшелерді шатастырма.'], [z * w / u, 'Ортаңғы және шеткі мүшелерді шатастырма.'], [u * w * z, 'Белгісізді табу үшін көбейтіндіні белгілі мүшеге бөлу керек.']]; }",
+  "propHow": "(s, pos) => { const pair = 3 - pos, o = [0, 1, 2, 3].filter((i) => i !== pos && i !== pair); return 'Шеткі мүшелердің көбейтіндісі ортаңғы мүшелердің көбейтіндісіне тең, сондықтан x = ' + s[o[0]] + ' · ' + s[o[1]] + ' : ' + s[pair] + '.'; }",
+  "propSt": "(s, pos) => { const pair = 3 - pos, o = [0, 1, 2, 3].filter((i) => i !== pos && i !== pair); const u = s[o[0]], w = s[o[1]], z = s[pair]; const n = (q) => { const m = q.replace(/[()]/g, ' ').trim(); let r; if ((r = q.match(/^(\\d+)\\((\\d+)\\/(\\d+)\\)$/))) return +r[1] + r[2] / r[3]; if ((r = m.match(/^(−?)(\\d+)\\/(\\d+)$/))) return (r[1] ? -1 : 1) * r[2] / r[3]; return Number(m.replace('−', '-').replace(',', '.')); }; const U = n(u), W = n(w), Z = n(z), g = U * W / Z; if ([Z * U / W, Z * W / U, Z / (U * W), U * W * Z].some((q) => Math.abs(q - g) < 1e-7)) return null; return ['x = ' + u + ' · ' + w + ' : ' + z, ['x = ' + z + ' · ' + u + ' : ' + w, 'Ортаңғы және шеткі мүшелерді шатастырма.'], ['x = ' + z + ' · ' + w + ' : ' + u, 'Ортаңғы және шеткі мүшелерді шатастырма.'], ['x = ' + z + ' : (' + u + ' · ' + w + ')', 'Алдымен x-пен жұптас емес екі мүше көбейтіледі.'], ['x = ' + u + ' · ' + w + ' · ' + z, 'Соңғы амал — бөлу.']]; }",
+  "shape": "() => {\n  const coefs = [[3, 5], [2, 1], [3, 1], [3, 8], [4, 7], [6, 7], [2, 3], [3, 4], [5, 6], [33, 7], [1, 8], [5, 2], [9, 4]];\n  const [kn, kd] = pk(coefs), k = kn / kd;\n  const ks = kd === 1 ? String(kn) : kn === 1 && kd === 8 ? '0,125' : kn > kd ? Math.floor(kn / kd) + '(' + (kn % kd) + '/' + kd + ')' : '(' + kn + '/' + kd + ')';\n  const x = pk([1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 24, 32, 0.5, 1.5, 2.5, 7, 9, 15, 21]) * (Math.random() < 0.1 ? -1 : 1);\n  const y = k * x; const ry = rat(y); if (!ry || ry[1] > 8 || Math.abs(y) > 40) return null;\n  const F = () => { const d = pk([1, 1, 2, 3, 4, 7, 9, 10]), n = ri(1, 30); const v = n / d; return v <= 15 && gc(n, d) === 1 ? v : null; };\n  const c = F(), d = F(); if (!c || !d || c === d) return null;\n  const shown = (v) => (clean(v, 10) && !Number.isInteger(v) && Math.random() < 0.5) ? DC(v) : FR(v);\n  const pos = ri(0, 3), pair = 3 - pos;\n  const t = [0, 0, 0, 0]; t[pos] = y; const o = [0, 1, 2, 3].filter((i) => i !== pos && i !== pair);\n  // o[0]·o[1] = y·pair\n  t[o[0]] = c; t[pair] = d; t[o[1]] = y * d / c;\n  const rz = rat(t[o[1]]); if (!rz || rz[1] > 14 || Math.abs(t[o[1]]) > 30 || Math.abs(t[o[1]]) < 0.1) return null;\n  const s = t.map((v, i) => i === pos ? ks + 'x' : shown(v)); if (pos !== 0 && t[0] < 0) s[0] = '(' + s[0] + ')';\n  const sh = s.map((u, i) => i !== pos && t[i] < 0 && i !== 0 ? '(' + u + ')' : u);\n  if (new Set(t).size < 4) return null;\n  const raw = propMist(t, pos);\n  const U = t[o[0]], W = t[o[1]], Z = t[pair];\n  const same = [Z * U / W, Z * W / U, U * W * Z].some((q) => Math.abs(q - y) < 1e-7);\n  return { eq: sh[0] + ' : ' + sh[1] + ' = ' + sh[2] + ' : ' + sh[3], x,\n    how: 'Алдымен ' + ks + 'x мүшесін табамыз: ' + sh[o[0]] + ' · ' + sh[o[1]] + ' : ' + sh[pair] + ' = ' + FR(y) + '. Сосын ' + ks + ' санына бөлеміз.',\n    mist: [[y, 'Бұл — бүкіл мүшенің мәні, енді коэффициентке бөлу керек.'], [y * k, 'Коэффициентке көбейтпей, бөлу керек.'], [raw[0][0] / k, raw[0][1]]],\n    st: (() => { const M = (p, q) => Math.random() < 0.5 ? p + ' · ' + q : q + ' · ' + p; const P = (a, b) => M(a, b) + ' : '; const u = sh[o[0]], w = sh[o[1]], z = sh[pair]; const lhs = ks + 'x = '; for (let n = 0; n < 2; n++) { const g = U * W / Z; const inv = [[z, Z, u, U, w, W], [u, U, w, W, z, Z], [w, W, u, U, z, Z]][Math.floor(Math.random() * 3)]; const four = [lhs + inv[0] + ' : (' + M(inv[2], inv[4]) + ')', inv[1] / (inv[3] * inv[5]), 'Алдымен x-пен жұптас емес екі мүше көбейтіледі.']; const r = [g, Z * U / W, Z * W / U, four[1]]; const l = [lhs + P(u, w) + z, [lhs + P(z, u) + w, 'Ортаңғы және шеткі мүшелерді шатастырма.'], [lhs + P(z, w) + u, 'Ортаңғы және шеткі мүшелерді шатастырма.'], [four[0], four[2]]]; if (r.every((y, i) => r.every((q, j) => i === j || Math.abs(y - q) > 1e-6)) && new Set([l[0], l[1][0], l[2][0], l[3][0]]).size === 4) return l; } return null; })() };\n}",
+  "make": "(mode) => {\n  for (let i = 0; i < 100000; i++) {\n    const S = shape(); if (!S) continue;\n    const x = S.x, r = rat(x);\n    if (!r || x === 0 || Math.abs(x) > 100 || r[1] > 60) continue;\n    if (mode === 'pos' && !(x > 0 && clean(x, 100))) continue;\n    if (mode === 'pos' && S.nonum) continue;\n    const f = S.dec && clean(x, 1000) ? DC : FR;\n    const m = (S.mist || []).map((p) => p[0]);\n    return Object.assign({ f, xs: f(x), m1: m[0], m2: m[1], m3: m[2], mn: -x, h1: S.mist && S.mist[0] ? S.mist[0][1] : '', h2: S.mist && S.mist[1] ? S.mist[1][1] : '', h3: S.mist && S.mist[2] ? S.mist[2][1] : '' }, S);\n  }\n  throw new Error('no problem');\n}",
+  "solveOpts": "(P) => opts(P.x, [...(P.mist || []), [-P.x, 'Жауаптың таңбасын тексер.']], P.f)",
+  "followQ": "() => {\n  const P = make('any');\n  const l = [[2, 'x-ті тауып, 2x мәнін есептеңіз'], [3, 'x-ті тауып, 3x мәнін есептеңіз'], [10, 'x-ті тауып, 10x мәнін есептеңіз'], [0.5, 'x-тің мәнін тауып, оны 2-ге бөліңіз'], [1 / 3, 'x-тің мәнін тауып, оны 3-ке бөліңіз']];\n  const [k, ask] = pk(P.ks ? l.filter((p) => P.ks.includes(p[0])) : l);\n  const f = P.dec && clean(k * P.x, 1000) && clean(P.x, 1000) ? DC : FR;\n  const o = opts(k * P.x, [[P.x, 'Бұл — x-тің өзі, соңғы амал орындалмаған.'], [k < 1 ? P.x / k : P.x / k, 'Соңғы амалда көбейту мен бөлуді шатастырма.'], ...(P.mist || []).map((p) => [k * p[0], p[1]])], f);\n  return Object.assign(o, { ask, eq: P.eq, xs: P.xs, how: P.how, res: f(k * P.x) });\n}",
+  "stepQ": "() => { for (let i = 0; i < 300; i++) { const P = make('any'); if (!P.st) continue; const o = sopts(P.st[0], P.st.slice(1)); if (o) return Object.assign(o, { eq: P.eq, xs: P.xs }); } throw new Error('no step'); }",
+  "P": "make('any')",
+  "N": "make('pos')",
+  "O": "solveOpts(P)",
+  "S": "stepQ()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Пропорцияның белгісіз мүшесін табыңыз: {N.eq}",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "N.x"
+    }
+   ],
+   "explain": "{N.how} Жауабы: x = {N.xs}.",
+   "mistakes": [
+    {
+     "answer": "N.m1",
+     "msg": "{N.h1}"
+    },
+    {
+     "answer": "N.m2",
+     "msg": "{N.h2}"
+    },
+    {
+     "answer": "N.m3",
+     "msg": "{N.h3}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Пропорцияның белгісіз мүшесін табыңыз: {P.eq}",
+   "options": [
+    "{O.o0}",
+    "{O.o1}",
+    "{O.o2}",
+    "{O.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{O.h1}",
+    "{O.h2}",
+    "{O.h3}"
+   ],
+   "explain": "{P.how} Жауабы: x = {P.xs}."
+  },
+  {
+   "type": "text",
+   "text": "{S.eq}\nx-і бар мүшені тұтас табатын дұрыс теңдікті таңдаңыз.",
+   "options": [
+    "{S.o0}",
+    "{S.o1}",
+    "{S.o2}",
+    "{S.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{S.h1}",
+    "{S.h2}",
+    "{S.h3}"
+   ],
+   "explain": "Пропорцияның негізгі қасиеті: шеткі мүшелердің көбейтіндісі ортаңғы мүшелердің көбейтіндісіне тең. Сондықтан x-і бар мүше: {S.o0}. Теңдеудің түбірі: x = {S.xs}."
+  }
+ ]
+}

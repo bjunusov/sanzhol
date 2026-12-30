@@ -11,6 +11,8 @@ const progress = store.get("sanzhol.progress", {}); // skillId -> { score, maste
 // Fractions: "3/4", "(3/4)", "2(1/3)" and "2 1/3" are drawn with the numerator above the denominator.
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 const rich = (t) => String(esc(t))
+  // long expressions without spaces may wrap after + − = on a phone
+  .replace(/\S{20,}/g, (s) => s.replace(/(?<=[\p{L}\d)²³])([+−=])/gu, "$1\u200B"))
   .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
   .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
   .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)

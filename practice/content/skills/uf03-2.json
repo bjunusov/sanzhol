@@ -1,0 +1,173 @@
+{
+  "id": "uf03-2",
+  "title": "Сан модулі бойынша сандарды санау және салыстыру",
+  "source": "uf03-2 (Сан модулі бойынша сандарды санау және салыстыру)",
+  "params": {
+    "p": {
+      "int": [
+        1,
+        15
+      ]
+    },
+    "len": {
+      "int": [
+        3,
+        14
+      ]
+    },
+    "lo": {
+      "pick": [
+        "<",
+        "≤"
+      ]
+    },
+    "hi": {
+      "pick": [
+        "<",
+        "≤"
+      ]
+    },
+    "w": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "f1": {
+      "int": [
+        11,
+        95
+      ]
+    },
+    "dn": {
+      "pick": [
+        3,
+        6,
+        7,
+        9
+      ]
+    },
+    "f2": {
+      "int": [
+        11,
+        95
+      ]
+    },
+    "dv": {
+      "pick": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "f3": {
+      "int": [
+        11,
+        95
+      ]
+    },
+    "f4": {
+      "int": [
+        11,
+        395
+      ]
+    },
+    "big": {
+      "pick": [
+        0,
+        1
+      ]
+    }
+  },
+  "where": [
+    "f1!=f2",
+    "f2%10!=0",
+    "f4%5==0||f4%2==0",
+    "(()=>{const v1=f1/10;const v2=Math.round(f2*dn/10)/dn;const v3=f3/10;const vals=[v1,v2,v3,f4/100];return (vals.every(z=>Math.abs(z-w)<1.5))})()",
+    "(()=>{const v1=f1/10;const v2=Math.round(f2*dn/10)/dn;const v3=f3/10;const vals=[v1,v2,v3,f4/100];const gap=(()=>{const s=vals.slice().sort((a,b)=>a-b);return Math.min(s[1]-s[0],s[2]-s[1],s[3]-s[2])})();return (gap>0.02)})()"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "q": "p+len",
+    "lw": "lo=='<'?'үлкен':'кем емес'",
+    "hw": "hi=='<'?'кіші':'артық емес'",
+    "from": "lo=='<'?p+1:p",
+    "to": "hi=='<'?q-1:q",
+    "half": "to-from+1",
+    "cnt": "2*half",
+    "v1": "f1/10",
+    "n2": "Math.round(f2*dn/10)",
+    "v2": "Math.round(f2*dn/10)/dn",
+    "A": "Math.round(f3*dv)/10",
+    "v3": "f3/10",
+    "v4": "f4/100*1",
+    "vals": "[v1,v2,v3,f4/100]",
+    "gap": "(()=>{const s=vals.slice().sort((a,b)=>a-b);return Math.min(s[1]-s[0],s[2]-s[1],s[3]-s[2])})()",
+    "t1": "'−'+H.s(v1)",
+    "t2": "'('+n2+'/'+dn+')'",
+    "t3": "H.s(A)+' : '+dv",
+    "t4": "'−'+H.s(f4/100)",
+    "mi": "vals.indexOf(big?Math.max(...vals):Math.min(...vals))",
+    "bw": "big?'үлкен':'кіші'",
+    "pos": "len-1",
+    "tot": "2*len-2",
+    "from1": "p+1",
+    "to1": "q-1",
+    "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "W0": "BK(cnt,[[half,\"Теріс сандарды да санау керек.\"],[cnt+2,\"Шекаралар кіретінін тексеріңіз.\"],[cnt-2,\"Шекаралар кіретінін тексеріңіз.\"],[half+1,\"Теріс сандарды да санау керек.\"],[2*len+1,\"\"]],2)"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "Модулі {p} санынан {lw}, бірақ {q} санынан {hw} болатын неше бүтін сан бар?",
+      "answer": "cnt",
+      "distractors": [
+        "W0[0].v",
+        "W0[1].v",
+        "W0[2].v"
+      ],
+      "explain": "Оң сандар {from} мен {to} аралығында: {half} сан. Теріс сандар да сонша. Барлығы {cnt}.",
+      "hints": [
+        "{W0.0.h}",
+        "{W0.1.h}",
+        "{W0.2.h}"
+      ]
+    },
+    {
+      "type": "number",
+      "text": "{p} < |n| < {q} қос теңсіздігін қанағаттандыратын неше бүтін n саны бар?",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "2*len-2"
+        }
+      ],
+      "explain": "Оң n сандары {from1} мен {to1} аралығында (шеттерін қоса): барлығы {pos} сан. Теріс n саны да сонша: {pos} · 2 = {tot}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "len-1",
+          "msg": "Теріс сандарды да санау керек."
+        },
+        {
+          "field": 0,
+          "answer": "2*len",
+          "msg": "Шекаралардың өзі кірмейді."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "{t1}; {t2}; {t3}; {t4} сандарының қайсысының модулі ең {bw}?",
+      "options": [
+        "{t1}",
+        "{t2}",
+        "{t3}",
+        "{t4}"
+      ],
+      "answerIndex": "mi",
+      "explain": "Модульдерін ондық бөлшекпен салыстырамыз. Таңба модульге әсер етпейді."
+    }
+  ]
+}

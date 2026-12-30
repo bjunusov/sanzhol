@@ -1,0 +1,167 @@
+{
+ "id": "ue05-4",
+ "title": "Бөлімі қосынды болатын өрнектің мәнін бүтін қатынас арқылы табу",
+ "source": "ue05-4 (Бөлімі қосынды болатын өрнектің мәнін бүтін қатынас арқылы табу)",
+ "params": {
+  "l": {
+   "pick": [
+    [
+     "m",
+     "n"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    [
+     "x",
+     "y"
+    ],
+    [
+     "p",
+     "q"
+    ]
+   ]
+  },
+  "k": {
+   "pick": [
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "rr": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "k2": {
+   "pick": [
+    -10,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2
+   ]
+  },
+  "p2": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "q2": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "r2": {
+   "pick": [
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "where": [
+  "k+rr!=0",
+  "p*k-q!=0",
+  "k2+r2<0",
+  "Math.abs((p2*k2-q2)/(k2+r2)*10-Math.round((p2*k2-q2)/(k2+r2)*10))<1e-7"
+ ],
+ "derive": {
+  "H": "(()=>{\nconst s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst p=x=>x<0?'('+s(x)+')':s(x);\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst frac=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-7)return [n,d]}return [x,1]};\nconst fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d);return sg+(w?w:'')+'('+(n%d)+'/'+d+')'};\nconst f=x=>{const q=frac(x);return fr(q[0],q[1])};\nconst term=x=>Math.abs(x*100-Math.round(x*100))<1e-7;\nconst show=x=>term(x)?s(x):f(x);\nconst mix=a=>a.map(v=>[Math.random(),v]).sort((u,v)=>u[0]-v[0]).map(v=>v[1]);\nconst eq=(a,b)=>Math.abs(a-b)<1e-7;\nconst nums=(ans,cands,wrap)=>{const w=wrap||(t=>t);let pool=[];for(const c of cands){if(Number.isFinite(c[0])&&!eq(c[0],ans)&&Math.abs(c[0])<10000&&!pool.some(q=>eq(q[0],c[0])))pool.push(c)}pool=mix(pool);let got=pool.slice(0,3);\nif(pool.length>=3&&Math.random()<0.75){const r=Math.floor(Math.random()*4);const side=(up,n)=>{const a=pool.filter(c=>up?c[0]>ans:c[0]<ans).slice(0,n);for(const st of [1,2,3,4]){if(a.length>=n)break;const v=up?ans+st:ans-st;if((ans>0&&v<=0)||pool.some(c=>eq(c[0],v)))continue;a.push([v,''])}return a};const u=side(true,r),d=side(false,3-r);const both=[...u,...d];got=both.concat(pool.filter(c=>!both.includes(c))).slice(0,3)}\nconst rest=pool.filter(c=>!got.includes(c));\nconst need=t=>{if(!got.some(c=>t(c[0]))){const r=rest.find(c=>t(c[0]));if(r)got[0]=r}};if(ans<0)need(v=>v<0);if(ans>0&&got.every(c=>c[0]<0))need(v=>v>0);\nif(got.length<3)return {o:['x','x','x','x'],h:['','','','']};const all=[ans,...got.map(c=>c[0])];const fm=all.every(term)?s:f;\nreturn {o:all.map(v=>w(fm(v))),h:['',...got.map(c=>c[1]||'')]}};\nconst strs=(ans,cands)=>{let pool=[];for(const c of cands){if(c[0]!==ans&&!pool.some(q=>q[0]===c[0]))pool.push(c)}const got=mix(pool).slice(0,3);while(got.length<3)got.push([ans,'']);return {o:[ans,...got.map(c=>c[0])],h:['',...got.map(c=>c[1]||'')]}};\nconst L=t=>{let o='';for(const [c,y] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(y&&eq(a,1))?y:s(a)+y;o+=o?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return o||'0'};\nconst sg=c=>(c<0?'− ':'+ ')+s(Math.abs(c));\nreturn {s,p,g,fr,f,term,show,nums,strs,L,sg,mix,eq}})()",
+  "kS": "H.s(k)",
+  "top": "H.L([[p,l[0]],[-q,l[1]]])",
+  "bot": "H.L([[1,l[0]],[rr,l[1]]])",
+  "tc": "H.L([[p*k-q,l[1]]])",
+  "bc": "H.L([[k+rr,l[1]]])",
+  "Q": "(p*k-q)/(k+rr)",
+  "QS": "H.show(Q)",
+  "R1": "H.nums(Q,[[(p*k+q)/(k+rr),'Таңбаларды тексеріңіз.'],[(p*k-q)/(-k+rr),'m-ді n арқылы жазыңыз: m = k·n, таңбасын сақтаңыз.'],[(p/k-q)/(1/k+rr),'Қатынасты дұрыс бағытта қойыңыз.'],[-Q,'Таңбаларды тексеріңіз.'],[(p-q)/(1+rr),'Қатынасты қоюды ұмытпаңыз.'],[(k+rr)/(p*k-q),'Алымы мен бөлімінің орнын ауыстырмаңыз.'],[(p*k-q)/(k*rr),''],[(p*k-q*k)/(k+rr),'']])",
+  "k2S": "H.s(k2)",
+  "bot2": "H.L([[1,l[0]],[r2,l[1]]])",
+  "tc2": "H.L([[p2*k2-q2,l[1]]])",
+  "bc2": "H.L([[k2+r2,l[1]]])",
+  "Q2S": "H.s((p2*k2-q2)/(k2+r2))"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{l.0} : {l.1} = {kS} болса, ({top}) : ({bot}) өрнегінің мәнін табыңыз.",
+   "options": [
+    "{R1.o.0}",
+    "{R1.o.1}",
+    "{R1.o.2}",
+    "{R1.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R1.h.0}",
+    "{R1.h.1}",
+    "{R1.h.2}",
+    "{R1.h.3}"
+   ],
+   "explain": "{l.0} = {kS}{l.1} деп қоямыз. Алымы: {tc}, бөлімі: {bc}. {l.1} қысқарады: {QS}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: ({p2}{l.0} − {q2}{l.1}) : ({bot2}), мұндағы {l.0} : {l.1} = {k2S}.",
+   "fields": [
+    {
+     "answer": "Math.round((p2*k2-q2)/(k2+r2)*10000)/10000"
+    }
+   ],
+   "explain": "{l.0} = {k2S}{l.1}. Алымы: {tc2}, бөлімі: {bc2}. Жауабы: {Q2S}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round(Math.abs((p2*k2-q2)/(-k2+r2))*10000)/10000",
+     "msg": "Бөлімінде де теріс санды таңбасымен қойыңыз."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round(Math.abs((p2*k2+q2)/(k2+r2))*10000)/10000",
+     "msg": "Таңбаларды тексеріңіз."
+    }
+   ]
+  }
+ ]
+}

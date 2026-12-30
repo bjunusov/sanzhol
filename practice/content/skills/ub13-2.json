@@ -1,0 +1,88 @@
+{
+ "id": "ub13-2",
+ "title": "Екі теңдеудің түбірлері тең болатын параметрді табу",
+ "source": "ub13-2 (Екі теңдеудің түбірлері тең болатын параметрді табу)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const BAL=(x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const UN=(c,l,step)=>BAL(c,l,N,{step:step||1,lim:40,ok:(v)=>Math.abs(v*100-Math.round(v*100))<1e-7});  const one=(pos)=>{for(;;){const a=pos?R(1,15):NZ(-12,12),r=NZ(-6,9),p=R(2,7),s=R(1,4),u=R(2,6),v=R(2,7),w=NZ(-9,9);const q=(p+s)*r-a,t=(u+v)*r+w-a;if(q===0||t===0||Math.abs(t)>40||Math.abs(q)>60||1/(p+s)===1/(u+v))continue; return {e1:p+'x − a = '+T([[q,''],[-s,'x']]),e2:T([[t,''],[1,'a'],[-u,'x']])+' = '+T([[v,'x'],[w,'']]),x1:'('+T([[q,''],[1,'a']])+') : '+(p+s),x2:'('+T([[1,'a'],[t-w,'']])+') : '+(u+v),a,r,as:N(a),rs:N(r)}}}; const two=(pos)=>{for(;;){const a=pos?R(1,15):NZ(-12,12),r=NZ(-6,9),p=R(2,5),m=R(2,6),c=NZ(-6,9),k=R(2,4),e=R(1,12);if(m===p)continue;const d=p*r+c-a,f=k*a-(m*r-e);if(d===0||f===0||Math.abs(d)>30||Math.abs(f)>30||k*p===m)continue; return {e1:T([[p,'x'],[c,'']])+' = '+T([[1,'a'],[d,'']]),e2:m+'x − '+e+' = '+T([[k,'a'],[-f,'']]),x1:'('+T([[1,'a'],[d-c,'']])+') : '+p,x2:'('+T([[k,'a'],[e-f,'']])+') : '+m,a,r,as:N(a),rs:N(r)}}}; const mkU=(o)=>{o.u=UN(o.a,[[-o.a,'a-ның таңбасын тексер.'],[o.r,'Бұл ортақ түбір, ал a-ның мәні керек.'],[o.a+o.r,''],[-o.r,'']]);return o}; return {A:mkU(one(false)),B:mkU(two(false)),C:one(true),D:two(true)};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "a-ның қандай мәнінде {Z.A.e1} және {Z.A.e2} теңдеулерінің түбірлері тең болады?",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "Түбірлерді a арқылы жазамыз: x = {Z.A.x1} және x = {Z.A.x2}. Оларды теңестірсек, a = {Z.A.as}."
+  },
+  {
+   "type": "text",
+   "text": "a-ның қандай мәнінде берілген теңдеулердің түбірлері бірдей болады: {Z.B.e1} және {Z.B.e2}?",
+   "options": [
+    "{Z.B.u.o.0}",
+    "{Z.B.u.o.1}",
+    "{Z.B.u.o.2}",
+    "{Z.B.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.B.u.h.1}",
+    "{Z.B.u.h.2}",
+    "{Z.B.u.h.3}"
+   ],
+   "explain": "Түбірлерді a арқылы жазамыз: x = {Z.B.x1} және x = {Z.B.x2}. Оларды теңестірсек, a = {Z.B.as}."
+  },
+  {
+   "type": "number",
+   "text": "{Z.C.e1} және {Z.C.e2} теңдеулерінің түбірлері тең болса, a-ның мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "Z.C.a"
+    }
+   ],
+   "explain": "x = {Z.C.x1} және x = {Z.C.x2} өрнектерін теңестіреміз. Сонда a = {Z.C.a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.C.r",
+     "msg": "Бұл ортақ түбір, ал a-ның мәні керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{Z.D.e1} және {Z.D.e2} теңдеулерінің түбірлері тең болатын a-ның мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "Z.D.a"
+    }
+   ],
+   "explain": "x = {Z.D.x1} және x = {Z.D.x2} өрнектерін теңестіреміз. Сонда a = {Z.D.a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.D.r",
+     "msg": "Бұл ортақ түбір, ал a-ның мәні керек."
+    }
+   ]
+  }
+ ]
+}

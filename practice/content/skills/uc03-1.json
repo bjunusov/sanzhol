@@ -1,0 +1,100 @@
+{
+ "id": "uc03-1",
+ "title": "Бірнеше «минус» таңбалы ішкі жақшаларды ашу",
+ "source": "uc03-1 (Бірнеше «минус» таңбалы ішкі жақшаларды ашу)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const BAL=(x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const UN=(c,l,step)=>BAL(c,l,N,{step:step||1,lim:40,ok:(v)=>Math.abs(v*100-Math.round(v*100))<1e-7});  const M=(k,s)=>'−('.repeat(k)+s+')'.repeat(k);const sg=(k)=>k%2?-1:1;const dec=()=>R(11,89)/10; let A;{const k=R(2,5),p=dec(),q=dec(),s=dec(),inner=r4(-p+q+s),v=r4(sg(k)*inner); A={e:M(k,N(-p)+' + (−('+N(-q)+' − '+N(s)+'))'),in:N(inner),k,v:N(v),u:UN(v,[[-v,'Минус таңбаларының санын тексер: жұп болса плюс, тақ болса минус.'],[sg(k)*(-p-q-s),'Ішкі жақшаны ашқанда екі таңба да өзгереді.'],[sg(k)*(-p+q-s),'Ішкі жақшадағы екінші санның таңбасын тексер.'],[sg(k)*(p+q+s),'']])};} let Bq;{let a,b,c,k;do{a=R(2,12);b=R(2,9);c=R(2,9);k=R(4,10)}while(a===8&&b===3&&c===7);const inner=-b-c,v=-a-sg(k-1)*inner; Bq={e:N(-a)+' − ('+M(k-1,N(-b)+' + ('+N(-c)+')')+')',k,in:N(inner),part:N(sg(k-1)*inner),v:N(v),u:UN(v,[[-a+sg(k-1)*inner,'Минус таңбаларының санын тексер: жұп болса плюс, тақ болса минус.'],[-v,'Нәтиженің таңбасын тексер.'],[a-sg(k-1)*inner,'Бірінші санның алдындағы минусты ұмытпа.'],[-a-sg(k-1)*(-b+c),'Жақша ішіндегі қосуды тексер.']])};} let C;{const a=R(2,15),b=R(2,15),c=R(2,15),n1=R(3,5),n2=R(2,4),n3=R(2,4);const t1=M(n1,N(-a)),v1=sg(n1)*(-a); let t2=String(b),v2=b;for(let i=0;i<n2;i++){t2=(i%2?'−(':'+(')+t2+')';if(i%2)v2=-v2}t2='+('+t2+')';v2=-v2;const t3='+('+M(n3,'+'+c)+')',v3=sg(n3)*c; const v=v1+v2+v3;C={e:t1+' − ('+t2+')'+' '+t3.replace('+(','+ ('),v1:N(v1),v2:N(v2),v3:N(v3),v,vs:N(v),u:UN(v,[[v1-v2+v3,'Ортадағы қосылғыштың таңбасын тексер.'],[-v1+v2+v3,'Бірінші қосылғыштағы минустарды сана.'],[v1+v2-v3,'Соңғы қосылғыштағы минустарды сана.'],[-v,'Нәтиженің таңбасын тексер.']])};} let D;{const a=P([1.5,2.5,3.5,4.5,5.5,6.5,7.5]),n=R(7,25),m=R(6,40),den=P([2,2,4,5]);const h=m/den,v=r4(sg(n)*a+h); D={a:N(a),n,m,fr:'(1/'+den+')',first:N(sg(n)*a),h:N(h),v:N(v),u:UN(v,[[-sg(n)*a+h,'Минус таңбаларының санын тексер: жұп болса плюс, тақ болса минус.'],[sg(n)*a-h,'Бөлшектердің қосындысы оң болады.'],[a+m,'Әр қосылғыш бүтін 1 емес, бөлшек.'],[sg(n)*a+m*2/den,'']])};} let E;do{const n1=R(3,6),n2=R(3,5),a=R(2,20),b=R(2,20),v=sg(n1)*(-a)+sg(n2)*(-b);E={e:M(n1,N(-a))+' + ('+M(n2,N(-b))+')',v,v1:N(sg(n1)*(-a)),v2:N(sg(n2)*(-b)),a,b}}while(E.v<=0); return {A,B:Bq,C,D,E};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {Z.A.e}",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "Ең ішкі жақшадан бастаймыз. Ішкі өрнектің мәні {Z.A.in}. Оның алдында {Z.A.k} минус бар, сондықтан жауабы: {Z.A.v}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңіз: {Z.B.e}",
+   "options": [
+    "{Z.B.u.o.0}",
+    "{Z.B.u.o.1}",
+    "{Z.B.u.o.2}",
+    "{Z.B.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.B.u.h.1}",
+    "{Z.B.u.h.2}",
+    "{Z.B.u.h.3}"
+   ],
+   "explain": "Ең ішкі қосындының мәні: {Z.B.in}. Минустарды санап ашқанда нәтиже: {Z.B.v}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {Z.C.e}",
+   "options": [
+    "{Z.C.u.o.0}",
+    "{Z.C.u.o.1}",
+    "{Z.C.u.o.2}",
+    "{Z.C.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.C.u.h.1}",
+    "{Z.C.u.h.2}",
+    "{Z.C.u.h.3}"
+   ],
+   "explain": "Әр қосылғыштың таңбасын минустарды санап табамыз: {Z.C.v1}; {Z.C.v2}; {Z.C.v3}. Қосындысы: {Z.C.vs}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңіз: −(−(−…−({Z.D.a})…)) + {Z.D.fr} + {Z.D.fr} + … + {Z.D.fr}. Мұнда минус таңбасы {Z.D.n} рет жазылған, ал {Z.D.fr} саны {Z.D.m} рет қосылған.",
+   "options": [
+    "{Z.D.u.o.0}",
+    "{Z.D.u.o.1}",
+    "{Z.D.u.o.2}",
+    "{Z.D.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.D.u.h.1}",
+    "{Z.D.u.h.2}",
+    "{Z.D.u.h.3}"
+   ],
+   "explain": "Бірінші бөлігі: {Z.D.first}. Бөлшектердің қосындысы: {Z.D.h}. Барлығы: {Z.D.v}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: {Z.E.e}",
+   "fields": [
+    {
+     "answer": "Z.E.v"
+    }
+   ],
+   "explain": "Минустарды санаймыз: бірінші қосылғыш {Z.E.v1}, екінші қосылғыш {Z.E.v2}. Қосындысын табамыз: {Z.E.v}."
+  }
+ ]
+}

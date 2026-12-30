@@ -1,0 +1,124 @@
+{
+ "id": "ub06-4",
+ "title": "Бүтін өрнек қосылғышы бар бөлшекті теңдеуді шешу",
+ "source": "Арифметика, теңдеулер",
+ "params": {},
+ "derive": {
+  "ri": "(a, b) => a + Math.floor(Math.random() * (b - a + 1))",
+  "pk": "(l) => l[Math.floor(Math.random() * l.length)]",
+  "nz": "(a, b) => { let v = 0; while (!v) v = ri(a, b); return v; }",
+  "gc": "(a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }",
+  "lc": "(...l) => l.reduce((a, b) => (a * b) / gc(a, b), 1)",
+  "rat": "(v) => { if (!Number.isFinite(v)) return null; for (let d = 1; d <= 2000; d++) { const n = Math.round(v * d); if (Math.abs(v * d - n) < 1e-7) return [n, d]; } return null; }",
+  "FR": "(v) => { const [n, d] = rat(v); const s = n < 0 ? '−' : ''; const m = Math.abs(n); if (d === 1) return s + m; const w = Math.floor(m / d); return s + (w ? w : '') + '(' + (m % d) + '/' + d + ')'; }",
+  "DC": "(v) => (v < 0 ? '−' : '') + String(Math.round(Math.abs(v) * 1e6) / 1e6).replace('.', ',')",
+  "clean": "(v, k) => Math.abs(v * (k || 10) - Math.round(v * (k || 10))) < 1e-7",
+  "sum": "(parts, f) => { let s = ''; for (const [c, v] of parts) { if (Math.abs(c) < 1e-9) continue; const a = Math.abs(c); const b = (v && Math.abs(a - 1) < 1e-9) ? '' : (f || FR)(a); s += (s === '' ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ')) + b + v; } return s || '0'; }",
+  "lin": "(a, b, v) => (a < 0 && b > 0) ? sum([[b, ''], [a, v || 'x']]) : sum([[a, v || 'x'], [b, '']])",
+  "opts": "(x, mist, f) => { f = f || FR; const BAL = (x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const sign = mist.find((p) => Math.abs(p[0] + x) < 1e-9); const q = rat(x)[1]; const r = BAL(x, mist, f, { step: q === 1 ? 1 : 1 / q, pos: false, ok: (v) => { const t = rat(v); return !!t && t[1] <= 400 && !(f === DC && !clean(v, 1000)); } }); if (sign && sign[1]) { const i = r.o.indexOf(f(-x)); if (i > 0) r.h[i] = sign[1]; } return { o0: r.o[0], o1: r.o[1], o2: r.o[2], o3: r.o[3], h1: r.h[1], h2: r.h[2], h3: r.h[3] }; }",
+  "sopts": "(right, wrong) => { const seen = new Set([right]); const l = []; for (const [s, h] of wrong) { if (!seen.has(s)) { seen.add(s); l.push([s, h]); } } if (l.length < 3) return null; const c = l.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((p) => p[1]).slice(0, 3); return { o0: right, o1: c[0][0], o2: c[1][0], o3: c[2][0], h1: c[0][1], h2: c[1][1], h3: c[2][1] }; }",
+  "grid": "(right, wrong) => {\n  const parse = (s) => { let a = 0, b = 0; const t = s.replace(/ /g, '').replace(/−/g, '-'); for (const m of t.match(/[+-]?[^+-]+/g) || []) { const p = m.match(/^([+-]?)(\\d+(?:,\\d+)?)?(?:\\((\\d+)\\/(\\d+)\\))?([a-z])?$/); if (!p) return null; const has = p[2] !== undefined || p[3] !== undefined; const v = (p[1] === '-' ? -1 : 1) * (has ? +(p[2] || '0').replace(',', '.') + (p[3] ? p[3] / p[4] : 0) : 1); if (p[5]) a += v; else b += v; } return [a, b]; };\n  const root = (l, r) => { const x = parse(l), y = parse(r); if (!x || !y) return null; const k = x[0] - y[0]; return Math.abs(k) < 1e-9 ? null : (y[1] - x[1]) / k; };\n  const [L, R] = right.split(' = '); const key = root(L, R); if (key === null) return null;\n  const zero = (s) => { const v = parse(s); return !v || (Math.abs(v[0]) < 1e-9 && Math.abs(v[1]) < 1e-9); };\n  const sides = (i, own) => {\n    const seen = new Set([own]); const real = [], syn = [];\n    for (const [s, h] of wrong) { const p = s.split(' = ')[i]; if (p && !seen.has(p) && !zero(p)) { seen.add(p); real.push([p, h]); } }\n    const t = own.split(/ (?=[+−] )/);\n    t.forEach((term, n) => { const u = t.slice(); u[n] = n ? (term[0] === '+' ? '−' : '+') + term.slice(1) : (term[0] === '−' ? term.slice(1) : '−' + term); const p = u.join(' '); if (!seen.has(p)) { seen.add(p); syn.push([p, 'Мүшенің таңбасын тексер.']); } });\n    const mix = (l) => l.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);\n    return mix(real).concat(mix(syn));\n  };\n  const ls = sides(0, L), rs = sides(1, R);\n  const bad = (l, r) => { const v = root(l, r); return v === null || Math.abs(v - key) < 1e-7; };\n  const all = []; ls.forEach((l, i) => rs.forEach((r, j) => all.push([i + j + Math.random(), l, r])));\n  all.sort((a, b) => a[0] - b[0]);\n  for (const [, l, r] of all) { if (bad(l[0], R) || bad(L, r[0]) || bad(l[0], r[0])) continue; return { o0: right, o1: l[0] + ' = ' + R, o2: L + ' = ' + r[0], o3: l[0] + ' = ' + r[0], h1: l[1], h2: r[1], h3: l[1] }; }\n  return null;\n}",
+  "v_": "'x'",
+  "shape": "() => {const ab = () => { const a = pk([1,1,2,3,4,5,7,-1,-2,-3,-5]); let b = nz(-12, 12); if (a < 0 && b < 0) b = -b; return { a, b }; };\n  const ds = () => { const l = pk([[2,3,4,6,12],[3,5,15],[2,4,8],[3,4,6,8,12,24],[5,10,15,30],[4,6,9,18,36],[7,14,28],[2,5,10],[9,15,5,3],[6,9,18],[13,26,2]]); const x = pk(l), y = pk(l), z = pk(l); return [x, y, z]; };\n  const fr = (s, g, d) => Object.assign({ s, g, d }, ab());\n  const [d, e] = ds(); if (lc(d, e) > 36) return null;\n  const k = pk(['one','two','two','three']);\n  if (k === 'one') return { T: [{ s: 0, g: 1, a: 0, b: ri(1, 12), d: 1 }, fr(0, pk([1,1,-1]), d), { s: 1, g: 1, a: pk([1,1,2,3]), b: nz(-14, 14), d: 1 }] };\n  if (d === e) return null;\n  if (k === 'two') return { T: [fr(0, 1, d), fr(0, pk([-1,-1,1]), e), { s: 1, g: 1, a: pk([1,2,3,-1,-2]), b: nz(-7, 7), d: 1 }] };\n  return { T: [fr(0, 1, d), fr(0, -1, e), { s: 0, g: -1, a: 0, b: ri(1, 3), d: 1 }, { s: 1, g: 1, a: 1, b: 0, d: pk([d, e, lc(d, e)]) }] };}",
+  "parts": "(T, L, mut) => T.map((t) => {\n  let k = L / t.d, ka = k, kb = k;\n  if (mut === 'int' && t.d === 1) ka = kb = 1;\n  if (mut === 'one' && t.d > 1 && t.a && t.b) kb = 1;\n  if (mut === 'swap' && t.d > 1) ka = kb = t.d;\n  if (mut === 'drop') ka = kb = 1;\n  let ca = t.g * ka * t.a, cb = t.g * kb * t.b;\n  if (mut === 'sign' && t.g < 0 && t.a && t.b && t.d > 1) { if (t.a < 0 && t.b > 0) ca = -ca; else cb = -cb; }\n  return { s: t.s, a: ca, b: cb, rev: t.a < 0 && t.b > 0 };\n})",
+  "solveP": "(P) => { let A = 0, B = 0; for (const p of P) { const w = p.s ? -1 : 1; A += w * p.a; B += w * p.b; } return Math.abs(A) < 1e-9 ? NaN : -B / A; }",
+  "showP": "(P) => [0, 1].map((s) => sum([].concat(...P.filter((p) => p.s === s).map((p) => p.rev ? [[p.b, ''], [p.a, v_]] : [[p.a, v_], [p.b, '']])))).join(' = ')",
+  "showT": "(t) => {\n  if (t.c) return t.a ? (Math.abs(t.a / t.d) === 1 ? '' : FR(Math.abs(t.a) / t.d)) + v_ : FR(Math.abs(t.b) / t.d);\n  if (t.d === 1) return t.a ? lin(t.a, t.b, v_) : String(Math.abs(t.b));\n  if (!t.a) return FR(Math.abs(t.b) / t.d);\n  const n = lin(t.a, t.b, v_);\n  return (t.b || t.a < 0 ? '(' + n + ')' : n) + ' : ' + t.d;\n}",
+  "showEq": "(T) => [0, 1].map((s) => {\n  let out = '';\n  for (const t of T.filter((q) => q.s === s)) {\n    let g = t.g, body = showT(t);\n    if (t.c && (t.a || t.b) / t.d < 0) g = -g;\n    if (!t.c && t.d === 1 && !t.a && t.b < 0) g = -g;\n    if (!t.c && t.d > 1 && !t.a && t.b < 0) g = -g;\n    if (t.d === 1 && t.a && !t.c && g < 0 && t.b) body = '(' + body + ')';\n    out += out === '' ? (g < 0 ? '−' : '') + body : (g < 0 ? ' − ' : ' + ') + body;\n  }\n  return out || '0';\n}).join(' = ')",
+  "make": "(mode) => {\n  for (let i = 0; i < 100000; i++) {\n    const S = shape(); if (!S) continue;\n    const T = S.T, L = lc(...T.map((t) => t.d));\n    const P = parts(T, L), x = solveP(P), r = rat(x);\n    if (!r || L > 80 || x === 0) continue;\n    if (mode === 'pos' ? !(x > 0 && x <= 60 && clean(x, 10)) : !(Math.abs(x) <= 50 && r[1] <= 60)) continue;\n    let A = 0, B = 0; for (const p of P) { const w = p.s ? -1 : 1; A += w * p.a; B -= w * p.b; }\n    if (A < 0) { A = -A; B = -B; }\n    const mm = ['sign', 'int', 'one', 'swap', 'drop'].map((k) => solveP(parts(T, L, k)));\n    return { eq: showEq(T), x, xs: FR(x), L, ex: showP(P), red: sum([[A, v_]]) + ' = ' + sum([[B, '']]), fin: (Math.abs(A - 1) < 1e-9 ? '' : sum([[A, v_]]) + ' = ' + sum([[B, '']]) + ', ') + v_ + ' = ' + FR(x), A, B, T, P, v: v_,\n      m1: mm[0], m2: mm[1], m3: mm[2], m4: mm[3], mn: -x };\n  }\n  throw new Error('no problem');\n}",
+  "msgs": "() => ({\n  sign: 'Бөлшек алдындағы минус алымның барлық мүшесінің таңбасын өзгертеді.',\n  int: 'Ортақ бөлімге көбейткенде бөлшек емес мүшелерді де көбейту керек.',\n  one: 'Алымның x бар мүшесін де, бос мүшесін де қосымша көбейткішке көбейту керек.',\n  swap: 'Қосымша көбейткіш — ортақ бөлімді бөлшектің бөліміне бөлгенде шығады.',\n  drop: 'Бөлімдерді жай ғана алып тастауға болмайды.',\n  neg: 'Мүшелерді көшіргенде таңбаларын тексер.'\n})",
+  "solveOpts": "(P) => { const M = msgs(); return opts(P.x, [[P.m1, M.sign], [P.m2, M.int], [P.m3, M.one], [P.m4, M.swap], [P.m5, M.drop], [P.mn, M.neg]]); }",
+  "stepQ": "() => {\n  const M = msgs();\n  for (let i = 0; i < 200; i++) {\n    const P = make('any'); const T = P.T, L = P.L; if (L < 2) continue;\n    const w = []; const good = solveP(P.P);\n    const add = (p, h) => { const r = solveP(p); if (!(Math.abs(r - good) < 1e-7)) w.push([showP(p), h]); };\n    for (const k of ['sign', 'int', 'one', 'swap']) add(parts(T, L, k), M[k]);\n    add(parts(T, L).map((p) => p.s ? { s: p.s, a: -p.a, b: -p.b, rev: p.rev } : p), 'Екі жағының таңбасы дұрыс сақталуы керек.');\n    const j = P.P.map((p, n) => n).filter((n) => P.P[n].a && P.P[n].b);\n    for (const n of j) add(P.P.map((p, m) => m === n ? { s: p.s, a: p.a, b: -p.b, rev: p.rev } : p), 'Жақшаны ашқанда таңбаларды мұқият тексер.');\n    for (let n = 0; n < P.P.length; n++) if (!P.P[n].a) add(P.P.map((p, m) => m === n ? { s: p.s, a: p.a, b: p.b * 2, rev: p.rev } : p), 'Санды дәл ортақ бөлімге көбейт.');\n    const o = grid(P.ex, w); if (o) return Object.assign(o, { eq: P.eq, L, red: P.red, fin: P.fin, xs: P.xs });\n  }\n}",
+  "followQ": "() => {\n  const P = make('any'); const M = msgs();\n  const kind = pk(['two', 'two', 'opp', 'three']);\n  const k = kind === 'two' ? 2 : kind === 'opp' ? -1 : 3;\n  const ask = kind === 'two' ? 'Теңдеудің екі еселенген түбірін табыңыз' : kind === 'opp' ? 'Теңдеудің түбіріне қарама-қарсы санды табыңыз' : 'Теңдеуді шешіп, 3' + v_ + ' өрнегінің мәнін табыңыз';\n  const o = opts(k * P.x, [[kind === 'opp' ? P.x : P.x, kind === 'opp' ? 'Бұл — түбірдің өзі, ал қарама-қарсы сан сұралып тұр.' : 'Бұл — түбірдің өзі, соңғы амал орындалмаған.'], [k * P.m1, M.sign], [k * P.m2, M.int], [k * P.m3, M.one], [-k * P.x, M.neg]]);\n  return Object.assign(o, { ask, eq: P.eq, L: P.L, red: P.red, fin: P.fin, xs: P.xs, v: v_, last: (kind === 'opp' ? 'қарама-қарсы сан ' : k + v_ + ' = ') + FR(k * P.x) });\n}",
+  "P": "make('any')",
+  "N": "make('pos')",
+  "O": "solveOpts(P)",
+  "F": "followQ()",
+  "S": "stepQ()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз: {N.eq}",
+   "fields": [
+    {
+     "label": "{N.v} =",
+     "answer": "N.x"
+    }
+   ],
+   "explain": "Екі жағын {N.L} санына көбейтеміз: {N.ex}. Бұдан {N.fin}.",
+   "mistakes": [
+    {
+     "answer": "N.m1",
+     "msg": "Бөлшек алдындағы минус алымның барлық мүшесінің таңбасын өзгертеді."
+    },
+    {
+     "answer": "N.m2",
+     "msg": "Бөлшек емес мүшелерді де ортақ бөлімге көбейту керек."
+    },
+    {
+     "answer": "N.m3",
+     "msg": "Алымның екі мүшесін де қосымша көбейткішке көбейту керек."
+    },
+    {
+     "answer": "N.m4",
+     "msg": "Қосымша көбейткіш — ортақ бөлімді бөлшектің бөліміне бөлгенде шығады."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {P.eq}",
+   "options": [
+    "{O.o0}",
+    "{O.o1}",
+    "{O.o2}",
+    "{O.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{O.h1}",
+    "{O.h2}",
+    "{O.h3}"
+   ],
+   "explain": "Екі жағын {P.L} санына көбейтеміз: {P.ex}. Бұдан {P.fin}."
+  },
+  {
+   "type": "text",
+   "text": "{F.ask}: {F.eq}",
+   "options": [
+    "{F.o0}",
+    "{F.o1}",
+    "{F.o2}",
+    "{F.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{F.h1}",
+    "{F.h2}",
+    "{F.h3}"
+   ],
+   "explain": "Алдымен теңдеуді шешеміз: {F.fin}. Сонда {F.last}."
+  },
+  {
+   "type": "text",
+   "text": "{S.eq}\nТеңдеудің екі жағын {S.L} санына көбейтіп, жақшаларды ашқанда не шығады?",
+   "options": [
+    "{S.o0}",
+    "{S.o1}",
+    "{S.o2}",
+    "{S.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{S.h1}",
+    "{S.h2}",
+    "{S.h3}"
+   ],
+   "explain": "Бүтін мүшелерді де {S.L} санына көбейтеміз. Әрі қарай: {S.fin}."
+  }
+ ]
+}

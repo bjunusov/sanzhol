@@ -1,0 +1,77 @@
+{
+ "id": "ua04-3",
+ "title": "Ондық сандары бар бірнеше жақшалы теңдеуді шешу",
+ "source": "ua04-3 (Ондық сандары бар бірнеше жақшалы теңдеуді шешу)",
+ "params": {},
+ "where": [],
+ "derive": {
+  "L": "(function LIB() {\n  const gcd = (a, b) => (b ? gcd(b, a % b) : a);\n  const R = (n, d = 1) => {\n    if (Array.isArray(n)) return n;\n    let k = 1; while (k < 1e6 && (Math.abs(n * k - Math.round(n * k)) > 1e-7 || Math.abs(d * k - Math.round(d * k)) > 1e-7)) k *= 10;\n    n = Math.round(n * k); d = Math.round(d * k);\n    if (d < 0) { n = -n; d = -d; }\n    const g = gcd(Math.abs(n), d) || 1; return [n / g, d / g];\n  };\n  const add = (a, b) => { a = R(a); b = R(b); return R(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); };\n  const neg = (a) => { a = R(a); return [-a[0], a[1]]; };\n  const sub = (a, b) => add(a, neg(b));\n  const mul = (a, b) => { a = R(a); b = R(b); return R(a[0] * b[0], a[1] * b[1]); };\n  const div = (a, b) => { a = R(a); b = R(b); return R(a[0] * b[1], a[1] * b[0]); };\n  const abs = (a) => { a = R(a); return [Math.abs(a[0]), a[1]]; };\n  const val = (a) => { a = R(a); return a[0] / a[1]; };\n  const eq = (a, b) => a[0] === b[0] && a[1] === b[1];\n  const term = (a, k = 3) => Math.pow(10, k) % R(a)[1] === 0;\n  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));\n  const pk = (x) => x[Math.floor(Math.random() * x.length)];\n  const nz = (a, b) => { let v = 0; while (!v) v = ri(a, b); return v; };\n  const mix = (a) => { a = R(a); const s = a[0] < 0 ? \"−\" : \"\", n = Math.abs(a[0]), d = a[1]; if (d === 1) return s + n; const w = Math.floor(n / d), r = n % d; return s + (w ? w : \"\") + \"(\" + r + \"/\" + d + \")\"; };\n  const dec = (a) => { a = R(a); if (!term(a)) return mix(a); return String(Math.round(val(a) * 1000) / 1000).replace(\".\", \",\").replace(\"-\", \"−\"); };\n  const fm = (a, st) => (st === \"f\" ? mix(a) : dec(a));\n  // items: X = x term, T = number, G = factor * (items)\n  const X = (c, st) => ({ x: R(c), st });\n  const T = (c, st) => ({ t: R(c), st });\n  const G = (k, items, st) => ({ k: R(k), g: items, st });\n  const FREE = () => ({ t: [0, 1], free: true });\n  const side = (items, v, st) => items.map((it, i) => {\n    const s = it.st || st, c = it.g ? it.k : it.x || it.t, m = abs(c), one = m[0] === 1 && m[1] === 1;\n    let body;\n    if (it.g) { const f = one ? \"\" : fm(m, s); body = f + (f && (it.dot || f.indexOf(\"/\") >= 0) ? \" · \" : \"\") + \"(\" + side(it.g, v, st) + \")\"; }\n    else if (it.x) body = (one ? \"\" : fm(m, s)) + v;\n    else body = fm(m, s);\n    const n = c[0] < 0;\n    return (i ? (n ? \" − \" : \" + \") : n ? \"−\" : \"\") + body;\n  }).join(\"\");\n  // -> [coefficient of x, constant]; mode: \"first\" = only first term multiplied, \"sign\" = minus not applied to later terms\n  const lin = (items, mode) => items.reduce((acc, it) => {\n    let p;\n    if (it.x) p = [it.x, [0, 1]];\n    else if (it.t) p = [[0, 1], it.t];\n    else {\n      const parts = it.g.map((z) => lin([z], mode));\n      p = [[0, 1], [0, 1]];\n      parts.forEach((q, j) => {\n        let k = it.k;\n        if (j && mode === \"first\") k = [k[0] < 0 ? -1 : 1, 1];\n        if (j && mode === \"sign\" && k[0] < 0) k = neg(k);\n        p = [add(p[0], mul(k, q[0])), add(p[1], mul(k, q[1]))];\n      });\n    }\n    return [add(acc[0], p[0]), add(acc[1], p[1])];\n  }, [[0, 1], [0, 1]]);\n  const HF = \"Көбейткіш жақшадағы әр мүшеге көбейтілуі керек.\";\n  const HS = \"Жақша алдында минус болса, ішіндегі барлық таңба өзгереді.\";\n  const HC = \"Санды теңдіктің екінші жағына көшіргенде таңбасы өзгереді.\";\n  const HX = \"Белгісізі бар мүшені екінші жаққа көшіргенде таңбасы өзгереді.\";\n  const HG = \"Жауаптың таңбасын тексеріңіз.\";\n  const HI = \"Белгісізді табу үшін бос мүшені коэффициентке бөлеміз, керісінше емес.\";\n  // all candidate (A, B) pairs of \"A x = B\": the right one first\n  const forms = (E) => {\n    const a = lin(E.l), b = lin(E.r), A = sub(a[0], b[0]), B = sub(b[1], a[1]);\n    const w = [];\n    for (const [mode, h] of [[\"first\", HF], [\"sign\", HS]]) { const c = lin(E.l, mode), d = lin(E.r, mode); w.push([sub(c[0], d[0]), sub(d[1], c[1]), h]); }\n    w.push([A, add(b[1], a[1]), HC]);\n    if (b[0][0] && a[0][0]) w.push([add(a[0], b[0]), B, HX]);\n    return { A, B, w };\n  };\n  const wrongRoots = (f) => {\n    const r = div(f.B, f.A), out = [];\n    for (const [A, B, h] of f.w) if (A[0]) out.push([div(B, A), h]);\n    out.push([neg(r), HG]);\n    if (f.B[0] && !eq(abs(f.A), [1, 1])) out.push([div(f.A, f.B), HI]);\n    return out;\n  };\n  // build a structured equation with a chosen root; FREE() item is solved for\n  const make = (gen) => {\n    for (let n = 0; n < 4000; n++) {\n      const E = gen();\n      if (!E) continue;\n      let free = null;\n      const walk = (items) => items.forEach((it) => { if (it.free) free = it; else if (it.g) walk(it.g); });\n      walk(E.l); walk(E.r);\n      if (free) {\n        const at = (t) => { free.t = R(t); const a = lin(E.l), b = lin(E.r); return add(sub(a[1], b[1]), mul(sub(a[0], b[0]), E.root)); };\n        const f0 = at(0), f1 = at(1), k = sub(f1, f0);\n        if (!k[0]) continue;\n        const t = div(neg(f0), k);\n        if (!t[0] || Math.abs(val(t)) > (E.max || 150)) continue;\n        if (E.st === \"f\" ? t[1] > (E.den || 42) : !term(t, E.places === undefined ? 2 : E.places)) continue;\n        if (E.freePos && t[0] < 0) continue;\n        free.t = t;\n      }\n      const f = forms(E);\n      if (!f.A[0]) continue;\n      const r = div(f.B, f.A);\n      if (E.typed && !term(r, 2)) continue;\n      if (E.st === \"f\" ? r[1] > 60 : !term(r, 2)) continue;\n      if (!r[0] || Math.abs(val(r)) > 500) continue;\n      const v = E.v || \"x\", st = E.st || \"d\";\n      const A = f.A[0] < 0 ? neg(f.A) : f.A, B = f.A[0] < 0 ? neg(f.B) : f.B;\n      const ax = eq(A, [1, 1]) ? v : fm(A, st) + v;\n      const short = (s) => { const p = lin(s); return side([p[0][0] ? X(p[0]) : null, p[1][0] || !p[0][0] ? T(p[1]) : null].filter(Boolean), v, st); };\n      const simple = short(E.l) + \" = \" + short(E.r), done = ax + \" = \" + fm(B, st);\n      return { eq: side(E.l, v, st) + \" = \" + side(E.r, v, st), v, st, r, f, wr: wrongRoots(f),\n        ex: (E.pre || \"Жақшаларды ашып, ұқсас мүшелерді біріктіреміз: \") + simple + \". \" + (done === simple && eq(A, [1, 1]) ? \"\" : done + (eq(A, [1, 1]) ? \".\" : \", сондықтан \" + v + \" = \" + fm(r, st) + \".\")) };\n    }\n    throw new Error(\"no equation\");\n  };\n  const typed = (gen) => () => { const e = gen(); return e && Object.assign(e, { typed: true }); };\n  const shuf = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);\n  // 4 options: right value + 3 different wrong ones taken from real mistakes\n  const opts = (r, wr, show) => {\n    const fine = term(r);\n    const ok = (z) => (fine ? term(z, 2) : z[1] <= 200) && Math.abs(val(z)) <= 10 * Math.max(Math.abs(val(r)), 12) && z[0] !== 0;\n    const got = [[r, \"\"]], strs = [show(r)];\n    const push = (z, h) => { const s = show(z); if (got.length < 4 && !got.some((g) => eq(g[0], z)) && strs.indexOf(s) < 0) { got.push([z, h]); strs.push(s); } };\n    for (const [z, h] of shuf(wr)) if (ok(z)) push(z, h);\n    const step = r[1] === 1 ? [1, 1] : term(r, 1) ? [1, 2] : [1, r[1]];\n    for (const m of shuf([1, -1, 2, -2, 3, -3, 4])) { const z = add(r, mul(step, m)); if (z[0]) push(z, \"\"); }\n    const o = {};\n    got.forEach((g, i) => { o[\"o\" + i] = strs[i]; if (i) o[\"h\" + i] = g[1]; });\n    return o;\n  };\n  const txt = (E, extra) => Object.assign({ eq: E.eq, v: E.v, ex: E.ex }, opts(E.r, E.wr, (z) => E.v + \" = \" + fm(z, E.st)), extra || {});\n  const num = (E, extra) => {\n    const o = Object.assign({ eq: E.eq, v: E.v, ex: E.ex, ans: val(E.r) }, extra || {});\n    const seen = [val(E.r)], ms = [];\n    for (const [z, h] of E.wr) { const x = val(z); if (x > 0 && term(z, 2) && !seen.some((s) => Math.abs(s - x) < 0.02)) { seen.push(x); ms.push([x, h]); } }\n    for (let i = 0; i < 3; i++) { o[\"m\" + i] = ms[i] ? ms[i][0] : -1; o[\"h\" + i] = ms[i] ? ms[i][1] : \"\"; }\n    return o;\n  };\n  // \"which equation do we get after opening brackets\": options of the form A x = B\n  const form = (E) => {\n    const v = E.v, st = E.st;\n    const show = (A, B) => { if (A[0] < 0) { A = neg(A); B = neg(B); } return (eq(A, [1, 1]) ? \"\" : fm(A, st)) + v + \" = \" + fm(B, st); };\n    const f = E.f, got = [[\"\", show(f.A, f.B), E.r]];\n    const push = (A, B, h) => {\n      if (!A[0] || !B[0]) return;\n      const root = div(B, A), s = show(A, B);\n      if (got.length < 4 && !got.some((g) => eq(g[2], root) || g[1] === s) && (st === \"f\" || (term(A) && term(B)))) got.push([h, s, root]);\n    };\n    for (const [A, B, h] of shuf(f.w)) push(A, B, h);\n    push(f.A, neg(f.B), HG);\n    for (const m of shuf([2, -2, 4, -4, 6])) push(f.A, add(f.B, R(m)), \"\");\n    const o = { eq: E.eq, v, ex: E.ex };\n    got.forEach((g, i) => { o[\"o\" + i] = g[1]; if (i) o[\"h\" + i] = g[0]; });\n    return o;\n  };\n  return { gcd, R, add, sub, mul, div, neg, abs, val, eq, term, ri, pk, nz, mix, dec, fm, X, T, G, FREE, side, lin, make, typed, opts, txt, num, form, shuf, HF, HS, HC, HX, HG, HI };\n})()",
+  "q": "((L) => {\n  const { make, X, T, G, FREE, ri, pk, nz, R } = L;\n  const gen = (pos) => () => {\n    const v = pk([\"x\", \"x\", \"m\"]);\n    const d = pk([1, 1, 2, 5, 10]), root = R(pos ? ri(1, 8 * d) : nz(-6 * d, 9 * d), d);\n    const k = () => pk([1.1, 1.2, 1.3, 1.5, 1.8, 2.2, 2.3, 2.5, 2.6, 3.2, 4.5, 5.5]), c = () => ri(1, 4), f = pk([0, 1, 2, 3, 4]);\n    const base = { v, root, max: 120, places: 2 };\n    if (f === 0) return Object.assign(base, { l: [G(k(), [X(pk([2, 3, 4])), T(-c())]), G(k(), [X(1), T(nz(-4, 4))])], r: [FREE()] });\n    if (f === 1) { const q = pk([2, 4, 5]); return Object.assign(base, { l: [G([1, q], [X(q * ri(2, 4)), T(q * nz(-3, 3))], \"f\"), G(-pk([0.2, 0.4, 0.5, 0.6]), [X(ri(2, 8)), T(nz(-6, 6))])], r: [FREE()] }); }\n    if (f === 2) return Object.assign(base, { l: [G(ri(2, 5), [X(ri(2, 5)), T(-ri(11, 39) / 10)]), T(-ri(11, 99) / 10)], r: [G(-ri(2, 5), [FREE(), X(1)])] });\n    if (f === 3) return Object.assign(base, { l: [G(k(), [X(1), T(-ri(1, 6))]), G(-k(), [X(1), T(nz(-6, 6))])], r: [X(ri(11, 39) / 10), FREE()] });\n    return Object.assign(base, { l: [G(k(), [X(ri(12, 25) / 10), T(ri(11, 24) / 10)]), G(-k(), [X(ri(12, 35) / 10), T(-ri(11, 35) / 10)]), G(k(), [X(ri(2, 5)), FREE()])], r: [T(ri(2, 30))], places: 2 });\n  };\n  return { a: L.txt(make(gen(false))), b: L.num(make(L.typed(gen(true)))), c: L.form(make(gen(false))) };\n})(L)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{q.a.eq}",
+   "options": [
+    "{q.a.o0}",
+    "{q.a.o1}",
+    "{q.a.o2}",
+    "{q.a.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{q.a.h1}",
+    "{q.a.h2}",
+    "{q.a.h3}"
+   ],
+   "explain": "{q.a.ex}"
+  },
+  {
+   "type": "number",
+   "text": "Теңдеудің түбірін тауып жазыңыз:\n{q.b.eq}",
+   "fields": [
+    {
+     "label": "{q.b.v} =",
+     "answer": "q.b.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "q.b.m0",
+     "msg": "{q.b.h0}"
+    },
+    {
+     "field": 0,
+     "answer": "q.b.m1",
+     "msg": "{q.b.h1}"
+    },
+    {
+     "field": 0,
+     "answer": "q.b.m2",
+     "msg": "{q.b.h2}"
+    }
+   ],
+   "explain": "{q.b.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Жақшаларды ашып, ұқсас мүшелерді біріктіргенде қай теңдеу шығады?\n{q.c.eq}",
+   "options": [
+    "{q.c.o0}",
+    "{q.c.o1}",
+    "{q.c.o2}",
+    "{q.c.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{q.c.h1}",
+    "{q.c.h2}",
+    "{q.c.h3}"
+   ],
+   "explain": "{q.c.ex}"
+  }
+ ]
+}

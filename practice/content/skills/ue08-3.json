@@ -1,0 +1,169 @@
+{
+ "id": "ue08-3",
+ "title": "Қосындыны топтап, ортақ көбейткішті шығару",
+ "source": "ue08-3 (Қосындыны топтап, ортақ көбейткішті шығару)",
+ "params": {
+  "l": {
+   "pick": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "x",
+     "y",
+     "z"
+    ],
+    [
+     "m",
+     "n",
+     "p"
+    ]
+   ]
+  },
+  "s": {
+   "int": [
+    4,
+    25
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "p": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "q": {
+   "pick": [
+    2,
+    3,
+    5
+   ]
+  },
+  "r": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  "s2": {
+   "int": [
+    6,
+    30
+   ]
+  },
+  "g": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k1": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "p!=q&&q!=r&&p!=r"
+ ],
+ "derive": {
+  "H": "(()=>{\nconst s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst p=x=>x<0?'('+s(x)+')':s(x);\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst frac=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-7)return [n,d]}return [x,1]};\nconst fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d);return sg+(w?w:'')+'('+(n%d)+'/'+d+')'};\nconst f=x=>{const q=frac(x);return fr(q[0],q[1])};\nconst term=x=>Math.abs(x*100-Math.round(x*100))<1e-7;\nconst show=x=>term(x)?s(x):f(x);\nconst mix=a=>a.map(v=>[Math.random(),v]).sort((u,v)=>u[0]-v[0]).map(v=>v[1]);\nconst eq=(a,b)=>Math.abs(a-b)<1e-7;\nconst nums=(ans,cands,wrap)=>{const w=wrap||(t=>t);let pool=[];for(const c of cands){if(Number.isFinite(c[0])&&!eq(c[0],ans)&&Math.abs(c[0])<10000&&!pool.some(q=>eq(q[0],c[0])))pool.push(c)}pool=mix(pool);let got=pool.slice(0,3);\nif(pool.length>=3&&Math.random()<0.75){const r=Math.floor(Math.random()*4);const side=(up,n)=>{const a=pool.filter(c=>up?c[0]>ans:c[0]<ans).slice(0,n);for(const st of [1,2,3,4]){if(a.length>=n)break;const v=up?ans+st:ans-st;if((ans>0&&v<=0)||pool.some(c=>eq(c[0],v)))continue;a.push([v,''])}return a};const u=side(true,r),d=side(false,3-r);const both=[...u,...d];got=both.concat(pool.filter(c=>!both.includes(c))).slice(0,3)}\nconst rest=pool.filter(c=>!got.includes(c));\nconst need=t=>{if(!got.some(c=>t(c[0]))){const r=rest.find(c=>t(c[0]));if(r)got[0]=r}};if(ans<0)need(v=>v<0);if(ans>0&&got.every(c=>c[0]<0))need(v=>v>0);\nif(got.length<3)return {o:['x','x','x','x'],h:['','','','']};const all=[ans,...got.map(c=>c[0])];const fm=all.every(term)?s:f;\nreturn {o:all.map(v=>w(fm(v))),h:['',...got.map(c=>c[1]||'')]}};\nconst strs=(ans,cands)=>{let pool=[];for(const c of cands){if(c[0]!==ans&&!pool.some(q=>q[0]===c[0]))pool.push(c)}const got=mix(pool).slice(0,3);while(got.length<3)got.push([ans,'']);return {o:[ans,...got.map(c=>c[0])],h:['',...got.map(c=>c[1]||'')]}};\nconst L=t=>{let o='';for(const [c,y] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(y&&eq(a,1))?y:s(a)+y;o+=o?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return o||'0'};\nconst sg=c=>(c<0?'− ':'+ ')+s(Math.abs(c));\nreturn {s,p,g,fr,f,term,show,nums,strs,L,sg,mix,eq}})()",
+  "kk": "2*k",
+  "V1": "2*k*s",
+  "br": "(u,v,a,b)=>'('+H.L([[u,a],[v,b]])+')'",
+  "e1": "br(k,k,l[0],l[1])+' + '+k+'('+l[1]+' + '+l[2]+') + ('+l[2]+' + '+l[0]+')·'+k",
+  "e2": "br(g*p,g*q,l[0],l[1])+' + '+br(g*p,g*r,l[0],l[2])+' + '+br(g*q,g*r,l[1],l[2])",
+  "open": "H.L([[2*g*p,l[0]],[2*g*q,l[1]],[2*g*r,l[2]]])",
+  "gg": "2*g",
+  "V2": "2*g*s2",
+  "R2": "(()=>{const a=H.nums(V2,[[g*s2,'Әр әріпті мүше екі рет кездеседі.'],[2*s2,'{g} көбейткішін де ескеріңіз.'.replace('{g}',g)],[3*g*s2,'Жақшаның санына емес, әр әріптің мүшелеріне қараңыз.'],[s2+g,''],[4*g*s2,''],[g*(p+q+r),''],[(2*g+1)*s2,'']]);if(Math.random()<0.5){a.o[3]='Анықтау мүмкін емес';a.h[3]='Ұқсас мүшелерді біріктіріп, ортақ көбейткішті шығарып көріңіз.'}return a})()",
+  "kp": "k1+2",
+  "V3": "(k1+2)*s"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{l.0} + {l.1} + {l.2} = {s} болса, {e1} қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "2*k*s"
+    }
+   ],
+   "explain": "Ортақ көбейткішті шығарамыз: {k}·(2{l.0} + 2{l.1} + 2{l.2}) = {kk}·({l.0} + {l.1} + {l.2}) = {kk}·{s} = {V1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k*s",
+     "msg": "Әр әріп екі рет кездеседі."
+    },
+    {
+     "field": 0,
+     "answer": "2*s",
+     "msg": "{k} көбейткішін ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{p}{l.0} + {q}{l.1} + {r}{l.2} = {s2} болса, {e2} өрнегінің мәнін табыңыз.",
+   "options": [
+    "{R2.o.0}",
+    "{R2.o.1}",
+    "{R2.o.2}",
+    "{R2.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R2.h.0}",
+    "{R2.h.1}",
+    "{R2.h.2}",
+    "{R2.h.3}"
+   ],
+   "explain": "Жақшаларды ашсақ: {open}. Ортақ көбейткіш {gg}: {gg}·({p}{l.0} + {q}{l.1} + {r}{l.2}) = {gg}·{s2} = {V2}."
+  },
+  {
+   "type": "choice",
+   "text": "{l.0} + {l.1} + {l.2} = {s} екені белгілі. ({l.0} + {l.1}) + ({l.1} + {l.2}) + ({l.2} + {l.0}) + {k1}({l.0} + {l.1} + {l.2}) өрнегі нешеге тең?",
+   "answer": "(k1+2)*s",
+   "distractors": [
+    "(k1+1)*s",
+    "k1*s+s*3",
+    "k1*s",
+    "2*s",
+    "2*k1*s",
+    "(k1+2)*s+s",
+    "(k1+2)*s-k1",
+    "(2*k1+2)*s",
+    "(k1+4)*s",
+    "(k1+6)*s"
+   ],
+   "hints": [
+    "Үш жақшада әр әріп екі реттен кездеседі.",
+    "",
+    "Алдыңғы үш жақшаны да қосыңыз.",
+    "Соңғы жақшаны ұмытпаңыз.",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "Алғашқы үш жақшаның қосындысы 2·{s}. Барлығы: {kp}·{s} = {V3}."
+  }
+ ]
+}

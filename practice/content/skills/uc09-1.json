@@ -1,0 +1,126 @@
+{
+ "id": "uc09-1",
+ "title": "Жақшада қосып-азайтып, сосын көбейту",
+ "source": "uc09-1 (Жақшада қосып-азайтып, сосын көбейту)",
+ "params": {
+  "s": {
+   "int": [
+    1,
+    1000000000
+   ]
+  }
+ },
+ "derive": {
+  "Z_": "(()=>{const HINT={\"br\":\"Жақша алдында минус тұрса, ішіндегі барлық таңбалар ауысады.\",\"br1\":\"Жақша алдындағы минус тек бірінші қосылғышқа ғана емес, бәріне таралады.\",\"order\":\"Амалдар ретін тексеріңіз: алдымен жақша, содан кейін көбейту мен бөлу, соңында қосу мен азайту.\",\"sign\":\"Таңбаны тексеріңіз: минус көбейткіштердің санын санаңыз.\",\"flip\":\"Бөлгенде екінші бөлшекті төңкеріп көбейту керек.\",\"whole\":\"Аралас санды алдымен бұрыс бөлшекке айналдырыңыз.\",\"comma\":\"Үтірдің орнын тексеріңіз.\",\"last\":\"Соңғы амал орындалмай қалған сияқты.\"};const L=(function LIBF(seed) {\n  let t = seed >>> 0;\n  const rnd = () => { t = (t + 0x6D2B79F5) >>> 0; let x = t; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };\n  const I = (a, b) => a + Math.floor(rnd() * (b - a + 1));\n  const P = (l) => l[I(0, l.length - 1)];\n  const SH = (l) => l.map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);\n  const G = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const c = a % b; a = b; b = c; } return a || 1; };\n  const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = G(n, d); return { n: n / g, d: d / g }; };\n  const D = (x) => R(Math.round(x * 10000), 10000);\n  const add = (...a) => a.reduce((p, q) => R(p.n * q.d + q.n * p.d, p.d * q.d));\n  const neg = (a) => R(-a.n, a.d);\n  const sub = (a, b) => add(a, neg(b));\n  const mul = (...a) => a.reduce((p, q) => R(p.n * q.n, p.d * q.d));\n  const div = (a, b) => R(a.n * b.d, a.d * b.n);\n  const val = (a) => a.n / a.d;\n  const eq = (a, b) => a.n === b.n && a.d === b.d;\n  const term = (a, p = 4) => Math.pow(10, p) % a.d === 0;\n  const M = \"−\";\n  const dec = (a) => (a.n < 0 ? M : \"\") + String(Math.round(Math.abs(a.n) * 10000 / a.d) / 10000).replace(\".\", \",\");\n  const mx = (a) => { const s = a.n < 0 ? M : \"\"; const n = Math.abs(a.n), d = a.d; if (d === 1) return s + n; const w = Math.floor(n / d); return s + (w || \"\") + \"(\" + (n - w * d) + \"/\" + d + \")\"; };\n  const any = (a) => (term(a, 3) ? dec(a) : mx(a));\n  const br = (s) => (s.charAt(0) === M ? \"(\" + s + \")\" : s);\n  // random proper fraction / mixed number with denominator from the list\n  const fr = (ds) => { const d = P(ds); let n = I(1, d - 1); while (G(n, d) > 1) n = I(1, d - 1); return R(n, d); };\n  const mix = (lo, hi, ds) => add(R(I(lo, hi)), fr(ds));\n  const dc = (lo, hi, k = 10) => { let n = I(lo, hi); while (n % 10 === 0) n = I(lo, hi); return R(n, k); };\n  // 4 text options: the answer first, then 3 distinct wrong values (real mistakes first)\n  const opts = (Z, p, ans, wrong, f) => {\n    const show = f || mx;\n    const ok = (v) => v && Number.isFinite(v.n) && Number.isFinite(v.d) && v.d > 0 && !eq(v, ans) && v.d <= Math.max(120, ans.d * 6) && Math.abs(val(v)) <= Math.max(60, Math.abs(val(ans)) * 120) && (f !== dec || term(v)) && (f !== any || term(v, 3) || v.d <= 120);\n    const unit = R(1, ans.d);\n    const near = SH([add(ans, R(1)), sub(ans, R(1)), add(ans, unit), sub(ans, unit), neg(ans), add(ans, R(2)), mul(ans, R(2)), add(ans, R(1, 2)), sub(ans, R(1, 2))]).map((v) => [v, \"\"]);\n    const got = [], seen = new Set([show(ans)]);\n    const take = (l, max) => { for (const [v, h] of l) { if (got.length >= max) break; if (!ok(v) || seen.has(show(v))) continue; seen.add(show(v)); got.push([v, h || \"\"]); } };\n    take(SH(wrong), 3); take(near, 3);\n    if (ans.n < 0 && !got.some((x) => x[0].n < 0)) { got.pop(); take(near.filter((x) => x[0].n < 0), 3); }\n    if (ans.d > 1 && !got.some((x) => x[0].d > 1)) { got.pop(); take([[add(ans, unit)], [sub(ans, unit)], [add(ans, R(1))]], 3); }\n    if (got.length < 3) return false;\n    Z[p + \"0\"] = show(ans);\n    got.forEach((x, i) => { Z[p + (i + 1)] = show(x[0]); Z[p + \"h\" + (i + 1)] = x[1]; });\n    return true;\n  };\n  const TRY = (fn) => { for (let i = 0; i < 20000; i++) if (fn()) return true; return false; };\n  return { TRY, rnd, I, P, SH, G, R, D, add, neg, sub, mul, div, val, eq, term, M, dec, mx, any, br, fr, mix, dc, opts };\n})(s);const gen=function (L, H) {\n  const { I, P, R, add, sub, mul, div, val, term, mx, dec, mix, fr, opts } = L;\n  const Z = {};\n  const bal=(p,ans,pool,T,f)=>{const show=f||mx;const okv=(v)=>v&&Number.isFinite(v.n)&&Number.isFinite(v.d)&&v.d>0&&!L.eq(v,ans)&&v.d<=Math.max(120,ans.d*6)&&Math.abs(val(v))<=Math.max(60,Math.abs(val(ans))*120)&&(f!==dec||L.term(v));const seen=new Set([show(ans)]),lo=[],hi=[];const take=(l)=>{for(const [v,h] of L.SH(l)){if(!okv(v)||seen.has(show(v)))continue;seen.add(show(v));(val(v)<val(ans)?lo:hi).push([v,h||\"\"]);}};take(pool);const near=[];for(const st of (ans.d>1?[L.R(1,ans.d),L.R(1),L.R(1,2),L.R(2)]:[L.R(1),L.R(2),L.R(3),L.R(4)]))for(const v of [L.add(ans,st),L.sub(ans,st)])if(val(ans)<0||val(v)>0)near.push([v,\"\"]);if(val(ans)>0)near.push([L.mul(ans,L.R(1,2)),\"\"],[L.mul(ans,L.R(1,4)),\"\"],[L.mul(ans,L.R(3,4)),\"\"]);take(near);if(lo.length<T||hi.length<3-T)return false;return opts(Z,p,ans,lo.slice(0,T).concat(hi.slice(0,3-T)),f);};\n    const q = \"Есептеңіз: \";\n  const br = \"Жақшаның бүкіл нәтижесін көбейту керек.\";\n  // 1: (decimal + fraction) · decimal\n  const T_a = I(0, 3);\n  if (!L.TRY(() => {\n  const d = P([R(3, 4), R(1, 4), R(1, 2), R(3, 5), R(2, 5), R(4, 5), R(7, 10), R(5, 4)]), f = fr([3, 6, 8, 9, 12, 15]), k = P([R(12, 10), R(24, 10), R(6, 10), R(18, 10), R(36, 10), R(48, 10), R(15, 10), R(9, 10)].filter((v) => !(v.n === 6 && v.d === 5)));\n  const sg = I(0, 1), s = sg ? sub(d, f) : add(d, f), r = mul(s, k);\n  if (val(s) <= 0 || r.d > 40) return null;\n  Z.q1 = q + \"(\" + dec(d) + (sg ? \" − \" : \" + \") + mx(f) + \") · \" + dec(k);\n  if (!bal(\"a\", r, ([[sg ? sub(d, mul(f, k)) : add(d, mul(f, k)), br], [s, H.last], [div(s, k), \"Бөлу емес, көбейту керек.\"], [mul(sg ? add(d, f) : sub(d, f), k), H.sign]]).concat([[add(s, k), \"Қосу емес, көбейту керек.\"], [add(mul(d, k), f), br], [mul(s, add(k, R(1))), H.comma], [mul(s, k, R(10)), H.comma]]), T_a, undefined)) return null;\n  Z.e1 = \"Жақша: \" + mx(d) + (sg ? \" − \" : \" + \") + mx(f) + \" = \" + mx(s) + \". Көбейтеміз: \" + mx(s) + \" · \" + mx(k) + \" = \" + mx(r) + \".\";\n  return true; })) return null;\n  // 2: (mixed + decimal) · (decimal − fraction)\n  const kBig = I(0, 3);\n  if (!L.TRY(() => {\n  const m = add(R(I(1, 6)), R(P([1, 3]), 4)), h = add(R(I(1, 6)), R(1, 2)), y = P([R(1, 5), R(2, 5), R(1, 2), R(3, 10), R(3, 5)]), z = R(1, P([35, 7, 14, 20, 10, 15, 30]));\n  const s1 = add(m, h), s2 = sub(y, z), r2 = mul(s1, s2);\n  if (val(s2) <= 0 || r2.d > 20 || val(r2) > 20) return null;\n  Z.q2 = q + \"(\" + mx(m) + \" + \" + dec(h) + \") · (\" + dec(y) + \" − \" + mx(z) + \")\";\n  const both = \"Бірінші жақшадағы екі санды да көбейту керек.\";\n  const pool = [[mul(s1, add(y, z)), H.sign], [sub(mul(s1, y), z), \"Екінші жақшаны толық есептеп, содан кейін көбейтіңіз.\"], [mul(s1, y), \"\"], [add(s1, s2), \"Жақшалардың арасында көбейту тұр.\"], [mul(m, s2), both], [mul(h, s2), both], [add(m, mul(h, s2)), both], [mul(m, y), both]];\n  const fit = pool.filter((w, i) => val(w[0]) > 0 && w[0].d <= Math.max(120, r2.d * 6) && mx(w[0]) !== mx(r2) && pool.findIndex((o) => mx(o[0]) === mx(w[0])) === i);\n  const big = L.SH(fit.filter((w) => val(w[0]) > val(r2))), sml = L.SH(fit.filter((w) => val(w[0]) < val(r2)));\n  if (big.length < kBig || sml.length < 3 - kBig) return null;\n  if (!opts(Z, \"b\", r2, big.slice(0, kBig).concat(sml.slice(0, 3 - kBig)))) return null;\n  Z.e2 = \"Бірінші жақша: \" + mx(s1) + \". Екінші жақша: \" + mx(s2) + \". Көбейтіндісі: \" + mx(r2) + \".\";\n  return true; })) return null;\n  // 3: N · (big − big)\n  if (!L.TRY(() => {\n  const w = I(2, 4), t = R(P([1, 2]), P([3, 4, 5])), den = P([7, 9, 11, 14]);\n  const hi = I(105, 320), A = add(R(hi), R(I(2, den - 1), den)), B = add(R(hi - 1), R(I(1, den - 1), den));\n  const c = add(R(w), t), dif = sub(A, B), r3 = mul(c, dif);\n  if (A.d !== den || B.d !== den || t.d === 1 || r3.d > 40 || dif.d === 1) return null;\n  Z.q3 = q + \"(\" + w + \" + \" + mx(t) + \") · (\" + mx(A) + \" − \" + mx(B) + \")\";\n  if (!opts(Z, \"c\", r3, [[mul(c, sub(dif, R(1))), \"Бүтін бөліктерінің айырмасын ұмытпаңыз.\"], [add(mul(R(w), dif), t), br], [mul(c, add(R(1), sub(R((B.n % den), den), R(A.n % den, den)))), H.sign], [add(c, dif), \"Жақшалардың арасында көбейту тұр.\"]])) return null;\n  Z.e3 = \"Алдымен айырма: \" + mx(A) + \" − \" + mx(B) + \" = \" + mx(dif) + \". Бірінші жақша: \" + mx(c) + \". Көбейтіндісі: \" + mx(r3) + \".\";\n  return true; })) return null;\n  // 4: (fraction − fraction) · n + fraction\n  const T_d = I(0, 3);\n  if (!L.TRY(() => {\n  const x = fr([4, 6, 8, 9]), yy = fr([6, 12, 18]), n = R(I(3, 24)), e = R(1, P([18, 9, 12, 6, 24]));\n  const dd = sub(x, yy), r4 = add(mul(dd, n), e);\n  if (val(dd) <= 0 || r4.d > 36 || mul(dd, n).d > 6) return null;\n  Z.q4 = q + \"(\" + mx(x) + \" − \" + mx(yy) + \") · \" + mx(n) + \" + \" + mx(e);\n  if (!bal(\"d\", r4, ([[mul(dd, add(n, e)), \"Алдымен көбейтіп, содан кейін қосыңыз.\"], [sub(x, add(mul(yy, n), mul(R(-1), e))), br], [mul(dd, n), H.last], [add(mul(add(x, yy), n), e), H.sign]]).concat([[add(mul(x, n), e), H.br1], [add(mul(add(x, yy), n), e), H.sign], [add(add(dd, n), e), \"Қосу емес, көбейту керек.\"], [add(dd, e), H.last], [sub(mul(dd, n), e), H.sign], [add(mul(dd, e), n), H.order]]), T_d, undefined)) return null;\n  Z.e4 = \"Жақша: \" + mx(dd) + \". Көбейту: \" + mx(dd) + \" · \" + mx(n) + \" = \" + mx(mul(dd, n)) + \". Қосу: \" + mx(r4) + \".\";\n  return true; })) return null;\n  return Z;\n};for(let i=0;i<3000;i++){const z=gen(L,HINT);if(z)return z;}throw new Error('no draw');})()",
+  "q1": "Z_.q1",
+  "a0": "Z_.a0",
+  "a1": "Z_.a1",
+  "a2": "Z_.a2",
+  "a3": "Z_.a3",
+  "ah1": "Z_.ah1",
+  "ah2": "Z_.ah2",
+  "ah3": "Z_.ah3",
+  "e1": "Z_.e1",
+  "q2": "Z_.q2",
+  "b0": "Z_.b0",
+  "b1": "Z_.b1",
+  "b2": "Z_.b2",
+  "b3": "Z_.b3",
+  "bh1": "Z_.bh1",
+  "bh2": "Z_.bh2",
+  "bh3": "Z_.bh3",
+  "e2": "Z_.e2",
+  "q3": "Z_.q3",
+  "c0": "Z_.c0",
+  "c1": "Z_.c1",
+  "c2": "Z_.c2",
+  "c3": "Z_.c3",
+  "ch1": "Z_.ch1",
+  "ch2": "Z_.ch2",
+  "ch3": "Z_.ch3",
+  "e3": "Z_.e3",
+  "q4": "Z_.q4",
+  "d0": "Z_.d0",
+  "d1": "Z_.d1",
+  "d2": "Z_.d2",
+  "d3": "Z_.d3",
+  "dh1": "Z_.dh1",
+  "dh2": "Z_.dh2",
+  "dh3": "Z_.dh3",
+  "e4": "Z_.e4"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{q1}",
+   "options": [
+    "{a0}",
+    "{a1}",
+    "{a2}",
+    "{a3}"
+   ],
+   "hints": [
+    "",
+    "{ah1}",
+    "{ah2}",
+    "{ah3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e1}"
+  },
+  {
+   "type": "text",
+   "text": "{q2}",
+   "options": [
+    "{b0}",
+    "{b1}",
+    "{b2}",
+    "{b3}"
+   ],
+   "hints": [
+    "",
+    "{bh1}",
+    "{bh2}",
+    "{bh3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e2}"
+  },
+  {
+   "type": "text",
+   "text": "{q3}",
+   "options": [
+    "{c0}",
+    "{c1}",
+    "{c2}",
+    "{c3}"
+   ],
+   "hints": [
+    "",
+    "{ch1}",
+    "{ch2}",
+    "{ch3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e3}"
+  },
+  {
+   "type": "text",
+   "text": "{q4}",
+   "options": [
+    "{d0}",
+    "{d1}",
+    "{d2}",
+    "{d3}"
+   ],
+   "hints": [
+    "",
+    "{dh1}",
+    "{dh2}",
+    "{dh3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{e4}"
+  }
+ ]
+}

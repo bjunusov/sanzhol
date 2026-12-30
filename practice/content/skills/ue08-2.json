@@ -1,0 +1,180 @@
+{
+ "id": "ue08-2",
+ "title": "Бірнеше теңдікті біріктіріп, қосындыны табу",
+ "source": "ue08-2 (Бірнеше теңдікті біріктіріп, қосындыны табу)",
+ "params": {
+  "l": {
+   "pick": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    [
+     "m",
+     "n",
+     "p",
+     "q"
+    ],
+    [
+     "x",
+     "y",
+     "z",
+     "t"
+    ]
+   ]
+  },
+  "s1": {
+   "int": [
+    7,
+    30
+   ]
+  },
+  "d1": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "s2": {
+   "int": [
+    8,
+    30
+   ]
+  },
+  "s3": {
+   "int": [
+    9,
+    32
+   ]
+  },
+  "c2": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "ss": {
+   "int": [
+    5,
+    20
+   ]
+  },
+  "q": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    14
+   ]
+  },
+  "pv": {
+   "int": [
+    1,
+    14
+   ]
+  }
+ },
+ "where": [
+  "s1>d1",
+  "s1-s2+s3>0",
+  "pv!=r",
+  "ss!=c2"
+ ],
+ "derive": {
+  "H": "(()=>{\nconst s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst p=x=>x<0?'('+s(x)+')':s(x);\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst frac=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-7)return [n,d]}return [x,1]};\nconst fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d);return sg+(w?w:'')+'('+(n%d)+'/'+d+')'};\nconst f=x=>{const q=frac(x);return fr(q[0],q[1])};\nconst term=x=>Math.abs(x*100-Math.round(x*100))<1e-7;\nconst show=x=>term(x)?s(x):f(x);\nconst mix=a=>a.map(v=>[Math.random(),v]).sort((u,v)=>u[0]-v[0]).map(v=>v[1]);\nconst eq=(a,b)=>Math.abs(a-b)<1e-7;\nconst nums=(ans,cands,wrap)=>{const w=wrap||(t=>t);let pool=[];for(const c of cands){if(Number.isFinite(c[0])&&!eq(c[0],ans)&&Math.abs(c[0])<10000&&!pool.some(q=>eq(q[0],c[0])))pool.push(c)}pool=mix(pool);let got=pool.slice(0,3);\nif(pool.length>=3&&Math.random()<0.75){const r=Math.floor(Math.random()*4);const side=(up,n)=>{const a=pool.filter(c=>up?c[0]>ans:c[0]<ans).slice(0,n);for(const st of [1,2,3,4]){if(a.length>=n)break;const v=up?ans+st:ans-st;if((ans>0&&v<=0)||pool.some(c=>eq(c[0],v)))continue;a.push([v,''])}return a};const u=side(true,r),d=side(false,3-r);const both=[...u,...d];got=both.concat(pool.filter(c=>!both.includes(c))).slice(0,3)}\nconst rest=pool.filter(c=>!got.includes(c));\nconst need=t=>{if(!got.some(c=>t(c[0]))){const r=rest.find(c=>t(c[0]));if(r)got[0]=r}};if(ans<0)need(v=>v<0);if(ans>0&&got.every(c=>c[0]<0))need(v=>v>0);\nif(got.length<3)return {o:['x','x','x','x'],h:['','','','']};const all=[ans,...got.map(c=>c[0])];const fm=all.every(term)?s:f;\nreturn {o:all.map(v=>w(fm(v))),h:['',...got.map(c=>c[1]||'')]}};\nconst strs=(ans,cands)=>{let pool=[];for(const c of cands){if(c[0]!==ans&&!pool.some(q=>q[0]===c[0]))pool.push(c)}const got=mix(pool).slice(0,3);while(got.length<3)got.push([ans,'']);return {o:[ans,...got.map(c=>c[0])],h:['',...got.map(c=>c[1]||'')]}};\nconst L=t=>{let o='';for(const [c,y] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(y&&eq(a,1))?y:s(a)+y;o+=o?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return o||'0'};\nconst sg=c=>(c<0?'− ':'+ ')+s(Math.abs(c));\nreturn {s,p,g,fr,f,term,show,nums,strs,L,sg,mix,eq}})()",
+  "V1": "s1-d1",
+  "V2": "s1-s2+s3",
+  "Pv": "ss*c2",
+  "V3": "ss+c2",
+  "A2": "pv+q",
+  "B2": "q+r",
+  "V4": "H.s(pv-r)",
+  "R1": "(()=>{const a=H.nums(V1,[[s1+d1,'Теңдіктерді қоспай, азайту керек.'],[d1,''],[s1,''],[s1-2*d1,''],[s1+2*d1,'']]);if(Math.random()<0.6&&a.o[0]!=='x'){a.o[3]='Табу мүмкін емес';a.h[3]='Екі теңдікті бір-бірінен азайтып көріңіз.'}return a})()",
+  "R3": "H.nums(V3,[[ss,'{c} + {d} қосындысын да қосыңыз.'.replace('{c}',l[2]).replace('{d}',l[3])],[Pv+c2,'Алдымен топтап, бөлу керек.'],[Pv/c2,''],[Pv-c2,''],[ss*c2+ss,''],[c2,''],[2*ss+c2,''],[ss+2*c2,'']])",
+  "R4": "(()=>{const v=pv-r;return H.nums(v,[[-v,'Азайту ретін тексеріңіз.'],[pv+2*q+r,'Теңдіктерді азайту керек, қосу емес.'],[pv+r,''],[v+q,''],[v-q,''],[q-r,'']])})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{l.0} + {l.1} = {s1} және {l.1} − {l.2} = {d1} болса, {l.0} + {l.2} неге тең?",
+   "options": [
+    "{R1.o.0}",
+    "{R1.o.1}",
+    "{R1.o.2}",
+    "{R1.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R1.h.0}",
+    "{R1.h.1}",
+    "{R1.h.2}",
+    "{R1.h.3}"
+   ],
+   "explain": "Бірінші теңдіктен екіншісін азайтамыз: ({l.0} + {l.1}) − ({l.1} − {l.2}) = {l.0} + {l.2} = {s1} − {d1} = {V1}."
+  },
+  {
+   "type": "number",
+   "text": "Егер {l.0} + {l.1} = {s1}, {l.1} + {l.2} = {s2}, {l.2} + {l.3} = {s3} болса, {l.0} + {l.3} қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "s1-s2+s3"
+    }
+   ],
+   "explain": "({l.0} + {l.1}) + ({l.2} + {l.3}) − ({l.1} + {l.2}) = {l.0} + {l.3}. Сонда {s1} − {s2} + {s3} = {V2}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "s1+s2+s3",
+     "msg": "Ортадағы қосындыны азайту керек."
+    },
+    {
+     "field": 0,
+     "answer": "s1+s3",
+     "msg": "{l.1} + {l.2} қосындысын азайтуды ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{l.0}{l.2} + {l.0}{l.3} + {l.1}{l.2} + {l.1}{l.3} = {Pv} және {l.2} + {l.3} = {c2} болса, {l.0} + {l.1} + {l.2} + {l.3} қосындысын табыңыз.",
+   "options": [
+    "{R3.o.0}",
+    "{R3.o.1}",
+    "{R3.o.2}",
+    "{R3.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R3.h.0}",
+    "{R3.h.1}",
+    "{R3.h.2}",
+    "{R3.h.3}"
+   ],
+   "explain": "Топтаймыз: ({l.0} + {l.1})({l.2} + {l.3}) = {Pv}, демек {l.0} + {l.1} = {Pv} : {c2} = {ss}. Барлық қосынды: {ss} + {c2} = {V3}."
+  },
+  {
+   "type": "text",
+   "text": "{l.0} + {l.1} = {A2}, {l.1} + {l.2} = {B2} болса, {l.0} − {l.2} айырмасы нешеге тең?",
+   "options": [
+    "{R4.o.0}",
+    "{R4.o.1}",
+    "{R4.o.2}",
+    "{R4.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R4.h.0}",
+    "{R4.h.1}",
+    "{R4.h.2}",
+    "{R4.h.3}"
+   ],
+   "explain": "Бірінші теңдіктен екіншісін азайтамыз: {l.0} − {l.2} = {A2} − {B2} = {V4}."
+  }
+ ]
+}

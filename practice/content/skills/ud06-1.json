@@ -1,0 +1,72 @@
+{
+ "id": "ud06-1",
+ "title": "Айнымалысы жойылатын ондық сандарды біріктіру",
+ "source": "ud06-1 (Айнымалысы жойылатын ондық сандарды біріктіру)",
+ "params": {},
+ "derive": {
+  "A": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const KK=ri(0,3);const gen=()=>{const form=1;const x=pk(['n','k','a','x','m']);const a=ri(11,99)/10,b=ri(105,495)/10,c=ri(1,19)*5/100;if(b<=a+2)return null;const ans=R(form===2?b-a-c:b-a+c);if(!(ans>0))return null;\nconst e=form===1?'−'+D(a)+' + '+x+' + '+D(b)+' − '+x+' + '+D(c):form===2?D(b)+' − '+x+' − '+D(a)+' + '+x+' − '+D(c):x+' + '+D(b)+' − '+D(a)+' + '+D(c)+' − '+x;\nconst m0=R(a+b+c),m1=R(form===2?b-a+c:b-a-c),m2=R(b-a);const st=form===2?D(b)+' − '+D(a)+' − '+D(c):D(b)+' − '+D(a)+' + '+D(c);const o={ans,e,x,st,m0,g0:'Алдында минус тұрған санның таңбасын сақта.',m1:m1>0&&m1!==ans?m1:-1,g1:'Соңғы санның таңбасын тексер.',m2,g2:'Барлық санды есепке ал.'};\nconst sg='Әр санның алдындағы өз таңбасын сақта.',pl='Жүздік үлесі бар санды разрядымен дұрыс жаз.';const pool=[[m0,o.g0],[m1,o.g1],[m2,o.g2],[R(b-a+10*c),pl],[R(b-a+c/10),pl],[R(b+a-c),sg],[R(b+a+c/10),sg],[R(b-c),o.g2],[R(b+c),o.g2]];const fit=pool.filter((z,i)=>z[0]>0&&Math.abs(z[0]-ans)>0.006&&pool.findIndex(y=>Math.abs(y[0]-z[0])<0.006)===i);const big=sh(fit.filter(z=>z[0]>ans)),sml=sh(fit.filter(z=>z[0]<ans));if(fit.length<3)return null;const kk=Math.max(Math.min(KK,big.length),3-sml.length);const k=ch(ans,big.slice(0,kk).concat(sml.slice(0,3-kk)));if(!k)return null;return Object.assign(o,k,{ans})};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "B": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const KK=ri(0,3);const gen=()=>{const form=2;const x=pk(['n','k','a','x','m']);const a=ri(11,99)/10,b=ri(105,495)/10,c=ri(1,19)*5/100;if(b<=a+2)return null;const ans=R(form===2?b-a-c:b-a+c);if(!(ans>0))return null;\nconst e=form===1?'−'+D(a)+' + '+x+' + '+D(b)+' − '+x+' + '+D(c):form===2?D(b)+' − '+x+' − '+D(a)+' + '+x+' − '+D(c):x+' + '+D(b)+' − '+D(a)+' + '+D(c)+' − '+x;\nconst m0=R(a+b+c),m1=R(form===2?b-a+c:b-a-c),m2=R(b-a);const st=form===2?D(b)+' − '+D(a)+' − '+D(c):D(b)+' − '+D(a)+' + '+D(c);const o={ans,e,x,st,m0,g0:'Алдында минус тұрған санның таңбасын сақта.',m1:m1>0&&m1!==ans?m1:-1,g1:'Соңғы санның таңбасын тексер.',m2,g2:'Барлық санды есепке ал.'};\nconst sg='Әр санның алдындағы өз таңбасын сақта.',pl='Жүздік үлесі бар санды разрядымен дұрыс жаз.';const pool=[[m0,o.g0],[m1,o.g1],[m2,o.g2],[R(b-a+10*c),pl],[R(b-a+c/10),pl],[R(b+a-c),sg],[R(b+a+c/10),sg],[R(b-c),o.g2],[R(b+c),o.g2]];const fit=pool.filter((z,i)=>z[0]>0&&Math.abs(z[0]-ans)>0.006&&pool.findIndex(y=>Math.abs(y[0]-z[0])<0.006)===i);const big=sh(fit.filter(z=>z[0]>ans)),sml=sh(fit.filter(z=>z[0]<ans));if(fit.length<3)return null;const kk=Math.max(Math.min(KK,big.length),3-sml.length);const k=ch(ans,big.slice(0,kk).concat(sml.slice(0,3-kk)));if(!k)return null;return Object.assign(o,k,{ans})};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "C": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const KK=ri(0,3);const gen=()=>{const form=3;const x=pk(['n','k','a','x','m']);const a=ri(11,99)/10,b=ri(105,495)/10,c=ri(1,19)*5/100;if(b<=a+2)return null;const ans=R(form===2?b-a-c:b-a+c);if(!(ans>0))return null;\nconst e=form===1?'−'+D(a)+' + '+x+' + '+D(b)+' − '+x+' + '+D(c):form===2?D(b)+' − '+x+' − '+D(a)+' + '+x+' − '+D(c):x+' + '+D(b)+' − '+D(a)+' + '+D(c)+' − '+x;\nconst m0=R(a+b+c),m1=R(form===2?b-a+c:b-a-c),m2=R(b-a);const st=form===2?D(b)+' − '+D(a)+' − '+D(c):D(b)+' − '+D(a)+' + '+D(c);const o={ans,e,x,st,m0,g0:'Алдында минус тұрған санның таңбасын сақта.',m1:m1>0&&m1!==ans?m1:-1,g1:'Соңғы санның таңбасын тексер.',m2,g2:'Барлық санды есепке ал.'};\nconst sg='Әр санның алдындағы өз таңбасын сақта.',pl='Жүздік үлесі бар санды разрядымен дұрыс жаз.';const pool=[[m0,o.g0],[m1,o.g1],[m2,o.g2],[R(b-a+10*c),pl],[R(b-a+c/10),pl],[R(b+a-c),sg],[R(b+a+c/10),sg],[R(b-c),o.g2],[R(b+c),o.g2]];const fit=pool.filter((z,i)=>z[0]>0&&Math.abs(z[0]-ans)>0.006&&pool.findIndex(y=>Math.abs(y[0]-z[0])<0.006)===i);const big=sh(fit.filter(z=>z[0]>ans)),sml=sh(fit.filter(z=>z[0]<ans));if(fit.length<3)return null;const kk=Math.max(Math.min(KK,big.length),3-sml.length);const k=ch(ans,big.slice(0,kk).concat(sml.slice(0,3-kk)));if(!k)return null;return Object.assign(o,k,{ans})};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Өрнекті ықшамда: {A.e}",
+   "answer": "A.ans",
+   "distractors": [
+    "A.d0",
+    "A.d1",
+    "A.d2"
+   ],
+   "hints": [
+    "{A.h0}",
+    "{A.h1}",
+    "{A.h2}"
+   ],
+   "explain": "{A.x} және −{A.x} бірін-бірі жояды. {A.st} = {A.ans}."
+  },
+  {
+   "type": "number",
+   "text": "Өрнектің мәні неге тең? {B.e}",
+   "fields": [
+    {
+     "answer": "B.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "B.m0",
+     "msg": "{B.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "B.m1",
+     "msg": "{B.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "B.m2",
+     "msg": "{B.g2}"
+    }
+   ],
+   "explain": "−{B.x} және {B.x} бірін-бірі жояды. {B.st} = {B.ans}."
+  },
+  {
+   "type": "choice",
+   "text": "Ықшамда: {C.e}",
+   "answer": "C.ans",
+   "distractors": [
+    "C.d0",
+    "C.d1",
+    "C.d2"
+   ],
+   "hints": [
+    "{C.h0}",
+    "{C.h1}",
+    "{C.h2}"
+   ],
+   "explain": "{C.x} және −{C.x} бірін-бірі жояды. {C.st} = {C.ans}."
+  }
+ ]
+}

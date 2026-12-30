@@ -1,0 +1,187 @@
+{
+ "id": "ue07-1",
+ "title": "Бөлшектің негізгі қасиетімен тең бөлшектерді табу",
+ "source": "ue07-1 (Бөлшектің негізгі қасиетімен тең бөлшектерді табу)",
+ "params": {
+  "a": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    11
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "side": {
+   "pick": [
+    0,
+    1
+   ]
+  },
+  "ll": {
+   "pick": [
+    [
+     "K",
+     "M"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    [
+     "m",
+     "n"
+    ],
+    [
+     "x",
+     "y"
+    ],
+    [
+     "p",
+     "q"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  "f": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [
+  "a<b",
+  "(()=>{let x=a,y=b;while(y){const t=x%y;x=y;y=t}return x===1})()",
+  "m!==k",
+  "n!==k"
+ ],
+ "derive": {
+  "H": "(()=>{\nconst s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst p=x=>x<0?'('+s(x)+')':s(x);\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst frac=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-7)return [n,d]}return [x,1]};\nconst fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d);return sg+(w?w:'')+'('+(n%d)+'/'+d+')'};\nconst f=x=>{const q=frac(x);return fr(q[0],q[1])};\nconst term=x=>Math.abs(x*100-Math.round(x*100))<1e-7;\nconst show=x=>term(x)?s(x):f(x);\nconst mix=a=>a.map(v=>[Math.random(),v]).sort((u,v)=>u[0]-v[0]).map(v=>v[1]);\nconst eq=(a,b)=>Math.abs(a-b)<1e-7;\nconst nums=(ans,cands,wrap)=>{const w=wrap||(t=>t);let pool=[];for(const c of cands){if(Number.isFinite(c[0])&&!eq(c[0],ans)&&Math.abs(c[0])<10000&&!pool.some(q=>eq(q[0],c[0])))pool.push(c)}pool=mix(pool);let got=pool.slice(0,3);\nif(pool.length>=3&&Math.random()<0.75){const r=Math.floor(Math.random()*4);const side=(up,n)=>{const a=pool.filter(c=>up?c[0]>ans:c[0]<ans).slice(0,n);for(const st of [1,2,3,4]){if(a.length>=n)break;const v=up?ans+st:ans-st;if((ans>0&&v<=0)||pool.some(c=>eq(c[0],v)))continue;a.push([v,''])}return a};const u=side(true,r),d=side(false,3-r);const both=[...u,...d];got=both.concat(pool.filter(c=>!both.includes(c))).slice(0,3)}\nconst rest=pool.filter(c=>!got.includes(c));\nconst need=t=>{if(!got.some(c=>t(c[0]))){const r=rest.find(c=>t(c[0]));if(r)got[0]=r}};if(ans<0)need(v=>v<0);if(ans>0&&got.every(c=>c[0]<0))need(v=>v>0);\nif(got.length<3)return {o:['x','x','x','x'],h:['','','','']};const all=[ans,...got.map(c=>c[0])];const fm=all.every(term)?s:f;\nreturn {o:all.map(v=>w(fm(v))),h:['',...got.map(c=>c[1]||'')]}};\nconst strs=(ans,cands)=>{let pool=[];for(const c of cands){if(c[0]!==ans&&!pool.some(q=>q[0]===c[0]))pool.push(c)}const got=mix(pool).slice(0,3);while(got.length<3)got.push([ans,'']);return {o:[ans,...got.map(c=>c[0])],h:['',...got.map(c=>c[1]||'')]}};\nconst L=t=>{let o='';for(const [c,y] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(y&&eq(a,1))?y:s(a)+y;o+=o?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return o||'0'};\nconst sg=c=>(c<0?'− ':'+ ')+s(Math.abs(c));\nreturn {s,p,g,fr,f,term,show,nums,strs,L,sg,mix,eq}})()",
+  "A": "a*m",
+  "B": "b*m",
+  "ak": "a*k",
+  "bk": "b*k",
+  "top": "side==0?'■':String(a*k)",
+  "bot": "side==0?String(b*k):'■'",
+  "D": "b*n",
+  "E": "a*k",
+  "fm": "(t,u)=>[t,u].map(z=>z.length>1?'('+z+')':z).join(' : ')",
+  "K": "ll[0]",
+  "M": "ll[1]",
+  "R3": "H.strs(f%3==0?fm(K+' : '+h+'',M+' : '+h):fm(f+K,f+M),[[fm(K+' + '+h,M+' + '+h),'Алымы мен бөлімі бірдей санға көбейтіледі: санды қосуға болмайды.'],[fm(K+' − '+h,M+' − '+h),'Бірдей санды азайтса, мәні өзгереді.'],[fm(K+'²',M+'²'),'Квадраттағанда мәні өзгереді.'],[fm(f+K,M),'Бөлімін де көбейту керек.'],[fm(K,f+M),'Алымын да көбейту керек.']])",
+  "R4": "(()=>{const c=[[A+h,B+h,'Алымы мен бөлімі бірдей санға көбейтіледі: санды қосуға болмайды.'],[a+k,b+k,'Алымы мен бөлімі бірдей санға көбейтіледі: санды қосуға болмайды.'],[bk,ak,'Алымы мен бөлімінің орны ауысып кеткен.'],[ak,bk+b,'Алымы мен бөлімін бірдей санға көбейтіңіз.'],[a*a,b*b,'Квадраттағанда мәні өзгереді.']];const seen=[a/b],out=[];for(const t of H.mix(c)){const v=t[0]/t[1];if(seen.some(x=>H.eq(x,v)))continue;seen.push(v);out.push(['('+t[0]+'/'+t[1]+')',t[2]])}return H.strs('('+ak+'/'+bk+')',out)})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "({A}/{B}) = ({top}/{bot}) теңдігі ақиқат болатындай ■ орнындағы санды табыңыз.",
+   "fields": [
+    {
+     "answer": "side==0?a*k:b*k"
+    }
+   ],
+   "explain": "Бірінші бөлшекті қысқартып, ({a}/{b}) аламыз. Оны {k} санына көбейтеміз: ({a}/{b}) = ({ak}/{bk}).",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "side==0?b*k+a*m-b*m:a*k+b*m-a*m",
+     "msg": "Алымы мен бөлімі бірдей санға көбейтіледі: санды қосуға болмайды."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "c : {D} = {E} : d = ({a}/{b}) теңдігі ақиқат болатындай c және d мәндерін табыңыз.",
+   "fields": [
+    {
+     "label": "c =",
+     "answer": "a*n"
+    },
+    {
+     "label": "d =",
+     "answer": "b*k"
+    }
+   ],
+   "explain": "{D} = {b}·{n}, сондықтан c = {a}·{n}. {E} = {a}·{k}, сондықтан d = {b}·{k}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "a+D-b",
+     "msg": "Алымы мен бөлімі бірдей санға көбейтіледі: санды қосуға болмайды."
+    },
+    {
+     "field": 1,
+     "answer": "E+b-a",
+     "msg": "Алымы мен бөлімі бірдей санға көбейтіледі: санды қосуға болмайды."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Қай өрнек {ll.0} : {ll.1} қатынасына әрқашан тең?",
+   "options": [
+    "{R3.o.0}",
+    "{R3.o.1}",
+    "{R3.o.2}",
+    "{R3.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R3.h.0}",
+    "{R3.h.1}",
+    "{R3.h.2}",
+    "{R3.h.3}"
+   ],
+   "explain": "Бөлшектің негізгі қасиеті: алымы мен бөлімін нөлден өзге бірдей санға көбейтсе не бөлсе, мәні өзгермейді."
+  },
+  {
+   "type": "text",
+   "text": "({A}/{B}) бөлшегіне тең бөлшекті табыңыз.",
+   "options": [
+    "{R4.o.0}",
+    "{R4.o.1}",
+    "{R4.o.2}",
+    "{R4.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R4.h.0}",
+    "{R4.h.1}",
+    "{R4.h.2}",
+    "{R4.h.3}"
+   ],
+   "explain": "({A}/{B}) = ({a}/{b}), ал ({a}/{b}) бөлшегінің алымы мен бөлімін {k} санына көбейтсек, ({ak}/{bk}) шығады."
+  }
+ ]
+}
