@@ -53,7 +53,7 @@ async function route() {
   window.scrollTo(0, 0);
   if (followLink(page, a)) return;
   try {
-    const index = await load(SZ.p("index.json") + "");
+    const index = await load(SZ.p("index.json") + ""); window.__szIndex = index;
     if (page === "cgrade") return cGradePage(index, a);
     if (page === "chapter") return chapterPage(index, a);
     if (page === "extra") return cGradePage(index, "6");
@@ -67,6 +67,7 @@ async function route() {
     if (page === "cards") return cardsPage(index);
     if (page === "season") return seasonPage();
     if (page === "placement") return placementPage(index, a);
+    if (page === "mistakes") return mistakesPage(index);
     if (page === "duel") return duelPage(index, a);
     if (page === "quiz") return quizPage(index, a);
     if (page === "team") return teamPage(a);
@@ -92,7 +93,7 @@ function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<div id="nextcard"></div><div id="plan"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<a class="lgn" href="help.html" style="margin-left:6px">❓</a><a class="lgn" href="exam.html" style="margin-left:6px">📝 Сынақ емтихан</a><div id="nextcard"></div><div id="plan"></div>${mistakeChip()}${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -397,8 +398,8 @@ function bindRem() {
     const d = new Date(), p2 = (n) => String(n).padStart(2, "0"), ymd = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, end = new Date(2000, 0, 1, h, m + 15);
     const url = new URL("./", location.href).href, stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanzhol//KK", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:sanzhol-daily-reminder@sanzhol", `DTSTAMP:${stamp}`,
-      `DTSTART:${ymd}T${p2(h)}${p2(m)}00`, `DTEND:${ymd}T${p2(end.getHours())}${p2(end.getMinutes())}00`, "RRULE:FREQ=DAILY", "SUMMARY:Санжол: 10 минут математика", `DESCRIPTION:Бүгінгі қайталау мен күндік мақсатты орында. ${url}`, `URL:${url}`,
-      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Санжол: математика жаттығуының уақыты!", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      `DTSTART:${ymd}T${p2(h)}${p2(m)}00`, `DTEND:${ymd}T${p2(end.getHours())}${p2(end.getMinutes())}00`, "RRULE:FREQ=DAILY", "SUMMARY:Санжол: 10 минут жаттығу", `DESCRIPTION:Бүгінгі қайталау мен күндік мақсатты орында. ${url}`, `URL:${url}`,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Санжол: жаттығу уақыты!", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })); a.download = "sanzhol-eske-salu.ics"; document.body.appendChild(a); a.click(); a.remove();
     go.textContent = "Файл жүктелді ✓";
   };
@@ -892,7 +893,10 @@ function placeDone(R) {
     pl[id] = { level, date: today, gaps }; rows.push({ P, level, ok: r.filter((x) => x.ok).length, n: r.length, gaps });
   }
   store.set("sanzhol.placement", pl);
-  app.innerHTML = `<h1>🎯 Нәтиже</h1><p class="sub">Әр тараудағы деңгейің. Жаттығуды осы деңгейден бастау ұсынылады.</p>` +
+  cloudSync(true); // a logged-in student's levels reach the teacher at once (no name is sent)
+  const sent = !!store.get("sanzhol.profile", {}).cloud, lows = rows.slice().sort((x, y) => x.level - y.level), avgL = rows.length ? rows.reduce((s, x) => s + x.level, 0) / rows.length : 0;
+  const sum = `<div class="card" style="margin:10px 0;display:flex;gap:12px;align-items:center"><div style="flex:none;width:72px;height:72px">${MAS(avgL >= 3.5 ? "cheer" : "happy")}</div><div><p style="margin:0 0 6px"><b>Орташа деңгейің: ${avgL.toFixed(1)} / 5.</b>${rows.length > 1 ? `<br>Ең күшті тарау: <b>${esc(lows[lows.length - 1].P.chap.title)}</b> (${lows[lows.length - 1].level}/5)<br>Бұдан бастау керек: <b>${esc(lows[0].P.chap.title)}</b> (${lows[0].level}/5)` : ""}</p><small class="sub">${sent ? "✅ Нәтижең мұғалімге жіберілді." : "Нәтиже осы телефонда сақталды. Мұғалімге көрінуі үшін карточкаңмен кір («Кіру» бетінде)."}</small></div></div>`;
+  app.innerHTML = `<h1>🎯 Нәтиже</h1><p class="sub">Әр тараудағы деңгейің. Жаттығуды осы деңгейден бастау ұсынылады.</p>` + sum +
     rows.map((x) => { const nx = nextIn(x.P); return `<div class="pathrow"><div class="pt"><b>${esc(x.P.chap.title)}</b><div class="mini"><i style="width:${x.level * 20}%"></i></div><small>Деңгей ${x.level}/5 · ${LEVELS[x.level]} · ${x.ok}/${x.n} дұрыс</small>${x.gaps.length ? `<div class="gapl">Қиналған дағды: ${x.gaps.map((g) => `<a href="#/skill/${g}">${code(g)}</a>`).join(", ")}</div>` : ""}</div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">Бастау →</a>` : ""}</div>`; }).join("") +
     `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/path">🧭 Менің жолым</a>`;
 }
@@ -1127,6 +1131,59 @@ function draw(s) {
   }
 }
 
+// ---- mistake notebook: every wrong answer is kept on this device (question, right answer, how to solve it). A mistake counts as FIXED
+// after 2 right answers in a row on fresh questions of the same skill. Only generated questions are stored, never the teacher's source exercises.
+const mistakes = () => store.get("sanzhol.mistakes", []);
+const mkey = (sid, q) => sid + "|" + q.text.replace(/\s+/g, " ").slice(0, 160);
+function noteMistake(sid, q, right) {
+  const L = mistakes();
+  if (right) { let ch = false; for (const m of L) if (m.sid === sid && !m.fixed) { m.ok = (m.ok || 0) + 1; if (m.ok >= 2) { m.fixed = dayKey(); ch = true; } } if (L.some((m) => m.sid === sid)) store.set("sanzhol.mistakes", L); return; }
+  for (const m of L) if (m.sid === sid && !m.fixed) m.ok = 0; // "in a row": a new mistake restarts the count
+  const k = mkey(sid, q), old = L.find((m) => m.k === k);
+  if (old) { old.n++; old.ok = 0; old.fixed = null; old.d = dayKey(); }
+  else L.unshift({ k, sid, text: q.text, figure: q.figure || null, ans: (() => { try { return E.correctText(q); } catch (e) { return ""; } })(), exp: q.explain || "", d: dayKey(), n: 1, ok: 0, fixed: null });
+  store.set("sanzhol.mistakes", L.slice(0, 150));
+}
+function mistakeChip() {
+  const open = mistakes().filter((m) => !m.fixed);
+  return open.length ? `<a class="lgn" href="#/mistakes" style="display:block;margin:8px 0">📓 Қателер дәптері: <b>${open.length}</b> қате қайталауды күтіп тұр</a>` : "";
+}
+async function mistakesPage(index) {
+  const L = mistakes(), open = L.filter((m) => !m.fixed), fixed = L.filter((m) => m.fixed), meta = {};
+  for (const g of index.grades) for (const t of g.topics) for (const sk of t.skills) meta[sk.id] = sk;
+  const bySid = {}; for (const m of open) (bySid[m.sid] ||= []).push(m);
+  const sids = Object.keys(bySid).sort((x, y) => bySid[y].length - bySid[x].length);
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>📓 Қателер дәптері</h1>
+    <p class="sub">Қателескен есептерің осында сақталады. Сол дағдыдан жаңа есептерді <b>қатарынан 2 рет</b> дұрыс шығарсаң, қате «түзетілді» болады ✅.</p>
+    <div class="card" style="margin:10px 0"><b>Қайталау керек: ${open.length}</b> · түзетілді: ${fixed.length}</div>` +
+    (sids.length ? sids.map((sid) => `<div class="card" style="margin:10px 0"><b><span class="code">${esc(code(sid))}</span> ${esc((meta[sid] || {}).title || "")}</b> <small class="sub">· ${bySid[sid].length} қате</small>
+      ${bySid[sid].slice(0, 5).map((m) => `<details class="how" style="margin-top:8px"><summary>${rich(m.text.length > 90 ? m.text.slice(0, 90) + "…" : m.text)}${m.n > 1 ? ` <small class="sub">(${m.n} рет)</small>` : ""}</summary><p class="q" style="margin:8px 0">${rich(m.text)}</p>${m.figure ? window.SanzholFigure.svg(m.figure) : ""}<p><b>Дұрыс жауап:</b> ${rich(m.ans)}</p>${m.exp ? `<div class="note"><b>Қалай шешеміз:</b> ${rich(m.exp)}</div>` : ""}</details>`).join("")}
+      <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="#/skill/${esc(sid)}">Жаңа есептермен жаттықтыру →</a></div>`).join("") : `<div class="card"><p>🎉 Қайталайтын қате жоқ! Жаттығуды жалғастыр — қателесіп қалсаң, осында сақталады.</p></div>`) +
+    (fixed.length ? `<details class="how"><summary>✅ Түзетілген қателер (${fixed.length})</summary>${fixed.slice(0, 20).map((m) => `<p class="sub">${esc(code(m.sid))} · ${esc(m.fixed)}</p>`).join("")}</details>` : "");
+}
+// ---- step back: after two wrong answers in a row on a hard skill, offer the easier skills of the same section; when one of them is
+// practised well enough (70+), offer the way back. "Easier" = same section, lower difficulty (nothing invented), not yet mastered.
+const stepback = () => store.get("sanzhol.stepback", {});
+async function easierOf(id) {
+  if (!window.__szIndex) return [];
+  const P = await pathData(window.__szIndex);
+  for (const c of P) for (const x of c.secs) { const i = x.skills.findIndex((k) => k.id === id); if (i < 0) continue; const me = x.skills[i];
+    return x.skills.filter((k) => (k.difficulty || 3) < (me.difficulty || 3) && !(progress[k.id] || {}).mastered).sort((p, q) => (q.difficulty || 0) - (p.difficulty || 0)).slice(0, 2); }
+  return [];
+}
+async function stepOffer(s) {
+  const id = s.meta.id, ez = await easierOf(id);
+  if (!ez.length) return;
+  const sb = stepback(); sb[id] = { to: ez.map((k) => k.id), at: Date.now() }; store.set("sanzhol.stepback", sb);
+  const box = document.getElementById("msg"); if (!box || !document.body.contains(box)) return;
+  box.insertAdjacentHTML("beforeend", `<div class="how" style="background:#eaf4ff;border-color:#9cc4f0"><b>🪜 Қиындап кетті ме?</b> Бұл дағды алдыңғы дағдыларға сүйенеді. Алдымен жеңілірек дағдыны жаттықтырып ал, сосын осыған қайтамыз:<div style="margin-top:6px">${ez.map((k) => `<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:4px 0" href="#/skill/${k.id}">${esc(code(k.id))} · ${esc(k.title)}</a>`).join("")}</div></div>`);
+}
+function stepBackHome(sid) { // called when a skill was practised: if it was a step-back target and is good enough now, offer the way back
+  const sb = stepback(), keys = Object.keys(sb).filter((f) => sb[f].to.includes(sid));
+  if (!keys.length || (progress[sid] || {}).score < 70 && !(progress[sid] || {}).mastered) return;
+  const from = keys[0]; delete sb[from]; store.set("sanzhol.stepback", sb);
+  toast(`↩️ <b>Жарайсың!</b> Енді қиын болған дағдыға қайт: <a href="#/skill/${from}">${esc(code(from))}</a>`);
+}
 const PRAISE = ["Дұрыс!", "Тамаша!", "Керемет!", "Жарайсың!", "Дәл солай!"];
 function answer(s, response, el) {
   if (s.done) return;
@@ -1146,6 +1203,8 @@ function answer(s, response, el) {
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
   recordPractice(right); if (right) hwTick(s.meta.id);
+  s.wrongRun = right ? 0 : (s.wrongRun || 0) + 1; if (right) stepBackHome(s.meta.id);
+  if (!s.review || !s.review.quiz) noteMistake(s.meta.id, q, right, response);
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   const qnote = s.review && s.review.quiz ? quizScore(s, right, response === "__t") : "";
@@ -1153,6 +1212,7 @@ function answer(s, response, el) {
     (!right && E.diagnose(q, response) ? `<div class="how wrongx" style="background:#fff3cd;border-color:#f0d27a"><b>💡 Ықтимал қате:</b> ${rich(E.diagnose(q, response))}</div>` : "") +
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
+  if (!right && !s.review && s.wrongRun >= 2 && s.score < 40 && !s.stepOffered) { s.stepOffered = true; stepOffer(s); }
   if (s.review) {
     const R = s.review, id = s.meta.id;
     R.res.push({ id, right });

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — игеру картасы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+  .row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:13px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:5px 7px;text-align:center}table.t td.n{text-align:left;white-space:nowrap;cursor:pointer;color:#1f5fb8;font-weight:700}table.t th{background:#f4f8fd}
+  .c0{background:#fff;color:#b7c2ce}.c1{background:#f7c9c5}.c2{background:#fff2b3}.c3{background:#a9dfb5}
+  .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1px solid #cfd8e3}
+  .chap{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 12px;margin:8px 0}.chap h3{margin:0 0 6px;font-size:16px}
+  .tiles{display:flex;flex-wrap:wrap;gap:6px}
+  .tile{border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.25;min-width:120px;max-width:230px;border:2px solid transparent;text-decoration:none;color:#1d2733}
+  .tile b{display:block;font-size:12px}.tile small{color:#4a5b6c}.tile.w{border-color:#c0392b;box-shadow:0 0 0 2px #fbd5d1}
+  .kp{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.kp div{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;text-align:center}.kp b{font-size:22px;display:block}.kp span{font-size:12px;color:#5b6b7c}
+  .btn3{font:inherit;font-weight:700;font-size:14px;padding:7px 12px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🗺 Игеру картасы</h1>
+  <p class="sub">Барлық бұлт тесттерінің нәтижесін біріктіріп, оқушы әр тарау мен дағдыны қаншалықты білетінін көрсетеді. Топ кестесінде оқушының атын басыңыз — жеке картасы ашылады.</p>
+  <div id="pick"></div>
+  <div id="out"></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const N = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
+const code = (id) => String(id).toUpperCase().replace(/-/g, ".");
+const TITLE = {}, SK2CH = {}, CHN = {}, CHORDER = [], SKORDER = {};
+const cls = (p) => (p == null ? "c0" : p < 40 ? "c1" : p < 70 ? "c2" : "c3");
+const STU = {}; // id -> {num, group, sk:{skill:[right,total]}, tests:n}
+let TESTS = 0;
+// pure: add one test result to the per-student totals
+function addTest(R) {
+  for (const s of R.subs) {
+    const o = (STU[s.id] ||= { id: s.id, num: s.num, group: s.group, sk: {}, tests: 0 }); o.tests++;
+    (R.skills || []).forEach((id, i) => { if (!id) return; const c = (o.sk[id] ||= [0, 0]); c[1]++; if (s.answers[i] === R.key[i]) c[0]++; });
+  }
+}
+const pc = (c) => (c && c[1] ? Math.round((100 * c[0]) / c[1]) : null);
+async function init() {
+  try {
+    const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || ""));
+    for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s;
+    const sec2ch = {};
+    for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
+    for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]];
+  } catch (e) {}
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("pick").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
+  let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("pick").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  L = L.filter((t) => t.subs > 0).sort((a, b) => String(b.created).localeCompare(String(a.created))).slice(0, 25);
+  if (!L.length) { $("pick").innerHTML = '<div class="note">Әзірге оқушылар тапсырған бұлт тесті жоқ. «Тест» бетінде тест жасап, «☁️ Бұлтқа жариялау» басыңыз.</div>'; return; }
+  $("pick").innerHTML = '<p class="sub">Тесттер жүктелуде…</p>';
+  for (const t of L) { try { addTest(await AuthAPI.rpc("acct_test_results", { p_code: t.code })); TESTS++; } catch (e) {} }
+  const groups = [...new Set(Object.values(STU).map((s) => s.group))].sort();
+  $("pick").innerHTML = `<div class="row"><div><label>Топ</label><select id="g">${groups.map((g) => `<option>${esc(g)}</option>`).join("")}</select></div><div><label>Оқушы</label><select id="s"></select></div></div><div class="note">Біріктірілген тест саны: <b>${TESTS}</b> (соңғы 25-ке дейін).</div>`;
+  $("g").onchange = () => { fillStu(); group(); }; $("s").onchange = student; fillStu(); group();
+}
+const nm = (s) => N[s.id] || "Оқушы №" + s.num;
+const members = () => Object.values(STU).filter((s) => s.group === $("g").value).sort((a, b) => nm(a).localeCompare(nm(b)));
+function fillStu() { $("s").innerHTML = '<option value="">— топ кестесі —</option>' + members().map((s) => `<option value="${esc(s.id)}">${esc(nm(s))}</option>`).join(""); }
+function chapterAvg(s) { const o = {}; for (const [id, c] of Object.entries(s.sk)) { const ch = SK2CH[id] || "?"; const a = (o[ch] ||= [0, 0]); a[0] += c[0]; a[1] += c[1]; } return o; }
+function group() {
+  if ($("s").value) return student();
+  const M = members(), per = M.map((s) => ({ s, ch: chapterAvg(s) })), cols = [...new Set(per.flatMap((x) => Object.keys(x.ch)))].sort((a, b) => (CHORDER.indexOf(a) + 1 || 999) - (CHORDER.indexOf(b) + 1 || 999));
+  const avgCol = (ch) => { const v = per.map((x) => pc(x.ch[ch])).filter((x) => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  $("out").innerHTML = `<div class="leg"><span><i class="c1"></i>0–39%</span><span><i class="c2"></i>40–69%</span><span><i class="c3"></i>70–100%</span><span><i class="c0"></i>тексерілмеген</span></div>
+    <div class="scroll"><table class="t"><tr><th style="text-align:left">Оқушы</th>${cols.map((c) => `<th>${esc(CHN[c] || c)}</th>`).join("")}</tr>
+    ${per.map((x) => `<tr><td class="n" data-s="${esc(x.s.id)}">${esc(nm(x.s))}</td>${cols.map((c) => { const p = pc(x.ch[c]); return `<td class="${cls(p)}">${p == null ? "·" : p + "%"}</td>`; }).join("")}</tr>`).join("")}
+    <tr><td class="n" style="cursor:default;color:#27425f">Топ орташасы</td>${cols.map((c) => { const p = avgCol(c); return `<td class="${cls(p)}"><b>${p == null ? "·" : p + "%"}</b></td>`; }).join("")}</tr></table></div>`;
+  $("out").onclick = (e) => { const t = e.target.closest("[data-s]"); if (t) { $("s").value = t.dataset.s; student(); scrollTo(0, 0); } };
+}
+function student() {
+  const id = $("s").value; if (!id) return group();
+  const s = STU[id], byCh = {};
+  for (const [sid, c] of Object.entries(s.sk)) (byCh[SK2CH[sid] || "?"] ||= []).push([sid, pc(c), c]);
+  const all = Object.entries(s.sk).map(([sid, c]) => [sid, pc(c), c]), weak = all.filter((x) => x[1] < 70).sort((a, b) => a[1] - b[1] || b[2][1] - a[2][1]).slice(0, 5), ws = new Set(weak.map((x) => x[0]));
+  const strong = all.filter((x) => x[1] >= 70).length, mid = all.filter((x) => x[1] >= 40 && x[1] < 70).length, low = all.filter((x) => x[1] < 40).length;
+  const chs = Object.keys(byCh).sort((a, b) => (CHORDER.indexOf(a) + 1 || 999) - (CHORDER.indexOf(b) + 1 || 999));
+  $("out").innerHTML = `<h2 style="margin:6px 0">${esc(nm(s))} <small class="sub">${esc(s.group)} · ${s.tests} тест</small></h2>
+    <div class="kp"><div><b style="color:#1d6b3a">${strong}</b><span>білетін (70%+)</span></div><div><b style="color:#b07d00">${mid}</b><span>орташа</span></div><div><b style="color:#a5281f">${low}</b><span>әлсіз (&lt;40%)</span></div><div><b>${all.length}</b><span>тексерілген дағды</span></div></div>
+    ${weak.length ? `<div class="note">🔴 <b>Ең әлсіз ${weak.length}:</b> ${weak.map((x) => `${code(x[0])} ${x[1]}%`).join(" · ")} <button class="btn3" id="hw" style="margin-left:8px">📚 Үй тапсырмасына</button></div>` : '<div class="note">✅ Әлсіз дағды жоқ.</div>'}
+    <div class="leg"><span><i class="c1"></i>0–39%</span><span><i class="c2"></i>40–69%</span><span><i class="c3"></i>70–100%</span><span>қызыл жиек — ең әлсіз 5</span></div>
+    ${chs.map((c) => { const v = byCh[c], t = v.reduce((a, x) => [a[0] + x[2][0], a[1] + x[2][1]], [0, 0]); return `<div class="chap"><h3>${esc(CHN[c] || "Басқа")} <small class="sub">${pc(t)}%</small></h3><div class="tiles">${v.sort((a, b) => a[1] - b[1]).map(([sid, p, c2]) => `<a class="tile ${cls(p)}${ws.has(sid) ? " w" : ""}" href="index.html#/skill/${esc(sid)}" target="_blank"><b>${code(sid)} · ${p}%</b>${esc((TITLE[sid] || {}).title || "")}<br><small>${c2[0]}/${c2[1]} дұрыс</small></a>`).join("")}</div></div>`; }).join("")}`;
+  if ($("hw")) $("hw").onclick = () => { localStorage.setItem("sanzhol.hw.preselect", JSON.stringify(weak.map((x) => x[0]))); location.href = "homework.html"; };
+  $("out").onclick = null;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
