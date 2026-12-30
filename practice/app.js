@@ -109,6 +109,7 @@ async function route() {
     if (page === "shelf") return shelfPage(a);
     if (page === "mini") return a ? miniPlay(index, a) : miniHome(index);
     if (page === "teacher") return teacherPage(index);
+    if (page === "smart") return smartPage(index);
     if (page === "mix") return mixPage(index);
     if (page === "back") return mixPage(index, 3);
     if (page === "cfg") return cfgPage(a);
@@ -136,13 +137,15 @@ async function annBox() {
   } catch (e) {}
 }
 // homework the teacher sent to the group from the cloud: put it into the same store as link homework and show a card on the home page (cached 5 minutes)
+const homeTop = () => document.getElementById("smartcard") || document.querySelector(".bub"); // boxes of the home page are added below this
 async function hwBox(index) {
   try {
     const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
     let c; try { c = JSON.parse(sessionStorage.getItem("sz.hwc")); } catch (e) {}
     if (!c || Date.now() - c.t > 3e5) { c = { t: Date.now(), l: (await AuthAPI.rpc("stu_hw")) || [] }; sessionStorage.setItem("sz.hwc", JSON.stringify(c)); }
-    if (!c.l.length) return; const defs = hwDefs(); for (const d of c.l) defs[d.id] = { id: d.id, t: d.t, g: d.g, d: d.d, m: d.m, n: d.n, sk: d.sk }; store.set("sanzhol.hwdefs", defs);
-    const b = document.querySelector(".bub"); if (!b || document.getElementById("hwbox")) return; const today = dayKey();
+    const defs = hwDefs(), live = new Set(c.l.map((d) => d.id)); for (const k in defs) if (defs[k].c && !live.has(k)) defs[k].x = 1; // archived by the teacher: no longer offered
+    for (const d of c.l) defs[d.id] = { id: d.id, t: d.t, g: d.g, d: d.d, m: d.m, n: d.n, sk: d.sk, c: 1 }; store.set("sanzhol.hwdefs", defs); if (!c.l.length) return;
+    const b = homeTop(); if (!b || document.getElementById("hwbox")) return; const today = dayKey();
     const rows = c.l.map((d) => { const def = defs[d.id], ok = def.sk.filter((x) => hwDone(def, x)).length, left = Math.ceil((new Date(def.d) - new Date(today)) / 864e5);
       const link = "#/hw/" + btoa(unescape(encodeURIComponent(JSON.stringify(def)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       return { ok, n: def.sk.length, left, html: `<a class="card hwrow${ok === def.sk.length ? " done" : ""}" href="${link}"><b>${ok === def.sk.length ? "✅" : "📚"} ${esc(def.t)}</b><span>${ok} / ${def.sk.length} · ${left > 0 ? left + " күн қалды" : left === 0 ? "бүгін!" : "мерзімі өтті"}</span></a>` }; })
@@ -154,7 +157,7 @@ function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<a class="lgn" href="help.html" style="margin-left:6px">❓</a><a class="lgn" href="exam.html" style="margin-left:6px">📝 Сынақ емтихан</a><div id="nextcard"></div><div id="plan"></div>${mistakeChip()}${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${smartCard(index)}${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<a class="lgn" href="help.html" style="margin-left:6px">❓</a><a class="lgn" href="exam.html" style="margin-left:6px">📝 Сынақ емтихан</a><div id="nextcard"></div><div id="plan"></div>${mistakeChip()}${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -685,8 +688,8 @@ function minBox() {
 }
 const hwDefs = () => store.get("sanzhol.hwdefs", {}), hwProg = () => store.get("sanzhol.hw", {});
 function hwDone(def, sid) { const c = (hwProg()[def.id] || {})[sid] || 0; return def.m === "m" ? !!(progress[sid] || {}).mastered : c >= def.n; }
-function hwTick(sid) { // one right answer inside an opened assignment
-  const id = sessionStorage.getItem("sz.hw"), def = id && hwDefs()[id]; if (!def || !def.sk.includes(sid)) return;
+function hwTick(sid, hw) { // one right answer inside an opened assignment (or, in the 10-minute practice, for the assignment the question came from)
+  const id = hw || sessionStorage.getItem("sz.hw"), def = id && hwDefs()[id]; if (!def || !def.sk.includes(sid)) return;
   const was = hwDone(def, sid), all = hwProg(); (all[id] ||= {})[sid] = (all[id][sid] || 0) + 1; store.set("sanzhol.hw", all);
   if (!was && hwDone(def, sid)) { toast(`📚 <b>Тапсырма орындалды:</b> ${esc(code(sid))}`); if (def.sk.every((x) => hwDone(def, x))) toast("🎉 <b>Барлық үй тапсырмасы орындалды!</b> Мұғалімге есеп жібер"); }
 }
@@ -763,13 +766,13 @@ function wgCheck() { // called after every answer / review; gives the reward onc
   toast(`🎯 <b>Апталық мақсат орындалды!</b> +${40 + bonus} XP ${st}${run >= 2 ? `<br>🔥 ${run} апта қатарынан!` : ""}`);
 }
 function wgBox() {
-  const b = document.querySelector(".bub"); if (!b || document.getElementById("wgbox")) return;
+  const b = homeTop(); if (!b || document.getElementById("wgbox")) return;
   let pick = false; const box = document.createElement("div"); box.id = "wgbox"; b.insertAdjacentElement("afterend", box);
   const draw = () => {
     const g = wgState();
-    if (!g || pick) { box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Осы аптаның мақсаты</b></div><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div style="margin:4px 0">${v.icon} ${v.name}: ${v.opts.map((n) => `<button class="btn alt" style="padding:4px 12px;margin:2px" data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</div>`; }
+    if (!g || pick) { box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Осы аптаның мақсаты</b></div><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div style="margin:4px 0">${v.icon} ${v.name}: ${v.opts.map((n) => `<button class="btn alt" style="display:inline-block;width:auto;min-width:52px;padding:4px 14px;margin:2px 4px;font-size:16px" data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</div>`; }
     else { const T = WG_TYPES[g.t], pr = Math.min(wgProgress(g), g.n), pc = Math.round((100 * pr) / g.n), run = wgStreak(g);
-      box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Апталық мақсат: ${T.icon} ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="btn alt" style="padding:2px 10px;font-size:13px" data-wgx="1">өзгерту</button>`}</div>`; }
+      box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Апталық мақсат: ${T.icon} ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="btn alt" style="display:inline-block;width:auto;padding:2px 10px;margin:4px 0 0;font-size:13px" data-wgx="1">өзгерту</button>`}</div>`; }
     box.querySelectorAll("[data-wg]").forEach((x) => (x.onclick = () => { const [t, n] = x.dataset.wg.split(":"); wgSet(t, +n); pick = false; draw(); }));
     box.querySelectorAll("[data-wgx]").forEach((x) => (x.onclick = () => { pick = true; draw(); }));
   };
@@ -805,6 +808,8 @@ const BADGES = [
 ];
 function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg; document.body.appendChild(t);
+  const up = [...document.querySelectorAll(".toast")].slice(0, -1).reduce((m, x) => Math.max(m, (+x.dataset.top || 0) + 8), 0), at = up && up < innerHeight * 0.7 ? up : 0; // above the ones still on screen
+  if (at) t.style.bottom = at + "px"; t.dataset.top = (at || 24) + t.offsetHeight; // remembered, because the style is still moving
   setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
 }
 function checkBadges() {
@@ -1093,6 +1098,51 @@ function challengePage(index, code) {
     <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/review">🔁 Жаттығуды бастау</a>`;
 }
 
+// ---- 10-minute practice: one button, about 10 questions: homework that is due, reviews, weak skills and a new skill (choice: smart.js)
+const SMWHY = { hw: "📚 Үй тапсырмасы", rev: "🔁 Қайталау", weak: "💪 Әлсіз жерің", base: "🪜 Негізі", cont: "▶️ Жалғастыру", new: "🌱 Жаңа дағды" };
+const smLeft = (d) => Math.ceil((new Date(d) - new Date(dayKey())) / 864e5);
+const smHomework = (index) => SZSmart.homework(Object.values(hwDefs()).map((h) => ({ ...h, sk: (h.sk || []).filter((id) => findSkill(index, id)) })), (h, id) => (hwProg()[h] || {})[id] || 0, hwDone, smLeft);
+const smToday = () => store.get("sanzhol.smart", {})[dayKey()];
+function smartCard(index) { // shown when there is something to build the set from
+  if (!Object.values(progress).some((p) => p.last) && !smHomework(index).length) return "";
+  const t = smToday();
+  return `<a class="hero2" id="smartcard" href="#/smart" style="background:linear-gradient(135deg,#2fa35b,#1d7a41);box-shadow:0 6px 0 #1d7a41"><small>${t ? "✅ Бүгін орындалды" : "Бүгінгі жаттығу"}</small><b>✨ 10 минут — саған арналған</b><span>${t ? "Тағы бір жиынтық жасаймыз ба?" : "Үй тапсырмасы, қайталау, әлсіз жерің және жаңа дағды — бәрі бірге"}</span><i style="color:#1d7a41">${t ? "Тағы бастау" : "Бастау"} →</i></a>`;
+}
+async function smartPage(index) {
+  app.innerHTML = '<p class="sub">Саған жаттығу жинап жатырмыз…</p>';
+  const P = await pathData(index), here = (id) => !!findSkill(index, id), pr = (id) => progress[id] || {}, now = Date.now();
+  const open = {}; for (const m of mistakes()) if (!m.fixed) open[m.sid] = (open[m.sid] || 0) + 1;
+  const isWeak = (id) => !isDone(id) && (pr(id).score < 60 || open[id]), rested = (id) => now - (pr(id).last || 0) > 4 * 36e5;
+  const due = dueList(index).map((x) => x.id), rev = due.filter((id) => !isWeak(id));
+  const gaps = [...store.get("sanzhol.diagplan", []).flatMap((x) => x.weak || []), ...Object.values(store.get("sanzhol.placement", {})).flatMap((v) => v.gaps || [])].filter((id) => !isDone(id) && !pr(id).last);
+  const weak = [...new Set([...Object.keys(progress).filter((id) => isWeak(id) && pr(id).last && rested(id)).sort((a, b) => (open[b] || 0) - (open[a] || 0) || pr(a).score - pr(b).score), ...gaps])].filter(here);
+  const base = weak[0] && open[weak[0]] >= 2 && pr(weak[0]).score < 40 ? (await easierOf(weak[0]).catch(() => [])).slice(0, 1).map((k) => k.id) : []; // stuck: first an easier skill it rests on
+  // where the student is now: the chapter of the last practised skill, then the next chapters of the same grade
+  let lastId = null, lastT = 0; for (const id in progress) if ((pr(id).last || 0) > lastT && here(id)) { lastT = pr(id).last; lastId = id; }
+  const ci = lastId ? P.findIndex((c) => c.skills.some((x) => x.id === lastId)) : -1, ahead = ci < 0 ? [] : P.slice(ci).filter((c) => c.grade === P[ci].grade).slice(0, 4);
+  const started = ci < 0 ? [] : P[ci].skills.filter((x) => !isDone(x.id) && pr(x.id).last && pr(x.id).score >= 60 && !due.includes(x.id)).sort((a, b) => pr(b.id).last - pr(a.id).last).map((x) => x.id);
+  const lv = (c) => (store.get("sanzhol.placement", {})[c.chap.id] || {}).level || 1, fresh = ahead.flatMap((c) => c.skills.filter((x) => !pr(x.id).last && !isDone(x.id) && (x.difficulty || 3) >= lv(c) - 1)).slice(0, 2).map((x) => x.id);
+  const set = SZSmart.pick({ hw: smHomework(index), rev, weak, base, cont: started.length >= 3 ? started : [], fresh });
+  if (location.hash.slice(2).split("/")[0] !== "smart") return; // the student left while it was loading
+  if (!set.length) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>✨ 10 минут</h1><p class="sub">Жаттығу жинау үшін алдымен деңгейіңді анықта немесе кез келген дағдыны жаттықтыр.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/placement">🎯 Деңгейімді анықтау</a>`; return; }
+  const why = {}; for (const x of set) why[x.id] ||= { why: x.why, hw: x.hw };
+  reviewNext({ index, queue: set.map((x) => x.id), i: -1, res: [], retried: new Set(), smart: { why, n: set.length } });
+}
+function smartSummary(R) {
+  const right = R.res.filter((x) => x.right).length, by = {}, all = R.res.length >= R.smart.n, first = all && !smToday();
+  for (const x of R.res) { const k = R.smart.why[x.id].why; (by[k] ||= [0, 0])[1]++; if (x.right) by[k][0]++; }
+  if (by.rev) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); }
+  if (all) { const d = store.get("sanzhol.smart", {}); d[dayKey()] = (d[dayKey()] || 0) + 1; for (const k of Object.keys(d).sort().slice(0, -60)) delete d[k]; store.set("sanzhol.smart", d); }
+  if (first) addXP(20); checkBadges();
+  const left = new Set(smHomework(R.index).map((x) => x.id)).size, hard = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))], streak = reviewStreak();
+  app.innerHTML = `<div class="big">${R.res.length && right >= R.res.length * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${R.res.length}</div>
+    <p class="sub" style="text-align:center">${all ? "✨ Бүгінгі жаттығу аяқталды!" : "Жаттығу ерте аяқталды."}${first ? " <b>+20 XP</b>" : ""}${streak > 1 ? `<br>🔥 ${streak} күн қатарынан!` : ""}</p>
+    <div class="card" style="cursor:default">${Object.entries(by).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:3px 0"><span>${SMWHY[k]}</span><b>${v[0]} / ${v[1]}</b></div>`).join("") || "Жауап берілген жоқ."}</div>
+    ${by.hw ? `<p class="sub">${left ? `📚 Үй тапсырмасынан әлі <b>${left}</b> дағды қалды.` : "📚 🎉 Үй тапсырмасы толық орындалды!"}</p>` : ""}
+    ${hard.length ? `<p><b>Тағы бір қарап шық:</b></p>${hard.map((id) => { const m = findSkill(R.index, id); return `<a class="card" href="#/skill/${id}"><b><span class="code">${code(id)}</span> ${esc(m ? m.title : id)}</b></a>`; }).join("")}` : ""}
+    <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
+}
+
 // ---- Mixed practice: skills from different chapters interleaved (recent ones and older ones together)
 async function mixPage(index, cap = 10) {
   const P = await pathData(index);
@@ -1151,6 +1201,7 @@ async function reviewNext(R) {
 function reviewSummary(R) {
   if (R.duel) return duelSummary(R);
   if (R.quiz) return quizSummary(R);
+  if (R.smart) return smartSummary(R);
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
   if (R.res.length) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
   const streak = reviewStreak();
@@ -1177,6 +1228,9 @@ function next(s) {
 
 function meter(s) {
   if (s.review && s.review.quiz) return `<a class="back" href="#/">← Шығу</a><p class="sub">🎯 ${s.review.i + 1} / ${s.review.queue.length} · ${s.review.quiz.pts} ұпай</p><div class="meter" hidden><i></i><span></span></div>`;
+  if (s.review && s.review.smart) return `<a class="back" href="#/">← Басты бет</a><p class="sub">✨ ${s.review.i + 1} / ${s.review.queue.length} · ${SMWHY[(s.review.smart.why[s.meta.id] || {}).why] || ""}</p>
+    <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
+    <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
   if (s.review) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🔁 Қайталау: ${s.review.i + 1} / ${s.review.queue.length}</p>
     <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
@@ -1315,7 +1369,7 @@ function answer(s, response, el) {
   if (s.score >= 100 && !pp.mastered) { addXP(50); qTick("mast"); }
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
-  recordPractice(right); if (right) hwTick(s.meta.id);
+  recordPractice(right); if (right) hwTick(s.meta.id, s.review && s.review.smart && (s.review.smart.why[s.meta.id] || {}).hw);
   s.wrongRun = right ? 0 : (s.wrongRun || 0) + 1; if (right) stepBackHome(s.meta.id);
   if (!s.review || !s.review.quiz) noteMistake(s.meta.id, q, right, response);
   if (!s.review || !s.review.quiz) { try { noteMisc(s.meta.id, right, right ? "" : E.diagnose(q, response)); } catch (e) {} }
