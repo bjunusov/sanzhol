@@ -23,6 +23,31 @@ window.AuthAPI = (() => {
     signUp: async (email, password) => { const j = await post("/auth/v1/signup", { email, password }); if (j && j.access_token) { keep(j); return "in"; } return "confirm"; },
     signIn: async (email, password) => { keep(await post("/auth/v1/token?grant_type=password", { email, password })); },
     signOut: () => save(null),
+    // sign in with Google: Supabase does the OAuth dance and returns to auth-callback.html with #access_token=... (needs the Google provider switched on in Supabase)
+    google: (next) => {
+      try { sessionStorage.setItem("sz.after", next || "account.html"); } catch (e) {}
+      location.href = C.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(new URL("auth-callback.html", location.href).href);
+    },
+    // take the session out of a #access_token=... address (Google sign-in) and keep it
+    adopt: async (hash) => {
+      const q = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+      if (q.get("error_description")) throw new Error(q.get("error_description").replace(/\+/g, " "));
+      const at = q.get("access_token"); if (!at) throw new Error("no token");
+      let email = ""; try { const u = await (await fetch(C.url + "/auth/v1/user", { headers: { apikey: C.key, Authorization: "Bearer " + at } })).json(); email = u.email || ""; } catch (e) {}
+      keep({ access_token: at, refresh_token: q.get("refresh_token"), expires_in: +q.get("expires_in") || 3600, user: { email } });
+      return true;
+    },
+    // password reset by e-mail: Supabase mails a link that lands on the site with #access_token=...&type=recovery (see reset.html)
+    recover: (email, redirectTo) => post("/auth/v1/recover" + (redirectTo ? "?redirect_to=" + encodeURIComponent(redirectTo) : ""), { email }, null),
+    // set a new password: with the signed-in session, or with the one-time recovery token from the e-mail link
+    setPassword: async (pw, recovery) => {
+      const t = recovery ? recovery.access_token : await token(); if (!t) throw new Error("not signed in");
+      const r = await fetch(C.url + "/auth/v1/user", { method: "PUT", headers: { apikey: C.key, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+      const x = await r.text(); let j = null; try { j = x ? JSON.parse(x) : null; } catch (e) {}
+      if (!r.ok) throw new Error((j && (j.msg || j.message || j.error_description || j.error)) || "HTTP " + r.status);
+      if (recovery) keep({ access_token: recovery.access_token, refresh_token: recovery.refresh_token, expires_in: +recovery.expires_in || 3600, user: j });
+      return true;
+    },
     rpcPublic: (fn, args) => post("/rest/v1/rpc/" + fn, args || {}, null), // for functions the database lets anyone call (parent link)
     rpc: async (fn, args) => { const t = await token(); if (!t) throw new Error("not signed in"); return post("/rest/v1/rpc/" + fn, args || {}, t); },
   };

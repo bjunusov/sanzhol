@@ -36,12 +36,7 @@ async function unpack(s) {
   return JSON.parse(new TextDecoder().decode(await r.arrayBuffer()));
 }
 const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
-(async () => {
-  const app = $("app");
-  if (location.hash.startsWith("#t=")) { // live link: the newest progress of one child, read from the cloud with a secret token
-    const q = new URLSearchParams(location.hash.slice(1)), nm = q.get("n") || "Оқушы", grp = q.get("g") || "", TGT = +q.get("w") || 45;
-    let R; try { R = await AuthAPI.rpcPublic("parent_view", { p_token: q.get("t") }); } catch (e) { app.innerHTML = "<h1>Байланыс жоқ</h1><p class='sub'>Интернетті тексеріп, бетті қайта ашыңыз.</p>"; return; }
-    if (!R || !R.reports || !R.reports.length) { app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді. Сілтеме дұрыс болса, кейінірек қайта ашыңыз.</p>`; return; }
+async function liveView(app, nm, grp, TGT, R) {
     const H = R.reports, L = H[H.length - 1], lp = L.p || {}, day = (d) => Math.floor(new Date(d) / 864e5), base = [...H].reverse().find((x) => day(L.d) - day(x.d) >= 7) || (H.length > 1 ? H[0] : null);
     const TI = {}; try { for (const f of ["content/index.json", "content/physics/index.json"]) { const ix = await (await fetch(f)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } } catch (e) {}
     const code = (id) => id.toUpperCase().replace(/-/g, "."), sk = lp.s || [], lastTs = sk.map((y) => y[3]).filter(Boolean).sort().pop() || L.d, idle = Math.max(0, day(new Date().toISOString().slice(0, 10)) - day(lastTs));
@@ -58,6 +53,39 @@ const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
       ${pr.length ? `<h2>🏠 Осы аптада үйде</h2><p class="sub">Күніне 10 минут. Төмендегі дағдыларды басып жаттығыңыз.</p>${pr.map((y) => `<div class="trow"><div class="tl"><a href="./#/skill/${esc(y[0])}">${esc(y[1])}</a></div></div>`).join("")}` : ""}
       <p class="sub" style="margin-top:18px">Бұл бет өздігінен жаңарады: әр ашқанда соңғы жаттығу көрінеді. Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді. Жаттығу: <a href="./">Санжол</a>.</p>
       <div class="noprint" style="margin:14px 0"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button></div>`;
+}
+// ---- parent account: e-mail + password, children added with the secret link/code from the teacher
+const PN = () => { try { return JSON.parse(localStorage.getItem("sanzhol.parent.names")) || {}; } catch (e) { return {}; } };
+async function meView(app) {
+  const form = (msg) => { app.innerHTML = `<h1>👪 Ата-ана аккаунты</h1><p class="sub">Бір рет тіркеліп, баланың жаттығуын әрдайым осы жерден көріңіз. Сілтемені қайта-қайта ашудың қажеті жоқ.</p>
+    <label class="sub">E-mail<input id="em" type="email" autocomplete="username" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 8px"></label>
+    <label class="sub">Құпиясөз (кемінде 6 таңба)<input id="pw" type="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 8px"></label>
+    <div style="display:flex;gap:8px"><button class="btn2" id="in">Кіру</button><button class="btn2" id="up" style="background:#fff;color:#2f7de1">Тіркелу</button></div><div style="margin-top:8px"><button class="btn2" id="gg" style="background:#fff;color:#2f7de1">🔵 Google арқылы кіру</button></div><p class="sub" id="er" style="color:#c0392b">${esc(msg || "")}</p><p class="sub"><a href="reset.html">Құпиясөзді ұмыттым</a></p>`;
+    const go = async (reg) => { const em = $("em").value.trim(), pw = $("pw").value; if (!em || pw.length < 6) { $("er").textContent = "E-mail және кемінде 6 таңбалы құпиясөз жазыңыз."; return; }
+      try { if (reg) { try { await AuthAPI.signUp(em, pw); } catch (e) { if (/already/i.test(e.message)) await AuthAPI.signIn(em, pw); else throw e; } } else await AuthAPI.signIn(em, pw); meView(app); } catch (e) { $("er").textContent = /Invalid login/i.test(e.message) ? "E-mail немесе құпиясөз дұрыс емес." : "Қате: " + e.message; } };
+    $("in").onclick = () => go(false); $("up").onclick = () => go(true); $("gg").onclick = () => AuthAPI.google("parent.html#me"); };
+  if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return form("");
+  let C; try { C = await AuthAPI.rpc("parent_children"); } catch (e) { if (/not a parent/.test(e.message)) C = []; else { AuthAPI.signOut(); return form("Қайта кіріңіз."); } }
+  const N = PN();
+  const addBox = `<div class="note2"><b>➕ Бала қосу</b><p class="sub" style="margin:4px 0">Мұғалім жіберген сілтемені (немесе ондағы 24 таңбалы кодты) осында қойыңыз.</p><input id="ad" placeholder="https://…#t=…" style="width:100%;box-sizing:border-box;margin-bottom:6px"><button class="btn2" id="adb">Қосу</button> <span class="sub" id="ade" style="color:#c0392b"></span></div>`;
+  const top = `<div class="noprint" style="text-align:right"><span class="sub">${esc(AuthAPI.email())}</span> <button class="btn2" id="cpw" style="padding:4px 10px;font-size:13px;background:#fff;color:#2f7de1">Құпиясөз</button> <button class="btn2" id="so" style="padding:4px 10px;font-size:13px;background:#fff;color:#2f7de1">Шығу</button></div>`;
+  const sel = +(sessionStorage.getItem("sz.pchild") || 0), ch = C[Math.min(sel, C.length - 1)];
+  app.innerHTML = top + (C.length ? `<div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${C.map((c, i) => `<button class="btn2" data-i="${i}" style="${i === Math.min(sel, C.length - 1) ? "" : "background:#fff;color:#2f7de1"}">${esc(N[c.id] || "Бала №" + c.num)}</button>`).join("")}</div><div id="kid"></div>` : `<h1>👪 Сәлем!</h1><p class="sub">Әзірге бала қосылмаған.</p>`) + `<div class="noprint">${addBox}</div>`;
+  $("so").onclick = () => { AuthAPI.signOut(); meView(app); };
+  $("cpw").onclick = async () => { const n = prompt("Жаңа құпиясөз (кемінде 6 таңба):"); if (!n) return; if (n.length < 6) return alert("Кемінде 6 таңба керек."); try { await AuthAPI.setPassword(n); alert("✅ Құпиясөз өзгертілді."); } catch (e) { alert("Қате: " + e.message); } };
+  app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { sessionStorage.setItem("sz.pchild", b.dataset.i); meView(app); }));
+  $("adb").onclick = async () => { const raw = $("ad").value.trim(), m = raw.match(/[#&]t=([A-Za-z0-9]{24})/) || raw.match(/^([A-Za-z0-9]{24})$/); if (!m) { $("ade").textContent = "Сілтеме немесе 24 таңбалы код дұрыс емес."; return; }
+    const nn = (raw.match(/[#&]n=([^&]+)/) || [])[1]; try { const r = await AuthAPI.rpc("parent_claim", { p_token: m[1] }); if (nn) { const n2 = PN(); try { n2[r.id] = decodeURIComponent(nn); } catch (e) {} localStorage.setItem("sanzhol.parent.names", JSON.stringify(n2)); } meView(app); } catch (e) { $("ade").textContent = /bad code/.test(e.message) ? "Код дұрыс емес немесе ескірген." : /not a parent/.test(e.message) ? "Бұл аккаунт ата-ана аккаунты емес." : "Қате: " + e.message; } };
+  if (ch) { const R = { reports: ch.reports }; if (!R.reports.length) $("kid").innerHTML = `<h1>${esc(N[ch.id] || "Бала №" + ch.num)}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді.</p>`; else await liveView($("kid"), N[ch.id] || "Бала №" + ch.num, ch.group, 45, R); }
+}
+(async () => {
+  const app = $("app");
+  if (location.hash.startsWith("#me")) return meView(app);
+  if (location.hash.startsWith("#t=")) { // live link: the newest progress of one child, read from the cloud with a secret token
+    const q = new URLSearchParams(location.hash.slice(1)), nm = q.get("n") || "Оқушы", grp = q.get("g") || "", TGT = +q.get("w") || 45;
+    let R; try { R = await AuthAPI.rpcPublic("parent_view", { p_token: q.get("t") }); } catch (e) { app.innerHTML = "<h1>Байланыс жоқ</h1><p class='sub'>Интернетті тексеріп, бетті қайта ашыңыз.</p>"; return; }
+    if (!R || !R.reports || !R.reports.length) { app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді. Сілтеме дұрыс болса, кейінірек қайта ашыңыз.</p><p class="sub"><a href="#me">👪 Ата-ана аккаунты</a></p>`; return; }
+    await liveView(app, nm, grp, TGT, R);
     return;
   }
   if (location.hash.startsWith("#p=")) {
