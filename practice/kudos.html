@@ -31,7 +31,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const OUT = $("out"), msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
 const KINDS = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектесті", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" };
 const NAMES = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
-const nm = (s) => NAMES[s.id || s.student] || "№" + s.num;
+const nm = (s) => s.name || NAMES[s.id || s.student] || "№" + s.num;
 let SEL = new Set(), KIND = "effort", GID = null;
 async function start() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { OUT.innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }

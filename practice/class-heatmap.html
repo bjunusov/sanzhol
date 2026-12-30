@@ -35,6 +35,9 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -48,13 +51,13 @@ async function init() {
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) s2c[x[0]] = c.id; }
     for (const id in map) CH[id] = s2c[map[id][0]];
   } catch (e) {}
-  const reps = get("sanzhol.practice", []);
-  if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  await SZClass.ready(); const reps = SZClass.practice();
+  if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort(), qg = new URLSearchParams(location.search).get("g");
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); if (qg !== null && groups.includes(qg)) $("g").value = qg;
   $("g").onchange = () => { chapters(); render(); }; $("c").onchange = $("o").onchange = render; chapters(); render();
 }
-const latest = () => { const L = {}; for (const x of get("sanzhol.practice", [])) if ((x.group || "") === $("g").value && (!L[x.key] || x.date > L[x.key].date)) L[x.key] = x; return Object.values(L); };
+const latest = () => { const L = {}; for (const x of SZClass.practice()) if ((x.group || "") === $("g").value && (!L[x.key] || x.date > L[x.key].date)) L[x.key] = x; return Object.values(L); };
 function chapters() { // only chapters where at least one student has practised, most-practised first
   const cnt = {}; for (const x of latest()) for (const y of x.s) { const c = CH[y[0]]; if (c) cnt[c] = (cnt[c] || 0) + 1; }
   $("c").innerHTML = '<option value="*">Ең көп жаттығылған дағдылар</option>' + Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map((c) => `<option value="${esc(c)}">${esc(CHN[c] || c)} (${cnt[c]})</option>`).join("");

@@ -34,6 +34,9 @@
   <section id="controls">
     <h1>Үй тапсырмасын жасау</h1>
     <p class="sub">Дағдыларды таңдаңыз, мерзімін қойыңыз — бір сілтеме шығады. Оқушы сілтемені ашып, тек сол дағдыларды орындайды; сайт өзі тексереді. Орындалғанын нәтижелер бетінде көресіз.</p>
+    <p id="tocloud" hidden><a class="dbtn" style="display:inline-block;text-decoration:none" href="#cloudbox">☁ Жіберілгендер: кім бітірмеді?</a></p>
+    <div id="autobox"></div>
+    <h2 id="byhand" hidden>✍️ Немесе өзіңіз таңдаңыз</h2>
     <div class="row"><label>Атауы <input type="text" id="ht" placeholder="Мысалы: Бөлшектер, 1-апта" size="28"></label><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist></div>
     <div class="row"><label>Мерзімі <input type="date" id="hd"></label>
       <label>Орындау шарты <select id="hm"><option value="n">Әр дағдыдан N дұрыс жауап</option><option value="m">Дағдыны игеру (100/100)</option></select></label>
@@ -56,7 +59,7 @@ const V = Math.floor(Date.now() / 3600000);
 const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
 const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {};
-(async () => {
+const READY = (async () => {
   addScript("preview.js");
   const index = await loadJSON(SZ.p("index.json") + ""); CUR = await loadJSON(SZ.p("curriculum.json") + "");
   const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
@@ -115,6 +118,29 @@ function whoHtml(a, L, can) {
     ${U.map((x) => `<div style="border-bottom:1px solid #f0f3f7;padding:6px 0">${ST[x.st][0]} <b>${esc(nameOf(x) || "№" + x.num)}</b> <small>${x.done ? x.done + "/" + x.total + " дағды" : ST[x.st][1]}${x.seen ? " · соңғы есеп " + fdate(x.seen) : ""}</small><div><button class="dbtn" style="font-size:13px;padding:4px 10px;margin:3px 4px 0 0" data-msg="s" data-sid="${x.id}">📋 Оқушыға</button><button class="dbtn" style="font-size:13px;padding:4px 10px" data-msg="p" data-sid="${x.id}">📋 Ата-анаға</button></div></div>`).join("")}
     <div data-out></div><p class="sub" style="font-size:13px">⚪ «мәлімет жоқ» — оқушы тапсырма берілгеннен бері сайтты ашпаған немесе нәтижесі әлі жетпеген.</p></div>`;
 }
+// ---- one-click homework: the weakest skills of a group, sent to the students' home page
+async function autoBox(G, list, reps) {
+  const box = $("autobox"); if (!G.length) return; try { await READY; } catch (e) { return; }
+  const today = isoToday(), running = (g) => list.filter((a) => !a.archived && a.group_id === g.id && a.due >= today), sug = (g) => SZHw.suggest(g.students, reps, running(g), (id) => !!TT[id], today);
+  let gid = autoBox.gid && G.some((g) => g.id === autoBox.gid) ? autoBox.gid : (G.find((g) => !running(g).length && sug(g).list.length) || G.find((g) => sug(g).list.length) || G[0]).id;
+  const dueDef = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const draw = (done) => {
+    const g = G.find((x) => x.id === gid), S = sug(g), R = running(g); autoBox.gid = gid;
+    if (done) { // after sending: only the confirmation, so that a second tap cannot send another homework
+      box.innerHTML = `<div style="background:#effaf3;border:2px solid #9bd3ac;border-radius:16px;padding:12px 16px;margin:12px 0"><b style="color:#1d6b3a">${done}</b><p style="margin:10px 0 0"><button class="dbtn" id="amore">⚡ Тағы бір тапсырма</button></p></div>`;
+      $("amore").onclick = () => draw(); box.scrollIntoView({ block: "center" }); return;
+    }
+    box.innerHTML = `<div style="background:#effaf3;border:2px solid #9bd3ac;border-radius:16px;padding:12px 16px;margin:12px 0"><b style="font-size:18px">⚡ Келесі үй тапсырмасы</b>${S.list.length ? '<p class="sub" style="margin:4px 0">Сайт топтың ең әлсіз дағдыларын өзі таңдады. Тексеріп, бір батырмамен жіберіңіз.</p>' : ""}
+      <div class="row"><label>Топ <select id="ag">${G.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label><label>Мерзімі <input type="date" id="ad" value="${dueDef}" min="${today}"></label><label>Дұрыс жауап <select id="an"><option>3</option><option selected>5</option><option>8</option></select></label></div>
+      ${R.length ? `<p class="sub">⏳ Бұл топта мерзімі өтпеген тапсырма бар: ${R.map((a) => `«${esc(a.title)}» (${fdate(a.due)})`).join(", ")}. Оның дағдылары қайталанбайды.</p>` : ""}
+      ${S.list.length ? S.list.map((x) => `<label class="sk" style="display:block;padding:6px 0;border-top:1px solid #d5ecdc"><input type="checkbox" data-as="${x.id}" checked> <b>${code(x.id)}</b> ${esc(TT[x.id].title)} <small>${x.kind === "weak" ? `🔴 ${x.n} оқушы қиналады` : `🟡 ${x.n} оқушы әлі игерген жоқ`}</small></label>`).join("") + `<p style="margin:10px 0 0"><button class="dbtn solid" id="asend">☁ «${esc(g.name)}» тобына жіберу</button></p>` : `<p class="sub">${S.reported ? "Бұл топта жаңа тапсырмаға лайық әлсіз дағды табылмады. Төменде өзіңіз таңдаңыз." : "Бұл топтан әзірге есеп жоқ: оқушылар карточкамен кіріп жаттыққаннан кейін ұсыныс шығады. Әзірге төменде өзіңіз таңдаңыз."}</p>`}<p class="sub" id="am" style="color:#c0392b"></p></div>`;
+    $("ag").value = gid; $("ag").onchange = () => { gid = $("ag").value; draw(); };
+    if ($("asend")) $("asend").onclick = async () => {
+      const sk = [...box.querySelectorAll("[data-as]:checked")].map((c) => c.dataset.as), b = $("asend"); if (!sk.length) { $("am").textContent = "Кемінде бір дағды қалдырыңыз."; return; } if (!$("ad").value || $("ad").value < today) { $("am").textContent = "Мерзімін дұрыс қойыңыз."; return; }
+      b.disabled = true; try { await AuthAPI.rpc("acct_hw_create", { p_group: gid, p_title: `Қайталау: ${sk.length} дағды`, p_skills: sk, p_mode: "n", p_n: +$("an").value, p_due: $("ad").value, p_note: "" }); autoBox.msg = `✅ «${g.name}» тобына жіберілді: оқушылар басты беттен көреді.`; await cloudBox(); } catch (e) { b.disabled = false; $("am").textContent = "Жіберілмеді: " + e.message; } };
+  };
+  draw(autoBox.msg ? esc(autoBox.msg) : ""); autoBox.msg = ""; $("byhand").hidden = false;
+}
 async function cloudBox() {
   const box = $("cloudbox"); if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
   let ov, list, reps = []; try { [ov, list] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); } catch (e) { return; }
@@ -126,6 +152,8 @@ async function cloudBox() {
   box.innerHTML = `<h2>☁ Топқа жіберу</h2>${can ? `<p class="sub">Жоғарыда дағдыларды таңдаңыз. Оқушылар тапсырманы басты беттен көреді (сілтеме керек емес), ата-ана мерзімін көреді. Орындалуын оқушының есебінен көресіз.</p>
     <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub"></p>` : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
     <h3>Жіберілген тапсырмалар</h3>${rows || '<p class="sub">Әзірге жоқ.</p>'}`;
+  if (can) autoBox(G, list || [], reps);
+  if (rows) $("tocloud").hidden = false; if (location.hash === "#cloudbox" && !cloudBox.went) { cloudBox.went = 1; box.scrollIntoView(); } // the box is filled after the page has opened
   if ($("csend")) $("csend").onclick = async () => {
     const sk = picked(), cm = $("cm"); if (!sk.length) { cm.textContent = "Алдымен дағдыларды таңдаңыз."; return; } if (sk.length > 40) { cm.textContent = "40 дағдыдан артық болмасын."; return; }
     try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); await cloudBox(); $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = e.message; } };

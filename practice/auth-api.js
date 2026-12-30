@@ -32,7 +32,7 @@ window.AuthAPI = (() => {
     adopt: async (hash) => {
       const q = new URLSearchParams(String(hash || "").replace(/^#/, ""));
       if (q.get("error_description")) throw new Error(q.get("error_description").replace(/\+/g, " "));
-      const at = q.get("access_token"); if (!at) throw new Error("no token");
+      const at = q.get("access_token"); if (!at) throw new Error("Кіру сілтемесі ескірген немесе толық емес. Қайтадан кіріп көріңіз.");
       let email = ""; try { const u = await (await fetch(C.url + "/auth/v1/user", { headers: { apikey: C.key, Authorization: "Bearer " + at } })).json(); email = u.email || ""; } catch (e) {}
       keep({ access_token: at, refresh_token: q.get("refresh_token"), expires_in: +q.get("expires_in") || 3600, user: { email } });
       return true;
@@ -51,4 +51,14 @@ window.AuthAPI = (() => {
     rpcPublic: (fn, args) => post("/rest/v1/rpc/" + fn, args || {}, null), // for functions the database lets anyone call (parent link)
     rpc: async (fn, args) => { const t = await token(); if (!t) throw new Error("not signed in"); return post("/rest/v1/rpc/" + fn, args || {}, t); },
   };
+})();
+(() => {
+  // report pages with a "Дерек көзі" list: a signed-in teacher without loaded codes starts with the cloud; the choice is remembered for all of them
+  try {
+    const s = document.getElementById("src"); if (s && s.querySelector('option[value="cloud"]')) {
+      const has = JSON.parse(localStorage.getItem("sanzhol.practice") || "[]").length > 0, was = localStorage.getItem("sanzhol.src");
+      if (AuthAPI.ok && AuthAPI.signedIn()) s.value = was === "cloud" || !has ? "cloud" : "local";
+      s.addEventListener("change", () => { try { localStorage.setItem("sanzhol.src", s.value); } catch (e) {} });
+    }
+  } catch (e) {}
 })();

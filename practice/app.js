@@ -185,6 +185,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   for (const x of reps) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
   const L = Object.values(latest), R = store.get("sanzhol.roster", {}), A = store.get("sanzhol.assign", []);
   const items = [], link = (h, t) => `<a class="btn alt tl" href="${h}">${t}</a>`;
+  if (!L.length && window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Оқушылар карточкамен кіргенде нәтижелері бұлтқа өздігінен түседі: код жинаудың қажеті жоқ.</p>${link("today.html", "✅ Бүгін не істеу керек")} ${link("early-warning.html", "🚨 Назар аудару")}</div>`;
   if (!L.length) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Әзірге оқушылардың есебі жоқ. Бастау үшін: 1) оқушыларға үй тапсырмасының сілтемесін жіберіңіз; 2) олар «Жетістіктер» бетінен есеп кодын жібереді; 3) кодтарды «Нәтижелер» бетіне қойыңыз.</p>${link("homework.html", "Үй тапсырмасын жасау")} ${link("results.html", "Нәтижелер")}</div>`;
   const rows = L.map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { ...x, idle: last ? dd(last) : 999, weak: x.s.filter((y) => !y[2] && y[1] < 60) }; });
   const quiet = rows.filter((r) => r.idle > 7);
@@ -210,6 +211,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
 
 // ---- Auto homework: next week's homework from the weakest skills of a group, one click
 function autoHwBox() {
+  if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) return `<div class="today" style="border-color:#9bd3ac"><b>⚡ Келесі үй тапсырмасы</b><p class="sub">Сайт топтың ең әлсіз дағдыларын өзі таңдайды. Тексеріп, бір батырмамен оқушылардың басты бетіне жібересіз.</p><a class="btn" href="homework.html" style="display:block;text-align:center;text-decoration:none">Көру және жіберу</a></div>`;
   const reps = store.get("sanzhol.practice", []); if (!reps.length) return "";
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
   return `<div class="today" style="border-color:#9bd3ac"><b>⚡ Келесі апта үшін үй тапсырмасы</b><p class="sub">Топтың ең әлсіз дағдыларынан тапсырманы өзі жасайды. Мерзімі — 7 күн.</p>
@@ -600,8 +602,8 @@ function miniPool(index) {
 function miniHome(index) {
   const m = store.get("sanzhol.mini", {});
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎮 Мини-ойындар</h1><p class="sub">Қысқа ойындар: ойнап жүріп жаттығасың.</p>
-    <a class="card" href="#/mini/survive" style="text-decoration:none;color:inherit"><b>❤️ Тірі қал</b><span>3 жан. Сұрақтар біртіндеп қиындай береді. Қанша дұрыс жауап бере аласың?</span><span>Рекордың: <b>${m.survive || 0}</b></span></a>
-    <a class="card" href="#/mini/race" style="text-decoration:none;color:inherit"><b>⏱ Уақытқа қарсы</b><span>10 сұрақ, мүмкіндігінше тез. Әр қате — +5 секунд.</span><span>Рекордың: <b>${m.race ? m.race + " с" : "—"}</b></span></a>
+    <a class="card" href="#/mini/survive" style="text-decoration:none;color:inherit"><b>❤️ Тірі қал</b><span>3 жан. Сұрақтар біртіндеп қиындай береді. Қанша дұрыс жауап бере аласың?</span><br><span>Рекордың: <b>${m.survive || 0}</b></span></a>
+    <a class="card" href="#/mini/race" style="text-decoration:none;color:inherit"><b>⏱ Уақытқа қарсы</b><span>10 сұрақ, мүмкіндігінше тез. Әр қате — +5 секунд.</span><br><span>Рекордың: <b>${m.race ? m.race + " с" : "—"}</b></span></a>
     <a class="card" href="#/drill" style="text-decoration:none;color:inherit"><b>⚡ Жылдам (60 секунд)</b><span>Бір минутта қанша есеп шығарасың?</span></a>`;
 }
 async function miniPlay(index, mode) {

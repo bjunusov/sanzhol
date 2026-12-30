@@ -53,6 +53,7 @@ async function facts() {
   f.groups = (ov.groups || []).length; for (const g of ov.groups || []) { f.students += (g.students || []).length; f.claimed += (g.students || []).filter((s) => s.claimed).length; }
   f.teachers = (ov.teachers || []).length || 1; f.role = ov.me && ov.me.role;
   try { f.reports = (await AuthAPI.rpc("acct_reports")).length; } catch (e) {}
+  try { f.assign += (await AuthAPI.rpc("acct_hw_list")).length; } catch (e) {}
   try { f.tests = (await AuthAPI.rpc("acct_test_list")).length; } catch (e) {}
   return f;
 }
