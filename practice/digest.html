@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — апталық есеп</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}.kpi small{display:block;font-size:13px;font-weight:700}
+  .up{color:#1b7a3d}.dn{color:#b3261e}.eq{color:#5b6b7c}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .box{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 16px;margin:10px 0}.box h3{margin:6px 0}.box li{margin:4px 0}
+  .box.act{border-color:#f0c36d;background:#fffaf0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:5px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .bar{display:inline-block;height:10px;border-radius:5px;background:#2f7de1;vertical-align:middle}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+  @media print{header.top,nav,.noprint,#tn{display:none!important}main{max-width:none;padding:0}body{background:#fff}.box,.kpi{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>📰 Директорға апталық есеп</h1>
+  <div class="row noprint"><div><label>Дерек көзі</label><select id="src"><option value="cloud">Бұлт (мектептің барлық оқушысы)</option><option value="local">Осы браузердегі есептер</option></select></div><button class="dbtn solid" id="pr">🖨 Басып шығару</button></div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const SK2CH = {}, CHN = {}; let SCHOOL = "";
+const DAY = 864e5, dn = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), fd = (n) => new Date(n * DAY).toISOString().slice(5, 10);
+const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => (x == null ? null : Math.round(x));
+// ---- pure: records [{id,name,group,d,p}] -> this week / last week numbers, weak chapters, groups, improvers
+function analyse(recs, sk2ch, today) {
+  const by = {}; for (const r of recs) (by[r.id] ||= []).push(r); for (const k in by) by[k].sort((a, b) => (a.d < b.d ? -1 : 1));
+  const t0 = today, wk0 = t0 - 6, pw0 = t0 - 13; // this week = [t0-6,t0], previous = [t0-13,t0-7]
+  const inW = (r, lo, hi) => dn(r.d) >= lo && dn(r.d) <= hi;
+  const act = (lo, hi) => Object.values(by).filter((l) => l.some((r) => inW(r, lo, hi)));
+  const wkStat = (lo, hi) => { const A = act(lo, hi); let mn = 0; for (const l of A) { const r = [...l].reverse().find((x) => inW(x, lo, hi)); mn += (r.p && r.p.mn) || 0; } return { active: A.length, mn }; };
+  const thisW = wkStat(wk0, t0), prevW = wkStat(pw0, wk0 - 1);
+  const latest = Object.values(by).map((l) => l[l.length - 1]), n = latest.length;
+  const chs = {}; for (const r of latest) { const per = {}; for (const [id, sc] of r.p.s || []) (per[sk2ch[id] || "?"] ||= []).push(sc); for (const c in per) (chs[c] ||= []).push(avg(per[c])); }
+  const chapters = Object.entries(chs).filter(([, v]) => v.length >= 2).map(([c, v]) => ({ c, p: rnd(avg(v)), n: v.length })).sort((a, b) => a.p - b.p);
+  const groups = {}; for (const r of latest) { const g = (groups[r.group || ""] ||= { name: r.group || "", st: [] }); const sc = (r.p.s || []).map((x) => x[1]); g.st.push({ id: r.id, last: dn(by[r.id][by[r.id].length - 1].d), avg: avg(sc) }); }
+  const G = Object.values(groups).map((g) => { const a = avg(g.st.map((s) => s.avg).filter((x) => x != null)); return { name: g.name, n: g.st.length, avg: rnd(a), a7: g.st.filter((s) => t0 - s.last < 7).length, quiet: g.st.every((s) => t0 - s.last >= 14) }; }).sort((a, b) => a.name.localeCompare(b.name));
+  const imp = []; for (const l of Object.values(by)) { const last = l[l.length - 1]; if (dn(last.d) < wk0) continue; const old = [...l].reverse().find((r) => dn(r.d) < wk0); if (!old) continue;
+    const o = {}; for (const [id, sc] of old.p.s || []) o[id] = sc; const diffs = []; for (const [id, sc] of last.p.s || []) if (o[id] != null) diffs.push(sc - o[id]);
+    if (diffs.length >= 3) imp.push({ id: last.id, name: last.name, group: last.group, delta: rnd(avg(diffs)), skills: diffs.length, newM: Math.max(0, ((last.p.m || 0) - (old.p.m || 0))) }); }
+  imp.sort((a, b) => b.delta - a.delta);
+  return { n, thisW, prevW, chapters, G, improvers: imp.filter((x) => x.delta > 0).slice(0, 5) };
+}
+async function records() {
+  if ($("src").value === "local") { SCHOOL = ""; return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name, group: x.group || "", d: x.date, p: x })); }
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
+  const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); SCHOOL = (ov && ov.me && ov.me.school) || "";
+  const N = get("sanzhol.acct.names", {}); return rows.map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
+}
+const delta = (a, b, unit) => { const d = a - b; return `<small class="${d > 0 ? "up" : d < 0 ? "dn" : "eq"}">${d > 0 ? "▲ +" : d < 0 ? "▼ " : "= "}${d}${unit || ""} өткен аптамен салыстырғанда</small>`; };
+async function load() {
+  $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  try { const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, sec2ch = {};
+    for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
+    for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) {}
+  let recs; try { recs = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  if (!recs.length) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ.</div>'; return; }
+  const today = Math.floor(Date.now() / DAY), A = analyse(recs, SK2CH, today), weak = A.chapters.slice(0, 5), strong = A.chapters.slice(-3).reverse().filter((x) => x.p >= 70);
+  const help = A.G.filter((g) => g.quiet || (g.avg != null && g.avg < 50) || (g.n >= 3 && g.a7 / g.n < 0.25)).slice(0, 6);
+  const acts = [];
+  if (weak[0]) acts.push(`«${esc(CHN[weak[0].c] || "Тарауға тіркелмеген")}» тарауын бүкіл мектепте қайталату (орташа ${weak[0].p}%): <a href="lesson-plan.html">🧩 Сабақ жоспары</a> немесе <a href="homework.html">Үй тапсырмасы</a>.`);
+  for (const g of help.slice(0, 2)) acts.push(`${esc(g.name || "(топсыз)")} тобына көмек: ${g.quiet ? "14 күннен бері ешкім жаттықпаған — үй тапсырмасын беріп, карточканы еске салыңыз" : g.avg < 50 ? "орташа нәтиже төмен — қайталау сабағын жоспарлаңыз" : "аз бөлігі ғана жаттығады — қатысуды сұраңыз"}.`);
+  if (A.thisW.active < A.prevW.active) acts.push("Белсенділік төмендеді — «Қолдану белсенділігі» бетінен тоқтап қалған оқушыларды қараңыз: <a href=\"adoption.html\">📶</a>.");
+  if (A.improvers[0]) acts.push("Үздік өсім көрсеткен оқушыларды сынып алдында атап өтіңіз.");
+  $("out").innerHTML = `<p class="sub">${SCHOOL ? `<b>${esc(SCHOOL)}</b> · ` : ""}Апта: ${fd(today - 6)} – ${fd(today)} · ${A.n} оқушының деректері</p>
+  <div class="kpis"><div class="kpi"><b>${A.thisW.active}</b><span>осы аптада жаттықты</span>${delta(A.thisW.active, A.prevW.active)}</div><div class="kpi"><b>${A.thisW.mn}</b><span>жаттығу минуты (есептерден)</span>${delta(A.thisW.mn, A.prevW.mn, " мин")}</div><div class="kpi"><b>${A.n ? Math.round((100 * A.thisW.active) / A.n) : 0}%</b><span>оқушылардың белсенділігі</span></div><div class="kpi"><b>${A.improvers.length ? "+" + A.improvers[0].delta : "·"}</b><span>ең үлкен өсім (ұпай)</span></div></div>
+  ${acts.length ? `<div class="box act"><h3>✅ Осы аптаға ұсыныстар</h3><ol>${acts.map((a) => `<li>${a}</li>`).join("")}</ol></div>` : ""}
+  <div class="box"><h3>⚠️ Ең әлсіз тараулар</h3>${weak.length ? `<table class="t">${weak.map((w) => `<tr><td class="n">${esc(CHN[w.c] || "Тарауға тіркелмеген дағдылар")}</td><td style="width:140px"><span class="bar" style="width:${Math.round(w.p*1.3)}px;background:${w.p < 40 ? "#e5534b" : w.p < 70 ? "#e0a800" : "#2fa35b"}"></span></td><td><b>${w.p}%</b></td><td>${w.n} оқушы</td></tr>`).join("")}</table>` : "<p>Деректер жеткіліксіз.</p>"}${strong.length ? `<p class="sub">💪 Күшті: ${strong.map((s) => `${esc(CHN[s.c] || "—")} (${s.p}%)`).join(" · ")}</p>` : ""}</div>
+  <div class="box"><h3>👥 Топтар</h3><table class="t"><tr><th style="text-align:left">Топ</th><th>Оқушы</th><th>7 күнде</th><th>Орташа</th><th>Көмек керек</th></tr>${A.G.map((g) => `<tr><td class="n"><b>${esc(g.name || "(топсыз)")}</b></td><td>${g.n}</td><td>${g.a7}</td><td>${g.avg == null ? "·" : g.avg + "%"}</td><td>${help.includes(g) ? "🆘" : ""}</td></tr>`).join("")}</table></div>
+  <div class="box"><h3>🌟 Өсім көрсеткендер</h3>${A.improvers.length ? `<table class="t"><tr><th style="text-align:left">Оқушы</th><th>Топ</th><th>Орташа ұпай өсімі</th><th>Жаңа игерілген дағды</th></tr>${A.improvers.map((x) => `<tr><td class="n">${esc(x.name || "—")}</td><td>${esc(x.group || "")}</td><td class="up"><b>+${x.delta}</b> <small>(${x.skills} дағды)</small></td><td>${x.newM}</td></tr>`).join("")}</table>` : "<p>Салыстыруға жеткілікті екі есеп (бір апта айырмасымен) әзірге жоқ.</p>"}</div>
+  <p class="sub">Деректер оқушылар жіберген есептерден алынды (бұлт: карточкамен кіргендер). Өсім = осы аптадағы соңғы есеп пен аптаға дейінгі есептегі ортақ дағдылар ұпайының айырмасы (кемінде 3 дағды).</p>`;
+}
+$("src").onchange = load; $("pr").onclick = () => window.print(); load();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
