@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — қолдану белсенділігі</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi.g{border-color:#9bd3ac}.kpi.y{border-color:#f0c36d}.kpi.r{border-color:#e9a3a0}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .hb{background:#eef2f7;border-radius:5px;height:12px;min-width:70px;overflow:hidden;display:inline-block;width:70px;vertical-align:middle}.hb i{display:block;height:100%;background:#2f7de1}
+  .wk{display:flex;gap:4px;align-items:flex-end;height:120px;margin:10px 0;padding:6px 8px;background:#fff;border:2px solid #dde5ee;border-radius:14px}.wk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:#5b6b7c}.wk i{display:block;width:100%;background:#2f7de1;border-radius:4px 4px 0 0;min-height:2px}
+  .chip{display:inline-block;background:#fff;border:2px solid #dde5ee;border-radius:10px;padding:3px 9px;margin:3px;font-size:14px}.chip.r{border-color:#e9a3a0;background:#fff5f4}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>📶 Қолдану белсенділігі</h1>
+  <p class="sub">Платформаны шын мәнінде кім қолданып жатыр: карточкасын алғандар, соңғы апталарда жаттыққандар, тоқтап қалған топтар мен оқушылар. Нәтижесін емес, <b>қолданысты</b> көрсетеді — қай жерде көмек керек екенін білу үшін.</p>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NAMES = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
+const DAY = 864e5, dt = (s) => new Date(s + "T00:00:00Z").getTime();
+// ---- pure: roster (acct_overview) + reports (acct_reports: one row per student per active day) -> adoption numbers
+function analyse(ov, rows, now) {
+  const today = Math.floor(now / DAY) * DAY, days = {}; // student id -> sorted unique active day numbers
+  for (const r of rows) (days[r.id] ||= new Set()).add(Math.floor(dt(r.d) / DAY));
+  const t0 = today / DAY, lastOf = (id) => (days[id] ? Math.max(...days[id]) : null);
+  const activeIn = (id, n) => { const l = lastOf(id); return l != null && t0 - l < n; };
+  const mn = {}; for (const r of rows) if (!mn[r.id] || r.d > mn[r.id].d) mn[r.id] = { d: r.d, v: (r.p && r.p.mn) || 0 };
+  const G = (ov.groups || []).map((g) => { const st = g.students || [], reg = st.filter((s) => s.claimed);
+    return { id: g.id, name: g.name, teacher: g.teacher || "", total: st.length, reg: reg.length, a7: reg.filter((s) => activeIn(s.id, 7)).length, a14: reg.filter((s) => activeIn(s.id, 14)).length,
+      never: reg.filter((s) => lastOf(s.id) == null).length, unclaimed: st.filter((s) => !s.claimed), drop: reg.filter((s) => lastOf(s.id) != null && !activeIn(s.id, 14)).map((s) => ({ s, last: lastOf(s.id) })), mins: reg.reduce((a, s) => a + ((mn[s.id] || {}).v || 0), 0) }; });
+  const all = G.flatMap((g) => (ov.groups.find((x) => x.id === g.id).students || []).filter((s) => s.claimed));
+  const weeks = []; for (let w = 11; w >= 0; w--) { const hi = t0 - w * 7, lo = hi - 6; const act = all.filter((s) => days[s.id] && [...days[s.id]].some((d) => d >= lo && d <= hi)).length; weeks.push({ lo, hi, act }); }
+  return { G, weeks, reg: all.length, total: G.reduce((a, g) => a + g.total, 0), teachers: ov.teachers || [] };
+}
+const pc = (a, b) => (b ? Math.round((100 * a) / b) : 0), fd = (n) => new Date(n * DAY).toISOString().slice(5, 10);
+const nm = (s) => NAMES[s.id] || "№" + s.num;
+async function init() {
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }
+  let ov, rows; try { [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  if (!ov || !(ov.groups || []).length) { $("out").innerHTML = '<div class="note">Әзірге топ жоқ. Кабинетте топ жасап, оқушыларды қосыңыз.</div>'; return; }
+  const A = analyse(ov, rows, Date.now()), a7 = A.G.reduce((a, g) => a + g.a7, 0), mx = Math.max(1, ...A.weeks.map((w) => w.act));
+  const quiet = A.G.filter((g) => g.reg > 0 && g.a14 === 0), noCard = A.G.filter((g) => g.total > 0 && g.reg === 0);
+  const unclaimedAll = A.G.reduce((a, g) => a + g.unclaimed.length, 0), dropAll = A.G.flatMap((g) => g.drop.map((d) => ({ g, ...d })));
+  const idleTeachers = (A.teachers || []).filter((t) => t.role === "teacher" && !t.groups);
+  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${A.total}</b><span>тізімдегі оқушы</span></div><div class="kpi ${pc(A.reg, A.total) >= 70 ? "g" : "y"}"><b>${pc(A.reg, A.total)}%</b><span>карточкамен тіркелді (${A.reg})</span></div><div class="kpi ${pc(a7, A.reg) >= 50 ? "g" : pc(a7, A.reg) >= 25 ? "y" : "r"}"><b>${pc(a7, A.reg)}%</b><span>соңғы 7 күнде жаттықты (${a7})</span></div><div class="kpi ${quiet.length ? "r" : "g"}"><b>${quiet.length}</b><span>14 күн үнсіз топ</span></div></div>
+    <h3>📅 Апталық белсенді оқушылар (соңғы 12 апта)</h3>
+    <div class="wk">${A.weeks.map((w) => `<div title="${fd(w.lo)} – ${fd(w.hi)}: ${w.act} оқушы"><span>${w.act}</span><i style="height:${Math.round((100 * w.act) / mx)}%"></i><span>${fd(w.hi)}</span></div>`).join("")}</div>
+    ${quiet.length || noCard.length ? `<div class="note">${noCard.length ? `🪪 <b>Ешкім тіркелмеген топтар:</b> ${noCard.map((g) => `<span class="chip r">${esc(g.name)}</span>`).join("")} — карточкаларды таратып, QR кодты сканерлеуді түсіндіріңіз.<br>` : ""}${quiet.length ? `😴 <b>14 күннен бері ешкім жаттықпаған топтар:</b> ${quiet.map((g) => `<span class="chip r">${esc(g.name)}${g.teacher ? " · " + esc(g.teacher) : ""}</span>`).join("")} — үй тапсырмасы беріп, есте сақтатыңыз.` : ""}</div>` : '<div class="note">✅ Үнсіз қалған топ жоқ.</div>'}
+    <h3>👥 Топтар бойынша</h3>
+    <div class="scroll"><table class="t"><tr><th style="text-align:left">Топ</th><th style="text-align:left">Мұғалім</th><th>Тізімде</th><th>Тіркелді</th><th>7 күнде</th><th>14 күнде</th><th>Ешқашан жаттықпаған</th><th>Минут (апта, жиыны)</th></tr>
+    ${A.G.map((g) => `<tr><td class="n"><b>${esc(g.name)}</b></td><td class="n">${esc(g.teacher)}</td><td>${g.total}</td><td>${g.reg} <span class="hb"><i style="width:${pc(g.reg, g.total)}%"></i></span></td><td>${g.a7} <span class="hb"><i style="width:${pc(g.a7, g.reg)}%"></i></span></td><td>${g.a14}</td><td>${g.never}</td><td>${g.mins}</td></tr>`).join("")}</table></div>
+    <h3>🪪 Карточкасы әлі алынбаған оқушылар (${unclaimedAll})</h3>
+    ${A.G.filter((g) => g.unclaimed.length).map((g) => `<p><b>${esc(g.name)}:</b> ${g.unclaimed.map((s) => `<span class="chip">${esc(nm(s))}</span>`).join("")}</p>`).join("") || "<p>Бәрі тіркелген 🎉</p>"}
+    <h3>📉 Тіркелген, бірақ 14+ күн жаттықпағандар (${dropAll.length})</h3>
+    ${dropAll.length ? `<p>${dropAll.sort((a, b) => a.last - b.last).slice(0, 60).map((x) => `<span class="chip">${esc(nm(x.s))} · ${esc(x.g.name)} · соңғысы ${fd(x.last)}</span>`).join("")}</p>` : "<p>Жоқ 🎉</p>"}
+    ${idleTeachers.length ? `<h3>👩‍🏫 Тобы жоқ мұғалімдер</h3><p>${idleTeachers.map((t) => `<span class="chip">${esc(t.name || "—")}</span>`).join("")} — топ жасап, оқушылар қосуға көмектесіңіз.</p>` : ""}
+    <p class="sub">Белсенді = сол күні есеп бұлтқа түскен оқушы (карточкамен кіріп жаттықса ғана). Аттар тек осы браузердегі тізімнен алынады; жоқ болса — нөмір көрсетіледі. Деректер соңғы 150 күнді қамтиды.</p>`;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

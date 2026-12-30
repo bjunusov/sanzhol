@@ -36,6 +36,31 @@ async function unpack(s) {
   return JSON.parse(new TextDecoder().decode(await r.arrayBuffer()));
 }
 const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
+// ---- weekly digest for the parent: this week vs last, strongest and weakest chapter, one tip; copy or WhatsApp
+const avgOf = (x) => (x.length ? x.reduce((s, v) => s + v, 0) / x.length : null);
+function digestData(H, L, sk, ch) { // pure: H = reports [{d,p}], L = latest, sk = latest skills [[id,score,mastered,last]], ch = skill id -> chapter title
+  const day = (d) => Math.floor(new Date(d) / 864e5), t = day(new Date().toISOString().slice(0, 10));
+  const days = (lo, hi) => new Set(H.filter((r) => t - day(r.d) >= lo && t - day(r.d) <= hi).map((r) => r.d)).size;
+  const base = [...H].reverse().find((x) => day(L.d) - day(x.d) >= 7), o = {}; if (base) for (const [id, sc] of (base.p || {}).s || []) o[id] = sc;
+  const diffs = []; if (base) for (const [id, sc] of sk) if (o[id] != null) diffs.push(sc - o[id]);
+  const per = {}; for (const [id, sc] of sk) if (ch[id]) (per[ch[id]] ||= []).push(sc);
+  const chs = Object.entries(per).filter(([, v]) => v.length >= 2).map(([c, v]) => [c, Math.round(avgOf(v))]).sort((x, y) => x[1] - y[1]);
+  return { thisW: days(0, 6), prevW: days(7, 13), delta: diffs.length >= 3 ? Math.round(avgOf(diffs)) : null, weak: chs.length ? chs[0] : null, strong: chs.length > 1 && chs[chs.length - 1][1] >= 60 ? chs[chs.length - 1] : null };
+}
+async function weeklyDigest(app, nm, H, L, sk, pr, mn, dm, adv) {
+  let ch = {};
+  try { const cur = await (await fetch("content/curriculum.json")).json(), map = (await (await fetch("content/curriculum-map.json")).json()).map, sec = {};
+    for (const g of cur.grades) for (const c of g.chapters) for (const x of c.sections) { sec[x[0]] = g.grade + " · " + c.title; for (const id of x[2] || []) ch[id] = g.grade + " · " + c.title; }
+    for (const id in map) if (!ch[id] && sec[map[id][0]]) ch[id] = sec[map[id][0]]; } catch (e) {}
+  const D = digestData(H, L, sk, ch), cmp = D.thisW > D.prevW ? "өткен аптадан көп" : D.thisW < D.prevW ? "өткен аптадан аз" : "өткен аптадай";
+  const lines = [`📰 ${nm}: апталық есеп`, `• Осы аптада ${D.thisW} күн жаттықты (өткен аптада ${D.prevW}), ${mn} минут.`, dm > 0 ? `• Жаңа игерілген дағды: ${dm} 🏅` : "", D.delta != null ? `• Орташа ұпай ${D.delta > 0 ? "өсті ▲ +" + D.delta : D.delta < 0 ? "төмендеді ▼ " + D.delta : "өзгерген жоқ"}.` : "", D.strong ? `• Күшті жағы: ${D.strong[0]} (${D.strong[1]}%).` : "", D.weak ? `• Көңіл бөлетін тақырып: ${D.weak[0]} (${D.weak[1]}%).` : "", pr.length ? `• Үйде бір дағды: ${pr[0][1]} — күніне 10 минут.` : "", `💬 ${adv}`, "Санжол"].filter(Boolean);
+  const text = lines.join("\n"), box = document.createElement("div");
+  box.className = "hero"; box.id = "wdig";
+  box.innerHTML = `<b>📰 Апталық дайджест</b><p style="margin:6px 0;line-height:1.5">${lines.slice(1, -2).map(esc).join("<br>")}</p><p class="sub" style="margin:4px 0">Осы аптада жаттығу ${cmp}.</p>
+    <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn2" id="wa" target="_blank" rel="noopener" style="text-decoration:none;font-size:14px;padding:6px 12px" href="https://wa.me/?text=${encodeURIComponent(text)}">📲 WhatsApp</a><button class="btn2" id="cp" style="background:#fff;color:#2f7de1;font-size:14px;padding:6px 12px">📋 Көшіру</button></div>`;
+  const first = app.querySelector(".hero"); first ? first.insertAdjacentElement("afterend", box) : app.appendChild(box);
+  box.querySelector("#cp").onclick = (e) => { navigator.clipboard && navigator.clipboard.writeText(text).then(() => (e.target.textContent = "✅ Көшірілді")); };
+}
 async function liveView(app, nm, grp, TGT, R) {
     const H = R.reports, L = H[H.length - 1], lp = L.p || {}, day = (d) => Math.floor(new Date(d) / 864e5), base = [...H].reverse().find((x) => day(L.d) - day(x.d) >= 7) || (H.length > 1 ? H[0] : null);
     const TI = {}; try { for (const f of ["content/index.json", "content/physics/index.json"]) { const ix = await (await fetch(f)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } } catch (e) {}
@@ -53,6 +78,7 @@ async function liveView(app, nm, grp, TGT, R) {
       ${pr.length ? `<h2>🏠 Осы аптада үйде</h2><p class="sub">Күніне 10 минут. Төмендегі дағдыларды басып жаттығыңыз.</p>${pr.map((y) => `<div class="trow"><div class="tl"><a href="./#/skill/${esc(y[0])}">${esc(y[1])}</a></div></div>`).join("")}` : ""}
       <p class="sub" style="margin-top:18px">Бұл бет өздігінен жаңарады: әр ашқанда соңғы жаттығу көрінеді. Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді. Жаттығу: <a href="./">Санжол</a>.</p>
       <div class="noprint" style="margin:14px 0"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button></div>`;
+    weeklyDigest(app, nm, H, L, sk, pr, mn, dm, adv).catch(() => {});
 }
 // ---- parent account: e-mail + password, children added with the secret link/code from the teacher
 const PN = () => { try { return JSON.parse(localStorage.getItem("sanzhol.parent.names")) || {}; } catch (e) { return {}; } };
@@ -72,6 +98,9 @@ async function meView(app) {
   const sel = +(sessionStorage.getItem("sz.pchild") || 0), ch = C[Math.min(sel, C.length - 1)];
   app.innerHTML = top + (C.length ? `<div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${C.map((c, i) => `<button class="btn2" data-i="${i}" style="${i === Math.min(sel, C.length - 1) ? "" : "background:#fff;color:#2f7de1"}">${esc(N[c.id] || "Бала №" + c.num)}</button>`).join("")}</div><div id="kid"></div>` : `<h1>👪 Сәлем!</h1><p class="sub">Әзірге бала қосылмаған.</p>`) + `<div class="noprint">${addBox}</div>`;
   $("so").onclick = () => { AuthAPI.signOut(); meView(app); };
+  AuthAPI.rpc("parent_kudos").then((l) => { const KK = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектесті", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" }; l = (l || []).filter((k) => ch && k.child === ch.id && Date.now() - new Date(k.created).getTime() < 30 * 864e5).slice(0, 3); if (!l.length) return; app.insertAdjacentHTML("afterbegin", `<div class="noprint" style="background:#fff8e1;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>🌟 Мұғалім баланы мақтады</b>${l.map((k) => `<div style="font-size:14px;margin-top:3px">${KK[k.kind] || "⭐"}${k.note ? " — " + esc(k.note) : ""} <small style="color:#5b6b7c">(${String(k.created).slice(8, 10)}.${String(k.created).slice(5, 7)})</small></div>`).join("")}</div>`); }).catch(() => {});
+  AuthAPI.rpc("parent_cal").then((l) => { if (!l || !l.length) return; const KI = { test: "📝", olympiad: "🏆", exam: "📚", holiday: "🌴", deadline: "⏰", event: "📌" }; app.insertAdjacentHTML("afterbegin", `<div class="noprint" style="background:#f4f8fd;border:2px solid #cfe0f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📅 Алда</b>${l.slice(0, 4).map((e) => `<div style="font-size:14px;margin-top:3px">${KI[e.kind] || "📌"} <b>${esc(e.title)}</b> <small style="color:#5b6b7c">(${e.start.slice(8)}.${e.start.slice(5, 7)}${e.end && e.end !== e.start ? "–" + e.end.slice(8) + "." + e.end.slice(5, 7) : ""})</small></div>`).join("")}</div>`); }).catch(() => {});
+  AuthAPI.rpc("parent_ann").then((l) => { if (!l || !l.length) return; app.insertAdjacentHTML("afterbegin", l.slice(0, 3).map((x) => `<div class="noprint" style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}</div>`).join("")); }).catch(() => {});
   app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { sessionStorage.setItem("sz.pchild", b.dataset.i); meView(app); }));
   $("adb").onclick = async () => { const raw = $("ad").value.trim(), m = raw.match(/[#&]t=([A-Za-z0-9]{24})/) || raw.match(/^([A-Za-z0-9]{24})$/); if (!m) { $("ade").textContent = "Сілтеме немесе 24 таңбалы код дұрыс емес."; return; }
     const nn = (raw.match(/[#&]n=([^&]+)/) || [])[1]; try { const r = await AuthAPI.rpc("parent_claim", { p_token: m[1] }); if (nn) { const n2 = PN(); try { n2[r.id] = decodeURIComponent(nn); } catch (e) {} localStorage.setItem("sanzhol.parent.names", JSON.stringify(n2)); } meView(app); } catch (e) { $("ade").textContent = /bad code/.test(e.message) ? "Код дұрыс емес немесе ескірген." : /not a parent/.test(e.message) ? "Бұл аккаунт ата-ана аккаунты емес." : "Қате: " + e.message; } };

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — мектеп картасы</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:13px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .c0{background:#fff;color:#b7c2ce}.c1{background:#f7c9c5}.c2{background:#fff2b3}.c3{background:#a9dfb5}
+  .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1px solid #cfd8e3}
+  .risk{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #f0c9c6;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}.risk b{color:#a5281f;min-width:48px}
+  .best{outline:3px solid #2fa35b;outline-offset:-3px}.worst{outline:3px solid #e5534b;outline-offset:-3px}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🏫 Мектеп картасы</h1>
+  <p class="sub">Бүкіл мектептің тарау бойынша картасы: қай тарау қай топта әлсіз екенін және параллель сыныптардың бір-бірінен айырмасын көрсетеді. Директорға, оқу ісі меңгерушісіне және пән мұғалімдеріне арналған.</p>
+  <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="cloud">Бұлт (мектептің барлық оқушысы)</option><option value="local">Осы браузердегі есептер</option></select></div><div><label>Параллель</label><select id="par"></select></div></div>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const SK2CH = {}, CHN = {}, CHORDER = [];
+let REC = [], SCHOOL = "";
+const cls = (p) => (p == null ? "c0" : p < 40 ? "c1" : p < 70 ? "c2" : "c3");
+const par = (g) => { const m = /^\s*(\d+)/.exec(g || ""); return m ? m[1] : "—"; }; // parallel = the leading number of the group name ("7А" -> 7)
+// ---- pure: from records -> latest per student -> chapter averages per student -> per group
+function analyse(recs, sk2ch) {
+  const latest = {}; for (const r of recs) if (!latest[r.id] || r.d > latest[r.id].d) latest[r.id] = r;
+  const S = Object.values(latest).map((r) => { const ch = {}; for (const [id, sc] of r.p.s || []) { const c = sk2ch[id] || "?"; (ch[c] ||= []).push(sc); } const chA = {}; for (const c in ch) chA[c] = ch[c].reduce((a, b) => a + b, 0) / ch[c].length; return { id: r.id, group: r.group || "", d: r.d, a30: r.p.a30 || 0, mn: r.p.mn || 0, m: r.p.m || 0, ch: chA, n: Object.keys(chA).length }; });
+  const groups = {}; for (const s of S) (groups[s.group] ||= []).push(s);
+  const cell = {}; for (const g in groups) { cell[g] = {}; const all = {}; for (const s of groups[g]) for (const c in s.ch) (all[c] ||= []).push(s.ch[c]); for (const c in all) cell[g][c] = { p: Math.round(all[c].reduce((a, b) => a + b, 0) / all[c].length), n: all[c].length }; }
+  return { S, groups, cell };
+}
+async function records() {
+  if ($("src").value === "local") { SCHOOL = ""; return get("sanzhol.practice", []).map((x) => ({ id: x.key, group: x.group || "", d: x.date, p: x })); }
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
+  const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); SCHOOL = (ov && ov.me && ov.me.school) || "";
+  return rows.map((r) => ({ id: r.id, group: r.group || "", d: r.d, p: r.p }));
+}
+async function init() {
+  try { const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, sec2ch = {};
+    for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
+    for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) {}
+  $("src").onchange = load; $("par").onchange = render; load();
+}
+async function load() {
+  $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  try { REC = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  if (!REC.length) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ. Оқушылар карточкамен кіріп жаттықсын (бұлт), не «Нәтижелер» бетінде кодтарды жүктеңіз (осы браузер).</div>'; return; }
+  const A = analyse(REC, SK2CH), ps = [...new Set(Object.keys(A.groups).map(par))].sort((a, b) => (+a || 99) - (+b || 99));
+  const keep = $("par").value; $("par").innerHTML = '<option value="*">Барлық параллель</option>' + ps.map((p) => `<option value="${p}">${p === "—" ? "Нөмірсіз топтар" : p + "-сынып параллельдері"}</option>`).join(""); if (keep && [...$("par").options].some((o) => o.value === keep)) $("par").value = keep;
+  render();
+}
+function render() {
+  const A = analyse(REC, SK2CH), p = $("par").value, G = Object.keys(A.groups).filter((g) => p === "*" || par(g) === p).sort();
+  if (!G.length) { $("out").innerHTML = '<div class="note">Бұл параллельде топ жоқ.</div>'; return; }
+  const S = G.flatMap((g) => A.groups[g]), now = Date.now(), act = S.filter((s) => s.a30 > 0).length;
+  const chs = [...new Set(G.flatMap((g) => Object.keys(A.cell[g])))].sort((a, b) => (CHORDER.indexOf(a) + 1 || 999) - (CHORDER.indexOf(b) + 1 || 999));
+  const avgCh = (c) => { const v = G.map((g) => A.cell[g][c]).filter(Boolean); const n = v.reduce((a, x) => a + x.n, 0); return n ? Math.round(v.reduce((a, x) => a + x.p * x.n, 0) / n) : null; };
+  const rows = chs.map((c) => [c, avgCh(c)]).sort((a, b) => a[1] - b[1]);
+  const spots = []; for (const g of G) for (const c of chs) { const x = A.cell[g][c]; if (x && x.n >= 2 && x.p < 50) spots.push([g, c, x.p, x.n]); } spots.sort((a, b) => a[2] - b[2]);
+  const gm = G.map((g) => { const s = A.groups[g], av = (k) => Math.round((s.reduce((a, x) => a + x[k], 0) / s.length) * 10) / 10, all = s.flatMap((x) => Object.values(x.ch)); return { g, n: s.length, act: Math.round((100 * s.filter((x) => x.a30 > 0).length) / s.length), mn: av("mn"), m: av("m"), sc: all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : null }; });
+  const best = (k, hi) => { const v = gm.map((x) => x[k]).filter((x) => x != null); return v.length > 1 && Math.max(...v) !== Math.min(...v) ? (hi ? Math.max(...v) : Math.min(...v)) : null; };
+  const mark = (k, v) => (v == null ? "" : v === best(k, true) ? "best" : v === best(k, false) ? "worst" : "");
+  $("out").innerHTML = `${SCHOOL ? `<p class="sub">Мектеп: <b>${esc(SCHOOL)}</b></p>` : ""}<div class="kpis"><div class="kpi"><b>${S.length}</b><span>оқушы</span></div><div class="kpi"><b>${G.length}</b><span>топ</span></div><div class="kpi"><b>${Math.round((100 * act) / S.length)}%</b><span>соңғы 30 күнде жаттықты</span></div><div class="kpi"><b>${chs.length}</b><span>тарау деректі</span></div></div>
+    ${spots.length ? `<h3>🚨 Ең әлсіз орындар (топ × тарау, 2+ оқушы, &lt;50%)</h3>${spots.slice(0, 8).map(([g, c, pc, n]) => `<div class="risk"><b>${pc}%</b><span><b style="color:#27425f;min-width:0">${esc(g || "(топсыз)")}</b> · ${esc(CHN[c] || "Тарауға тіркелмеген дағдылар")} <small>(${n} оқушы)</small></span></div>`).join("")}` : '<div class="note">✅ 50%-дан төмен орташасы бар топ × тарау жоқ.</div>'}
+    <h3>⚖️ Параллель топтарды салыстыру</h3>
+    <div class="scroll"><table class="t"><tr><th style="text-align:left">Топ</th><th>Оқушы</th><th>Орташа нәтиже</th><th>Белсенді (30 күн)</th><th>Минут (апта)</th><th>Игерілген дағды</th></tr>
+    ${gm.map((x) => `<tr><td class="n"><b>${esc(x.g || "(топсыз)")}</b></td><td>${x.n}</td><td class="${cls(x.sc)} ${mark("sc", x.sc)}"><b>${x.sc == null ? "·" : x.sc + "%"}</b></td><td class="${mark("act", x.act)}">${x.act}%</td><td class="${mark("mn", x.mn)}">${x.mn}</td><td class="${mark("m", x.m)}">${x.m}</td></tr>`).join("")}</table></div>
+    <p class="sub">Жасыл жиек — ең жақсы, қызыл — ең төмен (екі топтан көп болса). Топтар саны мен оқушы құрамы әртүрлі болуы мүмкін: салыстырғанда сақ болыңыз.</p>
+    <h3>🗺 Тарау × топ картасы (әлсізінен)</h3>
+    <div class="leg"><span><i class="c1"></i>0–39%</span><span><i class="c2"></i>40–69%</span><span><i class="c3"></i>70–100%</span><span><i class="c0"></i>деректер жоқ</span></div>
+    <div class="scroll"><table class="t"><tr><th style="text-align:left">Тарау</th>${G.map((g) => `<th>${esc(g || "(топсыз)")}</th>`).join("")}<th>Орташа</th></tr>
+    ${rows.map(([c, a]) => `<tr><td class="n">${esc(CHN[c] || "Тарауға тіркелмеген дағдылар")}</td>${G.map((g) => { const x = A.cell[g][c]; return `<td class="${cls(x ? x.p : null)}" title="${x ? x.n + " оқушы" : ""}">${x ? x.p + "%" : "·"}</td>`; }).join("")}<td class="${cls(a)}"><b>${a}%</b></td></tr>`).join("")}</table></div>
+    <p class="sub">Тек оқушылар жаттыққан дағдылар есептеледі: бос ұяшық — әлі ешкім жаттықпаған. Әр оқушының оңашаланған нәтижесі көрсетілмейді.</p>`;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

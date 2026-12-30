@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — мектеп күнтізбесі</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input,.row select,.row textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px;max-width:100%;box-sizing:border-box}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn.sm{font-size:13px;padding:3px 10px}
+  .err{color:#b3261e}.ok{color:#1b7a3d}.note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .mh{margin:18px 0 4px;font-size:18px;color:#27425f}
+  .ev{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #edf1f6;border-left:5px solid #2f7de1;border-radius:10px;padding:8px 12px;margin:6px 0}.ev.past{opacity:.55}
+  .ev .dt{min-width:64px;text-align:center;font-weight:800;line-height:1.1}.ev .dt small{display:block;font-weight:600;color:#5b6b7c;font-size:12px}
+  .ev h4{margin:0;font-size:16px}.ev p{margin:2px 0;font-size:14px;color:#46566a}.ev small.g{color:#5b6b7c}
+  .k-test{border-left-color:#e0a800}.k-olympiad{border-left-color:#8a4fd8}.k-exam{border-left-color:#e5534b}.k-holiday{border-left-color:#2fa35b}.k-deadline{border-left-color:#e5534b}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>📅 Мектеп күнтізбесі</h1>
+  <p class="sub">Тест, олимпиада, емтихан, демалыс, тапсыру мерзімі — оқушылар мен ата-аналар басты беттен көреді. Күнтізбені телефонға да жүктеп алуға болады (ICS).</p>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OUT = $("out"), msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
+const KINDS = { test: "📝 Тест", olympiad: "🏆 Олимпиада", exam: "📚 Емтихан", holiday: "🌴 Демалыс", deadline: "⏰ Мерзім", event: "📌 Іс-шара" };
+const MON = ["Қаңтар", "Ақпан", "Наурыз", "Сәуір", "Мамыр", "Маусым", "Шілде", "Тамыз", "Қыркүйек", "Қазан", "Қараша", "Желтоқсан"];
+const today = () => new Date().toISOString().slice(0, 10);
+// ---- pure: events -> groups by month; ICS text (all-day events; DTEND is exclusive)
+const byMonth = (E) => { const M = {}; for (const e of E) (M[e.start.slice(0, 7)] ||= []).push(e); return Object.entries(M).sort(); };
+const nextDay = (d) => new Date(new Date(d + "T00:00:00Z").getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+const ics = (E) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanzhol//kk", ...E.flatMap((e) => ["BEGIN:VEVENT", `UID:${e.id}@sanzhol`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${e.start.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${nextDay(e.end || e.start)}`, `SUMMARY:${(KINDS[e.kind] || "").split(" ")[0]} ${e.title.replace(/[,;\n]/g, " ")}`, e.note ? `DESCRIPTION:${e.note.replace(/[,;\n]/g, " ")}` : "", "END:VEVENT"].filter(Boolean)), "END:VCALENDAR"].join("\r\n");
+async function start() {
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { OUT.innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }
+  let ov, E; try { [ov, E] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_cal_list")]); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  if (!ov) { OUT.innerHTML = '<div class="note">Бұл аккаунт мектепке тіркелмеген.</div>'; return; }
+  const role = ov.me.role, G = ov.groups || [], can = role === "admin" || role === "teacher", t0 = today();
+  OUT.innerHTML = `${can ? `<div class="card"><h2>Жаңа оқиға</h2>
+    <div class="row"><label>Кімге: <select id="to">${role === "admin" ? '<option value="">🏫 Бүкіл мектеп</option>' : ""}${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><label>Түрі: <select id="kd">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label></div>
+    <div class="row"><label>Күні: <input id="d1" type="date" value="${t0}" min="${t0}"></label><label>Аяқталуы (міндетті емес): <input id="d2" type="date" min="${t0}"></label></div>
+    <div class="row"><input id="ti" placeholder="Атауы (мыс. Пропорция тесті)" maxlength="80" style="width:100%"></div>
+    <div class="row"><input id="nt" placeholder="Ескертпе (міндетті емес)" maxlength="300" style="width:100%"></div>
+    <div class="row"><button class="dbtn solid" id="go">Қосу</button><button class="dbtn" id="ic">⬇ ICS (телефонға)</button></div><p id="m"></p></div>` : '<div class="note">👁 Директор аккаунты күнтізбені тек көреді.</div>'}
+  ${(E || []).length ? byMonth(E).map(([m, l]) => `<h3 class="mh">${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}</h3>${l.map((e) => `<div class="ev k-${e.kind} ${(e.end || e.start) < t0 ? "past" : ""}"><div class="dt">${+e.start.slice(8)}${e.end && e.end !== e.start ? "–" + +e.end.slice(8) : ""}<small>${(KINDS[e.kind] || "").split(" ")[0]}</small></div><div style="flex:1"><h4>${esc(e.title)}</h4>${e.note ? `<p>${esc(e.note)}</p>` : ""}<small class="g">${e.group ? "👥 " + esc(e.group) : "🏫 бүкіл мектеп"}</small></div>${can && (e.mine || role === "admin") ? `<button class="dbtn sm" data-d="${e.id}">Өшіру</button>` : ""}</div>`).join("")}`).join("") : '<p class="sub">Әзірге оқиға жоқ.</p>'}`;
+  if ($("go")) { $("go").onclick = async () => { const ti = $("ti").value.trim(); if (!ti) return msg("Атауын жазыңыз.", true); if (!$("d1").value) return msg("Күнін таңдаңыз.", true);
+      try { await AuthAPI.rpc("acct_cal_add", { p_group: $("to").value || null, p_title: ti, p_kind: $("kd").value, p_start: $("d1").value, p_end: $("d2").value || null, p_note: $("nt").value }); await start(); msg("Қосылды ✅"); } catch (e) { msg(/bad date/.test(e.message) ? "Күні дұрыс емес." : /bad end/.test(e.message) ? "Аяқталу күні дұрыс емес." : e.message, true); } };
+    $("ic").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics((E || []).filter((e) => (e.end || e.start) >= t0))], { type: "text/calendar" })); a.download = "sanzhol-kuntizbe.ics"; a.click(); }; }
+  OUT.querySelectorAll("[data-d]").forEach((b) => (b.onclick = async () => { if (!confirm("Оқиғаны өшіру керек пе?")) return; try { await AuthAPI.rpc("acct_cal_delete", { p_id: b.dataset.d }); start(); } catch (e) { alert(e.message); } }));
+}
+start();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

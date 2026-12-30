@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — іске қосу тізімі</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .pb{background:#e6edf5;border-radius:10px;height:16px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:linear-gradient(90deg,#2f7de1,#2fa35b);transition:width .4s}
+  .st{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px;margin:8px 0}.st.done{border-color:#9bd3ac;background:#f4fbf6}.st.next{border-color:#2f7de1;box-shadow:0 0 0 3px #e3eefc}
+  .ck{width:30px;height:30px;border-radius:50%;border:3px solid #cfd9e5;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:#fff;cursor:default}.st.done .ck{background:#2fa35b;border-color:#2fa35b}.ck.man{cursor:pointer}
+  .st h3{margin:0 0 2px;font-size:17px}.st p{margin:2px 0;font-size:14px;color:#5b6b7c}.tag{font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;background:#eef2f7;color:#5b6b7c;margin-left:6px}
+  .dbtn{font:inherit;font-size:14px;font-weight:700;padding:6px 12px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none;display:inline-block;margin-top:4px}.dbtn.solid{background:#2f7de1;color:#fff}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🚀 Мектепті іске қосу тізімі</h1>
+  <p class="sub">Жаңа орталық немесе мектеп үшін қадамдық нұсқаулық. Қадамдардың көбі өздігінен белгіленеді (бұлттағы деректерге қарай), қалғанын өзіңіз басып белгілейсіз.</p>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const MK = "sanzhol.onboard"; // manual ticks of steps that cannot be detected
+// ---- pure: facts about the school -> list of steps with done flags. facts: {groups, students, claimed, reports, teachers, tests, assign, manual:{key:true}}
+function steps(f) {
+  const m = f.manual || {};
+  return [
+    { k: "acct", t: "Кабинет ашылды", d: "Мектеп аккаунты құрылды.", done: true, href: "account.html", b: "Кабинет" },
+    { k: "group", t: "Алғашқы топты жасау", d: "Кабинетте «Топ қосу»: мыс. 7А.", done: f.groups > 0, href: "account.html", b: "Топ қосу" },
+    { k: "stud", t: "Оқушыларды қосу", d: "Топқа оқушылар санын жазыңыз — әрқайсысына карточка (логин + код) жасалады.", done: f.students > 0, href: "account.html", b: "Оқушы қосу" },
+    { k: "print", t: "Карточкаларды басып шығарып тарату", d: "«Басып шығару» батырмасы: карточкада QR код бар, оқушы телефонмен сканерлейді.", done: !!m.print || f.claimed > 0, manual: "print", href: "account.html", b: "Карточкалар" },
+    { k: "login", t: "Оқушылар карточкамен кірді", d: "Кемінде бір оқушы кіруі керек (адам тіркелген болып саналады).", done: f.claimed > 0, href: "login.html", b: "Кіру беті" },
+    { k: "place", t: "Бастапқы деңгей тесті", d: "Оқушы «Деңгейімді анықтау» тестін өтеді: телефонда 5 минут. Нәтиже сізге автоматты түседі.", done: !!m.place || f.reports > 0, manual: "place", href: "levels.html", b: "Деңгей беті" },
+    { k: "rep", t: "Алғашқы нәтиже бұлтқа түсті", d: "Оқушы жаттыққан соң есеп «Аналитикада» көрінеді.", done: f.reports > 0, href: "analytics.html", b: "Аналитика" },
+    { k: "test", t: "Алғашқы бұлттық тест / диагностика", d: "Бүкіл топқа бір кодпен тест беріңіз; нәтиже өздігінен жиналады.", done: f.tests > 0, href: "cloud-tests.html", b: "Бұлттық тест" },
+    { k: "hw", t: "Алғашқы үй тапсырмасы", d: "Әлсіз дағдыларға сілтеме жасап, топқа жіберіңіз.", done: f.assign > 0 || !!m.hw, manual: "hw", href: "homework.html", b: "Үй тапсырмасы" },
+    { k: "teach", t: "Әріптесті шақыру (міндетті емес)", d: "Басқа мұғалімге шақыру коды: ол өз топтарын өзі басқарады.", done: f.teachers > 1 || !!m.teach, manual: "teach", href: "account.html", b: "Шақыру", opt: true },
+    { k: "parent", t: "Ата-аналарға сілтеме (міндетті емес)", d: "Ата-ана оқушының нәтижесін өз телефонынан көреді.", done: !!m.parent, manual: "parent", href: "parent-links.html", b: "Ата-ана сілтемесі", opt: true },
+    { k: "help", t: "Нұсқаулықты қарап шығу", d: "Мұғалімге арналған қысқаша нұсқаулық.", done: !!m.help, manual: "help", href: "help-teacher.html", b: "Нұсқаулық", opt: true },
+  ];
+}
+async function facts() {
+  const f = { groups: 0, students: 0, claimed: 0, reports: 0, teachers: 1, tests: 0, assign: get("sanzhol.assign", []).length, manual: get(MK, {}) };
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) return null;
+  const ov = await AuthAPI.rpc("acct_overview"); if (!ov) return null;
+  f.groups = (ov.groups || []).length; for (const g of ov.groups || []) { f.students += (g.students || []).length; f.claimed += (g.students || []).filter((s) => s.claimed).length; }
+  f.teachers = (ov.teachers || []).length || 1; f.role = ov.me && ov.me.role;
+  try { f.reports = (await AuthAPI.rpc("acct_reports")).length; } catch (e) {}
+  try { f.tests = (await AuthAPI.rpc("acct_test_list")).length; } catch (e) {}
+  return f;
+}
+async function render() {
+  const f = await facts().catch(() => null);
+  if (!f) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріп, мектеп аккаунтын ашыңыз.</div>'; return; }
+  const S = steps(f), req = S.filter((s) => !s.opt), done = req.filter((s) => s.done).length, next = S.find((s) => !s.done && !s.opt), pct = Math.round((100 * done) / req.length);
+  $("out").innerHTML = `<div class="pb"><i style="width:${pct}%"></i></div><p><b>${done} / ${req.length}</b> міндетті қадам орындалды (${pct}%)${pct === 100 ? " 🎉 Платформа толық іске қосылды!" : ""}</p>
+  ${S.map((s) => `<div class="st ${s.done ? "done" : s === next ? "next" : ""}"><div class="ck ${s.manual && !s.done ? "man" : ""}" ${s.manual ? `data-m="${s.manual}" title="белгілеу"` : ""}>${s.done ? "✓" : ""}</div><div><h3>${s.t}${s.opt ? '<span class="tag">міндетті емес</span>' : ""}</h3><p>${s.d}</p><a class="dbtn ${s === next ? "solid" : ""}" href="${s.href}">${s.b} →</a></div></div>`).join("")}
+  <p class="sub">Қадамдарды қолмен белгілеуге болады: дөңгелекті басыңыз (қайта басса — белгі алынады). Нәтиже тек осы браузерде сақталады.</p>`;
+  document.querySelectorAll("[data-m]").forEach((e) => (e.onclick = () => { const m = get(MK, {}); m[e.dataset.m] = !m[e.dataset.m]; localStorage.setItem(MK, JSON.stringify(m)); render(); }));
+}
+render();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
