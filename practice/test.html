@@ -28,16 +28,13 @@
 <main id="app"></main>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-const rich = (t) => esc(t)
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
+const rich = window.SZMath.rich;
 // compact packing: JSON -> deflate -> base64url
 const b64 = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));

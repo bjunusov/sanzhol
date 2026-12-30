@@ -9,11 +9,7 @@ const store = {
 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-const rich = (t) => String(esc(t))
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
+const rich = window.SZMath.rich;
 const code = (id) => id.replace("-", ".").toUpperCase();
 const LET = "ABCDE";
 const MAX_Q = 100; // one ZipGrade sheet holds up to 100 questions

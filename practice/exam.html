@@ -25,6 +25,7 @@
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main id="app"><p class="sub">Жүктелуде…</p></main>
 <script src="subjects.js"></script>
+<script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script src="engine.js"></script>
 <script>
@@ -32,7 +33,7 @@ const $ = (id) => document.getElementById(id), E = window.SanzholEngine, app = $
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const code = (id) => String(id).toUpperCase().replace(/-/g, ".");
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-const rich = (t) => esc(t).replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><b>${w}</b>${frac(n, d)}</span>`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d));
+const rich = window.SZMath.rich;
 const LET = "ABCDE", get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const loadJSON = async (p) => { const r = await fetch(p + "?v=" + (window.SANZHOL_V || "")); if (!r.ok) throw new Error(p); return r.json(); };
 const PRESETS = [["Математикалық сауаттылыққа ұқсас", 10, 20], ["Профильдік математикаға ұқсас", 40, 60], ["Қысқа сынақ", 20, 30]];

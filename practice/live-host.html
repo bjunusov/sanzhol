@@ -30,6 +30,7 @@
   .tm{font-size:clamp(30px,6vh,60px);font-weight:900;color:#ffe066}
   .lbw{max-width:620px;margin:10px auto;text-align:left}.lbw div{display:flex;justify-content:space-between;background:#2b3160;border-radius:12px;padding:10px 18px;margin:6px 0;font-size:clamp(18px,3.4vh,32px);font-weight:700}
   .hb{font:inherit;font-size:20px;font-weight:800;padding:12px 26px;border-radius:12px;border:0;background:#2fa35b;color:#fff;cursor:pointer;margin:12px 6px 0}.hb.gray{background:#4a5190}
+.gfig{background:#fff;color:#1d2b3a;border-radius:16px;padding:8px 14px;margin:8px auto;width:fit-content;max-width:min(96%,560px)}.gfig .fig{margin:0}.gfig svg{max-height:34vh;width:auto}
 </style>
 </head>
 <body>
@@ -48,6 +49,8 @@
   </section>
 </main>
 <div id="room"></div>
+<script src="mathtext.js?v=__V__"></script>
+<script src="figure.js?v=__V__"></script>
 <script src="subjects.js"></script>
 <script src="cloud-config.js"></script>
 <script src="live-api.js"></script>
@@ -87,13 +90,12 @@ let CUR, BYSEC = {}, TT = {};
 const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
 function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
 const E = new Proxy({}, { get: (_, k) => window.SanzholEngine[k] });
-const rich = (t) => String(esc(t))
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap">${w}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const rich = window.SZMath.rich;
+const figBox = (f) => { const s = f ? window.SanzholFigure.svg(f) : ""; return s ? `<div class="gfig">${s}</div>` : ""; };
 const mkQ = async (ids, N) => { // engine part 1: prepare N choice/text questions from the picked skills
   const skills = []; for (const id of ids.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
   const qs = []; let tries = 0;
-  while (qs.length < N && tries++ < N * 40 && skills.length) { let q = null; const sk0 = skills[Math.floor(Math.random() * skills.length)]; try { q = E.makeQuestion(sk0); if (q) q.sid = sk0.id; } catch (e) {} if (q && (q.type === "choice" || q.type === "text") && q.options && q.options.length >= 3 && !qs.some((x) => x.text === q.text)) qs.push(q); }
+  while (qs.length < N && tries++ < N * 40 && skills.length) { let q = null; const sk0 = skills[Math.floor(Math.random() * skills.length)]; try { q = E.makeQuestion(sk0); if (q) q.sid = sk0.id; } catch (e) {} if (q && window.SZMath.gameQ(q) && !qs.some((x) => x.text === q.text)) qs.push(q); }
   return qs;
 };
 const isRight = (q, o) => (q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9);
@@ -116,7 +118,10 @@ tkBox();
 const R = $("room");
 let PER = {}, PIN = "", KEY = "", QS = [], SEC = 30, I = -1, SCORES = {}, STREAK = {}, poll = null, tick = null, endAt = 0, revealed = true;
 const joinUrl = () => location.href.replace(/live-host\.html.*$/, "live.html");
-async function setState(st) { await LiveAPI.setState(PIN, KEY, st); }
+const again = async (f, n = 4) => { for (let k = 1; ; k++) try { return await f(); } catch (e) { if (k >= n) throw e; await new Promise((r) => setTimeout(r, 500 * k)); } }; // the school Wi-Fi drops for a moment: try again
+const setState = (st) => again(() => LiveAPI.setState(PIN, KEY, st));
+let busy = false, ended = true; // busy: a second click on "next" while the first one is still being sent must not skip a question
+const oops = (t) => { let e = $("oops"); if (!e) { R.insertAdjacentHTML("beforeend", '<p id="oops" style="color:#ffb4a8;font-size:22px;font-weight:700"></p>'); e = $("oops"); } e.textContent = t; };
 const view = (h) => (R.innerHTML = h);
 
 $("make").onclick = async () => {
@@ -128,7 +133,7 @@ $("make").onclick = async () => {
     await new Promise((ok) => { if (window.SanzholEngine) ok(); else { const t = setInterval(() => window.SanzholEngine && (clearInterval(t), ok()), 100); } });
     QS = await mkQ(ids, +$("bn").value); SEC = +$("bs").value;
     if (QS.length < 3) throw new Error("Бұл дағдылардан тестке жарайтын сұрақ жеткіліксіз. Басқа дағдыларды қосыңыз.");
-    const r = await LiveAPI.create(); PIN = r.pin; KEY = r.host_key; I = -1; SCORES = {}; STREAK = {}; PER = {};
+    const r = await LiveAPI.create(); PIN = r.pin; KEY = r.host_key; I = -1; SCORES = {}; STREAK = {}; PER = {}; ended = false; busy = false;
     localStorage.setItem("sanzhol.live.host", JSON.stringify({ pin: PIN, t: Date.now() }));
     R.classList.add("open"); lobby(); $("msg").textContent = "";
   } catch (e) { $("msg").textContent = "Қате: " + e.message; }
@@ -142,16 +147,18 @@ function lobby() {
   $("cl").onclick = closeRoom; $("st").onclick = () => nextQ();
   clearInterval(poll); poll = setInterval(async () => { const p = await names(); if (!p || !$("nm")) return; $("nm").innerHTML = p.map((x) => `<span>${esc(x.name)}</span>`).join(""); $("cn").textContent = p.length; }, 1500);
 }
-function closeRoom() { clearInterval(poll); clearInterval(tick); R.classList.remove("open"); }
+function closeRoom() { clearInterval(poll); clearInterval(tick); R.classList.remove("open"); if (!ended) { ended = true; setState({ phase: "end", n: QS.length }).catch(() => {}); } } // phones must not wait for a closed room
+addEventListener("beforeunload", (e) => { if (R.classList.contains("open") && !ended) { e.preventDefault(); e.returnValue = ""; } }); // an accidental reload would end the game for the whole class
 
 async function nextQ() {
-  clearInterval(poll); I++;
-  if (I >= QS.length) return finish();
-  const q = QS[I], o = q.options.map((x) => (q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : "")));
-  q._ok = q.options.findIndex((x) => isRight(q, x)); revealed = false;
-  await setState({ phase: "q", i: I, n: QS.length, t: q.text, o, sec: SEC });
+  if (busy) return; busy = true;
+  if (I + 1 >= QS.length) { try { await finish(); } finally { busy = false; } return; }
+  const q = QS[I + 1], o = q.options.map((x) => (q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : "")));
+  q._ok = q.options.findIndex((x) => isRight(q, x));
+  try { await setState({ phase: "q", i: I + 1, n: QS.length, t: q.text, o, sec: SEC, ...(q.figure ? { f: q.figure } : {}) }); } catch (e) { busy = false; return oops("Интернет жоқ. Байланыс оралғанда батырманы қайта басыңыз."); }
+  clearInterval(poll); I++; revealed = false; busy = false;
   endAt = Date.now() + SEC * 1000;
-  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length} · PIN ${PIN}</p><div class="tm" id="tm">${SEC}</div><div class="rq">${rich(q.text)}</div>
+  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length} · PIN ${PIN}</p><div class="tm" id="tm">${SEC}</div><div class="rq">${rich(q.text)}</div>${figBox(q.figure)}
     <div class="ro">${o.map((t, i) => `<div class="c${i}"><i>${LET[i]}</i>${rich(t)}</div>`).join("")}</div>
     <p id="ac" style="color:#b8c0e0;font-size:22px">Жауап берген: 0</p><button class="hb" id="rv">Жауапты көрсету</button>`);
   $("rv").onclick = reveal;
@@ -163,9 +170,9 @@ async function nextQ() {
 }
 
 async function reveal() {
-  if (revealed) return; revealed = true; clearInterval(tick);
-  const q = QS[I]; let ans = [], pl = [];
-  try { ans = await LiveAPI.answers(PIN, I); pl = await LiveAPI.players(PIN); } catch (e) {}
+  if (revealed) return; revealed = true; clearInterval(tick); if ($("rv")) $("rv").disabled = true;
+  const q = QS[I]; let ans, pl; // without the answers nobody may be marked wrong: wait for them
+  try { [ans, pl] = await again(() => Promise.all([LiveAPI.answers(PIN, I), LiveAPI.players(PIN)])); } catch (e) { revealed = false; if ($("rv")) $("rv").disabled = false; return oops("Интернет жоқ: жауаптар алынбады. «Жауапты көрсету» батырмасын қайта басыңыз."); }
   const counts = [0, 0, 0, 0];
   pl.forEach((p) => (SCORES[p.id] = SCORES[p.id] || p.score || 0));
   pl.forEach((p) => { const e = (PER[p.id] ||= { name: p.name, right: 0, total: 0, skills: {} }); e.name = p.name; e.total++; const s = (e.skills[q.sid] ||= [0, 0]); s[1]++; });
@@ -175,9 +182,9 @@ async function reveal() {
     else STREAK[a.player_id] = 0;
   });
   pl.forEach((p) => { if (!ans.some((a) => a.player_id === p.id)) STREAK[p.id] = 0; });
-  try { await LiveAPI.setScores(PIN, KEY, SCORES); await setState({ phase: "reveal", i: I, n: QS.length, correct: q._ok }); } catch (e) {}
+  try { await again(() => LiveAPI.setScores(PIN, KEY, SCORES)); await setState({ phase: "reveal", i: I, n: QS.length, correct: q._ok }); } catch (e) {}
   const top = Object.entries(SCORES).map(([id, s]) => [(pl.find((p) => p.id === id) || {}).name || "?", s]).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length}</p><div class="rq">${rich(q.text)}</div>
+  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length}</p><div class="rq">${rich(q.text)}</div>${figBox(q.figure)}
     <div class="ro">${q.options.map((x, i) => `<div class="c${i} ${i === q._ok ? "right" : "dim"}"><i>${LET[i]}</i>${rich(q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : ""))}<em>${counts[i]}</em></div>`).join("")}</div>
     <h2>🏆 Үздік бесеу</h2><div class="lbw">${top.map((t, i) => `<div><span>${i + 1}. ${esc(t[0])}</span><b>${t[1]}</b></div>`).join("")}</div>
     <button class="hb" id="nx">${I + 1 >= QS.length ? "🏁 Аяқтау" : "Келесі сұрақ ▶"}</button>`);
@@ -185,8 +192,8 @@ async function reveal() {
 }
 
 async function finish() {
-  let pl = []; try { pl = await LiveAPI.players(PIN); } catch (e) {}
-  try { await setState({ phase: "end", n: QS.length }); } catch (e) {}
+  let pl; try { pl = await again(() => LiveAPI.players(PIN)); await setState({ phase: "end", n: QS.length }); } catch (e) { return oops("Интернет жоқ. Нәтижені көрсету үшін батырманы қайта басыңыз."); }
+  ended = true;
   const med = ["🥇", "🥈", "🥉"];
   let saved = "";
   try { const rows = pl.map((p, i) => ({ name: p.name, score: p.score, rank: i + 1, right: (PER[p.id] || {}).right || 0, total: (PER[p.id] || {}).total || 0, skills: (PER[p.id] || {}).skills || {} }));

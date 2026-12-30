@@ -47,6 +47,7 @@
   <section id="sheet"></section>
 </main>
 <script src="subjects.js"></script>
+<script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -54,12 +55,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const code = (id) => id.replace("-", ".").toUpperCase();
 const V = Math.floor(Date.now() / 3600000); // scripts and data are re-fetched at most once an hour
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-const rich = (t) => esc(t)
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
-const LET = "ABCDE";
+const rich = window.SZMath.rich;
+const LET = "ABCDEFGH";
 const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
 const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {}, E;

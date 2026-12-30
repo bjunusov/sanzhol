@@ -45,6 +45,7 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
 #game .aw{border:3px solid var(--c);background:#2b3160;color:#fff;border-radius:14px;padding:10px 18px;font:inherit;font-size:20px;font-weight:800;cursor:pointer}#game .aw.on{background:var(--c);color:#111}
 #game .hint{text-align:center;opacity:.7;font-size:16px}#game .big{font-size:clamp(40px,7vw,90px);text-align:center;font-weight:800}
 .fr{font-size:.9em}
+.gfig{background:#fff;color:#1d2b3a;border-radius:16px;padding:8px 14px;margin:6px auto;width:fit-content;max-width:min(96%,560px)}.gfig .fig{margin:0}.gfig svg{max-height:34vh;width:auto}
 .jg{display:grid;gap:10px;margin:10px 0}.jh{background:#2b3160;border-radius:12px;padding:12px 8px;text-align:center;font-weight:800;font-size:clamp(14px,1.8vw,24px);display:flex;align-items:center;justify-content:center;min-height:70px}
 .jc{font:inherit;font-weight:800;font-size:clamp(24px,3.4vw,48px);color:#ffd84a;background:#2f4cc0;border:0;border-radius:12px;padding:clamp(8px,1.8vh,22px) 0;cursor:pointer}.jc:disabled{background:#232852;color:transparent;cursor:default}.jc:not(:disabled):hover{background:#4160e0}
 </style>
@@ -65,6 +66,8 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
   
 </main>
 <div id="game" hidden></div>
+<script src="mathtext.js?v=__V__"></script>
+<script src="figure.js?v=__V__"></script>
 <script src="subjects.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -110,9 +113,8 @@ const SFX = { tick: () => tone(880, 0.08, 0, "square", 0.08), ding: () => { tone
 function confetti() { if (!document.getElementById("cfs")) { const st = document.createElement("style"); st.id = "cfs"; st.textContent = "@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}.cf{position:fixed;top:-40px;z-index:99;font-size:28px;pointer-events:none;animation:cfall 3.2s linear forwards}"; document.head.appendChild(st); } for (let i = 0; i < 45; i++) { const e = document.createElement("span"); e.className = "cf"; e.textContent = ["🎉", "🎊", "⭐", "✨", "🏆"][i % 5]; e.style.left = Math.random() * 100 + "vw"; e.style.animationDelay = Math.random() * 1.2 + "s"; document.body.appendChild(e); setTimeout(() => e.remove(), 5000); } }
 // ---------------- jeopardy board ----------------
 const E = new Proxy({}, { get: (_, k) => window.SanzholEngine[k] });
-const rich = (t) => String(esc(t))
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap">${w}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const rich = window.SZMath.rich;
+const figBox = (q) => { const s = q.figure ? window.SanzholFigure.svg(q.figure) : ""; return s ? `<div class="gfig">${s}</div>` : ""; }; // the picture of a question on a white card (the games are dark)
 const TEAMS = [["🦁", "Арыстандар", "#e8a317"], ["🐯", "Жолбарыстар", "#e5534b"], ["🐺", "Қасқырлар", "#9aa7b5"], ["🦅", "Қырандар", "#2f7de1"], ["🐼", "Панда", "#2fa35b"], ["🦊", "Түлкілер", "#d1701a"]];
 const drawNames = () => { const k = +$("bk").value; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
 $("bk").onchange = drawNames; drawNames();
@@ -134,8 +136,8 @@ $("make").onclick = async () => {
   for (const col of cols) { col.cells = []; for (let r = 0; r < 5; r++) {
     // cell r uses the skill at relative difficulty rank r (cycling when the column has few skills); only choice/text questions
     const pool = col.sk.length >= 5 ? [col.sk[Math.min(col.sk.length - 1, Math.round((r * (col.sk.length - 1)) / 4))]] : [col.sk[r % col.sk.length]]; let q = null;
-    for (const m of pool) { let skill; try { skill = await loadJSON("content/" + m.file); } catch (e) { continue; } for (let t = 0; t < 40 && !q; t++) { try { const c = E.makeQuestion(skill); if ((c.type === "choice" || c.type === "text") && c.options && c.options.length >= 2) q = c; } catch (e) {} } }
-    if (!q) for (const m of col.sk) { if (q) break; let skill; try { skill = await loadJSON("content/" + m.file); } catch (e) { continue; } for (let t = 0; t < 40 && !q; t++) { try { const c = E.makeQuestion(skill); if ((c.type === "choice" || c.type === "text") && c.options && c.options.length >= 2) q = c; } catch (e) {} } }
+    for (const m of pool) { let skill; try { skill = await loadJSON("content/" + m.file); } catch (e) { continue; } for (let t = 0; t < 40 && !q; t++) { try { const c = E.makeQuestion(skill); if (window.SZMath.gameQ(c, 2)) q = c; } catch (e) {} } }
+    if (!q) for (const m of col.sk) { if (q) break; let skill; try { skill = await loadJSON("content/" + m.file); } catch (e) { continue; } for (let t = 0; t < 40 && !q; t++) { try { const c = E.makeQuestion(skill); if (window.SZMath.gameQ(c, 2)) q = c; } catch (e) {} } }
     col.cells.push({ q, used: false }); } }
   $("make").disabled = false; const ok = cols.filter((c) => c.cells.some((x) => x.q));
   if (!ok.length) { $("msg").textContent = "Бұл дағдылардан таңдау сұрақтары шықпады. Басқа дағдыларды таңдаңыз."; return; }
@@ -158,7 +160,7 @@ function play(G) {
   function ask(ci, r) {
     const x = G.cols[ci].cells[r], q = x.q, pts = PTS[r]; x.used = true; SFX.pop();
     const opts = q.options.map((o, i) => `<div class="gopt o${i}" data-i="${i}"><i>${LET[i]}</i><span>${q.type === "text" ? rich(o) : esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")}</span></div>`).join("");
-    g.innerHTML = `${sb()}<div class="gq"><div class="hint">${esc(G.cols[ci].t)} · ${pts} ұпай · жауап беретін команда: ${G.teams[G.turn].e} ${esc(G.teams[G.turn].n)}</div><div class="qt">${rich(q.text)}</div><div class="go">${opts}</div>
+    g.innerHTML = `${sb()}<div class="gq"><div class="hint">${esc(G.cols[ci].t)} · ${pts} ұпай · жауап беретін команда: ${G.teams[G.turn].e} ${esc(G.teams[G.turn].n)}</div><div class="qt">${rich(q.text)}</div>${figBox(q)}<div class="go">${opts}</div>
       <div class="ctl"><button class="gb" id="rv">Жауапты көрсету (Бос орын)</button></div></div>`;
     document.getElementById("rv").onclick = () => { SFX.ding();
       g.querySelectorAll(".gopt").forEach((el) => { const o = q.options[+el.dataset.i]; const ok = q.type === "text" ? o === q.answer : Math.abs(Number(o) - q.answer) < 1e-9; el.classList.add(ok ? "right" : "dim"); });
