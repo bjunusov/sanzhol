@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — мақтау</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input,.row select{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px;max-width:100%;box-sizing:border-box}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn.sm{font-size:13px;padding:3px 10px}
+  .err{color:#b3261e}.ok{color:#1b7a3d}.note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .kinds{display:flex;gap:8px;flex-wrap:wrap}.kd{font:inherit;font-size:15px;font-weight:700;border:2px solid #dde5ee;background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer}.kd.on{border-color:#e0a800;background:#fff8e1}
+  .st{display:flex;flex-wrap:wrap;gap:6px}.st label{border:2px solid #dde5ee;border-radius:10px;padding:5px 10px;font-size:15px;cursor:pointer;background:#fff}.st label.on{border-color:#2f7de1;background:#e8f1fd}.st input{display:none}
+  .lg{border-bottom:1px solid #edf1f6;padding:6px 0;font-size:14px}.lg small{color:#5b6b7c}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🌟 Мақтау</h1>
+  <p class="sub">Оқушыны қысқа мақтаңыз: ол басты бетте көреді, ата-анасы да көреді. Бір рет бірнеше оқушыға жіберуге болады.</p>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OUT = $("out"), msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
+const KINDS = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектесті", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" };
+const NAMES = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
+const nm = (s) => NAMES[s.id || s.student] || "№" + s.num;
+let SEL = new Set(), KIND = "effort", GID = null;
+async function start() {
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { OUT.innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }
+  let ov, L; try { [ov, L] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_kudos_list")]); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  if (!ov) { OUT.innerHTML = '<div class="note">Бұл аккаунт мектепке тіркелмеген.</div>'; return; }
+  const role = ov.me.role, G = ov.groups || [], can = role === "admin" || role === "teacher"; GID = GID && G.some((g) => g.id === GID) ? GID : G[0] && G[0].id;
+  const g = G.find((x) => x.id === GID);
+  OUT.innerHTML = `${can && G.length ? `<div class="card"><div class="row"><label>Топ: <select id="gp">${G.map((x) => `<option value="${x.id}" ${x.id === GID ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><button class="dbtn sm" id="all">Бәрін таңдау</button></div>
+    <div class="st">${(g ? g.students : []).map((s) => `<label class="${SEL.has(s.id) ? "on" : ""}"><input type="checkbox" data-s="${s.id}" ${SEL.has(s.id) ? "checked" : ""}>${esc(nm(s))}</label>`).join("")}</div>
+    <div class="kinds" style="margin:12px 0">${Object.entries(KINDS).map(([k, v]) => `<button class="kd ${k === KIND ? "on" : ""}" data-k="${k}">${v}</button>`).join("")}</div>
+    <div class="row"><input id="nt" placeholder="Қысқа сөз (міндетті емес): мыс. Бүгін 30 есеп шығарды!" maxlength="140" style="width:100%"></div>
+    <div class="row"><button class="dbtn solid" id="go">Жіберу (${SEL.size})</button></div><p id="m"></p></div>` : can ? '<div class="note">Алдымен топ жасаңыз.</div>' : '<div class="note">👁 Директор аккаунты мақтауды тек көреді.</div>'}
+  <h2>Соңғы мақтаулар</h2>${(L || []).length ? L.slice(0, 40).map((k) => `<div class="lg">${KINDS[k.kind]} · <b>${esc(nm(k))}</b> <small>(${esc(k.group)} · ${String(k.created).slice(5, 10)})</small>${k.note ? `<br><small>${esc(k.note)}</small>` : ""}</div>`).join("") : '<p class="sub">Әзірге мақтау жоқ.</p>'}`;
+  if (!$("go")) return;
+  $("gp").onchange = (e) => { GID = e.target.value; SEL = new Set(); start(); };
+  $("all").onclick = () => { const ids = (g ? g.students : []).map((s) => s.id); const full = ids.every((i) => SEL.has(i)); ids.forEach((i) => (full ? SEL.delete(i) : SEL.add(i))); start(); };
+  OUT.querySelectorAll("[data-s]").forEach((c) => (c.onchange = () => { c.checked ? SEL.add(c.dataset.s) : SEL.delete(c.dataset.s); c.parentElement.classList.toggle("on", c.checked); $("go").textContent = `Жіберу (${SEL.size})`; }));
+  OUT.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { KIND = b.dataset.k; OUT.querySelectorAll("[data-k]").forEach((x) => x.classList.toggle("on", x === b)); }));
+  $("go").onclick = async () => { if (!SEL.size) return msg("Оқушыны таңдаңыз.", true);
+    try { const r = await AuthAPI.rpc("acct_kudos_give", { p_students: [...SEL], p_kind: KIND, p_note: $("nt").value }); SEL = new Set(); await start(); msg(`Жіберілді: ${r.given} оқушы 🌟`); } catch (e) { msg(/daily limit/.test(e.message) ? "Бір күндегі шек толды." : e.message, true); } };
+}
+start();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
