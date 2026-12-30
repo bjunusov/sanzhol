@@ -1177,12 +1177,13 @@ async function mistakesPage(index) {
 // ---- step back: after two wrong answers in a row on a hard skill, offer the easier skills of the same section; when one of them is
 // practised well enough (70+), offer the way back. "Easier" = same section, lower difficulty (nothing invented), not yet mastered.
 const stepback = () => store.get("sanzhol.stepback", {});
-async function easierOf(id) {
+let __prq = null;
+async function prereqLinks() { if (__prq) return __prq; try { __prq = (await load(SZ.p("prereq-links.json") + "")).links || {}; } catch (e) { __prq = {}; } return __prq; }
+async function easierOf(id) { // skills to step back to: easier ones of the same section first, then basic skills of the prerequisite chapters (draft map, see graph.html)
   if (!window.__szIndex) return [];
-  const P = await pathData(window.__szIndex);
-  for (const c of P) for (const x of c.secs) { const i = x.skills.findIndex((k) => k.id === id); if (i < 0) continue; const me = x.skills[i];
-    return x.skills.filter((k) => (k.difficulty || 3) < (me.difficulty || 3) && !(progress[k.id] || {}).mastered).sort((p, q) => (q.difficulty || 0) - (p.difficulty || 0)).slice(0, 2); }
-  return [];
+  const P = await pathData(window.__szIndex), links = await prereqLinks(), meta = {};
+  for (const c of P) for (const k of c.skills) meta[k.id] = k;
+  return SZPrereq.stepBack(P, links, id, isDone, 2).map((x) => meta[x.id]).filter(Boolean);
 }
 async function stepOffer(s) {
   const id = s.meta.id, ez = await easierOf(id);
