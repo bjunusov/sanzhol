@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — мұғалімдерді дамыту</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{overflow-x:hidden}main{max-width:1000px;margin:0 auto;padding:16px}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
+  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 14px;margin:10px 0}
+  .card h3{margin:0 0 6px}.li{padding:5px 0;border-top:1px solid #edf1f6;font-size:15px}.li:first-of-type{border-top:0}
+  .up{color:#1b7a3d;font-weight:700}.dn{color:#b3261e;font-weight:700}.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#eef3f9;color:#4a5b6c;margin-left:4px}
+  .dbtn{font:inherit;font-size:14px;font-weight:700;padding:4px 10px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none;display:inline-block}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🧑‍🏫 Мұғалімдерді дамыту</h1>
+  <p class="sub">Қай тарауда қай мұғалімнің оқушылары мектеп орташасынан төмен, ал кім <b>күшті</b>? Күштісі — әріптесіне тәлімгер. Мақсат — <b>жазалау емес</b>, бір-бірінен үйрену мен біліктілікті көтеру тақырыбын табу.</p>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => Math.round(x);
+const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+// ---- pure. ov = acct_overview ({groups:[{teacher, students:[{id,claimed}]}]}), rows = acct_reports, chapterOf: skillId -> chapterId
+// per student and chapter: mean latest score over the skills practised there (>= minSk skills)
+function analyse(ov, rows, chapterOf, o) {
+  o = Object.assign({ minSk: 3, minN: 5, gap: 10 }, o || {});
+  const last = {}; for (const r of rows) if (!last[r.id] || r.d >= last[r.id].d) last[r.id] = r;
+  const teacherOf = {}; for (const g of ov.groups || []) for (const s of g.students || []) teacherOf[s.id] = g.teacher || "—";
+  const SC = {}; // chapter -> [{t, v}]
+  for (const id in last) { if (!teacherOf[id]) continue; const per = {}; for (const [s, sc] of last[id].p.s || []) { const c = chapterOf[s]; if (c) (per[c] ||= []).push(sc); }
+    for (const c in per) if (per[c].length >= o.minSk) (SC[c] ||= []).push({ t: teacherOf[id], v: avg(per[c]) }); }
+  const out = { chapters: [], teachers: {} };
+  for (const c in SC) { const all = SC[c], school = avg(all.map((x) => x.v)), by = {}; for (const x of all) (by[x.t] ||= []).push(x.v);
+    const row = Object.entries(by).filter(([, v]) => v.length >= o.minN).map(([t, v]) => ({ t, n: v.length, avg: avg(v), diff: avg(v) - school }));
+    if (row.length < 2) continue; // a comparison needs at least two teachers with enough students
+    const weak = row.filter((x) => x.diff <= -o.gap).sort((a, b) => a.diff - b.diff), strong = row.filter((x) => x.diff >= o.gap).sort((a, b) => b.diff - a.diff);
+    out.chapters.push({ c, school, students: all.length, teachers: row.length, weak, strong });
+    for (const w of weak) (out.teachers[w.t] ||= { needs: [], mentors: [] }).needs.push({ c, diff: w.diff, n: w.n, mentor: strong.length ? strong[0].t : null });
+    for (const s of strong) (out.teachers[s.t] ||= { needs: [], mentors: [] }).mentors.push({ c, diff: s.diff, n: s.n });
+  }
+  out.chapters.sort((a, b) => b.weak.length - a.weak.length || a.school - b.school);
+  return out;
+}
+async function start() {
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз (мектеп әкімшісі).</div>'; return; }
+  let ov, rows, cur, map, index; try { [ov, rows, cur, map, index] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), loadJSON(SZ.p("curriculum.json") + ""), loadJSON(SZ.p("curriculum-map.json") + ""), loadJSON(SZ.p("index.json") + "")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  const secChap = {}, title = {}; for (const g of cur.grades) for (const c of g.chapters) { title[c.id] = g.grade + " · " + c.title; for (const x of c.sections) secChap[x[0]] = c.id; }
+  const chapterOf = {}; for (const id in map.map) { const c = secChap[map.map[id][0]]; if (c) chapterOf[id] = c; }
+  const A = analyse(ov, rows, chapterOf), T = Object.entries(A.teachers).sort((a, b) => a[0].localeCompare(b[0]));
+  if (!A.chapters.length) { $("out").innerHTML = '<div class="note">Салыстыруға деректер жеткіліксіз: бір тарауда кемінде 2 мұғалімнің кемінде 5 оқушысы 3+ дағды бойынша жаттыққан болуы керек.</div>'; return; }
+  const wk = A.chapters.filter((c) => c.weak.length);
+  $("out").innerHTML = `<div class="note warn">Салыстыру — осы мектептің өз орташасымен, бір тарау ішінде. Оқушы құрамы, сынып, жаттығу белсенділігі де әсер етеді, сондықтан бұл — <b>әңгімеге бастама</b>, баға емес. Мұғалім мен тарау үшін кемінде 5 оқушы және 10+ ұпай айырма керек.</div>
+  <h2>📚 Тәлім керек тақырыптар</h2>${wk.length ? wk.slice(0, 12).map((c) => `<div class="card"><h3>${esc(title[c.c] || c.c)} <span class="tag">мектеп орташасы ${rnd(c.school)}%</span></h3>${c.weak.map((w) => `<div class="li"><b>${esc(w.t)}</b>: <span class="dn">${rnd(w.diff)}</span> ұпай (${w.n} оқушы)</div>`).join("")}${c.strong.length ? `<div class="li">🌟 Тәлімгер болуы мүмкін: ${c.strong.map((s) => `<b>${esc(s.t)}</b> <span class="up">+${rnd(s.diff)}</span>`).join(", ")}</div>` : '<div class="li">Бұл тарауда күшті мұғалім анық көрінбейді: сыртқы оқыту немесе ортақ сабақ жоспары керек болуы мүмкін.</div>'}<a class="dbtn" href="lesson-plan.html">Сабақ жоспары</a></div>`).join("") : '<div class="note">Анық алшақтық табылмады.</div>'}
+  <h2>🧑‍🏫 Мұғалім бойынша</h2>${T.map(([t, v]) => `<div class="card"><h3>${esc(t)}</h3>${v.needs.length ? '<div class="li"><b>Көмек/оқу керек:</b></div>' + v.needs.slice(0, 5).map((n) => `<div class="li">${esc(title[n.c] || n.c)} <span class="dn">${rnd(n.diff)}</span>${n.mentor ? ` · тәлімгер: <b>${esc(n.mentor)}</b>` : ""}</div>`).join("") : '<div class="li">Айқын әлсіз тарау жоқ.</div>'}${v.mentors.length ? '<div class="li"><b>Күшті жағы:</b> ' + v.mentors.slice(0, 5).map((m) => esc(title[m.c] || m.c) + ` <span class="up">+${rnd(m.diff)}</span>`).join("; ") + "</div>" : ""}</div>`).join("")}`;
+}
+start();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
