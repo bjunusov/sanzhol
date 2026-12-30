@@ -250,7 +250,7 @@ async function packTest(t) {
 async function publishCloud(t) {
   const note = (h) => { let box = document.getElementById("linkbox"); if (!box) { box = document.createElement("div"); box.id = "linkbox"; box.style.cssText = "position:fixed;inset:0;background:rgba(20,40,80,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px"; document.body.appendChild(box); } box.innerHTML = `<div style="background:#fff;border-radius:14px;padding:16px;max-width:560px;width:100%">${h}<div class="row"><button class="dbtn" id="lkx">Жабу</button></div></div>`; $("lkx").onclick = () => box.remove(); return box; };
   if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) { note(`<h2 style="margin-top:0">Алдымен кіріңіз</h2><p class="sub">Бұлтқа жариялау үшін «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</p>`); return; }
-  let code; const payload = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => (it.figure ? [it.text, it.opts, it.figure] : [it.text, it.opts])) };
+  let code; const payload = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => [it.text, it.opts, it.figure || null, it.skillId]) };
   try { code = await AuthAPI.rpc("acct_test_publish", { p_title: t.name, p_payload: payload, p_key: t.items.map((it) => it.key).join(""), p_skills: t.items.map((it) => it.skillId) }); }
   catch (e) { note(`<h2 style="margin-top:0">Қате</h2><p class="sub">${esc(e.message)}. Егер «function not found» болса — 009 SQL файлын әлі іске қоспаған шығарсыз.</p>`); return; }
   const url = new URL("test.html", location.href).href.split("#")[0] + "#c=" + code, msg = `Сәлеметсіздер ме! Санжолда тест: ${t.name}. Карточкаңмен кіріп (${new URL("login.html", location.href).href}), мына сілтемені аш:\n${url}`;
