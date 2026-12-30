@@ -33,7 +33,7 @@ const names = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct
 let L = [];
 const nm = (s) => names()[s.id] || "Оқушы №" + s.num;
 const link = (s) => new URL("parent.html", location.href).href.split("#")[0] + "#t=" + s.token + "&n=" + encodeURIComponent(nm(s)) + "&g=" + encodeURIComponent(s.group) + "&w=" + (+$("w").value || 45);
-const msg = (s) => `Сәлеметсіз бе! ${nm(s)} туралы Санжол есебі. Бет әр ашқанда жаңарады:\n${link(s)}`;
+const msg = (s) => `Сәлеметсіз бе! ${nm(s)} туралы Санжол есебі. Бет әр ашқанда жаңарады:\n${link(s)}\n(Қаласаңыз аккаунт жасап, осы сілтемені сонда қосыңыз: ${new URL("parent.html", location.href).href.split("#")[0]}#me)`;
 const cur = () => L.filter((s) => $("g").value === "*" || s.group === $("g").value);
 async function load() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }

@@ -41,7 +41,7 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const CH = {}, ORDER = []; let REC = [], pick = new Set();
 const LV = ["", "1 · негізін қайталау", "2 · бастапқы", "3 · орташа", "4 · жақсы", "5 · жоғары"];
 async function init() {
-  try { const c = await (await fetch(SZ.p("curriculum.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of c.grades) for (const ch of g.chapters) { CH[ch.id] = g.grade + " · " + ch.title; ORDER.push(ch.id); } } catch (e) {}
+  try { const c = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")); for (const g of c.grades) for (const ch of g.chapters) { CH[ch.id] = g.grade + " · " + ch.title; ORDER.push(ch.id); } } catch (e) {}
   for (const x of get("sanzhol.practice", [])) REC.push({ id: x.key, name: x.name, group: x.group || "", d: x.date, pl: x.pl || {} });
   if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { const N = get("sanzhol.acct.names", {}); for (const r of await AuthAPI.rpc("acct_reports")) REC.push({ id: "c-" + r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, pl: (r.p && r.p.pl) || {} }); } catch (e) {} }
   const groups = [...new Set(REC.map((r) => r.group))].sort();

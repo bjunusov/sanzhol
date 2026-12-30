@@ -73,7 +73,7 @@ async function rows() { // newest report per student from the cloud (if signed i
 }
 async function init() {
   $("mas").innerHTML = SanzholMascot.svg("happy");
-  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   const { out, src } = await rows();
   if (!out.length) { $("say").textContent = "Әзірге деректер жоқ. Төмендегі беттер деректер келгенде толады: оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін."; $("mas").innerHTML = SanzholMascot.svg("think"); return; }
   $("src").textContent = "Дерек көзі: " + src.join(" + ");

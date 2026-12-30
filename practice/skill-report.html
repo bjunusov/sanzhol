@@ -38,7 +38,7 @@ const TITLE = {}, DIFF = {}, code = (id) => id.toUpperCase().replace(/-/g, ".");
 const TABS = { hard: "Ең қиын", easy: "Ең оңай", mis: "Қиындығы сәйкес емес", used: "Ең көп жаттығылған" };
 let tab = "hard", REC = [], ROWS = [];
 async function init() {
-  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) { TITLE[s.id] = s.title; DIFF[s.id] = s.difficulty || 3; } } catch (e) {}
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) { TITLE[s.id] = s.title; DIFF[s.id] = s.difficulty || 3; } } catch (e) {}
   for (const x of get("sanzhol.practice", [])) REC.push({ id: x.key, group: x.group || "", d: x.date, s: x.s || [] });
   if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { for (const r of await AuthAPI.rpc("acct_reports")) REC.push({ id: "c-" + r.id, group: r.group || "", d: r.d, s: (r.p && r.p.s) || [] }); } catch (e) {} }
   if (!REC.length) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ. «Нәтижелер» бетінде оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін.</div>'; return; }

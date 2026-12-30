@@ -34,7 +34,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const names = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
 const TITLE = {}, code = (id) => String(id).toUpperCase().replace(/-/g, ".");
 async function init() {
-  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("list").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
   let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("list").innerHTML = `<div class="note">Қате: ${esc(e.message)}. «function not found» болса — 009 SQL файлын әлі іске қоспаған шығарсыз.</div>`; return; }
   if (!L.length) { $("list").innerHTML = '<div class="note">Әзірге жарияланған тест жоқ.</div>'; return; }

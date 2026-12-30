@@ -90,7 +90,7 @@ function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<div id="nextcard"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<div id="nextcard"></div><div id="plan"></div>${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -109,7 +109,7 @@ function homePage(index) {
     <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
   SZ.bindPicker(app);
   if (SZ.cur() !== "math") loadCur().then(({ cur }) => { const el = document.getElementById("subjgrades"); if (el) el.innerHTML = cur.grades.map((g) => `<a class="tile big" href="#/cgrade/${g.grade}"><b>${g.grade}-сынып</b><small>${SZ.info().title}</small></a>`).join("") || `<p class="sub">Бұл пәннің мазмұны жақында қосылады.</p>`; }).catch(() => {});
-  bindChest(); nextCard(index).catch(() => {}); showTour(false);
+  bindChest(); nextCard(index).catch(() => {}); planBox(index); showTour(false);
 }
 
 function todayBox(index) { // "Бүгін": what needs the teacher's attention, from data saved in this browser
@@ -788,6 +788,17 @@ function nextIn(ch) { // started but not finished first, then the first one not 
   const started = ch.skills.filter((x) => !isDone(x.id) && (progress[x.id] || {}).score > 0).sort((a, b) => (progress[b.id].last || 0) - (progress[a.id].last || 0));
   const lv = (store.get("sanzhol.placement", {})[ch.chap.id] || {}).level || 1;
   return started[0] || ch.skills.find((x) => !isDone(x.id) && (x.difficulty || 3) >= lv - 1) || ch.skills.find((x) => !isDone(x.id)) || null;
+}
+// ---- "My plan": weak skills from cloud tests and from the placement test, until they are mastered
+function planBox(index) {
+  const box = document.getElementById("plan"); if (!box) return;
+  const ids = [];
+  for (const x of store.get("sanzhol.diagplan", [])) for (const id of x.weak || []) if (!ids.includes(id)) ids.push(id);
+  for (const v of Object.values(store.get("sanzhol.placement", {}))) for (const id of v.gaps || []) if (!ids.includes(id)) ids.push(id);
+  const known = ids.filter((id) => findSkill(index, id)); if (!known.length) return;
+  const open = known.filter((id) => !isDone(id)), done = known.length - open.length;
+  box.innerHTML = `<div class="plan"><div class="mas">${MAS(open.length ? "think" : "cheer")}</div><div><b>📋 Менің жоспарым</b><div class="mini"><i style="width:${Math.round((100 * done) / known.length)}%"></i></div><small>${done} / ${known.length} дағды игерілді</small>
+    ${open.length ? open.slice(0, 5).map((id) => { const s = findSkill(index, id); return `<a href="#/skill/${id}"><span class="code">${code(id)}</span> ${esc(s.title)}</a>`; }).join("") + (open.length > 5 ? `<small>…тағы ${open.length - 5} дағды</small>` : "") : "<p class='sub' style='margin:6px 0 0'>🎉 Жоспар орындалды! Жаңа тест тапсыра аласың.</p>"}</div></div>`;
 }
 async function nextCard(index) {
   const box = document.getElementById("nextcard"); if (!box) return;
