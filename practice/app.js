@@ -1226,12 +1226,14 @@ async function mistakesPage(index) {
 // practised well enough (70+), offer the way back. "Easier" = same section, lower difficulty (nothing invented), not yet mastered.
 const stepback = () => store.get("sanzhol.stepback", {});
 let __prq = null;
+let __skp = null;
+async function prereqSkip() { if (__skp) return __skp; try { __skp = new Set((await load(SZ.p("prereq-skip.json") + "")).skip || []); } catch (e) { __skp = new Set(); } return __skp; }
 async function prereqLinks() { if (__prq) return __prq; try { __prq = (await load(SZ.p("prereq-links.json") + "")).links || {}; } catch (e) { __prq = {}; } return __prq; }
 async function easierOf(id) { // skills to step back to: easier ones of the same section first, then basic skills of the prerequisite chapters (draft map, see graph.html)
   if (!window.__szIndex) return [];
   const P = await pathData(window.__szIndex), links = await prereqLinks(), meta = {};
   for (const c of P) for (const k of c.skills) meta[k.id] = k;
-  return SZPrereq.stepBack(P, links, id, isDone, 2).map((x) => meta[x.id]).filter(Boolean);
+  return SZPrereq.stepBack(P, links, id, isDone, 2, await prereqSkip()).map((x) => meta[x.id]).filter(Boolean);
 }
 async function stepOffer(s) {
   const id = s.meta.id, ez = await easierOf(id);
