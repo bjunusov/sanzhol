@@ -31,18 +31,19 @@
   </div>
   <div id="out"></div>
 </main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const today = new Date().toISOString().slice(0, 10), mon = new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
 const LBL = { r: "дұрыс жауап", m: "игерілген дағды", mn: "минут" };
-const groups = [...new Set(get("sanzhol.practice", []).map((x) => x.group || ""))].sort();
-$("g").innerHTML = groups.length ? groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("") : "<option value=''>(есеп жоқ)</option>";
+let groups = [];
 $("st").value = mon; $("un").value = new Date(Date.now() + (7 - ((new Date().getDay() + 6) % 7) - 1) * 864e5).toISOString().slice(0, 10);
-const saved = get("sanzhol.goal.cfg", null); if (saved) { for (const k of ["m", "tg", "st", "un", "rw"]) if (saved[k]) $(k).value = saved[k]; if (saved.g && groups.includes(saved.g)) $("g").value = saved.g; }
 function progress(g, m, st) {
-  const all = get("sanzhol.practice", []).filter((x) => (x.group || "") === g), by = {};
+  const all = SZClass.current().filter((x) => (x.group || "") === g), by = {};
   for (const x of all) (by[x.key] ||= []).push(x);
   let sum = 0, n = 0, newest = "";
   for (const k in by) {
@@ -54,7 +55,7 @@ function progress(g, m, st) {
 }
 function show() {
   const g = $("g").value, m = $("m").value, tg = Math.max(1, +$("tg").value || 1), st = $("st").value, un = $("un").value, rw = $("rw").value.trim();
-  if (!groups.length) { $("out").innerHTML = '<p class="sub">Алдымен «Нәтижелер» бетіне оқушы есептерін жүктеңіз.</p>'; return; }
+  if (!groups.length) { $("out").innerHTML = SZClass.empty(); return; }
   localStorage.setItem("sanzhol.goal.cfg", JSON.stringify({ g, m, tg, st, un, rw }));
   const P = progress(g, m, st), pc = Math.min(100, Math.round((100 * P.sum) / tg)), left = Math.ceil((new Date(un) - new Date(today)) / 864e5);
   const marks = [100, 75, 50, 25].map((k) => `<div style="bottom:${k}%" class="${pc >= k ? "on" : ""}">${pc >= k ? "✅" : "▫️"} ${k}%${k === 100 ? " — " + (rw ? "🎁 " + esc(rw) : "🎉 мақсат орындалды") : ""}</div>`).join("");
@@ -64,10 +65,15 @@ function show() {
   $("out").innerHTML = `<div class="box2"><div class="big3">${P.sum} <small>/ ${tg} ${LBL[m]}</small></div><p class="sub" style="text-align:center">${esc(g)} · ${P.n} оқушы · ${pc >= 100 ? "🎉 Мақсатқа жетті!" : left >= 0 ? left + " күн қалды" : "мерзімі өтті"} · деректер: ${P.newest || "—"}</p>
     <div class="thermo"><div class="tube"><i style="height:${pc}%"></i></div><div class="ms">${marks}</div></div><p class="big3" style="font-size:30px">${pc}%</p>
     <div class="row noprint"><button class="dbtn" onclick="document.body.classList.toggle('proj')">📽 Проектор режимі</button></div></div>
-    <div class="box2 noprint"><b>Оқушыларға сілтеме (қазіргі нәтиже)</b><p class="sub">Оқушы сілтемені ашады, басты бетте термометр көрінеді. Жаңа есептерді жүктеген соң сілтемені қайта жіберіңіз.</p><textarea readonly style="width:100%;height:60px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea>
+    <div class="box2 noprint"><b>Оқушыларға сілтеме (қазіргі нәтиже)</b><p class="sub">Оқушы сілтемені ашады, басты бетте термометр көрінеді. Нәтиже өскен соң сілтемені қайта жіберіңіз.</p><textarea readonly style="width:100%;height:60px;font:12px monospace;box-sizing:border-box">${esc(link)}</textarea>
     <a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Санжол: сыныптың ортақ мақсаты! Қазір " + P.sum + "/" + tg + " (" + pc + "%). " + link)}">WhatsApp</a></div>`;
 }
-$("go").onclick = show; show();
+SZClass.ready().then(() => {
+  groups = [...new Set(SZClass.practice().map((x) => x.group || ""))].sort();
+  $("g").innerHTML = groups.length ? groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("") : "<option value=''>(есеп жоқ)</option>";
+  const saved = get("sanzhol.goal.cfg", null); if (saved) { for (const k of ["m", "tg", "st", "un", "rw"]) if (saved[k]) $(k).value = saved[k]; if (saved.g && groups.includes(saved.g)) $("g").value = saved.g; }
+  $("go").onclick = show; show();
+});
 </script>
 <script src="teachernav.js"></script>
 </body>

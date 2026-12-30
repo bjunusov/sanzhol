@@ -16,17 +16,21 @@
   .obs{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:8px 16px;margin:12px 0}.obs li{margin:6px 0}
   .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
   @media print{.noprint,.tnav{display:none!important}body{background:#fff}.kpi,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0}}
+  @media screen and (max-width:760px){table.t{display:block;overflow-x:auto;max-width:100%}}
 </style>
 </head>
 <body>
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main>
   <h1>Сынып есебі (әкімшілікке)</h1>
-  <p class="sub noprint">Нәтижелер бетіне жүктелген оқушы есептерінен бір беттік есеп жасайды. Басып шығарыңыз немесе PDF сақтаңыз.</p>
+  <p class="sub noprint">Оқушылардың жаттығу есептерінен бір беттік есеп жасайды. Басып шығарыңыз немесе PDF сақтаңыз.</p>
   <div class="row noprint"><label>Топ <select id="g"></select></label><label><input type="checkbox" id="hide"> Оқушы аттарын жасыру (№ ғана)</label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -35,18 +39,18 @@ const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((
 let TITLE = {};
 async function init() {
   try { const ix = await SZ.all("index.json", ""); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
-  const reps = get("sanzhol.practice", []);
+  await SZClass.ready(); const reps = SZClass.practice();
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
-  if (!reps.length) { $("out").innerHTML = '<p class="sub">Әзірге оқушы есебі жоқ. Алдымен «Нәтижелер» бетінде оқушылардың кодтарын жүктеңіз.</p>'; return; }
+  if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
   const qg = new URLSearchParams(location.search).get("g"); if (qg !== null && groups.includes(qg)) $("g").value = qg;
   $("g").onchange = $("hide").onchange = render; render();
 }
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
 function render() {
-  const g = $("g").value, hide = $("hide").checked, all = get("sanzhol.practice", []).filter((x) => (x.group || "") === g), latest = {};
+  const g = $("g").value, hide = $("hide").checked, all = SZClass.current().filter((x) => (x.group || "") === g), latest = {};
   for (const x of all) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
-  const A = get("sanzhol.assign", []).filter((d) => !d.g || d.g === g), tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
+  const A = SZClass.assign().filter((d) => !d.g || d.g === g), tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
   const rows = Object.values(latest).map((x) => {
     const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || "", prev = all.filter((y) => y.key === x.key && dd(x.date, y.date) >= 7).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, dm: prev ? x.m - prev.m : null, weak: x.s.filter((y) => !y[2] && y[1] < 60) };
@@ -64,6 +68,7 @@ function render() {
   if (grow.length) obs.push(`Алдыңғы есептен бері игерілген дағдылар саны ${gsum >= 0 ? "+" : ""}${gsum} (${grow.length} оқушы бойынша).`);
   if (top.length) obs.push(`Ең көп қиындық тудырған дағды: ${esc(TITLE[top[0][0]] || top[0][0])} (${top[0][1]} оқушы).`);
   const quiet = rows.filter((r) => r.idle > 7).length; if (quiet) obs.push(`${quiet} оқушымен жеке жұмыс керек: 7 күннен артық жаттықпаған.`);
+  const sil = SZClass.silent().filter((x) => x.group === g).length; if (sil) obs.push(`Тағы ${sil} оқушы әлі бірде-бір есеп жібермеген (жоғарыдағы сандарға кірмейді).`);
   const nm = (r, i) => hide ? "№" + (i + 1) : esc(r.x.name);
   $("out").innerHTML = `<h2 style="margin-top:6px">${esc(g || "Топ")} · ${today}</h2>
     <div class="kpis"><div class="kpi ${tone(pa, 70, 40)}"><b>${pa}%</b><span>соңғы 7 күнде белсенді (${active}/${n})</span></div>
@@ -75,7 +80,7 @@ function render() {
     ${top.length ? `<h2>Ең қиын дағдылар</h2><table class="t"><tr><th>Дағды</th><th>Қиналған оқушы</th></tr>${top.map(([id, c]) => `<tr><td class="n">${esc(id.toUpperCase())} ${esc(TITLE[id] || "")}</td><td>${c}/${n}</td></tr>`).join("")}</table>` : ""}
     <h2>Оқушылар</h2><table class="t"><tr><th>${hide ? "№" : "Оқушы"}</th><th>Соңғы жаттығу</th><th>Минут</th><th>Игерген</th><th>Өсім</th><th>Әлсіз дағды</th></tr>
     ${rows.map((r, i) => `<tr><td class="n">${nm(r, i)}</td><td>${r.idle >= 999 ? "—" : r.idle === 0 ? "бүгін" : r.idle + " күн бұрын"}</td><td><div class="hb"><i style="width:${Math.min(100, Math.round((100 * r.mn) / tgt))}%;background:${r.mn >= tgt ? "#2fa35b" : "#e8a317"}"></i></div>${r.mn}</td><td>${r.m}</td><td>${r.dm === null ? "—" : (r.dm >= 0 ? "+" : "") + r.dm}</td><td>${r.weak.length}</td></tr>`).join("")}</table>
-    <p class="sub" style="margin-top:14px">Деректер: оқушылардың сайттағы жаттығу есептері (соңғы жүктелгені), осы браузерде сақталған. Бұл — көмекші көрсеткіш, баға емес.</p>`;
+    <p class="sub" style="margin-top:14px">Деректер: оқушылардың сайттағы жаттығу есептері (әр оқушының соңғысы). Бұл — көмекші көрсеткіш, баға емес.</p>`;
 }
 init();
 </script>
