@@ -23,15 +23,16 @@
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main>
   <h1>🎯 Араласу жоспары</h1>
-  <p class="sub">Топтағы әлсіз дағдыны таңдаңыз → мақсат пен мерзім қойыңыз → жаттықтырыңыз → мерзімі біткенде <b>шынымен көмектесті ме</b> көріңіз. Алғашқы нәтиже жоспар жасалған сәтте сақталады.</p>
+  <p class="sub">Топтағы әлсіз дағдыны таңдаңыз → мақсат пен мерзім қойыңыз → жаттықтырыңыз → мерзімі біткенде <b>шынымен көмектесті ме</b> көріңіз. «Бұлт» таңдалса, жоспар кез келген құрылғыдан ашылады, оны әкімші, директор және бөлім меңгерушісі де көреді.</p>
   <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
   <div id="plans"></div>
-  <h2>➕ Жаңа жоспар</h2>
+  <h2 id="newh">➕ Жаңа жоспар</h2>
   <div class="card" id="newbox"><p class="sub">Жүктелуде…</p></div>
 </main>
 <script src="subjects.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="plans.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -41,6 +42,7 @@ const DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime()
 const addDays = (d, n) => new Date((dnum(d) + n) * DAY).toISOString().slice(0, 10);
 const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
 let TT = {}, CH = [], RECS = [];
+let CLOUD = [], OV = null, CANW = true, CNOTE = ""; // cloud plans, acct_overview, may this account write?, message about the cloud
 // ---- pure. recs: [{id, group, d, p:{s:[[skill,score,mastered,last]]}}]
 const latest = (recs, group) => { const m = {}; for (const r of recs) if (r.group === group && (!m[r.id] || r.d >= m[r.id].d)) m[r.id] = r; return m; };
 // the weakest skills of a group inside a list of skill ids: lowest group average first, only skills somebody has practised
@@ -75,28 +77,56 @@ async function init() {
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   const by = {}; for (const id in map) (by[map[id][0]] ||= []).push(id);
   for (const g of cur.grades) for (const c of g.chapters) { const ids = c.sections.flatMap(([sid, , x]) => (x || by[sid] || [])).filter((i) => TT[i]); if (ids.length) CH.push({ id: c.id, grade: g.grade, title: c.title, ids }); }
-  $("src").onchange = reload; reload();
+  const saved = localStorage.getItem("sanzhol.plans.src"), signed = AuthAPI.ok && AuthAPI.signedIn(); // signed in and nothing in this browser: start with the cloud
+  $("src").value = signed && (saved === "cloud" || (!saved && !get("sanzhol.practice", []).length)) ? "cloud" : "local";
+  $("src").onchange = () => { localStorage.setItem("sanzhol.plans.src", $("src").value); reload(); }; reload();
 }
-async function reload() { try { RECS = await records(); } catch (e) { $("newbox").innerHTML = `<div class="note">${esc(e.message)}</div>`; $("plans").innerHTML = ""; return; } draw(); }
+const isCloud = () => $("src").value === "cloud";
+async function loadCloud() {
+  CLOUD = []; OV = null; CANW = true; CNOTE = ""; if (!isCloud()) return;
+  OV = await AuthAPI.rpc("acct_overview"); CANW = !!OV && ["admin", "teacher"].includes(OV.me.role);
+  try { CLOUD = (await AuthAPI.rpc("acct_plan_list")).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); }
+  catch (e) { CNOTE = SZPlans.notInstalled(e) ? "Жоспарды бұлтта сақтау әлі қосылмаған: жоспарлар әзірге осы браузерде ғана сақталады." : "Бұлттағы жоспарлар жүктелмеді: " + e.message; }
+}
+async function reload() { try { RECS = await records(); await loadCloud(); } catch (e) { $("newbox").innerHTML = `<div class="note">${esc(e.message)}</div>`; $("plans").innerHTML = ""; return; } draw(); }
 function draw() {
-  const groups = [...new Set(RECS.map((r) => r.group))].filter((g) => g);
-  $("newbox").innerHTML = groups.length ? `<div class="row"><div><label>Топ</label><select id="ng">${groups.map((g) => `<option>${esc(g)}</option>`).join("")}</select></div><div class="wide"><label>Тарау</label><select id="nc">${CH.map((c, i) => `<option value="${i}">${c.grade} · ${esc(c.title)}</option>`).join("")}</select></div><div><label>Мерзім (апта)</label><select id="nw"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div><button class="dbtn" id="pick">Әлсіз дағдыларды көрсету</button></div><div id="pickout"></div>` : '<div class="note">Топтар жоқ: оқушылардың есептері түскен соң пайда болады.</div>';
+  const seen = new Set(RECS.map((r) => r.group)), cg = OV ? OV.groups.filter((g) => seen.has(g.name)) : null;
+  const twice = (n) => cg.filter((g) => g.name === n).length > 1;
+  const groups = cg ? cg.map((g) => ({ v: g.id, t: g.name + (twice(g.name) ? " · " + (g.teacher || "") : "") })) : [...seen].filter((g) => g).map((g) => ({ v: g, t: g }));
+  $("newh").style.display = $("newbox").style.display = CANW ? "" : "none";
+  $("newbox").innerHTML = groups.length ? `<div class="row"><div><label>Топ</label><select id="ng">${groups.map((g) => `<option value="${esc(g.v)}">${esc(g.t)}</option>`).join("")}</select></div><div class="wide"><label>Тарау</label><select id="nc">${CH.map((c, i) => `<option value="${i}">${c.grade} · ${esc(c.title)}</option>`).join("")}</select></div><div><label>Мерзім (апта)</label><select id="nw"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div><button class="dbtn" id="pick">Әлсіз дағдыларды көрсету</button></div><div id="pickout"></div>` : '<div class="note">Топтар жоқ: оқушылардың есептері түскен соң пайда болады.</div>';
   if (groups.length) $("pick").onclick = showPick;
-  const P = plans();
-  $("plans").innerHTML = P.length ? "<h2>📋 Менің жоспарларым</h2>" + P.map((p, i) => planHtml(p, i)).join("") : "";
+  const all = plans(), P = all.map((p, i) => [p, i]).filter(([p]) => SZPlans.localOnly([p]).length && (CANW || p.src !== "cloud")), open = CLOUD.filter((p) => !p.closed), closed = CLOUD.filter((p) => p.closed).reverse();
+  $("plans").innerHTML = (CNOTE ? `<div class="note">${esc(CNOTE)}</div>` : "") + (!CANW ? '<div class="note">👁 Бұл аккаунт жоспарларды тек көреді.</div>' : "")
+    + (isCloud() && !CNOTE ? `<h2>☁ ${CANW ? "Бұлттағы жоспарлар" : "Мұғалімдердің жоспарлары"}</h2>${open.map((p) => planHtml(p, p.id)).join("") || '<p class="sub">Ашық жоспар жоқ.</p>'}` : "")
+    + (P.length ? "<h2>📋 Осы браузердегі жоспарлар</h2>" + P.map(([p, i]) => planHtml(p, i)).join("") : "")
+    + (closed.length ? `<details class="card"><summary><b>🗄 Аяқталған жоспарлар (${closed.length})</b></summary>${closed.map(closedHtml).join("")}</details>` : "");
   document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { if (confirm("Жоспарды тізімнен алып тастау керек пе? (оқушы деректері өзгермейді)")) { const q = plans(); q.splice(+b.dataset.del, 1); save(q); draw(); } }));
-  document.querySelectorAll("[data-ws]").forEach((b) => (b.onclick = () => { localStorage.setItem("sanzhol.ws.preselect", JSON.stringify(plans()[+b.dataset.ws].targets)); location.href = "worksheet.html"; }));
+  document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = async () => {
+    if (!confirm("Жоспарды аяқтау керек пе? Нәтижесі сақталып, «Аяқталған жоспарлар» тізіміне өтеді.")) return;
+    const p = CLOUD.find((x) => x.id === b.dataset.close), m = measure(p.base, snapshot(RECS, p.group, p.targets)); b.disabled = true;
+    try { await AuthAPI.rpc("acct_plan_close", { p_id: p.id, p_n: m.n, p_before: m.ab, p_after: m.an, p_improved: m.improved }); await reload(); } catch (e) { b.disabled = false; alert("Аяқталмады: " + e.message); } }));
+  document.querySelectorAll("[data-up]").forEach((b) => (b.onclick = async () => {
+    const q = plans(), p = q[+b.dataset.up], g = OV.groups.filter((x) => x.name === p.group); if (g.length !== 1) { alert("Бұл топ бұлтта табылмады немесе аттас топ бар: " + p.group); return; } b.disabled = true;
+    try { const r = await cloudCreate(g[0].id, p); p.cloudId = r.id; save(q); await reload(); } catch (e) { b.disabled = false; alert("Жіберілмеді: " + e.message); } }));
+  document.querySelectorAll("[data-ws]").forEach((b) => (b.onclick = () => { localStorage.setItem("sanzhol.ws.preselect", JSON.stringify((CLOUD.find((p) => p.id === b.dataset.ws) || plans()[+b.dataset.ws]).targets)); location.href = "worksheet.html"; }));
+}
+const cloudCreate = (gid, p) => AuthAPI.rpc("acct_plan_create", { p_group: gid, p_chapter: p.chapter, p_targets: p.targets, p_goal: p.goal, p_start: p.start, p_end: p.end });
+function closedHtml(p) {
+  const r = p.result; return `<div style="border-top:1px solid #e5ebf2;padding:8px 0"><b>${esc(p.group)}</b> · ${esc(p.chapter)} <span class="tag">${esc(p.start)} → ${esc(p.closed)}</span>${p.teacher ? ` <span class="tag">👤 ${esc(p.teacher)}</span>` : ""}<div class="sub">${r ? `${+r.before}% → <b>${+r.after}%</b> (мақсат ${+p.goal}%${r.after >= p.goal ? " 🎯" : ""}) · 5+ ұпай өскені ${+r.improved}/${+r.n}` : "нәтиже есептелмеді: деректер аз болды"}</div></div>`;
 }
 function showPick() {
-  const g = $("ng").value, c = CH[+$("nc").value], w = weakest(RECS, g, c.ids, 8);
+  const gv = $("ng").value, g = OV ? OV.groups.find((x) => x.id === gv).name : gv, c = CH[+$("nc").value], w = weakest(RECS, g, c.ids, 8);
   if (!w.length) { $("pickout").innerHTML = '<div class="note">Бұл топта бұл тараудан жаттыққан оқушы әзірге жоқ. Басқа тарауды таңдаңыз.</div>'; return; }
   $("pickout").innerHTML = `<p class="sub">Ең әлсіз дағдылар (топтың орташасы бойынша). Керегін қалдырыңыз:</p>${w.map((x) => `<label class="sk"><input type="checkbox" checked data-sid="${x.id}"> <b>${code(x.id)}</b> ${esc(TT[x.id].title)} <small>орташа ${rnd(x.avg)}% · ${x.n} оқушы</small></label>`).join("")}<div class="row"><div><label>Мақсат (топтың орташа ұпайы, %)</label><input type="number" id="goal" min="10" max="100" value="70" style="width:90px"></div><button class="dbtn solid" id="mk">Жоспарды жасау</button></div>`;
-  $("mk").onclick = () => {
+  $("mk").onclick = async () => {
     const targets = [...document.querySelectorAll("#pickout input[data-sid]:checked")].map((i) => i.dataset.sid);
     if (!targets.length) { alert("Кемінде бір дағды қалдырыңыз."); return; }
     const snap = snapshot(RECS, g, targets), weeks = +$("nw").value, d = today();
     if (Object.keys(snap).length < 3) { alert("Топта кемінде 3 оқушының деректері керек, әйтпесе нәтижені салыстыру дұрыс болмайды."); return; }
-    const q = plans(); q.push({ id: Date.now(), group: g, chapter: c.title, targets, start: d, end: addDays(d, weeks * 7), goal: +$("goal").value || 70, src: $("src").value, base: snap }); save(q); draw();
+    const p = { id: Date.now(), group: g, chapter: c.title, targets, start: d, end: addDays(d, weeks * 7), goal: Math.max(10, Math.min(100, Math.round(+$("goal").value) || 70)), src: $("src").value, base: snap };
+    if (isCloud()) { $("mk").disabled = true; try { await cloudCreate(gv, p); await reload(); return; } catch (e) { $("mk").disabled = false; if (!SZPlans.notInstalled(e)) { alert("Сақталмады: " + e.message); return; } } }
+    const q = plans(); q.push(p); save(q); draw();
   };
 }
 function planHtml(p, i) {
@@ -104,12 +134,12 @@ function planHtml(p, i) {
   const now = snapshot(RECS, p.group, p.targets), m = measure(p.base, now), early = dnum(d) - dnum(p.start) < 7;
   const goalMet = m.an != null && m.an >= p.goal;
   const verdict = m.verdict === "few" ? '<div class="note">Салыстыруға деректер аз (кемінде 3 оқушы керек).</div>' : `<div class="v ${m.verdict}">${m.verdict === "ok" ? "✅ Жұмыс істеді: орташа ұпай айтарлықтай өсті." : m.verdict === "mid" ? "🟡 Біраз жақсарды, бірақ көп емес. Жаттығуды жалғастырыңыз немесе тәсілді өзгертіңіз." : "🔴 Өзгеріс жоқ немесе нашарлады. Түсіндірмені немесе жаттығу әдісін өзгертіңіз (алдыңғы тақырыптан бастаңыз)."}</div>`;
-  return `<div class="card"><b>${esc(p.group)}</b> · ${esc(p.chapter)} <span class="tag">${p.start} → ${p.end}</span> <span class="tag">${done ? "мерзімі өтті" : "қалды " + left + " күн"}</span>
+  return `<div class="card"><b>${esc(p.group)}</b> · ${esc(p.chapter)} ${p.teacher ? `<span class="tag">👤 ${esc(p.teacher)}</span> ` : ""}<span class="tag">${p.start} → ${p.end}</span> <span class="tag">${done ? "мерзімі өтті" : "қалды " + left + " күн"}</span>
   <p class="sub" style="margin:4px 0">${p.targets.map((t) => code(t)).join(", ")} · мақсат ${p.goal}%</p>
   <div class="kp"><div><b>${m.ab == null ? "·" : rnd(m.ab)}%</b><span>басында</span></div><div><b>${m.an == null ? "·" : rnd(m.an)}%</b><span>қазір</span></div><div><b>${m.delta == null ? "·" : (m.delta > 0 ? "+" : "") + rnd(m.delta)}</b><span>өзгеріс</span></div><div><b>${m.improved}/${m.n}</b><span>5+ ұпай өскен оқушы</span></div></div>
   ${early && !done ? '<div class="note">Жоспар жаңа басталды: нәтиже туралы бір аптадан кейін қорытынды жасаңыз.</div>' : verdict}
   ${m.n && goalMet ? '<div class="v ok">🎯 Мақсатқа жетті!</div>' : ""}
-  <div class="row"><button class="dbtn sm" data-ws="${i}">📝 Жұмыс парағына</button><a class="dbtn sm" href="workbook.html">📘 Жеке дәптер</a><button class="dbtn sm" data-del="${i}">Тізімнен алу</button></div></div>`;
+  <div class="row"><button class="dbtn sm" data-ws="${i}">📝 Жұмыс парағына</button><a class="dbtn sm" href="workbook.html">📘 Жеке дәптер</a>${p.cloudRow ? (CANW ? `<button class="dbtn sm" data-close="${p.id}">✔ Аяқтау</button>` : "") : `${isCloud() && CANW && !CNOTE && p.src === "cloud" ? `<button class="dbtn sm solid" data-up="${i}">☁ Бұлтқа көшіру</button>` : ""}<button class="dbtn sm" data-del="${i}">Тізімнен алу</button>`}</div></div>`;
 }
 init();
 </script>
