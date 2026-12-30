@@ -395,8 +395,8 @@ function bindRem() {
     const d = new Date(), p2 = (n) => String(n).padStart(2, "0"), ymd = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, end = new Date(2000, 0, 1, h, m + 15);
     const url = new URL("./", location.href).href, stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanzhol//KK", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:sanzhol-daily-reminder@sanzhol", `DTSTAMP:${stamp}`,
-      `DTSTART:${ymd}T${p2(h)}${p2(m)}00`, `DTEND:${ymd}T${p2(end.getHours())}${p2(end.getMinutes())}00`, "RRULE:FREQ=DAILY", "SUMMARY:Санжол: 10 минут математика", `DESCRIPTION:Бүгінгі қайталау мен күндік мақсатты орында. ${url}`, `URL:${url}`,
-      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Санжол: математика жаттығуының уақыты!", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      `DTSTART:${ymd}T${p2(h)}${p2(m)}00`, `DTEND:${ymd}T${p2(end.getHours())}${p2(end.getMinutes())}00`, "RRULE:FREQ=DAILY", "SUMMARY:Санжол: 10 минут жаттығу", `DESCRIPTION:Бүгінгі қайталау мен күндік мақсатты орында. ${url}`, `URL:${url}`,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Санжол: жаттығу уақыты!", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })); a.download = "sanzhol-eske-salu.ics"; document.body.appendChild(a); a.click(); a.remove();
     go.textContent = "Файл жүктелді ✓";
   };
