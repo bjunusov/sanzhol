@@ -1,0 +1,202 @@
+{
+ "id": "ue01-2",
+ "title": "Теріс мәндерді қойып, қосу, азайту және бөлуді орындау",
+ "source": "ue01-2 (Теріс мәндерді қойып, қосу, азайту және бөлуді орындау)",
+ "params": {
+  "a": {
+   "int": [
+    11,
+    99
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "V": {
+   "pick": [
+    {
+     "a": "a",
+     "b": "b"
+    },
+    {
+     "a": "p",
+     "b": "q"
+    },
+    {
+     "a": "x",
+     "b": "y"
+    },
+    {
+     "a": "m",
+     "b": "n"
+    }
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "m": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "A": {
+   "int": [
+    2,
+    30
+   ]
+  },
+  "B": {
+   "int": [
+    2,
+    19
+   ]
+  },
+  "C": {
+   "int": [
+    1,
+    19
+   ]
+  }
+ },
+ "where": [
+  "a%10!=0",
+  "a!=10*b",
+  "p!=q",
+  "C!=B",
+  "A!=Math.abs(C-B)"
+ ],
+ "derive": {
+  "n": "(x)=>(x<-1e-9?'−':'')+String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "P": "(...t)=>{let s='';for(const [c,l] of t){if(Math.abs(c)<1e-9)continue;const a=n(Math.abs(c));const b=l===''?a:((a==='1'?'':a)+l);s+=s===''?(c<0?'−':'')+b:(c<0?' − ':' + ')+b}return s===''?'0':s}",
+  "av": "a/10",
+  "r1": "(a+10*b)/10",
+  "D": "(()=>{const s=m*p+t;for(const k of [j+1,2,3,4,5,6,7,8,9]){if(k>1&&s%k===0&&s/k>1)return k}return s})()",
+  "s3": "m*p+t",
+  "r3": "(m*p+t)/D",
+  "Bv": "n(C-B)",
+  "r4": "n(C-B-A)",
+  "RK": "(ans,cands,fmt,must)=>{const f=fmt||n,eq=(a,b)=>Math.abs(a-b)<1e-7,A=Math.abs(ans);let pool=[];const add=(v,h,x)=>{if(Number.isFinite(v)&&Math.abs(v)<10000&&!eq(v,ans)&&!pool.some(c=>eq(c.v,v)))pool.push({v:v,h:h,x:x})};for(const c of cands)add(c[0],c[1],0);const cnt=t=>pool.filter(c=>t(c.v)).length;const sg=ans<0?-1:1;for(let k=1;k<=4&&cnt(v=>v>ans)<3;k++)add(ans+k,'',1);for(let k=1;k<=4&&cnt(v=>v<ans)<3;k++)add(ans-k,'',1);for(let k=1;k<=6&&cnt(v=>Math.abs(v)<A-1e-7)<3;k++){if(k<A){add(ans-sg*k,'',1);add(-(ans-sg*k),'',1)}}const cells={};for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++)for(let l=j+1;l<pool.length;l++){const s=[pool[i],pool[j],pool[l]];if(must!==undefined&&!eq(must,ans)&&!s.some(c=>eq(c.v,must)))continue;const vr=s.filter(c=>c.v<ans).length,lo=s.filter(c=>Math.abs(c.v)<A-1e-7).length,tie=s.filter(c=>eq(Math.abs(c.v),A)).length;const nf=s.filter(c=>c.x).length;for(let t=0;t<=tie;t++){const m=cells[vr]||(cells[vr]={});(m[lo+t]||(m[lo+t]=[])).push({s:s,w:1/((tie+1)*Math.pow(1+2*nf,2))})}}const keys=[];for(const a in cells)for(const b in cells[a])keys.push([a,b,1]);for(let it=0;it<12;it++)for(const d of [0,1]){const sum={};for(const c of keys)sum[c[d]]=(sum[c[d]]||0)+c[2];for(const c of keys)c[2]/=sum[c[d]]}let z=Math.random()*keys.reduce((q,c)=>q+c[2],0),cell=keys[keys.length-1];for(const c of keys){z-=c[2];if(z<=0){cell=c;break}}const list=cells[cell[0]][cell[1]];let r=Math.random()*list.reduce((q,e)=>q+e.w,0),got=list[list.length-1].s;for(const e of list){r-=e.w;if(r<=0){got=e.s;break}}return {o:[f(ans),...got.map(c=>f(c.v))],h:['',...got.map(c=>c.h)]}}",
+  "R1": "RK(-(a/10+b),[[a/10+b,'Екі теріс санның қосындысы теріс болады.'],[b-a/10,'Бірінші санның минусын жоғалтпа.'],[a/10-b,'Екінші санның минусын жоғалтпа.'],[-(a+b),'Ондық бөлшектің үтірін жоғалтпа.'],[-(a*b)/10,'Мұнда қосу амалы тұр.']])",
+  "R2": "RK(-k,[[k,'Алым мен бөлгіш — қарама-қарсы сандар, бөліндінің таңбасы минус.'],[-2*k,'Таңбаларды сақтап, екі айырманы бөлек есепте.'],[0,'Бөлінгіш пен бөлгішті бөлек есепте.'],[2*k,'Таңбаларды сақтап, екі айырманы бөлек есепте.'],[-(k+1),'']])",
+  "R3": "RK(-r3,[[r3,'Теріс санды оң санға бөлгенде теріс сан шығады.'],[-s3,'Жақшадағы нәтижені бөлуді ұмытпа.'],[s3,'Жақшадағы нәтижені бөлуді ұмытпа.'],[(m*p-t)%D===0?(m*p-t)/D:NaN,'Жақша ішіндегі таңбаларды тексер.'],[-r3-1,'']])",
+  "R4": "RK(C-B-A,[[A-B+C,'A өрнегінің минусын жоғалтпа.'],[-A-B-C,'B өрнегіндегі сандардың таңбасын тексер.'],[A+B+C,'Теріс сандардың таңбаларын сақта.'],[-A+C+B,'Теріс сандардың таңбаларын сақта.'],[-A-B,'B өрнегіндегі екінші санды ұмытпа.']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {V.a} + {V.b}, мұндағы {V.a} = −{av}, {V.b} = −{b}.",
+   "options": [
+    "{R1.o.0}",
+    "{R1.o.1}",
+    "{R1.o.2}",
+    "{R1.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R1.h.0}",
+    "{R1.h.1}",
+    "{R1.h.2}",
+    "{R1.h.3}"
+   ],
+   "explain": "Екі теріс санды қосу үшін модульдерін қосып, минус қоямыз: −({av} + {b}) = −{r1}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {k}·({V.a} − {V.b}) : ({V.b} − {V.a}), мұндағы {V.a} = −{p}, {V.b} = −{q}.",
+   "options": [
+    "{R2.o.0}",
+    "{R2.o.1}",
+    "{R2.o.2}",
+    "{R2.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R2.h.0}",
+    "{R2.h.1}",
+    "{R2.h.2}",
+    "{R2.h.3}"
+   ],
+   "explain": "{V.a} − {V.b} және {V.b} − {V.a} — қарама-қарсы сандар, олардың бөліндісі −1. Жауабы: −{k}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: ({m}{V.a} − {t}) : {D}, мұндағы {V.a} = −{p}.",
+   "options": [
+    "{R3.o.0}",
+    "{R3.o.1}",
+    "{R3.o.2}",
+    "{R3.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R3.h.0}",
+    "{R3.h.1}",
+    "{R3.h.2}",
+    "{R3.h.3}"
+   ],
+   "explain": "{m} · (−{p}) − {t} = −{s3}. Содан кейін {D} санына бөлеміз: −{r3}."
+  },
+  {
+   "type": "text",
+   "text": "Екі өрнектің қосындысының мәнін табыңыз: A = (−{A}) және B = −{B} + {C}.",
+   "options": [
+    "{R4.o.0}",
+    "{R4.o.1}",
+    "{R4.o.2}",
+    "{R4.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R4.h.0}",
+    "{R4.h.1}",
+    "{R4.h.2}",
+    "{R4.h.3}"
+   ],
+   "explain": "Алдымен B өрнегін есептейміз: {Bv}. Содан кейін A санымен қосамыз: {r4}."
+  }
+ ]
+}

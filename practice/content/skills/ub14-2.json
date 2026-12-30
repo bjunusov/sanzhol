@@ -1,0 +1,110 @@
+{
+ "id": "ub14-2",
+ "title": "Түбірі жоқ не кез келген сан болатын шартты табу",
+ "source": "ub14-2 (Түбірі жоқ не кез келген сан болатын шартты табу)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const BAL=(x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const UN=(c,l,step)=>BAL(c,l,N,{step:step||1,lim:40,ok:(v)=>Math.abs(v*100-Math.round(v*100))<1e-7});  const V=P(['a','b','m','k']); let kv,val,n,g,h,j;do{kv=P([0.2,0.3,0.4,0.5,0.6,1.2,1.5,2,3,4,5]);val=R(2,25);n=r4(kv*val);g=R(2,5);h=P(['(1/2)','(3/4)','(5/2)','(7/2)','4','6','9']);j=P(['(1/3)','(1/5)','(2/3)','2','3'])}while(n===kv||n>40); const A={v:V,e:'('+N(kv)+V+' − '+N(n)+')('+g+'x − '+h+' + '+j+'x) = 0',kv:N(kv),n:N(n),val,u:UN(val,[[-val,'Таңбаны тексер.'],[r4(n*kv),'Бөлудің орнына көбейтілген.'],[r4(n-kv),'Бөлудің орнына азайтылған.'],[0,'Бірінші жақшаны нөлге теңестір.']])}; let m,q,sg;do{m=NZ(-12,15);q=R(2,30);sg=m<0?'+':'−'}while(Math.abs(m)===q); const Bq={v:V,e:'('+V+' '+sg+' '+Math.abs(m)+')x = '+q,x:N(m),q,u:UN(m,[[-m,'x-тің коэффициентін нөлге теңестіргенде таңбаны тексер.'],[0,'Коэффициенттің өзі нөл болуы керек, әріптің емес.'],[q,'Оң жақ емес, x-тің коэффициенті нөл болуы керек.'],[r4(q+m),'']])}; let k,s,c;do{k=R(2,9);s=R(2,9);c=R(2,9)}while(k===s); const Cq={v:V,e:k+'(x + '+s+') = '+k+'x + '+V,a:k*s,k,s,sum:k+s}; let d,f,w,t;do{d=R(2,9);f=R(2,6);w=R(2,30);t=R(2,9)}while(w===t||d*f===w); const Dq={v:V,e:V+'x + '+w+' = '+d*f+'x + '+t,a:d*f,w,t,d:d*f}; let u1,v1,w1;do{u1=R(2,6);w1=R(2,9);v1=R(2,9)}while(u1===v1); const Eq={v:V,e:u1+V+'x + '+w1+' = '+u1*v1+'x',a:v1,l:u1,r:u1*v1,p:u1*v1-u1}; return {A,B:Bq,C:Cq,D:Dq,E:Eq};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{Z.A.v} әрпінің қандай мәнінде {Z.A.e} теңдеуінің түбірі кез келген сан болады?",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "Кез келген x үшін орындалуы үшін бірінші жақша нөлге тең болуы керек: {Z.A.kv}{Z.A.v} = {Z.A.n}, сонда {Z.A.v} = {Z.A.val}."
+  },
+  {
+   "type": "text",
+   "text": "{Z.B.v} әрпінің қандай мәнінде {Z.B.e} теңдеуінің түбірі болмайды?",
+   "options": [
+    "{Z.B.u.o.0}",
+    "{Z.B.u.o.1}",
+    "{Z.B.u.o.2}",
+    "{Z.B.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.B.u.h.1}",
+    "{Z.B.u.h.2}",
+    "{Z.B.u.h.3}"
+   ],
+   "explain": "x-тің коэффициенті нөл болса, 0 = {Z.B.q} шығады, бұл мүмкін емес. Сондықтан {Z.B.v} = {Z.B.x}."
+  },
+  {
+   "type": "number",
+   "text": "{Z.C.v} әрпінің қандай мәнінде {Z.C.e} теңдеуінің түбірі кез келген сан болады?",
+   "fields": [
+    {
+     "answer": "Z.C.a"
+    }
+   ],
+   "explain": "Жақшаны ашамыз: екі жақта да {Z.C.k}x бар. Бос мүшелер тең болуы керек: {Z.C.v} = {Z.C.k} · {Z.C.s} = {Z.C.a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.C.s",
+     "msg": "Жақшаны ашқанда көбейткішті екінші мүшеге де көбейт."
+    },
+    {
+     "field": 0,
+     "answer": "Z.C.sum",
+     "msg": "Қосудың орнына көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{Z.D.v} әрпінің қандай мәнінде {Z.D.e} теңдеуінің түбірі болмайды?",
+   "fields": [
+    {
+     "answer": "Z.D.a"
+    }
+   ],
+   "explain": "x-тің коэффициенттері тең болса, {Z.D.w} = {Z.D.t} шығады, бұл дұрыс емес. Сондықтан {Z.D.v} = {Z.D.d}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.D.w",
+     "msg": "Бос мүшені емес, x-тің коэффициенттерін теңестір."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{Z.E.v} әрпінің қандай мәнінде {Z.E.e} теңдеуінің шешімі болмайды?",
+   "fields": [
+    {
+     "answer": "Z.E.a"
+    }
+   ],
+   "explain": "x-тің коэффициенттері тең болуы керек: {Z.E.l}{Z.E.v} = {Z.E.r}, сонда {Z.E.v} = {Z.E.a}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.E.r",
+     "msg": "x-тің алдындағы санға бөлу керек."
+    }
+   ]
+  }
+ ]
+}

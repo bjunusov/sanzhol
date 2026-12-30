@@ -1,0 +1,167 @@
+{
+ "id": "ub04-2",
+ "title": "Таразы суреті бойынша теңдеу құру",
+ "source": "Арифметика, теңдеулер",
+ "params": {},
+ "derive": {
+  "ri": "(a, b) => a + Math.floor(Math.random() * (b - a + 1))",
+  "pk": "(l) => l[Math.floor(Math.random() * l.length)]",
+  "nz": "(a, b) => { let v = 0; while (!v) v = ri(a, b); return v; }",
+  "gc": "(a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }",
+  "lc": "(...l) => l.reduce((a, b) => (a * b) / gc(a, b), 1)",
+  "rat": "(v) => { if (!Number.isFinite(v)) return null; for (let d = 1; d <= 2000; d++) { const n = Math.round(v * d); if (Math.abs(v * d - n) < 1e-7) return [n, d]; } return null; }",
+  "FR": "(v) => { const [n, d] = rat(v); const s = n < 0 ? '−' : ''; const m = Math.abs(n); if (d === 1) return s + m; const w = Math.floor(m / d); return s + (w ? w : '') + '(' + (m % d) + '/' + d + ')'; }",
+  "DC": "(v) => (v < 0 ? '−' : '') + String(Math.round(Math.abs(v) * 1e6) / 1e6).replace('.', ',')",
+  "clean": "(v, k) => Math.abs(v * (k || 10) - Math.round(v * (k || 10))) < 1e-7",
+  "sum": "(parts, f) => { let s = ''; for (const [c, v] of parts) { if (Math.abs(c) < 1e-9) continue; const a = Math.abs(c); const b = (v && Math.abs(a - 1) < 1e-9) ? '' : (f || FR)(a); s += (s === '' ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ')) + b + v; } return s || '0'; }",
+  "lin": "(a, b, v) => (a < 0 && b > 0) ? sum([[b, ''], [a, v || 'x']]) : sum([[a, v || 'x'], [b, '']])",
+  "opts": "(x, mist, f) => {\n  f = f || FR; const right = f(x); const lim = Math.max(20, 4 * Math.abs(x));\n  const ok = (v) => { const r = rat(v); return r && r[1] <= 400 && Math.abs(v) <= lim && !(f === DC && !clean(v, 1000)); };\n  const q = rat(x)[1]; const isInt = q === 1;\n  const step = isInt ? 1 : 1 / q;\n  const fill = [-x, x + 1, x - 1, x + 2, x - 2, x * 2, x / 2, x + step, x - step, -x + step, -x - 1, x + 3, x - 3, x + 0.5, x - 0.5];\n  const seen = new Set([right]); const pool = [];\n  const add = (v, h, w) => { if (!ok(v)) return; const s = f(v); if (seen.has(s) || (x > 0 && v === 0)) return; seen.add(s); pool.push({ v, s, h: h || '', w }); };\n  for (const [v, h] of mist) add(v, h, Math.random());\n  for (const v of fill) add(v, '', 1 + Math.random());\n  let best = null;\n  for (let t = 0; t < 60; t++) {\n    const k = ri(0, 3);\n    const lo = pool.filter((p) => p.v < x), hi = pool.filter((p) => p.v > x);\n    const jit = (l) => l.map((p) => [p.w + Math.random() * 0.8, p]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);\n    let ch = jit(lo).slice(0, k).concat(jit(hi).slice(0, 3 - k));\n    if (ch.length < 3) ch = ch.concat(jit(pool.filter((p) => !ch.includes(p))).slice(0, 3 - ch.length));\n    best = ch;\n    if (ch.some((p) => (p.v < 0) === (x < 0)) && ch.some((p) => (rat(p.v)[1] === 1) === isInt)) break;\n  }\n  return { o0: right, o1: best[0].s, o2: best[1].s, o3: best[2].s, h1: best[0].h, h2: best[1].h, h3: best[2].h };\n}",
+  "sopts": "(right, wrong) => { const seen = new Set([right]); const l = []; for (const [s, h] of wrong) { if (!seen.has(s)) { seen.add(s); l.push([s, h]); } } if (l.length < 3) return null; const c = l.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((p) => p[1]).slice(0, 3); return { o0: right, o1: c[0][0], o2: c[1][0], o3: c[2][0], h1: c[0][1], h2: c[1][1], h3: c[2][1] }; }",
+  "mk": "(it, eq, wrong, left, R, x, part, n, w) => {\n  const o = sopts(eq, wrong);\n  const a = Math.random() < 0.5 && R >= 4 ? ri(1, R - 1) : 0;\n  const weights = a ? a + ' келілік және ' + (R - a) + ' келілік екі гір тасы' : R + ' келілік гір тасы';\n  return Object.assign(o, { item: it[0], gen: it[4], left, right: weights, eq, x, R, lab: (part === 'үштен бір' ? '(1/3) ' : part === 'төрттен бір' ? '(1/4) ' : part + ' ') + it[0], w: w + ' кг', rl: a ? a + ' кг + ' + (R - a) + ' кг' : R + ' кг' });\n}",
+  "build": "() => {\n  const items = [['қарбыз', 'Қарбыз', 4, 10, 'қарбыздың'], ['қауын', 'Қауын', 2, 7, 'қауынның'], ['асқабақ', 'Асқабақ', 3, 9, 'асқабақтың'], ['бөлке нан', 'Бөлке нан', 1, 2, 'бөлке нанның'], ['дөңгелек ірімшік', 'Ірімшік', 2, 6, 'дөңгелек ірімшіктің'], ['қырыққабат', 'Қырыққабат', 2, 5, 'қырыққабаттың']];\n  const share = { 2: 'жарты', 3: 'үштен бір', 4: 'төрттен бір' };\n  for (;;) {\n    const it = pk(items); const kind = pk(['part', 'part', 'many']);\n    const x = ri(it[2], it[3]);\n    let left, leftW, R, eq, wrong;\n    const w = ri(1, 5);\n    if (kind === 'part') {\n      const n = it[0] === 'бөлке нан' || it[0] === 'дөңгелек ірімшік' ? pk([2, 4]) : pk([2, 2, 3, 4]);\n      const xx = n * ri(1, 3); if (xx < it[2] || xx > it[3]) continue;\n      R = xx / n + w;\n      eq = 'x : ' + n + ' + ' + w + ' = ' + R;\n      left = (n === 2 ? 'жарты ' + it[0] : it[4] + ' ' + share[n] + ' бөлігі') + ' мен ' + w + ' келілік гір тасы';\n      wrong = [['x + ' + w + ' = ' + R, 'Таразыда бүтін зат емес, оның бір бөлігі ғана тұр.'], ['x : ' + n + ' − ' + w + ' = ' + R, 'Бір табадағы массалар қосылады.'], ['x : ' + n + ' = ' + R + ' + ' + w, 'Гір тасы қай табада тұрғанын тексер.'], [n + 'x + ' + w + ' = ' + R, 'Бөлікті табу үшін көбейтпейді, бөледі.'], ['x : ' + n + ' + ' + R + ' = ' + w, 'Екі табаның орнын шатастырма.']];\n      return mk(it, eq, wrong, left, R, xx, share[n], 1, w);\n    }\n    const n = pk([2, 3, 4]); R = n * x + w; if (R > 20) continue;\n    eq = n + 'x + ' + w + ' = ' + R;\n    left = n + ' бірдей ' + it[0] + ' мен ' + w + ' келілік гір тасы';\n    wrong = [['x + ' + w + ' = ' + R, 'Таразыда неше бірдей зат тұрғанын есепке ал.'], [n + 'x − ' + w + ' = ' + R, 'Бір табадағы массалар қосылады.'], [n + 'x = ' + R + ' + ' + w, 'Гір тасы қай табада тұрғанын тексер.'], ['x : ' + n + ' + ' + w + ' = ' + R, 'Бірнеше бірдей заттың массасы көбейту арқылы табылады.'], [n + '(x + ' + w + ') = ' + R, 'Гір тасы біреу ғана.']];\n    return mk(it, eq, wrong, left, R, x, String(n), n, w);\n  }\n}",
+  "back": "() => { const Q = build(); const d = (e) => { let m = e.match(/^x : (\\d) \\+ (\\d+) = (\\d+)$/); if (m) return { n: +m[1], part: true, w: +m[2], R: +m[3] }; m = e.match(/^(\\d)x \\+ (\\d+) = (\\d+)$/); return { n: +m[1], part: false, w: +m[2], R: +m[3] }; };\n  const p = d(Q.eq); const sh = { 2: 'жарты', 3: 'үштен бір', 4: 'төрттен бір' };\n  const t = (part, n, w, R) => 'Сол табада ' + (part ? (n === 2 ? 'жарты ' + Q.item : Q.gen + ' ' + sh[n] + ' бөлігі') : (n > 1 ? n + ' бірдей ' : 'бір ') + Q.item) + ' мен ' + w + ' келі, оң табада ' + R + ' келі';\n  const other = p.n === 2 ? 3 : 2;\n  const o = sopts(t(p.part, p.n, p.w, p.R), [[t(false, 1, p.w, p.R), 'Теңдеудегі x санмен қалай байланысқанын тексер.'], [t(!p.part, p.n, p.w, p.R), 'Бөлу мен көбейтуді ажырат.'], [t(p.part, p.n, p.R, p.w), 'Теңдіктің екі жағы таразының екі табасына сәйкес келеді.'], [t(p.part, other, p.w, p.R), 'Теңдеудегі санды тексер.']]);\n  const mean = p.part ? 'x : ' + p.n + ' — ' + Q.gen + ' ' + sh[p.n] + ' бөлігінің массасы' : p.n + 'x — ' + p.n + ' бірдей ' + Q.gen + ' массасы';\n  return Object.assign(o, { eq: Q.eq, item: Q.item, gen: Q.gen, mean, w: p.w, R: p.R });\n}",
+  "P": "build()",
+  "B": "back()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Таразы тепе-теңдікте тұр. Сол табасында {P.left} бар, ал оң табасында {P.right} тұр. Бір {P.item} массасы x келі. Таразыға сәйкес теңдеу қайсы?",
+   "options": [
+    "{P.o0}",
+    "{P.o1}",
+    "{P.o2}",
+    "{P.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{P.h1}",
+    "{P.h2}",
+    "{P.h3}"
+   ],
+   "explain": "Тепе-теңдікте екі табадағы массалар тең, сондықтан {P.eq}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Тепе-теңдікте тұрған екі табалы таразы",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       -10,
+       3
+      ],
+      "to": [
+       10,
+       3
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        3
+       ],
+       [
+        -1.5,
+        0
+       ],
+       [
+        1.5,
+        0
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -10,
+       3
+      ],
+      "to": [
+       -10,
+       4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       3
+      ],
+      "to": [
+       10,
+       4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -17,
+       4
+      ],
+      "to": [
+       -3,
+       4
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       3,
+       4
+      ],
+      "to": [
+       17,
+       4
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -10,
+       9
+      ],
+      "text": "{P.lab}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -10,
+       6
+      ],
+      "text": "+ {P.w}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       6
+      ],
+      "text": "{P.rl}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{B.eq} теңдеуіне сәйкес келетін таразыны таңдаңыз. Мұндағы x — бір {B.item} массасы (келі).",
+   "options": [
+    "{B.o0}",
+    "{B.o1}",
+    "{B.o2}",
+    "{B.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h1}",
+    "{B.h2}",
+    "{B.h3}"
+   ],
+   "explain": "Мұндағы x — бір {B.gen} массасы, ал {B.mean}. Сол табада осы масса мен {B.w} келі гір тасы, оң табада {B.R} келі тұр: {B.o0}."
+  }
+ ]
+}

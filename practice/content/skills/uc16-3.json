@@ -1,0 +1,85 @@
+{
+ "id": "uc16-3",
+ "title": "Теңдіктен белгісізді не қатынасты табу",
+ "source": "uc16-3 (Теңдіктен белгісізді не қатынасты табу)",
+ "params": {},
+ "derive": {
+  "A": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const x=ri(4,30);const sq=x*x;const ds=[];for(let b=2;b<x;b++)if(sq%b===0&&sq/b<=150)ds.push(b);if(!ds.length)return null;const b=pk(ds),a=sq/b;return {ans:x,a,b,sq,m0:sq,g0:'Бұл x² мәні. Енді квадраты осыған тең санды тап.',m1:a+b,g1:'Пропорцияның айқас мүшелерін көбейт.',m2:sq/2,g2:'x² мәнін екіге бөлмейді, квадрат түбірін табады.'}};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "B": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const x=ri(3,25);return {ans:x,a:x*x,m0:x*x/2,g0:'x·x көбейтіндісі 2x емес.',m1:x*x,g1:'x·x = бөлім болатын санды тап.',m2:x*x/4,g2:'Айқас көбейтіп, x² мәнін тап.'}};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "C": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const FR=[[1,2],[2,3],[3,2],[4,3],[3,4],[5,2],[2,5],[5,4],[4,5]];const p=pk([0.5,1.5,2,2.5,3,4,0.6,1.2]);const f=pk(FR);const q=pk([2,3,4,5,6,8,9,10,12]);const d=pk([[10,3],[5,2],[5,3],[4,3],[3,2],[2,3],[3,4],[7,2],[7,3]]);const c1=mul(Q(Math.round(p*10),10),f);const c2=dvd([q,1],d);const rt=dvd(c2,c1);if(rt[1]>40||rt[0]>60||rt[0]===rt[1])return null;\n   const bad=[[dvd(c1,c2),'a мен b орындарын шатастырма: a = b·(сан).'],[dvd(mul([q,1],d),c1),'Бөлшекке бөлгенде кері санға көбейтеді.'],[dvd(c2,Q(Math.round(p*10),10)),'Сол жақтағы екі көбейткішті де ескер.'],[dvd(c2,dvd(Q(Math.round(p*10),10),f)),'Сол жақта көбейту амалы тұр.'],[mul(c1,c2),'Екі жақты a-ның коэффициентіне бөл.']];const val=x=>x[0]/x[1];\n   const r=tx([mx(rt),val(rt)],bad.filter(z=>z[0][1]<=200&&z[0][0]<=400).map(z=>[mx(z[0]),val(z[0]),z[1]]));if(!r)return null;r.e=D(p)+'a·('+f[0]+'/'+f[1]+') = '+q+'b:'+mx(d);r.c1=mx(c1);r.c2=mx(c2);return r};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "(x/{A.a}) = ({A.b}/x) болса, x-тің оң мәнін тап.",
+   "fields": [
+    {
+     "answer": "A.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "A.m0",
+     "msg": "{A.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "A.m1",
+     "msg": "{A.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "A.m2",
+     "msg": "{A.g2}"
+    }
+   ],
+   "explain": "Айқас көбейтеміз: x·x = {A.a}·{A.b} = {A.sq}, сондықтан x = {A.ans}."
+  },
+  {
+   "type": "number",
+   "text": "(x/{B.a}) бөлшегін қысқартқанда (1/x) бөлшегі шықты. x-тің оң мәнін тап.",
+   "fields": [
+    {
+     "answer": "B.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "B.m0",
+     "msg": "{B.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "B.m1",
+     "msg": "{B.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "B.m2",
+     "msg": "{B.g2}"
+    }
+   ],
+   "explain": "(x/{B.a}) = (1/x), сондықтан x² = {B.a}, x = {B.ans}."
+  },
+  {
+   "type": "text",
+   "text": "{C.e} болса, (a/b) мәні нешеге тең?",
+   "options": [
+    "{C.o0}",
+    "{C.o1}",
+    "{C.o2}",
+    "{C.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{C.h1}",
+    "{C.h2}",
+    "{C.h3}"
+   ],
+   "explain": "Сол жағы: a-ның коэффициенті {C.c1}. Оң жағы: b-ның коэффициенті {C.c2}. Сонда a : b = {C.c2} : {C.c1} = {C.o0}."
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+  "id": "uf04-2",
+  "title": "Көбейту заңдылығымен құралған тізбектің мүшесін табу",
+  "source": "uf04-2 (Көбейту заңдылығымен құралған тізбектің мүшесін табу)",
+  "params": {
+    "a": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "r": {
+      "pick": [
+        2,
+        3
+      ]
+    },
+    "c": {
+      "pick": [
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "p": {
+      "pick": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "s": {
+      "int": [
+        1,
+        15
+      ]
+    },
+    "b": {
+      "int": [
+        1,
+        15
+      ]
+    },
+    "q": {
+      "int": [
+        2,
+        5
+      ]
+    }
+  },
+  "where": [
+    "a*r+c>a",
+    "(a*r+c)*r+c>a*r+c",
+    "(()=>{const H=(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})();const t=(()=>{const z=[a];while(z.length<5)z.push(z[z.length-1]*r+c);return z})();const x=t[3];const sg=c<0?'− '+(-c):'+ '+c;return (H.g(s,p[1])==1)})()"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "t": "(()=>{const z=[a];while(z.length<5)z.push(z[z.length-1]*r+c);return z})()",
+    "L": "[t[0],t[1],t[2],'x',t[4]].join(', ')",
+    "x": "t[3]",
+    "N4": "t.slice(0,4).join(', ')",
+    "x5": "t[4]",
+    "sg": "c<0?'− '+(-c):'+ '+c",
+    "G2": "[0,1,2,3].map(i=>H.fr(s*Math.pow(p[0],i+1),Math.pow(p[1],i+1))).join('; ')",
+    "o1": "H.fr(s*Math.pow(p[0],5),Math.pow(p[1],5))",
+    "o2": "H.fr(s*Math.pow(p[0],6),Math.pow(p[1],6))",
+    "o3": "H.fr(s*Math.pow(p[0],4)+p[0],Math.pow(p[1],4)+p[1])",
+    "o4": "H.fr(s*Math.pow(p[0],4)*2,Math.pow(p[1],5))",
+    "xn": "b*Math.pow(q,4)",
+    "GL": "[0,1,2,3].map(i=>b*Math.pow(q,i)).join(', ')",
+    "p0": "p[0]",
+    "p1": "p[1]",
+    "op": "c<0?(-c)+' санын азайту':c+' санын қосу'",
+    "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "W0": "BK(x,[[t[2]+(t[2]-t[1]),\"Айырма тұрақты емес, көбейту заңдылығын іздеңіз.\"],[(t[2]+t[4])/2,\"Арифметикалық орта алуға болмайды.\"],[x-c,\"Көбейткеннен кейін тағы бір амал бар.\"],[x+c,\"\"],[x+r,\"\"],[2*t[2]-t[1]+r,\"\"]],r)",
+    "W2": "(()=>{const A=s,P=p[0],Q=p[1],n4=A*P**4,d4=Q**4,n5=A*P**5,d5=Q**5;const key=n5/d5;const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const seen=[H.fr(n5,d5)],lo=[],hi=[];const M='Алымын да, бөлімін де заңдылықпен тексеріңіз.';const take=l=>{for(const [n,d,h] of sh(l)){if(!(n>0&&d>0))continue;const t=H.fr(n,d);if(seen.includes(t))continue;seen.push(t);(n/d<key?lo:hi).push({s:t,h:h})}};take([[A*P**6,Q**6,'Бір мүше артық есептелді.'],[n4+P,d4+Q,'Алымы мен бөліміне сан қоспаймыз, көбейтеміз.'],[2*n4,d5,M],[n4*P,d4,'Бөлімін де көбейту керек.'],[n4,d5,'Алымын да көбейту керек.'],[n5,d4,M],[n4,d5*Q,M],[n5*P,d5,M]]);take([[n5+1,d5,M],[n5-1,d5,M],[n5,d5+1,M],[n5,d5-1,M],[2*n5,d5,M],[n5,2*d5,M]]);const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))})()"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "{L} тізбегіндегі x санын табыңыз.",
+      "answer": "x",
+      "distractors": [
+        "W0[0].v",
+        "W0[1].v",
+        "W0[2].v"
+      ],
+      "explain": "Әр мүше алдыңғысын {r} санына көбейтіп, {sg} амалын орындаудан шығады. x = {x}.",
+      "hints": [
+        "{W0.0.h}",
+        "{W0.1.h}",
+        "{W0.2.h}"
+      ]
+    },
+    {
+      "type": "number",
+      "text": "Заңдылықты тауып, келесі санды жазыңыз: {N4}, …",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "x5"
+        }
+      ],
+      "explain": "Заңдылық: алдыңғы мүшені {r} санына көбейтіп, {op}. Келесі мүше: {x5}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "t[3]*r",
+          "msg": "Көбейткеннен кейін тағы бір амал бар."
+        },
+        {
+          "field": 0,
+          "answer": "t[3]+(t[3]-t[2])",
+          "msg": "Айырма тұрақты емес."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Сан қатары берілген: {G2}; x; … . Келесі x санын табыңыз.",
+      "options": [
+        "{o1}",
+        "{W2.0.s}",
+        "{W2.1.s}",
+        "{W2.2.s}"
+      ],
+      "answerIndex": "0",
+      "explain": "Әр мүше алдыңғысын ({p0}/{p1}) санына көбейтуден шығады. x = {o1}.",
+      "hints": [
+        "",
+        "{W2.0.h}",
+        "{W2.1.h}",
+        "{W2.2.h}"
+      ]
+    },
+    {
+      "type": "number",
+      "text": "{GL}, x, … тізбегіндегі x санын табыңыз.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "xn"
+        }
+      ],
+      "explain": "Әр мүше алдыңғысынан {q} есе үлкен. x = {xn}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "b*q*q*q+b*q*q*q-b*q*q",
+          "msg": "Мүшелер бірдей санға артпайды, бірдей есе артады."
+        }
+      ]
+    }
+  ]
+}

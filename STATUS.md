@@ -51,7 +51,7 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 | Бірлескен жұмыс (joint work) | 63 / 64 | 9 sections, 29 families AS01–AS29 (teacher's codes), difficulty 1-5 on every skill (my proposal, teacher to confirm). `AS27.1` not built: its only source question is one damaged character |
 | Бөлшектер 1 | 93 / 93 | 4 sections, subtopics A01–A17, E01–E06, difficulty on every skill |
 | Бөлшектер 2 (есептер) | 104 / 104 | 4 sections, 24 subtopics B01–B24, difficulty on every skill |
-| Арифметика | 154 / 154 | 11 sections, families AF001–AF065 (AF047 file missing in Drive), skill ids `af051-2` etc. From 944 questions |
+| Арифметика | 228 / 228 | 29 sections, families UA01–UF13, skill ids `ua01-1` etc., difficulty 1-5 on every skill (sorter's proposal, teacher to confirm). From 945 questions; replaces the first sorting of 154 skills |
 | Пайыз | 129 / 131 | 11 sections, families P01–P25, ids `p13-4` etc. From 953 questions. `P22.1`, `P22.2` not built: they need pictures that are not in the Word text |
 | Таңбалы сандар | 134 / 134 | 17 sections, families S01–S64 (teacher's own codes), ids `s50-2` etc. From 1011 questions (64 files; the teacher's book was not used, it looks like the same questions) |
 
@@ -415,3 +415,4 @@ deeper version to replace the old one on the site. The old version is kept in `p
 - "sortirovka bolshek 2": sorted, teacher chose to keep the old skills (not built).
 - Ratio and proportion ("sortirovka katinas"): 132 skills replaced by 172 (prefixes OS, OT, OU, OV); old topic in practice/content/archive/ratio-proportion.json.
   Source questions with no correct option (answers are computed): A05-Q24, A06-Q22, A06-Q34, A10-Q9, A10-Q28, A13-Q30, A19-Q81, A20-Q4, N01-Q11, N05-Q9; impossible triangles A12-Q2/Q4/Q5, A14-Q2/Q5/Q6/Q9; A18-Q13 is missing a number. Kazakh wording needs a native check.
+- Arithmetic ("Sortirovka arifmetika"): 154 skills replaced by 228 (prefixes UA, UB, UC, UD, UE, UF); old topic in practice/content/archive/arithmetic.json. Source problems for the teacher are on the "Flagged" sheet of the review Excel. Kazakh needs a native check.

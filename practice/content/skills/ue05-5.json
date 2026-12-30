@@ -1,0 +1,232 @@
+{
+ "id": "ue05-5",
+ "title": "(x±y)/y = k шартынан басқа өрнектің мәнін табу",
+ "source": "ue05-5 ((x±y)/y = k шартынан басқа өрнектің мәнін табу)",
+ "params": {
+  "l": {
+   "pick": [
+    [
+     "x",
+     "y"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    [
+     "m",
+     "n"
+    ],
+    [
+     "p",
+     "q"
+    ]
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "sg": {
+   "pick": [
+    1,
+    -1
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "d": {
+   "pick": [
+    -9,
+    -7,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "f": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "g": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "t": {
+   "pick": [
+    {
+     "n": 1,
+     "d": 2
+    },
+    {
+     "n": 1,
+     "d": 3
+    },
+    {
+     "n": 2,
+     "d": 3
+    },
+    {
+     "n": 1,
+     "d": 4
+    },
+    {
+     "n": 3,
+     "d": 4
+    },
+    {
+     "n": 3,
+     "d": 2
+    },
+    {
+     "n": 2,
+     "d": 1
+    },
+    {
+     "n": 3,
+     "d": 1
+    },
+    {
+     "n": 1,
+     "d": 5
+    },
+    {
+     "n": 2,
+     "d": 5
+    },
+    {
+     "n": 4,
+     "d": 5
+    },
+    {
+     "n": 5,
+     "d": 2
+    }
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "mm": {
+   "pick": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "where": [
+  "k-sg*c>0",
+  "k-sg*c+g>0"
+ ],
+ "derive": {
+  "H": "(()=>{\nconst s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst p=x=>x<0?'('+s(x)+')':s(x);\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst frac=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-7)return [n,d]}return [x,1]};\nconst fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d);return sg+(w?w:'')+'('+(n%d)+'/'+d+')'};\nconst f=x=>{const q=frac(x);return fr(q[0],q[1])};\nconst term=x=>Math.abs(x*100-Math.round(x*100))<1e-7;\nconst show=x=>term(x)?s(x):f(x);\nconst mix=a=>a.map(v=>[Math.random(),v]).sort((u,v)=>u[0]-v[0]).map(v=>v[1]);\nconst eq=(a,b)=>Math.abs(a-b)<1e-7;\nconst nums=(ans,cands,wrap)=>{const w=wrap||(t=>t);let pool=[];for(const c of cands){if(Number.isFinite(c[0])&&!eq(c[0],ans)&&Math.abs(c[0])<10000&&!pool.some(q=>eq(q[0],c[0])))pool.push(c)}pool=mix(pool);let got=pool.slice(0,3);\nif(pool.length>=3&&Math.random()<0.75){const r=Math.floor(Math.random()*4);const side=(up,n)=>{const a=pool.filter(c=>up?c[0]>ans:c[0]<ans).slice(0,n);for(const st of [1,2,3,4]){if(a.length>=n)break;const v=up?ans+st:ans-st;if((ans>0&&v<=0)||pool.some(c=>eq(c[0],v)))continue;a.push([v,''])}return a};const u=side(true,r),d=side(false,3-r);const both=[...u,...d];got=both.concat(pool.filter(c=>!both.includes(c))).slice(0,3)}\nconst rest=pool.filter(c=>!got.includes(c));\nconst need=t=>{if(!got.some(c=>t(c[0]))){const r=rest.find(c=>t(c[0]));if(r)got[0]=r}};if(ans<0)need(v=>v<0);if(ans>0&&got.every(c=>c[0]<0))need(v=>v>0);\nif(got.length<3)return {o:['x','x','x','x'],h:['','','','']};const all=[ans,...got.map(c=>c[0])];const fm=all.every(term)?s:f;\nreturn {o:all.map(v=>w(fm(v))),h:['',...got.map(c=>c[1]||'')]}};\nconst strs=(ans,cands)=>{let pool=[];for(const c of cands){if(c[0]!==ans&&!pool.some(q=>q[0]===c[0]))pool.push(c)}const got=mix(pool).slice(0,3);while(got.length<3)got.push([ans,'']);return {o:[ans,...got.map(c=>c[0])],h:['',...got.map(c=>c[1]||'')]}};\nconst L=t=>{let o='';for(const [c,y] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(y&&eq(a,1))?y:s(a)+y;o+=o?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return o||'0'};\nconst sg=c=>(c<0?'− ':'+ ')+s(Math.abs(c));\nreturn {s,p,g,fr,f,term,show,nums,strs,L,sg,mix,eq}})()",
+  "tt": "k-sg*c",
+  "A1": "tt+g",
+  "c1": "H.L([[1,l[0]],[sg*c,l[1]]])",
+  "c2": "H.L([[1,l[0]],[g,l[1]]])",
+  "sgc": "H.sg(sg*c)",
+  "c3": "H.L([[f,l[0]],[d,l[1]]])",
+  "sgd": "H.sg(d)",
+  "Q2": "f*tt+d",
+  "Q2S": "H.s(Q2)",
+  "R2": "H.nums(Q2,[[f*k+d,'Шарттан алдымен x : y қатынасын табыңыз.'],[f*(k+sg*c)+d,'Шарттағы санды көшіргенде таңбасы өзгереді.'],[f*tt-d,'Таңбаларды тексеріңіз.'],[f*(tt+d),'Алымындағы әр мүшені бөлімге жеке бөліңіз.'],[-Q2,''],[tt+d,'{x} алдындағы коэффициентті ескеріңіз.'.replace('{x}',l[0])],[f*k-d,'']])",
+  "tv": "t.n/t.d",
+  "tS": "H.fr(t.n,t.d)",
+  "hs": "H.fr(t.n+h*t.d,t.d)",
+  "e1": "(tv+1)/mm",
+  "e2": "1/(tv+1)",
+  "e1S": "H.f(e1)",
+  "e2S": "H.f(e2)",
+  "Q3": "e1-e2",
+  "Q3S": "H.show(Q3)",
+  "R3": "H.nums(Q3,[[e1+e2,'Бөлшектерді азайту керек.'],[e1-(tv+1),'Екінші бөлшекте алымы мен бөлімінің орны басқа.'],[(tv+h+1)/mm-1/(tv+h+1),'Алдымен қатынасты табыңыз.'],[(tv+1)/mm-1/tv,''],[tv/mm-e2,''],[(tv+1)-e2,'Бірінші бөлшектің бөлімін ұмытпаңыз.'],[-Q3,''],[e2,'']])"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "({c1}) : {l.1} = {k} болса, ({c2}) : {l.1} өрнегінің мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "tt+g"
+    }
+   ],
+   "explain": "({c1}) : {l.1} = {l.0} : {l.1} {sgc} = {k}, демек {l.0} : {l.1} = {tt}. Сонда {tt} + {g} = {A1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k+g",
+     "msg": "Шарттан алдымен x : y қатынасын табыңыз."
+    },
+    {
+     "field": 0,
+     "answer": "k-sg*c+g",
+     "msg": "Шарттағы санды көшіргенде таңбасы өзгереді."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Егер ({c1}) : {l.1} = {k} болса, ({c3}) : {l.1} өрнегі нешеге тең?",
+   "options": [
+    "{R2.o.0}",
+    "{R2.o.1}",
+    "{R2.o.2}",
+    "{R2.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R2.h.0}",
+    "{R2.h.1}",
+    "{R2.h.2}",
+    "{R2.h.3}"
+   ],
+   "explain": "{l.0} : {l.1} = {tt}. Сонда {f}·{tt} {sgd} = {Q2S}."
+  },
+  {
+   "type": "text",
+   "text": "{l.0} : {l.1} + {h} = {hs} болса, ({l.0} + {l.1}) : ({mm}{l.1}) − {l.1} : ({l.0} + {l.1}) өрнегінің мәнін табыңыз.",
+   "options": [
+    "{R3.o.0}",
+    "{R3.o.1}",
+    "{R3.o.2}",
+    "{R3.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R3.h.0}",
+    "{R3.h.1}",
+    "{R3.h.2}",
+    "{R3.h.3}"
+   ],
+   "explain": "{l.0} : {l.1} = {hs} − {h} = {tS}. Бірінші бөлік: ({tS} + 1) : {mm} = {e1S}. Екінші бөлік: 1 : ({tS} + 1) = {e2S}. Айырмасы: {Q3S}."
+  }
+ ]
+}

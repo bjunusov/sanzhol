@@ -1,0 +1,160 @@
+{
+  "id": "uf03-3",
+  "title": "Бөлшектердің бүтін бөліктерінің арифметикалық ортасын табу",
+  "source": "uf03-3 (Бөлшектердің бүтін бөліктерінің арифметикалық ортасын табу)",
+  "params": {
+    "w1": {
+      "int": [
+        2,
+        19
+      ]
+    },
+    "w2": {
+      "int": [
+        2,
+        19
+      ]
+    },
+    "w3": {
+      "int": [
+        2,
+        19
+      ]
+    },
+    "d1": {
+      "int": [
+        3,
+        12
+      ]
+    },
+    "d2": {
+      "int": [
+        3,
+        12
+      ]
+    },
+    "d3": {
+      "int": [
+        3,
+        12
+      ]
+    },
+    "r1": {
+      "int": [
+        1,
+        11
+      ]
+    },
+    "r2": {
+      "int": [
+        1,
+        11
+      ]
+    },
+    "r3": {
+      "int": [
+        1,
+        11
+      ]
+    }
+  },
+  "where": [
+    "r1<d1&&r2<d2&&r3<d3",
+    "(()=>{const H=(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})();const a=w1*d1+r1;const b=w2*d2+r2;return (H.g(r1,d1)==1&&H.g(r2,d2)==1&&H.g(r3,d3)==1)})()",
+    "w1!=w2",
+    "d1!=d2",
+    "(w1+w2+w3)%3==0"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "a": "w1*d1+r1",
+    "b": "w2*d2+r2",
+    "c": "w3*d3+r3",
+    "m": "(w1+w2)/2",
+    "m3": "(w1+w2+w3)/3",
+    "sum": "w1+w2+w3",
+    "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "W0": "BK(m,[[w1+w2,\"Қосындыны сандардың санына бөлу керек.\"],[m+1,\"Бүтін бөлікті ажыратқанда дөңгелектемейміз.\"],[m+0.5,\"\"],[m+2,\"\"],[m-0.5,\"\"],[m-1,\"\"],[m-2,\"\"]],0.5)",
+    "W3": "BK(m3,[[w1+w2+w3,\"Қосындыны 3 санына бөлу керек.\"],[m3+1,\"Бүтін бөлікті жоғары қарай дөңгелектемейміз.\"],[m3+2,\"\"],[(w1+w2+w3)/2,\"Сандар саны үшеу.\"],[m3-0.5,\"\"],[m3-1,\"\"],[m3-2,\"\"]],1)"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "({a}/{d1}) және ({b}/{d2}) бұрыс бөлшектерінің бүтін бөліктерінің арифметикалық ортасын табыңыз.",
+      "answer": "m",
+      "distractors": [
+        "W0[0].v",
+        "W0[1].v",
+        "W0[2].v"
+      ],
+      "explain": "Бүтін бөліктері {w1} және {w2}. Ортасы: ({w1} + {w2}) : 2 = {m}.",
+      "hints": [
+        "{W0.0.h}",
+        "{W0.1.h}",
+        "{W0.2.h}"
+      ]
+    },
+    {
+      "type": "number",
+      "text": "{w1}({r1}/{d1}), ({b}/{d2}), ({c}/{d3}) сандарының бүтін бөліктерінің арифметикалық ортасын табыңыз.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "m3"
+        }
+      ],
+      "explain": "Бүтін бөліктері: {w1}, {w2}, {w3}. Қосындысы {w1} + {w2} + {w3} = {sum}, ортасы {sum} : 3 = {m3}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "sum",
+          "msg": "Қосындыны 3 санына бөлу керек."
+        },
+        {
+          "field": 0,
+          "answer": "m3+1",
+          "msg": "Бүтін бөлікті жоғары қарай дөңгелектемейміз."
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "text": "{w1}({r1}/{d1}) аралас саны мен ({b}/{d2}) бұрыс бөлшегінің бүтін бөліктерінің арифметикалық ортасын табыңыз.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "m"
+        }
+      ],
+      "explain": "Бүтін бөліктері {w1} және {w2}. Ортасы: ({w1} + {w2}) : 2 = {m}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "w1+w2",
+          "msg": "Қосындыны сандардың санына бөлу керек."
+        },
+        {
+          "field": 0,
+          "answer": "(w1+w2)/2+1",
+          "msg": "Бүтін бөлікті жоғары қарай дөңгелектемейміз."
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "text": "({a}/{d1}), ({b}/{d2}), ({c}/{d3}) бөлшектерінің бүтін бөліктерінің арифметикалық ортасын табыңыз.",
+      "answer": "m3",
+      "distractors": [
+        "W3[0].v",
+        "W3[1].v",
+        "W3[2].v"
+      ],
+      "explain": "Бүтін бөліктері {w1}, {w2}, {w3}. Ортасы: ({w1} + {w2} + {w3}) : 3 = {m3}.",
+      "hints": [
+        "{W3.0.h}",
+        "{W3.1.h}",
+        "{W3.2.h}"
+      ]
+    }
+  ]
+}

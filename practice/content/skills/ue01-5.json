@@ -1,0 +1,279 @@
+{
+ "id": "ue01-5",
+ "title": "Бөлшек өрнекке теріс не ондық мәнді қою",
+ "source": "ue01-5 (Бөлшек өрнекке теріс не ондық мәнді қою)",
+ "params": {
+  "x": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    8
+   ]
+  },
+  "z": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "c": {
+   "pick": [
+    5,
+    25,
+    2,
+    4,
+    8
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "h": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "pv": {
+   "int": [
+    2,
+    36
+   ]
+  },
+  "e": {
+   "pick": [
+    5,
+    15,
+    25,
+    2,
+    4
+   ]
+  },
+  "p3": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "rr": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    48
+   ]
+  },
+  "u": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "w": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "d": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "v": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "d3": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "m6": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "num3": {
+   "int": [
+    1,
+    6
+   ]
+  }
+ },
+ "where": [
+  "x!=y",
+  "z+x+y!=0",
+  "(pv*1000)%(k*c)==0",
+  "(pv*100)%c==0",
+  "(p3*500)%e==0",
+  "(rr*1000)%e==0",
+  "p3!=2*rr",
+  "(u+2*w)%d==0",
+  "m%(v-1)==0",
+  "m%(v+1)==0",
+  "num3<d3",
+  "((a,b)=>{while(b){[a,b]=[b,a%b]}return a})(num3,d3)==1"
+ ],
+ "derive": {
+  "n": "(x)=>(x<-1e-9?'−':'')+String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "P": "(...t)=>{let s='';for(const [c,l] of t){if(Math.abs(c)<1e-9)continue;const a=n(Math.abs(c));const b=l===''?a:((a==='1'?'':a)+l);s+=s===''?(c<0?'−':'')+b:(c<0?' − ':' + ')+b}return s===''?'0':s}",
+  "g": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}",
+  "FR": "(a,b)=>{const d=g(a,b)||1;const p=Math.abs(a)/d,q=Math.abs(b)/d;return q===1?String(p):'('+p+'/'+q+')'}",
+  "MX": "(a,b)=>{const d=g(a,b)||1;const p=Math.abs(a)/d,q=Math.abs(b)/d;if(q===1)return String(p);const w=Math.floor(p/q);return (w?w:'')+'('+(p%q)+'/'+q+')'}",
+  "Q": "(...t)=>{let s='';for(const [a,b,l] of t){if(a===0)continue;const neg=(a<0)!==(b<0);const m=FR(a,b);const body=l===''?m:((m==='1'?'':m)+l);s+=s===''?(neg?'−':'')+body:(neg?' − ':' + ')+body}return s===''?'0':s}",
+  "num": "z+x+y",
+  "den": "x-y",
+  "a1": "(den<0?'−':'')+MX(num,den)",
+  "e1m": "'(z − x − y) : (y − x)'",
+  "R2": "pv*(k-1)*10/(k*c)",
+  "Xs": "n(c/10)",
+  "R2s": "n(R2)",
+  "cv": "n(e/10)",
+  "h1": "p3*5/e",
+  "h2": "rr*10/e",
+  "V3": "h2-h1",
+  "r3s": "n(V3)",
+  "F": "(u+2*w)/d",
+  "G": "m/(v-1)",
+  "T": "F+G",
+  "N6": "d3*m6",
+  "D3": "m6",
+  "top": "num3*m6",
+  "o5_0": "'(x − '+top+') : '+N6",
+  "o5_1": "'(x − '+num3+') : '+(N6-d3)",
+  "o5_2": "'(x − '+(top*d3)+') : '+N6",
+  "o5_3": "'(x − '+num3+') : '+N6",
+  "RK": "(ans,cands,fmt,must)=>{const f=fmt||n,eq=(a,b)=>Math.abs(a-b)<1e-7,A=Math.abs(ans);let pool=[];const add=(v,h,x)=>{if(Number.isFinite(v)&&Math.abs(v)<10000&&!eq(v,ans)&&!pool.some(c=>eq(c.v,v)))pool.push({v:v,h:h,x:x})};for(const c of cands)add(c[0],c[1],0);const cnt=t=>pool.filter(c=>t(c.v)).length;const sg=ans<0?-1:1;for(let k=1;k<=4&&cnt(v=>v>ans)<3;k++)add(ans+k,'',1);for(let k=1;k<=4&&cnt(v=>v<ans)<3;k++)add(ans-k,'',1);for(let k=1;k<=6&&cnt(v=>Math.abs(v)<A-1e-7)<3;k++){if(k<A){add(ans-sg*k,'',1);add(-(ans-sg*k),'',1)}}const cells={};for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++)for(let l=j+1;l<pool.length;l++){const s=[pool[i],pool[j],pool[l]];if(must!==undefined&&!eq(must,ans)&&!s.some(c=>eq(c.v,must)))continue;const vr=s.filter(c=>c.v<ans).length,lo=s.filter(c=>Math.abs(c.v)<A-1e-7).length,tie=s.filter(c=>eq(Math.abs(c.v),A)).length;const nf=s.filter(c=>c.x).length;for(let t=0;t<=tie;t++){const m=cells[vr]||(cells[vr]={});(m[lo+t]||(m[lo+t]=[])).push({s:s,w:1/((tie+1)*Math.pow(1+2*nf,2))})}}const keys=[];for(const a in cells)for(const b in cells[a])keys.push([a,b,1]);for(let it=0;it<12;it++)for(const d of [0,1]){const sum={};for(const c of keys)sum[c[d]]=(sum[c[d]]||0)+c[2];for(const c of keys)c[2]/=sum[c[d]]}let z=Math.random()*keys.reduce((q,c)=>q+c[2],0),cell=keys[keys.length-1];for(const c of keys){z-=c[2];if(z<=0){cell=c;break}}const list=cells[cell[0]][cell[1]];let r=Math.random()*list.reduce((q,e)=>q+e.w,0),got=list[list.length-1].s;for(const e of list){r-=e.w;if(r<=0){got=e.s;break}}return {o:[f(ans),...got.map(c=>f(c.v))],h:['',...got.map(c=>c.h)]}}",
+  "F1": "(v)=>(v<-1e-9?'−':'')+MX(Math.round(Math.abs(v*den)),Math.abs(den))",
+  "R1": "RK(num/den,[[-num/den,'Бөлгіштегі y − x айырмасының таңбасын тексер.'],[(z-x-y)/den,'Теріс санды азайту — оң санды қосу.'],[-(z-x-y)/den,'Әр амалдың таңбасын қайта тексер.'],[(z+x-y)/den,'Теріс санды азайту — оң санды қосу.'],[(z-x+y)/den,'Теріс санды азайту — оң санды қосу.'],[-(z+x-y)/den,'Әр амалдың таңбасын қайта тексер.'],[-(z-x+y)/den,'Әр амалдың таңбасын қайта тексер.']],F1)",
+  "Rb": "RK(-R2,[[R2,'Оң санды теріс санға бөлгенде теріс сан шығады.'],[-pv*(k+1)*10/(k*c),'Екінші бөліндіні азайту керек.'],[pv*(k+1)*10/(k*c),'Әр амалдың таңбасын қайта тексер.'],[-pv*10/c,'Екінші бөліндіні де есепке ал.'],[pv*10/c,'Әр амалдың таңбасын қайта тексер.'],[-pv*10/(k*c),'Бірінші бөліндіні де есепке ал.'],[pv*10/(k*c),'Әр амалдың таңбасын қайта тексер.']])",
+  "Rc": "RK(V3,[[-V3,'c теріс сан, әр бөліндінің таңбасын тексер.'],[h1+h2,'Теріс санды азайту — оң санды қосу.'],[-h1-h2,'Әр амалдың таңбасын қайта тексер.'],[-h1,'Екінші бөліндіні де есепке ал.'],[h2,'Бірінші бөліндіні де есепке ал.'],[h1,'Әр амалдың таңбасын қайта тексер.'],[-h2,'Әр амалдың таңбасын қайта тексер.']])",
+  "Rd": "RK(T,[[F-G,'Мәндерді азайту емес, қосу керек.'],[F+m/(v+1),'x = −1 болғанда бөлгіш '+v+' + (−1) болады.'],[F-m/(v+1),'Әр амалдың таңбасын қайта тексер.'],[F*G,'Мәндерді көбейту емес, қосу керек.'],[F,'Екінші өрнектің мәнін де қос.'],[G,'Бірінші өрнектің мәнін де қос.']])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: (z − x − y) : (y − x), мұндағы x = −{x}, y = −{y}, z = {z}.",
+   "options": [
+    "{R1.o.0}",
+    "{R1.o.1}",
+    "{R1.o.2}",
+    "{R1.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R1.h.0}",
+    "{R1.h.1}",
+    "{R1.h.2}",
+    "{R1.h.3}"
+   ],
+   "explain": "Алымы: {z} + {x} + {y} = {num}. Бөлгіші: −{y} + {x}. Бөліндіні қысқартамыз: {a1}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {pv} : x − {pv} : ({k}x), мұндағы x = −{Xs}.",
+   "options": [
+    "{Rb.o.0}",
+    "{Rb.o.1}",
+    "{Rb.o.2}",
+    "{Rb.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{Rb.h.0}",
+    "{Rb.h.1}",
+    "{Rb.h.2}",
+    "{Rb.h.3}"
+   ],
+   "explain": "x = −{Xs}. Әр бөліндіні бөлек есептеп, таңбасын сақтап азайтамыз: −{R2s}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {p3} : (2c) − {rr} : c, мұндағы c = −{cv}.",
+   "options": [
+    "{Rc.o.0}",
+    "{Rc.o.1}",
+    "{Rc.o.2}",
+    "{Rc.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{Rc.h.0}",
+    "{Rc.h.1}",
+    "{Rc.h.2}",
+    "{Rc.h.3}"
+   ],
+   "explain": "{p3} : (2c) = −{h1}, ал {rr} : c = −{h2}. Теріс санды азайтқанда қосамыз: {r3s}."
+  },
+  {
+   "type": "text",
+   "text": "(({u} + 2x) : {d}) және ({m} : ({v} + x)) өрнектері берілген. Біріншісінің x = {w} болғандағы және екіншісінің x = −1 болғандағы мәндерінің қосындысын табыңыз.",
+   "options": [
+    "{Rd.o.0}",
+    "{Rd.o.1}",
+    "{Rd.o.2}",
+    "{Rd.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{Rd.h.0}",
+    "{Rd.h.1}",
+    "{Rd.h.2}",
+    "{Rd.h.3}"
+   ],
+   "explain": "Бірінші мән: {F}. Екінші мән: {G}. Қосындысы: {T}."
+  },
+  {
+   "type": "text",
+   "text": "Айырманы бір бөлшек (бөлінді) түрінде жазыңыз: x : {N6} − ({num3}/{d3})",
+   "options": [
+    "{o5_0}",
+    "{o5_1}",
+    "{o5_2}",
+    "{o5_3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Бөлімдерді азайтуға болмайды, ортақ бөлімге келтіру керек.",
+    "Қосымша көбейткішті тексер.",
+    "Екінші бөлшектің алымын да қосымша көбейткішке көбейту керек."
+   ],
+   "explain": "Ортақ бөлім — {N6}. Екінші бөлшекті {D3} санына көбейтеміз: ({num3}/{d3}) = {top} : {N6}."
+  }
+ ]
+}

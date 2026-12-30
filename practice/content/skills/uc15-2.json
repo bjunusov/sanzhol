@@ -1,0 +1,67 @@
+{
+ "id": "uc15-2",
+ "title": "Жай бөлшектерді салыстыру",
+ "source": "uc15-2 (Жай бөлшектерді салыстыру)",
+ "params": {},
+ "derive": {
+  "A": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const big=pk([true,false]);const fs=[];for(let i=0;i<4;i++){const d=ri(3,20),n=ri(1,d-1);if(G(n,d)>1)return null;fs.push([n,d])}const v=fs.map(f=>f[0]/f[1]);const s=[...v].sort((a,b)=>a-b);if(s[0]<0.4||s[3]-s[0]>0.4)return null;for(let i=1;i<4;i++)if(s[i]-s[i-1]<0.015)return null;if(new Set(fs.map(f=>f[1])).size<4)return null;const b=v.indexOf(big?s[3]:s[0]);const str=fs.map(f=>fr(f));\n   const bad=str.map((t,i)=>[t,v[i],'Алымын не бөлімін ғана салыстырма: ортақ бөлімге келтір.']).filter((_,i)=>i!==b);const r=tx([str[b],v[b]],bad);if(!r)return null;r.w=big?'үлкен':'кіші';r.list=str.join(', ');r.ex=str.map((t,i)=>t+' ≈ '+D(Math.round(v[i]*1000)/1000)).join('; ');return r};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "B": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const t=pk([1,2,3]);const ks=sh([3,4,5,6,7,8,9,10,11,13,14,15,16,17,19]).slice(0,4);const fs=ks.map(k=>[k,k+t]);if(fs.some(f=>G(f[0],f[1])>1))return null;const big=pk([true,false]);const v=fs.map(f=>f[0]/f[1]);const best=big?Math.max(...v):Math.min(...v);const b=v.indexOf(best);const str=fs.map(f=>fr(f));\n   const r=tx([str[b],v[b]],str.map((s,i)=>[s,v[i],'Әр бөлшектің 1-ге дейін қанша жетпейтінін салыстыр.']).filter((_,i)=>i!==b));if(!r)return null;r.w=big?'үлкен':'кіші';r.list=str.join(', ');r.t=t;return r};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "C": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const over=pk([-1,1]);const bases=sh([11,12,13,14,15,16,17,21,22,23,24,25,26,27,28,31,32,33,34,35,36,37,38,41,42,43,44,45,46]).slice(0,4);const L2=pk([3,4]);const rep=x=>Number(String(x).repeat(L2));const fs=bases.map(x=>[rep(x),2*rep(x)+over]);const big=pk([true,false]);const v=fs.map(f=>f[0]/f[1]);const best=big?Math.max(...v):Math.min(...v);const b=v.indexOf(best);const str=fs.map(f=>'('+f[0]+'/'+f[1]+')');\n   const bad=str.map((s,i)=>[s,'k'+i,'Әр бөлшекті (1/2) санымен салыстырып, айырмасын қара.']).filter((_,i)=>i!==b);const r=tx([str[b],'ok'],bad);if(!r)return null;r.w=big?'үлкен':'кіші';r.rel=over<0?'артық':'кем';return r};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Ең {A.w} бөлшекті тап: {A.list}",
+   "options": [
+    "{A.o0}",
+    "{A.o1}",
+    "{A.o2}",
+    "{A.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h1}",
+    "{A.h2}",
+    "{A.h3}"
+   ],
+   "explain": "Ортақ бөлімге келтіреміз немесе ондық бөлшекке айналдырамыз: {A.ex}."
+  },
+  {
+   "type": "text",
+   "text": "{B.list} бөлшектерінің ішінен ең {B.w} бөлшекті тап.",
+   "options": [
+    "{B.o0}",
+    "{B.o1}",
+    "{B.o2}",
+    "{B.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h1}",
+    "{B.h2}",
+    "{B.h3}"
+   ],
+   "explain": "Әр бөлшектің алымы бөлімінен {B.t}-ге кем. 1-ге дейін жетпейтін бөлік бөлімі үлкен бөлшекте аз, сондықтан ол бөлшек үлкен."
+  },
+  {
+   "type": "text",
+   "text": "Ең {C.w} санды тап.",
+   "options": [
+    "{C.o0}",
+    "{C.o1}",
+    "{C.o2}",
+    "{C.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{C.h1}",
+    "{C.h2}",
+    "{C.h3}"
+   ],
+   "explain": "Әр бөлшек (1/2) санынан сәл {C.rel}. Бөлімі неғұрлым үлкен болса, (1/2) санынан айырмасы соғұрлым аз."
+  }
+ ]
+}

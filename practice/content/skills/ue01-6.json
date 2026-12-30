@@ -1,0 +1,125 @@
+{
+ "id": "ue01-6",
+ "title": "Модулі бар бөлшек өрнекке теріс мәндерді қою",
+ "source": "ue01-6 (Модулі бар бөлшек өрнекке теріс мәндерді қою)",
+ "params": {
+  "a": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "n": {
+   "int": [
+    -12,
+    -3
+   ]
+  },
+  "z": {
+   "int": [
+    -9,
+    -2
+   ]
+  }
+ },
+ "where": [
+  "(a*n)%z==0"
+ ],
+ "derive": {
+  "H": "(()=>{\nconst s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst p=x=>x<0?'('+s(x)+')':s(x);\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst frac=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-7)return [n,d]}return [x,1]};\nconst fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d);return sg+(w?w:'')+'('+(n%d)+'/'+d+')'};\nconst f=x=>{const q=frac(x);return fr(q[0],q[1])};\nconst term=x=>Math.abs(x*100-Math.round(x*100))<1e-7;\nconst show=x=>term(x)?s(x):f(x);\nconst mix=a=>a.map(v=>[Math.random(),v]).sort((u,v)=>u[0]-v[0]).map(v=>v[1]);\nconst eq=(a,b)=>Math.abs(a-b)<1e-7;\nconst nums=(ans,cands,wrap)=>{const w=wrap||(t=>t);let pool=[];for(const c of cands){if(Number.isFinite(c[0])&&!eq(c[0],ans)&&Math.abs(c[0])<10000&&!pool.some(q=>eq(q[0],c[0])))pool.push(c)}pool=mix(pool);let got=pool.slice(0,3);\nif(pool.length>=3&&Math.random()<0.75){const r=Math.floor(Math.random()*4);const side=(up,n)=>{const a=pool.filter(c=>up?c[0]>ans:c[0]<ans).slice(0,n);for(const st of [1,2,3,4]){if(a.length>=n)break;const v=up?ans+st:ans-st;if((ans>0&&v<=0)||pool.some(c=>eq(c[0],v)))continue;a.push([v,''])}return a};const u=side(true,r),d=side(false,3-r);const both=[...u,...d];got=both.concat(pool.filter(c=>!both.includes(c))).slice(0,3)}\nconst rest=pool.filter(c=>!got.includes(c));\nconst need=t=>{if(!got.some(c=>t(c[0]))){const r=rest.find(c=>t(c[0]));if(r)got[0]=r}};if(ans<0)need(v=>v<0);if(ans>0&&got.every(c=>c[0]<0))need(v=>v>0);\nif(got.length<3)return {o:['x','x','x','x'],h:['','','','']};const all=[ans,...got.map(c=>c[0])];const fm=all.every(term)?s:f;\nreturn {o:all.map(v=>w(fm(v))),h:['',...got.map(c=>c[1]||'')]}};\nconst strs=(ans,cands)=>{let pool=[];for(const c of cands){if(c[0]!==ans&&!pool.some(q=>q[0]===c[0]))pool.push(c)}const got=mix(pool).slice(0,3);while(got.length<3)got.push([ans,'']);return {o:[ans,...got.map(c=>c[0])],h:['',...got.map(c=>c[1]||'')]}};\nconst L=t=>{let o='';for(const [c,y] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(y&&eq(a,1))?y:s(a)+y;o+=o?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return o||'0'};\nconst sg=c=>(c<0?'− ':'+ ')+s(Math.abs(c));\nreturn {s,p,g,fr,f,term,show,nums,strs,L,sg,mix,eq}})()",
+  "nS": "H.s(n)",
+  "zS": "H.s(z)",
+  "az": "Math.abs(z)",
+  "an": "Math.abs(n)",
+  "top": "H.s(a*n+Math.abs(z))",
+  "q": "(a*n+Math.abs(z))/z",
+  "bn": "-b*n",
+  "V": "q-b*n"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Есептеңіз: ({a}n + |z|) : z − {b}n, мұндағы n = {nS}, z = {zS}.",
+   "answer": "V",
+   "distractors": [
+    "V+2",
+    "V+1",
+    "q-b*n*(-1)",
+    "a*n/z-b*n",
+    "V-2*a*n/z",
+    "V-1",
+    "a*n+1-b*n",
+    "V+10",
+    "V-10",
+    "V+2*b*n+2*q",
+    "V+2*q",
+    "-b*n+1"
+   ],
+   "hints": [
+    "|z| оң сан, ал z теріс сан, сондықтан |z| : z = −1.",
+    "|z| оң сан, ал z теріс сан, сондықтан |z| : z = −1.",
+    "n теріс сан: соңғы мүшенің таңбасын тексеріңіз.",
+    "|z| : z бөлігін ұмытпаңыз.",
+    "Теріс санды теріс санға бөлгенде нәтиже оң болады.",
+    "",
+    "Алдымен бөлуді дұрыс орындаңыз: n-ді z-ке де бөлу керек.",
+    "",
+    "",
+    "",
+    "Теріс санды теріс санға бөлгенде нәтиже оң болады.",
+    ""
+   ],
+   "explain": "|z| = {az}. Алымы: {a}·({nS}) + {az} = {top}. Бөлеміз: {top} : ({zS}) = {q}. Содан соң {q} − {b}·({nS}) = {q} + {bn} = {V}."
+  },
+  {
+   "type": "number",
+   "text": "({a}n + |z|) : z − {b}n өрнегінің мәнін табыңыз: n = {nS}, z = {zS}.",
+   "fields": [
+    {
+     "answer": "V"
+    }
+   ],
+   "explain": "|z| = {az}. Алымы: {a}·({nS}) + {az} = {top}. Бөлеміз: {top} : ({zS}) = {q}. Содан соң {q} − {b}·({nS}) = {q} + {bn} = {V}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V+2",
+     "msg": "|z| оң сан, ал z теріс сан, сондықтан |z| : z = −1."
+    },
+    {
+     "field": 0,
+     "answer": "a*n/z-b*n",
+     "msg": "|z| : z бөлігін ұмытпаңыз."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Өрнектің мәні неге тең: {b}·|n| + (|z| + {a}n) : z, егер n = {nS}, z = {zS} болса?",
+   "fields": [
+    {
+     "answer": "V"
+    }
+   ],
+   "explain": "|n| = {an}, |z| = {az}. {b}·{an} = {bn}, ал ({az} + {a}·({nS})) : ({zS}) = {q}. Қосындысы: {V}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "V+2",
+     "msg": "|z| оң сан, ал z теріс сан, сондықтан |z| : z = −1."
+    },
+    {
+     "field": 0,
+     "answer": "q-bn",
+     "msg": "|n| модулі оң сан."
+    }
+   ]
+  }
+ ]
+}

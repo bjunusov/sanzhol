@@ -1,0 +1,90 @@
+{
+ "id": "ub16-3",
+ "title": "Теңсіздікті шешіп, бүтін не натурал шешімдерін табу",
+ "source": "ub16-3 (Теңсіздікті шешіп, бүтін не натурал шешімдерін табу)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const BAL=(x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const UN=(c,l,step)=>BAL(c,l,N,{step:step||1,lim:40,ok:(v)=>Math.abs(v*100-Math.round(v*100))<1e-7});  let A;do{const a=R(20,95),b=R(5,45),c=R(10,89),d=R(10,69);const df=a-d,sm=b+c;if(df<5)continue;const n=Math.floor(sm/df);if(n<2||n>12)continue; A={e:N(a/10)+'x − '+N(b/10)+' ≤ '+N(c/10)+' + '+T([[d/10,'x']]),df:T([[df/10,'x']]),sm:N(sm/10),n,ans:n*(n+1)/2,T:sm%df===0?'x ≤ '+n:'x ≤ '+FR(sm,df),less:n*(n-1)/2,more:(n+1)*(n+2)/2}}while(!A); let Bq;do{const u=R(2,9),a=R(1,4),c=R(3,8),b=R(10,89),d=R(120,329);const am=c-a,rhs=d-10*u-b;if(am<1||rhs<=0)continue;const n=Math.ceil(rhs/(10*am))-1;if(n<2||n>9)continue; Bq={e:'−'+u+' − (−'+(a===1?'':a)+'x + '+N(b/10)+') > '+c+'x − '+N(d/10),u,a:T([[a,'x']]),b:N(b/10),c:T([[c,'x']]),d:N(d/10),am:T([[am,'x']]),rhs:N(rhs/10),T:FR(rhs,10*am),n,ans:n*(n+1)/2,incl:(n+1)*(n+2)/2,less:n*(n-1)/2}}while(!Bq); let C;do{const A_=R(3,12),m=R(2,5),q=R(1,4),p=m+q,k=R(1,8),H=R(2,12);if(m<2)continue;const L1=(k-A_)/(m-1),Lo=Math.ceil(L1),Hi=Math.floor((H+k)/m);if(Lo>Hi||Lo===0||Hi===0||Hi-Lo>9)continue;const v=Lo*Hi; C={e:'x − '+A_+' ≤ '+p+'x − ('+k+' + '+T([[q,'x']])+') ≤ '+H,mid:T([[m,'x'],[-k,'']]),m1:T([[m-1,'x']]),m:T([[m,'x']]),ka:N(k-A_),hk:H+k,lw:FR(k-A_,m-1),up:FR(H+k,m),Lo:N(Lo),Hi:N(Hi),HiP:B(Hi),ans:N(v),u:UN(v,SH([[-v,'Шешімдердің таңбасын тексер.'],[Lo+Hi,'Көбейтудің орнына қосылған.'],[Math.floor(L1)*Hi,'Ең кіші бүтін шешімді табуда шекараны тексер.'],[Lo*Math.ceil((H+k)/m),'Ең үлкен бүтін шешім шекарадан аспауы керек.']]))}}while(!C); return {A,B:Bq,C};})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{Z.A.e} теңсіздігінің натурал шешімдерінің қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "Z.A.ans"
+    }
+   ],
+   "explain": "Белгісіздерді сол жаққа, сандарды оң жаққа жинаймыз: {Z.A.df} ≤ {Z.A.sm}, сонда {Z.A.T}. Натурал шешімдер 1 санынан {Z.A.n} санына дейін, қосындысы {Z.A.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.A.n",
+     "msg": "Ең үлкен шешім емес, барлық натурал шешімдердің қосындысы керек."
+    },
+    {
+     "field": 0,
+     "answer": "Z.A.less",
+     "msg": "Ең үлкен натурал шешім қалып қойған."
+    },
+    {
+     "field": 0,
+     "answer": "Z.A.more",
+     "msg": "Теңсіздікке жатпайтын сан қосылған."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{Z.B.e} теңсіздігінің шешімі болатын натурал сандардың қосындысын табыңыз.",
+   "fields": [
+    {
+     "answer": "Z.B.ans"
+    }
+   ],
+   "explain": "Жақшаның алдында минус тұр, таңбалар өзгереді: −{Z.B.u} + {Z.B.a} − {Z.B.b} > {Z.B.c} − {Z.B.d}. Сонда {Z.B.am} < {Z.B.rhs}, яғни x < {Z.B.T}. Натурал шешімдер 1 санынан {Z.B.n} санына дейін, қосындысы {Z.B.ans}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z.B.n",
+     "msg": "Ең үлкен шешім емес, шешімдердің қосындысы керек."
+    },
+    {
+     "field": 0,
+     "answer": "Z.B.incl",
+     "msg": "Қатаң теңсіздікте шекараны тексер."
+    },
+    {
+     "field": 0,
+     "answer": "Z.B.less",
+     "msg": "Ең үлкен натурал шешім қалып қойған."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "{Z.C.e} қос теңсіздігінің ең кіші және ең үлкен бүтін шешімдерінің көбейтіндісін табыңыз.",
+   "options": [
+    "{Z.C.u.o.0}",
+    "{Z.C.u.o.1}",
+    "{Z.C.u.o.2}",
+    "{Z.C.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.C.u.h.1}",
+    "{Z.C.u.h.2}",
+    "{Z.C.u.h.3}"
+   ],
+   "explain": "Ортасы: {Z.C.mid}. Сол жағынан {Z.C.m1} ≥ {Z.C.ka}, яғни x ≥ {Z.C.lw}. Оң жағынан {Z.C.m} ≤ {Z.C.hk}, яғни x ≤ {Z.C.up}. Ең кіші бүтін шешім {Z.C.Lo}, ең үлкені {Z.C.Hi}. Көбейтіндісі: {Z.C.Lo} · {Z.C.HiP} = {Z.C.ans}."
+  }
+ ]
+}

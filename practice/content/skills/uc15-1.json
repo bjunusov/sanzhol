@@ -1,0 +1,63 @@
+{
+ "id": "uc15-1",
+ "title": "Ондық сандар ішінен ең үлкенін не кішісін табу",
+ "source": "uc15-1 (Ондық сандар ішінен ең үлкенін не кішісін табу)",
+ "params": {},
+ "derive": {
+  "A": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const w=ri(1,9);const [a,b]=sh([0,1,2,3,4,5,6,7,8,9]).slice(0,2);const pats=sh([[0,a,b],[0,a,0,b],[0,0,a,b],[0,a,b,b],[0,0,b,a],[0,a,0,a],[0,b,0,a],[0,0,a]]).slice(0,4);const ns=pats.map(p=>{const s=p.join('');return R(w+Number('0.'+s))});const u=[...new Set(ns)];if(u.length<4)return null;const s=[...u].sort((x,y)=>x-y);const sum=pk([true,true,false]);const f=(x,y)=>R(sum?x+y:x-y);const ans=f(s[3],s[0]);\n   const bad=[[f(s[2],s[0]),'Ең үлкен санды қайта тап: үтірден кейінгі цифрларды разряд бойынша салыстыр.'],[f(s[3],s[1]),'Ең кіші санды қайта тап.'],[f(s[2],s[1]),'Ең үлкен және ең кіші сандарды қайта тап.'],[sum?s[3]-s[0]:s[3]+s[0],'Қандай амал сұралғанын тексер.'],[ans+0.001,'Үтірлерді бірінің астына бірін дәл жаз.'],[ans+0.009,'Разрядтарды дұрыс орналастыр.']];\n   const c=ch(ans,bad);if(!c)return null;c.list=ns.map(D).join('; ');c.op=sum?'қосындысын':'айырмасын';c.mx=D(s[3]);c.mn=D(s[0]);c.sg=sum?'+':'−';c.r=D(ans);return c};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "B": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const tail=pk([0.012345,0.02468,0.0135,0.001234,0.0246]);const base=ri(60,120);const cand=[];for(let k=6;k<=17;k++)for(let m=4;m<=17;m++)if(k!==m&&Math.abs(k*m-base)<=4)cand.push([k,m]);const p=sh(cand).slice(0,4);if(p.length<4||new Set(p.map(x=>x[0])).size<4)return null;const v=p.map(x=>R(x[0]*(x[1]+tail)));if(new Set(v).size<4)return null;const big=pk([true,false]);const best=big?Math.max(...v):Math.min(...v);const bi=v.indexOf(best);const s=p.map(x=>x[0]+'·'+D(R(x[1]+tail)));\n   const bad=s.map((t,i)=>[t,v[i],'Бүтін бөліктерін көбейтіп, содан кейін ондық бөлігінің үлесін де қос.']).filter((_,i)=>i!==bi);const r=tx([s[bi],best],bad);if(!r)return null;r.w=big?'үлкен':'кіші';r.ex=s.map((t,i)=>t+' = '+D(v[i])).join('; ');return r};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "C": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const DEC=()=>{const t=pk([1,2]);return t===1?ri(1,49)/10:ri(5,495)/100};const MX=()=>{const w=ri(1,4),d=pk([2,4,5,8]);const n=ri(1,d-1);if(G(n,d)>1)return null;return [R(w+n/d),w+'('+n+'/'+d+')']};const m1=MX(),m2=MX();if(!m1||!m2)return null;const x=DEC(),y=DEC();const items=[m1,m2,[x,D(x)],[y,D(y)]];const v=items.map(i=>i[0]);if(new Set(v).size<4)return null;const s=[...v].sort((a,b)=>a-b);const ans=R(s[3]-s[0]);if(ans<1)return null;\n   const c=ch(ans,[[s[3]-s[1],'Ең кіші санды дұрыс тап.'],[s[2]-s[0],'Ең үлкен санды дұрыс тап.'],[s[3]+s[0],'Ауытқу — айырма, қосынды емес.'],[ans+0.1,'Жай бөлшекті ондық бөлшекке дұрыс айналдыр.'],[ans-0.05,'Үтірлерді бірінің астына бірін дәл жаз.'],[ans+0.25,'Есептеуді тексер.']]);if(!c)return null;c.list=sh(items).map(i=>i[1]).join('; ');c.mx=D(s[3]);c.mn=D(s[0]);c.r=D(ans);return c};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "{A.list} сандары берілген. Ең үлкен сан мен ең кіші санның {A.op} тап.",
+   "answer": "A.ans",
+   "distractors": [
+    "A.d0",
+    "A.d1",
+    "A.d2"
+   ],
+   "hints": [
+    "{A.h0}",
+    "{A.h1}",
+    "{A.h2}"
+   ],
+   "explain": "Ең үлкені {A.mx}, ең кішісі {A.mn}. {A.mx} {A.sg} {A.mn} = {A.r}."
+  },
+  {
+   "type": "text",
+   "text": "Мәні ең {B.w} өрнек қайсы?",
+   "options": [
+    "{B.o0}",
+    "{B.o1}",
+    "{B.o2}",
+    "{B.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h1}",
+    "{B.h2}",
+    "{B.h3}"
+   ],
+   "explain": "{B.ex}."
+  },
+  {
+   "type": "choice",
+   "text": "Сандық қатардың ауытқуын (ең үлкен және ең кіші сандардың айырмасын) тап: {C.list}",
+   "answer": "C.ans",
+   "distractors": [
+    "C.d0",
+    "C.d1",
+    "C.d2"
+   ],
+   "hints": [
+    "{C.h0}",
+    "{C.h1}",
+    "{C.h2}"
+   ],
+   "explain": "Ондық бөлшекпен: ең үлкені {C.mx}, ең кішісі {C.mn}. Ауытқу: {C.mx} − {C.mn} = {C.r}."
+  }
+ ]
+}
