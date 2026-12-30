@@ -101,29 +101,42 @@ $("make").onclick = () => {
 </script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="hw-status.js"></script>
 <script>
 // ---- cloud homework: send to a whole group (students see it on their home page), and see who has done it
 const fdate = (s) => String(s).slice(5, 10);
-// pure: how many of a group's students (latest report each) did every skill of an assignment
-function hwStats(reports, a) {
-  const latest = {}; for (const r of reports) if (r.group === a.group && (!latest[r.id] || r.d > latest[r.id].d)) latest[r.id] = r;
-  const L = Object.values(latest); let done = 0;
-  for (const r of L) { const h = (r.p && r.p.hw && r.p.hw[a.id]) || {}; if (a.skills.every((k) => h[k] && h[k][1])) done++; }
-  return { reported: L.length, done };
+const isoToday = () => new Date().toISOString().slice(0, 10), SITE = new URL("./", location.href).href, ST = { none: ["🔴", "бастаған жоқ"], part: ["🟡", "бастады"], unknown: ["⚪", "мәлімет жоқ"], nologin: ["🔑", "сайтқа әлі кірмеген"], done: ["✅", "бітірді"] };
+const HWNAMES = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
+const nameOf = (x) => x.name || HWNAMES[x.id] || "", openHw = new Set();
+// the list of students who have not finished, with ready messages
+function whoHtml(a, L, can) {
+  const U = SZHw.unfinished(L); return `<div data-who="${a.id}" style="border-top:1px solid #e5ebf2;margin-top:8px;padding-top:6px">
+    <div class="row"><button class="dbtn" data-msg="g">📋 Топқа хабарлама</button>${can ? '<button class="dbtn" data-ann="1">📢 Сайтта еске салу</button>' : ""}</div>
+    ${U.map((x) => `<div style="border-bottom:1px solid #f0f3f7;padding:6px 0">${ST[x.st][0]} <b>${esc(nameOf(x) || "№" + x.num)}</b> <small>${x.done ? x.done + "/" + x.total + " дағды" : ST[x.st][1]}${x.seen ? " · соңғы есеп " + fdate(x.seen) : ""}</small><div><button class="dbtn" style="font-size:13px;padding:4px 10px;margin:3px 4px 0 0" data-msg="s" data-sid="${x.id}">📋 Оқушыға</button><button class="dbtn" style="font-size:13px;padding:4px 10px" data-msg="p" data-sid="${x.id}">📋 Ата-анаға</button></div></div>`).join("")}
+    <div data-out></div><p class="sub" style="font-size:13px">⚪ «мәлімет жоқ» — оқушы тапсырма берілгеннен бері сайтты ашпаған немесе нәтижесі әлі жетпеген.</p></div>`;
 }
 async function cloudBox() {
   const box = $("cloudbox"); if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
   let ov, list, reps = []; try { [ov, list] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); } catch (e) { return; }
   if (!ov) return; const role = ov.me.role, G = ov.groups || [], can = role === "admin" || role === "teacher";
   try { reps = (await AuthAPI.rpc("acct_reports")) || []; } catch (e) {}
-  const rows = (list || []).filter((a) => !a.archived).map((a) => { const g = a.group, st = hwStats(reps, { id: a.id, group: g, skills: a.skills }), late = a.due < new Date().toISOString().slice(0, 10);
-    return `<div class="box" style="background:#fff;border:2px solid ${late ? "#f0c36d" : "#dde5ee"};border-radius:14px;padding:8px 14px;margin:8px 0"><b>${esc(a.title)}</b> <small>👥 ${esc(g)} · ⏰ ${fdate(a.due)}${late ? " (мерзімі өтті)" : ""} · ${a.skills.length} дағды</small><div>✅ орындады: <b>${st.done}</b> / есеп жіберген: ${st.reported}</div>${can && a.mine ? `<button class="dbtn" data-end="${a.id}">🗄 Мұрағатқа</button>` : ""}</div>`; }).join("");
+  const stOf = (a) => SZHw.statuses(a, (G.find((g) => g.id === a.group_id) || {}).students, reps);
+  const rows = (list || []).filter((a) => !a.archived).map((a) => { const g = a.group, L = stOf(a), dn = L.filter((x) => x.st === "done").length, late = a.due < isoToday();
+    return `<div class="box" style="background:#fff;border:2px solid ${late ? "#f0c36d" : "#dde5ee"};border-radius:14px;padding:8px 14px;margin:8px 0"><b>${esc(a.title)}</b> <small>👥 ${esc(g)} · ⏰ ${fdate(a.due)}${late ? " (мерзімі өтті)" : ""} · ${a.skills.length} дағды</small><div>✅ бітірді: <b>${dn}</b> / ${L.length} оқушы</div>${L.length > dn ? `<button class="dbtn" data-see="${a.id}">👀 Кім бітірмеді? (${L.length - dn})</button> ` : L.length ? "🎉 Бәрі бітірді! " : ""}${can && a.mine ? `<button class="dbtn" data-end="${a.id}">🗄 Мұрағатқа</button>` : ""}${openHw.has(a.id) && L.length > dn ? whoHtml(a, L, can) : ""}</div>`; }).join("");
   box.innerHTML = `<h2>☁ Топқа жіберу</h2>${can ? `<p class="sub">Жоғарыда дағдыларды таңдаңыз. Оқушылар тапсырманы басты беттен көреді (сілтеме керек емес), ата-ана мерзімін көреді. Орындалуын оқушының есебінен көресіз.</p>
     <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub"></p>` : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
     <h3>Жіберілген тапсырмалар</h3>${rows || '<p class="sub">Әзірге жоқ.</p>'}`;
   if ($("csend")) $("csend").onclick = async () => {
     const sk = picked(), cm = $("cm"); if (!sk.length) { cm.textContent = "Алдымен дағдыларды таңдаңыз."; return; } if (sk.length > 40) { cm.textContent = "40 дағдыдан артық болмасын."; return; }
     try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); await cloudBox(); $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = e.message; } };
+  box.querySelectorAll("[data-see]").forEach((b) => (b.onclick = () => { const id = b.dataset.see, a = list.find((x) => x.id === id), old = box.querySelector(`[data-who="${id}"]`); if (old) { openHw.delete(id); old.remove(); return; } openHw.add(id); b.parentElement.insertAdjacentHTML("beforeend", whoHtml(a, stOf(a), can)); bindWho(a); }));
+  const bindWho = (a) => { const el = box.querySelector(`[data-who="${a.id}"]`); if (!el) return; const L = stOf(a), out = el.querySelector("[data-out]");
+    el.querySelectorAll("[data-msg]").forEach((b) => (b.onclick = async () => { const x = L.find((y) => y.id === b.dataset.sid), k = b.dataset.msg, t = k === "g" ? SZHw.msgGroup(a, isoToday(), SITE) : k === "s" ? SZHw.msgStudent(a, x, nameOf(x), isoToday(), SITE) : SZHw.msgParent(a, x, nameOf(x), isoToday());
+      b.closest("div").after(out); out.innerHTML = '<p class="sub" style="margin:6px 0 2px" data-cs></p><textarea rows="5" style="width:100%;font:inherit;font-size:15px;padding:8px;border:2px solid #dde5ee;border-radius:10px"></textarea>'; const ta = out.querySelector("textarea"), cs = out.querySelector("[data-cs]"); ta.value = t;
+      try { await navigator.clipboard.writeText(t); cs.textContent = "✓ Көшірілді. Чатқа қойыңыз:"; } catch (e) { ta.select(); cs.textContent = "Мәтінді белгілеп, көшіріп алыңыз:"; } }));
+    const an = el.querySelector("[data-ann]"); if (an) an.onclick = async () => { if (!confirm(`«${a.group}» тобының барлық оқушысы мен ата-анасына сайтта еске салу хабарландыруы шығады (2 күн, аты-жөнсіз). Жіберу керек пе?`)) return; an.disabled = true;
+      try { await AuthAPI.rpc("acct_ann_post", { p_group: a.group_id, p_title: "📚 Үй тапсырмасын аяқта", p_body: `«${a.title}»: ${SZHw.when(a.due, isoToday())}. Басты беттегі «Үй тапсырмасы» карточкасын аш.`, p_days: 2 }); an.textContent = "📢 Жіберілді ✓"; } catch (e) { an.disabled = false; alert("Жіберілмеді: " + e.message); } }; };
+  (list || []).forEach((a) => openHw.has(a.id) && bindWho(a));
   box.querySelectorAll("[data-end]").forEach((b) => (b.onclick = async () => { if (!confirm("Тапсырманы мұрағатқа жіберу керек пе? Оқушыларға көрінбейді.")) return; try { await AuthAPI.rpc("acct_hw_archive", { p_id: b.dataset.end }); cloudBox(); } catch (e) { alert(e.message); } }));
 }
 cloudBox();

@@ -691,7 +691,7 @@ function hwDone(def, sid) { const c = (hwProg()[def.id] || {})[sid] || 0; return
 function hwTick(sid, hw) { // one right answer inside an opened assignment (or, in the 10-minute practice, for the assignment the question came from)
   const id = hw || sessionStorage.getItem("sz.hw"), def = id && hwDefs()[id]; if (!def || !def.sk.includes(sid)) return;
   const was = hwDone(def, sid), all = hwProg(); (all[id] ||= {})[sid] = (all[id][sid] || 0) + 1; store.set("sanzhol.hw", all);
-  if (!was && hwDone(def, sid)) { toast(`📚 <b>Тапсырма орындалды:</b> ${esc(code(sid))}`); if (def.sk.every((x) => hwDone(def, x))) toast("🎉 <b>Барлық үй тапсырмасы орындалды!</b> Мұғалімге есеп жібер"); }
+  if (!was && hwDone(def, sid)) { toast(`📚 <b>Тапсырма орындалды:</b> ${esc(code(sid))}`); if (def.sk.every((x) => hwDone(def, x))) setTimeout(() => cloudSync(true), 1500), toast("🎉 <b>Барлық үй тапсырмасы орындалды!</b> Мұғалімге есеп жібер"); }
 }
 function hwPage(index, codeStr) {
   let d; try { d = JSON.parse(decodeURIComponent(escape(atob(codeStr.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a>${OOPS("Сілтеме дұрыс емес. Мұғалімнен жаңа сілтеме сұра.")}`; return; }
@@ -1133,7 +1133,7 @@ function smartSummary(R) {
   for (const x of R.res) { const k = R.smart.why[x.id].why; (by[k] ||= [0, 0])[1]++; if (x.right) by[k][0]++; }
   if (by.rev) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); }
   if (all) { const d = store.get("sanzhol.smart", {}); d[dayKey()] = (d[dayKey()] || 0) + 1; for (const k of Object.keys(d).sort().slice(0, -60)) delete d[k]; store.set("sanzhol.smart", d); }
-  if (first) addXP(20); checkBadges();
+  if (first) addXP(20); checkBadges(); if (R.res.length) cloudSync(true); // the teacher sees homework progress at once
   const left = new Set(smHomework(R.index).map((x) => x.id)).size, hard = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))], streak = reviewStreak();
   app.innerHTML = `<div class="big">${R.res.length && right >= R.res.length * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${R.res.length}</div>
     <p class="sub" style="text-align:center">${all ? "✨ Бүгінгі жаттығу аяқталды!" : "Жаттығу ерте аяқталды."}${first ? " <b>+20 XP</b>" : ""}${streak > 1 ? `<br>🔥 ${streak} күн қатарынан!` : ""}</p>
