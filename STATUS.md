@@ -17,6 +17,7 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 
 - **Physics is switched on for students (2026-12-30, teacher's decision):** `live:true` in `practice/subjects.js`. All 357 skills (chapters 1-9) passed the question-reviewer loop. "(hidden)" in the lines below is history; new physics work shows on the site once merged.
 - Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
+- **Grade 8 chapter 1 «Жылу құбылыстары» (heat):** 64 skills `ph77-1`…`ph93-2`, topic `ph-heat`, five author sets (question ids only), passed the question-reviewer loop. Kazakh not native-checked, teacher review pending.
 - Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics was hidden then (switched on 2026-12-30); the teacher has not reviewed the questions or Kazakh.
 - Chapter 3 (mechanical motion): 33 skills `ph15-1`…`ph22-6`, topic `ph-motion`, in `content/physics/`. Built, checked and merged (hidden); teacher review pending.
 - Chapter 4 (density): 31 skills `ph23-1`…`ph30-3`, topic `ph-density`. Built, independently checked and merged (hidden); teacher review pending.
