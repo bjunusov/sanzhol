@@ -26,8 +26,10 @@ window.LiveAPI = (() => {
     read: (k) => rpc("live_read", { p_key: k }),
     tkey: () => localStorage.getItem("sanzhol.tkey") || "",
     setTkey: (k) => localStorage.setItem("sanzhol.tkey", k),
-    room: async (pin) => (await get("live_rooms?select=state,updated_at&pin=eq." + encodeURIComponent(pin)))[0] || null,
-    players: (pin) => get("live_players?select=id,name,score&pin=eq." + encodeURIComponent(pin) + "&order=score.desc,joined_at.asc"),
-    answers: (pin, qidx) => get("live_answers?select=player_id,choice,ms&pin=eq." + encodeURIComponent(pin) + "&qidx=eq." + qidx),
+    // reading goes through safe functions (021); the old table reads are only a fallback until that SQL is run
+    room: async (pin) => { try { return await rpc("live_room", { p_pin: pin }); } catch (e) { return (await get("live_rooms?select=state,updated_at&pin=eq." + encodeURIComponent(pin)))[0] || null; } },
+    players: async (pin) => { try { return await rpc("live_players_of", { p_pin: pin }); } catch (e) { return get("live_players?select=id,name,score&pin=eq." + encodeURIComponent(pin) + "&order=score.desc,joined_at.asc"); } },
+    answers: async (pin, qidx) => { try { return await rpc("live_answers_of", { p_pin: pin, p_qidx: qidx }); } catch (e) { return get("live_answers?select=player_id,choice,ms&pin=eq." + encodeURIComponent(pin) + "&qidx=eq." + qidx); } },
+    del: (k, id) => rpc("live_delete", { p_key: k, p_id: id || null }),
   };
 })();

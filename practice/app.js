@@ -1260,6 +1260,8 @@ function answer(s, response, el) {
     (q.explain ? (right ? `<details class="how"><summary>Қалай шығарылады?</summary><div class="note">${rich(q.explain)}</div></details>`
       : `<div class="how wrongx"><b>Қалай шешеміз:</b><div class="note">${rich(q.explain)}</div></div>`) : "");
   if (!right && !s.review && s.wrongRun >= 2 && s.score < 40 && !s.stepOffered) { s.stepOffered = true; stepOffer(s); }
+  document.getElementById("msg").insertAdjacentHTML("beforeend", `<div class="rptw"><button class="rptb" id="rpt" type="button">⚑ Сұрақта қате бар ма?</button></div>`);
+  document.getElementById("rpt").onclick = () => reportQuestion(s.meta.id, q, document.querySelector(".rptw"));
   if (s.review) {
     const R = s.review, id = s.meta.id;
     R.res.push({ id, right });
@@ -1335,3 +1337,26 @@ if (qbox) {
 }
 window.addEventListener("hashchange", () => { if (qbox) qbox.value = ""; route(); });
 route();
+
+// ---- "report a problem with this question": goes to the platform owner (signed in) or waits in a small queue on this device until signed in
+function reportQuestion(sid, q, box) {
+  const kinds = [["wrong", "Жауабы дұрыс емес сияқты"], ["unclear", "Сұрақ түсініксіз"], ["typo", "Қате жазылған"], ["level", "Тым қиын немесе тым оңай"]];
+  box.innerHTML = kinds.map(([k, t]) => `<button class="rptb big" data-k="${k}" type="button">${t}</button>`).join("") + `<button class="rptb" data-k="" type="button">Болдырмау</button>`;
+  box.querySelectorAll("button").forEach((b) => (b.onclick = async () => {
+    if (!b.dataset.k) { box.innerHTML = `<button class="rptb" id="rpt" type="button">⚑ Сұрақта қате бар ма?</button>`; document.getElementById("rpt").onclick = () => reportQuestion(sid, q, box); return; }
+    let ans = ""; try { ans = E.correctText(q); } catch (e) {}
+    const opts = Array.isArray(q.options) ? " | нұсқалар: " + q.options.map((o) => String(o)).join("; ") : "";
+    const sample = (String(q.text).replace(/\s+/g, " ") + opts + " | жауап: " + ans).slice(0, 600);
+    const item = { p_skill: sid, p_kind: b.dataset.k, p_sample: sample };
+    const Q = store.get("sanzhol.qreports", []) || []; Q.push(item); store.set("sanzhol.qreports", Q.slice(-20));
+    box.innerHTML = `<div class="sub">Рақмет! Хабарландық. ✅</div>`;
+    flushReports();
+  }));
+}
+async function flushReports() {
+  if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
+  let Q = store.get("sanzhol.qreports", []) || []; if (!Q.length) return;
+  const keep = []; for (const it of Q) { try { await AuthAPI.rpc("question_report", it); } catch (e) { if (!/too many|bad /.test(String(e && e.message))) keep.push(it); } }
+  store.set("sanzhol.qreports", keep);
+}
+setTimeout(flushReports, 5000);

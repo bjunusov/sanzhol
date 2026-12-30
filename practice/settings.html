@@ -29,7 +29,7 @@ const say = (id, t, bad) => { const e = $(id); e.className = bad ? "err" : "ok";
 (async () => {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { app.innerHTML = `<h1>⚙️ Баптаулар</h1><div class="box"><p>Алдымен кіріңіз:</p><p><a href="login.html">Оқушы</a> · <a href="account.html">Мұғалім</a> · <a href="parent.html#me">Ата-ана</a></p></div>`; return; }
   let me; try { me = await AuthAPI.rpc("acct_me"); } catch (e) { AuthAPI.signOut(); location.reload(); return; }
-  const role = me && me.role, staff = ["admin", "teacher", "director"].includes(role), fake = /@students\.sanzhol\.example$/.test(AuthAPI.email());
+  const role = me && me.role, staff = ["admin", "teacher", "director", "head"].includes(role), fake = /@students\.sanzhol\.example$/.test(AuthAPI.email());
   app.innerHTML = `<h1>⚙️ Баптаулар</h1>
     <div class="box"><h2>Мен кіммін</h2><p>${fake ? "Оқушы аккаунты" : "E-mail: <b>" + esc(AuthAPI.email()) + "</b>"}<br>Рөлі: <b>${esc(ROLE[role] || "белгісіз")}</b>${me && me.school && role !== "parent" ? "<br>Мектеп: <b>" + esc(me.school) + "</b>" : ""}</p></div>
     ${staff ? `<div class="box"><h2>Аты</h2><label>Тізімдерде көрінетін аты</label><input class="f" id="nm" value="${esc(me.name)}" maxlength="60"><button class="b" id="nmb">Сақтау</button> <span id="nmm"></span></div>` : ""}
