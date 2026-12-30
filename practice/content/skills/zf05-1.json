@@ -1,0 +1,228 @@
+{
+ "id": "zf05-1",
+ "title": "Қос теңсіздікті қанағаттандыратын санды таңдау",
+ "source": "zf05-1 (Қос теңсіздікті қанағаттандыратын санды таңдау)",
+ "params": {
+  "a": {
+   "int": [
+    -18,
+    6
+   ]
+  },
+  "len": {
+   "int": [
+    4,
+    11
+   ]
+  },
+  "j": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "r1": {
+   "pick": [
+    "<",
+    "≤"
+   ]
+  },
+  "r2": {
+   "pick": [
+    "<",
+    "≤"
+   ]
+  },
+  "o1": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "o2": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "o3": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "n": {
+   "int": [
+    -12,
+    8
+   ]
+  },
+  "f1": {
+   "pick": [
+    0.1,
+    0.3,
+    0.6,
+    0.9
+   ]
+  },
+  "f2": {
+   "pick": [
+    0.1,
+    0.4,
+    0.7,
+    0.9
+   ]
+  },
+  "r": {
+   "int": [
+    0,
+    3
+   ]
+  }
+ },
+ "where": [
+  "j<len"
+ ],
+ "derive": {
+  "nf": "(v)=>String(Math.round(v*1000)/1000).replace('.',',').replace('-','−')",
+  "par": "(v)=>v<0?'('+nf(v)+')':nf(v)",
+  "E": "(terms)=>{let s='';for(const [c,v] of terms){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(v&&Math.abs(a-1)<1e-9)?v:nf(a)+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}",
+  "maxI": "(t,s)=>s?Math.ceil(t-1e-9)-1:Math.floor(t+1e-9)",
+  "minI": "(t,s)=>s?Math.floor(t+1e-9)+1:Math.ceil(t-1e-9)",
+  "SUM": "(a,b)=>a>b?0:(a+b)*(b-a+1)/2",
+  "PROD": "(a,b)=>{let p=1;for(let i=a;i<=b;i++)p*=i;return p===0?0:p}",
+  "lst": "(a,b)=>{const x=[];for(let i=a;i<=b;i++)x.push(nf(i));return x.length>8?x.slice(0,3).join('; ')+'; …; '+x.slice(-2).join('; '):x.join('; ')}",
+  "qt": "(n,d)=>Number.isInteger(n*100/d)?nf(n/d):'('+nf(n)+'/'+d+')'",
+  "FL": "(r)=>({'<':'>','≤':'≥','>':'<','≥':'≤'})[r]",
+  "W": "(k,c,r,step,mn)=>{const rd=x=>Math.round(x*1000)/1000+0;k=rd(k);const seen=new Set([k]);const lo=[],hi=[];for(const [v,m] of c.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])){const u=rd(v);if(!Number.isFinite(u)||seen.has(u)||(mn!==null&&u<mn))continue;seen.add(u);(u<k?lo:hi).push([u,m])}const add=(arr,dir,n)=>{for(let i=1;arr.length<n&&i<60;i++){const u=rd(k+dir*i*step);if(seen.has(u)||(mn!==null&&u<mn))continue;seen.add(u);arr.push([u,''])}};add(lo,-1,r);const nl=Math.min(r,lo.length);add(hi,1,3-nl);return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+  "b": "a+len",
+  "lo": "r1==='<'?a:a-1",
+  "hi": "r2==='<'?b:b+1",
+  "q": "nf(a)+' '+r1+' x '+r2+' '+nf(b)",
+  "out": "(v)=>!((r1==='<'?v>a:v>=a)&&(r2==='<'?v<b:v<=b))",
+  "Ak": "a+j",
+  "Alo": "[lo,lo-o1,lo-o1-o2]",
+  "Ahi": "[hi,hi+o3,hi+o3+o2]",
+  "Aw": "Alo.slice(0,r).concat(Ahi.slice(0,3-r))",
+  "Am": "(v)=>(v===a||v===b)?'Шеткі сан теңсіздікке кірмейді: таңбаны тексеріңіз.':(v<a?'Бұл сан сол жақ шектен кіші.':'Бұл сан оң жақ шектен үлкен.')",
+  "Aw1": "Aw[0]",
+  "Aw2": "Aw[1]",
+  "Aw3": "Aw[2]",
+  "Ah1": "Am(Aw1)",
+  "Ah2": "Am(Aw2)",
+  "Ah3": "Am(Aw3)",
+  "Bl": "nf(n-f1)",
+  "Br": "nf(n+f2)",
+  "Bk": "n",
+  "Bww": "W(Bk,[[n-1,'Бұл сан сол жақ шектен кіші.'],[n+1,'Бұл сан оң жақ шектен үлкен.'],[-n,'Теріс сандарды салыстыруда таңбаны тексеріңіз.'],[n-2,''],[n+2,'']],r,1,null)",
+  "Bw1": "Bww[0][0]",
+  "Bh1": "Bww[0][1]",
+  "Bw2": "Bww[1][0]",
+  "Bh2": "Bww[1][1]",
+  "Bw3": "Bww[2][0]",
+  "Bh3": "Bww[2][1]",
+  "c": "a+j",
+  "I2": "(x,y)=>nf(x)+' < x < '+nf(y)",
+  "Ck": "I2(c-o1,c+o3)",
+  "Cp": "[[I2(c,c+len),'Қатаң теңсіздікте шеткі санның өзі кірмейді.'],[I2(c-len,c),'Қатаң теңсіздікте шеткі санның өзі кірмейді.'],[I2(c+o1,c+o1+len),'Бұл аралықтың сол жақ шегі саннан үлкен.'],[I2(c-o2-len,c-o2),'Бұл аралықтың оң жақ шегі саннан кіші.']]",
+  "Cs": "Cp.map(x=>[Math.random(),x]).sort((u,v)=>u[0]-v[0]).map(x=>x[1])",
+  "Cw1": "Cs[0][0]",
+  "Cw2": "Cs[1][0]",
+  "Cw3": "Cs[2][0]",
+  "Ch1": "Cs[0][1]",
+  "Ch2": "Cs[1][1]",
+  "Ch3": "Cs[2][1]",
+  "Dk": "a+j"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Төмендегі сандардың қайсысы {q} қос теңсіздігін қанағаттандырады?",
+   "options": [
+    "{Ak}",
+    "{Aw1}",
+    "{Aw2}",
+    "{Aw3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Ah1}",
+    "{Ah2}",
+    "{Ah3}"
+   ],
+   "explain": "x саны аралықтың екі шегінің арасында болуы керек: {q}. Берілген сандардың ішінде тек {Ak} осы аралықта жатыр."
+  },
+  {
+   "type": "text",
+   "text": "{Bl} < x < {Br} аралығындағы бүтін санды табыңыз.",
+   "options": [
+    "{Bk}",
+    "{Bw1}",
+    "{Bw2}",
+    "{Bw3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Bh1}",
+    "{Bh2}",
+    "{Bh3}"
+   ],
+   "explain": "{Bl} < x < {Br} аралығында бір ғана бүтін сан бар: {n}."
+  },
+  {
+   "type": "text",
+   "text": "x = {c} саны төмендегі теңсіздіктердің қайсысын қанағаттандырады?",
+   "options": [
+    "{Ck}",
+    "{Cw1}",
+    "{Cw2}",
+    "{Cw3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Ch1}",
+    "{Ch2}",
+    "{Ch3}"
+   ],
+   "explain": "{c} саны {Ck} теңсіздігінің екі шегінің арасында жатыр."
+  },
+  {
+   "type": "text",
+   "text": "Сан түзуінде x-тің мәндері боялған. Қай сан осы аралыққа тиісті?",
+   "figure": {
+    "type": "numberline",
+    "from": "a-3",
+    "to": "b+3",
+    "numbers": [
+     "a",
+     "b"
+    ],
+    "intervals": [
+     {
+      "from": "a",
+      "to": "b",
+      "fromOpen": "r1==='<'",
+      "toOpen": "r2==='<'"
+     }
+    ]
+   },
+   "options": [
+    "{Dk}",
+    "{Aw1}",
+    "{Aw2}",
+    "{Aw3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Ah1}",
+    "{Ah2}",
+    "{Ah3}"
+   ],
+   "explain": "Боялған аралықтың шеттері: {a} және {b}. {Dk} саны осы аралықта жатыр."
+  }
+ ]
+}

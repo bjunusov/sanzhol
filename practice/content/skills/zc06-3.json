@@ -1,0 +1,55 @@
+{
+ "id": "zc06-3",
+ "title": "Оң жағы теріс модульді теңдеудің шешімі жоқ екенін анықтау",
+ "source": "ZX модуль: Оң жағы теріс модульді теңдеудің шешімі жоқ екенін анықтау",
+ "params": {
+  "seed": {
+   "int": [
+    0,
+    9999999
+   ]
+  }
+ },
+ "derive": {
+  "H": "((seed)=>{\n  let s = (seed * 2654435761 + 12345) >>> 0;\n  const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };\n  const I = (a, b) => a + Math.floor(rnd() * (b - a + 1));\n  const P = (arr) => arr[I(0, arr.length - 1)];\n  const SH = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = I(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };\n  const G = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };\n  const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = G(n, d); return [n / g || 0, d / g]; };\n  const D = (x) => R(Math.round(x * 1000), 1000);\n  const add = (p, q) => R(p[0] * q[1] + q[0] * p[1], p[1] * q[1]);\n  const neg = (p) => R(-p[0], p[1]);\n  const sub = (p, q) => add(p, neg(q));\n  const mul = (p, q) => R(p[0] * q[0], p[1] * q[1]);\n  const div = (p, q) => R(p[0] * q[1], p[1] * q[0]);\n  const val = (p) => p[0] / p[1];\n  const short = (p) => 100 % p[1] === 0;\n  const clean = (p) => short(p) || p[1] <= 12;\n  const F = (p) => {\n    const sg = p[0] < 0 ? \"−\" : \"\", n = Math.abs(p[0]), d = p[1];\n    if (d === 1) return sg + n;\n    if (100 % d === 0) return sg + String(n / d).replace(\".\", \",\");\n    const w = Math.floor(n / d);\n    return sg + (w ? w : \"\") + \"(\" + (n - w * d) + \"/\" + d + \")\";\n  };\n  const N = (x) => { const r = Math.round(x * 10000) / 10000; return (r < 0 ? \"−\" : \"\") + String(Math.abs(r)).replace(\".\", \",\"); };\n  const br = (t) => (t[0] === \"−\" ? \"(\" + t + \")\" : t);\n  const term = (a, first) => (a[0] < 0 ? \"−\" : first ? \"\" : \"+\") + (a[1] === 1 && Math.abs(a[0]) === 1 ? \"\" : F([Math.abs(a[0]), a[1]])) + \"x\";\n  const cst = (b, first) => (b[0] === 0 && !first ? \"\" : (b[0] < 0 ? \"−\" : first ? \"\" : \"+\") + F([Math.abs(b[0]), b[1]]));\n  // a·x+b written either way round\n  const lin = (a, b, rev) => (rev && b[0] !== 0 ? cst(b, true) + term(a, false) : term(a, true) + cst(b, false));\n  // roots of |a·x+b| = m, ascending\n  const roots = (a, b, m) => { const r = [div(sub(m, b), a), div(sub(neg(m), b), a)]; return val(r[0]) < val(r[1]) ? r : [r[1], r[0]]; };\n  const set = (r) => r.map(F).join(\"; \");\n  const distinct = (a) => new Set(a).size === a.length;\n  const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map((p) => [x, ...p])));\n;return (function(){const ASIMPLE=[1,1,2,2,3,4,5,-1,-2,-3];function solveText(inr, a, b, m) {\n  const x1 = div(sub(m, b), a), x2 = div(sub(neg(m), b), a);\n  return inr + \" = \" + F(m) + \" немесе \" + inr + \" = \" + F(neg(m)) + \". Түбірлері: \" + set(roots(a, b, m)) + \".\";\n};function pickEq(as, maxm, ok) {\n  for (let i = 0; i < 4000; i++) {\n    const a = D(P(as)), b = D(P([-1, 1]) * I(1, 12)), m = D(I(1, maxm));\n    const r = roots(a, b, m);\n    if (!r.every(clean)) continue;\n    const q = { a, b, m, r, rev: P([0, 0, 1]) };\n    if (!ok || ok(q)) return q;\n  }\n  throw new Error(\"no equation\");\n};function gridSets(q, w) {\n  const f = (b, m) => set(roots(q.a, b, m));\n  return { o0: f(q.b, q.m), o1: f(neg(q.b), q.m), o2: f(q.b, w), o3: f(neg(q.b), w) };\n};\n  const v = \"x\";\n  const inner = () => { const a = D(P([1, 2, 3, 4, 5, -1, -2, 0.5])), b = D(P([-1, 1]) * P([I(1, 12), I(1, 9) + 0.5])); return lin(a, b, P([0, 0, 1])); };\n  // right-hand sides written so that the sign is not always visible at once\n  const rhs = (negative) => {\n    const a = I(1, 9), b = a + I(1, 8), h = I(1, 4);\n    return negative\n      ? P([\"−\" + a, \"−\" + a + \",5\", a + \" − \" + b, \"−\" + b + \" + \" + a, \"−|−\" + a + \"|\", \"−\" + a + \"(1/\" + P([2, 3, 4, 5]) + \")\", \"−(−\" + a + \") − \" + b, \"|−\" + a + \"| − \" + b, a + \",\" + h + \" − \" + b])\n      : P([String(a), a + \",5\", b + \" − \" + a, \"−\" + a + \" + \" + b, \"|−\" + a + \"|\", a + \"(1/\" + P([2, 3, 4, 5]) + \")\", \"−(−\" + a + \")\", b + \" − |−\" + a + \"|\", \"−|−\" + a + \"| + \" + b, \"0\"]);\n  };\n  const eq = (neg_) => \"|\" + inner() + \"| = \" + rhs(neg_);\n  let list;\n  const want = I(0, 1);\n  do { list = [eq(want === 0), eq(want === 1), eq(want === 1), eq(want === 1)]; } while (!distinct(list));\n  const A = { q: want === 0 ? \"Қай теңдеудің шешімі жоқ?\" : \"Қай теңдеудің шешімі бар?\", o0: list[0], o1: list[1], o2: list[2], o3: list[3], ex: \"Модуль теріс санға тең болмайды. Әр теңдеудің оң жағын есептеңіз: \" + (want === 0 ? \"теріс шықса, шешімі жоқ\" : \"теріс болмаса, шешімі бар\") + \". Жауабы: \" + list[0] + \".\" };\n  // how many roots\n  const kind = P([0, 0, 1, 2]);\n  const a = I(1, 9), b = a + I(1, 8);\n  const right = kind === 0 ? P([a + \" − \" + b, \"−\" + a, \"|−\" + a + \"| − \" + b, \"−\" + b + \" + \" + a]) : kind === 1 ? P([\"0\", a + \" − \" + a, \"|−\" + a + \"| − \" + a, \"−\" + a + \" + \" + a]) : P([b + \" − \" + a, \"−\" + a + \" + \" + b, \"−(−\" + a + \")\", String(a)]);\n  const e2 = \"|\" + inner() + \"| = \" + right;\n  const Bq = { eq: e2, k: kind, ex: [\"Оң жағы теріс. Модуль теріс болмайды, сондықтан түбір жоқ.\", \"Оң жағы нөлге тең. Модуль нөл болатын жалғыз жағдай бар, сондықтан түбір біреу.\", \"Оң жағы оң сан. Екі жағдай бар, сондықтан түбір екеу.\"][kind] };\n  // solve: same option shape whether or not a solution exists\n  const q = pickEq([1, 2, 3, 4, -1, -2], 12, (e) => e.r.every((x) => x[0] !== 0) && val(e.m) > 1);\n  const none = I(0, 4) < 3;\n  const c = q.m, x = I(1, 9), y = x + val(c);\n  const shown = none ? P([\"−\" + F(c), x + \" − \" + y, \"−\" + y + \" + \" + x]) : P([\"−(−\" + F(c) + \")\", y + \" − \" + x, \"−\" + x + \" + \" + y]);\n  const inr = lin(q.a, q.b, q.rev);\n  const pair = set(q.r), flip = set(roots(q.a, neg(q.b), q.m)), one = F(P(q.r));\n  const opts = [\"Шешімі жоқ\", pair, flip, one];\n  const Cq = { eq: \"|\" + inr + \"| = \" + shown, k: none ? 0 : 1, a: opts[0], b: opts[1], c: opts[2], d: opts[3], ex: none ? \"Оң жағы \" + F(neg(c)) + \" болады. Модуль теріс санға тең болмайды, сондықтан шешімі жоқ.\" : \"Оң жағы \" + F(c) + \" болады. \" + solveText(inr, q.a, q.b, q.m) };\n  return { A, B: Bq, C: Cq };\n})();})(seed)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{H.A.q}",
+   "options": [
+    "{H.A.o0}",
+    "{H.A.o1}",
+    "{H.A.o2}",
+    "{H.A.o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{H.A.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің неше түбірі бар?\n{H.B.eq}",
+   "options": [
+    "Түбірі жоқ",
+    "1 түбір",
+    "2 түбір",
+    "Шексіз көп"
+   ],
+   "shuffle": false,
+   "answerIndex": "H.B.k",
+   "explain": "{H.B.ex}"
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз: {H.C.eq}",
+   "options": [
+    "{H.C.a}",
+    "{H.C.b}",
+    "{H.C.c}",
+    "{H.C.d}"
+   ],
+   "answerIndex": "H.C.k",
+   "explain": "{H.C.ex}"
+  }
+ ]
+}

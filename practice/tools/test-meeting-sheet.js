@@ -1,0 +1,26 @@
+// Unit checks for the pure block of practice/meeting-sheet.html. Run: node practice/tools/test-meeting-sheet.js
+const fs = require("fs"), path = require("path"), assert = require("assert");
+const html = fs.readFileSync(path.join(__dirname, "..", "meeting-sheet.html"), "utf8");
+const src = html.split("// ---- pure begin")[1].split("// ---- pure end")[0];
+const { summary, chapterStats, pickChapters, weakSkills, advice } = new Function(src.replace(/^[^\n]*\n/, "") + "; return { summary, chapterStats, pickChapters, weakSkills, advice };")();
+let ok = 0; const t = (name, f) => { f(); ok++; console.log("ok -", name); };
+const rep = (d, a30, s) => ({ d, p: { a30, s } });
+const s1 = [["a1", 40, 0], ["a2", 50, 0], ["a3", 60, 0], ["a4", 70, 1]];
+t("avg 55 of 4 skills", () => assert.strictEqual(summary([rep("2026-12-01", 5, s1)]).avg, 55));
+t("fewer than 4 skills -> no avg", () => assert.strictEqual(summary([rep("2026-12-01", 5, s1.slice(0, 3))]).avg, null));
+t("one report -> no delta", () => assert.strictEqual(summary([rep("2026-12-01", 5, s1)]).delta, null));
+t("delta +15 on shared skills (first 40,50,60,70 -> last 55,65,75,85 = 55 -> 70)", () => { const l = [["a1", 55, 0], ["a2", 65, 0], ["a3", 75, 0], ["a4", 85, 1]]; assert.strictEqual(summary([rep("2026-11-01", 3, s1), rep("2026-12-01", 9, l)]).delta, 15); });
+t("delta pairs only shared skills (new skills ignored)", () => { const l = [["a1", 50, 0], ["a2", 60, 0], ["a3", 70, 0], ["a4", 80, 0], ["z1", 5, 0]]; const r = summary([rep("2026-11-01", 3, s1), rep("2026-12-01", 9, l)]); assert.strictEqual(r.delta, 10); assert.strictEqual(r.shared, 4); });
+t("delta null when <4 shared", () => assert.strictEqual(summary([rep("2026-11-01", 3, s1), rep("2026-12-01", 9, [["a1", 90, 0], ["a2", 90, 0], ["q", 1, 0], ["w", 1, 0]])]).delta, null));
+t("mastered count and a30", () => { const r = summary([rep("2026-12-01", 12, s1)]); assert.strictEqual(r.mastered, 1); assert.strictEqual(r.days, 12); });
+const map = { a1: "c1", a2: "c1", a3: "c1", b1: "c2", b2: "c2", b3: "c2", d1: "c3", d2: "c3" };
+const sk = [["a1", 90], ["a2", 80], ["a3", 70], ["b1", 30], ["b2", 40], ["b3", 50], ["d1", 100], ["d2", 100]];
+t("chapters need 3+ skills (c3 has 2 -> dropped), averages 80 and 40", () => { const c = chapterStats(sk, map); assert.deepStrictEqual(c.map((x) => x.ch + ":" + x.avg + ":" + x.n).sort(), ["c1:80:3", "c2:40:3"]); });
+t("strong c1 (80), weak c2 (40), no overlap", () => { const p = pickChapters(chapterStats(sk, map)); assert.deepStrictEqual(p.strong.map((x) => x.ch), ["c1"]); assert.deepStrictEqual(p.weak.map((x) => x.ch), ["c2"]); });
+t("a chapter at 70 is not strong-and-weak at once", () => { const p = pickChapters([{ ch: "x", n: 3, avg: 70 }]); assert.strictEqual(p.strong.length + p.weak.length, 1); assert.strictEqual(p.strong.length, 1); });
+t("weak skills: 3 lowest, mastered/80+ excluded, order 30,40,50", () => assert.deepStrictEqual(weakSkills([...sk, ["m", 10, 1]]).map((x) => x.id + x.score), ["b130", "b240", "b350"]));
+t("weak skills empty with <4 skills", () => assert.deepStrictEqual(weakSkills(sk.slice(0, 3)), []));
+const T = (c) => "T" + c;
+t("advice: low activity first, weak chapter named, always 3", () => { const sm = summary([rep("2026-12-01", 2, sk)]), a = advice(sm, pickChapters(chapterStats(sk, map)), T); assert.strictEqual(a.length, 3); assert.ok(/10–15/.test(a[0])); assert.ok(a[1].includes("«Tc2»")); });
+t("advice: strong student with 20 days -> harder topic, no daily-practice nag", () => { const hi = [["a1", 95], ["a2", 90], ["a3", 85], ["b1", 90]]; const sm = summary([rep("2026-12-01", 20, hi)]), a = advice(sm, { strong: [{ ch: "c1" }], weak: [] }, T); assert.ok(a.some((x) => x.includes("күрделірек"))); assert.ok(!a.some((x) => x.includes("10–15"))); assert.strictEqual(a.length, 3); });
+console.log(ok + " checks passed");

@@ -1,0 +1,213 @@
+{
+ "id": "zc01-5",
+ "title": "Модулі бар ондық өрнекте таңбаларды ықшамдап есептеу",
+ "source": "ZX модуль: Модулі бар ондық өрнекте таңбаларды ықшамдап есептеу",
+ "params": {
+  "a": {
+   "int": [
+    105,
+    599
+   ]
+  },
+  "b": {
+   "int": [
+    15,
+    99
+   ]
+  },
+  "c": {
+   "int": [
+    105,
+    299
+   ]
+  },
+  "d": {
+   "int": [
+    11,
+    89
+   ]
+  },
+  "p": {
+   "int": [
+    21,
+    99
+   ]
+  },
+  "q": {
+   "int": [
+    11,
+    69
+   ]
+  },
+  "r": {
+   "int": [
+    11,
+    89
+   ]
+  },
+  "sx": {
+   "int": [
+    11,
+    59
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    19
+   ]
+  },
+  "yi": {
+   "int": [
+    2,
+    29
+   ]
+  },
+  "qi": {
+   "int": [
+    2,
+    25
+   ]
+  },
+  "z": {
+   "int": [
+    1,
+    39
+   ]
+  },
+  "o": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "rk": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "rot": {
+   "int": [
+    0,
+    11
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "yi!=10",
+  "qi!=10",
+  "yi*qi%10==0",
+  "p+sx!=q+r"
+ ],
+ "derive": {
+  "N": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "P": "(x)=>x<0?'('+N(x)+')':N(x)",
+  "FR": "(x)=>{const s=x<-1e-9?'−':'';const a=Math.abs(x);let d=1;while(d<20000&&Math.abs(a*d-Math.round(a*d))>1e-6)d++;const n=Math.round(a*d),w=Math.floor(n/d),r=n-w*d;return r==0?s+w:w?s+w+'('+r+'/'+d+')':s+'('+r+'/'+d+')'}",
+  "DF": "(x)=>Math.abs(x*1000-Math.round(x*1000))<1e-6?N(x):FR(x)",
+  "OP": "(k,c,fm,st)=>{const eq=(a,b)=>Math.abs(a-b)<1e-7;const seen=[];let L=c.filter(([v])=>Number.isFinite(v)&&!eq(v,k)&&!eq(v,-k)&&!seen.some(u=>eq(u,v))&&seen.push(v));if(L.length){const r=rot%L.length;L=L.slice(r).concat(L.slice(0,r));}\nconst out=(p)=>({o:[fm(k),...p.map(x=>fm(x[0]))],h:['',...p.map(x=>x[1])]});const sign='Таңбаны тексеріңіз: модуль мәні мен оның алдындағы минусты шатастырмаңыз.';\nif(rot%4==0&&!eq(k,0)){const m=(L.find(([v])=>!eq(v,0))||[rk%2&&Math.abs(k)>st?Math.abs(k)-st:Math.abs(k)+st,''])[0];return out([[-k,sign],[m,(L.find(([v])=>eq(v,m))||[0,''])[1]],[-m,'']]);}\nif(rot==1&&rk<3&&!eq(k,0)){const g=k>0?-1:1;const q=[];const put=(v,h)=>{const x=g*Math.abs(v);if(q.length<3&&Math.abs(v)>1e-7&&!eq(Math.abs(v),Math.abs(k))&&!q.some(y=>eq(y[0],x)))q.push([x,h]);};L.forEach(([v,h])=>put(v,eq(g*Math.abs(v),v)?h:''));for(let i=1;q.length<3&&i<20;i++){put(Math.abs(k)+i*st,'');}return out(q);}\nconst free=(p,v)=>!p.some(q=>eq(q[0],v)||eq(q[0],-v));const p=[];let low=0,high=0;const t=(k>0&&rk==3&&rot%2==0)?0:rk;\nconst ok=(v)=>v<k-1e-7?low<t:v>k+1e-7?high<3-t:false;const add=(f)=>{if(ok(f[0])&&free(p,f[0])&&!eq(f[0],-k)){p.push(f);if(f[0]<k)low++;else high++;}};\nL.forEach(add);for(let i=1;i<20&&p.length<3;i++){add([k-i*st,'']);add([k+i*st,'']);}return out(p);}",
+  "OS": "(o)=>o<0?'−':'+'",
+  "aa": "a/100",
+  "bb": "b/100",
+  "cc": "c/100",
+  "dd": "d/10",
+  "v1": "Math.abs(a-b+c)/100+dd",
+  "T1": "'|'+N(aa)+' − |−'+N(bb)+'| − (−'+N(cc)+')| + |−'+N(dd)+'|'",
+  "K1": "OP(v1,[[Math.abs(a-b-c)/100+dd,'−(−a) плюсқа айналады.'],[Math.abs(a+b+c)/100+dd,'|−a| оң сан, бірақ алдындағы минус сақталады.'],[Math.abs(a-b+c)/100-dd,'Соңғы модуль мәні оң сан.'],[(a-b-c)/100-dd,'Алдымен модуль ішіндегі амалды орындап, содан кейін модульді ашыңыз.'],[(a+b+c)/100-dd,'Алдымен модуль ішіндегі амалды орындап, содан кейін модульді ашыңыз.']],N,0.1)",
+  "pp": "p/10",
+  "qq": "q/10",
+  "rr": "r/10",
+  "ss": "sx/10",
+  "tt": "t/10",
+  "m2": "Math.abs(p-q-r+sx)",
+  "v2": "(m2-t)/10",
+  "T2": "'|'+N(pp)+' − |'+N(qq)+' − (−'+N(rr)+')| + '+N(ss)+'| − '+N(tt)",
+  "K2": "OP(v2,[[(Math.abs(p-Math.abs(q-r)+sx)-t)/10,'−(−a) плюсқа айналады.'],[(Math.abs(p-q+r+sx)-t)/10,'Жақшаны ашқанда алдында минус тұрса, барлық таңбаны өзгертіңіз.'],[(p-q-r+sx-t)/10,'Модуль мәні теріс болмайды.'],[(m2+t)/10,'Модуль алдындағы амал таңбасын тексеріңіз.'],[(p+q+r+sx-t)/10,'Алдымен модуль ішіндегі амалды орындап, содан кейін модульді ашыңыз.'],[(-m2-t)/10,'Модуль мәні теріс болмайды.']],N,0.1)",
+  "uy": "yi/10",
+  "big": "yi*qi/100",
+  "uq": "qi/10",
+  "zz": "z/10",
+  "v3": "-uq+o*zz",
+  "T3": "'−|−'+N(big)+' : '+N(uy)+'| '+OS(o)+' |−'+N(zz)+'|'",
+  "K3": "OP(v3,[[uq+o*zz,'Модуль алдындағы минус сақталады.'],[-uq-o*zz,'Модуль алдындағы амал таңбасын тексеріңіз.'],[uq-o*zz,'Модуль ішіндегі теріс санды таңбасымен қалдырдыңыз: модуль мәні теріс болмайды.'],[-uq*10+o*zz,'Бөлудегі үтірді тексеріңіз.'],[-uq/10+o*zz,'Бөлудегі үтірді тексеріңіз.']],N,0.1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {T1}",
+   "options": [
+    "{K1.o.0}",
+    "{K1.o.1}",
+    "{K1.o.2}",
+    "{K1.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{K1.h.1}",
+    "{K1.h.2}",
+    "{K1.h.3}"
+   ],
+   "explain": "|−{bb}| = {bb} және −(−{cc}) = {cc}. Сонда |{aa} − {bb} + {cc}| + {dd} = {v1}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {T2}",
+   "options": [
+    "{K2.o.0}",
+    "{K2.o.1}",
+    "{K2.o.2}",
+    "{K2.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{K2.h.1}",
+    "{K2.h.2}",
+    "{K2.h.3}"
+   ],
+   "explain": "Ішкі модуль: {qq} + {rr}. Одан кейін сыртқы модульді ашып, {tt} санын азайтамыз: {v2}."
+  },
+  {
+   "type": "text",
+   "text": "Есептеңіз: {T3}",
+   "options": [
+    "{K3.o.0}",
+    "{K3.o.1}",
+    "{K3.o.2}",
+    "{K3.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{K3.h.1}",
+    "{K3.h.2}",
+    "{K3.h.3}"
+   ],
+   "explain": "Бөлінді: {uq}. Модуль алдындағы минусты сақтаймыз: {v3}."
+  },
+  {
+   "type": "number",
+   "text": "Есептеп, жауабын жазыңыз: {T1}",
+   "fields": [
+    {
+     "answer": "v1"
+    }
+   ],
+   "explain": "|{aa} − {bb} + {cc}| + {dd} = {v1}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.abs(a-b-c)/100+dd",
+     "msg": "−(−a) плюсқа айналады."
+    },
+    {
+     "field": 0,
+     "answer": "Math.abs(a-b+c)/100-dd",
+     "msg": "Соңғы модуль мәні оң сан."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "id": "zd15-1",
+ "title": "Теңдеуі бойынша түзудің графигін таңдау",
+ "source": "zd15-1 (Теңдеуі бойынша түзудің графигін таңдау)",
+ "params": {
+  "sk": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "sb": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "K": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "m": {
+   "int": [
+    2,
+    4
+   ]
+  },
+  "q": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "c": {
+   "int": [
+    1,
+    9
+   ]
+  }
+ },
+ "where": [],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "Z": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',')",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "FS": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);return d===1?s+n:s+'('+n+'/'+d+')'}",
+  "CF": "(n,d)=>{const s=FS(n,d);return s==='1'?'':s==='−1'?'−':s}",
+  "T": "(list)=>{let s='';for(const [c,v] of list){if(c===0)continue;const a=Math.abs(c);const body=(v&&a===1)?v:Z(a)+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}",
+  "pm": "(()=>{let i=q;const a=[1,2,3,4],r=[];for(const f of [6,2,1,1]){const d=Math.floor(i/f);i%=f;r.push(a.splice(d,1)[0])}return r})()",
+  "types": "[[1,1],[1,-1],[-1,1],[-1,-1]]",
+  "G4": "types.map(([s,t])=>{const k=s*K,b=t*m;const ends=[];for(const y of [-7,7]){let x=(y-b)/k;let yy=y;if(x>7){x=7;yy=k*7+b}if(x<-7){x=-7;yy=-k*7+b}ends.push([x,yy])}return ends})",
+  "n1": "pm[0]",
+  "n2": "pm[1]",
+  "n3": "pm[2]",
+  "n4": "pm[3]",
+  "idx": "(sk>0?0:2)+(sb>0?0:1)",
+  "eq": "'y = '+CF(sk*K,1)+'x'+SG(sb*m)",
+  "eqc": "'y = '+CF(sk*w,1)+'x'+SG(sb*c)",
+  "ans": "pm[idx]",
+  "ai": "pm[idx]-1",
+  "inc": "sk>0?'өспелі':'кемімелі'",
+  "pos": "sb>0?'оң':'теріс'",
+  "qi": "sk>0?(sb>0?0:1):(sb>0?2:3)",
+  "quads": "['I, II, III','I, III, IV','I, II, IV','II, III, IV'][qi]"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суретте төрт түзу берілген. {eq} функциясының графигі қай нөмірлі түзу?",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answerIndex": "ai",
+   "explain": "x-тің коэффициентіне қарай түзу {inc}, ал Oy осін {pos} бөлігінде қияды. Бұл {ans} нөмірлі түзу.",
+   "shuffle": false,
+   "figure": {
+    "type": "plane",
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "graphs": [
+     {
+      "points": "G4[0]",
+      "label": "{n1}"
+     },
+     {
+      "points": "G4[1]",
+      "label": "{n2}"
+     },
+     {
+      "points": "G4[2]",
+      "label": "{n3}"
+     },
+     {
+      "points": "G4[3]",
+      "label": "{n4}"
+     }
+    ],
+    "alt": "Нөмірленген төрт түзу"
+   }
+  },
+  {
+   "type": "text",
+   "text": "{eqc} функциясының графигі қандай түзу болады?",
+   "options": [
+    "Өспелі түзу, Oy осін оң бөлігінде қияды",
+    "Өспелі түзу, Oy осін теріс бөлігінде қияды",
+    "Кемімелі түзу, Oy осін оң бөлігінде қияды",
+    "Кемімелі түзу, Oy осін теріс бөлігінде қияды"
+   ],
+   "answerIndex": "qi",
+   "explain": "x-тің алдындағы санның таңбасы бойынша түзу {inc}. Бос мүшенің таңбасы бойынша Oy осін {pos} бөлігінде қияды.",
+   "shuffle": false
+  },
+  {
+   "type": "text",
+   "text": "{eqc} функциясының графигі қай координаталық ширектер арқылы өтеді?",
+   "options": [
+    "I, II, III",
+    "I, III, IV",
+    "I, II, IV",
+    "II, III, IV"
+   ],
+   "answerIndex": "qi",
+   "explain": "Түзу {inc} және Oy осін {pos} бөлігінде қияды. Сондықтан ол {quads} ширектер арқылы өтеді.",
+   "shuffle": false
+  }
+ ]
+}

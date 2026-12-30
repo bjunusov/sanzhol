@@ -14,12 +14,18 @@
   .msg{margin:12px 0;padding:10px 14px;border-radius:12px;font-weight:600}.msg.err{background:#fdecea;color:#a5281f}.msg.ok{background:#e6f5ec;color:#1d6b3a}
   .me{background:#fff;border:3px solid #dde5ee;border-radius:18px;padding:16px;margin-top:14px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f7de1">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Санжол">
 </head>
 <body>
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main id="app"></main>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="consent.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), app = $("#app"), A = window.AuthAPI;
@@ -37,12 +43,14 @@
       <label>Логин (карточкада)</label><input class="f" id="u" autocapitalize="none" autocomplete="username" placeholder="s12345">
       ${mode === "new" ? `<label>Карточкадағы код (6 таңба)</label><input class="f" id="c" autocapitalize="characters" placeholder="K7M2QX"><label>Өзің ойлап тапқан пароль (кемінде 6 таңба)</label>` : `<label>Пароль</label>`}
       <input class="f" id="p" type="password" autocomplete="${mode === "new" ? "new-password" : "current-password"}">
+      ${mode === "new" ? `<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-weight:600"><input type="checkbox" id="cn" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Ата-анам (заңды өкілім) менің Санжолда жаттығуыма және нәтижемнің мұғалімге көрінуіне келісті.</span></label>` : ""}
       <div id="msg"></div><button class="btn" id="go">${mode === "new" ? "Тіркелу" : "Кіру"}</button>
       <p class="sub" style="margin-top:16px"><a href="help.html#student">❓ Қалай кіремін? Нұсқаулық</a></p>
       <p class="sub" style="margin-top:16px">Қонақ ретінде де жаттығуға болады — бірақ кірсең, нәтижең тобыңа қосылады.</p>`;
     app.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => form(b.dataset.m)));
     $("#go").onclick = async () => {
       const u = $("#u").value.trim(), p = $("#p").value; if (!u || !p) return msg("Логин мен парольді жаз.");
+      if (mode === "new" && !$("#cn").checked) return msg("Алдымен ата-анаңның келісімін растайтын белгіні қой.");
       if (mode === "new" && p.length < 6) return msg("Пароль кемінде 6 таңба болсын.");
       $("#go").disabled = true; msg("Күте тұр…", "ok");
       try {
@@ -52,6 +60,7 @@
           if (!A.signedIn()) throw new Error("Тіркелу аяқталмады. Мұғалімге айт.");
           const r = await A.rpc("stu_claim", { p_username: u, p_activation: c });
           if (!r.ok) { A.signOut(); throw new Error(WHY[r.why] || "Қате"); }
+          try { await A.rpc("consent_student_ack", { p_version: window.CONSENT_VERSION }); } catch (e) { /* consent table not installed yet: do not block the student */ }
         } else await A.signIn(mail(u), p);
         const m = await A.rpc("stu_me");
         if (!m) { A.signOut(); throw new Error("Бұл логин оқушыға тиесілі емес. Логинді тексер."); }
@@ -69,5 +78,6 @@
   })();
 })();
 </script>
+<script src="pwa.js"></script>
 </body>
 </html>

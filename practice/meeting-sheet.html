@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — жиналысқа парақ</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{overflow-x:hidden}main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .stu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:6px 12px;margin:5px 0;font-size:15px}.stu small{color:#5b6b7c}
+  /* the sheet: on screen it flows; in print it is exactly one A4 page */
+  .ms{width:100%;max-width:190mm;margin:14px auto;background:#fff;border:1px solid #cfd8e3;padding:6mm 7mm;color:#1d2733;font-size:13px;line-height:1.35;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+  .ms h2{margin:0;font-size:22px}.ms .meta{color:#4a5a6a;font-size:13px;margin:2px 0 8px}
+  .ms .hd{border-bottom:2px solid #1d2733;padding-bottom:4px;margin-bottom:8px}
+  .ms .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}.ms .kp div{border:1.5px solid #cfd8e3;border-radius:8px;padding:5px;text-align:center}.ms .kp b{display:block;font-size:20px}.ms .kp span{font-size:11px;color:#5b6b7c}
+  .ms h3{margin:8px 0 3px;font-size:14px;border-left:4px solid #2f7de1;padding-left:6px}.ms h3.w{border-left-color:#e08a1e}.ms h3.g{border-left-color:#2fa35b}
+  .ms ul{margin:2px 0 0 16px;padding:0}.ms li{margin:1px 0}
+  .ms .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ms .up{color:#1b7a3d;font-weight:700}.ms .dn{color:#b3261e;font-weight:700}.ms .low{color:#5b6b7c;font-style:italic}
+  .ms .notes{flex:1;min-height:30mm;margin-top:6px;display:flex;flex-direction:column}.ms .notes .lines{flex:1;min-height:25mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent 8mm,#9aa7b5 8mm,#9aa7b5 calc(8mm + 1px))}
+  .ms .ft{font-size:10px;color:#7a8794;margin-top:4px}
+  @media(max-width:700px){.ms .kp{grid-template-columns:1fr 1fr}.ms .two{grid-template-columns:1fr}}
+  @page{size:A4;margin:8mm}
+  @media print{
+    .top,.noprint,#controls,nav,#tnav{display:none!important}
+    html,body{background:#fff;overflow:visible}main{max-width:none;padding:0;margin:0}
+    .ms{width:194mm;max-width:none;height:280mm;margin:0;border:0;padding:3mm 4mm;page-break-after:always;break-after:page;font-size:12.5px}
+    .ms:last-child{page-break-after:auto;break-after:auto}
+    .ms .kp{grid-template-columns:repeat(4,1fr)}.ms .two{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <section id="controls" class="noprint">
+    <h1>📄 Жиналысқа парақ</h1>
+    <p class="sub">Әр оқушыға ата-аналар жиналысына арналған <b>бір беттік</b> (A4) парақ: жаттығу белсенділігі, ең күшті және әлсіз тараулар, әлсіз дағдылар, қысқа кеңестер және мұғалімнің жазбасына орын. Деректер аз болса, сандар көрсетілмейді.</p>
+    <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div><div><label>Топ</label><select id="grp"></select></div></div>
+    <div id="stu"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="dbtn solid" id="make">Парақтарды жасау</button><button class="dbtn" id="prt" style="display:none">🖨 Басып шығару</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub" style="color:#c0392b"></p>
+  </section>
+  <section id="sheets"></section>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const code = (id) => id.replace("-", ".").toUpperCase();
+// ---- pure begin (extracted and tested in tools/test-meeting-sheet.js)
+const MIN_SK = 4, MIN_CH = 3, DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY);
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+// L = reports of one student sorted by date; each {d, p:{a30, s:[[skill, score, mastered, last]]}}
+function summary(L) {
+  const last = L[L.length - 1], first = L[0], s = last.p.s || [];
+  const enough = s.length >= MIN_SK;
+  const avg = enough ? Math.round(mean(s.map((y) => y[1]))) : null;
+  let delta = null, shared = 0;
+  if (L.length >= 2 && first.d !== last.d) {
+    const f = {}; for (const y of first.p.s || []) f[y[0]] = y[1];
+    const pr = s.filter((y) => y[0] in f); shared = pr.length;
+    if (shared >= MIN_SK) delta = Math.round(mean(pr.map((y) => y[1])) - mean(pr.map((y) => f[y[0]])));
+  }
+  return { n: s.length, enough, avg, delta, shared, mastered: s.filter((y) => y[2]).length, days: last.p.a30 == null ? null : last.p.a30, from: first.d, to: last.d, reports: L.length };
+}
+// mean score per chapter (only chapters with >= MIN_CH skills), sk2ch: skill id -> chapter id
+function chapterStats(s, sk2ch) {
+  const by = {}; for (const y of s || []) { const c = sk2ch[y[0]]; if (c) (by[c] ||= []).push(y[1]); }
+  return Object.keys(by).filter((c) => by[c].length >= MIN_CH).map((c) => ({ ch: c, n: by[c].length, avg: Math.round(mean(by[c])) }));
+}
+// up to 3 strongest (avg >= 60) and 3 weakest (avg < 80) chapters, never the same chapter twice
+function pickChapters(st) {
+  const cmp = (a, b) => b.avg - a.avg || (a.ch < b.ch ? -1 : 1);
+  const strong = [...st].sort(cmp).filter((x) => x.avg >= 60).slice(0, 3), used = new Set(strong.map((x) => x.ch));
+  const weak = [...st].sort((a, b) => a.avg - b.avg || (a.ch < b.ch ? -1 : 1)).filter((x) => x.avg < 80 && !used.has(x.ch)).slice(0, 3);
+  return { strong, weak };
+}
+// the 3 weakest skills (needs >= MIN_SK skills); skills already mastered or scoring 80+ are not "weak"
+function weakSkills(s) {
+  if (!s || s.length < MIN_SK) return [];
+  return s.filter((y) => !y[2] && y[1] < 80).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map((y) => ({ id: y[0], score: Math.round(y[1]) }));
+}
+// 3 short recommendations; chTitle(id) gives a chapter title. Fixed order of rules, first three that apply
+function advice(sm, picks, chTitle) {
+  const out = [];
+  if (sm.days != null && sm.days < 8) out.push("Күн сайын 10–15 минут жаттығу керек: аз да болса, үзбей жасаған жақсы.");
+  if (picks.weak.length) out.push(`«${chTitle(picks.weak[0].ch)}» тарауын жеңіл дағдылардан бастап қайталаған дұрыс.`);
+  if (sm.enough && picks.strong.length && sm.avg >= 75) out.push(`«${chTitle(picks.strong[0].ch)}» тарауы жақсы шығады — күрделірек тақырыпқа өтуге болады.`);
+  else if (picks.strong.length) out.push(`«${chTitle(picks.strong[0].ch)}» тарауы жақсы шығады — осы жетістікке сүйеніп, келесі тақырыпқа өтейік.`);
+  if (sm.delta != null && sm.delta >= 5) out.push("Нәтиже өсіп келеді — осы қарқынмен жалғастырыңыз.");
+  if (sm.days != null && sm.days >= 8) out.push("Жаттығу тұрақты — осы әдетті сақтаңыз.");
+  if (!sm.enough) out.push("Дерек аз: көбірек жаттыққан соң толық сурет көрінеді.");
+  out.push("Қателерді бірге қарап, түсіндіріп отырған пайдалы.");
+  out.push("Әр жаттығуды аяғына дейін орындауға тырысыңыз.");
+  return out.slice(0, 3);
+}
+// ---- pure end
+const fmtDate = (d) => (d ? d.split("-").reverse().join(".") : "—");
+let TT = {}, CHN = {}, SK2CH = {}, STU = [], ALL = [];
+async function records() {
+  if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name || "", group: x.group || "", d: x.date, p: x }));
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
+  const N = get("sanzhol.acct.names", {}); return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
+}
+async function init() {
+  const v = "?v=" + (window.SANZHOL_V || "");
+  try {
+    const ix = await SZ.all("index.json", v), cur = await SZ.all("curriculum.json", v), map = (await SZ.all("curriculum-map.json", v)).map;
+    for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+    const sec2ch = {};
+    for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
+    for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]];
+  } catch (e) { $("msg").textContent = "Тараулар тізімі жүктелмеді."; }
+  $("src").onchange = load; $("grp").onchange = list; load();
+}
+async function load() {
+  let recs; try { recs = await records(); } catch (e) { $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
+  ALL = {}; for (const r of recs) (ALL[r.id] ||= []).push(r);
+  STU = Object.values(ALL).map((L) => { L.sort((a, b) => (a.d < b.d ? -1 : 1)); const l = L[L.length - 1]; return { id: l.id, name: l.name, group: l.group, L }; }).sort((a, b) => (a.group + a.name).localeCompare(b.group + b.name));
+  const gs = [...new Set(STU.map((s) => s.group))]; $("grp").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); list();
+}
+const sel = () => STU.filter((s) => $("grp").value === "*" || s.group === $("grp").value);
+function list() {
+  const S = sel();
+  $("stu").innerHTML = S.length ? '<label class="stu"><input type="checkbox" id="all" checked><b>Барлығы</b></label>' + S.map((s) => `<label class="stu"><input type="checkbox" class="one" data-i="${STU.indexOf(s)}" checked><b>${esc(s.name || "—")}</b> <small>${esc(s.group)}</small></label>`).join("") : '<div class="note">Деректер жоқ. Оқушылар жаттығып, есептері түскен соң пайда болады.</div>';
+  const one = [...$("stu").querySelectorAll(".one")]; if ($("all")) $("all").onchange = () => { one.forEach((c) => (c.checked = $("all").checked)); cnt(); }; one.forEach((c) => (c.onchange = cnt)); cnt();
+}
+const picked = () => [...$("stu").querySelectorAll(".one:checked")].map((c) => STU[+c.dataset.i]);
+function cnt() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} оқушы` : ""; }
+const chT = (id) => CHN[id] || id;
+function sheet(s) {
+  const sm = summary(s.L), last = s.L[s.L.length - 1], sk = last.p.s || [];
+  const picks = sm.enough ? pickChapters(chapterStats(sk, SK2CH)) : { strong: [], weak: [] }, ws = sm.enough ? weakSkills(sk) : [], tips = advice(sm, picks, chT);
+  const few = '<span class="low">дерек аз</span>';
+  const dl = sm.delta == null ? few : `<span class="${sm.delta > 0 ? "up" : sm.delta < 0 ? "dn" : ""}">${sm.delta > 0 ? "+" : sm.delta < 0 ? "−" : ""}${Math.abs(sm.delta)}%</span>`;
+  const chl = (a, none) => (a.length ? "<ul>" + a.map((x) => `<li>${esc(chT(x.ch))} — <b>${x.avg}%</b></li>`).join("") + "</ul>" : `<div class="low">${none}</div>`);
+  return `<article class="ms"><div class="hd"><h2>${esc(s.name || "—")}</h2><div class="meta">Топ: ${esc(s.group || "—")} · Күні: ${fmtDate(last.d)} · Кезең: ${sm.reports > 1 && sm.from !== sm.to ? fmtDate(sm.from) + " – " + fmtDate(sm.to) : fmtDate(sm.to) + " (бір есеп)"}</div></div>
+  <div class="kp"><div><b>${sm.days == null ? "—" : sm.days}</b><span>соңғы 30 күнде жаттыққан күн</span></div><div><b>${sm.mastered}</b><span>меңгерілген дағды</span></div><div><b>${sm.avg == null ? few : sm.avg + "%"}</b><span>орташа нәтиже қазір</span></div><div><b>${dl}</b><span>алғашқы есептен бергі өзгеріс</span></div></div>
+  <div class="two"><div><h3 class="g">Ең күшті тараулар</h3>${chl(picks.strong, sm.enough ? "Әзірге ерекше тарау жоқ — жаттығу жалғасады." : "дерек аз")}</div><div><h3 class="w">Назар аударатын тараулар</h3>${chl(picks.weak, sm.enough ? "Әлсіз тарау байқалмады." : "дерек аз")}</div></div>
+  <h3 class="w">Қайталауға арналған 3 дағды</h3>${ws.length ? "<ul>" + ws.map((x) => `<li><b>${code(x.id)}</b> ${esc((TT[x.id] || {}).title || "")} — ${x.score}%</li>`).join("") + "</ul>" : `<div class="low">${sm.enough ? "Әлсіз дағды байқалмады." : "дерек аз"}</div>`}
+  <h3>Кеңестер</h3><ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+  <div class="notes"><h3>Мұғалімнің жазбасы</h3><div class="lines"></div></div><div class="ft">Санжол · өзгеріс — екі есепте де бар дағдылар бойынша.</div></article>`;
+}
+$("make").onclick = () => {
+  const S = picked(); if (!S.length) { $("msg").textContent = "Оқушыны таңдаңыз."; return; }
+  $("msg").textContent = ""; $("sheets").innerHTML = S.map(sheet).join(""); $("prt").style.display = ""; $("sheets").scrollIntoView();
+};
+$("prt").onclick = () => window.print();
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

@@ -44,6 +44,8 @@ function unwrap(s) {
 const rich = (t) => stair(String(esc(t))
   // long expressions without spaces may wrap after + − = on a phone
   .replace(/\S{20,}/g, (s) => s.replace(/(?<=[\p{L}\d)²³])([+−=])/gu, "$1\u200B")))
+  // a short |x + 4| stays on one line
+  .replace(/\|[^|<>=]{1,12}\|/g, (s) => s.replace(/ /g, "\u00a0"))
   .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
   .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
   .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
@@ -114,7 +116,7 @@ async function route() {
     if (page === "challenge") return challengePage(index, a);
     if (page === "boss") return bossRun(index, a);
     if (page === "drill") return a ? drillRun(index, a) : drillPage(index);
-    homePage(index); annBox(); return;
+    homePage(index); annBox(); wgBox(); return;
   } catch (e) {
     app.innerHTML = `<p class="sub">Қате: контент жүктелмеді.<br><small>${esc(e.message)}</small></p><a class="back" href="#/">← Басты бет</a>`;
   }
@@ -724,6 +726,40 @@ function bindChest() {
     addXP(30); b.outerHTML = `<div class="sub" style="font-size:18px">🎁 Қазынадан: <b>+30 XP</b> және стикер <span style="font-size:36px">${st}</span></div>`;
   };
 }
+// ---- My weekly goal: the student picks one goal for the week (right answers / new mastered skills / practice days); reaching it gives XP and a sticker;
+// weeks in a row with a reached goal give bigger rewards. Stored only on the device (store "sanzhol.wgoal"), nothing is sent to the cloud.
+const WG_TYPES = { r: { icon: "✅", name: "дұрыс жауап", opts: [30, 60, 100] }, m: { icon: "🏅", name: "дағды игеру", opts: [1, 2, 3] }, d: { icon: "📅", name: "жаттығу күні", opts: [3, 5, 7] } };
+const WG_MILE = { 2: 50, 4: 100, 8: 200, 12: 300 }; // consecutive reached weeks -> bonus XP
+const weekKey = (d = new Date()) => dayKey(new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5)); // Monday of that week (UTC, like dayKey)
+function wgProgress(g) { return g.t === "r" ? Math.max(0, stats.right - g.b.r) : g.t === "m" ? Math.max(0, mastered() - g.b.m) : [...allDays()].filter((x) => x >= g.wk).length; }
+function wgState() { // current goal, carried into a new week with fresh baselines; null if the student never chose one
+  let g = store.get("sanzhol.wgoal", null); if (!g) return null;
+  const wk = weekKey(); if (g.wk !== wk) { g = { wk, t: g.t, n: g.n, b: { r: stats.right, m: mastered() }, done: false, hist: (g.hist || []).slice(-30) }; store.set("sanzhol.wgoal", g); }
+  return g;
+}
+function wgStreak(g) { const hist = new Set(g.hist || []); let n = 0, d = new Date(); if (!g.done) d = new Date(d.getTime() - 7 * 864e5); for (;;) { const k = weekKey(d); if (hist.has(k) || (g.done && k === g.wk)) n++; else break; d = new Date(d.getTime() - 7 * 864e5); } return n; }
+function wgSet(t, n) { const old = store.get("sanzhol.wgoal", null) || {}; store.set("sanzhol.wgoal", { wk: weekKey(), t, n, b: { r: stats.right, m: mastered() }, done: false, hist: old.hist || [] }); }
+function wgCheck() { // called after every answer / review; gives the reward once per week
+  const g = wgState(); if (!g || g.done || wgProgress(g) < g.n) return;
+  g.done = true; g.hist = [...new Set([...(g.hist || []), g.wk])]; store.set("sanzhol.wgoal", g);
+  const have = store.get("sanzhol.stickers", []), left = STICKERS.filter((x) => !have.includes(x)), st = (left.length ? left : STICKERS)[Math.floor(Math.random() * (left.length || STICKERS.length))];
+  if (!have.includes(st)) { have.push(st); store.set("sanzhol.stickers", have); }
+  const run = wgStreak(g), bonus = WG_MILE[run] || 0; addXP(40 + bonus);
+  toast(`🎯 <b>Апталық мақсат орындалды!</b> +${40 + bonus} XP ${st}${run >= 2 ? `<br>🔥 ${run} апта қатарынан!` : ""}`);
+}
+function wgBox() {
+  const b = document.querySelector(".bub"); if (!b || document.getElementById("wgbox")) return;
+  let pick = false; const box = document.createElement("div"); box.id = "wgbox"; b.insertAdjacentElement("afterend", box);
+  const draw = () => {
+    const g = wgState();
+    if (!g || pick) { box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Осы аптаның мақсаты</b></div><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div style="margin:4px 0">${v.icon} ${v.name}: ${v.opts.map((n) => `<button class="btn alt" style="padding:4px 12px;margin:2px" data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</div>`; }
+    else { const T = WG_TYPES[g.t], pr = Math.min(wgProgress(g), g.n), pc = Math.round((100 * pr) / g.n), run = wgStreak(g);
+      box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Апталық мақсат: ${T.icon} ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="btn alt" style="padding:2px 10px;font-size:13px" data-wgx="1">өзгерту</button>`}</div>`; }
+    box.querySelectorAll("[data-wg]").forEach((x) => (x.onclick = () => { const [t, n] = x.dataset.wg.split(":"); wgSet(t, +n); pick = false; draw(); }));
+    box.querySelectorAll("[data-wgx]").forEach((x) => (x.onclick = () => { pick = true; draw(); }));
+  };
+  draw();
+}
 const AVATARS = ["🥚", "🐣", "🐥", "🦊", "🐺", "🦁", "🐯", "🦄", "🐲", "🦅"];
 const goalN = () => store.get("sanzhol.goal", 10);
 const dailyN = () => (store.get("sanzhol.daily", {})[dayKey()] || 0);
@@ -757,7 +793,7 @@ function toast(msg) {
   setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
 }
 function checkBadges() {
-  checkRewards();
+  checkRewards(); wgCheck();
   const got = store.get("sanzhol.badges", {});
   for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
   store.set("sanzhol.badges", got);
@@ -782,6 +818,7 @@ async function cloudSync(force) {
     const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || !window.AuthAPI || !AuthAPI.signedIn()) return;
     const last = +localStorage.getItem("sanzhol.cloud.last") || 0; if (!force && Date.now() - last < 600000) return;
     const rep = buildReport("", pr.g || ""); delete rep.n;
+    try { const mk = mkExport(); if (mk.length) rep.mk = mk; } catch (e) {}
     await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now()));
   } catch (e) {}
 }
@@ -1175,6 +1212,20 @@ function draw(s) {
   }
 }
 
+// ---- error patterns: per skill how many answers, how many wrong, and which "likely mistake" hint matched (the misconception). Anonymous counts only;
+// they travel with the cloud report (never in the manual link report) and feed the teacher page "Қателер талдауы".
+function mkTag(t) { return String(t || "").replace(/<[^>]*>/g, "").replace(/[0-9]+([.,][0-9]+)?/g, "#").replace(/\s+/g, " ").trim().slice(0, 60); }
+function noteMisc(sid, right, hint) {
+  const M = store.get("sanzhol.mk", {}), e = (M[sid] ||= { a: 0, w: 0, t: {} });
+  e.a++;
+  if (!right) { e.w++; const k = mkTag(hint); if (k) { e.t[k] = (e.t[k] || 0) + 1; const ks = Object.keys(e.t); if (ks.length > 6) { ks.sort((x, y) => e.t[x] - e.t[y]); delete e.t[ks[0]]; } } }
+  const ids = Object.keys(M); if (ids.length > 120) { ids.sort((x, y) => M[x].a - M[y].a); delete M[ids[0]]; }
+  store.set("sanzhol.mk", M);
+}
+function mkExport() { // [[skill, answers, wrong, [[tag, count], top 2]]] for the 30 skills with most wrong answers
+  const M = store.get("sanzhol.mk", {});
+  return Object.entries(M).filter(([, e]) => e.w > 0).sort((x, y) => y[1].w - x[1].w).slice(0, 30).map(([id, e]) => [id, e.a, e.w, Object.entries(e.t).sort((x, y) => y[1] - x[1]).slice(0, 2)]);
+}
 // ---- mistake notebook: every wrong answer is kept on this device (question, right answer, how to solve it). A mistake counts as FIXED
 // after 2 right answers in a row on fresh questions of the same skill. Only generated questions are stored, never the teacher's source exercises.
 const mistakes = () => store.get("sanzhol.mistakes", []);
@@ -1209,12 +1260,14 @@ async function mistakesPage(index) {
 // practised well enough (70+), offer the way back. "Easier" = same section, lower difficulty (nothing invented), not yet mastered.
 const stepback = () => store.get("sanzhol.stepback", {});
 let __prq = null;
+let __skp = null;
+async function prereqSkip() { if (__skp) return __skp; try { __skp = new Set((await load(SZ.p("prereq-skip.json") + "")).skip || []); } catch (e) { __skp = new Set(); } return __skp; }
 async function prereqLinks() { if (__prq) return __prq; try { __prq = (await load(SZ.p("prereq-links.json") + "")).links || {}; } catch (e) { __prq = {}; } return __prq; }
 async function easierOf(id) { // skills to step back to: easier ones of the same section first, then basic skills of the prerequisite chapters (draft map, see graph.html)
   if (!window.__szIndex) return [];
   const P = await pathData(window.__szIndex), links = await prereqLinks(), meta = {};
   for (const c of P) for (const k of c.skills) meta[k.id] = k;
-  return SZPrereq.stepBack(P, links, id, isDone, 2).map((x) => meta[x.id]).filter(Boolean);
+  return SZPrereq.stepBack(P, links, id, isDone, 2, await prereqSkip()).map((x) => meta[x.id]).filter(Boolean);
 }
 async function stepOffer(s) {
   const id = s.meta.id, ez = await easierOf(id);
@@ -1250,6 +1303,7 @@ function answer(s, response, el) {
   recordPractice(right); if (right) hwTick(s.meta.id);
   s.wrongRun = right ? 0 : (s.wrongRun || 0) + 1; if (right) stepBackHome(s.meta.id);
   if (!s.review || !s.review.quiz) noteMistake(s.meta.id, q, right, response);
+  if (!s.review || !s.review.quiz) { try { noteMisc(s.meta.id, right, right ? "" : E.diagnose(q, response)); } catch (e) {} }
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   const qnote = s.review && s.review.quiz ? quizScore(s, right, response === "__t") : "";

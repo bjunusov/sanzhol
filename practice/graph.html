@@ -24,6 +24,11 @@
   <div class="note warn">⚠️ Бұл — <b>жоба</b> (4–7 сыныптар, арифметика мен алгебра тізбегі). Мұғалім тексеріп, қате байланыстарды өшіріп, жетіспейтінін қосуы керек. Өзгерістер тек осы браузерде сақталады, бірақ «Жүктеу» батырмасымен файл жіберсеңіз, мен негізгі картаға енгіземін.</div>
   <div class="row"><div><label>Дерек көзі (негізгі себеп үшін)</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
   <div id="rc"></div>
+  <h2>🔎 Дағды үшін ұсынылатын «алдыңғы» дағдылар</h2>
+  <p class="sub">Оқушы бір дағдыда қиналса, сайт қай жеңілірек дағдыны ұсынады? Дағдыны іздеп, ұсынысты тексеріңіз. Дұрыс емес ұсынысты ⛔ арқылы өшіріңіз: өшіру тізімін жүктеп, бізге жіберсеңіз, барлық оқушыларға қолданылады.</p>
+  <div class="row"><input id="sq" placeholder="Дағды коды немесе атауы (мыс. as01-1 немесе «пайыз»)" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px"><button class="dbtn" id="sgo">Іздеу</button></div>
+  <div id="sres"></div>
+  <div class="row"><button class="dbtn" id="skdl">⬇ Өшіру тізімін жүктеу (JSON)</button><span class="sub" id="skn"></span></div>
   <h2>Байланыстарды тексеру</h2>
   <div class="row"><button class="dbtn solid" id="dl">⬇ Тексеруді жүктеу (JSON)</button><button class="dbtn" id="rs">Өзгерістерді тастау</button></div>
   <div id="list"><p class="sub">Жүктелуде…</p></div>
@@ -78,6 +83,33 @@ function render() {
 }
 $("dl").onclick = () => { const rev = get(RK, {}), out = { note: "Teacher review of the draft prerequisite map (chapter ids only)", effective: effective(rev), changes: rev, at: new Date().toISOString().slice(0, 10) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = "prereq-review.json"; a.click(); };
 $("rs").onclick = () => { if (confirm("Барлық өзгерісті тастап, жобаға оралу керек пе?")) { localStorage.removeItem(RK); render(); } };
+
+// ---- skill checker: what would the step-back help offer for a skill? (same function the students' app uses)
+const SKK = "sanzhol.prereq.skip"; let PP = null, SKM = {};
+async function buildP() {
+  if (PP) return PP; const V = "?v=" + (window.SANZHOL_V || "");
+  const [ix, cur, mp] = await Promise.all([SZ.all("index.json", V), SZ.all("curriculum.json", V), SZ.all("curriculum-map.json", V)]); const map = mp.map || mp, meta = {};
+  for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) meta[s.id] = s; const by = {}; for (const id in map) (by[map[id][0]] ||= []).push(meta[id]);
+  PP = []; for (const g of cur.grades) for (const c of g.chapters) { const secs = c.sections.map(([sid, title, ids]) => ({ sid, title, skills: (ids ? ids.map((i) => meta[i]) : by[sid] || []).filter(Boolean).sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1)) })).filter((x) => x.skills.length);
+    if (secs.length) PP.push({ grade: g.grade, chap: c, secs, skills: secs.flatMap((x) => x.skills) }); }
+  SKM = meta; return PP;
+}
+const code = (id) => id.replace("-", ".").toUpperCase(), WHY = { section: "бір бөлімдегі жеңілірек", related: "ұқсас атаулы", chapter: "алдыңғы тараудың негізгі дағдысы" };
+const skipSet = () => new Set(get(SKK, []));
+async function skillSearch() {
+  const q = $("sq").value.trim().toLowerCase(); if (!q) return; $("sres").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  let P; try { P = await buildP(); } catch (e) { $("sres").innerHTML = '<div class="note">Қате: дағдылар жүктелмеді.</div>'; return; }
+  const idq = q.replace(".", "-"), found = []; for (const c of P) for (const k of c.skills) if ((k.id === idq || k.title.toLowerCase().includes(q)) && !found.some((f) => f.k.id === k.id)) found.push({ k, c });
+  if (!found.length) { $("sres").innerHTML = '<div class="note">Табылмады.</div>'; return; }
+  const links = effective(get(RK, {})), skip = skipSet(), title = (id) => SKM[id] ? `<b>${esc(code(id))}</b> ${esc(SKM[id].title)}` : esc(id);
+  $("sres").innerHTML = found.slice(0, 6).map(({ k, c }) => { const r = SZPrereq.stepBack(P, links, k.id, () => false, 4, skip);
+    return `<div class="ch"><h4>${title(k.id)} <span class="av">· ${esc(c.grade + " · " + c.chap.title)} · қиындық ${k.difficulty || "?"}</span></h4>${r.length ? r.map((x) => `<div style="margin:4px 0">${title(x.id)} <span class="sub">(${WHY[x.why] || x.why}${x.chapter ? ", " + esc(CHN[x.chapter] || x.chapter) : ""}${x.sim ? ", ұқсастық " + Math.round(x.sim * 100) + "%" : ""})</span> <button class="dbtn sm" data-from="${k.id}" data-to="${x.id}">⛔ дұрыс емес</button></div>`).join("") : '<span class="sub">Ұсыныс жоқ: бұл дағдыға алдыңғы дағды табылмады.</span>'}</div>`; }).join("");
+  $("sres").querySelectorAll("[data-from]").forEach((b) => (b.onclick = () => { const s = get(SKK, []); s.push(b.dataset.from + ">" + b.dataset.to); localStorage.setItem(SKK, JSON.stringify([...new Set(s)])); skillSearch(); skipNote(); }));
+}
+function skipNote() { const n = get(SKK, []).length; $("skn").innerHTML = n ? `Өшірілген ұсыныс: <b>${n}</b> <button class="dbtn sm" id="skre">Бәрін қайтару</button>` : "Өшірілген ұсыныс жоқ."; const r = $("skre"); if (r) r.onclick = () => { if (confirm("Өшіру тізімін тазалау керек пе?")) { localStorage.removeItem(SKK); skipNote(); if ($("sres").innerHTML) skillSearch(); } }; }
+$("sgo").onclick = skillSearch; $("sq").onkeydown = (e) => { if (e.key === "Enter") skillSearch(); };
+$("skdl").onclick = () => { const out = { note: "Step-back suggestions the teacher marked as wrong: 'from>to' skill ids only", skip: get(SKK, []), at: new Date().toISOString().slice(0, 10) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = "prereq-skip.json"; a.click(); };
+skipNote();
 init();
 </script>
 <script src="teachernav.js"></script>

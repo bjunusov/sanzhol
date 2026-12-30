@@ -1,0 +1,777 @@
+{
+ "id": "zd17-1",
+ "title": "Сызба функция графигі бола алатынын анықтау",
+ "source": "zd17-1 (Сызба функция графигі бола алатынын анықтау)",
+ "params": {
+  "c1": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ]
+  },
+  "c2": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ]
+  },
+  "c3": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ]
+  },
+  "c4": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ]
+  },
+  "c5": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ]
+  },
+  "d1": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "d2": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "d3": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "d4": {
+   "pick": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "nf": {
+   "pick": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ]
+  },
+  "pos": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "u": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "v": {
+   "int": [
+    1,
+    5
+   ]
+  }
+ },
+ "where": [
+  "u!==v",
+  "new Set([c1,c2,c3,c4,c5]).size===5",
+  "new Set([d1,d2,d3,d4]).size===4",
+  "[c1,c2,c3,c4,c5].filter(x=>x<10).length>=2&&[c1,c2,c3,c4,c5].filter(x=>x<10).length<=4"
+ ],
+ "derive": {
+  "G": "(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}",
+  "Z": "(v)=>(v<0?'−':'')+String(Math.round(Math.abs(v)*10000)/10000).replace('.',',')",
+  "SG": "(c)=>c>0?' + '+Z(c):c<0?' − '+Z(-c):''",
+  "FS": "(n,d)=>{const g=G(n,d);n/=g;d/=g;const s=n*d<0?'−':'';n=Math.abs(n);d=Math.abs(d);return d===1?s+n:s+'('+n+'/'+d+')'}",
+  "CF": "(n,d)=>{const s=FS(n,d);return s==='1'?'':s==='−1'?'−':s}",
+  "T": "(list)=>{let s='';for(const [c,v] of list){if(c===0)continue;const a=Math.abs(c);const body=(v&&a===1)?v:Z(a)+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}",
+  "CUR": "(id)=>{const N=24,r=[];const R=(v)=>Math.round(v*100)/100;const path=(pts)=>{const L=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]));const S=L.reduce((a,b)=>a+b,0);const out=[];for(let j=0;j<=N;j++){let d=S*j/N,i=0;while(i<L.length-1&&d>L[i]){d-=L[i];i++}const t=Math.min(1,d/L[i]);out.push([pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t])}return out};\nif(id===4)return path([[-4,-2],[-2,2],[0,-2],[2,2],[4,-2]]).map(p=>[R(p[0]),R(p[1])]);\nif(id===7)return path([[-4,2],[0,-2],[4,2]]).map(p=>[R(p[0]),R(p[1])]);\nif(id===15)return path([[3,3.5],[-3,3.5],[1,0],[-3,-3.5],[3,-3.5]]).map(p=>[R(p[0]),R(p[1])]);\nif(id===16)return path([[3,3.5],[-3,0],[3,-3.5]]).map(p=>[R(p[0]),R(p[1])]);\nfor(let j=0;j<=N;j++){const s=-4+8*j/N,a=2*Math.PI*j/N;let p;\nif(id===0)p=[s*0.9,s*0.8+0.5];else if(id===1)p=[s*0.8,-s*0.9-0.5];else if(id===2)p=[s*0.95,s*s/2.6-3];else if(id===3)p=[s*0.95,3-s*s/2.6];else if(id===5)p=[s,s*s*s/17];else if(id===6)p=[s,Math.pow(2,(s+4)/2.6)-3.5];else if(id===8)p=[s,2];else if(id===9)p=[s,2.4*Math.sin(s*1.1)];\nelse if(id===10)p=[3.2*Math.cos(a),3.2*Math.sin(a)];else if(id===11)p=[3.8*Math.cos(a),2.3*Math.sin(a)];else if(id===12)p=[s*s/2.6-3,s*0.95];else if(id===13)p=[3-s*s/2.6,s*0.95];else if(id===14)p=[1.5,s];else p=[2.4*Math.sin(s*1.1),s];\nr.push([R(p[0]),R(p[1])])}return r}",
+  "PATH": "(c,ox,oy)=>{const a=c.map(p=>[p[0]+ox,p[1]+oy]);return a.concat(a.slice().reverse().slice(1,-1))}",
+  "ids": "[c1,c2,c3,c4,c5]",
+  "set": "ids.map((v,i)=>v<10?i+1:0).filter(x=>x)",
+  "tog": "(a,v)=>(a.includes(v)?a.filter(x=>x!==v):[...a,v]).sort((x,y)=>x-y)",
+  "str": "(a)=>a.join(', ')",
+  "O0": "str(set)",
+  "O1": "str(tog(set,u))",
+  "O2": "str(tog(set,v))",
+  "O3": "str(tog(tog(set,u),v))",
+  "ok": "set.length>=2&&set.length<=4&&[tog(set,u),tog(set,v),tog(tog(set,u),v)].every(a=>a.length>0)?0:-1",
+  "cnt": "set.length",
+  "ans": "str(set)",
+  "fs": "[d1,d2,d3,d4]",
+  "one": "(()=>{const r=fs.slice();r.splice(pos,0,nf);return r})()",
+  "no": "pos+1",
+  "C0": "CUR(ids[0])",
+  "D0": "CUR(one[0])",
+  "C1": "CUR(ids[1])",
+  "D1": "CUR(one[1])",
+  "C2": "CUR(ids[2])",
+  "D2": "CUR(one[2])",
+  "C3": "CUR(ids[3])",
+  "D3": "CUR(one[3])",
+  "C4": "CUR(ids[4])",
+  "D4": "CUR(one[4])"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Суреттегі сызбалардың қайсылары функцияның графигі бола алады?",
+   "options": [
+    "{O0}",
+    "{O1}",
+    "{O2}",
+    "{O3}"
+   ],
+   "answerIndex": "ok",
+   "explain": "Ox осіне перпендикуляр кез келген түзу функция графигін ең көбі бір нүктеде қияды. Бұл шарт {ans} сызбаларында орындалады.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       -4.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C0,0,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.8,
+       4.6
+      ],
+      "text": "1)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       10,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C1,10,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.2,
+       4.6
+      ],
+      "text": "2)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       15.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       20,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C2,20,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       16.2,
+       4.6
+      ],
+      "text": "3)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0.5,
+       -11
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5,
+       -15.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C3,5,-11)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.2000000000000002,
+       -6.4
+      ],
+      "text": "4)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       10.5,
+       -11
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       15,
+       -15.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C4,15,-11)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       11.2,
+       -6.4
+      ],
+      "text": "5)"
+     }
+    ],
+    "alt": "Нөмірленген бес сызба"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте бес сызба берілген. Олардың біреуі ғана функцияның графигі бола алмайды. Оның нөмірін жазыңыз.",
+   "fields": [
+    {
+     "label": "Нөмірі",
+     "answer": "no"
+    }
+   ],
+   "explain": "{no} нөмірлі сызбада x-тің бір мәніне y-тің бірнеше мәні сәйкес келетін жерлер бар.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       -4.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(D0,0,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.8,
+       4.6
+      ],
+      "text": "1)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       10,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(D1,10,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.2,
+       4.6
+      ],
+      "text": "2)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       15.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       20,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(D2,20,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       16.2,
+       4.6
+      ],
+      "text": "3)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0.5,
+       -11
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5,
+       -15.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(D3,5,-11)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.2000000000000002,
+       -6.4
+      ],
+      "text": "4)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       10.5,
+       -11
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       15,
+       -15.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(D4,15,-11)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       11.2,
+       -6.4
+      ],
+      "text": "5)"
+     }
+    ],
+    "alt": "Нөмірленген бес сызба"
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суреттегі сызбалардың нешеуі функцияның графигі бола алады?",
+   "fields": [
+    {
+     "label": "Саны",
+     "answer": "cnt"
+    }
+   ],
+   "explain": "Вертикаль түзу сызбаны бірден артық нүктеде қимауы керек. Мұндай сызбалар: {ans}.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "ray",
+      "from": [
+       -4.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C0,0,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -3.8,
+       4.6
+      ],
+      "text": "1)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       10,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C1,10,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.2,
+       4.6
+      ],
+      "text": "2)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       15.5,
+       0
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       20,
+       -4.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C2,20,0)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       16.2,
+       4.6
+      ],
+      "text": "3)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0.5,
+       -11
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       5,
+       -15.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C3,5,-11)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.2000000000000002,
+       -6.4
+      ],
+      "text": "4)"
+     },
+     {
+      "kind": "ray",
+      "from": [
+       10.5,
+       -11
+      ],
+      "angle": 0,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "ray",
+      "from": [
+       15,
+       -15.5
+      ],
+      "angle": 90,
+      "length": 9.2,
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "PATH(C4,15,-11)"
+     },
+     {
+      "kind": "text",
+      "at": [
+       11.2,
+       -6.4
+      ],
+      "text": "5)"
+     }
+    ],
+    "alt": "Нөмірленген бес сызба"
+   }
+  }
+ ]
+}

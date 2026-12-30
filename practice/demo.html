@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — демо деректер</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .banner{background:#fff4d6;border:2px solid #e8a317;border-radius:14px;padding:12px 18px;margin:12px 0;font-weight:700}
+  .box2{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 18px;margin:14px 0}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input{font-size:16px;padding:7px 9px;width:90px}
+  .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none;display:inline-block}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn.red{border-color:#c0392b;color:#c0392b}
+  .cnt{display:flex;gap:14px;flex-wrap:wrap}.cnt div{flex:1;min-width:140px;text-align:center;background:#f4f7fb;border-radius:12px;padding:10px}.cnt b{display:block;font-size:30px}
+  .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.links a{display:block;background:#f4f7fb;border:2px solid #dde5ee;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:700;color:#2f7de1}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🎬 Демо деректер</h1>
+  <div class="banner">⚠️ Бұл — ОЙДАН ШЫҒАРЫЛҒАН деректер. Нақты оқушылар емес! Мұғалім беттерін сынау, көрсету және скриншот жасау үшін ғана. Деректер тек осы браузерде сақталады, ешқайда жіберілмейді.</div>
+  <div class="box2">
+    <div class="cnt"><div><b id="cd">0</b>демо есеп</div><div><b id="cr">0</b>нақты есеп</div><div><b id="cs">0</b>демо оқушы</div></div>
+    <div class="row"><label>Нұсқа (seed) <input type="number" id="seed" value="1" min="1" max="9999"></label>
+      <button class="dbtn" id="rnd">🎲 Басқа нұсқа</button></div>
+    <div class="row"><button class="dbtn solid" id="mk">Демо мектеп жасау</button><button class="dbtn red" id="rm">Демо деректі өшіру</button></div>
+    <p class="sub" id="msg"></p>
+    <p class="sub">Жасау: 5 топ (5А, 5Б, 6А, 7А, 7Б), ~60 оқушы, әрқайсысына 8–10 апталық есеп. Қайта басқанда ескі демо есептер ауыстырылады; нақты есептерге тиіспейді. Бірдей нұсқа — бірдей деректер.</p>
+  </div>
+  <div class="box2"><h2>Мына беттерді ашып көріңіз</h2>
+    <div class="links" id="links"></div>
+    <p class="sub">Бұлттық беттер (мысалы, мектеп бойынша «Бұлт» көзі, кабинет) бұл деректерді көрмейді: «Осы браузердегі есептер» көзін таңдаңыз.</p></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY = "sanzhol.practice";
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const PAGES = [["workbook.html", "📓 Жұмыс дәптері"], ["forecast.html", "🔮 Болжам"], ["benchmark.html", "📏 Салыстыру"], ["effect.html", "📈 Жаттығу әсері"], ["intervention.html", "🩺 Көмек жоспары"], ["early-warning.html", "🚨 Ерте ескерту"], ["class-report.html", "📋 Сынып есебі"], ["mastery-map.html", "🗺 Игеру картасы"], ["class-heatmap.html", "🟩 Жылу картасы"], ["growth.html", "🌱 Өсу"], ["results.html", "📊 Нәтижелер"], ["student-report.html", "🧒 Оқушы есебі"], ["skill-report.html", "🎯 Дағды есебі"], ["group-trends.html", "📉 Топ динамикасы"], ["class-goal.html", "🌡 Ортақ мақсат"], ["lesson-plan.html", "🧩 Сабақ жоспары"], ["levels.html", "🏅 Деңгейлер"], ["teams.html", "👥 Командалар"], ["school-report.html", "🏫 Мектеп есебі"], ["digest.html", "📰 Дайджест"], ["analytics.html", "🧮 Аналитика"]];
+$("links").innerHTML = PAGES.map(([h, t]) => `<a href="${h}">${t}</a>`).join("");
+
+// ---- seeded random
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+const FIRST = ["Аружан", "Дана", "Айдар", "Мираж", "Томирис", "Нұрсұлтан", "Ералы", "Ләйла", "Бекзат", "Сәуле", "Алихан", "Інжу", "Мейірім", "Талгат", "Раушан", "Ермек", "Айым", "Диас", "Қарлығаш", "Санжар", "Жанel", "Амина", "Темірлан", "Назерке", "Арслан", "Гүлім", "Мұрат", "Балауса", "Ержан", "Хадиша", "Таир", "Әсел", "Жандос", "Меруерт", "Данэл", "Іңкәр", "Аян", "Сымбат", "Расул", "Мәдина"].map((x) => x.replace("Жанel", "Жанель").replace("Данэл", "Данел"));
+const LAST = ["Абенов", "Бердіғалиев", "Жұмабаев", "Кенжебаев", "Лұқпанов", "Мамытов", "Нұржанов", "Оразалин", "Сарсенбай", "Тұрсынбеков", "Ұзақбаев", "Қасымов", "Әлімжанов", "Байжанов", "Дәулетов", "Ермекбай", "Жақыпов", "Исатаев", "Мұхамеджанов", "Рахатов"];
+const GROUPS = [["5А", 5], ["5Б", 5], ["6А", 6], ["7А", 7], ["7Б", 7]];
+const TYPES = ["improver", "improver", "improver", "improver", "plateau", "plateau", "inconsistent", "inconsistent", "inactive", "fader", "fader", "newcomer"];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const iso = (d) => d.toISOString().slice(0, 10);
+
+// grade -> skill ids by chapter (only ids that exist in index.json)
+async function loadPools() {
+  const [ix, cur, mp] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => fetch("content/" + f).then((r) => r.json())));
+  const ok = new Set(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) ok.add(s.id);
+  const by = {}; for (const id in mp.map) (by[mp.map[id][0]] ||= []).push(id);
+  const pools = {};
+  for (const g of cur.grades) { const chs = []; for (const c of g.chapters) { const ids = [...new Set(c.sections.flatMap(([sid, , l]) => l || by[sid] || []))].filter((i) => ok.has(i)).sort(); if (ids.length >= 4) chs.push(ids); } pools[g.grade] = chs; }
+  return pools;
+}
+
+// pure: (pools, seed, today 'YYYY-MM-DD') -> demo report rows
+function build(pools, seed, today) {
+  const R = rng(seed * 7919 + 13), rows = [], used = new Set(), T = new Date(today + "T00:00:00Z");
+  const pick = (a) => a[Math.floor(R() * a.length)], shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let n = 0;
+  for (const [group, grade] of GROUPS) {
+    const chs = pools[grade] || pools[6] || [], start = Math.floor(R() * Math.max(1, chs.length - 3)), classIds = shuffle(chs.slice(start, start + 4)).flat();
+    const size = group === "7Б" ? 12 : 12, types = shuffle(TYPES).slice(0, size);
+    for (let i = 0; i < size; i++) {
+      let name; do { name = pick(FIRST) + " " + pick(LAST); } while (used.has(name)); used.add(name);
+      const type = types[i], W = type === "newcomer" ? 2 + Math.floor(R() * 2) : 8 + Math.floor(R() * 3), skillN = 12 + Math.floor(R() * 19);
+      const ids = shuffle(classIds).slice(0, skillN), ab = 0.25 + R() * 0.6, weeks = 10;
+      // effort per week index 0..9 (0 = oldest); newcomer only has the last W weeks
+      const eff = [], firstW = weeks - W;
+      for (let w = 0; w < weeks; w++) {
+        const t = w / (weeks - 1); let e;
+        if (type === "improver") e = 0.45 + 0.45 * t;
+        else if (type === "plateau") e = w < 4 ? 0.75 : 0.3;
+        else if (type === "inconsistent") e = R() < 0.4 ? 0.05 : 0.3 + R() * 0.7;
+        else if (type === "inactive") e = w >= weeks - 3 ? 0 : 0.6;
+        else if (type === "fader") e = Math.max(0.1, 1 - 0.95 * t);
+        else e = 0.5 + R() * 0.4;
+        eff.push(w < firstW ? 0 : clamp(e + (R() - 0.5) * 0.2, 0, 1));
+      }
+      const rate = (type === "plateau" ? [0.3, 0.3, 0.3, 0.3, 0.04] : null);
+      const sc = {}, lastD = {}, intro = ids.map((_, k) => firstW + Math.floor((k / ids.length) * (W - 1) * 0.9));
+      let q = 0, r = 0, rv = 0, xp = 0; const hist = [];
+      for (let w = 0; w < weeks; w++) {
+        const e = eff[w], wkEnd = new Date(T.getTime() - 7 * (weeks - 1 - w) * 864e5), jit = w === weeks - 1 ? 0 : Math.floor(R() * 3), repDate = new Date(wkEnd.getTime() - jit * 864e5);
+        const weekStart = new Date(repDate.getTime() - 6 * 864e5);
+        let asked = 0;
+        if (e > 0) {
+          ids.forEach((id, k) => {
+            if (intro[k] > w) return;
+            const practised = (id in sc) ? R() < 0.25 + 0.6 * e : R() < 0.35 + 0.6 * e; if (!practised || (e < 0.12)) return;
+            const rt = (type === "plateau" && w >= 4 ? 0.04 : 0.1 + 0.28 * ab) * (0.5 + e);
+            let s = (sc[id] ?? 0), s2 = s + (100 - s) * rt * (0.6 + R() * 0.8) + (s === 0 ? 8 + ab * 25 : 0) + (R() - 0.5) * 8;
+            if (s2 >= 93 && R() < 0.6) s2 = 100; sc[id] = clamp(Math.round(s2), 1, 100);
+            lastD[id] = iso(new Date(weekStart.getTime() + Math.floor(R() * 7) * 864e5 > repDate.getTime() ? repDate : weekStart.getTime() + Math.floor(R() * 7) * 864e5));
+            asked += 4 + Math.floor(R() * 4);
+          });
+        }
+        const meanSc = Object.values(sc).length ? Object.values(sc).reduce((a, b) => a + b, 0) / Object.values(sc).length : 40, acc = clamp(0.35 + meanSc / 160 + (R() - 0.5) * 0.12, 0.3, 0.97);
+        q += asked; r += Math.round(asked * acc); rv += Math.round(asked * 0.2); xp += Math.round(asked * acc) * 10 + (asked - Math.round(asked * acc)) * 0;
+        const d7 = e > 0 ? clamp(Math.round(e * 6.5 + (R() - 0.5) * 2), 1, 7) : 0;
+        hist.push({ date: iso(repDate), e, d7, q, r, rv, xp, mn: Math.round(e * 60 + (R() - 0.5) * 10), snap: Object.entries(sc).map(([id, v]) => [id, v, v >= 100 ? 1 : 0, lastD[id]]), has: w >= firstW });
+      }
+      n++;
+      hist.forEach((h, w) => {
+        if (!h.has) return;
+        if (type === "plateau" || type === "improver" || true) { /* every active week sends a report */ }
+        if (h.snap.length === 0) return;
+        const a30 = clamp(hist.slice(Math.max(0, w - 3), w + 1).reduce((s, x) => s + x.d7, 0), 0, 30), mastered = h.snap.filter((y) => y[2]).length, streak = h.d7 >= 5 ? h.d7 : 0;
+        rows.push({ key: "demo-" + n, pl: {}, name, group, date: h.date, st: streak, a30, r: h.r, q: h.q, m: mastered, rv: h.rv, xp: h.xp, mn: Math.max(0, h.mn), rw: [], hw: {}, s: h.snap, demo: true });
+      });
+    }
+  }
+  return rows;
+}
+
+function counts() {
+  const L = get(KEY, []), d = L.filter((x) => x && x.demo === true);
+  $("cd").textContent = d.length; $("cr").textContent = L.length - d.length; $("cs").textContent = new Set(d.map((x) => x.key)).size;
+}
+$("rnd").onclick = () => { $("seed").value = 1 + Math.floor(Math.random() * 9999); };
+$("mk").onclick = async () => {
+  const seed = Math.max(1, Math.floor(+$("seed").value) || 1), L = get(KEY, []), real = L.filter((x) => !(x && x.demo === true));
+  if (real.length && !confirm(`Бұл браузерде ${real.length} нақты есеп бар. Демо деректер оларға қосылады (нақты есептерге тиіспейді). Жалғастыру керек пе?`)) { $("msg").textContent = "Тоқтатылды: ешнәрсе өзгерген жоқ."; return; }
+  try {
+    const rows = build(await loadPools(), seed, iso(new Date()));
+    localStorage.setItem(KEY, JSON.stringify([...real, ...rows]));
+    $("msg").textContent = `Дайын: ${new Set(rows.map((x) => x.key)).size} демо оқушы, ${rows.length} есеп (нұсқа ${seed}).`;
+  } catch (e) { $("msg").textContent = "Қате: " + e.message; }
+  counts();
+};
+$("rm").onclick = () => {
+  const L = get(KEY, []), keep = L.filter((x) => !(x && x.demo === true)), n = L.length - keep.length;
+  if (keep.length) localStorage.setItem(KEY, JSON.stringify(keep)); else if (L.length) localStorage.removeItem(KEY);
+  $("msg").textContent = n ? `Өшірілді: ${n} демо есеп. Нақты есептер: ${keep.length} (тиіспеді).` : "Демо есеп жоқ.";
+  counts();
+};
+window.SanzholDemo = { build, loadPools };
+counts();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
