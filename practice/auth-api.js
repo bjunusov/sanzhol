@@ -23,6 +23,7 @@ window.AuthAPI = (() => {
     signUp: async (email, password) => { const j = await post("/auth/v1/signup", { email, password }); if (j && j.access_token) { keep(j); return "in"; } return "confirm"; },
     signIn: async (email, password) => { keep(await post("/auth/v1/token?grant_type=password", { email, password })); },
     signOut: () => save(null),
+    rpcPublic: (fn, args) => post("/rest/v1/rpc/" + fn, args || {}, null), // for functions the database lets anyone call (parent link)
     rpc: async (fn, args) => { const t = await token(); if (!t) throw new Error("not signed in"); return post("/rest/v1/rpc/" + fn, args || {}, t); },
   };
 })();

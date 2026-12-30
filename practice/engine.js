@@ -30,7 +30,7 @@
     }));
   }
   // real minus signs, and brackets around a negative number that follows an operation: "x + (−5)"
-  const tidy = (t) => t.replace(/(^|[ (;|])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?[a-z²³]*)/g, "$1 ($2)");
+  const tidy = (t) => t.replace(/(^|[ (;|])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?(?:\(\d+\/\d+\))?[a-z²³]*)/g, "$1 ($2)");
 
   function drawParams(skill) {
     const v = {};
