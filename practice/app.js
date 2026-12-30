@@ -890,7 +890,10 @@ function placeDone(R) {
     pl[id] = { level, date: today, gaps }; rows.push({ P, level, ok: r.filter((x) => x.ok).length, n: r.length, gaps });
   }
   store.set("sanzhol.placement", pl);
-  app.innerHTML = `<h1>🎯 Нәтиже</h1><p class="sub">Әр тараудағы деңгейің. Жаттығуды осы деңгейден бастау ұсынылады.</p>` +
+  cloudSync(true); // a logged-in student's levels reach the teacher at once (no name is sent)
+  const sent = !!store.get("sanzhol.profile", {}).cloud, lows = rows.slice().sort((x, y) => x.level - y.level), avgL = rows.length ? rows.reduce((s, x) => s + x.level, 0) / rows.length : 0;
+  const sum = `<div class="card" style="margin:10px 0;display:flex;gap:12px;align-items:center"><div style="flex:none;width:72px;height:72px">${MAS(avgL >= 3.5 ? "cheer" : "happy")}</div><div><p style="margin:0 0 6px"><b>Орташа деңгейің: ${avgL.toFixed(1)} / 5.</b>${rows.length > 1 ? `<br>Ең күшті тарау: <b>${esc(lows[lows.length - 1].P.chap.title)}</b> (${lows[lows.length - 1].level}/5)<br>Бұдан бастау керек: <b>${esc(lows[0].P.chap.title)}</b> (${lows[0].level}/5)` : ""}</p><small class="sub">${sent ? "✅ Нәтижең мұғалімге жіберілді." : "Нәтиже осы телефонда сақталды. Мұғалімге көрінуі үшін карточкаңмен кір («Кіру» бетінде)."}</small></div></div>`;
+  app.innerHTML = `<h1>🎯 Нәтиже</h1><p class="sub">Әр тараудағы деңгейің. Жаттығуды осы деңгейден бастау ұсынылады.</p>` + sum +
     rows.map((x) => { const nx = nextIn(x.P); return `<div class="pathrow"><div class="pt"><b>${esc(x.P.chap.title)}</b><div class="mini"><i style="width:${x.level * 20}%"></i></div><small>Деңгей ${x.level}/5 · ${LEVELS[x.level]} · ${x.ok}/${x.n} дұрыс</small>${x.gaps.length ? `<div class="gapl">Қиналған дағды: ${x.gaps.map((g) => `<a href="#/skill/${g}">${code(g)}</a>`).join(", ")}</div>` : ""}</div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">Бастау →</a>` : ""}</div>`; }).join("") +
     `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/path">🧭 Менің жолым</a>`;
 }
