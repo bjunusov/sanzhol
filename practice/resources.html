@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — қолдау қайда керек</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{overflow-x:hidden}main{max-width:1000px;margin:0 auto;padding:16px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
+  .bar{display:inline-block;height:10px;border-radius:5px;background:#d9534f;vertical-align:middle}.dbtn{font:inherit;font-size:13px;font-weight:700;padding:3px 10px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;text-decoration:none;display:inline-block}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🧭 Қолдау қайда керек</h1>
+  <p class="sub">Қосымша уақыт, репетитор немесе мұғалім көмегі <b>алдымен қайда</b> керек: қай топта қай тарауда оқушылар «қауіпте». Мектеп әкімшісіне арналған.</p>
+  <div id="out"><p class="sub">Жүктелуде…</p></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => Math.round(x), DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY);
+const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+// ---- pure. ov = acct_overview, rows = acct_reports, chapterOf: skill -> chapter, today = day number
+// at risk in a chapter: the student's mean latest score over >=3 skills there is under `risk` (40)
+function analyse(ov, rows, chapterOf, today, o) {
+  o = Object.assign({ minSk: 3, risk: 40, minN: 5, idle: 14 }, o || {});
+  const last = {}; for (const r of rows) if (!last[r.id] || r.d >= last[r.id].d) last[r.id] = r;
+  const cells = {}, groups = [], teachers = {};
+  for (const g of ov.groups || []) {
+    const reg = (g.students || []).filter((s) => s.claimed), T = (teachers[g.teacher || "—"] ||= { name: g.teacher || "—", students: 0, atRisk: new Set(), idle: 0 });
+    let idle = 0; const risky = new Set();
+    for (const s of reg) { T.students++; const r = last[s.id]; if (!r || today - dnum(r.d) >= o.idle) { idle++; T.idle++; }
+      if (!r) continue; const per = {}; for (const [k, sc] of r.p.s || []) { const c = chapterOf[k]; if (c) (per[c] ||= []).push(sc); }
+      for (const c in per) if (per[c].length >= o.minSk) { const key = g.id + "|" + c, cell = (cells[key] ||= { gid: g.id, group: g.name, teacher: g.teacher || "—", c, n: 0, risk: 0, sum: 0 }); const v = avg(per[c]); cell.n++; cell.sum += v; if (v < o.risk) { cell.risk++; risky.add(s.id); T.atRisk.add(s.id); } } }
+    groups.push({ id: g.id, name: g.name, teacher: g.teacher || "—", students: reg.length, idle, atRisk: risky.size });
+  }
+  const list = Object.values(cells).filter((c) => c.n >= o.minN && c.risk > 0).map((c) => ({ ...c, avg: c.sum / c.n, share: c.risk / c.n })).sort((a, b) => b.risk - a.risk || b.share - a.share);
+  const T = Object.values(teachers).map((t) => ({ name: t.name, students: t.students, atRisk: t.atRisk.size, idle: t.idle })).sort((a, b) => b.atRisk - a.atRisk);
+  return { list, groups: groups.sort((a, b) => b.atRisk - a.atRisk), teachers: T };
+}
+async function start() {
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз (мектеп әкімшісі).</div>'; return; }
+  let ov, rows, cur, map; try { [ov, rows, cur, map] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), loadJSON(SZ.p("curriculum.json") + ""), loadJSON(SZ.p("curriculum-map.json") + "")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  const secChap = {}, title = {}; for (const g of cur.grades) for (const c of g.chapters) { title[c.id] = g.grade + " · " + c.title; for (const x of c.sections) secChap[x[0]] = c.id; }
+  const chapterOf = {}; for (const id in map.map) { const c = secChap[map.map[id][0]]; if (c) chapterOf[id] = c; }
+  const A = analyse(ov, rows, chapterOf, dnum(new Date().toISOString().slice(0, 10)));
+  const risk = A.groups.reduce((a, g) => a + g.atRisk, 0), idle = A.groups.reduce((a, g) => a + g.idle, 0), st = A.groups.reduce((a, g) => a + g.students, 0), mx = Math.max(1, ...A.list.map((c) => c.risk));
+  if (!st) { $("out").innerHTML = '<div class="note">Әзірге тіркелген оқушы жоқ.</div>'; return; }
+  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${st}</b><span>тіркелген оқушы</span></div><div class="kpi"><b>${risk}</b><span>қауіптегі оқушы (кемінде бір тарауда &lt;40%)</span></div><div class="kpi"><b>${idle}</b><span>14+ күн жаттықпаған</span></div><div class="kpi"><b>${A.list.length}</b><span>қолдау керек топ-тарау</span></div></div>
+  <div class="note warn">«Қауіпте» — тараудағы 3+ дағды бойынша орташа ұпай 40%-дан төмен. Бір топ-тарауды тізімге қосу үшін кемінде 5 оқушының деректері керек. Бұл бағыт көрсетеді: нақты шешімді мұғалім қабылдайды.</div>
+  <h2>🎯 Алдымен қолдау керек: топ және тарау</h2>${A.list.length ? `<div class="scroll"><table class="t"><tr><th style="text-align:left">Топ · тарау</th><th>Қауіптегі</th><th>Үлесі</th><th>Орташа</th><th>Мұғалім</th><th></th></tr>${A.list.slice(0, 20).map((c) => `<tr><td class="n"><b>${esc(c.group)}</b> · ${esc(title[c.c] || c.c)}</td><td>${c.risk}/${c.n} <span class="bar" style="width:${Math.round((70 * c.risk) / mx)}px"></span></td><td>${rnd(100 * c.share)}%</td><td>${rnd(c.avg)}%</td><td>${esc(c.teacher)}</td><td><a class="dbtn" href="intervention.html">Жоспар</a></td></tr>`).join("")}</table></div>` : '<div class="note">Қауіптегі топ-тарау жоқ (немесе деректер аз).</div>'}
+  <h2>👥 Топтар бойынша</h2><div class="scroll"><table class="t"><tr><th style="text-align:left">Топ</th><th>Мұғалім</th><th>Оқушы</th><th>Қауіпте</th><th>Белсенді емес</th></tr>${A.groups.map((g) => `<tr><td class="n"><b>${esc(g.name)}</b></td><td>${esc(g.teacher)}</td><td>${g.students}</td><td>${g.atRisk}</td><td>${g.idle}</td></tr>`).join("")}</table></div>
+  <h2>🧑‍🏫 Мұғалімнің жүктемесі</h2><p class="sub">Бір мұғалімге көп қауіптегі оқушы түссе, қосымша қолдау (көмекші, ортақ сабақ) керек болуы мүмкін.</p><div class="scroll"><table class="t"><tr><th style="text-align:left">Мұғалім</th><th>Оқушы</th><th>Қауіпте</th><th>Үлесі</th><th>Белсенді емес</th></tr>${A.teachers.map((t) => `<tr><td class="n"><b>${esc(t.name)}</b></td><td>${t.students}</td><td>${t.atRisk}</td><td>${t.students ? rnd((100 * t.atRisk) / t.students) : 0}%</td><td>${t.idle}</td></tr>`).join("")}</table></div>`;
+}
+start();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
