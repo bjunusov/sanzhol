@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — келесі сабақ жоспары</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select,.row input{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .sk{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}.sk small{color:#5b6b7c;margin-left:auto}
+  .btn3{font:inherit;font-weight:700;font-size:15px;padding:9px 16px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}.btn3.alt{background:#fff;color:#2f7de1}
+  #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 26px;z-index:50}#sheet.open{display:block}
+  .blk{border:2px solid #dde5ee;border-radius:14px;padding:10px 16px;margin:12px 0;break-inside:avoid-page}.blk h2{margin:0 0 6px;font-size:19px}.blk h2 small{font-weight:600;color:#5b6b7c;font-size:14px}
+  .qi{margin:8px 0 12px;font-size:16px;line-height:1.5;break-inside:avoid}.qi b.n{margin-right:4px}.qi .sc{color:#7a8794;font-size:11px;margin-right:4px}
+  .qi .o{display:inline-block;margin:2px 14px 0 22px}.qi .ans{display:block;margin:6px 0 0 22px}.qi .ans i{display:inline-block;border-bottom:1px solid #333;min-width:110px;margin:0 4px}
+  .key{background:#e6f5ec;border-radius:8px;padding:5px 10px;margin:4px 0 0 22px;font-size:14px}.exp{background:#fff7e0;border-radius:8px;padding:5px 10px;margin:4px 0 0 22px;font-size:14px}
+  body[data-mode="student"] .tonly{display:none}body[data-mode="teacher"] .sonly{display:none}
+  .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d2733;padding-bottom:6px;margin-bottom:10px;gap:12px}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.1;margin:0 2px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+  @media print{.tnav,.top,.noprint,#controls{display:none!important}#sheet.open{position:static;overflow:visible;padding:0}body{background:#fff}}
+</style>
+</head>
+<body data-mode="teacher">
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main id="controls">
+  <h1>🧩 Келесі сабақ жоспары</h1>
+  <p class="sub">Топтың қиналған дағдыларынан дайын сабақ жасайды: бастау жаттығуы, мысалмен түсіндіру, бірге және өз бетінше жұмыс, сабақ соңындағы қысқа тексеру. Мұғалімге — жауап пен түсіндірмелі нұсқа, оқушыға — таза парақ.</p>
+  <div id="pick"></div>
+  <div id="skills"></div>
+  <p id="msg" class="sub" style="color:#c0392b"></p>
+</main>
+<div id="sheet"></div>
+<script src="subjects.js"></script>
+<script src="figure.js?v=__V__"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const code = (id) => String(id).toUpperCase().replace(/-/g, ".");
+const V = Math.floor(Date.now() / 3600000);
+const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rich = (t) => esc(t).replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><b>${w}</b>${frac(n, d)}</span>`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d));
+const LET = "ABCDE";
+const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+let E, TT = {}, SIB = {}, TESTS = [], WEAK = [];
+// ---- weak skills of a group from the teacher's practice reports: average score of the students who practised it
+function weakFromPractice(group) {
+  const latest = {}; for (const x of get("sanzhol.practice", [])) if ((x.group || "") === group && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
+  const L = Object.values(latest), acc = {};
+  for (const r of L) for (const [id, sc] of r.s || []) { const a = (acc[id] ||= [0, 0]); a[0] += sc; a[1]++; }
+  const need = L.length >= 4 ? 2 : 1;
+  return Object.entries(acc).filter(([, a]) => a[1] >= need).map(([id, a]) => [id, Math.round(a[0] / a[1])]).filter(([, p]) => p < 60).sort((a, b) => a[1] - b[1]);
+}
+// ---- weak skills of one cloud test (group optional): % right per skill below 60
+function weakFromTest(R, group) {
+  const S = R.subs.filter((s) => !group || s.group === group), m = {};
+  if (!S.length) return [];
+  (R.skills || []).forEach((id, i) => { if (!id) return; const a = (m[id] ||= [0, 0]); S.forEach((s) => { a[1]++; if (s.answers[i] === R.key[i]) a[0]++; }); });
+  return Object.entries(m).map(([id, a]) => [id, Math.round((100 * a[0]) / a[1])]).filter(([, p]) => p < 60).sort((a, b) => a[1] - b[1]);
+}
+async function init() {
+  await addScript("engine.js"); E = window.SanzholEngine; addScript("preview.js");
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")), cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map;
+    for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+    const sec = {}; for (const id in map) (sec[map[id][0]] ||= []).push(id);
+    for (const g of cur.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) sec[x[0]] = x[2];
+    for (const k in sec) for (const id of sec[k]) SIB[id] = sec[k].filter((x) => TT[x]);
+  } catch (e) {}
+  const groups = [...new Set(get("sanzhol.practice", []).map((x) => x.group || ""))].sort();
+  let cloud = false;
+  if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { TESTS = (await AuthAPI.rpc("acct_test_list")).filter((t) => t.subs > 0); cloud = TESTS.length > 0; } catch (e) {} }
+  $("pick").innerHTML = `<div class="row"><div><label>Қиналған дағдыларды қайдан алу</label><select id="src"><option value="p">Топтың жаттығу есептерінен</option>${cloud ? '<option value="t">Бұлт тестінің нәтижесінен</option>' : ""}</select></div>
+    <div id="gwrap"><label>Топ</label><select id="grp">${groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></div>
+    <div id="twrap" style="display:none"><label>Тест</label><select id="tst">${TESTS.map((t) => `<option value="${t.code}">${esc(t.title)} · ${String(t.created).slice(0, 10)}</option>`).join("")}</select></div>
+    <div><label>Сабақ ұзақтығы</label><select id="len"><option value="45">45 минут</option><option value="90">90 минут</option><option value="30">30 минут</option></select></div></div>`;
+  $("src").onchange = () => { $("gwrap").style.display = ""; $("twrap").style.display = $("src").value === "t" ? "" : "none"; load(); };
+  $("grp").onchange = $("tst").onchange = load; load();
+}
+async function load() {
+  $("msg").textContent = "";
+  if ($("src").value === "t") { let R; try { R = await AuthAPI.rpc("acct_test_results", { p_code: $("tst").value }); } catch (e) { $("msg").textContent = "Қате: " + e.message; return; } WEAK = weakFromTest(R, ""); }
+  else WEAK = weakFromPractice($("grp").value);
+  WEAK = WEAK.filter(([id]) => TT[id]);
+  if (!WEAK.length) { $("skills").innerHTML = '<div class="note">Қиналған дағды табылмады (60%-дан төмен). Топтың жаттығу есептері «Нәтижелер» бетінде жүктелгенін немесе бұлт тесті бар екенін тексеріңіз, не болмаса басқа топ/тест таңдаңыз.</div>'; return; }
+  const top = WEAK.slice(0, 3).map((x) => x[0]);
+  $("skills").innerHTML = `<h3>Қиналған дағдылар (ең әлсізінен). Сабаққа керегін белгілеңіз:</h3>` + WEAK.slice(0, 15).map(([id, p]) => `<label class="sk"><input type="checkbox" data-id="${id}"${top.includes(id) ? " checked" : ""}> <b>${code(id)}</b> ${esc(TT[id].title)} <small>${p}%</small></label>`).join("") + `<div class="row"><button class="btn3" id="go">🧩 Сабақ жоспарын жасау</button></div>`;
+  $("go").onclick = build;
+}
+// ---- one generated question as printable html (+ answer and explanation for the teacher copy)
+function qHtml(n, id, q) {
+  let h = `<div class="qi"><b class="n">${n}.</b><small class="sc">[${code(id)}]</small> ${rich(q.text)}${window.SanzholFigure.svg(q.figure)}`;
+  if (q.type === "choice") h += `<div>${q.options.map((o, i) => `<span class="o">${LET[i]}) ${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
+  else if (q.type === "text") h += `<div>${q.options.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`;
+  else if (q.type === "number") h += q.fields.map((f) => `<span class="ans">${f.label ? rich(f.label) + " " : "Жауабы: "}<i></i> ${esc(f.unit || "")}</span>`).join("");
+  return h;
+}
+function keyOf(q) {
+  if (q.type === "choice") return LET[q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9)] + ") " + E.correctText(q);
+  if (q.type === "text") return LET[q.options.indexOf(q.answer)] + ") " + q.answer;
+  return E.correctText(q);
+}
+const withKey = (n, id, q, exp) => qHtml(n, id, q) + `<div class="key tonly">✔ ${rich(keyOf(q))}</div>${exp && q.explain ? `<div class="exp tonly">💡 ${rich(q.explain)}</div>` : ""}</div>`;
+function mkQ(skill) { let q = E.makeQuestion(skill); for (let i = 0; i < 10 && q.type === "order"; i++) q = E.makeQuestion(skill); return q; }
+async function build() {
+  const ids = [...document.querySelectorAll("#skills input:checked")].map((c) => c.dataset.id);
+  if (!ids.length) { $("msg").textContent = "Кемінде бір дағды белгілеңіз."; return; }
+  if (ids.length > 6) { $("msg").textContent = "Бір сабаққа 6 дағдыдан артық алмаңыз."; return; }
+  const len = +$("len").value, per = len >= 90 ? 4 : len >= 45 ? 3 : 2; // practice questions per skill
+  $("msg").textContent = "Жасалып жатыр…";
+  const sk = {}; await Promise.all([...new Set(ids.concat(ids.map((id) => (SIB[id] || []).find((x) => (TT[x].difficulty || 3) < (TT[id].difficulty || 3)) || id)))].map(async (id) => { sk[id] = await loadJSON("content/" + TT[id].file); }));
+  const easier = (id) => (SIB[id] || []).filter((x) => (TT[x].difficulty || 3) < (TT[id].difficulty || 3)).sort((a, b) => (TT[b].difficulty || 0) - (TT[a].difficulty || 0))[0] || id;
+  let n = 0; const sec = (t, m, body, cls) => `<div class="blk ${cls || ""}"><h2>${t} <small>${m}</small></h2>${body}</div>`;
+  const wmin = Math.max(3, Math.round(len * 0.11)), emin = Math.round(len * 0.3), gmin = Math.round(len * 0.22), imin = Math.round(len * 0.25), xmin = Math.max(4, Math.round(len * 0.1));
+  // 1 warm-up: one question per skill from an EASIER skill of the same section (or the skill itself), mixed
+  const warm = ids.map((id) => { const e = easier(id); return withKey(++n, e, mkQ(sk[e]), false); }).join("");
+  // 2 teacher explains: a worked example for every skill with the full explanation
+  const ex = ids.map((id) => `<h3 style="margin:8px 0 2px">${code(id)} · ${esc(TT[id].title)}</h3>` + withKey(++n, id, mkQ(sk[id]), true)).join("");
+  // 3 guided practice together, 4 independent practice
+  const guided = ids.map((id) => withKey(++n, id, mkQ(sk[id]), true)).join("");
+  const indep = ids.map((id) => Array.from({ length: per }, () => withKey(++n, id, mkQ(sk[id]), false)).join("")).join("");
+  // 5 exit ticket: one fresh question per skill
+  const exit = ids.map((id) => withKey(++n, id, mkQ(sk[id]), false)).join("");
+  const title = `Сабақ жоспары · ${$("src").value === "p" ? $("grp").value || "топ" : "тест"}`, date = new Date().toISOString().slice(0, 10);
+  $("sheet").className = "open";
+  $("sheet").innerHTML = `<div class="noprint row"><button class="btn3 alt" id="cl">✕ Жабу</button><button class="btn3" id="pt">🖨 Мұғалімге (жауабымен)</button><button class="btn3" id="ps">🖨 Оқушыға (таза парақ)</button><button class="btn3 alt" id="ag">🔄 Басқа есептермен</button></div>
+    <div class="head"><span><b>Санжол · ${esc(title)}</b> · ${date} · ${len} минут</span><span class="sonly">Аты-жөні: ____________________</span></div>
+    <div class="note tonly"><b>Мақсаты:</b> топ қиналған дағдыларды бекіту: ${ids.map((id) => `<b>${code(id)}</b> ${esc(TT[id].title)}`).join("; ")}.</div>
+    ${sec("1️⃣ Бастау жаттығуы", `~${wmin} мин · жеңіл, бұрын білетін есептер`, warm)}
+    <div class="tonly">${sec("2️⃣ Мұғалім түсіндіреді", `~${emin} мин · әр дағдыға бір үлгі есеп`, ex)}</div>
+    ${sec("3️⃣ Бірге шығарамыз", `~${gmin} мин · тақтада`, guided)}
+    ${sec("4️⃣ Өз бетінше жұмыс", `~${imin} мин · әр дағдыдан ${per} есеп`, indep)}
+    ${sec("5️⃣ Сабақ соңындағы тексеру", `~${xmin} мин · бір дағдыдан бір есеп`, exit)}
+    <p class="sub tonly">Бүгінгі нәтижеге қарап келесі сабақта қайта жоспар жасаңыз. Түсіндірме мен жауаптар есептердің өзінен автоматты есептелген.</p>`;
+  const pr = (mode, name) => { const o = document.title; document.title = name; document.body.dataset.mode = mode; window.print(); document.body.dataset.mode = "teacher"; document.title = o; };
+  $("cl").onclick = () => { $("sheet").className = ""; };
+  $("pt").onclick = () => pr("teacher", title + " (мұғалімге)"); $("ps").onclick = () => pr("student", title + " (оқушыға)"); $("ag").onclick = build;
+  $("msg").textContent = "";
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
