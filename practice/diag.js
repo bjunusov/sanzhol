@@ -83,7 +83,7 @@ async function buildTree() {
   const out = [];
   for (const g of CUR.grades) {
     const chs = g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length));
-    out.push(`<h2>${g.grade}-сынып</h2><div class="row"><button type="button" class="dbtn solid" data-bulk="g:${g.grade}">▶ ${g.grade}-сыныптың барлық бөлімдеріне тест жасау (әр бөлімге бір тест)</button></div>`);
+    out.push(`<h2>${g.grade}-сынып</h2><div class="row">${/^\d+$/.test(String(g.grade)) && Number(g.grade) > 1 ? `<button type="button" class="dbtn solid" data-entry="${g.grade}">🎯 ${g.grade}-сыныпқа кіру тесті</button>` : ""}<button type="button" class="dbtn solid" data-bulk="g:${g.grade}">▶ ${g.grade}-сыныптың барлық бөлімдеріне тест жасау (әр бөлімге бір тест)</button></div>`);
     for (const c of chs) {
       const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
       const secs = c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
@@ -94,6 +94,8 @@ async function buildTree() {
   $("tree").innerHTML = out.join("");
   $("tree").addEventListener("change", updateCount);
   $("tree").addEventListener("click", (e) => {
+    const ent = e.target.closest("button[data-entry]");
+    if (ent) return entryTest(ent.dataset.entry).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
     const one = e.target.closest("button[data-one]"), bulk = e.target.closest("button[data-bulk]");
     if (one) return oneClick(one.dataset.one).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
     if (bulk) return bulkMake(bulk.dataset.bulk).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
@@ -193,6 +195,36 @@ async function oneClick(spec) {
   store.set("sanzhol.diag.tests", [...made, ...tests()]);
   renderList();
   $("msg").textContent = `Дайын: «${name}» — ${made.reduce((a, t) => a + t.items.length, 0)} сұрақ (әр дағдыдан біреу, реті сақталды).` + (skipped.length ? ` Жасалмаған дағдылар: ${skipped.join(", ")}.` : "") + " Төмендегі «Сақталған тесттер» тізімінен ашыңыз.";
+  $("list").scrollIntoView();
+}
+// ---- entry test for a new grade: the key (middle-difficulty) skills of the PREVIOUS grade, a few per chapter, one question each
+const ENTRY_MAX = 40;
+function entryList(grade) {
+  const prev = CUR.grades.find((x) => String(x.grade) === String(Number(grade) - 1));
+  if (!prev) return null;
+  const pool = []; // [chapter order, skill], two per chapter from different sections, difficulty nearest to 3 (key skills)
+  for (const c of prev.chapters) {
+    const picks = [];
+    for (const x of c.sections) {
+      const sk = (BYSEC[x[0]] || []).slice().sort((p, q) => Math.abs((p.difficulty || 3) - 3) - Math.abs((q.difficulty || 3) - 3) || (p.id < q.id ? -1 : 1))[0];
+      if (sk) picks.push(sk);
+    }
+    picks.sort(() => Math.random() - 0.5);
+    picks.slice(0, 2).forEach((s) => pool.push(s));
+  }
+  if (pool.length > ENTRY_MAX) { // keep an even spread over the chapters
+    const step = pool.length / ENTRY_MAX; return Array.from({ length: ENTRY_MAX }, (_, i) => pool[Math.floor(i * step)]);
+  }
+  return pool;
+}
+async function entryTest(grade) {
+  const list = entryList(grade);
+  if (!list || !list.length) { $("msg").textContent = "Алдыңғы сынып дағдылары жоқ."; return; }
+  $("msg").textContent = "Жасалып жатыр…";
+  const { made, skipped } = await buildOne(list, `Кіру тесті · ${grade}-сыныпқа келгендер (${Number(grade) - 1}-сынып негізгі дағдылары)`);
+  store.set("sanzhol.diag.tests", [...made, ...tests()]);
+  renderList();
+  $("msg").textContent = `Дайын: кіру тесті — ${made.reduce((a, t) => a + t.items.length, 0)} сұрақ, әр тараудан 1–2 негізгі дағды.` + (skipped.length ? ` Жасалмаған: ${skipped.join(", ")}.` : "") + " Бұлтқа жариялап, оқушыларға кодын беріңіз: нәтиже «Бұлттағы тесттер» бетінде.";
   $("list").scrollIntoView();
 }
 async function bulkMake(spec) {
