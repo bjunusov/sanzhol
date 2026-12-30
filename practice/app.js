@@ -600,8 +600,8 @@ function miniPool(index) {
 function miniHome(index) {
   const m = store.get("sanzhol.mini", {});
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎮 Мини-ойындар</h1><p class="sub">Қысқа ойындар: ойнап жүріп жаттығасың.</p>
-    <a class="card" href="#/mini/survive" style="text-decoration:none;color:inherit"><b>❤️ Тірі қал</b><span>3 жан. Сұрақтар біртіндеп қиындай береді. Қанша дұрыс жауап бере аласың?</span><span>Рекордың: <b>${m.survive || 0}</b></span></a>
-    <a class="card" href="#/mini/race" style="text-decoration:none;color:inherit"><b>⏱ Уақытқа қарсы</b><span>10 сұрақ, мүмкіндігінше тез. Әр қате — +5 секунд.</span><span>Рекордың: <b>${m.race ? m.race + " с" : "—"}</b></span></a>
+    <a class="card" href="#/mini/survive" style="text-decoration:none;color:inherit"><b>❤️ Тірі қал</b><span>3 жан. Сұрақтар біртіндеп қиындай береді. Қанша дұрыс жауап бере аласың?</span><br><span>Рекордың: <b>${m.survive || 0}</b></span></a>
+    <a class="card" href="#/mini/race" style="text-decoration:none;color:inherit"><b>⏱ Уақытқа қарсы</b><span>10 сұрақ, мүмкіндігінше тез. Әр қате — +5 секунд.</span><br><span>Рекордың: <b>${m.race ? m.race + " с" : "—"}</b></span></a>
     <a class="card" href="#/drill" style="text-decoration:none;color:inherit"><b>⚡ Жылдам (60 секунд)</b><span>Бір минутта қанша есеп шығарасың?</span></a>`;
 }
 async function miniPlay(index, mode) {

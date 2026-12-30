@@ -10,8 +10,8 @@
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
   .tc{background:#fff;border:2px solid #dde5ee;border-left:8px solid #2f7de1;border-radius:14px;padding:12px 16px;margin:12px 0;min-width:0}
   .tc.hi{border-left-color:#e5534b}.tc.mid{border-left-color:#f3c545}.tc.lo{border-left-color:#2fa35b}.tc.done{opacity:.55}
-  .tc h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-  .cnt{font-size:22px;font-weight:800}
+  .tc h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cnt{font-size:22px;font-weight:800;flex:none}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips span{font-size:12.5px;font-weight:700;background:#eef3f9;color:#34475a;border-radius:20px;padding:3px 10px;max-width:100%;overflow-wrap:anywhere}
   .act{background:#f4f8fd;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0;overflow-wrap:anywhere}
   .dbtn{font:inherit;font-size:14px;font-weight:700;padding:6px 12px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;text-decoration:none;display:inline-block}
@@ -120,7 +120,7 @@ async function records() {
   if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name, group: x.group || "", d: x.date, p: x }));
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
   const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]), NAMES = get("sanzhol.acct.names", {}), nm = {};
-  for (const g of ov.groups || []) for (const s of g.students || []) nm[s.id] = NAMES[s.id] || "№" + s.num;
+  for (const g of ov.groups || []) for (const s of g.students || []) nm[s.id] = s.name || NAMES[s.id] || "№" + s.num;
   return rows.map((r) => ({ id: r.id, name: nm[r.id] || "№?", group: r.group || "", d: r.d, p: r.p }));
 }
 function draw() {

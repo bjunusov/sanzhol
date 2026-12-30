@@ -34,6 +34,7 @@
   <section id="controls">
     <h1>Үй тапсырмасын жасау</h1>
     <p class="sub">Дағдыларды таңдаңыз, мерзімін қойыңыз — бір сілтеме шығады. Оқушы сілтемені ашып, тек сол дағдыларды орындайды; сайт өзі тексереді. Орындалғанын нәтижелер бетінде көресіз.</p>
+    <p id="tocloud" hidden><a class="dbtn" style="display:inline-block;text-decoration:none" href="#cloudbox">☁ Жіберілгендер: кім бітірмеді?</a></p>
     <div class="row"><label>Атауы <input type="text" id="ht" placeholder="Мысалы: Бөлшектер, 1-апта" size="28"></label><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist></div>
     <div class="row"><label>Мерзімі <input type="date" id="hd"></label>
       <label>Орындау шарты <select id="hm"><option value="n">Әр дағдыдан N дұрыс жауап</option><option value="m">Дағдыны игеру (100/100)</option></select></label>
@@ -126,6 +127,7 @@ async function cloudBox() {
   box.innerHTML = `<h2>☁ Топқа жіберу</h2>${can ? `<p class="sub">Жоғарыда дағдыларды таңдаңыз. Оқушылар тапсырманы басты беттен көреді (сілтеме керек емес), ата-ана мерзімін көреді. Орындалуын оқушының есебінен көресіз.</p>
     <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub"></p>` : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
     <h3>Жіберілген тапсырмалар</h3>${rows || '<p class="sub">Әзірге жоқ.</p>'}`;
+  if (rows) $("tocloud").hidden = false; if (location.hash === "#cloudbox" && !cloudBox.went) { cloudBox.went = 1; box.scrollIntoView(); } // the box is filled after the page has opened
   if ($("csend")) $("csend").onclick = async () => {
     const sk = picked(), cm = $("cm"); if (!sk.length) { cm.textContent = "Алдымен дағдыларды таңдаңыз."; return; } if (sk.length > 40) { cm.textContent = "40 дағдыдан артық болмасын."; return; }
     try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); await cloudBox(); $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = e.message; } };
