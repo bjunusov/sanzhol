@@ -105,7 +105,14 @@
  },
  "derive": {
   "ms": "Math.round(rs*Vs*10)/10",
-  "Fh": "Math.round((rk.m*k)*(1-1000/rk.r)*98)/10"
+  "Fh": "Math.round((rk.m*k)*(1-1000/rk.r)*98)/10",
+  "F0": "Math.round((ms-1000*Vs)*9.8*1000)/1000",
+  "Vcm": "Le*S",
+  "F1": "Math.round((rb-rl)*98*Le*S)/10000000",
+  "F2": "Math.round((rb-rl/2)*98*Le*S)/10000000",
+  "mk": "rk.m*k",
+  "Vwm": "Vw/1000000",
+  "Fw": "Math.round((1000-w.r)*98*Vw)/10000000"
  },
  "variants": [
   {
@@ -118,7 +125,7 @@
      "answer": "(ms-1000*Vs)*9.8"
     }
    ],
-   "explain": "F = mg − ρсу · g · V: ауырлық күшінен Архимед күшін азайтамыз.",
+   "explain": "F = mg − ρсу · g · V = {ms} · 9,8 − 1000 · 9,8 · {Vs} = {F0} Н.",
    "mistakes": [
     {
      "field": 0,
@@ -142,7 +149,7 @@
      "answer": "(rb-rl)*9.8*Le*S/1000000"
     }
    ],
-   "explain": "V = {Le} · {S} см³. P = (ρдене − ρсұйық) · g · V.",
+   "explain": "V = {Le} · {S} = {Vcm} см³ = {Vcm} · 10⁻⁶ м³. P = (ρдене − ρсұйық) · g · V = ({rb} − {rl}) · 9,8 · {Vcm} · 10⁻⁶ = {F1} Н.",
    "mistakes": [
     {
      "field": 0,
@@ -166,7 +173,7 @@
      "answer": "(rb-rl/2)*9.8*Le*S/1000000"
     }
    ],
-   "explain": "Ауырлық күші ρдене · g · V, ал Архимед күші ρсұйық · g · V/2.",
+   "explain": "V = {Le} · {S} = {Vcm} см³ = {Vcm} · 10⁻⁶ м³. Ауырлық күші ρдене · g · V, ал Архимед күші ρсұйық · g · V/2. P = ({rb} − {rl} : 2) · 9,8 · {Vcm} · 10⁻⁶ = {F2} Н.",
    "mistakes": [
     {
      "field": 0,
@@ -196,7 +203,7 @@
      "answer": "rk.m*k"
     }
    ],
-   "explain": "F = mg − ρсу · g · m : ρтас, яғни F = mg · (1 − ρсу : ρтас). Осыдан m табылады.",
+   "explain": "F = mg − ρсу · g · m : ρтас, яғни F = mg · (1 − ρсу : ρтас). m = {Fh} : (9,8 · (1 − 1000 : {rk.r})) = {mk} кг.",
    "mistakes": [
     {
      "field": 0,
@@ -215,7 +222,7 @@
      "answer": "(1000-w.r)*9.8*Vw/1000000"
     }
    ],
-   "explain": "F = FА − mg = (ρсу − ρдене) · g · V.",
+   "explain": "F = FА − mg = (ρсу − ρдене) · g · V = (1000 − {w.r}) · 9,8 · {Vwm} = {Fw} Н.",
    "mistakes": [
     {
      "field": 0,
