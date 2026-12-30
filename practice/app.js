@@ -211,6 +211,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
 
 // ---- Auto homework: next week's homework from the weakest skills of a group, one click
 function autoHwBox() {
+  if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) return `<div class="today" style="border-color:#9bd3ac"><b>⚡ Келесі үй тапсырмасы</b><p class="sub">Сайт топтың ең әлсіз дағдыларын өзі таңдайды. Тексеріп, бір батырмамен оқушылардың басты бетіне жібересіз.</p><a class="btn" href="homework.html" style="display:block;text-align:center;text-decoration:none">Көру және жіберу</a></div>`;
   const reps = store.get("sanzhol.practice", []); if (!reps.length) return "";
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
   return `<div class="today" style="border-color:#9bd3ac"><b>⚡ Келесі апта үшін үй тапсырмасы</b><p class="sub">Топтың ең әлсіз дағдыларынан тапсырманы өзі жасайды. Мерзімі — 7 күн.</p>

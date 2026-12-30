@@ -28,6 +28,18 @@
   }
   // homework that needs attention today: due within a day or up to 3 days late, with unfinished students
   const urgent = (list, groups, reports, today) => (list || []).filter((a) => !a.archived && left(a.due, today) <= 1 && left(a.due, today) >= -3).map((a) => { const g = (groups || []).find((x) => x.id === a.group_id), s = statuses(a, g && g.students, reports); return { id: a.id, group: a.group, title: a.title, left: left(a.due, today), open: unfinished(s).length, n: s.length }; }).filter((x) => x.open).sort((a, b) => a.left - b.left);
-  const api = { statuses, unfinished, when, msgGroup, msgStudent, msgParent, urgent, left };
+  // next homework of a group from its students' latest reports -> [{id, kind, n, avg}], at most `size`
+  // kind "weak": n students score under 60; when there are too few of those, "grow": n students are on the way (60-99)
+  // left out: skills of the group's homework that is still running, skills nobody practised for 90 days, unknown skills; at most 3 skills of one topic (the id before the dash)
+  function suggest(students, reports, running, known, today, size = 5) {
+    const ids = new Set((students || []).map((s) => s.id)), last = {}; for (const r of reports) if (ids.has(r.id) && (!last[r.id] || r.d > last[r.id].d)) last[r.id] = r;
+    const L = Object.values(last), busy = new Set(running.flatMap((a) => a.skills)), m = {}, need = L.length >= 4 ? 2 : 1;
+    for (const r of L) for (const [id, sc, done, d] of (r.p && r.p.s) || []) { if (done || busy.has(id) || !known(id) || (d && dayNo(today) - dayNo(d) > 90)) continue; const x = (m[id] ||= { id, w: 0, g: 0, sum: 0, c: 0 }); sc < 60 ? x.w++ : x.g++; x.sum += sc; x.c++; }
+    const all = Object.values(m).map((x) => ({ ...x, avg: Math.round(x.sum / x.c) })), out = [], per = {};
+    const take = (list, kind, k) => { for (const x of list) { const t = x.id.split("-")[0]; if (out.length >= size) return; if (out.some((y) => y.id === x.id) || (per[t] || 0) >= 3) continue; per[t] = (per[t] || 0) + 1; out.push({ id: x.id, kind, n: x[k], avg: x.avg }); } };
+    take(all.filter((x) => x.w >= need).sort((a, b) => b.w - a.w || a.avg - b.avg || (a.id < b.id ? -1 : 1)), "weak", "w"); take(all.filter((x) => x.g + x.w >= need && x.g).sort((a, b) => b.g - a.g || a.avg - b.avg || (a.id < b.id ? -1 : 1)), "grow", "g");
+    return { list: out, reported: L.length };
+  }
+  const api = { suggest, statuses, unfinished, when, msgGroup, msgStudent, msgParent, urgent, left };
   if (typeof module !== "undefined") module.exports = api; else window.SZHw = api;
 })();
