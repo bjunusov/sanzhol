@@ -3,6 +3,12 @@
  "title": "Үлкен санды стандарт түрде жазу",
  "source": "F7-E22-3",
  "params": {
+  "j": {
+   "pick": [
+    0,
+    1
+   ]
+  },
   "m": {
    "int": [
     12,
@@ -49,10 +55,10 @@
   "ok": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(n).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "w1": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(n-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "w2": "String(m)+' · 10'+String(n-1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
-  "w3": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(n+1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w3": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(j?n-2:n+1).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "Nm": "(String(m)+'0'.repeat(n-2)).replace(/\\B(?=(\\d{3})+$)/g,'\\u00a0')",
   "Np": "(String(m)+'0'.repeat(n)).replace(/\\B(?=(\\d{3})+$)/g,'\\u00a0')",
-  "Nl": "(String(m+'0')+'0'.repeat(n)).replace(/\\B(?=(\\d{3})+$)/g,'\\u00a0')",
+  "Nl": "(String(m)+'0'.repeat(j?n-3:n+1)).replace(/\\B(?=(\\d{3})+$)/g,'\\u00a0')",
   "len": "(String(L)+'0'.repeat(z)).replace(/\\B(?=(\\d{3})+$)/g,'\\u00a0')",
   "la": "L/10",
   "ln": "z+4",

@@ -3,6 +3,12 @@
  "title": "Кіші санды стандарт түрде жазу",
  "source": "F7-E22-1",
  "params": {
+  "j": {
+   "pick": [
+    0,
+    1
+   ]
+  },
   "m": {
    "int": [
     12,
@@ -31,13 +37,14 @@
   "D": "'0,'+('0'.repeat((k)-1)+String(m)).replace(/(\\d{3})(?=\\d)/g,'$1\\u00a0')",
   "ok": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(-k).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "w1": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(k).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
-  "w2": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(-(k-1)).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "w2": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(j?-(k+2):-(k-1)).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "w3": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(-(k+1)).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
   "Dm": "'0,'+('0'.repeat((k-1)-1)+String(m)).replace(/(\\d{3})(?=\\d)/g,'$1\\u00a0')",
   "Dp": "'0,'+('0'.repeat((k+1)-1)+String(m)).replace(/(\\d{3})(?=\\d)/g,'$1\\u00a0')",
   "Big": "(String(m)+'0'.repeat(k-1)).replace(/\\B(?=(\\d{3})+$)/g,'\\u00a0')",
   "R": "'0,'+('0'.repeat((q)-1)+String(m)).replace(/(\\d{3})(?=\\d)/g,'$1\\u00a0')",
   "rs": "String(m).replace(/^(\\d)(?=\\d)/,'$1,')+' · 10'+String(-q).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])",
+  "Far": "j?'0,'+('0'.repeat(k+1)+String(m)).replace(/(\\d{3})(?=\\d)/g,'$1\\u00a0'):(String(m)+'0'.repeat(k-1)).replace(/\\B(?=(\\d{3})+$)/g,'\\u00a0')",
   "ks": "String(-k).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])"
  },
  "variants": [
@@ -92,7 +99,7 @@
     "{D}",
     "{Dm}",
     "{Dp}",
-    "{Big}"
+    "{Far}"
    ],
    "answerIndex": "0",
    "explain": "10{ks} көбейткіші үтірді солға {k} орын жылжытады: {ok} = {D}."
