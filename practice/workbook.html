@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — жеке жұмыс дәптері</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:900px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row select,.row input[type=number]{font:inherit;font-size:16px;padding:7px 10px;border:2px solid #dde5ee;border-radius:10px}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .stu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:6px 12px;margin:5px 0;font-size:15px}.stu small{color:#5b6b7c}
+  #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 24px;z-index:50}#sheet.open{display:block}
+  .wb{page-break-after:always;break-after:page;margin-bottom:30px}.wb:last-child{page-break-after:auto}
+  .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d2733;padding-bottom:6px;margin-bottom:10px;font-size:16px;gap:12px}
+  .wplan{border-collapse:collapse;font-size:14px;margin:6px 0 14px}.wplan td,.wplan th{border:1px solid #9aa7b5;padding:3px 9px;text-align:left}
+  h3.sec{margin:14px 0 6px;font-size:16px;border-left:5px solid #2f7de1;padding-left:8px}h3.sec.w{border-left-color:#2fa35b}
+  .qs.c2{columns:2;column-gap:28px}.qi{break-inside:avoid;margin:0 0 14px;font-size:16px;line-height:1.5}.qi b.n{margin-right:4px}.qi .o{display:inline-block;margin:2px 14px 0 22px}
+  .qi .ans{display:block;margin:6px 0 0 22px}.qi .ans i{display:inline-block;border-bottom:1px solid #333;min-width:110px;margin:0 4px}
+  table.key{border-collapse:collapse;font-size:14px;margin-bottom:6px}table.key td,table.key th{border:1px solid #9aa7b5;padding:2px 8px;text-align:left}
+  body[data-mode="test"] #keyView, body[data-mode="key"] #testView{display:none}
+  @media print{.top,#controls,.noprint{display:none!important}body{background:#fff}#app{max-width:none;padding:0}#sheet.open{position:static;overflow:visible;padding:0}}
+</style>
+</head>
+<body data-mode="test">
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main id="app">
+  <section id="controls">
+    <h1>📘 Жеке жұмыс дәптері</h1>
+    <p class="sub">Әр оқушыға <b>өз әлсіз дағдыларынан</b> жасалған жеке дәптер: мұқаба, жеке жоспар, есептер және (қаласаңыз) алдыңғы тақырыптан жылыту есептері. Кілт бөлек беріледі. Әр басып шығарғанда сандар жаңа болады.</p>
+    <div class="row"><label>Дерек көзі <select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></label><label>Топ <select id="grp"></select></label></div>
+    <div class="row"><label>Дәптердегі дағды саны <input type="number" id="nsk" min="2" max="10" value="6" style="width:70px"></label><label>Әр дағдыдан есеп <input type="number" id="per" min="2" max="8" value="4" style="width:70px"></label>
+      <label><input type="checkbox" id="wup" checked> Алдыңғы тақырыптан жылыту (білім графы)</label></div>
+    <div id="stu"><p class="sub">Жүктелуде…</p></div>
+    <div class="row"><button class="dbtn solid" id="make">Дәптерлерді жасау</button><span id="count" class="sub"></span></div>
+    <p id="msg" class="sub" style="color:#c0392b"></p>
+  </section>
+  <section id="sheet"></section>
+</main>
+<script src="subjects.js"></script>
+<script src="figure.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="prereq.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const code = (id) => id.replace("-", ".").toUpperCase();
+const V = Math.floor(Date.now() / 3600000);
+const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rich = (t) => esc(t).replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d)).replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`).replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
+const LET = "ABCDE";
+const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+let E, TT = {}, P = [], LINKS = {}, STU = [];
+// ---- pure: the weak skills of one student, weakest first. s = [[id, score, mastered, last]]
+const weakOf = (s, n) => (s || []).filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]).slice(0, n);
+// ---- pure: ordered booklet plan for one student: [{id, kind: "warm"|"weak", score}]. warm-ups come first, at most 1 per each of the 2 weakest skills, never repeating a skill
+function plan(s, n, warm, P, links, isDone) {
+  const weak = weakOf(s, n), seen = new Set(weak.map((y) => y[0])), out = [];
+  if (warm) for (const y of weak.slice(0, 2)) for (const w of SZPrereq.stepBack(P, links, y[0], isDone, 2)) if (w.why === "chapter" && !seen.has(w.id)) { seen.add(w.id); out.push({ id: w.id, kind: "warm" }); break; }
+  return [...out, ...weak.map((y) => ({ id: y[0], kind: "weak", score: y[1] }))];
+}
+async function records() {
+  if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name || "", group: x.group || "", d: x.date, p: x }));
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
+  const N = get("sanzhol.acct.names", {}); return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
+}
+async function init() {
+  await addScript("engine.js"); E = window.SanzholEngine;
+  const index = await loadJSON(SZ.p("index.json") + ""), cur = await loadJSON(SZ.p("curriculum.json") + ""), map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  try { LINKS = (await loadJSON("content/prereq-links.json")).links || {}; } catch (e) {}
+  for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
+  const by = {}; for (const id in map) (by[map[id][0]] ||= []).push(TT[id]);
+  for (const g of cur.grades) for (const c of g.chapters) { const secs = c.sections.map(([sid, title, ids]) => ({ sid, title, skills: (ids ? ids.map((i) => TT[i]) : by[sid] || []).filter(Boolean).sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1)) })); if (secs.length) P.push({ grade: g.grade, chap: c, secs, skills: secs.flatMap((x) => x.skills) }); }
+  $("src").onchange = load; $("grp").onchange = list; $("nsk").oninput = list; load();
+}
+async function load() {
+  let recs; try { recs = await records(); } catch (e) { $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
+  const latest = {}; for (const r of recs) if (!latest[r.id] || r.d > latest[r.id].d) latest[r.id] = r;
+  STU = Object.values(latest).sort((a, b) => (a.group + a.name).localeCompare(b.group + b.name));
+  const gs = [...new Set(STU.map((s) => s.group))]; $("grp").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); list();
+}
+const sel = () => STU.filter((s) => $("grp").value === "*" || s.group === $("grp").value);
+function list() {
+  const S = sel(), n = +$("nsk").value || 6;
+  $("stu").innerHTML = S.length ? S.map((s, i) => { const w = weakOf(s.p.s, n).length; return `<label class="stu"><input type="checkbox" data-i="${STU.indexOf(s)}" ${w ? "checked" : "disabled"}><b>${esc(s.name || "—")}</b> <small>${esc(s.group)} · әлсіз дағды: ${w}${w ? "" : " (дәптер керек емес)"}</small></label>`; }).join("") : '<div class="note">Деректер жоқ. Оқушылар жаттығып, есептері түскен соң пайда болады.</div>';
+  $("stu").querySelectorAll("input").forEach((c) => (c.onchange = cnt)); cnt();
+}
+const picked = () => [...$("stu").querySelectorAll("input:checked")].map((c) => STU[+c.dataset.i]);
+function cnt() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} оқушы` : ""; }
+function qHtml(it) {
+  const q = it.q; let h = `<div class="qi"><b class="n">${it.n}.</b> ${rich(q.text)}${window.SanzholFigure.svg(q.figure)}`;
+  if (q.type === "choice") h += `<div>${q.options.map((o, i) => `<span class="o">${LET[i]}) ${esc(E.fmt(o))}${q.unit ? " " + esc(q.unit) : ""}</span>`).join("")}</div>`;
+  else if (q.type === "text") h += `<div>${q.options.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`;
+  else if (q.type === "number") h += q.fields.map((f) => `<span class="ans">${f.label ? rich(f.label) + " " : "Жауабы: "}<i></i> ${esc(f.unit || "")}</span>`).join("");
+  else if (q.type === "order") h += `<span class="ans">Қадамдарды ретімен жазыңыз: <i></i></span>`;
+  return h + "</div>";
+}
+function keyText(q) {
+  if (q.type === "choice") return LET[q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9)] + ") " + E.correctText(q);
+  if (q.type === "text") return LET[q.options.indexOf(q.answer)] + ") " + q.answer;
+  return E.correctText(q);
+}
+$("make").onclick = async () => {
+  const S = picked(), n = Math.max(2, Math.min(10, +$("nsk").value || 6)), per = Math.max(2, Math.min(8, +$("per").value || 4));
+  if (!S.length) { $("msg").textContent = "Оқушыны таңдаңыз."; return; }
+  if (S.length > 40) { $("msg").textContent = "Бір рет 40 оқушыдан көп емес."; return; }
+  $("msg").textContent = "Жасалуда…";
+  try {
+    const plans = S.map((s) => { const done = (id) => { const y = (s.p.s || []).find((x) => x[0] === id); return !!y && (y[2] || y[1] >= 70); }; return { s, items: plan(s.p.s, n, $("wup").checked, P, LINKS, done) }; });
+    const ids = [...new Set(plans.flatMap((x) => x.items.map((i) => i.id)))], SK = {};
+    await Promise.all(ids.map(async (id) => { if (TT[id]) SK[id] = await loadJSON("content/" + TT[id].file); }));
+    const date = new Date().toISOString().slice(0, 10);
+    const books = plans.map(({ s, items }) => { let k = 0; const secs = items.filter((i) => SK[i.id]).map((i) => ({ ...i, qs: Array.from({ length: per }, () => ({ n: ++k, q: E.makeQuestion(SK[i.id]) })) })); return { s, secs }; });
+    $("sheet").className = "open";
+    $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn" id="close">✕ Жабу</button><button class="dbtn solid" id="pb">Дәптерлерді басып шығару</button><button class="dbtn" id="pk">Кілттерді басып шығару</button><button class="dbtn" id="again">Жаңа сандармен</button></div><p class="sub noprint">Кілтті оқушыларға бермеңіз. Принтер орнына «PDF ретінде сақтау» таңдаса, PDF шығады.</p>
+    <div id="testView">${books.map(({ s, secs }) => `<div class="wb"><div class="head"><span><b>Санжол · Жеке жұмыс дәптері</b></span><span>${esc(s.name || "")} ${s.group ? "· " + esc(s.group) : ""} · ${date}</span></div>
+      <p><b>Менің жоспарым</b> — осы дағдыларды жақсартамыз:</p><table class="wplan"><tr><th>Код</th><th>Дағды</th><th>Қазір</th></tr>${secs.map((c) => `<tr><td>${code(c.id)}</td><td>${esc(TT[c.id].title)}${c.kind === "warm" ? " <small>(жылыту)</small>" : ""}</td><td>${c.kind === "warm" ? "·" : c.score + "%"}</td></tr>`).join("")}</table>
+      ${secs.map((c) => `<h3 class="sec ${c.kind === "warm" ? "w" : ""}">${c.kind === "warm" ? "🔥 Жылыту: " : ""}${code(c.id)} ${esc(TT[c.id].title)}</h3><div class="qs c2">${c.qs.map((it) => qHtml({ ...it, id: c.id })).join("")}</div>`).join("")}
+      <p class="sub">Орындап болған соң Санжол сайтында осы дағдыларды жаттықтырыңыз — әр жолы жаңа сандар шығады.</p></div>`).join("")}</div>
+    <div id="keyView">${books.map(({ s, secs }) => `<h2>Кілт: ${esc(s.name || "")} ${s.group ? "· " + esc(s.group) : ""} · ${date}</h2><table class="key"><tr><th>№</th><th>Код</th><th>Жауап</th></tr>${secs.flatMap((c) => c.qs.map((it) => `<tr><td>${it.n}</td><td>${code(c.id)}</td><td>${rich(keyText(it.q))}</td></tr>`)).join("")}</table>`).join("")}</div>`;
+    $("msg").textContent = "";
+    const pr = (mode, name) => { const old = document.title; document.title = name; document.body.dataset.mode = mode; window.print(); document.body.dataset.mode = "test"; document.title = old; };
+    $("close").onclick = () => $("sheet").classList.remove("open"); $("pb").onclick = () => pr("test", "Жеке дәптерлер"); $("pk").onclick = () => pr("key", "Кілттер"); $("again").onclick = () => $("make").click();
+  } catch (e) { $("msg").textContent = "Қате: " + e.message; }
+};
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
