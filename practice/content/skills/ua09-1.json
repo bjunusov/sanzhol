@@ -1,0 +1,394 @@
+{
+ "id": "ua09-1",
+ "title": "Теңдеудің шешім санын анықтау",
+ "source": "ua09-1 (арифметика, теңдеулер)",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "x",
+    "x",
+    "y"
+   ]
+  },
+  "r": {
+   "int": [
+    0,
+    11
+   ]
+  },
+  "a": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "b": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "c": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ]
+  },
+  "dd": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ]
+  },
+  "f": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "de": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "r0": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "kind": {
+   "pick": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "sc": {
+   "pick": [
+    1,
+    1,
+    1,
+    0.1,
+    1.7,
+    0.2
+   ]
+  },
+  "ee": {
+   "pick": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "p": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    0.5,
+    1.2
+   ]
+  },
+  "q": {
+   "pick": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    1.5,
+    2.5,
+    5.5,
+    6.5,
+    0.4
+   ]
+  },
+  "alt": {
+   "pick": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "z": {
+   "pick": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "kind<2 || ee!==0",
+  "a+b+ee>1",
+  "kind!==2 || r0!==0",
+  "p!==q",
+  "kind!==2 || Math.abs((a+b+ee)*(r0+f)-((a+b)*r0-b*c-dd))<=200",
+  "a!==b"
+ ],
+ "derive": {
+  "gcd": "(function g(a,b){return b?g(b,a%b):Math.abs(a)})",
+  "fm": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(!c)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+((a===1&&w!=='')?'':fm(a))+w;}return s||'0';}",
+  "rs": "(n,d)=>{n=Math.round(n*10000);d=Math.round(d*10000);if(!d)return null;if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;if([1,2,4,5,10,20,25,50].includes(d))return fm(n/d);const s=n<0?'−':'';n=Math.abs(n);const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "pk": "(n0,d0,cands,r)=>{const x=n0/d0,c=rs(n0,d0),seen=[c],out=[];const plain=(v)=>Math.abs(v*10-Math.round(v*10))<1e-6;const P=[],Q=[];for(const e of cands){const n=e[0][0],d=e[0][1];if(!d)continue;const v=n/d,t=rs(n,d);if(t===null||Math.abs(v)>Math.max(500,20*Math.abs(x))||Math.abs(Math.round(d*10000))>9e6)continue;(plain(v)?P:Q).push([t,e[1],Math.abs(d)]);}const add=(t,h)=>{if(out.length<3&&t!==null&&!seen.includes(t)){seen.push(t);out.push([t,h]);}};const rot=(a)=>a.map((_,i)=>a[(i+r)%a.length]);const Ps=rot(P),Qs=rot(Q).filter((e)=>!/\\(\\d+\\/\\d{3,}\\)/.test(e[0]));if(plain(x)){Ps.slice(0,2).forEach((e)=>add(e[0],e[1]));if(r%3)Qs.slice(0,1).forEach((e)=>add(e[0],e[1]));const h='Есептеуді тексеріп, табылған мәнді теңдеуге қойып көріңіз.';const F=rot([x+1,-x,x-1,x+2,x-2]);F.forEach((v)=>add(rs(Math.round(v*10000),10000),h));}else{Qs.forEach((e)=>add(e[0],e[1]));Ps.forEach((e)=>add(e[0],e[1]));add(rs(-n0,d0),'Түбірдің таңбасын тексеріңіз.');add(rs(d0,n0),'Қай санды қай санға бөлу керегін тексеріңіз.');add(rs(n0+d0,d0),'Есептеуді тексеріңіз.');}while(out.length<3)out.push([c,'']);return out;}",
+  "pkS": "(c,list,r)=>{const u=[];for(const e of list){if(e[0]!==c&&!u.some((z)=>z[0]===e[0]))u.push(e);}const o=[];for(let i=0;i<3;i++)o.push(u.length>=3?u[(i+r)%u.length]:[c,'']);return o;}",
+  "lcm": "(T)=>T.reduce((l,t)=>l*t[5]/gcd(l,t[5]),1)",
+  "parts": "(T,mode)=>{const L=lcm(T);return T.map((t)=>{const s=t[1],k=t[2],a=t[3],b=t[4],m=t[5];let f=L/m;if(mode==='nofac'&&m>1)f=1;if(mode==='int'&&m===1)f=1;if(mode==='swap'&&m>1)f=m;let ka=s*f*k*a,kb=s*f*k*b;if(mode==='first'&&k!==1)kb=s*f*b;if(mode==='last'&&m>1)kb=s*k*b;if(mode==='cs'&&a&&b)kb=-kb;if(mode==='minus'&&s<0&&(k!==1||m>1)&&a&&b)kb=-kb;return [t[0],Math.round(ka*10000)/10000,Math.round(kb*10000)/10000];});}",
+  "sol": "(T,mode)=>{let X=0,C=0,S=0;for(const p of parts(T,mode)){const g=p[0]?-1:1;X+=g*p[1];C+=g*p[2];S+=p[2];}X=Math.round(X*10000)/10000;C=Math.round(C*10000)/10000;S=Math.round(S*10000)/10000;if(mode==='move')return [S,X];if(mode==='neg')return [C,X];return [-C,X];}",
+  "tm": "(t,v)=>{const k=t[2],a=t[3],b=t[4],m=t[5];const inner=(a<0&&b>0)?sm([[b,''],[a,v]]):sm([[a,v],[b,'']]);const two=a!==0&&b!==0;if(m===1){if(k===1&&!two)return inner;return (k===1?'':fm(k))+'('+inner+')';}const num=k===1?inner:fm(k)+'('+inner+')';return ((two||k!==1)?'('+num+')':num)+'/'+m;}",
+  "show": "(T,v)=>[0,1].map((side)=>{let s='';for(const t of T){if(t[0]!==side)continue;let b=tm(t,v),neg=t[1]<0;if(b.startsWith('−')){b=b.slice(1);neg=!neg;}s+=(neg?'−':(s?'+':''))+b;}return s||'0';}).join('=')",
+  "ex": "(T,v,mode)=>{const P=parts(T,mode);return [0,1].map((side)=>{const l=[];for(const p of P){if(p[0]!==side)continue;l.push([p[1],v],[p[2],'']);}return sm(l);}).join('=');}",
+  "e": "kind<2?a+b:a+b+ee",
+  "de2": "kind===1||kind===3?0:kind===0?de:0",
+  "g": "kind===2?e*(r0+f)-((a+b)*r0-b*c-dd):e*f+b*c+dd+de2",
+  "s": "(x)=>Math.round(x*sc*10000)/10000",
+  "T": "[[0,1,1,s(a),0,1],[0,1,s(b),1,-c,1],[0,1,1,0,-s(dd),1],[1,1,s(e),1,f,1],[1,1,1,0,-s(g),1]]",
+  "eq": "show(T,v)",
+  "x1": "kind===2?r0:(alt===0?5:alt)",
+  "lin": "ex(T,v,'norm')",
+  "col": "(()=>{const X=s(a+b-e),C=s(e*f-g+b*c+dd);return sm([[X,v]])+'='+fm(C);})()",
+  "ans": "['Шешімі жоқ','Кез келген сан шешім болады',v+' = '+fm(r0),v+' = 0'][kind]",
+  "o2": "v+' = '+fm(x1)",
+  "o3": "v+' = 0'",
+  "p1": "'('+v+'−'+fm(p)+')('+v+'+'+fm(q)+')=0'",
+  "A": "v+'₁ = '+fm(p)+'; '+v+'₂ = −'+fm(q)",
+  "B": "v+'₁ = −'+fm(p)+'; '+v+'₂ = '+fm(q)",
+  "C": "v+'₁ = '+fm(p)+'; '+v+'₂ = '+fm(q)",
+  "D": "v+'₁ = −'+fm(p)+'; '+v+'₂ = −'+fm(q)",
+  "br": "b+'('+v+'+'+f+')='+b+v+'+'",
+  "K": "z?br+(b*f+de):a+v+'+'+dd+'='+a+v+'+'+(dd+de)",
+  "I": "z?br+(b*f):a+v+'+'+dd+'='+dd+'+'+a+v",
+  "F": "b+'('+v+'−'+f+')='+(b+1)+v+'−'+(b*f+de)",
+  "G": "a+v+'+'+dd+'='+(a+b)+v+'+'+dd",
+  "n1": "z?I:a+v+'+'+dd+'='+dd+'+'+a+v",
+  "n2": "G",
+  "n3": "F",
+  "y1": "z?br+(b*f+1):a+v+'+'+dd+'='+a+v+'+'+(dd+de)",
+  "y2": "F",
+  "y3": "G"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "options": [
+    "Шешімі жоқ",
+    "Кез келген сан шешім болады",
+    "{o2}",
+    "{o3}"
+   ],
+   "answerIndex": "kind===3?3:kind",
+   "explain": "Жақшаларды ашып, ықшамдаймыз: {col}. Сондықтан жауабы: {ans}.",
+   "hints": [
+    "Екі жақтағы x мүшелері мен сандарды салыстырыңыз.",
+    "Екі жақ барлық x үшін тең бе, бір мәнді қойып тексеріңіз.",
+    "Табылған мәнді теңдеуге қойып тексеріңіз.",
+    "Табылған мәнді теңдеуге қойып тексеріңіз."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің неше түбірі бар?\n{eq}",
+   "options": [
+    "Түбірі жоқ",
+    "Бір ғана түбірі бар",
+    "Екі түбірі бар",
+    "Шексіз көп түбірі бар"
+   ],
+   "answerIndex": "[0,3,1,1][kind]",
+   "shuffle": false,
+   "explain": "Жақшаларды ашып, ықшамдаймыз: {col}. Сондықтан жауабы: {ans}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеуді шешіңіз:\n{p1}",
+   "options": [
+    "{A}",
+    "{B}",
+    "{C}",
+    "{D}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Әр жақшаны жеке нөлге теңестіріп, таңбаны тексеріңіз.",
+    "Екінші жақшаның таңбасын тексеріңіз.",
+    "Бірінші жақшаның таңбасын тексеріңіз."
+   ],
+   "explain": "Көбейтінді нөлге тең болуы үшін көбейткіштердің біреуі нөлге тең болуы керек: {A}."
+  },
+  {
+   "type": "text",
+   "text": "Теңдеудің неше түбірі бар?\n{p1}",
+   "options": [
+    "Түбірі жоқ",
+    "Бір ғана түбірі бар",
+    "Екі түбірі бар",
+    "Шексіз көп түбірі бар"
+   ],
+   "answerIndex": "2",
+   "shuffle": false,
+   "explain": "Әр жақшаны нөлге теңестіреміз: {A}. Екі түбір бар."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеудің шешімі жоқ?",
+   "options": [
+    "{K}",
+    "{n1}",
+    "{n2}",
+    "{n3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{K} теңдеуін ықшамдасақ, x мүшелері қысқарып, тең емес сандар қалады."
+  },
+  {
+   "type": "text",
+   "text": "Қай теңдеуде кез келген сан түбір болады?",
+   "options": [
+    "{I}",
+    "{y1}",
+    "{y2}",
+    "{y3}"
+   ],
+   "answerIndex": "0",
+   "explain": "{I} теңдеуінің екі жағы тең өрнектер."
+  }
+ ]
+}

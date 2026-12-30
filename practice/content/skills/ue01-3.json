@@ -1,0 +1,218 @@
+{
+ "id": "ue01-3",
+ "title": "Теріс мәнді жақшалы көбейтіндіге не дәрежеге қою",
+ "source": "ue01-3 (Теріс мәнді жақшалы көбейтіндіге не дәрежеге қою)",
+ "params": {
+  "k": {
+   "pick": [
+    1.5,
+    2.5,
+    3.5,
+    0.5,
+    4.5
+   ]
+  },
+  "a": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "b": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "x": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "p": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "q": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    7
+   ]
+  },
+  "N": {
+   "pick": [
+    3,
+    4,
+    5
+   ]
+  },
+  "j": {
+   "int": [
+    0,
+    55
+   ]
+  },
+  "U": {
+   "pick": [
+    "a",
+    "x",
+    "b",
+    "n",
+    "y",
+    "m",
+    "k",
+    "t",
+    "c",
+    "p"
+   ]
+  },
+  "y": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "z0": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "(-x-p)*(-x-q)-(-x+r)*(-x-t)!=0",
+  "r!=x",
+  "t!=x",
+  "y!=z0"
+ ],
+ "derive": {
+  "n": "(x)=>(x<-1e-9?'−':'')+String(Math.round(Math.abs(x)*1e4)/1e4).replace('.',',')",
+  "P": "(...t)=>{let s='';for(const [c,l] of t){if(Math.abs(c)<1e-9)continue;const a=n(Math.abs(c));const b=l===''?a:((a==='1'?'':a)+l);s+=s===''?(c<0?'−':'')+b:(c<0?' − ':' + ')+b}return s===''?'0':s}",
+  "ks": "n(k)",
+  "R": "-k*(a*a-b*b)",
+  "a2": "a*a",
+  "b2": "b*b",
+  "df": "n(a*a-b*b)",
+  "f1": "-x-p",
+  "f2": "-x-q",
+  "f3": "-x+r",
+  "f4": "-x-t",
+  "V": "(-x-p)*(-x-q)-(-x+r)*(-x-t)",
+  "W": "(-x-p)*(-x-q)+(-x+r)*(-x-t)",
+  "F1": "n(f1)",
+  "F2": "n(f2)",
+  "F3": "n(f3)",
+  "F4": "n(f4)",
+  "Vs": "n(V)",
+  "A1": "(x-p)*(x-q)-(x+r)*(x-t)",
+  "z": "j<14?2+j%(N-1):N+1+j%3",
+  "prod": "(()=>{let r=1;for(let i=1;i<=N;i++)r*=(z-i);return r})()",
+  "fact": "(()=>{let r=1;for(let i=1;i<=N;i++)r*=i;return r})()",
+  "R4": "c*(z0-y)*(z0-y)",
+  "R4s": "n(R4)",
+  "dmn": "n(z0-y)",
+  "RK": "(ans,cands,fmt,must)=>{const f=fmt||n,eq=(a,b)=>Math.abs(a-b)<1e-7,A=Math.abs(ans);let pool=[];const add=(v,h,x)=>{if(Number.isFinite(v)&&Math.abs(v)<10000&&!eq(v,ans)&&!pool.some(c=>eq(c.v,v)))pool.push({v:v,h:h,x:x})};for(const c of cands)add(c[0],c[1],0);const cnt=t=>pool.filter(c=>t(c.v)).length;const sg=ans<0?-1:1;for(let k=1;k<=4&&cnt(v=>v>ans)<3;k++)add(ans+k,'',1);for(let k=1;k<=4&&cnt(v=>v<ans)<3;k++)add(ans-k,'',1);for(let k=1;k<=6&&cnt(v=>Math.abs(v)<A-1e-7)<3;k++){if(k<A){add(ans-sg*k,'',1);add(-(ans-sg*k),'',1)}}const cells={};for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++)for(let l=j+1;l<pool.length;l++){const s=[pool[i],pool[j],pool[l]];if(must!==undefined&&!eq(must,ans)&&!s.some(c=>eq(c.v,must)))continue;const vr=s.filter(c=>c.v<ans).length,lo=s.filter(c=>Math.abs(c.v)<A-1e-7).length,tie=s.filter(c=>eq(Math.abs(c.v),A)).length;const nf=s.filter(c=>c.x).length;for(let t=0;t<=tie;t++){const m=cells[vr]||(cells[vr]={});(m[lo+t]||(m[lo+t]=[])).push({s:s,w:1/((tie+1)*Math.pow(1+2*nf,2))})}}const keys=[];for(const a in cells)for(const b in cells[a])keys.push([a,b,1]);for(let it=0;it<12;it++)for(const d of [0,1]){const sum={};for(const c of keys)sum[c[d]]=(sum[c[d]]||0)+c[2];for(const c of keys)c[2]/=sum[c[d]]}let z=Math.random()*keys.reduce((q,c)=>q+c[2],0),cell=keys[keys.length-1];for(const c of keys){z-=c[2];if(z<=0){cell=c;break}}const list=cells[cell[0]][cell[1]];let r=Math.random()*list.reduce((q,e)=>q+e.w,0),got=list[list.length-1].s;for(const e of list){r-=e.w;if(r<=0){got=e.s;break}}return {o:[f(ans),...got.map(c=>f(c.v))],h:['',...got.map(c=>c.h)]}}",
+  "R1": "RK(R,[[-R,'Жақша алдындағы минусты ескер.'],[-k*(-a*a-b*b),'Теріс санның квадраты оң болады.'],[-k*(a*a+b*b),'Жақша ішінде квадраттарды азайту керек.'],[-k*(a-b)**2,'Әр санды жеке квадратта, содан кейін азайт.'],[-k*2*(a-b),'Квадрат — санды өзіне-өзін көбейту.'],[k*(a-b)**2,'']])",
+  "R2": "RK(V,[[-V,'Азайтудың ретін сақта: бірінші көбейтіндіден екіншісін азайт.'],[W,'Екі көбейтіндінің арасында минус тұр.'],[A1,'a орнына теріс санды қою керек.'],[-W,''],[f1*f2,'Екінші көбейтіндіні де азайту керек.'],[-A1,'']])",
+  "R3": "RK(prod,[[0,'Барлық көбейткішті қарап шық: араларында нөл бар ма?'],[-prod,''],[fact,''],[-fact,''],[z,''],[-z,''],[N,''],[N*z,'']],null,0)",
+  "R4v": "RK(R4,[[-R4,'Кез келген санның квадраты теріс болмайды.'],[c*(y+z0)**2,'m теріс сан, жақша ішінде таңбасын сақтап қос.'],[c*(z0*z0-y*y),'Алдымен жақша ішіндегі қосындыны тап, содан кейін квадратта.'],[(z0-y)**2,'Жақша алдындағы көбейткішті ұмытпа.'],[c*(z0-y)*2,'Квадрат — санды өзіне-өзін көбейту.'],[c*(z0-y),'Жақшаны квадраттауды ұмытпа.']])",
+  "o1v": "n(R)",
+  "ex3": "(()=>{if(z<=N)return 'Көбейткіштердің бірі нөлге тең ('+U+' = '+z+' болғанда '+U+' − '+z+' = 0), сондықтан бүкіл көбейтінді нөл болады.';const l=[];for(let i=1;i<=N;i++)l.push(z-i);return 'Көбейткіштерді есептейміз: '+l.join(' · ')+' = '+prod+'.'})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: −{ks}·(a² − b²), мұндағы a = −{a}, b = {b}.",
+   "options": [
+    "{R1.o.0}",
+    "{R1.o.1}",
+    "{R1.o.2}",
+    "{R1.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R1.h.0}",
+    "{R1.h.1}",
+    "{R1.h.2}",
+    "{R1.h.3}"
+   ],
+   "explain": "(−{a})² = {a2}, {b}² = {b2}. Жақша ішінде {df} шығады, оны −{ks} санына көбейтеміз: {o1v}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: (a − {p})(a − {q}) − (a + {r})(a − {t}), мұндағы a = −{x}.",
+   "options": [
+    "{R2.o.0}",
+    "{R2.o.1}",
+    "{R2.o.2}",
+    "{R2.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R2.h.0}",
+    "{R2.h.1}",
+    "{R2.h.2}",
+    "{R2.h.3}"
+   ],
+   "explain": "Жақшалар: {F1}, {F2}, {F3}, {F4}. Бірінші көбейтіндіден екіншісін азайтамыз: {Vs}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: ({U} − 1)·({U} − 2)·…·({U} − {N}), мұндағы {U} = {z}.",
+   "options": [
+    "{R3.o.0}",
+    "{R3.o.1}",
+    "{R3.o.2}",
+    "{R3.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R3.h.0}",
+    "{R3.h.1}",
+    "{R3.h.2}",
+    "{R3.h.3}"
+   ],
+   "explain": "{ex3}"
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {c}·(m + n)², мұндағы m = −{y}, n = {z0}.",
+   "options": [
+    "{R4v.o.0}",
+    "{R4v.o.1}",
+    "{R4v.o.2}",
+    "{R4v.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R4v.h.0}",
+    "{R4v.h.1}",
+    "{R4v.h.2}",
+    "{R4v.h.3}"
+   ],
+   "explain": "Жақша ішінде m + n = {dmn}, квадраты оң, оны {c} санына көбейтеміз: {R4s}."
+  }
+ ]
+}

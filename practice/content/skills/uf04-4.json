@@ -1,0 +1,152 @@
+{
+  "id": "uf04-4",
+  "title": "Арифметикалық прогрессияның қосындысын Гаусс әдісімен табу",
+  "source": "uf04-4 (Арифметикалық прогрессияның қосындысын Гаусс әдісімен табу)",
+  "params": {
+    "a": {
+      "int": [
+        5,
+        200
+      ],
+      "step": 5
+    },
+    "d": {
+      "pick": [
+        2,
+        3,
+        4,
+        5,
+        10
+      ]
+    },
+    "n": {
+      "int": [
+        12,
+        45
+      ]
+    },
+    "M": {
+      "int": [
+        100,
+        500
+      ],
+      "step": 10
+    },
+    "D": {
+      "int": [
+        20,
+        200
+      ],
+      "step": 10
+    },
+    "f": {
+      "pick": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "t": {
+      "int": [
+        9,
+        30
+      ]
+    }
+  },
+  "where": [
+    "(a+a+(n-1)*d)*n%2==0",
+    "M>D"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "b": "a+(n-1)*d",
+    "a2": "a+d",
+    "a3": "a+2*d",
+    "S": "n*(a+a+(n-1)*d)/2",
+    "M2": "M+D-1",
+    "M1": "M-1",
+    "S2": "(M+D-1)*(M+D)/2-(M-1)*M/2",
+    "N1": "M+D-1",
+    "N2": "M-1",
+    "T0": "M+D-1+M",
+    "last": "f+10*(t-1)",
+    "q1": "f+10*(t-2)",
+    "q2": "f+10*(t-3)",
+    "S3": "t*(f+f+10*(t-1))/2",
+    "b1": "a+(n-2)*d",
+    "sumends": "a+a+(n-1)*d",
+    "f10": "f+10",
+    "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "W0": "BK(S,[[S+b,\"Соңғы мүше екі рет қосылды.\"],[S-a,\"Барлық мүшені қосу керек.\"],[(a+b)*(n-1)/2,\"Қосылғыштар санына 1 қосуды ұмытпаңыз.\"],[(a+b)*n,\"Соңында 2 санына бөлу керек.\"],[S-(a+b)/2,\"\"],[S+(a+b)/2,\"\"]],d)"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "Есептеңіз: {a} + {a2} + {a3} + … + {b1} + {b}.",
+      "answer": "S",
+      "distractors": [
+        "W0[0].v",
+        "W0[1].v",
+        "W0[2].v"
+      ],
+      "explain": "Қосылғыштар саны ({b} − {a}) : {d} + 1 = {n}. Қосынды ({a} + {b}) · {n} : 2 = {S}.",
+      "hints": [
+        "{W0.0.h}",
+        "{W0.1.h}",
+        "{W0.2.h}"
+      ]
+    },
+    {
+      "type": "number",
+      "text": "Есептеңіз: (1 + 2 + … + {N1}) − (1 + 2 + … + {N2}).",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "S2"
+        }
+      ],
+      "explain": "Ортақ мүшелер қысқарады, {M} мен {N1} аралығындағы {D} сан қалады. Қосындысы {S2}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "S2-M",
+          "msg": "{M} саны да қалады, оны қосуды ұмытпаңыз."
+        },
+        {
+          "field": 0,
+          "answer": "D*T0",
+          "msg": "Соңында 2 санына бөлу керек."
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "text": "Гаусс әдісімен есептеңіз: {last} + {q1} + {q2} + … + {f10} + {f}.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "S3"
+        }
+      ],
+      "explain": "Қосылғыштар саны {t}. Қосынды ({last} + {f}) · {t} : 2 = {S3}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "(t-1)*(last+f)/2",
+          "msg": "Қосылғыштар санына 1 қосуды ұмытпаңыз."
+        },
+        {
+          "field": 0,
+          "answer": "t*(last+f)",
+          "msg": "Соңында 2 санына бөлу керек."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+ "id": "ua10-1",
+ "title": "Натурал сандармен берілген теңдеудегі белгісіздерді табу",
+ "source": "ua10-1 (арифметика, теңдеулер)",
+ "params": {
+  "a": {
+   "int": [
+    2,
+    13
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "x": {
+   "int": [
+    1,
+    20
+   ]
+  },
+  "y": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "K": {
+   "int": [
+    9,
+    30
+   ]
+  },
+  "r0": {
+   "int": [
+    5,
+    15
+   ]
+  },
+  "a0": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b0": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "oi": {
+   "int": [
+    0,
+    5
+   ]
+  }
+ },
+ "where": [
+  "a!==b",
+  "(function g(a,b){return b?g(b,a%b):a})(a,b)===1",
+  "a*x+b*y<=90",
+  "(function(){let n=0;for(let i=1;a*i<a*x+b*y;i++){const z=a*x+b*y-a*i;if(z%b===0)n++;}return n===1;})()",
+  "x!==y",
+  "r0>b0 && K>a0",
+  "K-a0+r0-b0>0 && K-a0+r0-b0!==r0"
+ ],
+ "derive": {
+  "gcd": "(function g(a,b){return b?g(b,a%b):Math.abs(a)})",
+  "fm": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(!c)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+((a===1&&w!=='')?'':fm(a))+w;}return s||'0';}",
+  "rs": "(n,d)=>{n=Math.round(n*10000);d=Math.round(d*10000);if(!d)return null;if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;if([1,2,4,5,10,20,25,50].includes(d))return fm(n/d);const s=n<0?'−':'';n=Math.abs(n);const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "pk": "(n0,d0,cands,r)=>{const x=n0/d0,c=rs(n0,d0),seen=[c],out=[];const plain=(v)=>Math.abs(v*10-Math.round(v*10))<1e-6;const P=[],Q=[];for(const e of cands){const n=e[0][0],d=e[0][1];if(!d)continue;const v=n/d,t=rs(n,d);if(t===null||Math.abs(v)>Math.max(500,20*Math.abs(x))||Math.abs(Math.round(d*10000))>9e6)continue;(plain(v)?P:Q).push([t,e[1],Math.abs(d)]);}const add=(t,h)=>{if(out.length<3&&t!==null&&!seen.includes(t)){seen.push(t);out.push([t,h]);}};const rot=(a)=>a.map((_,i)=>a[(i+r)%a.length]);const Ps=rot(P),Qs=rot(Q).filter((e)=>!/\\(\\d+\\/\\d{3,}\\)/.test(e[0]));if(plain(x)){Ps.slice(0,2).forEach((e)=>add(e[0],e[1]));if(r%3)Qs.slice(0,1).forEach((e)=>add(e[0],e[1]));const h='Есептеуді тексеріп, табылған мәнді теңдеуге қойып көріңіз.';const F=rot([x+1,-x,x-1,x+2,x-2]);F.forEach((v)=>add(rs(Math.round(v*10000),10000),h));}else{Qs.forEach((e)=>add(e[0],e[1]));Ps.forEach((e)=>add(e[0],e[1]));add(rs(-n0,d0),'Түбірдің таңбасын тексеріңіз.');add(rs(d0,n0),'Қай санды қай санға бөлу керегін тексеріңіз.');add(rs(n0+d0,d0),'Есептеуді тексеріңіз.');}while(out.length<3)out.push([c,'']);return out;}",
+  "pkS": "(c,list,r)=>{const u=[];for(const e of list){if(e[0]!==c&&!u.some((z)=>z[0]===e[0]))u.push(e);}const o=[];for(let i=0;i<3;i++)o.push(u.length>=3?u[(i+r)%u.length]:[c,'']);return o;}",
+  "c": "a*x+b*y",
+  "prod": "x*y",
+  "sum": "x+y",
+  "S": "K-a0+r0-b0",
+  "s": "a0+b0",
+  "of": "[[1,0,0,1,1,1],[-1,0,0,-1,-1,-1],[1,0,0,-1,1,1],[-1,0,0,1,-1,-1],[1,1,0,1,-1,0],[0,-1,-1,-1,1,0]][oi]",
+  "O1": "'a = '+(a0+of[0])+', b = '+(b0+of[1])",
+  "O2": "'a = '+(a0+of[2])+', b = '+(b0+of[3])",
+  "O3": "'a = '+(a0+of[4])+', b = '+(b0+of[5])",
+  "O0": "'a = '+a0+', b = '+b0"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "x және y — натурал сандар, {a}x+{b}y={c}. x·y неге тең?",
+   "fields": [
+    {
+     "label": "x·y =",
+     "answer": "prod"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "sum",
+     "msg": "Қосындыны емес, көбейтіндіні табу керек."
+    }
+   ],
+   "explain": "y-ке натурал мәндерді кезекпен беріп тексереміз. Тек x = {x}, y = {y} жарайды: {a}·{x}+{b}·{y}={c}. x·y = {prod}."
+  },
+  {
+   "type": "number",
+   "text": "x және y — натурал сандар, {a}x+{b}y={c}. x пен y сандарын табыңыз.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "x"
+    },
+    {
+     "label": "y =",
+     "answer": "y"
+    }
+   ],
+   "explain": "y-ке натурал мәндерді кезекпен беріп тексереміз. Тек x = {x}, y = {y} жарайды: {a}·{x}+{b}·{y}={c}."
+  },
+  {
+   "type": "choice",
+   "text": "x және y — натурал сандар, {a}x+{b}y={c}. x+y қосындысын табыңыз.",
+   "answer": "sum",
+   "distractors": [
+    "prod",
+    "sum+1",
+    "sum-1",
+    "sum+2",
+    "sum-2"
+   ],
+   "hints": [
+    "Көбейтіндіні емес, қосындыны табу керек.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "explain": "y-ке натурал мәндерді кезекпен беріп тексереміз. Тек x = {x}, y = {y} жарайды: {a}·{x}+{b}·{y}={c}. x+y = {sum}."
+  },
+  {
+   "type": "text",
+   "text": "({K}−a)+(x−b)={S} теңдеуінің түбірі {r0} саны болатындай натурал a және b сандарын көрсетіңіз.",
+   "options": [
+    "{O0}",
+    "{O1}",
+    "{O2}",
+    "{O3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Бұл сандарды теңдеуге қойып тексеріңіз.",
+    "Бұл сандарды теңдеуге қойып тексеріңіз.",
+    "Бұл сандарды теңдеуге қойып тексеріңіз."
+   ],
+   "explain": "x = {r0} санын орнына қоямыз: ({K}−a)+({r0}−b)={S}. Бұдан a+b={s}. Нұсқалардың ішінде a+b={s} болатыны: {O0}."
+  }
+ ]
+}

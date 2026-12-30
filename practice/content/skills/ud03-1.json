@@ -1,0 +1,95 @@
+{
+ "id": "ud03-1",
+ "title": "Ондық және жай бөлшектері бар сандық өрнекті есептеу",
+ "source": "ud03-1 (Ондық және жай бөлшектері бар сандық өрнекті есептеу)",
+ "params": {},
+ "derive": {
+  "A": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const [n,d]=pk([[10,27],[4,9],[5,12],[8,15],[7,18],[5,9],[14,25],[9,16],[4,15],[25,36]]);const g=pk([0.84,0.5,0.7,1.2,0.6,0.45,0.9,1.4,0.8,0.35]);const f=pk([1.26,1.5,2.1,0.9,1.8,0.75,2.4,3.6,1.05,0.63]);const [r,s]=pk([[5,6],[2,3],[3,4],[1,6],[7,9],[5,18],[4,9],[7,12]]);const F=Q(Math.round(f*100),100),g2=Q(Math.round(g*100),100);const m=dvd(mul(F,[n,d]),g2);const ans=add(m,[-r,s]);if(!ans[0]||ans[1]>36||Math.abs(ans[0])>100)return null;const val=x=>x[0]/x[1];\n   const bad=[[neg(ans),'Азайту бағытын тексер.'],[add(m,[r,s]),'Соңғы амал — азайту.'],[add(mul(mul(F,[n,d]),g2),[-r,s]),'Мұнда көбейту емес, бөлу тұр.'],[add(dvd(mul(F,[d,n]),g2),[-r,s]),'Көбейткіш бөлшекті аударудың қажеті жоқ.'],[dvd(mul(F,[n,d]),add(g2,[-r,s])),'Алдымен көбейту мен бөлу, содан кейін азайту орындалады.'],[add(m,[-s,r]),'Соңғы бөлшекті аударма.']].filter(z=>z[0][1]&&z[0][1]<=200&&Math.abs(z[0][0])<=500);\n   const rr=tx([mx(ans),val(ans)],bad.map(z=>[mx(z[0]),val(z[0]),z[1]]));if(!rr)return null;\n   if([rr.o1,rr.o2,rr.o3].includes(mx(neg(ans)))&&Math.random()<0.5){const sm=Math.random()<0.6;const rest=sh(bad.slice(1)).filter(z=>z[0][0]&&Math.abs(val(z[0]))!==Math.abs(val(ans))).sort((p,q)=>sm?(Math.abs(val(p[0]))<Math.abs(val(ans))?0:1)-(Math.abs(val(q[0]))<Math.abs(val(ans))?0:1):0);const d=rest.find(z=>Math.abs(val(z[0]))>0),e=rest.find(z=>d&&Math.abs(Math.abs(val(z[0]))-Math.abs(val(d[0])))>1e-9);if(d&&e){const w=sh([[mx(d[0]),d[1]],[mx(neg(d[0])),'Таңбаны тексер.'],[mx(e[0]),e[1]]]);w.forEach((z,i)=>{rr['o'+(i+1)]=z[0];rr['h'+(i+1)]=z[1]})}}rr.e=D(f)+'·('+n+'/'+d+'):'+D(g)+' − ('+r+'/'+s+')';rr.m=mx(m);rr.r='('+r+'/'+s+')';return rr};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "B": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const a=ri(2,18)/10,b=pk([1.2,1.5,0.5,2.5,0.4,1.4,0.6]),c=ri(5,350)/100,d=pk([0.2,0.4,0.5,0.25,0.8]);const p=R(-a*b+c),q=R(p/(-d));if(!p||!dp(q,2)||Math.abs(q)>30)return null;const e='(−'+D(a)+'·'+D(b)+' + '+D(c)+'):(−'+D(d)+')';\n   const bad=[[-q,'Бөліндінің таңбасын тексер.'],[R((a*b+c)/(-d)),'Бірінші көбейтіндінің минусын сақта.'],[R(-p*d),'Бөлу амалын көбейтумен шатастырма.'],[R(q*10),'Үтірдің орнын тексер.'],[R(q/10),'Үтірдің орнын тексер.'],[R((-a*b-c)/(-d)),'Жақша ішіндегі таңбаны тексер.']].filter(z=>z[0]&&dp(z[0],3));\n   const r=tx([D(q),q],bad.map(z=>[D(z[0]),z[0],z[1]]));if(!r)return null;r.e=e;r.p=D(p);r.pp=P(p);r.d=D(d);return r};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "C": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const A=pk([72,48,36,54,24,96]),B=pk([1.5,2.5,0.5,1.25]),C=R(A/10),Dd=ri(25,95);const E=pk([24,48,12,36,8,16,32,6]);const tot=R(A*B+C*Dd);const x=R(tot/E);if(!dp(x,2))return null;const G2=pk([0.44,0.55,0.25,0.33,0.12,0.15,0.64]);const y=ri(3,45);const F=R(G2*y);const ans=R(x+y);if(!dp(F,2))return null;return {ans,e:'('+A+'·'+D(B)+' + '+D(C)+'·'+Dd+'):'+E+' + '+D(F)+':'+D(G2),ab:D(R(A*B)),cd:D(R(C*Dd)),E,x:D(x),y,F:D(F),G:D(G2),r:D(ans),m0:R(x+y/10),g0:'Ондық бөлшектерді бөлгенде үтірдің орнын тексер.',m1:R(x+y*10),g1:'Ондық бөлшектерді бөлгенде үтірдің орнын тексер.',m2:dp(tot/E*10,2)?R(x*10+y):-1,g2:'Бірінші бөліктегі үтірдің орнын тексер.'}};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "D": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const [n,d]=pk([[3,4],[2,3],[4,5],[5,6],[3,8],[5,8],[2,5],[4,9]]);const M2=pk([[32,9,'3(5/9)'],[9,4,'2(1/4)'],[10,3,'3(1/3)'],[12,5,'2(2/5)'],[8,3,'2(2/3)'],[15,4,'3(3/4)'],[16,5,'3(1/5)'],[25,8,'3(1/8)']]);const [u,v]=pk([[5,2],[4,3],[3,2],[6,5],[5,4],[10,9]]);const pr=dvd(mul([-n,d],[M2[0],M2[1]]),[u,v]);const ans=Q(pr[1]*Math.sign(pr[0]),Math.abs(pr[0]));if(ans[1]>16||Math.abs(ans[0])>40)return null;const val=x=>x[0]/x[1];\n   const w=(x)=>Q(x[1]*Math.sign(x[0]),Math.abs(x[0]));const bad=[[neg(ans),'Теріс таңбаны сақта.'],[pr,'Соңында 1-ді шыққан мәнге бөлу керек.'],[w(mul(mul([-n,d],[M2[0],M2[1]]),[u,v])),'Бөлшекке бөлгенде кері санға көбейт.'],[w(dvd(mul([-d,n],[M2[0],M2[1]]),[u,v])),'Бірінші бөлшекті аударма.'],[neg(pr),'Амал реті мен таңбаны тексер.'],[w(dvd(mul([-n,d],[Math.floor(M2[0]/M2[1])*(M2[0]%M2[1]),M2[1]]),[u,v])),'Аралас санды алдымен бұрыс бөлшекке айналдыр.']].filter(z=>z[0][1]&&z[0][0]&&z[0][1]<=60);\n   const r=tx([mx(ans),val(ans)],bad.map(z=>[mx(z[0]),val(z[0]),z[1]]));if(!r)return null;r.e='1:((−('+n+'/'+d+'))·'+M2[2]+':('+u+'/'+v+'))';r.pr=mx(pr);return r};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есепте: {A.e}",
+   "options": [
+    "{A.o0}",
+    "{A.o1}",
+    "{A.o2}",
+    "{A.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{A.h1}",
+    "{A.h2}",
+    "{A.h3}"
+   ],
+   "explain": "Ретімен: алдымен көбейту мен бөлу: {A.m}. Содан кейін азайту: {A.m} − {A.r} = {A.o0}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: {B.e}",
+   "options": [
+    "{B.o0}",
+    "{B.o1}",
+    "{B.o2}",
+    "{B.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{B.h1}",
+    "{B.h2}",
+    "{B.h3}"
+   ],
+   "explain": "Жақша ішінде: {B.p}. Сонда {B.pp} : (−{B.d}) = {B.o0}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {C.e}",
+   "fields": [
+    {
+     "answer": "C.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C.m0",
+     "msg": "{C.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "C.m1",
+     "msg": "{C.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "C.m2",
+     "msg": "{C.g2}"
+    }
+   ],
+   "explain": "({C.ab} + {C.cd}) : {C.E} = {C.x}, {C.F} : {C.G} = {C.y}. Қосамыз: {C.r}."
+  },
+  {
+   "type": "text",
+   "text": "Есепте: {D.e}",
+   "options": [
+    "{D.o0}",
+    "{D.o1}",
+    "{D.o2}",
+    "{D.o3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{D.h1}",
+    "{D.h2}",
+    "{D.h3}"
+   ],
+   "explain": "Жақша ішіндегі мән: {D.pr}. Сонда 1 санын {D.pr} санына бөлеміз: {D.o0}."
+  }
+ ]
+}

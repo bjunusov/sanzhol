@@ -1,0 +1,94 @@
+{
+ "id": "ud03-2",
+ "title": "Ұзын қосындыны топтап есептеу",
+ "source": "ud03-2 (Ұзын қосындыны топтап есептеу)",
+ "params": {},
+ "derive": {
+  "A": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const lo=ri(11,60),pairs=ri(12,55),st=pk([1,1,1,2,3]);const last=lo,prev=lo+st;const hi=lo+st*(2*pairs-1);const ans=pairs*st;const e=hi+' − '+(hi-st)+' + '+(hi-2*st)+' − '+(hi-3*st)+' + … + '+(lo+3*st)+' − '+(lo+2*st)+' + '+prev+' − '+last;return {ans,e,pairs,st,prev,last,m0:2*pairs,g0:'Сандарды емес, жұптарды сана.',m1:(pairs-1)*st,g1:'Жұп санын қайта сана: шеткі сандар да кіреді.',m2:(pairs+1)*st,g2:'Жұп санын қайта сана.'}};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "B": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const n=ri(4,19),q=ri(4,17),p=ri(2,q-1);if(G(p,q)>1||q===n)return null;const x=ri(2,12),j=ri(1,4);const k=n*x,m=q*j,y=p*j;const d=x-y;if(!d||Math.abs(d)>12||k>150||m>60)return null;return {n,p,q,k,m,x,y,d:D(d),dd:P(d),ans:d*d,m0:(x+y)**2,g0:'Екінші топтың мүшелері азайтылады.',m1:Math.abs(d),g1:'Соңында квадраттау керек.',m2:2*Math.abs(d),g2:'Квадрат — санды өзіне көбейту, 2 санына емес.'}};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "C": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const st=pk([2,3,4,5]),k=ri(10,40),a=ri(1,9);const c=ri(1,st-1);const first=[],n=k;const A=(i)=>a+st*(n-1-i)+c,B=(i)=>a+st*(n-1-i);const t=i=>'('+A(i)+' − '+B(i)+')';const e=t(0)+' + '+t(1)+' + '+t(2)+' + … + '+t(n-2)+' + '+t(n-1);return {e,c,n,ans:c*n,d0:B(0),d1:B(1),m0:c*(n-1),g0:'Жақшалардың санын қайта сана.',m1:c*(n+1),g1:'Жақшалардың санын қайта сана.',m2:c,g2:'Барлық жақшаның мәнін қос.',st,last:B(n-1)}};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Есепте: {A.e}",
+   "fields": [
+    {
+     "answer": "A.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "A.m0",
+     "msg": "{A.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "A.m1",
+     "msg": "{A.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "A.m2",
+     "msg": "{A.g2}"
+    }
+   ],
+   "explain": "Сандарды жұптаймыз: әр жұптың мәні {A.prev} − {A.last} = {A.st}. Барлығы {A.pairs} жұп, сондықтан {A.pairs}·{A.st} = {A.ans}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: ((1/{B.n}) + (1/{B.n}) + … + (1/{B.n}) [{B.k} рет] − ({B.p}/{B.q}) − ({B.p}/{B.q}) − … − ({B.p}/{B.q}) [{B.m} рет])²",
+   "fields": [
+    {
+     "answer": "B.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "B.m0",
+     "msg": "{B.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "B.m1",
+     "msg": "{B.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "B.m2",
+     "msg": "{B.g2}"
+    }
+   ],
+   "explain": "Бірінші топ: {B.k}·(1/{B.n}) = {B.x}. Екінші топ: {B.m}·({B.p}/{B.q}) = {B.y}. Сонда ({B.x} − {B.y})² = {B.dd}² = {B.ans}."
+  },
+  {
+   "type": "number",
+   "text": "Есепте: {C.e}",
+   "fields": [
+    {
+     "answer": "C.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C.m0",
+     "msg": "{C.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "C.m1",
+     "msg": "{C.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "C.m2",
+     "msg": "{C.g2}"
+    }
+   ],
+   "explain": "Әр жақшаның мәні {C.c}. Жақшалар саны: ({C.d0} − {C.last}) : {C.st} + 1 = {C.n}. Қосынды: {C.n}·{C.c} = {C.ans}."
+  }
+ ]
+}

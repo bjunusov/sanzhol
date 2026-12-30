@@ -1,0 +1,82 @@
+{
+ "id": "uc03-5",
+ "title": "Бүтін сандарды амалдар ретімен есептеу (көбейту, бөлу)",
+ "source": "uc03-5 (Бүтін сандарды амалдар ретімен есептеу (көбейту, бөлу))",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const BAL=(x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const UN=(c,l,step)=>BAL(c,l,N,{step:step||1,lim:40,ok:(v)=>Math.abs(v*100-Math.round(v*100))<1e-7});  const bar=()=>{for(;;){const c=P([12,18,24,36,48,60,72,96]);const k=R(2,8),j=R(2,6);const m=P([3,4,6,8,9,12]);const a=m*k*R(1,3)*3,b=c*j/m;if(!Number.isInteger(b)||b<2||a%m!==0)continue;const q1=a*b/c;if(!Number.isInteger(q1)||a<20||b<12)continue; const g=R(51,205),f=P([20,30,40,50,60,100,200]),dv=P([4,5,6,7,8,9]),h=P([2,3,4,5,6,8]),t=R(-40,60);const inner=h*t;const D=inner+f*g;if(D<=0||t===0)continue;const v=q1-t;if(Math.abs(v)>800)continue; return {e:a+' · '+b+' : '+c+' − ('+(D*dv)+' : '+dv+' − '+g+' · '+f+') : '+h,v,m:'Бірінші бөлік: '+q1+'. Жақша: '+D+' − '+(g*f)+' = '+N(inner)+', оны '+h+' санына бөлсек '+N(t)+'. Нәтиже: '+q1+' − '+B(t)+' = '+N(v)+'.',w:[q1+t,q1-inner,-v,q1-t*h-h]}}}; const signs=()=>{for(;;){const b=R(2,6),c=R(2,6),k=R(1,9),d=R(3,17),f=R(2,9),g=R(2,9),j=R(1,9);if(d*1===g||(f*g*j)%d!==0)continue;const e=f*g*j/d;if(e<2||e>40||k*j===1)continue;const a=b*c*k;if(a>150)continue; const fl=Math.random()<0.5,F1=fl?-k:k,v=-F1*j;return {e:'((−(+'+a+') : (−(−'+b+'))) : ('+(fl?'−':'+')+'(−'+c+'))) · ((−'+d+' · (−'+e+') : (−'+f+')) : (−(−'+g+')))',v,m:'Бірінші бөлік: '+N(F1)+'. Екінші бөлік: '+N(-j)+'. Көбейтіндісі: '+N(v)+'.',w:[-v,F1-j,F1+j,-F1-j]}}}; const mix=()=>{const a=R(3,19),b=R(3,12),c=R(2,9),q=R(2,15),e=R(2,12),f=R(2,9);const s=Math.random()<0.5?1:-1,M=-s*a*b,v=M+q-(e-f)*c;return {e:N(-a)+' · '+(s<0?'('+N(-b)+')':b)+' + ('+N(-c*q)+') : ('+N(-c)+') − ('+e+' − '+f+') · '+c,v,m:'Көбейтуден бастаймыз: '+N(M)+'. Бөлінді: '+q+'. Соңғы көбейтінді: '+N((e-f)*c)+'. Нәтиже: '+N(v)+'.',w:[-M+q-(e-f)*c,M-q-(e-f)*c,M+q+(e-f)*c,M+q-e-f*c]}}; const fin=(o)=>{o.vs=N(o.v);const h=['Таңбаларды тексер.','Амалдардың ретін тексер: алдымен көбейту мен бөлу.','Жақшаның алдындағы минусты тексер.','Теріс сандарды көбейту, бөлу ережесін тексер.'];o.u=UN(o.v,SH(o.w.map((x,i)=>[x,h[i]])));return o}; const A=fin(bar()),Bq=fin(signs()),C=fin(mix());let D;do{D=fin(bar())}while(D.v<=0); return {A,B:Bq,C,D};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {Z.A.e}",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "{Z.A.m}"
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {Z.B.e}",
+   "options": [
+    "{Z.B.u.o.0}",
+    "{Z.B.u.o.1}",
+    "{Z.B.u.o.2}",
+    "{Z.B.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.B.u.h.1}",
+    "{Z.B.u.h.2}",
+    "{Z.B.u.h.3}"
+   ],
+   "explain": "{Z.B.m}"
+  },
+  {
+   "type": "text",
+   "text": "Амалдарды ретімен орындаңыз: {Z.C.e}",
+   "options": [
+    "{Z.C.u.o.0}",
+    "{Z.C.u.o.1}",
+    "{Z.C.u.o.2}",
+    "{Z.C.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.C.u.h.1}",
+    "{Z.C.u.h.2}",
+    "{Z.C.u.h.3}"
+   ],
+   "explain": "{Z.C.m}"
+  },
+  {
+   "type": "number",
+   "text": "Есептеңіз: {Z.D.e}",
+   "fields": [
+    {
+     "answer": "Z.D.v"
+    }
+   ],
+   "explain": "{Z.D.m}"
+  }
+ ]
+}

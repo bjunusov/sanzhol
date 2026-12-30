@@ -1,0 +1,132 @@
+{
+ "id": "ub04-1",
+ "title": "x/n+a=b түріндегі теңдеуді шешу",
+ "source": "ub04-1 (арифметика, теңдеулер)",
+ "params": {
+  "v": {
+   "pick": [
+    "x",
+    "x",
+    "x",
+    "y",
+    "t",
+    "n",
+    "m"
+   ]
+  },
+  "sh": {
+   "pick": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "n": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "a": {
+   "int": [
+    1,
+    25
+   ]
+  },
+  "t": {
+   "int": [
+    2,
+    20
+   ]
+  }
+ },
+ "where": [
+  "a!==n",
+  "2*a+t!==n*(t+1)"
+ ],
+ "derive": {
+  "gcd": "(function g(a,b){return b?g(b,a%b):Math.abs(a)})",
+  "fm": "(x)=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "sm": "(arr)=>{let s='';for(const e of arr){const c=e[0],w=e[1];if(!c)continue;const a=Math.abs(c);s+=(c<0?'−':(s?'+':''))+((a===1&&w!=='')?'':fm(a))+w;}return s||'0';}",
+  "rs": "(n,d)=>{n=Math.round(n*10000);d=Math.round(d*10000);if(!d)return null;if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;if([1,2,4,5,10,20,25,50].includes(d))return fm(n/d);const s=n<0?'−':'';n=Math.abs(n);const w=Math.floor(n/d),r=n%d;return s+(w?w:'')+'('+r+'/'+d+')';}",
+  "pk": "(n0,d0,cands,r)=>{const x=n0/d0,c=rs(n0,d0),seen=[c],out=[];const plain=(v)=>Math.abs(v*10-Math.round(v*10))<1e-6;const P=[],Q=[];for(const e of cands){const n=e[0][0],d=e[0][1];if(!d)continue;const v=n/d,t=rs(n,d);if(t===null||Math.abs(v)>Math.max(500,20*Math.abs(x))||Math.abs(Math.round(d*10000))>9e6)continue;(plain(v)?P:Q).push([t,e[1],Math.abs(d)]);}const add=(t,h)=>{if(out.length<3&&t!==null&&!seen.includes(t)){seen.push(t);out.push([t,h]);}};const rot=(a)=>a.map((_,i)=>a[(i+r)%a.length]);const Ps=rot(P),Qs=rot(Q).filter((e)=>!/\\(\\d+\\/\\d{3,}\\)/.test(e[0]));if(plain(x)){Ps.slice(0,2).forEach((e)=>add(e[0],e[1]));if(r%3)Qs.slice(0,1).forEach((e)=>add(e[0],e[1]));const h='Есептеуді тексеріп, табылған мәнді теңдеуге қойып көріңіз.';const F=rot([x+1,-x,x-1,x+2,x-2]);F.forEach((v)=>add(rs(Math.round(v*10000),10000),h));}else{Qs.forEach((e)=>add(e[0],e[1]));Ps.forEach((e)=>add(e[0],e[1]));add(rs(-n0,d0),'Түбірдің таңбасын тексеріңіз.');add(rs(d0,n0),'Қай санды қай санға бөлу керегін тексеріңіз.');add(rs(n0+d0,d0),'Есептеуді тексеріңіз.');}while(out.length<3)out.push([c,'']);return out;}",
+  "pkS": "(c,list,r)=>{const u=[];for(const e of list){if(e[0]!==c&&!u.some((z)=>z[0]===e[0]))u.push(e);}const o=[];for(let i=0;i<3;i++)o.push(u.length>=3?u[(i+r)%u.length]:[c,'']);return o;}",
+  "b": "a+t",
+  "xv": "n*t",
+  "bn": "(a+t)*n",
+  "eq": "sh===0?v+'/'+n+'+'+a+'='+b:a+'+'+v+'/'+n+'='+b",
+  "s0": "v+'/'+n+'='+b+'−'+a",
+  "s1": "v+'/'+n+'='+b+'+'+a",
+  "s2": "v+'='+b+'−'+a",
+  "s3": "v+'+'+a+'='+b+'·'+n",
+  "u2": "v+'+'+n+'='+b+'−'+a",
+  "u3": "v+'+'+n+'='+b+'+'+a",
+  "D": "(()=>{const mix=(a)=>a.map((x)=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map((p)=>p[1]);const sign='Мүшені теңдіктің екінші жағына көшіргенде таңбасы өзгереді.',chk='Есептеуді тексеріңіз.';const uniq=(l)=>{const seen=[xv],out=[];for(const e of mix(l)){if(e[0]>0&&!seen.includes(e[0])){seen.push(e[0]);out.push(e);}}return out;};const low=uniq([[t,'Соңында бөлгішке көбейту керек.'],[t+n,'Бөлгіш қосылмайды, көбейтіледі.'],[xv-n,chk],[xv-a,chk]]),high=uniq([[(b+a)*n,sign],[b*n-a,'Алдымен бос мүшені көшіріп, содан кейін көбейтіңіз.'],[b*n,'Бос мүшені ескеруді ұмытпаңыз.'],[xv+n,chk]]);let k=Math.floor(Math.random()*4);k=Math.max(3-high.length,Math.min(k,low.length));const l=low.slice(0,k).concat(high.slice(0,3-k));return {d0:l[0][0],d1:l[1][0],d2:l[2][0],h0:l[0][1],h1:l[1][1],h2:l[2][1]};})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "fields": [
+    {
+     "label": "{v} =",
+     "answer": "xv"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "(b+a)*n",
+     "msg": "Мүшені теңдіктің екінші жағына көшіргенде таңбасы өзгереді."
+    },
+    {
+     "answer": "t",
+     "msg": "Соңында бөлгішке көбейту керек."
+    },
+    {
+     "answer": "b*n-a",
+     "msg": "Алдымен бос мүшені көшіріп, содан кейін көбейтіңіз."
+    },
+    {
+     "answer": "b*n",
+     "msg": "Бос мүшені ескеруді ұмытпаңыз."
+    }
+   ],
+   "explain": "Бос мүшені оң жаққа көшіреміз: {v}/{n}={b}−{a}={t}. Сонда {v} = {t}·{n} = {xv}."
+  },
+  {
+   "type": "choice",
+   "text": "Теңдеуді шешіңіз:\n{eq}",
+   "answer": "xv",
+   "distractors": [
+    "D.d0",
+    "D.d1",
+    "D.d2"
+   ],
+   "hints": [
+    "{D.h0}",
+    "{D.h1}",
+    "{D.h2}"
+   ],
+   "explain": "Бос мүшені оң жаққа көшіреміз: {v}/{n}={b}−{a}={t}. Сонда {v} = {t}·{n} = {xv}."
+  },
+  {
+   "type": "text",
+   "text": "Бірінші қадам қайсысы дұрыс?\n{eq}",
+   "options": [
+    "{s0}",
+    "{s1}",
+    "{u2}",
+    "{u3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "Мүшені теңдіктің екінші жағына көшіргенде таңбасы өзгереді.",
+    "Бөлшекті жоғалтып алмаңыз.",
+    "Бөлшекті жоғалтып алмаңыз. Көшкен мүшенің таңбасы өзгереді."
+   ],
+   "explain": "Бос мүшені оң жаққа көшіреміз: {v}/{n}={b}−{a}={t}. Сонда {v} = {t}·{n} = {xv}."
+  }
+ ]
+}

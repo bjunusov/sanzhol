@@ -1,0 +1,72 @@
+{
+ "id": "uc04-2",
+ "title": "Аралас сандар мен ондық бөлшектер тізбегін топтап есептеу",
+ "source": "uc04-2 (Аралас сандар мен ондық бөлшектер тізбегін топтап есептеу)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const BAL=(x,mist,fmt,o)=>{o=o||{};const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const eq=(a,b)=>Math.abs(a-b)<1e-9;const whole=(v)=>eq(v,Math.round(v));const right=fmt(x);const lim=Math.max(o.lim||20,4*Math.abs(x));const map=new Map();const add=(v,h,w,free)=>{if(!Number.isFinite(v)||(!free&&Math.abs(v)>lim))return;if(o.pos&&v<0)return;if(x>0&&eq(v,0))return;if(o.ok&&!o.ok(v))return;const s=fmt(v);if(s===right||map.has(s))return;map.set(s,{v,s,h:h||'',w})};for(const [v,h] of mist)add(v,h,4,true);const st=o.step||1;const base=[x+1,x-1,x+2,x-2,x+3,x-3,x+st,x-st,x+2*st,x-2*st,x*2,x/2];if(!whole(x))base.push(x+0.5,x-0.5,x+0.2,x-0.2);for(const v of base)add(v,'',1);for(const p of [...map.values()])add(-p.v,'',p.w>1?1:0.5);if(!eq(x,0))add(-x,'Жауаптың таңбасын тексер.',1);const all=[...map.values()];const neg=all.find((p)=>eq(p.v,-x));const rest=all.filter((p)=>p!==neg);const pairs=[];for(const p of rest)if(p.v>0){const q=rest.find((r)=>eq(r.v,-p.v));if(q)pairs.push([p,q])}const draw=(l)=>{let t=Math.random()*l.reduce((s,p)=>s+p.w,0);for(const p of l){t-=p.w;if(t<0)return p}return l[l.length-1]};const modes=()=>{const r=Math.random();const m=r<0.3?'self':r<0.76?'pair':'none';return(m==='self'&&!neg)||(m==='pair'&&!pairs.length)?'none':m};const k=rn(0,3);let mode=modes(),ch=null;for(let t=0;t<600&&rest.length>=3;t++){if(t>=120)mode=modes();let c;if(mode==='self')c=[neg,draw(rest),draw(rest)];else if(mode==='pair'){const p=pairs[rn(0,pairs.length-1)];c=[p[0],p[1],draw(rest)]}else c=[draw(rest),draw(rest),draw(rest)];if(new Set(c).size<3)continue;const skip=mode==='self'?[[1,2]]:mode==='pair'?[[0,2],[1,2]]:[[0,1],[0,2],[1,2]];if(skip.some(([i,j])=>eq(c[i].v,-c[j].v)))continue;if(t<400&&c.filter((p)=>p.v<x).length!==k)continue;if(t<500&&!eq(x,0)&&!(c.some((p)=>(p.v<0)===(x<0))&&c.some((p)=>whole(p.v)===whole(x))))continue;ch=c;break}if(!ch)ch=all.slice().sort(()=>Math.random()-0.5).slice(0,3);return{o:[right,...ch.map((p)=>p.s)],h:['',...ch.map((p)=>p.h)]}}; const UN=(c,l,step)=>BAL(c,l,N,{step:step||1,lim:40,ok:(v)=>Math.abs(v*100-Math.round(v*100))<1e-7});  const ANS=(n,d)=>MX(n,d); const UF=(n,d,l)=>{return BAL(n/d,l.map(([x,m])=>[x/d,m]),(v)=>ANS(Math.round(v*d),d),{step:1,lim:40,pos:true,ok:(v)=>Math.abs(v*d-Math.round(v*d))<1e-7&&v>0})}; const A=(()=>{for(;;){const t3=()=>{const w=R(1,5),n=R(1,2);return [w,n,3]};const a=t3(),b=[R(1,3),P([1,3]),4],c=[R(1,4),P([1,5,7,11]),12]; const tw=(x)=>(x[0]*x[2]+x[1])*(12/x[2]);const d1=R(1,19)/10,d2=R(11,39)/10;const tot=P([1,1.5,2,2.5,3]);const d3=r4(tot+d1-d2);if(d3<0.1||d3>2.5)continue; const num=tw(a)-tw(b)+tw(c)+Math.round(tot*12);if(num<=0)continue;const s=(x)=>x[0]+'('+x[1]+'/'+x[2]+')'; const mixedSum=tw(a)-tw(b)+tw(c); return {e:s(a)+' − '+N(d1)+' − '+s(b)+' + '+N(d2)+' + '+N(d3)+' + '+s(c),m:MX(mixedSum,12),d:N(tot),v:ANS(num,12),u:UF(num,12,[[tw(a)+tw(b)+tw(c)+Math.round(tot*12),'Аралас санның алдындағы минусты ескер.'],[mixedSum+Math.round((d2+d3+d1)*12),'Ондық санның алдындағы минусты ескер.'],[mixedSum-Math.round(tot*12),'Ондық сандардың қосындысын тексер.'],[num+4,'Ортақ бөлімге келтіруді тексер.'],[num-2*tw(c),'Соңғы аралас санның алдындағы таңбаны тексер.'],[num+2*tw(b),'Аралас санның алдындағы минусты ескер.'],[mixedSum-Math.round(tot*12),'Ондық сандардың таңбасын тексер.'],[num-4,'Ортақ бөлімге келтіруді тексер.']])}}})(); const Bq=(()=>{const pos=Math.random()<0.5;for(;;){const w1=R(1,pos?2:6),w2=R(1,pos?2:5),d=P([3,5,7,9]),p=R(1,d-1),q=d-p;const d1=R(pos?31:11,pos?79:39)/10,d2=R(1,9)/10,d4=d2,d3=R(pos?31:11,pos?79:39)/10;const dsum=r4(d1-d2+d3+d4);if(Math.abs(dsum-Math.round(dsum*10)/10)>1e-9)continue; const tot=r4(dsum-(w1+w2+1));if(tot===0||(tot>0)!==pos)continue;const s=(w,n)=>w+'('+n+'/'+d+')'; return {e:'−'+s(w1,p)+' + '+N(d1)+' − '+N(d2)+' − '+s(w2,q)+' + '+N(d3)+' + '+N(d4),mx:'−'+(w1+w2+1),dc:N(dsum),v:N(tot),u:UN(tot,[[r4(dsum-w1-w2),'Бөлшек бөліктерінің қосындысы 1 бүтін береді.'],[r4(dsum+w1-w2),'Аралас санның алдындағы минусты ескер.'],[-tot,'Нәтиженің таңбасын тексер.'],[r4(tot+2*d2),'Ондық санның алдындағы минусты ескер.'],[r4(tot-2*d3),'Ондық санның таңбасын тексер.'],[r4(tot+2*(w2+1)),'Аралас санның алдындағы минусты ескер.'],[r4(tot-2*d1),'Ондық санның таңбасын тексер.']],1)}}})(); const C=(()=>{for(;;){const y=R(1101,8899)/1000,T_=R(6,14),x=r4(T_-y);const w=R(T_-4,T_+6),d=P([6,7,8,9,11]),n=1;const tot=r4(x+y-w-n/d+n/d);const v=T_-w;if(v===0||x<=0||Number.isInteger(x*100))continue;const s=(k)=>k+'('+n+'/'+d+')'; return {e:'−('+N(-x)+' + '+s(w)+') − ('+N(-y)+' − ('+n+'/'+d+'))',t:T_,w,v,vs:N(v),x:N(x),y:N(y),u:UN(v,[[-v,'Жақша алдындағы минус барлық таңбаны өзгертеді.'],[T_+w,'Аралас санның алдындағы таңбаны тексер.'],[r4(v-1),'Бірдей бөлшектердің таңбаларын тексер: олар қысқарады.'],[-T_-w,'']],1)}}})(); return {A,B:Bq,C};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Есептеңіз: {Z.A.e}",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "Аралас сандарды бөлек, ондық сандарды бөлек топтаймыз. Аралас сандардан {Z.A.m}, ондық сандардан {Z.A.d} шығады. Қосындысы: {Z.A.v}."
+  },
+  {
+   "type": "text",
+   "text": "Ыңғайлы тәсілмен есептеңіз: {Z.B.e}",
+   "options": [
+    "{Z.B.u.o.0}",
+    "{Z.B.u.o.1}",
+    "{Z.B.u.o.2}",
+    "{Z.B.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.B.u.h.1}",
+    "{Z.B.u.h.2}",
+    "{Z.B.u.h.3}"
+   ],
+   "explain": "Аралас сандардың қосындысы {Z.B.mx}, ондық сандардың қосындысы {Z.B.dc}. Нәтиже: {Z.B.v}."
+  },
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін табыңыз: {Z.C.e}",
+   "options": [
+    "{Z.C.u.o.0}",
+    "{Z.C.u.o.1}",
+    "{Z.C.u.o.2}",
+    "{Z.C.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.C.u.h.1}",
+    "{Z.C.u.h.2}",
+    "{Z.C.u.h.3}"
+   ],
+   "explain": "Жақшаларды ашамыз: {Z.C.x} пен {Z.C.y} қосылып {Z.C.t} болады, бөлшектер қысқарады. {Z.C.t} − {Z.C.w} = {Z.C.vs}."
+  }
+ ]
+}

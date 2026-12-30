@@ -1,0 +1,170 @@
+{
+  "id": "uf04-1",
+  "title": "Көршілес айырмалар арқылы тізбектің мүшесін табу",
+  "source": "uf04-1 (Көршілес айырмалар арқылы тізбектің мүшесін табу)",
+  "params": {
+    "a": {
+      "int": [
+        2,
+        40
+      ]
+    },
+    "d": {
+      "int": [
+        3,
+        12
+      ]
+    },
+    "s": {
+      "int": [
+        1,
+        6
+      ]
+    },
+    "g": {
+      "int": [
+        1,
+        3
+      ]
+    },
+    "st": {
+      "int": [
+        1,
+        9
+      ]
+    },
+    "k": {
+      "int": [
+        3,
+        9
+      ]
+    },
+    "m": {
+      "int": [
+        -2,
+        6
+      ]
+    },
+    "dn": {
+      "pick": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "num": {
+      "int": [
+        1,
+        4
+      ]
+    },
+    "sn": {
+      "int": [
+        3,
+        9
+      ]
+    }
+  },
+  "where": [
+    "m>0",
+    "(()=>{const H=(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})();const x=a+d;return (num<dn&&H.g(num,dn)==1)})()",
+    "(()=>{const H=(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})();const x=a+d;return (H.g(sn,dn)==1&&sn>dn)})()",
+    "!(a==14&&d==3)"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "t": "[0,1,2,3,4].map(i=>a+i*d)",
+    "x": "a+d",
+    "L": "[a,'x',a+2*d+1,a+3*d+3,a+4*d+6].join('; ')",
+    "G": "[0,1,2,3,4,5].map(i=>st+s*i+g*i*(i-1)/2)",
+    "GL": "G.slice(0,5).join(', ')",
+    "gn": "G[5]",
+    "ld": "s+4*g",
+    "F": "[1,2,3,4,5].map(n=>k*(n+m)).join('; ')",
+    "km": "k*m",
+    "f1": "k+'(n '+(m<0?'− '+(-m):'+ '+m)+')'",
+    "f2": "'n + '+k",
+    "f3": "(k*(1+m))+'n'",
+    "f4": "(k+1)+'(n '+(m<0?'− '+(-m):'+ '+m)+')'",
+    "Q": "[0,1,2,3,4].map(i=>H.fr(num+i*sn,dn)).join('; ')",
+    "o1": "H.fr(num+5*sn,dn)",
+    "tx": "2*x",
+    "PK": "(cv,list)=>{const seen=[cv],lo=[],hi=[];list.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).forEach(z=>{const o=z[1];if(seen.some(s=>Math.abs(s-o[0])<1e-9))return;seen.push(o[0]);(o[0]<cv?lo:hi).push({s:o[1],h:o[2]})});const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "w": "PK(num+5*sn,[[num+6*sn,'Бір мүше артық есептелді.'],[num+4*sn+dn,'Айырма 1-ге тең емес.'],[num+4*sn+1,'Айырма 1-ге тең емес.'],[num+4*sn,'Соңғы мүшеге айырманы қосу керек.'],[num+5*sn+1,'Алымды қайта есептеңіз.'],[num+5*sn-1,'Алымды қайта есептеңіз.'],[num+5*sn+dn,'Алымды қайта есептеңіз.']].map(z=>[z[0],H.fr(z[0],dn),z[1]]))",
+    "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "W0": "BK(2*x,[[x,\"x санын 2-ге көбейту керек.\"],[2*(x+1),\"Көршілес мүшелердің айырмасын тексеріңіз.\"],[a+a+2*d+1,\"Айырма тұрақты емес, ол өсіп отырады.\"],[2*(a+2*d+1),\"x екінші орында тұр.\"],[2*(x-1),\"\"],[2*a,\"\"]],2)"
+  },
+  "variants": [
+    {
+      "type": "choice",
+      "text": "{L} тізбегіндегі x санының екі еселенген мәнін табыңыз.",
+      "answer": "2*x",
+      "distractors": [
+        "W0[0].v",
+        "W0[1].v",
+        "W0[2].v"
+      ],
+      "explain": "Айырмалар 1 санына артып отырады: бірінші айырма {d}. x = {a} + {d} = {x}, ал 2x = {x} · 2 = {tx}.",
+      "hints": [
+        "{W0.0.h}",
+        "{W0.1.h}",
+        "{W0.2.h}"
+      ]
+    },
+    {
+      "type": "number",
+      "text": "Тізбектің келесі мүшесін табыңыз: {GL}, …",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "gn"
+        }
+      ],
+      "explain": "Көршілес айырмалар {g} санына артып отырады. Келесі айырма {ld}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "G[4]+ld-g",
+          "msg": "Айырма тұрақты емес, ол өсіп отырады."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "{F}; … тізбегінің n-ші мүшесінің формуласын табыңыз (n = 1, 2, 3, …).",
+      "options": [
+        "{f1}",
+        "{f2}",
+        "{f3}",
+        "{f4}"
+      ],
+      "answerIndex": "0",
+      "explain": "n = 1, 2, 3 мәндерін қойып тексереміз: {f1} формуласы барлық мүшені береді.",
+      "hints": [
+        "",
+        "Бірнеше n мәнін қойып тексеріңіз.",
+        "Тек бірінші мүше емес, барлық мүше сәйкес келуі керек.",
+        "Айырманы тексеріңіз."
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Тізбектің келесі мүшесін анықтаңыз: {Q}; …",
+      "options": [
+        "{o1}",
+        "{w.0.s}",
+        "{w.1.s}",
+        "{w.2.s}"
+      ],
+      "answerIndex": "0",
+      "explain": "Әр мүше алдыңғысынан бірдей санға артады. Келесі мүше: {o1}.",
+      "hints": [
+        "",
+        "{w.0.h}",
+        "{w.1.h}",
+        "{w.2.h}"
+      ]
+    }
+  ]
+}

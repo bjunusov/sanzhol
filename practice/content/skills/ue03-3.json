@@ -1,0 +1,379 @@
+{
+ "id": "ue03-3",
+ "title": "Бөлшек коэффициентті өрнекті ықшамдап, мәнін табу",
+ "source": "ue03-3 (Бөлшек коэффициентті өрнекті ықшамдап, мәнін табу)",
+ "params": {
+  "t": {
+   "pick": [
+    {
+     "N": 19,
+     "D": 8,
+     "j": 1,
+     "k": 4
+    },
+    {
+     "N": 19,
+     "D": 8,
+     "j": 2,
+     "k": 4
+    },
+    {
+     "N": 17,
+     "D": 8,
+     "j": 1,
+     "k": 4
+    },
+    {
+     "N": 17,
+     "D": 4,
+     "j": 1,
+     "k": 2
+    },
+    {
+     "N": 13,
+     "D": 5,
+     "j": 2,
+     "k": 5
+    },
+    {
+     "N": 11,
+     "D": 4,
+     "j": 1,
+     "k": 2
+    },
+    {
+     "N": 11,
+     "D": 4,
+     "j": 2,
+     "k": 6
+    },
+    {
+     "N": 13,
+     "D": 4,
+     "j": 3,
+     "k": 2
+    },
+    {
+     "N": 9,
+     "D": 2,
+     "j": 1,
+     "k": 3
+    },
+    {
+     "N": 11,
+     "D": 5,
+     "j": 1,
+     "k": 5
+    },
+    {
+     "N": 17,
+     "D": 5,
+     "j": 3,
+     "k": 5
+    },
+    {
+     "N": 23,
+     "D": 8,
+     "j": 1,
+     "k": 8
+    },
+    {
+     "N": 15,
+     "D": 8,
+     "j": 1,
+     "k": 4
+    },
+    {
+     "N": 21,
+     "D": 8,
+     "j": 2,
+     "k": 4
+    }
+   ]
+  },
+  "e": {
+   "pick": [
+    -3,
+    -2,
+    0,
+    0,
+    2,
+    3,
+    4
+   ]
+  },
+  "b": {
+   "int": [
+    2,
+    12
+   ]
+  },
+  "c": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "m": {
+   "pick": [
+    3,
+    6,
+    9
+   ]
+  },
+  "pp": {
+   "pick": [
+    1,
+    2
+   ]
+  },
+  "rb": {
+   "pick": [
+    0.1,
+    0.2,
+    0.3,
+    0.5
+   ]
+  },
+  "s0": {
+   "pick": [
+    0.25,
+    0.5,
+    1.5
+   ]
+  },
+  "n": {
+   "pick": [
+    2,
+    4
+   ]
+  },
+  "tb": {
+   "pick": [
+    0.5,
+    1.5,
+    2.5
+   ]
+  },
+  "ee": {
+   "pick": [
+    -2,
+    -1,
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  "av": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "bm": {
+   "pick": [
+    {
+     "v": -1.25,
+     "s": "−1(1/4)"
+    },
+    {
+     "v": -2.5,
+     "s": "−2(1/2)"
+    },
+    {
+     "v": -1.5,
+     "s": "−1(1/2)"
+    },
+    {
+     "v": -3.5,
+     "s": "−3(1/2)"
+    },
+    {
+     "v": -2.25,
+     "s": "−2(1/4)"
+    },
+    {
+     "v": 1.5,
+     "s": "1(1/2)"
+    },
+    {
+     "v": 2.5,
+     "s": "2(1/2)"
+    },
+    {
+     "v": -0.5,
+     "s": "−(1/2)"
+    },
+    {
+     "v": -0.75,
+     "s": "−(3/4)"
+    }
+   ]
+  },
+  "x1": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "u1": {
+   "pick": [
+    {
+     "n": 3,
+     "d": 4
+    },
+    {
+     "n": 5,
+     "d": 6
+    },
+    {
+     "n": 2,
+     "d": 3
+    },
+    {
+     "n": 1,
+     "d": 2
+    }
+   ]
+  },
+  "u2": {
+   "pick": [
+    {
+     "n": 4,
+     "d": 9
+    },
+    {
+     "n": 1,
+     "d": 6
+    },
+    {
+     "n": 1,
+     "d": 4
+    },
+    {
+     "n": 2,
+     "d": 9
+    },
+    {
+     "n": 5,
+     "d": 12
+    }
+   ]
+  },
+  "T": {
+   "pick": [
+    0.125,
+    0.25,
+    0.5,
+    0.75,
+    1.5,
+    2,
+    2.5,
+    3,
+    0.375,
+    0.625,
+    1.25,
+    5
+   ]
+  }
+ },
+ "where": [
+  "t.N>t.D*t.j",
+  "m*pp/3+ee>0",
+  "Math.abs(10*(m*pp/3+ee)/n-Math.round(10*(m*pp/3+ee)/n))<1e-9",
+  "e*c+t.j*b!=0",
+  "t.N*t.k/t.D+e>0",
+  "(()=>{const k=1/x1+u1.n/u1.d-u2.n/u2.d;if(k<0.05||Math.abs(k-Math.round(k))<1e-9)return false;const x=T/k;for(let d=2;d<=99;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-9)return n>0&&n<100&&n%d!==0}return false})()"
+ ],
+ "derive": {
+  "H": "(()=>{\nconst s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\nconst p=x=>x<0?'('+s(x)+')':s(x);\nconst g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};\nconst frac=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-7)return [n,d]}return [x,1]};\nconst fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d);n/=k;d/=k;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d);return sg+(w?w:'')+'('+(n%d)+'/'+d+')'};\nconst f=x=>{const q=frac(x);return fr(q[0],q[1])};\nconst term=x=>Math.abs(x*100-Math.round(x*100))<1e-7;\nconst show=x=>term(x)?s(x):f(x);\nconst mix=a=>a.map(v=>[Math.random(),v]).sort((u,v)=>u[0]-v[0]).map(v=>v[1]);\nconst eq=(a,b)=>Math.abs(a-b)<1e-7;\nconst nums=(ans,cands,wrap)=>{const w=wrap||(t=>t);let pool=[];for(const c of cands){if(Number.isFinite(c[0])&&!eq(c[0],ans)&&Math.abs(c[0])<10000&&!pool.some(q=>eq(q[0],c[0])))pool.push(c)}pool=mix(pool);let got=pool.slice(0,3);\nif(pool.length>=3&&Math.random()<0.75){const r=Math.floor(Math.random()*4);const side=(up,n)=>{const a=pool.filter(c=>up?c[0]>ans:c[0]<ans).slice(0,n);for(const st of [1,2,3,4]){if(a.length>=n)break;const v=up?ans+st:ans-st;if((ans>0&&v<=0)||pool.some(c=>eq(c[0],v)))continue;a.push([v,''])}return a};const u=side(true,r),d=side(false,3-r);const both=[...u,...d];got=both.concat(pool.filter(c=>!both.includes(c))).slice(0,3)}\nconst rest=pool.filter(c=>!got.includes(c));\nconst need=t=>{if(!got.some(c=>t(c[0]))){const r=rest.find(c=>t(c[0]));if(r)got[0]=r}};if(ans<0)need(v=>v<0);if(ans>0&&got.every(c=>c[0]<0))need(v=>v>0);\nif(got.length<3)return {o:['x','x','x','x'],h:['','','','']};const all=[ans,...got.map(c=>c[0])];const fm=all.every(term)?s:f;\nreturn {o:all.map(v=>w(fm(v))),h:['',...got.map(c=>c[1]||'')]}};\nconst strs=(ans,cands)=>{let pool=[];for(const c of cands){if(c[0]!==ans&&!pool.some(q=>q[0]===c[0]))pool.push(c)}const got=mix(pool).slice(0,3);while(got.length<3)got.push([ans,'']);return {o:[ans,...got.map(c=>c[0])],h:['',...got.map(c=>c[1]||'')]}};\nconst L=t=>{let o='';for(const [c,y] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);const body=(y&&eq(a,1))?y:s(a)+y;o+=o?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return o||'0'};\nconst sg=c=>(c<0?'− ':'+ ')+s(Math.abs(c));\nreturn {s,p,g,fr,f,term,show,nums,strs,L,sg,mix,eq}})()",
+  "mixS": "H.fr(t.N,t.D)",
+  "k": "t.k",
+  "j": "t.j",
+  "g1": "H.g(t.D*t.j,t.N)",
+  "fn": "t.D*t.j/g1",
+  "fd": "t.N/g1",
+  "prod": "H.s(t.N*t.k/t.D)",
+  "K": "t.N*t.k/t.D+e",
+  "e1": "'−'+mixS+'·('+t.k+'c − ('+fn+'/'+fd+')b) + '+H.s(K)+'c'",
+  "jb": "H.L([[t.j,'b']])",
+  "sim1": "H.L([[t.j,'b'],[e,'c']])",
+  "V1": "t.j*b+e*c",
+  "V1S": "H.s(V1)",
+  "R1": "H.nums(V1,[[-t.j*b+e*c,'Минус пен минустың көбейтіндісі плюс болады.'],[t.j*c+e*b,'b мен c мәндерін дұрыс орнына қойыңыз.'],[(K+t.N*t.k/t.D)*c+t.j*b,'−'+mixS+' санына көбейткендегі минусты ескеріңіз.'],[t.j*b+K*c,'Алдымен жақшаны ашып, c-мен мүшелерді біріктіріңіз.'],[(K-Math.floor(t.N/t.D)*t.k)*c+t.j*b,'Аралас санды алдымен бұрыс бөлшекке айналдырыңыз.'],[V1+c,''],[V1+b,''],[V1-b,'']])",
+  "l": "5*(m*pp/3+ee)/n",
+  "e2": "'−'+m+'(('+pp+'/3)a + '+H.s(rb)+'b − '+H.s(s0)+') − '+n+'('+H.s(tb)+'b − (1/5)('+H.s(l)+'a − (3/4)))'",
+  "Ab": "-m*rb-n*tb",
+  "Cc": "m*s0-n*3/20",
+  "sim2": "H.L([[ee,'a'],[Math.round(Ab*100)/100,'b'],[Math.round(Cc*100)/100,'']])",
+  "V2": "Math.round((ee*av+Ab*bm.v+Cc)*10000)/10000",
+  "V2S": "H.show(V2)",
+  "R2": "H.nums(V2,[[ee*av+Ab*bm.v+m*s0+n*3/20,'Минус пен минустың көбейтіндісі плюс болады.'],[ee*av+Ab*bm.v-Cc,'Жақшаларды ашқандағы таңбаларды тексеріңіз.'],[ee*av-Ab*bm.v+Cc,'b мәнінің таңбасын тексеріңіз.'],[ee*av+(-m*rb+n*tb)*bm.v+Cc,'Жақша алдындағы минусты ескеріңіз.'],[-V2,''],[ee*av+Ab*bm.v+m*s0,'Ішкі жақшадағы бос санды ұмытпаңыз.'],[(ee-2*n*l/5)*av+Ab*bm.v+Cc,'Минус пен минустың көбейтіндісі плюс болады.']])",
+  "kk": "x1*u1.d*u2.d",
+  "kt": "u1.d*u2.d+u1.n*x1*u2.d-u2.n*x1*u1.d",
+  "kg": "H.g(kt,kk)",
+  "kn": "kt/kg",
+  "kd": "kk/kg",
+  "xr": "(()=>{const x=T*kd/kn;for(let d=2;d<=999;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-9)return [n,d]}return [1,1]})()",
+  "xn": "xr[0]",
+  "xd": "xr[1]",
+  "TS": "H.s(T)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{e1} өрнегін ықшамдап, b = {b}, c = {c} болғандағы мәнін табыңыз.",
+   "options": [
+    "{R1.o.0}",
+    "{R1.o.1}",
+    "{R1.o.2}",
+    "{R1.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R1.h.0}",
+    "{R1.h.1}",
+    "{R1.h.2}",
+    "{R1.h.3}"
+   ],
+   "explain": "−{mixS}·{k}c = −{prod}c, ал −{mixS}·(−({fn}/{fd})b) = {jb}. Ықшамдасақ: {sim1}. Мәні: {V1S}."
+  },
+  {
+   "type": "text",
+   "text": "{e2} өрнегін ықшамдап, a = {av}, b = {bm.s} болғандағы мәнін табыңыз.",
+   "options": [
+    "{R2.o.0}",
+    "{R2.o.1}",
+    "{R2.o.2}",
+    "{R2.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{R2.h.0}",
+    "{R2.h.1}",
+    "{R2.h.2}",
+    "{R2.h.3}"
+   ],
+   "explain": "Ішкі жақшаны ашып, ұқсас мүшелерді біріктіреміз: {sim2}. a = {av}, b = {bm.s} қойсақ: {V2S}."
+  },
+  {
+   "type": "number",
+   "text": "x = ({xn}/{xd}) болса, (1/{x1})x + ({u1.n}/{u1.d})x − ({u2.n}/{u2.d})x өрнегінің мәнін табыңыз.",
+   "fields": [
+    {
+     "answer": "T"
+    }
+   ],
+   "explain": "Коэффициенттерді қосамыз: (1/{x1}) + ({u1.n}/{u1.d}) − ({u2.n}/{u2.d}) = ({kn}/{kd}). Сонда ({kn}/{kd})·({xn}/{xd}) = {TS}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Math.round((1/x1+u1.n/u1.d+u2.n/u2.d)*xn/xd*1000)/1000",
+     "msg": "Соңғы мүшенің алдында минус тұр."
+    }
+   ]
+  }
+ ]
+}

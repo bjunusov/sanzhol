@@ -1,0 +1,215 @@
+{
+  "id": "uf06-2",
+  "title": "Теңдік дұрыс болатындай амал таңбалары мен жақшаларды таңдау",
+  "source": "uf06-2 (Теңдік дұрыс болатындай амал таңбалары мен жақшаларды таңдау)",
+  "params": {
+    "a": {
+      "pick": [
+        1.5,
+        2.5,
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5,
+        4.8,
+        3.2,
+        6.4
+      ]
+    },
+    "b": {
+      "pick": [
+        0.5,
+        1.5,
+        2.5,
+        3.5,
+        1.2,
+        1.6,
+        3.2
+      ]
+    },
+    "c": {
+      "int": [
+        2,
+        5
+      ]
+    },
+    "e": {
+      "int": [
+        2,
+        10
+      ]
+    },
+    "i": {
+      "int": [
+        0,
+        63
+      ]
+    },
+    "j": {
+      "int": [
+        0,
+        63
+      ]
+    },
+    "l": {
+      "int": [
+        0,
+        63
+      ]
+    },
+    "m": {
+      "int": [
+        0,
+        63
+      ]
+    },
+    "dg": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "k1": {
+      "int": [
+        0,
+        9
+      ]
+    },
+    "k2": {
+      "int": [
+        0,
+        9
+      ]
+    },
+    "k3": {
+      "int": [
+        0,
+        9
+      ]
+    },
+    "k4": {
+      "int": [
+        0,
+        9
+      ]
+    },
+    "A": {
+      "int": [
+        12,
+        60
+      ]
+    },
+    "B": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "C": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "D": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "ans": {
+      "pick": [
+        0,
+        1,
+        3
+      ]
+    }
+  },
+  "where": [
+    "i!=j&&i!=l&&i!=m&&j!=l&&j!=m&&l!=m",
+    "(()=>{const op=['+','−','·',':'];const ap=(o,x,y)=>o=='+'?x+y:o=='−'?x-y:o=='·'?x*y:x/y;const trip=z=>[op[Math.floor(z/16)],op[Math.floor(z/4)%4],op[z%4]];const val=z=>{const t=trip(z);return ap(t[2],ap(t[1],ap(t[0],a,b),c),e)};const tg=Math.round(val(i)*1e6)/1e6;return (Math.abs(tg*10-Math.round(tg*10))<1e-9)})()",
+    "(()=>{const op=['+','−','·',':'];const ap=(o,x,y)=>o=='+'?x+y:o=='−'?x-y:o=='·'?x*y:x/y;const trip=z=>[op[Math.floor(z/16)],op[Math.floor(z/4)%4],op[z%4]];const val=z=>{const t=trip(z);return ap(t[2],ap(t[1],ap(t[0],a,b),c),e)};const tg=Math.round(val(i)*1e6)/1e6;return (tg>=0&&tg<=200)})()",
+    "(()=>{const op=['+','−','·',':'];const ap=(o,x,y)=>o=='+'?x+y:o=='−'?x-y:o=='·'?x*y:x/y;const trip=z=>[op[Math.floor(z/16)],op[Math.floor(z/4)%4],op[z%4]];const val=z=>{const t=trip(z);return ap(t[2],ap(t[1],ap(t[0],a,b),c),e)};const tg=Math.round(val(i)*1e6)/1e6;return ([j,l,m].every(z=>Math.abs(val(z)-tg)>0.001))})()",
+    "k1!=k2&&k1!=k3&&k1!=k4&&k2!=k3&&k2!=k4&&k3!=k4",
+    "(()=>{const ES=(()=>{const x=String(dg),y=x+x;return ['('+y+' − '+x+') : '+x+' + ('+y+' − '+x+')','('+y+' − '+x+') : '+x+' + ('+y+' : '+x+')','('+y+' + '+x+') − '+x+' + ('+y+' − '+x+')',y+' − '+x+' : '+x+' + ('+y+' : '+x+')','('+y+' + '+x+') : '+x+' + '+y+' − '+x,y+' : '+x+' + '+y+' : '+x+' + '+x,y+' − '+x+' · '+x+' − '+y+' : '+x,'('+y+' : '+x+' + '+x+') · '+x+' + '+y,y+' : '+x+' · ('+x+' + '+x+') + '+y,'('+y+' + '+y+') : '+y+' + '+x]})();const EV=ES.map(t=>Math.round(new Function('return '+t.replace(/−/g,'-').replace(/:/g,'/').replace(/·/g,'*'))()*1e6)/1e6);return ([k2,k3,k4].every(z=>Math.abs(EV[z]-EV[k1])>0.001))})()",
+    "(()=>{const ES=(()=>{const x=String(dg),y=x+x;return ['('+y+' − '+x+') : '+x+' + ('+y+' − '+x+')','('+y+' − '+x+') : '+x+' + ('+y+' : '+x+')','('+y+' + '+x+') − '+x+' + ('+y+' − '+x+')',y+' − '+x+' : '+x+' + ('+y+' : '+x+')','('+y+' + '+x+') : '+x+' + '+y+' − '+x,y+' : '+x+' + '+y+' : '+x+' + '+x,y+' − '+x+' · '+x+' − '+y+' : '+x,'('+y+' : '+x+' + '+x+') · '+x+' + '+y,y+' : '+x+' · ('+x+' + '+x+') + '+y,'('+y+' + '+y+') : '+y+' + '+x]})();const EV=ES.map(t=>Math.round(new Function('return '+t.replace(/−/g,'-').replace(/:/g,'/').replace(/·/g,'*'))()*1e6)/1e6);return (Number.isInteger(EV[k1])&&EV[k1]>0)})()",
+    "!(a==6.5&&b==1.5&&c==4&&e==3)",
+    "C>D",
+    "(()=>{const v=[(A+B)*C-D,A+B*(C-D),A+B*C-D,(A+B)*(C-D)];return v[ans]>0&&v.every((z,i)=>i==ans||z!==v[ans])})()",
+    "(()=>{const op=['+','−','·',':'];const ap=(o,x,y)=>o=='+'?x+y:o=='−'?x-y:o=='·'?x*y:x/y;const s1=ap(op[Math.floor(i/16)],a,b);const s2=ap(op[Math.floor(i/4)%4],s1,c);return [s1,s2].every(z=>Math.abs(z*1e4-Math.round(z*1e4))<1e-6)})()"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "op": "['+','−','·',':']",
+    "ap": "(o,x,y)=>o=='+'?x+y:o=='−'?x-y:o=='·'?x*y:x/y",
+    "trip": "z=>[op[Math.floor(z/16)],op[Math.floor(z/4)%4],op[z%4]]",
+    "val": "z=>{const t=trip(z);return ap(t[2],ap(t[1],ap(t[0],a,b),c),e)}",
+    "tg": "Math.round(val(i)*1e6)/1e6",
+    "o1": "trip(i).join(', ')",
+    "o2": "trip(j).join(', ')",
+    "o3": "trip(l).join(', ')",
+    "o4": "trip(m).join(', ')",
+    "ES": "(()=>{const x=String(dg),y=x+x;return ['('+y+' − '+x+') : '+x+' + ('+y+' − '+x+')','('+y+' − '+x+') : '+x+' + ('+y+' : '+x+')','('+y+' + '+x+') − '+x+' + ('+y+' − '+x+')',y+' − '+x+' : '+x+' + ('+y+' : '+x+')','('+y+' + '+x+') : '+x+' + '+y+' − '+x,y+' : '+x+' + '+y+' : '+x+' + '+x,y+' − '+x+' · '+x+' − '+y+' : '+x,'('+y+' : '+x+' + '+x+') · '+x+' + '+y,y+' : '+x+' · ('+x+' + '+x+') + '+y,'('+y+' + '+y+') : '+y+' + '+x]})()",
+    "EV": "ES.map(t=>Math.round(new Function('return '+t.replace(/−/g,'-').replace(/:/g,'/').replace(/·/g,'*'))()*1e6)/1e6)",
+    "f1": "ES[k1]",
+    "f2": "ES[k2]",
+    "f3": "ES[k3]",
+    "f4": "ES[k4]",
+    "target": "EV[k1]",
+    "BS": "['('+A+' + '+B+') · '+C+' − '+D, A+' + '+B+' · ('+C+' − '+D+')', A+' + '+B+' · '+C+' − '+D, '('+A+' + '+B+') · ('+C+' − '+D+')']",
+    "n0": "BS[0]",
+    "n1": "BS[1]",
+    "n2": "BS[2]",
+    "n3": "BS[3]",
+    "bt": "[(A+B)*C-D,A+B*(C-D),A+B*C-D,(A+B)*(C-D)][ans]",
+    "W": "s=>{const num=x=>Number(String(x).replace(',','.').replace('−','-'));const op=(a,o,b)=>o=='+'?a+b:o=='−'?a-b:o=='·'?a*b:a/b;const ev=t=>{const k=t.split(' ');const a=[num(k[0])];for(let i=1;i<k.length;i+=2){const o=k[i],v=num(k[i+1]);if(o=='·'||o==':')a[a.length-1]=op(a[a.length-1],o,v);else a.push(o,v)}let r=a[0];for(let i=1;i<a.length;i+=2)r=op(r,a[i],a[i+1]);return H.s(r)};const out=[s];let t=s;for(let g=0;g<6;g++){let n=t;if(t.includes('('))n=t.replace(/\\(([^()]+)\\)/g,(m,x)=>ev(x));else if(/[·:]/.test(t))n=t.replace(/[0-9,]+(?: [·:] [0-9,]+)+/g,m=>ev(m));else if(/ [+−] /.test(t))n=ev(t);if(n===t)break;t=n;out.push(t)}return out.join(' = ')}",
+    "work0": "(()=>{const t=trip(i);const s1=ap(t[0],a,b),s2=ap(t[1],s1,c);return H.s(a)+' '+t[0]+' '+H.s(b)+' = '+H.s(s1)+'; '+H.s(s1)+' '+t[1]+' '+c+' = '+H.s(s2)+'; '+H.s(s2)+' '+t[2]+' '+e+' = '+H.s(tg)})()",
+    "work1": "W(ES[k1])",
+    "work2": "W(BS[ans])"
+  },
+  "variants": [
+    {
+      "type": "text",
+      "text": "(({a} ◻ {b}) ◻ {c}) ◻ {e} = {tg} теңдігі дұрыс болуы үшін ◻ орнына қандай амал таңбалары қойылады? Ретімен таңдаңыз.",
+      "options": [
+        "{o1}",
+        "{o2}",
+        "{o3}",
+        "{o4}"
+      ],
+      "answerIndex": "0",
+      "explain": "Амалдарды ішкі жақшадан бастап орындаймыз: {work0}. Дұрыс таңбалар: {o1}."
+    },
+    {
+      "type": "text",
+      "text": "{dg} цифры жеті рет жазылған өрнектердің қайсысының мәні {target} болады?",
+      "options": [
+        "{f1}",
+        "{f2}",
+        "{f3}",
+        "{f4}"
+      ],
+      "answerIndex": "0",
+      "explain": "Алдымен жақша, содан кейін көбейту мен бөлу, соңында қосу мен азайту орындалады: {work1}."
+    },
+    {
+      "type": "text",
+      "text": "Жақшалар қай нұсқада дұрыс қойылса, өрнектің мәні {bt} болады?",
+      "options": [
+        "{n0}",
+        "{n1}",
+        "{n2}",
+        "{n3}"
+      ],
+      "answerIndex": "ans",
+      "explain": "Амалдарды ретімен орындаймыз: {work2}.",
+      "hints": [
+        "Жақша ішін бірінші орындап тексеріңіз.",
+        "Жақша ішін бірінші орындап тексеріңіз.",
+        "Жақшасыз алдымен көбейту орындалады.",
+        "Жақша ішін бірінші орындап тексеріңіз."
+      ]
+    }
+  ]
+}

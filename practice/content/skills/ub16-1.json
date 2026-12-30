@@ -1,0 +1,72 @@
+{
+ "id": "ub16-1",
+ "title": "Санның теңсіздікті қанағаттандыратынын тексеру",
+ "source": "ub16-1 (Санның теңсіздікті қанағаттандыратынын тексеру)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const UN=(c,l,step)=>{const st=step||1;const f=SH([1,-1,2,-2,3,-3]).map(k=>[N(c+k*st),'']);return U(N(c),l.filter(([v])=>Math.abs(v*100-Math.round(v*100))<1e-7).map(([v,m])=>[N(v),m]).concat(f))};  const pool=[-9,-8,-7,-6,-5,-4.5,-4,-3.5,-3,-2.5,-2,-1.5,-1,-0.5,0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6,7,8,9]; const pickOpts=(ok,from)=>{for(;;){const g=SH(from.filter(ok)),w=SH(from.filter(x=>!ok(x)));if(g.length<1||w.length<3)return null;return {u:{o:[N(g[0]),N(w[0]),N(w[1]),N(w[2])],h:['','Санды орнына қойып, екі жақты есептеп салыстыр.','Теріс сандармен амалдардың таңбасын тексер.','Шекаралық мәнге назар аудар.']},ok:N(g[0])}}}; let A;do{const k=NZ(-5,-2),p=NZ(1,4)*P([1,-1]),r=NZ(2,5)*P([1,-1]),s=NZ(-5,5),sg=P(['≤','≥','<','>']);const q=NZ(-6,6); const L=(x)=>-(p*x+q),Rr=(x)=>r*(x+s);const f=(x)=>sg==='≤'?L(x)<=Rr(x):sg==='≥'?L(x)>=Rr(x):sg==='<'?L(x)<Rr(x):L(x)>Rr(x); if(r===-p)continue;const o=pickOpts(f,pool);if(o)A=Object.assign(o,{e:'−('+T([[p,'x'],[q,'']])+') '+sg+' '+N(r)+'(x '+PL(s).trim()+')',d:T([[-p,'x'],[-q,'']])+' '+sg+' '+T([[r,'x'],[r*s,'']])})}while(!A); let Bq;do{const lo=-(R(8,19)+P([0,0.9,0.5,0.3])),hi=R(1,13)+P([0,0.5]),ge=P([true,false]),le=P([true,false]);const f=(x)=>(ge?x>=lo:x>lo)&&(le?x<=hi:x<hi); const cand=[r4(lo),r4(lo-R(1,8)/10),r4(lo+R(2,7)/10),r4(lo-R(1,4)),r4(hi+R(1,6)/2),r4(hi+R(1,3)),r4(hi),R(Math.ceil(lo)+1,Math.floor(hi)-1),R(Math.ceil(lo)+1,0),-r4(hi+R(3,6)),r4(-lo+R(0,3))]; const g=SH([...new Set(cand.filter(f))]),w=SH([...new Set(cand.filter(x=>!f(x)))]);if(!g.length||w.length<3)continue; Bq={e:N(hi)+' '+(le?'≥':'>')+' □ '+(ge?'≥':'>')+' '+N(lo),ok:N(g[0]),lo:N(lo),hi:N(hi),u:{o:[N(g[0]),N(w[0]),N(w[1]),N(w[2])],h:['','Сан екі шарттың екеуін де орындауы керек.','Теріс сандарды салыстырғанда модулі үлкені кіші болады.','Шекаралық мәнге және белгіге назар аудар.']}}}while(!Bq); let C;do{const a=P([-4,-3,-2,2,3,4,5]),b=NZ(-9,9),x0=NZ(-5,6),w=R(2,4);const x1=x0+w;const v=[a*x0+b,a*x1+b].sort((m,n)=>m-n);const l=v[0],m=v[1]; const f=(x)=>l<a*x+b&&a*x+b<=m;const near=[x0-2,x0-1,x0-0.5,x0,x0+0.5,x0+1,x1-0.5,x1,x1+0.5,x1+1,x1+2,-x0,-x1].map(r4);const o=pickOpts(f,[...new Set(near)]); if(o)C=Object.assign(o,{e:N(l)+' < '+T([[a,'x'],[b,'']])+' ≤ '+N(m),iv:(a>0?N(x0)+' < x ≤ '+N(x1):N(x0)+' ≤ x < '+N(x1))})}while(!C); return {A,B:Bq,C};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Мына сандардың қайсысын x-тің орнына қойғанда, {Z.A.e} теңсіздігі дұрыс болады?",
+   "options": [
+    "{Z.A.u.o.0}",
+    "{Z.A.u.o.1}",
+    "{Z.A.u.o.2}",
+    "{Z.A.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.A.u.h.1}",
+    "{Z.A.u.h.2}",
+    "{Z.A.u.h.3}"
+   ],
+   "explain": "Жақшаларды ашсақ: {Z.A.d}. Берілген сандардың ішінен тек {Z.A.ok} осы теңсіздікті орындайды."
+  },
+  {
+   "type": "text",
+   "text": "{Z.B.e} теңсіздігі ақиқат болатындай етіп, тор көздің орнына қай санды қоюға болады?",
+   "options": [
+    "{Z.B.u.o.0}",
+    "{Z.B.u.o.1}",
+    "{Z.B.u.o.2}",
+    "{Z.B.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.B.u.h.1}",
+    "{Z.B.u.h.2}",
+    "{Z.B.u.h.3}"
+   ],
+   "explain": "Сан {Z.B.lo} мен {Z.B.hi} аралығында болуы керек (белгілерге назар аудар). Бұған {Z.B.ok} сәйкес келеді."
+  },
+  {
+   "type": "text",
+   "text": "Мына сандардың қайсысы {Z.C.e} қос теңсіздігінің шешімі болады?",
+   "options": [
+    "{Z.C.u.o.0}",
+    "{Z.C.u.o.1}",
+    "{Z.C.u.o.2}",
+    "{Z.C.u.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{Z.C.u.h.1}",
+    "{Z.C.u.h.2}",
+    "{Z.C.u.h.3}"
+   ],
+   "explain": "Қос теңсіздікті шешсек: {Z.C.iv}. Берілген сандардан {Z.C.ok} осы аралықта жатыр."
+  }
+ ]
+}

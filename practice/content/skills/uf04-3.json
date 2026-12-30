@@ -1,0 +1,158 @@
+{
+  "id": "uf04-3",
+  "title": "Кезектесетін заңдылықты тізбектің мүшесін табу",
+  "source": "uf04-3 (Кезектесетін заңдылықты тізбектің мүшесін табу)",
+  "params": {
+    "a": {
+      "int": [
+        1,
+        12
+      ]
+    },
+    "d": {
+      "int": [
+        1,
+        7
+      ]
+    },
+    "b": {
+      "int": [
+        2,
+        9
+      ]
+    },
+    "m": {
+      "pick": [
+        2,
+        3
+      ]
+    },
+    "k": {
+      "int": [
+        1,
+        6
+      ]
+    },
+    "u": {
+      "int": [
+        1,
+        6
+      ]
+    },
+    "a2": {
+      "int": [
+        1,
+        30
+      ]
+    },
+    "e": {
+      "int": [
+        2,
+        6
+      ]
+    }
+  },
+  "where": [
+    "a!=b",
+    "k!=a"
+  ],
+  "derive": {
+    "H": "(()=>{const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const s=x=>{const r=Math.round(x*10000)/10000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const fr=(n,d)=>{if(d<0){n=-n;d=-d}const q=g(n,d)||1;n/=q;d/=q;const sg=n<0?'−':'';n=Math.abs(n);if(d===1)return sg+n;const w=Math.floor(n/d),r=n%d;return sg+(w?w:'')+'('+r+'/'+d+')'};const l=(a,b)=>a/g(a,b)*b;return {g,s,fr,l}})()",
+    "L1": "[a,b,a+d,b*m,a+2*d,b*m*m].join(', ')",
+    "x1": "a+3*d",
+    "y1": "b*m*m*m",
+    "t": "(()=>{const z=[k];for(let i=0;i<6;i++)z.push(i%2==0?z[i]*m:z[i]+u);return z})()",
+    "L2": "t.slice(0,5).join(', ')",
+    "x2": "t[5]",
+    "x3": "t[6]",
+    "L3": "t.slice(0,6).join(', ')",
+    "s": "(()=>{const z=[a2];for(let i=0;i<6;i++)z.push(i%2==0?z[i]+d+e:z[i]-d);return z})()",
+    "L4": "s.slice(0,6).join(', ')",
+    "x4": "s[6]",
+    "up": "d+e",
+    "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
+    "W2": "BK(x2,[[t[4]+u,\"Қазір қосу емес, көбейту кезегі.\"],[t[4]+t[4]-t[3],\"Айырма тұрақты емес.\"],[x2+u,\"\"],[t[4]+m,\"\"],[x2-1,\"\"],[x2+m,\"\"],[x2-u,\"\"],[x2-m,\"\"]],1)"
+  },
+  "variants": [
+    {
+      "type": "number",
+      "text": "Тізбекті жалғастырыңыз: {L1}, x, … . x санын табыңыз.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "x1"
+        }
+      ],
+      "explain": "Тақ орындағы сандар {d} санына артады: x = {x1}. Жұп орындағылар {m} есе артады.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "b*m*m+d",
+          "msg": "Екі тізбек кезектесіп тұр."
+        },
+        {
+          "field": 0,
+          "answer": "b*m*m*m",
+          "msg": "x тақ орында тұр."
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "text": "{L1}, {x1}, x, … тізбегіндегі x санын табыңыз.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "y1"
+        }
+      ],
+      "explain": "Жұп орындағы сандар {m} есе артып отырады: x = {y1}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "x1+d",
+          "msg": "x жұп орында тұр."
+        },
+        {
+          "field": 0,
+          "answer": "b*m*m+m",
+          "msg": "Жұп орындағы сандар {m} есе артады."
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "text": "{L2}, x, … тізбегіндегі x санын табыңыз.",
+      "answer": "x2",
+      "distractors": [
+        "W2[0].v",
+        "W2[1].v",
+        "W2[2].v"
+      ],
+      "explain": "Амалдар кезектеседі: {m} санына көбейту, содан соң {u} санын қосу. x = {x2}.",
+      "hints": [
+        "{W2.0.h}",
+        "{W2.1.h}",
+        "{W2.2.h}"
+      ]
+    },
+    {
+      "type": "number",
+      "text": "Сандар тізбегі берілген: {L4}, x, … . x санын табыңыз.",
+      "fields": [
+        {
+          "label": "Жауабы",
+          "answer": "x4"
+        }
+      ],
+      "explain": "Амалдар кезектеседі: {up} санын қосу, {d} санын азайту. x = {x4}.",
+      "mistakes": [
+        {
+          "field": 0,
+          "answer": "s[5]+d+e",
+          "msg": "Қазір қосу емес, азайту кезегі."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+ "id": "uc17-1",
+ "title": "Жаңа амалдың анықтамасын қолдану",
+ "source": "uc17-1 (Жаңа амалдың анықтамасын қолдану)",
+ "params": {},
+ "derive": {
+  "A": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const sym=pk(['Δ','∗','◇','⊕']);const p=ri(2,9),q=ri(2,9),a=ri(2,12),b=ri(1,12);if(a===b)return null;const [x,y]=pk([['x','y'],['a','b'],['m','n']]);const kind=1;\nconst f=(u,v)=>kind===1?p*u-q*v:kind===2?p*u+q*v:kind===3?u*v-p*u+q:u*u-p*v;const rule=kind===1?p+x+' − '+q+y:kind===2?p+x+' + '+q+y:kind===3?x+'·'+y+' − '+p+x+' + '+q:x+'² − '+p+y;const ans=f(a,b);if(ans<=0)return null;\nconst sub=kind===1?p+'·'+a+' − '+q+'·'+b:kind===2?p+'·'+a+' + '+q+'·'+b:kind===3?a+'·'+b+' − '+p+'·'+a+' + '+q:a+'² − '+p+'·'+b;\nconst sw=f(b,a),m1=kind===1?p*a+q*b:kind===2?(p+q)*(a+b):kind===3?a*b+p*a+q:2*a-p*b,m2=kind===1?p*b-q*a:kind===2?Math.abs(p*a-q*b):kind===3?a*b-p*b+q:a*a+p*b;\nconst o={ans,rule:x+' '+sym+' '+y+' = '+rule,q:a+' '+sym+' '+b,sub,x,y,a,b,m0:sw!==ans?sw:-1,g0:'Сандардың орнын шатастырма: бірінші сан — бірінші әріптің орнына.',m1:m1!==ans?m1:-1,g1:'Ережедегі амалдарды дәл орында.',m2:m2!==ans?m2:-1,g2:'Әр санды өз әрпінің орнына қой.'};\nconst c=ch(ans,[[sw,o.g0],[m1,o.g1],[m2,o.g2],[ans+q,'Есептеуді қайта тексер.'],[ans+p,'Есептеуді қайта тексер.'],[ans-p,'Есептеуді қайта тексер.']]);if(!c)return null;return Object.assign(o,c,{ans})};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "B": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const sym=pk(['Δ','∗','◇','⊕']);const p=ri(2,9),q=ri(2,9),a=ri(2,12),b=ri(1,12);if(a===b)return null;const [x,y]=pk([['x','y'],['a','b'],['m','n']]);const kind=2;\nconst f=(u,v)=>kind===1?p*u-q*v:kind===2?p*u+q*v:kind===3?u*v-p*u+q:u*u-p*v;const rule=kind===1?p+x+' − '+q+y:kind===2?p+x+' + '+q+y:kind===3?x+'·'+y+' − '+p+x+' + '+q:x+'² − '+p+y;const ans=f(a,b);if(ans<=0)return null;\nconst sub=kind===1?p+'·'+a+' − '+q+'·'+b:kind===2?p+'·'+a+' + '+q+'·'+b:kind===3?a+'·'+b+' − '+p+'·'+a+' + '+q:a+'² − '+p+'·'+b;\nconst sw=f(b,a),m1=kind===1?p*a+q*b:kind===2?(p+q)*(a+b):kind===3?a*b+p*a+q:2*a-p*b,m2=kind===1?p*b-q*a:kind===2?Math.abs(p*a-q*b):kind===3?a*b-p*b+q:a*a+p*b;\nconst o={ans,rule:x+' '+sym+' '+y+' = '+rule,q:a+' '+sym+' '+b,sub,x,y,a,b,m0:sw!==ans?sw:-1,g0:'Сандардың орнын шатастырма: бірінші сан — бірінші әріптің орнына.',m1:m1!==ans?m1:-1,g1:'Ережедегі амалдарды дәл орында.',m2:m2!==ans?m2:-1,g2:'Әр санды өз әрпінің орнына қой.'};\nconst c=ch(ans,[[sw,o.g0],[m1,o.g1],[m2,o.g2],[ans+q,'Есептеуді қайта тексер.'],[ans+p,'Есептеуді қайта тексер.'],[ans-p,'Есептеуді қайта тексер.']]);if(!c)return null;return Object.assign(o,c,{ans})};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "C": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const sym=pk(['Δ','∗','◇','⊕']);const p=ri(2,9),q=ri(2,9),a=ri(2,12),b=ri(1,12);if(a===b)return null;const [x,y]=pk([['x','y'],['a','b'],['m','n']]);const kind=3;\nconst f=(u,v)=>kind===1?p*u-q*v:kind===2?p*u+q*v:kind===3?u*v-p*u+q:u*u-p*v;const rule=kind===1?p+x+' − '+q+y:kind===2?p+x+' + '+q+y:kind===3?x+'·'+y+' − '+p+x+' + '+q:x+'² − '+p+y;const ans=f(a,b);if(ans<=0)return null;\nconst sub=kind===1?p+'·'+a+' − '+q+'·'+b:kind===2?p+'·'+a+' + '+q+'·'+b:kind===3?a+'·'+b+' − '+p+'·'+a+' + '+q:a+'² − '+p+'·'+b;\nconst sw=f(b,a),m1=kind===1?p*a+q*b:kind===2?(p+q)*(a+b):kind===3?a*b+p*a+q:2*a-p*b,m2=kind===1?p*b-q*a:kind===2?Math.abs(p*a-q*b):kind===3?a*b-p*b+q:a*a+p*b;\nconst o={ans,rule:x+' '+sym+' '+y+' = '+rule,q:a+' '+sym+' '+b,sub,x,y,a,b,m0:sw!==ans?sw:-1,g0:'Сандардың орнын шатастырма: бірінші сан — бірінші әріптің орнына.',m1:m1!==ans?m1:-1,g1:'Ережедегі амалдарды дәл орында.',m2:m2!==ans?m2:-1,g2:'Әр санды өз әрпінің орнына қой.'};\nconst c=ch(ans,[[sw,o.g0],[m1,o.g1],[m2,o.g2],[ans+q,'Есептеуді қайта тексер.'],[ans+p,'Есептеуді қайта тексер.'],[ans-p,'Есептеуді қайта тексер.']]);if(!c)return null;return Object.assign(o,c,{ans})};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()",
+  "D": "(()=>{const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=(a)=>a[Math.floor(Math.random()*a.length)];const sh=(a)=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);const R=(x)=>Math.round(x*1e8)/1e8;const D=(x)=>{let s=Math.abs(x).toFixed(9).replace(/0+$/,'').replace(/\\.$/,'');return (x<0&&s!=='0'?'−':'')+s.replace('.',',')};const P=(x)=>x<0?'('+D(x)+')':D(x);const dp=(x,k)=>Math.abs(x*10**k-Math.round(x*10**k))<1e-6;const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};const Q=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;return [n/g,d/g]};const mul=(x,y)=>Q(x[0]*y[0],x[1]*y[1]);const dvd=(x,y)=>Q(x[0]*y[1],x[1]*y[0]);const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);const neg=(x)=>[-x[0],x[1]];const fr=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';return d===1?s+n:s+'('+n+'/'+d+')'};const mx=(x)=>{const n=Math.abs(x[0]),d=x[1],s=x[0]<0?'−':'';if(d===1)return s+n;const w=Math.floor(n/d);return s+(w?w:'')+'('+(n-w*d)+'/'+d+')'};const L=(t)=>{let o='';for(const [c,v] of t){if(Math.abs(c)<1e-9)continue;const a=Math.abs(c);o+=(c<0?'−':(o?'+':''))+((v&&Math.abs(a-1)<1e-9)?'':D(a))+v}return o||'0'};const M=(c,v)=>L([[c,v]]);const tx=(ok,bad)=>{const ks=[ok[1]],ss=[ok[0]],w=[];for(const b of sh(bad)){const [s,k,h]=b;if(ss.includes(s)||(typeof k==='number'?(!Number.isFinite(k)||ks.some(z=>typeof z==='number'&&Math.abs(z-k)<1e-7)):ks.includes(k)))continue;ss.push(s);ks.push(k);w.push([s,h||'']);if(w.length===3)break}if(w.length<3)return null;return {o0:ok[0],o1:w[0][0],o2:w[1][0],o3:w[2][0],h1:w[0][1],h2:w[1][1],h3:w[2][1]}};const ch=(ans,bad)=>{const ss=[R(ans)],w=[];for(const [x,h] of sh(bad)){const v=R(x);if(!(v>0)||!dp(v,4)||ss.some(z=>Math.abs(z-v)<0.006))continue;ss.push(v);w.push([v,h||'']);if(w.length===3)break}if(w.length<3)return null;return {ans:R(ans),d0:w[0][0],d1:w[1][0],d2:w[2][0],h0:w[0][1],h1:w[1][1],h2:w[2][1]}};const gen=()=>{const sym=pk(['Δ','∗','◇','⊕']);const p=ri(2,9),q=ri(2,9),a=ri(2,12),b=ri(1,12);if(a===b)return null;const [x,y]=pk([['x','y'],['a','b'],['m','n']]);const kind=4;\nconst f=(u,v)=>kind===1?p*u-q*v:kind===2?p*u+q*v:kind===3?u*v-p*u+q:u*u-p*v;const rule=kind===1?p+x+' − '+q+y:kind===2?p+x+' + '+q+y:kind===3?x+'·'+y+' − '+p+x+' + '+q:x+'² − '+p+y;const ans=f(a,b);if(ans<=0)return null;\nconst sub=kind===1?p+'·'+a+' − '+q+'·'+b:kind===2?p+'·'+a+' + '+q+'·'+b:kind===3?a+'·'+b+' − '+p+'·'+a+' + '+q:a+'² − '+p+'·'+b;\nconst sw=f(b,a),m1=kind===1?p*a+q*b:kind===2?(p+q)*(a+b):kind===3?a*b+p*a+q:2*a-p*b,m2=kind===1?p*b-q*a:kind===2?Math.abs(p*a-q*b):kind===3?a*b-p*b+q:a*a+p*b;\nconst o={ans,rule:x+' '+sym+' '+y+' = '+rule,q:a+' '+sym+' '+b,sub,x,y,a,b,m0:sw!==ans?sw:-1,g0:'Сандардың орнын шатастырма: бірінші сан — бірінші әріптің орнына.',m1:m1!==ans?m1:-1,g1:'Ережедегі амалдарды дәл орында.',m2:m2!==ans?m2:-1,g2:'Әр санды өз әрпінің орнына қой.'};\nconst c=ch(ans,[[sw,o.g0],[m1,o.g1],[m2,o.g2],[ans+q,'Есептеуді қайта тексер.'],[ans+p,'Есептеуді қайта тексер.'],[ans-p,'Есептеуді қайта тексер.']]);if(!c)return null;return Object.assign(o,c,{ans})};for(let i=0;i<4000;i++){const r=gen();if(r)return r}throw new Error('no draw')})()"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "{A.rule} ережесі берілген. {A.q} өрнегінің мәнін тап.",
+   "fields": [
+    {
+     "answer": "A.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "A.m0",
+     "msg": "{A.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "A.m1",
+     "msg": "{A.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "A.m2",
+     "msg": "{A.g2}"
+    }
+   ],
+   "explain": "{A.x} орнына {A.a}, {A.y} орнына {A.b} қоямыз: {A.sub} = {A.ans}."
+  },
+  {
+   "type": "choice",
+   "text": "{B.rule} болса, {B.q} = ?",
+   "answer": "B.ans",
+   "distractors": [
+    "B.d0",
+    "B.d1",
+    "B.d2"
+   ],
+   "hints": [
+    "{B.h0}",
+    "{B.h1}",
+    "{B.h2}"
+   ],
+   "explain": "{B.x} орнына {B.a}, {B.y} орнына {B.b} қоямыз: {B.sub} = {B.ans}."
+  },
+  {
+   "type": "number",
+   "text": "Жаңа амал былай анықталған: {C.rule}. {C.q} неге тең?",
+   "fields": [
+    {
+     "answer": "C.ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "C.m0",
+     "msg": "{C.g0}"
+    },
+    {
+     "field": 0,
+     "answer": "C.m1",
+     "msg": "{C.g1}"
+    },
+    {
+     "field": 0,
+     "answer": "C.m2",
+     "msg": "{C.g2}"
+    }
+   ],
+   "explain": "{C.x} орнына {C.a}, {C.y} орнына {C.b} қоямыз: {C.sub} = {C.ans}."
+  },
+  {
+   "type": "choice",
+   "text": "{D.rule} болса, {D.q} мәнін тап.",
+   "answer": "D.ans",
+   "distractors": [
+    "D.d0",
+    "D.d1",
+    "D.d2"
+   ],
+   "hints": [
+    "{D.h0}",
+    "{D.h1}",
+    "{D.h2}"
+   ],
+   "explain": "{D.x} орнына {D.a}, {D.y} орнына {D.b} қоямыз: {D.sub} = {D.ans}."
+  }
+ ]
+}

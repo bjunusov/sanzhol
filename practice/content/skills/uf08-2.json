@@ -1,0 +1,143 @@
+{
+ "id": "uf08-2",
+ "title": "Диаметрі бойынша шеңбердің ұзындығын табу",
+ "source": "uf08-2 (Диаметрі бойынша шеңбердің ұзындығын табу)",
+ "params": {
+  "d": {
+   "int": [
+    3,
+    90
+   ]
+  },
+  "r": {
+   "int": [
+    2,
+    45
+   ]
+  },
+  "e": {
+   "int": [
+    4,
+    60
+   ]
+  },
+  "o": {"pick":["дөңгелек үстелдің","сақинаның","дөңгелек айнаның","гүлзардың","дөңгелек кілемнің"]},
+  "w": {
+   "int": [
+    2,
+    30
+   ]
+  }
+ },
+ "derive": {
+  "g": "function g(a,b){return b?g(b,a%b):Math.abs(a)}",
+  "R": "(n,d)=>{if(d===undefined)d=1;while(Math.abs(n-Math.round(n))>1e-7||Math.abs(d-Math.round(d))>1e-7){n*=10;d*=10}n=Math.round(n);d=Math.round(d);if(d<0){n=-n;d=-d}const k=g(n,d)||1;return [n/k,d/k]}",
+  "ad": "(a,b)=>R(a[0]*b[1]+b[0]*a[1],a[1]*b[1])",
+  "sb": "(a,b)=>R(a[0]*b[1]-b[0]*a[1],a[1]*b[1])",
+  "ml": "(a,b)=>R(a[0]*b[0],a[1]*b[1])",
+  "dv": "(a,b)=>R(a[0]*b[1],a[1]*b[0])",
+  "val": "a=>a[0]/a[1]",
+  "N": "x=>String(Math.round(x*10000)/10000).replace('.',',').replace('-','−')",
+  "S": "a=>{const n=a[0],d=a[1],s=n<0?'−':'',m=Math.abs(n);if(d===1)return s+m;if([2,4,5,10,20,25,50].includes(d))return s+N(m/d);const w=Math.floor(m/d);return s+(w?w:'')+'('+(m-w*d)+'/'+d+')'}",
+  "MX": "a=>{const n=a[0],d=a[1],s=n<0?'−':'',m=Math.abs(n);if(d===1)return s+m;const w=Math.floor(m/d);return s+(w?w:'')+'('+(m-w*d)+'/'+d+')'}",
+  "P": "s=>s.startsWith('−')?'('+s+')':s",
+  "OP": "(c,list)=>{const cv=val(c),seen=[S(c)],hint=[],extra=[];const push=(arr,v,h)=>{if(!v||!v[1]||!Number.isFinite(v[0]))return;const s=S(v),x=val(v);if(seen.includes(s)||Math.abs(x-cv)<1e-9||Math.abs(x)>2000||v[1]>2000)return;seen.push(s);arr.push({s:s,h:h||'',v:v,x:x,r:Math.random()})};list.forEach(x=>push(hint,x[0],x[1]));const d=c[1];[ad(c,[1,1]),sb(c,[1,1]),ad(c,[1,d]),sb(c,[1,d]),ad(c,[2,1]),sb(c,[2,1]),ml(c,[2,1]),dv(c,[2,1]),c[0]?R(d,c[0]):[1,2]].forEach(v=>{if(cv<0||val(v)>0)push(extra,v,'')});if(cv<0)push(hint,[-c[0],d],'Таңбасын тексеріңіз.');hint.sort((a,b)=>a.r-b.r);extra.sort((a,b)=>a.r-b.r);const pool=hint.concat(extra);const lo=pool.filter(o=>o.x<cv),hi=pool.filter(o=>o.x>cv);const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));let pick=lo.slice(0,nl).concat(hi.slice(0,3-nl));if(cv<0&&!pick.some(o=>o.x<0)){const n=pool.find(o=>o.x<0&&!pick.includes(o));if(n){const k=pick.findIndex(o=>(o.x<cv)===(n.x<cv));pick[k<0?2:k]=n}}return [{s:S(c),h:'',v:c}].concat(pick)}",
+  "C1": "Math.round(314*d)/100",
+  "C2": "Math.round(628*r)/100",
+  "C3": "Math.round(314*e)/100",
+  "dd": "w*4",
+  "C4": "Math.round(314*dd)/100"
+ },
+ "variants": [
+  {
+   "type": "number",
+   "text": "Диаметрі {d} см болатын шеңбердің ұзындығын табыңыз (π ≈ 3,14).",
+   "fields": [
+    {
+     "answer": "C1",
+     "unit": "см"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "C1*2",
+     "msg": "Диаметр берілген, оны тағы 2-ге көбейтудің қажеті жоқ: C = πd."
+    },
+    {
+     "answer": "3*d",
+     "msg": "π орнына 3,14 алыңыз."
+    },
+    {
+     "answer": "C1/2",
+     "msg": "C = πd, 2-ге бөлмейді."
+    }
+   ],
+   "explain": "C = πd = 3,14 · {d} = {C1} см."
+  },
+  {
+   "type": "choice",
+   "text": "Радиусы {r} см шеңбердің ұзындығы неше сантиметр (π ≈ 3,14)?",
+   "answer": "C2",
+   "unit": "см",
+   "distractors": [
+    "314*r/100",
+    "314*r*r/100",
+    "6*r",
+    "314*r*4/100",
+    "2*r",
+    "628*r*r/100"
+   ],
+   "hints": [
+    "C = 2πr: 2-ге көбейтуді ұмытпаңыз.",
+    "Бұл дөңгелектің ауданы, ал сұралғаны ұзындық.",
+    "π орнына 3,14 алыңыз.",
+    "",
+    "π санына көбейтуді ұмытпаңыз.",
+    ""
+   ],
+   "explain": "C = 2πr = 2 · 3,14 · {r} = {C2} см."
+  },
+  {
+   "type": "number",
+   "text": "Шеңбердің ұзындығы {C3} см. Оның диаметрін табыңыз (π ≈ 3,14).",
+   "fields": [
+    {
+     "answer": "e",
+     "unit": "см"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "e/2",
+     "msg": "Бұл радиус, ал диаметр сұралды."
+    },
+    {
+     "answer": "C3*3.14",
+     "msg": "Диаметрді табу үшін ұзындықты π санына бөледі."
+    }
+   ],
+   "explain": "d = C : π = {C3} : 3,14 = {e} см."
+  },
+  {
+   "type": "number",
+   "text": "Диаметрі {dd} см болатын {o} жиегіне таспа жапсыру керек. Таспаның ұзындығы неше сантиметр болады (π ≈ 3,14)?",
+   "fields": [
+    {
+     "answer": "C4",
+     "unit": "см"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "C4*2",
+     "msg": "C = πd: диаметрді тағы 2-ге көбейтпейді."
+    },
+    {
+     "answer": "C4/2",
+     "msg": "C = πd, 2-ге бөлмейді."
+    }
+   ],
+   "explain": "Жиектің ұзындығы: 3,14 · {dd} = {C4} см."
+  }
+ ]
+}

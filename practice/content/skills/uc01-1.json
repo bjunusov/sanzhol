@@ -1,0 +1,57 @@
+{
+ "id": "uc01-1",
+ "title": "Өрнекте соңғы орындалатын амалды табу",
+ "source": "uc01-1 (Өрнекте соңғы орындалатын амалды табу)",
+ "params": {
+  "seed": {
+   "int": [
+    1,
+    1000000
+   ]
+  }
+ },
+ "derive": {
+  "Z": "(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); const P=(l)=>l[R(0,l.length-1)]; const NZ=(a,b)=>{let x=0;while(x===0)x=R(a,b);return x}; const SH=(l)=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}; const LCM=(a,b)=>a*b/G(a,b); const r4=(x)=>Math.round(x*10000)/10000; const N=(x)=>(r4(x)<0?'−':'')+String(Math.abs(r4(x))).replace('.',','); const B=(x)=>x<0?'('+N(x)+')':N(x); const PL=(x)=>x<0?' − '+N(-x):' + '+N(x); const T=(l)=>{let s='';for(const [c,v] of l){if(r4(c)===0)continue;const a=Math.abs(c);const body=v?((a===1?'':N(a))+v):N(a);s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body}return s||'0'}; const FR=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+'('+n+'/'+d+')'}; const MX=(n,d)=>{if(d<0){n=-n;d=-d}const g=G(n,d)||1;n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);if(d===1)return s+n;const w=Math.floor(n/d);return s+(w||'')+'('+(n-w*d)+'/'+d+')'}; const U=(c,l)=>{const o=[c],h=[''];for(const [s,m] of l){if(o.length===4)break;if(!o.includes(s)){o.push(s);h.push(m||'')}}let k=1;while(o.length<4){o.push(c+' '.repeat(k++))}return {o,h}}; const UN=(c,l,step)=>{const st=step||1;const f=SH([1,-1,2,-2,3,-3]).map(k=>[N(c+k*st),'']);return U(N(c),l.filter(([v])=>Math.abs(v*100-Math.round(v*100))<1e-7).map(([v,m])=>[N(v),m]).concat(f))};  const d=()=>R(2,9); const ex=()=>{const b=d();return '('+(b*d())+' : '+b+' − 1)'}; const NEG=[()=>'(−'+d()+' + '+d()+' · (−'+d()+'))',()=>{const b=d();return '(−'+d()+' − ('+b+' : '+b+') − '+d()+')'},()=>'(−'+d()+' − '+d()+' · '+d()+' − '+d()+')']; const BL=[...NEG,()=>'(−'+d()+' · '+d()+' − '+ex()+' − '+d()+')',()=>{const b=d();return '('+d()+' · '+d()+' − '+(b*d())+' : '+b+' + '+d()+')'},()=>'('+d()+' − ('+d()+' · '+d()+') − '+d()+')',()=>{const b=d();return '(−'+d()+' − ('+b+' · '+b+') − '+d()+' · ('+b+' : '+b+' − '+d()+') − '+d()+')'},()=>'(−'+d()+' + '+d()+' · (−'+d()+'))']; const X=()=>P(BL)(),Y=()=>P(NEG)(),n=()=>String(R(2,12)),m=()=>'(−'+R(2,9)+')'; const F=[ [()=>X()+' + '+X()+' · '+n(),()=>X()+' · '+X()+' + '+n(),()=>X()+' · '+m()+' + '+X()+' · '+n(),()=>'('+X()+' · '+X()+' − '+n()+') + '+X(),()=>X()+' : '+m()+' + '+X()], [()=>X()+' · '+X()+' − '+n(),()=>X()+' · '+X()+' − '+X()+' · '+n(),()=>X()+' − '+X()+' · '+X(),()=>X()+' · '+m()+' − '+X()+' : '+m(),()=>'('+X()+' · '+X()+' + '+n()+') − '+X()], [()=>X()+' · ('+X()+' − '+n()+')',()=>'('+X()+' + '+n()+') · '+X(),()=>X()+' · ('+X()+' · '+n()+' − '+X()+')',()=>'('+X()+' − '+X()+') · ('+X()+' + '+n()+')'], [()=>X()+' : '+Y(),()=>'('+X()+' · '+X()+' − '+n()+') : '+Y(),()=>'('+X()+' + '+n()+') : '+Y(),()=>'('+X()+' − '+X()+') : '+Y()]]; const names=['қосу','азайту','көбейту','бөлу']; const mkq=()=>{const k=R(0,3);return {e:P(F[k])(),k,op:names[k]}}; return {A:mkq(),B:mkq(),C:mkq()};})()"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Өрнектің мәнін есептегенде қай амал соңғы орындалады? {Z.A.e}",
+   "options": [
+    "Қосу",
+    "Азайту",
+    "Көбейту",
+    "Бөлу"
+   ],
+   "answerIndex": "Z.A.k",
+   "shuffle": false,
+   "explain": "Алдымен жақшалардың ішін, содан кейін жақшадан тыс көбейту мен бөлуді, соңынан қосу мен азайтуды орындаймыз. Бұл өрнекте соңғы амал: {Z.A.op}."
+  },
+  {
+   "type": "text",
+   "text": "Соңғы орындалатын амалды табыңыз: {Z.B.e}",
+   "options": [
+    "Қосу",
+    "Азайту",
+    "Көбейту",
+    "Бөлу"
+   ],
+   "answerIndex": "Z.B.k",
+   "shuffle": false,
+   "explain": "Ең сыртқы жақшалардан тыс тұрған амалдарға қараймыз. Соңғы орындалатыны: {Z.B.op}."
+  },
+  {
+   "type": "text",
+   "text": "{Z.C.e} өрнегін есептеуде ең соңында қандай амал орындалады?",
+   "options": [
+    "Қосу",
+    "Азайту",
+    "Көбейту",
+    "Бөлу"
+   ],
+   "answerIndex": "Z.C.k",
+   "shuffle": false,
+   "explain": "Жақшалардың ішіндегі амалдар бұрын орындалады. Соңында орындалатын амал: {Z.C.op}."
+  }
+ ]
+}
