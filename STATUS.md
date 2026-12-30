@@ -13,8 +13,10 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Before the subject goes live: the welcome popup still says «математиканы» in Kazakh subject.
 
 ## Physics (started 2026-12-29)
+
+- **Physics is switched on for students (2026-12-30, teacher's decision):** `live:true` in `practice/subjects.js`. All 357 skills (chapters 1-9) passed the question-reviewer loop. "(hidden)" in the lines below is history; new physics work shows on the site once merged.
 - Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
-- Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics is still hidden (`live:false`); the teacher has not reviewed the questions or Kazakh.
+- Grade 7 Атамура 2025 (Kazakh), chapters 1-2: 59 skills built and registered in `content/physics/` (topic `ph-measure`, ids `ph01-1`…`ph14-4`), sorting ids in `content/physics/sorting.json`. Physics was hidden then (switched on 2026-12-30); the teacher has not reviewed the questions or Kazakh.
 - Chapter 3 (mechanical motion): 33 skills `ph15-1`…`ph22-6`, topic `ph-motion`, in `content/physics/`. Built, checked and merged (hidden); teacher review pending.
 - Chapter 4 (density): 31 skills `ph23-1`…`ph30-3`, topic `ph-density`. Built, independently checked and merged (hidden); teacher review pending.
 - Chapters 1-3 were also re-checked by independent agents and fixed. To confirm: PH02.2 seasons without axis tilt, PH09.4 half-division error rule, PH17.2 relative speed.
