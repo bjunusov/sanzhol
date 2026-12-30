@@ -5,10 +5,12 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 ## Kazakh language (started 2026-12-29)
 - Drive folder `kazakh language`: 58 textbooks, grades 1-11 (43 KK, 15 RU by file names), scanned PDFs in parts.
 - Grade 5 KK Атамура 2017, chapter 1 (book pages 4-23): 22 skills `kz01-1`…`kz10-2`, topic `kz-culture`, in `content/kazakh/`. Built and checked; subject hidden (`live:false`); teacher has not reviewed questions or Kazakh.
-- 2026-12-29 quality pass (branch, not yet merged): independent checks fixed wrong keys (e.g. plural after л), added wrong-answer hints for `text` variants (engine), no repeat of the last 8 questions, larger banks. New Kazakh wording (passages, proverb meanings, wishes, hints) still needs the teacher.
-- 2026-12-29 question-reviewer loop on all 22 skills: FIX findings applied and re-reviewed (notes were in the session scratchpad). Not yet merged.
+- 2026-12-29 quality pass (merged): independent checks fixed wrong keys (e.g. plural after л), added wrong-answer hints for `text` variants (engine), no repeat of the last 8 questions, larger banks. New Kazakh wording (passages, proverb meanings, wishes, hints) still needs the teacher.
+- 2026-12-29 question-reviewer loop on all 22 skills: FIX findings applied and re-reviewed (notes were in the session scratchpad).
 - To confirm: assimilation type of қолхат, есейе келе, перзентхана, көп білген (left out); style sample texts (book gives only names); extra pronunciation words; proverb wording; у is listed both as consonant and in у/и/я/ю (book).
 - Open speaking/writing/listening tasks were not turned into questions.
+- 2026-12-30: chapter 2 «Киім. Сән. Талғам» (book pages 24-39), 17 skills `kz11-1`…`kz18-2`, topic `kz-clothes`, chapter `kz5-2`; designed, built and reviewed, not yet merged. To confirm: style glossary (kz14-1, not in book); proverb meanings (kz17-2); a fifth proverb not in the book; commas for қыстырма/одағай (kz16-3); new texts and sentence pairs (kz18).
+- Before the subject goes live: the welcome popup still says «математиканы» in Kazakh subject.
 
 ## Physics (started 2026-12-29)
 - Drive folder `phisics`: textbooks for grades 7-11 (KK and RU, several publishers), scanned PDFs (no text layer: render pages and read them).
