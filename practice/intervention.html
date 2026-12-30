@@ -31,6 +31,7 @@
   <div class="card" id="newbox"><p class="sub">Жүктелуде…</p></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="plans.js"></script>
@@ -49,7 +50,7 @@ const latest = (recs, group) => { const m = {}; for (const r of recs) if (r.grou
 // the weakest skills of a group inside a list of skill ids: lowest group average first, only skills somebody has practised
 function weakest(recs, group, ids, n) {
   const L = latest(recs, group), set = new Set(ids), a = {};
-  for (const r of Object.values(L)) for (const [s, sc] of r.p.s || []) if (set.has(s)) (a[s] ||= []).push(sc);
+  for (const r of Object.values(L)) for (const y of r.p.s || []) { const [s, sc] = y; if (set.has(s) && !SZWeak.early(y)) (a[s] ||= []).push(sc); }
   return Object.entries(a).map(([id, v]) => ({ id, n: v.length, avg: v.reduce((x, y) => x + y, 0) / v.length })).sort((x, y) => x.avg - y.avg || (x.id < y.id ? -1 : 1)).slice(0, n);
 }
 // per student: mean score over the target skills (missing = 0), and how many of them are mastered
@@ -118,7 +119,7 @@ function closedHtml(p) {
 }
 function showPick() {
   const gv = $("ng").value, g = OV ? OV.groups.find((x) => x.id === gv).name : gv, c = CH[+$("nc").value], w = weakest(RECS, g, c.ids, 8);
-  if (!w.length) { $("pickout").innerHTML = '<div class="note">Бұл топта бұл тараудан жаттыққан оқушы әзірге жоқ. Басқа тарауды таңдаңыз.</div>'; return; }
+  if (!w.length) { $("pickout").innerHTML = '<div class="note">Бұл топта бұл тараудан қиналған дағды әзірге байқалмады (немесе ешкім жаттықпаған). Басқа тарауды таңдаңыз.</div>'; return; }
   $("pickout").innerHTML = `<p class="sub">Ең әлсіз дағдылар (топтың орташасы бойынша). Керегін қалдырыңыз:</p>${w.map((x) => `<label class="sk"><input type="checkbox" checked data-sid="${x.id}"> <b>${code(x.id)}</b> ${esc(TT[x.id].title)} <small>орташа ${rnd(x.avg)}% · ${x.n} оқушы</small></label>`).join("")}<div class="row"><div><label>Мақсат (топтың орташа ұпайы, %)</label><input type="number" id="goal" min="10" max="100" value="70" style="width:90px"></div><button class="dbtn solid" id="mk">Жоспарды жасау</button></div>`;
   $("mk").onclick = async () => {
     const targets = [...document.querySelectorAll("#pickout input[data-sid]:checked")].map((i) => i.dataset.sid);

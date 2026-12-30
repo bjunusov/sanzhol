@@ -30,6 +30,7 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -72,7 +73,7 @@ function render() {
   const groups = [...new Set(cur.map((x) => x.group))].sort().map((g) => { const L = cur.filter((x) => x.group === g), kk = k(L); return { g: g || "(топсыз)", ...kk, pa: Math.round((100 * kk.active) / kk.n), per: kk.n ? kk.dm / kk.n : 0 }; });
   const best = [...groups].sort((x, y) => y.per - x.per)[0], weak = [...groups].filter((x) => x.n >= 3).sort((x, y) => x.pa - y.pa)[0];
   const imp = [...cur].sort((x, y) => y.dm - x.dm || y.dr - x.dr).filter((x) => x.dm > 0).slice(0, 5), idle = cur.filter((x) => x.days === 0).length;
-  const hard = {}; for (const x of cur) for (const y of x.p.s || []) if (!y[2] && y[1] < 60) hard[y[0]] = (hard[y[0]] || 0) + 1;
+  const hard = {}; for (const x of cur) for (const y of x.p.s || []) if (SZWeak.is(y)) hard[y[0]] = (hard[y[0]] || 0) + 1;
   const hardest = Object.entries(hard).sort((x, y) => y[1] - x[1]).slice(0, 5), pa = Math.round((100 * C.active) / C.n);
   const summary = `${MN[mi][0].toUpperCase() + MN[mi].slice(1)} айында Санжол платформасында <b>${C.n}</b> оқушының есебі түсті, олардың <b>${C.active}</b>-ы (${pa}%) айына кемінде 3 күн жаттықты. Оқушылар барлығы <b>${C.dm}</b> жаңа дағды игеріп, <b>${C.dr}</b> дұрыс жауап қосты${C.acc !== null ? ` (дәлдік ${C.acc}%)` : ""}. Жалпы жаттығу уақыты — шамамен <b>${Math.round(C.mn / 60)}</b> сағат. ${best && groups.length > 1 ? `Ең жақсы өсім — <b>${esc(best.g)}</b> тобында. ` : ""}${weak && weak.pa < 60 ? `<b>${esc(weak.g)}</b> тобында белсенділік төмен (${weak.pa}%) — қолдау қажет. ` : ""}${idle ? `Ай бойы жаттықпағандар: ${idle} оқушы.` : ""}`;
   $("out").innerHTML = `<div class="rep"><h1>Айлық есеп · ${MN[mi]} ${ym.slice(0, 4)}</h1><div class="meta">${esc(SCHOOL || "Санжол")} · ${a} — ${b} · әзірленген күні ${new Date().toISOString().slice(0, 10)}</div>

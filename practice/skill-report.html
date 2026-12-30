@@ -28,6 +28,7 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -50,7 +51,7 @@ function compute() {
   const g = $("g").value, mn = +$("mn").value, latest = {};
   for (const r of REC) if ((g === "*" || r.group === g) && (!latest[r.id] || r.d > latest[r.id].d)) latest[r.id] = r;
   const S = {};
-  for (const r of Object.values(latest)) for (const [id, sc, ms] of r.s) { const a = (S[id] ||= { id, n: 0, m: 0, bad: 0, sum: 0 }); a.n++; a.sum += sc || 0; if (ms) a.m++; else if ((sc || 0) < 60) a.bad++; }
+  for (const r of Object.values(latest)) for (const y of r.s) { const [id, sc, ms] = y; const a = (S[id] ||= { id, n: 0, m: 0, bad: 0, sum: 0 }); a.n++; a.sum += sc || 0; if (ms) a.m++; else if (SZWeak.is(y)) a.bad++; }
   return Object.values(S).filter((a) => a.n >= mn).map((a) => ({ ...a, mp: Math.round((100 * a.m) / a.n), bp: Math.round((100 * a.bad) / a.n), avg: Math.round(a.sum / a.n), diff: DIFF[a.id] || null }));
 }
 function flag(a) { // compare how hard it really is with the 1-5 label

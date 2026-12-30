@@ -19,7 +19,8 @@ const SZSync = (() => {
     L.days = [...new Set([...L.days, ...(rep.dy || [])])].sort().slice(-400);
     for (const d in rep.sc || {}) L.secs[d] = Math.max(L.secs[d] || 0, rep.sc[d]);
     for (const h in rep.hw || {}) for (const k in rep.hw[h]) { const c = Array.isArray(rep.hw[h][k]) ? rep.hw[h][k][0] : 0; (L.hw[h] ||= {})[k] = Math.max(L.hw[h][k] || 0, c || 0); }
-    for (const [id, a, w, tags] of rep.mk || []) if (!L.mk[id] || L.mk[id].a < a) L.mk[id] = { a, w, t: { ...((L.mk[id] || {}).t || {}), ...Object.fromEntries(tags || []) } };
+    for (const y of rep.s || []) if (y[5] > ((L.mk[y[0]] || {}).a || 0)) L.mk[y[0]] = { a: y[5], w: y[6] || 0, t: (L.mk[y[0]] || {}).t || {} };
+    for (const [id, a, w, tags] of rep.mk || []) if (!L.mk[id] || L.mk[id].a < a || (L.mk[id].a === a && !Object.keys(L.mk[id].t).length && (tags || []).length)) L.mk[id] = { a, w, t: { ...((L.mk[id] || {}).t || {}), ...Object.fromEntries(tags || []) } };
     for (const c in rep.pl || {}) if (!L.placement[c]) L.placement[c] = { level: rep.pl[c] };
     for (const r of rep.rw || []) L.rewards[r] ||= today;
     for (const r of rep.bd || []) L.badges[r] ||= today;

@@ -28,6 +28,7 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="class-data.js"></script>
@@ -53,7 +54,7 @@ function render() {
   const A = SZClass.assign().filter((d) => !d.g || d.g === g), tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
   const rows = Object.values(latest).map((x) => {
     const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || "", prev = all.filter((y) => y.key === x.key && dd(x.date, y.date) >= 7).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-    return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, dm: prev ? x.m - prev.m : null, weak: x.s.filter((y) => !y[2] && y[1] < 60) };
+    return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, dm: prev ? x.m - prev.m : null, weak: x.s.filter(SZWeak.is) };
   }).sort((a, b) => a.x.name.localeCompare(b.x.name, "kk"));
   const n = rows.length, active = rows.filter((r) => r.idle <= 7).length, pa = Math.round((100 * active) / n);
   const mm = med(rows.map((r) => r.mn)), reached = rows.filter((r) => r.mn >= tgt).length;

@@ -30,6 +30,7 @@
 <body>
 <header class="top"><span class="logo">Санжол</span></header>
 <main id="app"></main>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="consent.js"></script>
@@ -49,7 +50,7 @@ function digestData(H, L, sk, ch) { // pure: H = reports [{d,p}], L = latest, sk
   const days = (lo, hi) => new Set(H.filter((r) => t - day(r.d) >= lo && t - day(r.d) <= hi).map((r) => r.d)).size;
   const base = [...H].reverse().find((x) => day(L.d) - day(x.d) >= 7), o = {}; if (base) for (const [id, sc] of (base.p || {}).s || []) o[id] = sc;
   const diffs = []; if (base) for (const [id, sc] of sk) if (o[id] != null) diffs.push(sc - o[id]);
-  const per = {}; for (const [id, sc] of sk) if (ch[id]) (per[ch[id]] ||= []).push(sc);
+  const per = {}; for (const y of sk) if (ch[y[0]] && !SZWeak.early(y)) (per[ch[y[0]]] ||= []).push(y[1]);
   const chs = Object.entries(per).filter(([, v]) => v.length >= 2).map(([c, v]) => [c, Math.round(avgOf(v))]).sort((x, y) => x[1] - y[1]);
   return { thisW: days(0, 6), prevW: days(7, 13), delta: diffs.length >= 3 ? Math.round(avgOf(diffs)) : null, weak: chs.length ? chs[0] : null, strong: chs.length > 1 && chs[chs.length - 1][1] >= 60 ? chs[chs.length - 1] : null };
 }
@@ -72,7 +73,7 @@ async function liveView(app, nm, grp, TGT, R) {
     const TI = {}; try { for (const f of ["content/index.json", "content/physics/index.json"]) { const ix = await (await fetch(f)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } } catch (e) {}
     const code = (id) => id.toUpperCase().replace(/-/g, "."), sk = lp.s || [], lastTs = sk.map((y) => y[3]).filter(Boolean).sort().pop() || L.d, idle = Math.max(0, day(new Date().toISOString().slice(0, 10)) - day(lastTs));
     const mn = lp.mn || 0, dr = (lp.r || 0) - (base ? (base.p || {}).r || 0 : 0), dm = (lp.m || 0) - (base ? (base.p || {}).m || 0 : 0), st = lp.st || 0, a30 = lp.a30 || 0;
-    const pr = sk.filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]).slice(0, 3).map((y) => [y[0], (code(y[0]) + " " + (TI[y[0]] || "")).trim()]);
+    const pr = sk.filter(SZWeak.is).sort((a, b) => a[1] - b[1]).slice(0, 3).map((y) => [y[0], (code(y[0]) + " " + (TI[y[0]] || "")).trim()]);
     const pc = Math.min(100, Math.round((100 * mn) / TGT)), tn = pc >= 100 ? "g" : pc >= 50 ? "y" : "r";
     const adv = idle > 7 ? "Соңғы күндері жаттықпаған. Күніне 10 минут уақыт бөліп, жаттығуды еске салыңыз." : mn >= TGT ? "Апталық мақсат орындалды! Баланы мақтап қойыңыз." : mn < TGT / 2 ? "Бұл аптада жаттығу аз болды. Күніне 10–15 минут жеткілікті: қысқа әрі жиі жаттыққан жақсы." : "Жақсы жүріп жатыр. Мақсатқа аз қалды: бірнеше қысқа жаттығу жеткілікті.";
     document.title = "Санжол — " + nm;

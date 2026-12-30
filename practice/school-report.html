@@ -28,6 +28,7 @@
   <div id="out"></div>
 </main>
 <script src="subjects.js"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="class-data.js"></script>
@@ -46,7 +47,7 @@ async function init() {
 function groupStats(g, reps, A) {
   const all = reps.filter((x) => (x.group || "") === g), latest = {};
   for (const x of all) if (!latest[x.key] || x.date > latest[x.key].date) latest[x.key] = x;
-  const rows = Object.values(latest).map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, weak: x.s.filter((y) => !y[2] && y[1] < 60) }; });
+  const rows = Object.values(latest).map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, weak: x.s.filter(SZWeak.is) }; });
   const n = rows.length, active = rows.filter((r) => r.idle <= 7).length, tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
   const cnt = {}; for (const r of rows) for (const y of r.weak) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
