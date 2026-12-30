@@ -5,7 +5,7 @@
 window.SZ = (() => {
   const LIST = [
     { id: "math", title: "Математика", icon: "➗", live: true },
-    { id: "physics", title: "Физика", icon: "⚛️", live: false },
+    { id: "physics", title: "Физика", icon: "⚛️", live: true },
     { id: "kazakh", title: "Қазақ тілі", icon: "📖", live: false },
   ];
   const KEY = "sanzhol.subject";
@@ -13,6 +13,18 @@ window.SZ = (() => {
   const cur = () => { let id = "math"; try { id = localStorage.getItem(KEY) || "math"; } catch (e) {} return (live().find((s) => s.id === id) || LIST[0]).id; };
   return {
     list: LIST, live, cur,
+    // generator file of any skill id, whatever subject is picked (physics ids start "ph", Kazakh "kz")
+    file: (id) => "content/" + (/^ph\d/.test(id) ? "physics/" : /^kz\d/.test(id) ? "kazakh/" : "") + "skills/" + id + ".json",
+    // a structure file of EVERY live subject merged into one (teacher pages that look up titles of skills of any subject). name: "index.json" | "curriculum.json" | "curriculum-map.json"
+    all: async (name, v) => {
+      const got = [];
+      for (const s of live()) { try { const r = await fetch("content/" + (s.id === "math" ? "" : s.id + "/") + name + (v || "")); if (r.ok) got.push([s, await r.json()]); } catch (e) {} }
+      if (!got.length) throw new Error("no " + name);
+      if (name === "curriculum-map.json") return { map: Object.assign({}, ...got.map((x) => x[1].map || {})) };
+      const out = got[0][1];
+      for (const [s, j] of got.slice(1)) { if (name === "curriculum.json") for (const g of j.grades) for (const c of g.chapters) c.title = s.icon + " " + c.title; out.grades = out.grades.concat(j.grades); }
+      return out;
+    },
     info: () => LIST.find((s) => s.id === cur()),
     set: (id) => { try { localStorage.setItem(KEY, id); } catch (e) {} },
     // path of a structure file for the current subject: p("index.json") -> "content/index.json" (math) or "content/physics/index.json"

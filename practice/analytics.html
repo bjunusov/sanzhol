@@ -39,6 +39,8 @@
   <h2>👥 Сынып бойынша</h2>
   <div class="grid">
     <a class="tl c-lv" href="skill-report.html"><i>🎯</i><b>Дағдылар есебі</b><em>қай дағды қиын</em><span>Нақты нәтиже бойынша қиын, оңай және қиындығы сәйкес емес дағдылар.</span></a>
+    <a class="tl c-cl" href="cloud-tests.html"><i>☁️</i><b>Бұлт тесттері</b><em>кодсыз нәтиже</em><span>Жарияланған тесттердің нәтижесі, дағды бойынша талдау, Excel.</span></a>
+    <a class="tl c-cl" href="levels.html"><i>🎯</i><b>Деңгейлер</b><em>кіру тесті</em><span>Әр оқушының тараулар бойынша деңгейі (1–5) және топқа тест тапсырмасы.</span></a>
     <a class="tl c-cl" href="class-heatmap.html"><i>🗺</i><b>Сынып картасы</b><em>оқушы × дағды</em><span>Кімге не қиын — бір қарағанда.</span></a>
     <a class="tl c-cl" href="group-trends.html"><i>📊</i><b>Топтарды салыстыру</b><em>апталық өсу</em><span>Қай топ өсіп жатыр, қайсысы тоқтады.</span></a>
     <a class="tl c-cl" href="live-results.html"><i>📱</i><b>Тікелей сабақ нәтижесі</b><em>телефон ойыны</em><span>Әлсіз дағдылар, оқушылар, ойындар.</span></a>
@@ -71,7 +73,7 @@ async function rows() { // newest report per student from the cloud (if signed i
 }
 async function init() {
   $("mas").innerHTML = SanzholMascot.svg("happy");
-  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   const { out, src } = await rows();
   if (!out.length) { $("say").textContent = "Әзірге деректер жоқ. Төмендегі беттер деректер келгенде толады: оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін."; $("mas").innerHTML = SanzholMascot.svg("think"); return; }
   $("src").textContent = "Дерек көзі: " + src.join(" + ");

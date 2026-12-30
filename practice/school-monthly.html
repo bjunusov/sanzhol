@@ -45,7 +45,7 @@ async function records() { // -> [{id,name,group,d,p}]
   const N = get("sanzhol.acct.names", {}); return rows.map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
 }
 async function load() {
-  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   try { REC = await records(); } catch (e) { $("out").innerHTML = `<div class="msg">${e.message}</div>`; return; }
   if (!REC.length) { $("out").innerHTML = '<div class="msg">Бұл көзде әзірге есеп жоқ.</div>'; return; }
   if (!$("mo").value) $("mo").value = new Date().toISOString().slice(0, 7);
