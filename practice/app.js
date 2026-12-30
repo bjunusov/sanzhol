@@ -50,7 +50,7 @@ async function route() {
     if (page === "map") return mapPage(index);
     if (page === "cards") return cardsPage(index);
     if (page === "season") return seasonPage();
-    if (page === "placement") return placementPage(index);
+    if (page === "placement") return placementPage(index, a);
     if (page === "duel") return duelPage(index, a);
     if (page === "quiz") return quizPage(index, a);
     if (page === "team") return teamPage(a);
@@ -720,7 +720,7 @@ async function cloudSync(force) {
   try {
     const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || !window.AuthAPI || !AuthAPI.signedIn()) return;
     const last = +localStorage.getItem("sanzhol.cloud.last") || 0; if (!force && Date.now() - last < 600000) return;
-    const rep = buildReport("", pr.g || ""); delete rep.n; delete rep.pl;
+    const rep = buildReport("", pr.g || ""); delete rep.n;
     await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now()));
   } catch (e) {}
 }
@@ -817,10 +817,10 @@ async function pathPage(index) {
 // ---- Placement test: 3 adaptive questions per chosen chapter (right -> harder, wrong -> easier) give a level 1-5 per chapter
 const placement = () => store.get("sanzhol.placement", {});
 const LEVELS = ["", "Негізін қайталау керек", "Бастапқы деңгей", "Орташа деңгей", "Жақсы деңгей", "Жоғары деңгей"];
-async function placementPage(index) {
-  const P = await pathData(index), pl = placement();
-  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 Деңгейімді анықтау</h1><p class="sub">Әр таңдалған тараудан 3 сұрақ. Дұрыс жауап берсең, келесі сұрақ қиындайды, қате болса — жеңілдейді. Соңында әр тараудағы деңгейің мен жаттығуды қайдан бастау керек екені көрсетіледі.</p>` +
-    [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => `<label class="plrow"><input type="checkbox" value="${c.chap.id}"> <span>${esc(c.chap.title)}</span>${pl[c.chap.id] ? `<small>деңгей: ${pl[c.chap.id].level}/5</small>` : ""}</label>`).join("")).join("") +
+async function placementPage(index, pre) {
+  const P = await pathData(index), pl = placement(), want = pre ? decodeURIComponent(pre).split(",") : [];
+  app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 Деңгейімді анықтау</h1><p class="sub">Әр таңдалған тараудан 3–5 сұрақ. Дұрыс жауап берсең, келесі сұрақ қиындайды, қате болса — жеңілдейді. Соңында әр тараудағы деңгейің мен жаттығуды қайдан бастау керек екені көрсетіледі.</p>` +
+    [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => `<label class="plrow"><input type="checkbox" value="${c.chap.id}"${want.includes(c.chap.id) ? " checked" : ""}> <span>${esc(c.chap.title)}</span>${pl[c.chap.id] ? `<small>деңгей: ${pl[c.chap.id].level}/5</small>` : ""}</label>`).join("")).join("") +
     `<button class="btn" id="plgo">Бастау</button><p class="sub" id="plmsg" style="color:#c0392b"></p>`;
   document.getElementById("plgo").onclick = () => {
     const ids = [...app.querySelectorAll("input:checked")].map((x) => x.value);
@@ -836,12 +836,18 @@ async function placeRun(R) {
   const skill = await load("content/" + meta.file);
   let q = E.makeQuestion(skill); for (let i = 0; i < 8 && q.type === "order"; i++) q = E.makeQuestion(skill);
   R.cur = { ch, meta, q, d };
-  let body = `<a class="back" href="#/placement">← Тоқтату</a><p class="sub">Тарау ${R.ci + 1} / ${R.ids.length} · сұрақ ${R.qi + 1} / 3 · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>${fig(q)}`;
+  let body = `<a class="back" href="#/placement">← Тоқтату</a><p class="sub">Тарау ${R.ci + 1} / ${R.ids.length} · сұрақ ${R.qi + 1} · ${esc(ch.chap.title)}</p><p class="q">${rich(q.text)}</p>${fig(q)}`;
   if (q.type === "text") body += `<div class="opts one">${q.options.map((o) => `<button class="opt txt" data-t="${esc(o)}">${rich(o)}</button>`).join("")}</div>`;
   else if (q.type === "choice") body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? (q.unit === "°" ? "" : " ") + esc(q.unit) : ""}</button>`).join("")}</div>`;
   else body += q.fields.map((f, i) => `<label class="field">${f.label ? `<span>${rich(f.label)}</span>` : ""}<div class="row"><input class="num" data-i="${i}" type="text" inputmode="decimal" autocomplete="off"><b>${esc(f.unit)}</b></div></label>`).join("") + `<button class="btn" id="go">Жауап беру</button><button class="btn alt" id="skip">Білмеймін</button>`;
   app.innerHTML = body;
-  const fin = (right) => { R.res[ch.chap.id] ||= []; R.res[ch.chap.id].push(right); R.d = Math.max(1, Math.min(5, d + (right ? 1 : -1))); R.qi++; if (R.qi >= 3) { R.ci++; R.qi = 0; R.d = 3; } placeRun(R); };
+  const fin = (right) => {
+    const rs = (R.res[ch.chap.id] ||= []); rs.push({ ok: !!right, d, id: meta.id }); R.d = Math.max(1, Math.min(5, d + (right ? 1 : -1))); R.qi++;
+    // 3 questions are enough when the answers are all right or all wrong; a mixed picture gets up to 2 more questions
+    const mixed = rs.some((x) => x.ok) && rs.some((x) => !x.ok);
+    if (R.qi >= 5 || (R.qi >= 3 && !mixed)) { R.ci++; R.qi = 0; R.d = 3; }
+    placeRun(R);
+  };
   if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, Number(b.dataset.v)))));
   else if (q.type === "text") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, b.dataset.t))));
   else {
@@ -855,12 +861,12 @@ function placeDone(R) {
   for (const id of R.ids) {
     const r = R.res[id] || [], P = R.P.find((c) => c.chap.id === id);
     // level = difficulty the student would be asked next: start 3, +1 for a right answer, -1 for a wrong one
-    const level = r.reduce((d, ok) => Math.max(1, Math.min(5, d + (ok ? 1 : -1))), 3);
-    pl[id] = { level, date: today }; rows.push({ P, level, ok: r.filter(Boolean).length });
+    const level = r.reduce((d, x) => Math.max(1, Math.min(5, d + (x.ok ? 1 : -1))), 3), gaps = [...new Set(r.filter((x) => !x.ok).map((x) => x.id))];
+    pl[id] = { level, date: today, gaps }; rows.push({ P, level, ok: r.filter((x) => x.ok).length, n: r.length, gaps });
   }
   store.set("sanzhol.placement", pl);
   app.innerHTML = `<h1>🎯 Нәтиже</h1><p class="sub">Әр тараудағы деңгейің. Жаттығуды осы деңгейден бастау ұсынылады.</p>` +
-    rows.map((x) => { const nx = nextIn(x.P); return `<div class="pathrow"><div class="pt"><b>${esc(x.P.chap.title)}</b><div class="mini"><i style="width:${x.level * 20}%"></i></div><small>Деңгей ${x.level}/5 · ${LEVELS[x.level]} · ${x.ok}/3 дұрыс</small></div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">Бастау →</a>` : ""}</div>`; }).join("") +
+    rows.map((x) => { const nx = nextIn(x.P); return `<div class="pathrow"><div class="pt"><b>${esc(x.P.chap.title)}</b><div class="mini"><i style="width:${x.level * 20}%"></i></div><small>Деңгей ${x.level}/5 · ${LEVELS[x.level]} · ${x.ok}/${x.n} дұрыс</small>${x.gaps.length ? `<div class="gapl">Қиналған дағды: ${x.gaps.map((g) => `<a href="#/skill/${g}">${code(g)}</a>`).join(", ")}</div>` : ""}</div>${nx ? `<a class="btn alt pgo" href="#/skill/${nx.id}">Бастау →</a>` : ""}</div>`; }).join("") +
     `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/path">🧭 Менің жолым</a>`;
 }
 

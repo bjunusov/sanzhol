@@ -551,7 +551,7 @@ $("pcloud").addEventListener("click", async () => {
     for (const x of rows) {
       const p = x.p || {}, key = "cloud-" + x.id, name = (x.name || NK[x.id] || "").trim() || "Оқушы №" + x.num;
       L = L.filter((y) => !(y.key === key && y.date === x.d));
-      L.push({ key, pl: {}, name, group: x.group || "", date: x.d, st: p.st || 0, a30: p.a30 || 0, r: p.r || 0, q: p.q || 0, m: p.m || 0, rv: p.rv || 0, xp: p.xp || 0, mn: p.mn || 0, rw: p.rw || [], hw: p.hw || {}, s: Array.isArray(p.s) ? p.s : [] }); n++; stu.add(x.id);
+      L.push({ key, pl: p.pl || {}, name, group: x.group || "", date: x.d, st: p.st || 0, a30: p.a30 || 0, r: p.r || 0, q: p.q || 0, m: p.m || 0, rv: p.rv || 0, xp: p.xp || 0, mn: p.mn || 0, rw: p.rw || [], hw: p.hw || {}, s: Array.isArray(p.s) ? p.s : [] }); n++; stu.add(x.id);
     }
     store.set("sanzhol.practice", L);
     m.textContent = rows.length ? `Бұлттан жүктелді: ${stu.size} оқушы, ${n} есеп.` : "Бұлтта әзірге есеп жоқ. Оқушылар карточкамен кіріп жаттықсын.";
