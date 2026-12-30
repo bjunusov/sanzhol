@@ -784,6 +784,7 @@ async function cloudSync(force) {
     const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || !window.AuthAPI || !AuthAPI.signedIn()) return;
     const last = +localStorage.getItem("sanzhol.cloud.last") || 0; if (!force && Date.now() - last < 600000) return;
     const rep = buildReport("", pr.g || ""); delete rep.n;
+    try { const mk = mkExport(); if (mk.length) rep.mk = mk; } catch (e) {}
     await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now()));
   } catch (e) {}
 }
@@ -1177,6 +1178,20 @@ function draw(s) {
   }
 }
 
+// ---- error patterns: per skill how many answers, how many wrong, and which "likely mistake" hint matched (the misconception). Anonymous counts only;
+// they travel with the cloud report (never in the manual link report) and feed the teacher page "Қателер талдауы".
+function mkTag(t) { return String(t || "").replace(/<[^>]*>/g, "").replace(/[0-9]+([.,][0-9]+)?/g, "#").replace(/\s+/g, " ").trim().slice(0, 60); }
+function noteMisc(sid, right, hint) {
+  const M = store.get("sanzhol.mk", {}), e = (M[sid] ||= { a: 0, w: 0, t: {} });
+  e.a++;
+  if (!right) { e.w++; const k = mkTag(hint); if (k) { e.t[k] = (e.t[k] || 0) + 1; const ks = Object.keys(e.t); if (ks.length > 6) { ks.sort((x, y) => e.t[x] - e.t[y]); delete e.t[ks[0]]; } } }
+  const ids = Object.keys(M); if (ids.length > 120) { ids.sort((x, y) => M[x].a - M[y].a); delete M[ids[0]]; }
+  store.set("sanzhol.mk", M);
+}
+function mkExport() { // [[skill, answers, wrong, [[tag, count], top 2]]] for the 30 skills with most wrong answers
+  const M = store.get("sanzhol.mk", {});
+  return Object.entries(M).filter(([, e]) => e.w > 0).sort((x, y) => y[1].w - x[1].w).slice(0, 30).map(([id, e]) => [id, e.a, e.w, Object.entries(e.t).sort((x, y) => y[1] - x[1]).slice(0, 2)]);
+}
 // ---- mistake notebook: every wrong answer is kept on this device (question, right answer, how to solve it). A mistake counts as FIXED
 // after 2 right answers in a row on fresh questions of the same skill. Only generated questions are stored, never the teacher's source exercises.
 const mistakes = () => store.get("sanzhol.mistakes", []);
@@ -1252,6 +1267,7 @@ function answer(s, response, el) {
   recordPractice(right); if (right) hwTick(s.meta.id);
   s.wrongRun = right ? 0 : (s.wrongRun || 0) + 1; if (right) stepBackHome(s.meta.id);
   if (!s.review || !s.review.quiz) noteMistake(s.meta.id, q, right, response);
+  if (!s.review || !s.review.quiz) { try { noteMisc(s.meta.id, right, right ? "" : E.diagnose(q, response)); } catch (e) {} }
   app.querySelector(".meter i").style.width = s.score + "%";
   app.querySelector(".meter span").textContent = s.score + "/100";
   const qnote = s.review && s.review.quiz ? quizScore(s, right, response === "__t") : "";
