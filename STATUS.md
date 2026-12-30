@@ -24,6 +24,7 @@ _Update this file whenever something is finished or decided. Last updated: 2026-
 - Chapter 7 (work, power, energy): 41 skills `ph52-1`…`ph57-8`, topic `ph-energy`. Built and independently checked (hidden); teacher review pending.
 - Chapter 7 book errors to tell the teacher: ex. 7.3 key no. 2 (24,5 J, not kJ) and no. 6 (energy at 50 cm is about 104 J); p186 example gives kx/2 as the spring force; p183 formula 7.7 sign; several 7.1 keys use g = 10.
 - Chapter 8 (simple machines, moments, efficiency): 37 skills `ph58-1`…`ph64-8`, topic `ph-machines`. Built, checked and passed the question-reviewer quality loop (hidden); teacher review pending.
+- Chapter 9 (space and Earth, calendar): 40 skills `ph65-1`…`ph76-4`, topic `ph-space`. Built and passed the question-reviewer loop (hidden); teacher review pending.
 - Chapter 8 book errors to tell the teacher: ex. 8.2 key no. 1 (about 531 J and 83 %, not 900 J and 50 %); 8.1 no. 3 key gives the steam force, not the load; 8.1 no. 4 (416,7 kg, not 425); p201 direction of the moment of force; p204 motion through the centre of mass.
 - Tools take `SZ_SUBJECT=physics` (sorting-tool, check-skills, check-coverage). Skills with typed numbers use `"strict": true` (exact answer).
 - To confirm: textbook p26 figure (opposite vectors labelled a1 - b1); percentage difference (ph10-5) is defined by us; the first-visit welcome text still says mathematics.
