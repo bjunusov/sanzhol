@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — бұлт тесттері</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:960px;margin:0 auto;padding:16px}
+  .card2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:10px 14px;margin:6px 0;cursor:pointer}
+  .card2.on{border-color:#2f7de1}.card2 small{color:#5b6b7c}
+  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left;white-space:nowrap}table.t th{background:#f4f8fd}
+  td.ok{background:#d6efc4}td.no{background:#f7c9c5}td.na{color:#b7c2ce}
+  .hb{background:#eef2f7;border-radius:5px;height:12px;min-width:70px;overflow:hidden}.hb i{display:block;height:100%}
+  .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .btn3{font:inherit;font-weight:700;font-size:14px;padding:7px 12px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>☁️ Бұлт тесттері</h1>
+  <p class="sub">Тестті «Тест» бетінде жасап, «☁️ Бұлтқа жариялау» батырмасын басыңыз. Оқушылар карточкамен кіріп тапсырады, нәтиже осында өздігінен шығады — кодтарды қоюдың қажеті жоқ.</p>
+  <div id="list"></div>
+  <div id="res"></div>
+</main>
+<script src="subjects.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const names = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
+const TITLE = {}, code = (id) => String(id).toUpperCase().replace(/-/g, ".");
+async function init() {
+  try { const ix = await (await fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || ""))).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("list").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
+  let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("list").innerHTML = `<div class="note">Қате: ${esc(e.message)}. «function not found» болса — 009 SQL файлын әлі іске қоспаған шығарсыз.</div>`; return; }
+  if (!L.length) { $("list").innerHTML = '<div class="note">Әзірге жарияланған тест жоқ.</div>'; return; }
+  $("list").innerHTML = L.map((t) => `<div class="card2" data-c="${t.code}"><span><b>${esc(t.title)}</b> <small>№${t.code} · ${t.n} сұрақ · ${String(t.created).slice(0, 10)}</small></span><span><b>${t.subs}</b> тапсырды</span></div>`).join("");
+  $("list").onclick = (e) => { const c = e.target.closest(".card2"); if (!c) return; document.querySelectorAll(".card2").forEach((x) => x.classList.toggle("on", x === c)); show(c.dataset.c); };
+  const h = location.hash.slice(1); if (h) show(h);
+}
+async function show(c) {
+  $("res").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  let R; try { R = await AuthAPI.rpc("acct_test_results", { p_code: c }); } catch (e) { $("res").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  const N = names(), S = R.subs, key = R.key, n = key.length, sk = R.skills || [];
+  if (!S.length) { $("res").innerHTML = `<h2>${esc(R.title)}</h2><div class="note">Әзірге ешкім тапсырған жоқ.</div>`; return; }
+  const nm = (s) => N[s.id] || "Оқушы №" + s.num, pct = (s) => Math.round((100 * s.score) / n), avg = Math.round(S.reduce((a, s) => a + pct(s), 0) / S.length);
+  const qa = [...Array(n)].map((_, i) => Math.round((100 * S.filter((s) => s.answers[i] === key[i]).length) / S.length));
+  const bySk = {}; sk.forEach((id, i) => { if (id) (bySk[id] ||= []).push(qa[i]); });
+  const skl = Object.entries(bySk).map(([id, v]) => [id, Math.round(v.reduce((a, b) => a + b, 0) / v.length)]).sort((a, b) => a[1] - b[1]);
+  $("res").innerHTML = `<h2>${esc(R.title)}</h2><div class="note">Тапсырған: <b>${S.length}</b> оқушы · орташа нәтиже: <b>${avg}%</b></div>
+    ${skl.length ? `<h3>🎯 Дағдылар бойынша (ең әлсізден)</h3><div class="scroll"><table class="t">${skl.map(([id, p]) => `<tr><td class="n"><a href="index.html#/skill/${esc(id)}" target="_blank">${code(id)}</a> ${esc(TITLE[id] || "")}</td><td style="width:200px"><div class="hb"><i style="width:${p}%;background:${p >= 75 ? "#2fa35b" : p >= 50 ? "#f3c545" : "#e5534b"}"></i></div></td><td>${p}%</td></tr>`).join("")}</table></div>` : ""}
+    <h3>👤 Оқушылар</h3><div class="scroll"><table class="t"><tr><th style="text-align:left">Оқушы</th><th>Топ</th><th>Ұпай</th>${[...Array(n)].map((_, i) => `<th>${i + 1}</th>`).join("")}</tr>
+    ${S.map((s) => `<tr><td class="n">${esc(nm(s))}</td><td>${esc(s.group)}</td><td><b>${s.score}/${n}</b> (${pct(s)}%)</td>${[...Array(n)].map((_, i) => `<td class="${s.answers[i] === key[i] ? "ok" : s.answers[i] === "-" ? "na" : "no"}">${s.answers[i] === key[i] ? "✓" : esc(s.answers[i])}</td>`).join("")}</tr>`).join("")}
+    <tr><td class="n"><b>Дұрыс, %</b></td><td></td><td>${avg}%</td>${qa.map((p) => `<td><small>${p}</small></td>`).join("")}</tr></table></div>
+    <button class="btn3" id="csv">⬇ Excel (CSV)</button>`;
+  $("csv").onclick = () => { const t = "Оқушы,Топ,Ұпай,%\n" + S.map((s) => `"${nm(s)}","${s.group}",${s.score},${pct(s)}`).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t], { type: "text/csv;charset=utf-8" })); a.download = "test-" + c + ".csv"; a.click(); };
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
