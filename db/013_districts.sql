@@ -58,7 +58,7 @@ begin
       (select count(*) from students st where st.school_id = s.id and st.auth_user_id is not null) as registered,
       (select count(distinct r.student_id) from progress_reports r join students st on st.id = r.student_id where st.school_id = s.id and r.d >= current_date - 7) as a7,
       (select count(distinct r.student_id) from progress_reports r join students st on st.id = r.student_id where st.school_id = s.id and r.d >= current_date - 30) as a30,
-      (select count(*) from groups g where g.school_id = s.id) as groups,
+      (select count(*) from groups g where g.school_id = s.id and g.archived_at is null) as groups,
       coalesce((select json_agg(json_build_object('k', k.skill, 'p', k.p, 'n', k.n)) from (
         select e.value ->> 0 as skill, round(avg((e.value ->> 1)::numeric))::int as p, count(*)::int as n
         from (select distinct on (r.student_id) r.payload from progress_reports r join students st on st.id = r.student_id where st.school_id = s.id order by r.student_id, r.d desc) l,
