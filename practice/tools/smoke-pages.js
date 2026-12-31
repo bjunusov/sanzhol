@@ -81,10 +81,22 @@ const PROFILES = [
 const progress = JSON.stringify(Object.fromEntries(SK.slice(0, 14).map((id, i) => [id, { score: [100, 85, 40, 20][i % 4], mastered: i % 4 === 0, last: Date.now() - (1 + i) * 864e5, box: i % 4 === 0 ? 2 : 0 }])));
 const CLOUD_STUDENT = { name: "cloudstu", role: "student", ls: { "sanzhol.sess": sess, "sanzhol.tour": "1", "sanzhol.name": "Айша", "sanzhol.profile": JSON.stringify({ cloud: true, g: "1А" }), "sanzhol.progress": progress, "sanzhol.stats": JSON.stringify({ right: 60, asked: 90, run: 2, best: 8, xp: 700, reviews: 2 }), "sanzhol.days": JSON.stringify([0, 1, 2, 3].map(day)) } };
 const ROUTES = ["#/", "#/smart", "#/review", "#/mix", "#/drill", "#/map", "#/path", "#/me", "#/mini", "#/duel", "#/placement", "#/mistakes", "#/cards", "#/season", "#/cgrade/6", "#/grade/6", "#/teacher", "#/skill/" + SK[0]].map((r) => "index.html" + r);
-const SHOT = process.env.SMOKE_SHOT || "", WIDE = !!process.env.SMOKE_WIDE; // SMOKE_SHOT=<folder>: save a picture of every page; SMOKE_WIDE=1: computer screen instead of a phone
+const SHOT = process.env.SMOKE_SHOT || "", WIDE = !!process.env.SMOKE_WIDE, PHONE = +process.env.SMOKE_PHONE || 0; // SMOKE_PHONE=360: a small phone of that width, and it also lists small buttons, small letters, fields that make an iPhone zoom, and cut text; // SMOKE_SHOT=<folder>: save a picture of every page; SMOKE_WIDE=1: computer screen instead of a phone
+
+// runs inside the page: what is hard to use with a finger or hard to read
+function phoneLook(W) {
+  const out = {}, seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== "hidden" && +c.opacity > 0.05; };
+  const add = (k, e, v) => { const t = (e.innerText || e.placeholder || e.getAttribute("aria-label") || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 28); (out[k] = out[k] || []).push((e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : e.tagName.toLowerCase()) + " «" + t + "» " + v); };
+  for (const e of document.querySelectorAll("button, a, select, input, summary, [role=button]")) { if (!seen(e) || e.closest("p, li, td p, .hint, .note") && e.tagName === "A") continue; const r = e.getBoundingClientRect(); if (e.type === "checkbox" || e.type === "radio") { const l = e.closest("label"); if (l && l.getBoundingClientRect().height >= 28) continue; }
+    if (r.height < 30 || r.width < 26) add("tap", e, Math.round(r.width) + "x" + Math.round(r.height)); }
+  for (const e of document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]), select, textarea")) if (seen(e) && parseFloat(getComputedStyle(e).fontSize) < 16) add("zoom", e, getComputedStyle(e).fontSize);
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const e = n.parentElement; if (!n.data.trim() || !e || e.closest("script,style,svg,sup,sub,.fr") || !seen(e)) continue; const c = getComputedStyle(e); if (parseFloat(c.fontSize) < 11.5) add("letters", e, c.fontSize); const r = e.getBoundingClientRect(); if (/hidden|clip/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 2) add("cuttext", e, e.scrollWidth + ">" + e.clientWidth);
+    if (r.right > W + 2) { let ok = false; for (let p = e; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)) ok = true; if (!ok) add("off", e, "right " + Math.round(r.right)); } }
+  for (const k in out) out[k] = [...new Set(out[k])]; return out;
+}
 
 async function runPage(browser, base, page, prof) {
-  const ctx = await browser.newContext({ ...(WIDE ? { viewport: { width: 1280, height: 800 } } : devices["iPhone 13"]), ...(SHOT ? { deviceScaleFactor: 1 } : {}), serviceWorkers: "block" });
+  const ctx = await browser.newContext({ ...(WIDE ? { viewport: { width: 1280, height: 800 } } : { ...devices["iPhone 13"], ...(PHONE ? { viewport: { width: PHONE, height: 640 } } : {}) }), ...(SHOT ? { deviceScaleFactor: 1 } : {}), serviceWorkers: "block" });
   await ctx.addInitScript((ls) => { try { for (const k in ls) localStorage.setItem(k, ls[k]); } catch (e) {} }, prof.ls);
   const cnt = { net: 0, rpcs: [] };
   await ctx.route((u) => !u.href.startsWith(base), async (route) => {
@@ -111,6 +123,7 @@ async function runPage(browser, base, page, prof) {
       junk: ((document.body.innerText || "").match(/.{0,25}(undefined|NaN|\[object|\bnull\b).{0,15}/g) || []).slice(0, 3),
       // fields and buttons cut off by the edge of the screen (not inside something that scrolls sideways)
       cut: [...document.querySelectorAll("main input, main select, main textarea, main button, main .dbtn")].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= W + 1) return false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return false; return true; }).map((e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "")).slice(0, 4) }), WIDE ? 1280 : devices["iPhone 13"].viewport.width); // not innerWidth: a phone zooms out when a page is too wide, and then nothing looks wrong
+    if (PHONE) r.phone = await pg.evaluate(phoneLook, PHONE);
     r.junk = o.junk; r.cut = o.cut;
     r.txt = o.txt; r.rpcs = cnt.rpcs;
     if (o.txt < 15) r.blank = true;
@@ -139,6 +152,7 @@ async function runPage(browser, base, page, prof) {
         for (const e of r.console) problems.push({ sev: 2, page, prof: prof.name, kind: "console", msg: e });
         for (const e of r.junk || []) problems.push({ sev: 2, page, prof: prof.name, kind: "junk", msg: e.trim() });
         for (const e of r.cut || []) problems.push({ sev: 1, page, prof: prof.name, kind: "cut", msg: e + " runs off the screen" });
+        for (const k in r.phone || {}) problems.push({ sev: 0, page, prof: prof.name, kind: k, msg: r.phone[k].length + ": " + r.phone[k].slice(0, 6).join(" ; ") });
         if (r.blank) problems.push({ sev: 3, page, prof: prof.name, kind: "blank", msg: "page shows (almost) no text" });
         if (process.env.SMOKE_DEBUG) console.error(page, prof.name, "text:", r.txt, "rpc:", [...new Set(r.rpcs)].join(","));
         if (r.overflow) problems.push({ sev: 1, page, prof: prof.name, kind: "overflow", msg: "page is " + r.overflow + "px wider than the phone screen" });

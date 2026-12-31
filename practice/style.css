@@ -182,7 +182,7 @@ body.hc .card,body.hc .tile,body.hc .opt,body.hc .box,body.hc .xpbox,body.hc .qu
 .cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ccard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;border-radius:14px;border:3px solid #cfd9e6;background:#f4f6f9;text-decoration:none;color:#1a2b3c;min-height:130px}
 .ccard i{font-style:normal;font-size:42px}.ccard b{font-size:13px;line-height:1.2}.ccard span{font-size:12px;color:#5b6b7c}.ccard:not(.bronze):not(.silver):not(.gold) i{filter:grayscale(1);opacity:.5}
 .ccard.bronze{border-color:#b9773f;background:#fbf1e8}.ccard.silver{border-color:#8a99a8;background:#eef3f8}.ccard.gold{border-color:#e8a317;background:linear-gradient(160deg,#fff8dc,#ffe9a6);box-shadow:0 0 12px #f0c36d}
-.ccard em{position:absolute;top:-8px;right:-4px;background:#e5534b;color:#fff;font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px}
+.ccard em{position:absolute;top:-8px;right:-4px;background:#e5534b;color:#fff;font-style:normal;font-size:12px;font-weight:800;padding:2px 7px;border-radius:8px}
 
 /* design polish */
 .card,.tile,.dbtn,button{transition:transform .08s ease,border-color .15s,box-shadow .15s}
@@ -276,3 +276,28 @@ main label{max-width:100%}
 .rptw{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .rptb{font:inherit;font-size:13px;color:#6b7a8a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 2px}
 .rptb.big{font-size:14px;text-decoration:none;color:#1f5fb8;background:#fff;border:2px solid #dde5ee;border-radius:10px;padding:6px 10px}
+
+/* Phones (see tools/phone-questions.js and SMOKE_PHONE in tools/smoke-pages.js) */
+.q,.opt,.fb,.card{overflow-wrap:break-word}
+.mnode .mt{min-width:0;overflow-wrap:anywhere}.tskip{padding:8px 14px}.card em,.tile em{font-size:max(12px,1em)}
+@media(max-width:600px){
+  /* while a question is open: no bottom menu and no search, so the answers are not covered */
+  body:has(#app p.q){padding-bottom:16px}
+  body:has(#app p.q) .bnav,body:has(#app p.q) #q{display:none}
+  body:has(#app p.q) .top{padding:4px 16px}
+  body:has(#app p.q) #next{bottom:12px}
+  #app{padding-top:14px}
+  /* bigger places to touch */
+  .top .logo{padding:6px 0}
+  a.back{padding:7px 14px 7px 0;margin-bottom:2px}
+  .btn{min-height:36px}
+  .plink{padding:9px 0;margin:0 0 10px}
+  .pathrow .pmore{padding:9px 0}
+  .bnav a span{font-size:12px}
+  .tile .tb{font-size:12px}
+  details>summary{padding-top:9px;padding-bottom:9px}
+  /* an iPhone zooms the page when a field has letters smaller than 16px */
+  select,textarea{font-size:max(16px,1em)!important}
+}
+@media(max-width:400px){.q{font-size:20px;line-height:1.35}.opt{font-size:19px;padding:13px 8px}}
+@media(max-width:340px){.q{font-size:19px}.qcard{padding-left:12px;padding-right:12px}}

@@ -40,7 +40,7 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), 
     await p.waitForFunction(() => (document.querySelector(".opt") || document.querySelector(".num") || document.querySelector("#pool .step")) && !document.getElementById("next"));
     await p.evaluate((r) => { window.__ck = window.__ck || E.check; E.check = () => r; }, right);
     if (await p.$(".opt")) await p.click(".opt"); else if (await p.$(".num")) { for (const x of await p.$$(".num")) await x.fill("1"); await p.click("#go"); } else { while (await p.$("#pool .step")) await p.click("#pool .step"); await p.click("#go"); }
-    await p.waitForSelector("#next"); await p.click("#next"); };
+    await p.waitForSelector("#next"); await p.click("#next"); await p.waitForTimeout(460); }; // a pause like a person: a tap at the same place within 0.45 s counts as a double tap
   const SK = await S[0].evaluate(async () => { const m = await (await fetch("content/curriculum-map.json")).json(), ix = await (await fetch("content/index.json")).json(), o = []; for (const g of ix.grades) for (const x of g.topics) if (x.skills.length >= 6 && x.skills.every((s) => m.map[s.id])) return x.skills.slice(0, 6).map((s) => s.id); return o; }); console.log("     skills", SK.join(" "));
   const practise = async (p, id, r) => { await p.go("#/skill/" + id); for (const x of r) await answer(p, x); };
   const leave = (p) => p.evaluate(async () => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange", { bubbles: true })); await new Promise((r) => setTimeout(r, 700)); }); // the phone goes back into the pocket

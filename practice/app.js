@@ -769,7 +769,7 @@ const BADGES = [
 ];
 function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg; document.body.appendChild(t);
-  const up = [...document.querySelectorAll(".toast")].slice(0, -1).reduce((m, x) => Math.max(m, (+x.dataset.top || 0) + 8), 0), at = up && up < innerHeight * 0.7 ? up : 0; // above the ones still on screen
+  const up = [...document.querySelectorAll(".toast")].slice(0, -1).reduce((m, x) => Math.max(m, (+x.dataset.top || 0) + 8), document.getElementById("next") || document.getElementById("bnav")?.offsetHeight ? 92 : 0), at = up && up < innerHeight * 0.7 ? up : 0; // above the ones still on screen
   if (at) t.style.bottom = at + "px"; t.dataset.top = (at || 24) + t.offsetHeight; // remembered, because the style is still moving
   setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
 }
@@ -1245,7 +1245,7 @@ function draw(s) {
     const go = () => inputs.every((x) => x.value.trim()) && answer(s, inputs.map((x) => x.value), null);
     document.getElementById("go").onclick = go;
     inputs.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
-    inputs[0].focus();
+    if (!(matchMedia("(pointer: coarse)").matches && q.text.length > 60)) inputs[0].focus(); // on a phone the keyboard would cover a long question: first read, then tap the field
   }
   if (q.type === "order") {
     const render = () => {
@@ -1371,7 +1371,7 @@ function answer(s, response, el) {
     app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${lastQ ? "Нәтижені көру" : "Келесі"}</button><button class="btn alt" id="stop">Аяқтау</button>`);
     document.getElementById("next").onclick = () => (lastQ ? reviewSummary(R) : reviewNext(R));
     document.getElementById("stop").onclick = () => reviewSummary(R);
-    setTimeout(() => { const n = document.getElementById("next"); if (n) n.focus(); }, 250);
+    setTimeout(() => afterAnswer(right), 250);
     return;
   }
   const mastered = s.score >= 100;
@@ -1380,7 +1380,21 @@ function answer(s, response, el) {
   document.getElementById("next").onclick = () => (mastered ? summary(s, true) : next(s));
   document.getElementById("stop").onclick = () => summary(s, false);
   // Focus later: the Enter key that submitted the answer must not also press the new button.
-  setTimeout(() => { const n = document.getElementById("next"); if (n) n.focus(); }, 250);
+  setTimeout(() => afterAnswer(right), 250);
+}
+// a quick double tap on "next": the second tap must not press whatever the new screen put under the finger (the menu, an answer)
+let nextTap = null;
+document.addEventListener("click", (e) => {
+  if (nextTap && e.detail > 0 && Date.now() - nextTap.t < 450 && Math.hypot(e.clientX - nextTap.x, e.clientY - nextTap.y) < 30) { e.preventDefault(); e.stopPropagation(); return; }
+  nextTap = e.target.closest && e.target.closest("#next") ? { t: Date.now(), x: e.clientX, y: e.clientY } : null;
+}, true);
+// the button gets the focus; after a wrong answer the page moves so that the right answer and "how to solve" are not hidden below the screen or behind the button
+function afterAnswer(right) {
+  const n = document.getElementById("next"), m = document.getElementById("msg"); if (!n || !m) return;
+  n.focus({ preventScroll: true }); if (right) return;
+  const last = [...m.querySelectorAll(".fb,.wrongx")].pop(); if (!last) return;
+  const space = innerHeight - n.offsetHeight - 40, down = last.getBoundingClientRect().bottom - space, top = m.getBoundingClientRect().top - 12;
+  if (down > 0) scrollBy({ top: Math.min(down, Math.max(top, 0)), behavior: document.body.classList.contains("calm") ? "auto" : "smooth" });
 }
 
 function summary(s, mastered) {
