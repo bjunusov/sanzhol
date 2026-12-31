@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — топ тестке дайын ба?</title>
+<link rel="stylesheet" href="style.css?v=__V__">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;color:#46566a}
+  .row select,.row input[type=number]{display:block;font:inherit;font-size:16px;min-height:42px;padding:6px 34px 6px 10px;border:2px solid #cfe0f5;border-radius:10px;background-color:#fff;max-width:100%;box-sizing:border-box}
+  .dbtn{font:inherit;font-weight:700;min-height:42px;padding:8px 14px;border:2px solid #2f7de1;border-radius:10px;background:#fff;color:#1f5fb8;cursor:pointer;box-sizing:border-box;text-decoration:none;display:inline-flex;align-items:center}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.5}
+  .note{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:10px 0}.err{color:#c0392b}
+  .tr{background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:10px 14px;margin:8px 0}.tr small{color:#5b6b7c}.rb{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#e6ecf3;margin:6px 0}.rb i{display:block}i.g{background:#2a8a4c}i.m{background:#f0b93a}i.w{background:#d9483b}i.o{background:#c3cedb}
+  .lg{font-size:14px;color:#46566a}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}.kid{padding:8px 0;border-top:1px solid #e5ebf2}
+  .tp details{margin-left:8px}.tp summary,#own>summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:pointer}.tp label.t{display:flex;gap:8px;align-items:center;min-height:42px;font-size:15px}.tp label.t input{width:20px;height:20px;flex:none}.tp select{font:inherit;font-size:16px;min-height:42px}
+  @media print{main>.row,.noprint,.top{display:none!important}body{background:#fff}main{max-width:none;padding:0}.rb i,.lg i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.tr,.kid{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>📊 Топ тестке дайын ба?</h1><p class="sub noprint">Тест тақырыптары бойынша бүкіл топтың Санжолдағы жаттығуы. Бұл — баға болжамы емес.</p>
+  <div id="pick" class="noprint"></div>
+  <div id="out"></div>
+</main>
+<script src="subjects.js?v=__V__"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
+<script src="weak.js"></script>
+<script src="mistake-kinds.js"></script>
+<script src="parent-insights.js"></script>
+<script src="class-tools.js"></script>
+<script src="topics.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("sanzhol." + k)); localStorage.setItem("sanzhol." + k, JSON.stringify(v)); } catch (e) { return null; } };
+const groupsOf = () => [...new Set([...SZClass.practice(), ...SZClass.silent()].map((x) => x.group || ""))].sort((a, b) => a.localeCompare(b, "kk", { numeric: true })), kids = (g) => SZTools.students(SZClass.practice(), SZClass.silent(), g);
+const pickGroup = (G) => { const q = new URLSearchParams(location.search).get("g"), l = LS("lastgroup"); return G.includes(q) ? q : G.includes(l) ? l : G[0]; };
+const ON = new Set(), dm = (d) => d.slice(8, 10) + "." + d.slice(5, 7); let CUR, T = {}, TESTS = [], title = "";
+async function init() {
+  const signed = window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn(), data = SZClass.ready(), cal = signed ? AuthAPI.rpc("acct_cal_list").catch(() => []) : [], cur = Promise.all([SZTopics.load(), SZTopics.titles()]).catch(() => null);
+  await data; const G = groupsOf(); if (!G.length) { $("out").innerHTML = SZClass.empty(); return; }
+  const c = await cur; if (!c) { $("out").innerHTML = '<div class="note">Тараулар тізімі жүктелмеді. Интернетті тексеріп, бетті қайта ашыңыз.</div>'; return; } [CUR, T] = c;
+  const today = new Date().toISOString().slice(0, 10); TESTS = ((await cal) || []).filter((e) => (e.topics || []).length && e.start >= today);
+  $("pick").innerHTML = `<div class="row"><label>Тест<select id="e">${TESTS.map((e) => `<option value="${e.id}">${esc(e.title)} · ${dm(e.start)}${e.group ? " · " + esc(e.group) : ""}</option>`).join("")}<option value="">✍️ Тақырыптарды өзім таңдаймын</option></select></label><label>Топ<select id="g">${G.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></label></div><details id="own" hidden><summary>📚 Тест тақырыптары</summary><div class="tp" id="tp"></div></details>`;
+  $("g").value = pickGroup(G); const q = new URLSearchParams(location.search).get("e"); if (TESTS.some((e) => e.id === q)) $("e").value = q;
+  $("g").onchange = () => { LS("lastgroup", $("g").value); draw(); }; $("e").onchange = choose; $("tp").addEventListener("change", (e) => { if (e.target.type === "checkbox") { LS("ready.topics", [...ON]); draw(); } }); choose();
+}
+async function choose() {
+  const e = TESTS.find((x) => x.id === $("e").value); ON.clear(); $("own").hidden = !!e;
+  if (e) { title = `${e.title} · ${dm(e.start)}`; e.topics.forEach((t) => ON.add(t)); if (e.group && [...$("g").options].some((o) => o.value === e.group)) $("g").value = e.group; }
+  else { title = ""; (LS("ready.topics") || []).filter((t) => T[t]).forEach((t) => ON.add(t)); $("own").open = !ON.size; await SZTopics.picker($("tp"), ON); }
+  draw();
+}
+function draw() {
+  if (!ON.size) { $("out").innerHTML = '<div class="note">Жоғарыда сыныпты таңдап, тест тақырыптарын белгілеңіз.</div>'; return; }
+  const L = kids($("g").value), R = SZTools.ready(L, [...ON], CUR.SK), n = L.length || 1, w = (x) => (100 * x) / n;
+  if (!R.rows.length) { $("out").innerHTML = '<div class="note">Бұл тақырыптарда Санжолда жаттығу жоқ.</div>'; return; }
+  $("out").innerHTML = `<h2 style="margin:14px 0 4px">${esc($("g").value)}${title ? " · " + esc(title) : ""}</h2><p class="lg"><i class="g" style="margin-left:0"></i>жақсы біледі<i class="m"></i>үйреніп жүр<i class="w"></i>қиналып жүр<i class="o"></i>жаттықпаған</p>
+    ${R.rows.map((r) => `<div class="tr"><b>${esc(T[r.t] || r.t)}</b><div class="rb"><i class="g" style="width:${w(r.good)}%"></i><i class="m" style="width:${w(r.mid)}%"></i><i class="w" style="width:${w(r.weak)}%"></i><i class="o" style="width:${w(r.none)}%"></i></div><small>жақсы біледі: ${r.good} · үйреніп жүр: ${r.mid} · қиналып жүр: ${r.weak} · жаттықпаған: ${r.none}</small></div>`).join("")}
+    <div class="row noprint">${R.todo.length ? `<button class="dbtn solid" id="hw">📚 Осы тақырыптардан үй тапсырмасы (${R.todo.length} дағды)</button>` : ""}<a class="dbtn" href="pairs.html?g=${encodeURIComponent($("g").value)}">🤝 Жұптар</a><button class="dbtn" onclick="print()">🖨 Басып шығару</button></div>
+    <h2>Кімге көмек керек${R.help.length ? ` (${R.help.length})` : ""}</h2>${R.help.length ? R.help.map((k) => `<div class="kid"><b>${esc(k.name)}</b>${k.weak.length ? `<br><small>🔴 қиналып жүр: ${k.weak.map((t) => esc(T[t] || t)).join("; ")}</small>` : ""}${k.none.length ? `<br><small>⚪ жаттықпаған: ${k.none.length > 4 ? k.none.length + " тақырып" : k.none.map((t) => esc(T[t] || t)).join("; ")}</small>` : ""}</div>`).join("") : '<p>Ерекше көмек керек оқушы көрінбейді. 👍</p>'}`;
+  if ($("hw")) $("hw").onclick = () => { LS("hw.preselect", R.todo); location.href = "homework.html"; };
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

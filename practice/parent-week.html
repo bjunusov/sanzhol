@@ -22,6 +22,7 @@
   <h1>💌 Ата-анаға апталық хабарлама</h1>
   <p class="sub">Әр балаға соңғы 7 күннің қысқа дайын мәтіні. Қарап шығып, қажет болса түзетіңіз де, WhatsApp батырмасын басып ата-ананы таңдаңыз. Өздігінен ештеңе жіберілмейді.</p>
   <div class="row"><label>Топ <select id="g"></select></label><label>Көрсету <select id="f"><option value="all">Барлығы</option><option value="todo">Әлі жіберілмегендер</option><option value="quiet">Жаттықпағандар</option></select></label><span id="cnt" class="sub"></span></div>
+  <div class="row"><button class="dbtn" id="nxt" hidden></button><button class="dbtn" id="allc" hidden>📋 Барлығын көшіру (өзіңізге)</button><span id="am" class="sub" role="status"></span></div>
   <label style="font-weight:700;font-size:14px">Барлық хабарламаға қосылатын сөз (міндетті емес)<input id="note" maxlength="300" placeholder="Мысалы: Сенбіде сағат 11:00-де жиналыс болады."></label>
   <p id="lk" hidden><label style="display:inline-block;padding:10px 0"><input type="checkbox" id="link"> Баланың толық бетіне жеке сілтеме қосу</label> <span id="lm" class="sub"></span></p>
   <div id="out"></div>
@@ -64,6 +65,9 @@ addEventListener("resize", () => document.querySelectorAll(".pc textarea").forEa
 function render() {
   const G = KIDS.filter((k) => k.group === $("g").value), L = G.filter((k) => ($("f").value === "todo" ? !isSent(k.key) : $("f").value === "quiet" ? k.f.st !== "ok" : true)), un = G.filter((k) => k.noname).length;
   $("cnt").textContent = `Жіберілді: ${G.filter((k) => isSent(k.key)).length} / ${G.length}`;
+  const wait = L.filter((k) => !isSent(k.key)); $("nxt").hidden = $("allc").hidden = !L.length; $("nxt").disabled = !wait.length; $("nxt").textContent = wait.length ? `📲 Келесісіне өту (${wait.length} қалды)` : "✅ Бәрі жіберілді"; $("allc").disabled = !NAMED;
+  $("nxt").onclick = () => { const c = document.querySelector(".pc:not(.sent)"); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); const b = c.querySelector('[data-a="wa"]'); if (b) b.focus({ preventScroll: true }); } };
+  $("allc").onclick = async () => { const t = L.map((k) => `👤 ${k.name}\n${msg(k)}`).join("\n\n———\n\n"); try { await navigator.clipboard.writeText(t); } catch (e) { prompt("Көшіріңіз:", t); } $("am").textContent = `Көшірілді: ${L.length} хабарлама. Ортақ чатқа қоймаңыз: әр мәтін бір ата-анаға арналған.`; };
   $("out").innerHTML = (un ? `<div class="note2">${un} оқушының аты бұл браузерде жоқ: хабарламада «Балаңыз» деп жазылады. Аттарын <a href="account.html">Кабинетте</a> енгізуге болады.</div>` : "") +
     (L.length ? L.map((k) => { const s = isSent(k.key), c = CH[k.f.st], m = NAMED ? msg(k) : "Жүктелуде…", off = NAMED ? "" : " disabled"; return `<div class="pc${s ? " sent" : ""}" data-k="${esc(k.key)}"><h3>${esc(k.name || "—")} <span class="chip ${c[0]}">${c[1](k.f)}</span>${s ? '<span class="chip s">✓ жіберілді</span>' : ""}</h3><textarea aria-label="Хабарлама: ${esc(k.name)}"${NAMED ? "" : " readonly"}>${esc(m)}</textarea>
       <div class="bt"><button class="dbtn wa" data-a="wa"${off}>WhatsApp</button><button class="dbtn" data-a="cp"${off}>Көшіру</button>${s ? '<button class="dbtn" data-a="un">Белгіні алу</button>' : ""}${EDIT[k.key] !== undefined ? '<button class="dbtn" data-a="re">Бастапқы мәтін</button>' : ""}</div></div>`; }).join("") : '<div class="note2">Бұл сүзгіде оқушы жоқ.</div>');

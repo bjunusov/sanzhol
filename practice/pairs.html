@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — жұптар</title>
+<link rel="stylesheet" href="style.css?v=__V__">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;color:#46566a}
+  .row select,.row input[type=number]{display:block;font:inherit;font-size:16px;min-height:42px;padding:6px 34px 6px 10px;border:2px solid #cfe0f5;border-radius:10px;background-color:#fff;max-width:100%;box-sizing:border-box}
+  .dbtn{font:inherit;font-weight:700;min-height:42px;padding:8px 14px;border:2px solid #2f7de1;border-radius:10px;background:#fff;color:#1f5fb8;cursor:pointer;box-sizing:border-box;text-decoration:none;display:inline-flex;align-items:center}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.5}
+  .note{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:10px 0}.err{color:#c0392b}
+  .st{display:flex;flex-wrap:wrap;gap:6px 14px}.st label{padding:0 4px;display:flex;gap:8px;align-items:center;min-height:42px;font-weight:400;font-size:15px;color:inherit}.st input{width:20px;height:20px}
+  .prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}.pr{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px;font-size:18px;line-height:1.5;break-inside:avoid;overflow-wrap:anywhere}.pr small{display:block;font-size:13px;color:#5b6b7c;line-height:1.35}.pr b.n{color:#1f5fb8}
+  .onscreen .prs{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.onscreen .pr{font-size:28px}.onscreen .tv,.onscreen .tnav,.onscreen .top{display:none!important}.onscreen main{max-width:none}.onscreen main>.row{display:none}
+  @media print{main>.row,.noprint,.tv,.top{display:none!important}body{background:#fff}main{max-width:none;padding:0}.pr{border:1.5px solid #333}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <div class="noprint tv"><h1>🤝 Жұптар</h1><p class="sub">Топ пен тақырыпты таңдаңыз. Сайт тақырыпты жақсырақ білетін оқушыны көмек керек оқушымен бір жұпқа қояды. Экранда және қағазда тек аттар шығады: кім әлсіз екені жазылмайды.</p></div>
+  <div id="pick" class="noprint tv"></div>
+  <div id="out"></div>
+</main>
+<script src="subjects.js?v=__V__"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
+<script src="weak.js"></script>
+<script src="mistake-kinds.js"></script>
+<script src="parent-insights.js"></script>
+<script src="class-tools.js"></script>
+<script src="topics.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("sanzhol." + k)); localStorage.setItem("sanzhol." + k, JSON.stringify(v)); } catch (e) { return null; } };
+const groupsOf = () => [...new Set([...SZClass.practice(), ...SZClass.silent()].map((x) => x.group || ""))].sort((a, b) => a.localeCompare(b, "kk", { numeric: true })), kids = (g) => SZTools.students(SZClass.practice(), SZClass.silent(), g);
+const pickGroup = (G) => { const q = new URLSearchParams(location.search).get("g"), l = LS("lastgroup"); return G.includes(q) ? q : G.includes(l) ? l : G[0]; };
+let CUR, G, turn = 0, off = new Set(), notes = false;
+async function init() {
+  const data = SZClass.ready(), cur = window.SZTopics.load().catch(() => null); await data; G = groupsOf(); if (!G.length) { $("out").innerHTML = SZClass.empty(); return; }
+  CUR = await cur; if (!CUR) { $("out").innerHTML = '<div class="note">Тараулар тізімі жүктелмеді. Интернетті тексеріп, бетті қайта ашыңыз.</div>'; return; }
+  $("pick").insertAdjacentHTML("beforeend", `<div class="row"><label>Топ<select id="g">${G.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></label><label style="min-width:0">Тақырып<select id="t"></select></label></div><details><summary style="min-height:42px;display:flex;align-items:center;font-weight:700;cursor:pointer">🙋 Бүгін жоқ оқушыларды алып тастау</summary><div class="st" id="s"></div></details>`);
+  $("g").value = pickGroup(G); $("g").onchange = () => { LS("lastgroup", $("g").value); off.clear(); turn = 0; topics(); }; $("t").onchange = () => { turn = 0; draw(); }; topics();
+}
+// only topics somebody of the group has practised; first the one where the group is most divided
+function topics() {
+  const L = kids($("g").value), have = new Set(L.flatMap((x) => x.s.filter((y) => y[2] || y[1] > 0 || y[5] > 0).map((y) => y[0]))), out = []; let best = null;
+  for (const g of CUR.grades) for (const c of g.chapters) { const o = c.sections.filter((x) => CUR.SK[x[0]].some((i) => have.has(i))).map((x) => { const r = SZTools.pairs(L, CUR.SK[x[0]]), m = Math.min(r.strong, L.length - r.strong) * 100 + r.known; if (!best || m > best[1]) best = [x[0], m]; return `<option value="${esc(x[0])}">${esc(x[1])} (${r.known} оқушы)</option>`; }); if (o.length) out.push(`<optgroup label="${esc(g.grade)}-сынып · ${esc(c.title)}">${o.join("")}</optgroup>`); }
+  $("t").innerHTML = out.join(""); if (best) $("t").value = best[0];
+  $("s").innerHTML = L.map((x) => `<label><input type="checkbox" value="${esc(x.key)}" checked> ${esc(x.name)}</label>`).join(""); $("s").onchange = (e) => { e.target.checked ? off.delete(e.target.value) : off.add(e.target.value); draw(); };
+  if (!best) { $("out").innerHTML = '<div class="note">Бұл топта әзірге ешкім жаттықпаған, сондықтан жұп құрастыруға дерек жоқ.</div>'; return; } draw();
+}
+function draw() {
+  const L = kids($("g").value).filter((x) => !off.has(String(x.key))), r = SZTools.pairs(L, CUR.SK[$("t").value], turn), tn = $("t").selectedOptions[0].textContent.replace(/ \(\d+ оқушы\)$/, ""), sc = (a) => `${esc(a.name)}: ${a.v == null ? "мәлімет жоқ" : a.v + "%"}`;
+  if (L.length < 2) { $("out").innerHTML = '<div class="note">Жұпқа кемінде екі оқушы керек.</div>'; return; }
+  $("out").innerHTML = `<h2 style="margin:12px 0 4px">${esc($("g").value)} · ${esc(tn)}</h2>
+    <div class="row noprint"><button class="dbtn" id="ag">🔄 Басқа жұптар</button><button class="dbtn" id="pj">📽 Экранға</button><button class="dbtn" id="pt">🖨 Басып шығару</button><button class="dbtn tv" id="nt" aria-pressed="${notes}">${notes ? "🙈 Нәтижені жасыру" : "👁 Нәтижені көру (өзіңізге)"}</button></div>
+    ${r.strong ? "" : '<div class="note tv noprint">Бұл тақырыпты жақсы білетін оқушы әзірге жоқ. Алдымен бәріне бірге түсіндірген дұрыс.</div>'}
+    <div class="prs">${r.pairs.map((p, i) => `<div class="pr"><b class="n">${i + 1}.</b> ${p.l.map((a) => esc(a.name)).join(" + ")}${notes ? `<small class="tv noprint">${p.l.map(sc).join(" · ")}${p.help ? "<br>⚠️ Бұл жұпқа мұғалімнің көмегі керек" : ""}</small>` : ""}</div>`).join("")}</div>`;
+  $("ag").onclick = () => { turn++; draw(); }; $("pt").onclick = () => print(); $("nt").onclick = () => { notes = !notes; draw(); };
+  const pj = $("pj"), lab = () => (pj.textContent = document.body.classList.contains("onscreen") ? "✕ Экраннан шығу" : "📽 Экранға"); pj.onclick = () => { document.body.classList.toggle("onscreen"); lab(); }; lab();
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
