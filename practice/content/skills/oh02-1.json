@@ -202,9 +202,9 @@
   "W": "(o)=>{const n=Math.abs(o.n),w=Math.floor(n/o.d);return w&&n%o.d?N((o.n<0?-1:1)*(w+n%o.d),o.d):L(o)}",
   "PICK": "(r,c,S,sg)=>{const out=[S(r)];const add=(x)=>{if(out.length>3||!x||!x[1]||(!sg&&x[0]<=0)||!x[0]||x[1]>2000||Math.abs(x[0]/x[1])>100000)return;const s=S(x);if(!out.includes(s))out.push(s)};if(sg)add([-r[0],r[1]]);c.forEach((x,i)=>{if(!sg||out.length<3)add(x)});c.forEach(add);add(A(r,[1,1]));add(A(r,[1,r[1]>1?r[1]:2]));add(M(r,[2,1]));add(A(r,[2,1]));add(A(r,[3,1]));return out}",
   "r1": "B(L(q1.a),L(q1.b))",
-  "o1": "PICK(r1,[A(L(q1.a),L(q1.b)),B(W(q1.a),W(q1.b))],Fs,false)",
+  "o1": "PICK(r1,[N(q1.a.n-q1.b.n,q1.a.d+q1.b.d),A(L(q1.a),L(q1.b)),B(W(q1.a),W(q1.b))],Fs,false)",
   "a1": "Fs(r1)",
-  "e1": "Fs(L(q1.a))+' − '+Z(Fs(L(q1.b)))+' = '+Fs(B(L(q1.a),L(q1.b)))"
+  "e1": "q1.a.s+' − '+q1.b.s+' = '+Fs(B(L(q1.a),L(q1.b)))"
  },
  "variants": [
   {
