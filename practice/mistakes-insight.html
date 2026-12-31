@@ -27,7 +27,7 @@
   <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="cloud">Бұлт (мектептің барлық оқушысы)</option><option value="local">Осы браузердегі есептер</option></select></div><div><label>Топ</label><select id="grp"><option value="">Барлығы</option></select></div></div>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -79,13 +79,14 @@ function draw() {
   ${A.gaps.length ? `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th><th>Қате</th><th>Түсіндірмесіз %</th></tr>${A.gaps.slice(0, 15).map((s) => `<tr><td class="n">${tl(s.id)}</td><td>${s.w}</td><td>${s.unexplained}%</td></tr>`).join("")}</table></div><div class="row"><button class="dbtn" id="ex">⬇ Тізім (ID) мазмұн чатына</button></div><p class="sub">Файлда тек дағды кодтары мен сандар бар.</p>` : '<div class="note">Табылмады.</div>'}`;
   const ex = $("ex"); if (ex) ex.onclick = () => { const out = { at: new Date().toISOString().slice(0, 10), group: g, gaps: A.gaps.map((s) => [s.id, s.w, s.unexplained]), top: A.top.slice(0, 15).map((s) => [s.id, s.w, s.a]) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = "mistakes-skill-ids.json"; a.click(); };
 }
+let titles = null, turn = 0; // big file: the numbers do not wait for it, the names of skills are added when it arrives
 async function load() {
+  const my = ++turn; titles ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => { titles = null; });
   $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   try { RECS = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
   const gs = [...new Set(RECS.map((r) => r.group).filter(Boolean))].sort(), cur = $("grp").value;
   $("grp").innerHTML = '<option value="">Барлығы</option>' + gs.map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
-  draw();
+  draw(); if (titles) titles.then(() => my === turn && draw());
 }
 $("src").onchange = load; $("grp").onchange = draw; load();
 </script>

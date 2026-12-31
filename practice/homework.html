@@ -49,7 +49,7 @@
     <div id="out"></div>
   </section>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="weak.js"></script>
 <script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
@@ -57,14 +57,13 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const code = (id) => id.replace("-", ".").toUpperCase();
-const V = Math.floor(Date.now() / 3600000);
-const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const V = window.SANZHOL_V; // version id, set by subjects.js
+const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {};
 const READY = (async () => {
   addScript("preview.js");
-  const index = await loadJSON(SZ.p("index.json") + ""); CUR = await loadJSON(SZ.p("curriculum.json") + "");
-  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  const [index, cur, { map }] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))); CUR = cur;
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => TT[i]).filter(Boolean);
@@ -145,9 +144,9 @@ async function autoBox(G, list, reps) {
 }
 async function cloudBox() {
   const box = $("cloudbox"); if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
-  let ov, list, reps = []; try { [ov, list] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); } catch (e) { return; }
+  const late = AuthAPI.rpc("acct_reports").catch(() => []); let ov, list, reps = []; try { [ov, list] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); } catch (e) { return; }
   if (!ov) return; const role = ov.me.role, G = ov.groups || [], can = role === "admin" || role === "teacher";
-  try { reps = (await AuthAPI.rpc("acct_reports")) || []; } catch (e) {}
+  reps = (await late) || [];
   const stOf = (a) => SZHw.statuses(a, (G.find((g) => g.id === a.group_id) || {}).students, reps);
   const rows = (list || []).filter((a) => !a.archived).map((a) => { const g = a.group, L = stOf(a), dn = L.filter((x) => x.st === "done").length, late = a.due < isoToday();
     return `<div class="box" style="background:#fff;border:2px solid ${late ? "#f0c36d" : "#dde5ee"};border-radius:14px;padding:8px 14px;margin:8px 0"><b>${esc(a.title)}</b> <small>👥 ${esc(g)} · ⏰ ${fdate(a.due)}${late ? " (мерзімі өтті)" : ""} · ${a.skills.length} дағды</small><div>✅ бітірді: <b>${dn}</b> / ${L.length} оқушы</div>${L.length > dn ? `<button class="dbtn" data-see="${a.id}">👀 Кім бітірмеді? (${L.length - dn})</button> ` : L.length ? "🎉 Бәрі бітірді! " : ""}${can && a.mine ? `<button class="dbtn" data-end="${a.id}">🗄 Мұрағатқа</button>` : ""}${openHw.has(a.id) && L.length > dn ? whoHtml(a, L, can) : ""}</div>`; }).join("");

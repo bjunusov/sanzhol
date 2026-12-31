@@ -75,7 +75,7 @@
   </div>
   <p class="note">💡 Деректер екі жолмен келеді: оқушылар карточкамен кірсе — бұлттан («Кабинет»), әйтпесе — оқушы кодтарын «Нәтижелер» бетіне қойсаңыз.</p>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -95,7 +95,7 @@ async function rows() { // newest report per student from the cloud (if signed i
 }
 async function init() {
   $("mas").innerHTML = SanzholMascot.svg("happy");
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const titles = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}); // big file: the numbers do not wait for it
   const { out, src } = await rows();
   if (!out.length) { $("say").textContent = "Әзірге деректер жоқ. Төмендегі беттер деректер келгенде толады: оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін."; $("mas").innerHTML = SanzholMascot.svg("think"); return; }
   $("src").textContent = "Дерек көзі: " + src.join(" + ");
@@ -114,7 +114,8 @@ async function init() {
   if (age > 7) $("stale").innerHTML = `<div class="stale">⏰ Соңғы есеп ${age} күн бұрын. Жаңа деректер үшін оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін.</div>`;
   $("today").innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
     <div class="note"><b>⚠️ Бүгінгі назар</b>${att.length ? att.slice(0, 6).map((r) => `<div class="att"><span>${esc(r.name)} · ${esc(r.group || "—")}</span><small>${idle(r)} күн жаттықпаған</small></div>`).join("") + (att.length > 6 ? `<div class="att"><span><a href="early-warning.html">…барлығы (${att.length}) →</a></span></div>` : "") : "<div class='att'><span>🎉 Бәрі жақында жаттыққан.</span></div>"}</div>
-    <div class="note"><b>🏆 Топтар (игерілген дағды, орта)</b>${gs.map(([g, v], i) => `<div class="att"><span>${i + 1}. ${esc(g)}</span><small style="color:#1d6b3a">${v.toFixed(1)}</small></div>`).join("")}${hardest ? `<div class="att"><span>🎯 ${esc(TITLE[hardest[0]] || code(hardest[0]))}</span><small>${hardest[1]} оқушы</small></div>` : ""}</div></div>`;
+    <div class="note"><b>🏆 Топтар (игерілген дағды, орта)</b>${gs.map(([g, v], i) => `<div class="att"><span>${i + 1}. ${esc(g)}</span><small style="color:#1d6b3a">${v.toFixed(1)}</small></div>`).join("")}${hardest ? `<div class="att"><span>🎯 <span id="hardt">${esc(TITLE[hardest[0]] || code(hardest[0]))}</span></span><small>${hardest[1]} оқушы</small></div>` : ""}</div></div>`;
+  if (hardest) titles.then(() => { if (TITLE[hardest[0]]) $("hardt").textContent = TITLE[hardest[0]]; });
 }
 init();
 </script>
