@@ -8,16 +8,16 @@
 <style>
   html,body{overflow-x:hidden}
   main{max-width:1000px;margin:0 auto;padding:16px}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #dfe6ee;border-radius:10px;max-width:100%}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
-  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  .scroll{overflow:auto;border:1px solid #dfe6ee;border-radius:14px;background:#fff;margin:8px 0}
   table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
   .bar{display:inline-block;height:12px;border-radius:6px;background:#e0663a;vertical-align:middle}
-  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px;margin:8px 0}.card b.t{display:block}
+  .card{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:10px 14px;margin:8px 0}.card b.t{display:block}
   .dbtn.on,.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.6;cursor:default}
-  .mk{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 14px;margin:10px 0}.mk>b{display:block;font-size:18px;line-height:1.3}.mk .cnt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.mk .cnt span{background:#fdeee8;color:#9a3412;border-radius:20px;padding:3px 10px;font-size:14px;font-weight:700}
+  .mk{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 14px;margin:10px 0}.mk>b{display:block;font-size:18px;line-height:1.3}.mk .cnt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.mk .cnt span{background:#fdeee8;color:#9a3412;border-radius:20px;padding:3px 10px;font-size:14px;font-weight:700}
   .mk ul{margin:6px 0 8px;padding-left:18px;font-size:14px}.mk li{margin:3px 0}.mk .row{margin:6px 0 0;align-items:center}.mk .say{font-size:14px;margin:6px 0 0}
   @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
 </style>
@@ -79,7 +79,7 @@ function topBox(recs, g) {
     const run = one && GR.hw.find((a) => !a.archived && a.group_id === one.id && a.due >= T && ids.every((id) => (a.skills || []).includes(id)));
     if (one && SENT[one.id + l.key]) return `<p class="say" style="color:#1d6b3a"><b>✅ «${esc(g)}» тобына жіберілді.</b> Оқушылар басты беттен көреді. <a href="homework.html#cloudbox">Кім орындады?</a></p>`;
     if (run) return `<p class="say">⏳ Бұл дағдыларға үй тапсырмасы берілген (мерзімі ${dm(run.due)}). <a href="homework.html#cloudbox">Кім орындады?</a></p>`;
-    return `<div class="row">${one ? `<button class="dbtn solid" data-send="${i}">📚 «${esc(g)}» тобына үй тапсырмасын беру</button><button class="dbtn" data-pre="${i}">✏️ Өзгертіп беру</button>` : `<button class="dbtn solid" data-pre="${i}">📚 Үй тапсырмасын беру</button>`}</div><p class="say" data-say="${i}" style="color:#c0392b"></p>`;
+    return `<div class="row">${one ? `<button class="dbtn solid" data-send="${i}">📚 «${esc(g)}» тобына үй тапсырмасын беру</button><button class="dbtn" data-pre="${i}">✏️ Өзгертіп беру</button>` : `<button class="dbtn solid" data-pre="${i}">📚 Үй тапсырмасын беру</button>`}</div><p class="say" data-say="${i}" style="color:#b3261e"></p>`;
   };
   return { lines, one, html: `<h2>🎯 Топтың басты қателері</h2><div class="row"><button class="dbtn${all ? "" : " on"}" data-per="w">Соңғы 7 күн</button><button class="dbtn${all ? " on" : ""}" data-per="all">Барлық уақыт</button></div>
     <p class="sub">${what}${K.wrong ? ` Барлығы ${K.wrong} қате, себебі анықталғаны: ${K.known}.` : ""}</p>
