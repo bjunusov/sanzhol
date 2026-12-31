@@ -23,6 +23,7 @@
   <p><a class="lk" href="parent-week.html">💌 Апталық дайын хабарлама жіберу →</a> · <a class="lk" href="parent-letter.html">✉️ Ата-анаға хат басып шығару →</a></p>
   <div class="note">🔒 Сілтемені білген адам ғана көреді. Біреуге қате жіберілсе — «Жаңарту» батырмасын басыңыз: ескі сілтеме жұмыс істемейді, жаңасын қайта жібересіз.</div>
   <div class="row"><label>Топ <select id="g"></select></label><label>Апталық мақсат, мин <input id="w" type="number" value="45" min="10" max="300" style="width:90px"></label><button class="s p" id="all">📋 Барлық хабарламаны көшіру</button><span id="cm" class="sub"></span></div>
+  <div class="row" id="sr" hidden><b id="sn"></b><label style="display:flex;gap:8px;align-items:center;min-height:42px"><input type="checkbox" id="sf" style="width:20px;height:20px"> Соңғы 7 күнде ашпағандар ғана</label></div>
   <div id="out"></div>
 </main>
 <script src="subjects.js?v=__V__"></script>
@@ -32,21 +33,25 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const names = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
-let L = [];
+let L = [], SEEN = null; // who opened: { since, by: { student id: { last, week } } }, only dates (db/027)
+const dm = (d) => d.slice(8, 10) + "." + d.slice(5, 7), seenTx = (s) => { if (!SEEN) return ""; const x = SEEN.by[s.id]; return x ? `👁 соңғы рет ${dm(x.last)}${x.week ? ` · соңғы 7 күнде ${x.week} күн` : ""}` : "⚪ әлі ашылмаған"; };
 const nm = (s) => names()[s.id] || "Оқушы №" + s.num;
 const link = (s) => new URL("parent.html", location.href).href.split("#")[0] + "#t=" + s.token + "&n=" + encodeURIComponent(nm(s)) + "&g=" + encodeURIComponent(s.group) + "&w=" + (+$("w").value || 45);
 const msg = (s) => `Сәлеметсіз бе! ${nm(s)} туралы Санжол есебі. Бет әр ашқанда жаңарады:\n${link(s)}\n(Қаласаңыз аккаунт жасап, осы сілтемені сонда қосыңыз: ${new URL("parent.html", location.href).href.split("#")[0]}#me)`;
-const cur = () => L.filter((s) => $("g").value === "*" || s.group === $("g").value);
+const inG = () => L.filter((s) => $("g").value === "*" || s.group === $("g").value), cur = () => inG().filter((s) => !SEEN || !$("sf").checked || !(SEEN.by[s.id] || {}).week);
 async function load() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
   try { L = await AuthAPI.rpc("acct_parent_links"); } catch (e) { $("out").innerHTML = `<div class="note">${esc(AuthAPI.why(e))}</div>`; return; }
+  try { const r = await AuthAPI.rpc("acct_parent_seen"); SEEN = { since: r.since, by: Object.fromEntries(r.rows.map((x) => [x.id, x])) }; $("sr").hidden = false; $("sf").onchange = render; } catch (e) { /* db/027 not installed yet: the page works as before */ }
   const gs = [...new Set(L.map((s) => s.group))];
   $("g").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
   $("g").onchange = $("w").onchange = render; render();
 }
 function render() {
-  const C = cur(); if (!C.length) { $("out").innerHTML = '<div class="note">Оқушы жоқ. «Кабинет» бетінде топ пен оқушыларды қосыңыз.</div>'; return; }
-  $("out").innerHTML = C.map((s) => `<div class="card2"><b>${esc(nm(s))}</b><small>${esc(s.group)}</small><span class="bt"><button class="s p" data-c="${s.id}">Көшіру</button><button class="s" data-o="${s.id}">Ашу</button><button class="s d" data-r="${s.id}">Жаңарту</button></span></div>`).join("");
+  if (SEEN) { const g = inG(), n = g.filter((s) => (SEEN.by[s.id] || {}).week).length; $("sn").textContent = `👁 Соңғы 7 күнде ашылған беттер: ${n} / ${g.length} (есеп ${dm(SEEN.since)} күні басталды)`; }
+  const C = cur(); if (!C.length && inG().length) { $("out").innerHTML = '<div class="note">Соңғы 7 күнде барлық бет ашылды. 👍</div>'; return; }
+  if (!C.length) { $("out").innerHTML = '<div class="note">Оқушы жоқ. «Кабинет» бетінде топ пен оқушыларды қосыңыз.</div>'; return; }
+  $("out").innerHTML = C.map((s) => `<div class="card2"><b>${esc(nm(s))}</b><small>${esc(s.group)}${SEEN ? " · " + seenTx(s) : ""}</small><span class="bt"><button class="s p" data-c="${s.id}">Көшіру</button><button class="s" data-o="${s.id}">Ашу</button><button class="s d" data-r="${s.id}">Жаңарту</button></span></div>`).join("");
 }
 async function copyText(t, ok) { try { await navigator.clipboard.writeText(t); $("cm").textContent = ok; } catch (e) { prompt("Көшіріңіз:", t); } }
 document.addEventListener("click", async (e) => {

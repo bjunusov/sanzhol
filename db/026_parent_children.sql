@@ -1,4 +1,5 @@
 -- Санжол: parents with several children (run after 025; safe to run again).
+-- NOT NEEDED if 027_parent_analytics.sql is run: 027 contains all of this.
 -- 1) a parent can remove ONE child from the account (only the link is removed: the child's results and the consent record stay; the teacher's link can add the child again)
 -- 2) announcements and calendar entries say which of the parent's own children they are for ("kids" = ids of the linked children)
 

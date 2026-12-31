@@ -16,6 +16,8 @@
   .ev .dt{min-width:64px;text-align:center;font-weight:800;line-height:1.1}.ev .dt small{display:block;font-weight:600;color:#5b6b7c;font-size:12px}
   .ev h4{margin:0;font-size:16px}.ev p{margin:2px 0;font-size:14px;color:#46566a}.ev small.g{color:#5b6b7c}
   .k-test{border-left-color:#e0a800}.k-olympiad{border-left-color:#8a4fd8}.k-exam{border-left-color:#e5534b}.k-holiday{border-left-color:#2fa35b}.k-deadline{border-left-color:#e5534b}
+  .dbtn{min-height:42px;box-sizing:border-box}.ev{flex-wrap:wrap}.ev .tx{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.ev>.tp{flex-basis:100%;margin:0}
+  .tp{margin:10px 0}.tp summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:pointer}.tp details{margin-left:8px}.tp label.t{display:flex;gap:8px;align-items:center;min-height:42px;font-size:15px}.tp label.t input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
@@ -27,6 +29,9 @@
 </main>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="weak.js"></script>
+<script src="mistake-kinds.js"></script>
+<script src="parent-insights.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -38,6 +43,19 @@ const today = () => new Date().toISOString().slice(0, 10);
 const byMonth = (E) => { const M = {}; for (const e of E) (M[e.start.slice(0, 7)] ||= []).push(e); return Object.entries(M).sort(); };
 const nextDay = (d) => new Date(new Date(d + "T00:00:00Z").getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
 const ics = (E) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanzhol//kk", ...E.flatMap((e) => ["BEGIN:VEVENT", `UID:${e.id}@sanzhol`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${e.start.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${nextDay(e.end || e.start)}`, `SUMMARY:${(KINDS[e.kind] || "").split(" ")[0]} ${e.title.replace(/[,;\n]/g, " ")}`, e.note ? `DESCRIPTION:${e.note.replace(/[,;\n]/g, " ")}` : "", "END:VEVENT"].filter(Boolean)), "END:VCALENDAR"].join("\r\n");
+// ---- topics of a test: sections of the curriculum, so that parents can see how ready their child is (db/027)
+const TESTS = ["test", "exam", "olympiad"]; let CUR; const curriculum = () => (CUR ||= Promise.all(["curriculum", "curriculum-map"].map((f) => fetch(`content/${f}.json?v=__V__`).then((r) => r.json()))).then(([cur, { map }]) => { // only sections with exercises: the others could not show any readiness
+  const { SK } = SZParent.sections(cur, map); return { grades: cur.grades.map((g) => ({ ...g, chapters: g.chapters.map((c) => ({ ...c, sections: c.sections.filter((x) => (SK[x[0]] || []).length) })).filter((c) => c.sections.length) })).filter((g) => g.chapters.length) }; }));
+let TT = null; const titles = async () => (TT ||= Object.fromEntries((await curriculum()).grades.flatMap((g) => g.chapters.flatMap((c) => c.sections.map((x) => [x[0], x[1]])))));
+async function picker(box, on) { // on = Set of chosen section ids, changed in place
+  box.innerHTML = '<p class="sub">Жүктелуде…</p>'; let cur; try { cur = await curriculum(); } catch (e) { CUR = null; box.innerHTML = '<p class="err">Тараулар тізімі жүктелмеді. Интернетті тексеріңіз.</p>'; return; }
+  let gr = +localStorage.getItem("sanzhol.cal.grade") || 6; const f = cur.grades.find((g) => g.chapters.some((c) => c.sections.some((x) => on.has(x[0])))); if (f) gr = f.grade; if (!cur.grades.some((g) => g.grade === gr)) gr = cur.grades[0].grade;
+  box.innerHTML = `<label>Сынып: <select data-gr>${cur.grades.map((g) => `<option value="${g.grade}"${g.grade === gr ? " selected" : ""}>${g.grade}-сынып</option>`).join("")}</select></label> <span class="sub" data-n></span><div data-l></div>`;
+  const n = () => (box.querySelector("[data-n]").textContent = on.size ? `Таңдалды: ${on.size}` : ""), list = () => { const g = cur.grades.find((x) => x.grade === gr); box.querySelector("[data-l]").innerHTML = g.chapters.map((c) => `<details${c.sections.some((x) => on.has(x[0])) ? " open" : ""}><summary>${esc(c.title)}</summary>${c.sections.map((x) => `<label class="t"><input type="checkbox" value="${esc(x[0])}"${on.has(x[0]) ? " checked" : ""}> ${esc(x[1])}</label>`).join("")}</details>`).join(""); };
+  box.querySelector("[data-gr]").onchange = (e) => { gr = +e.target.value; localStorage.setItem("sanzhol.cal.grade", gr); list(); };
+  box.querySelector("[data-l]").onchange = (e) => { if (e.target.checked && on.size >= 20) { e.target.checked = false; return alert("Бір тестке 20 тақырыптан артық қоспаңыз."); } e.target.checked ? on.add(e.target.value) : on.delete(e.target.value); n(); };
+  list(); n();
+}
 async function start() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { OUT.innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }
   let ov, E; try { [ov, E] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_cal_list")]); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
@@ -48,10 +66,17 @@ async function start() {
     <div class="row"><label>Күні: <input id="d1" type="date" value="${t0}" min="${t0}"></label><label>Аяқталуы (міндетті емес): <input id="d2" type="date" min="${t0}"></label></div>
     <div class="row"><input id="ti" placeholder="Атауы (мыс. Пропорция тесті)" maxlength="80" style="width:100%"></div>
     <div class="row"><input id="nt" placeholder="Ескертпе (міндетті емес)" maxlength="300" style="width:100%"></div>
+    <details class="tp" id="tpd"><summary>📚 Тест тақырыптары (міндетті емес)</summary><p class="sub">Тақырыптарды белгілесеңіз, ата-ана баласының осы тестке дайындығын көреді.</p><div id="tp"></div></details>
     <div class="row"><button class="dbtn solid" id="go">Қосу</button><button class="dbtn" id="ic">⬇ ICS (телефонға)</button></div><p id="m"></p></div>` : '<div class="note">👁 Директор аккаунты күнтізбені тек көреді.</div>'}
-  ${(E || []).length ? byMonth(E).map(([m, l]) => `<h3 class="mh">${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}</h3>${l.map((e) => `<div class="ev k-${e.kind} ${(e.end || e.start) < t0 ? "past" : ""}"><div class="dt">${+e.start.slice(8)}${e.end && e.end !== e.start ? "–" + +e.end.slice(8) : ""}<small>${(KINDS[e.kind] || "").split(" ")[0]}</small></div><div style="flex:1"><h4>${esc(e.title)}</h4>${e.note ? `<p>${esc(e.note)}</p>` : ""}<small class="g">${e.group ? "👥 " + esc(e.group) : "🏫 бүкіл мектеп"}</small></div>${can && (e.mine || role === "admin") ? `<button class="dbtn sm" data-d="${e.id}">Өшіру</button>` : ""}</div>`).join("")}`).join("") : '<p class="sub">Әзірге оқиға жоқ.</p>'}`;
+  ${(E || []).length ? byMonth(E).map(([m, l]) => `<h3 class="mh">${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}</h3>${l.map((e) => `<div class="ev k-${e.kind} ${(e.end || e.start) < t0 ? "past" : ""}"><div class="dt">${+e.start.slice(8)}${e.end && e.end !== e.start ? "–" + +e.end.slice(8) : ""}<small>${(KINDS[e.kind] || "").split(" ")[0]}</small></div><div class="tx"><h4>${esc(e.title)}</h4>${e.note ? `<p>${esc(e.note)}</p>` : ""}<small class="g">${e.group ? "👥 " + esc(e.group) : "🏫 бүкіл мектеп"}</small>${(e.topics || []).length ? `<p data-tt="${esc(e.topics.join(" "))}">📚 …</p>` : ""}</div>${can && (e.mine || role === "admin") ? `${e.topics && TESTS.includes(e.kind) && (e.end || e.start) >= t0 ? `<button class="dbtn sm" data-t="${e.id}">📚 Тақырыптар</button>` : ""}<button class="dbtn sm" data-d="${e.id}">Өшіру</button><div class="tp" data-tb="${e.id}"></div>` : ""}</div>`).join("")}`).join("") : '<p class="sub">Әзірге оқиға жоқ.</p>'}`;
+  const NEW = new Set();
+  if ($("tpd")) { const show = () => ($("tpd").hidden = !TESTS.includes($("kd").value)); $("kd").onchange = show; show(); $("tpd").ontoggle = () => { if ($("tpd").open && !$("tp").children.length) picker($("tp"), NEW); }; }
+  const tts = OUT.querySelectorAll("[data-tt]"); if (tts.length) titles().then((T) => tts.forEach((p) => (p.textContent = "📚 " + p.dataset.tt.split(" ").map((x) => T[x] || x).join("; ")))).catch(() => { CUR = null; });
+  OUT.querySelectorAll("[data-t]").forEach((b) => (b.onclick = async () => { const box = OUT.querySelector(`[data-tb="${b.dataset.t}"]`), on = new Set((E.find((e) => e.id === b.dataset.t) || {}).topics || []); if (box.children.length) { box.innerHTML = ""; return; }
+    const l = document.createElement("div"), s = document.createElement("button"), er = document.createElement("p"); er.className = "err"; s.className = "dbtn solid"; s.textContent = "Сақтау"; box.append(l, s, er); await picker(l, on);
+    s.onclick = async () => { s.disabled = true; try { await AuthAPI.rpc("acct_cal_topics", { p_id: b.dataset.t, p_topics: [...on] }); await start(); } catch (e) { s.disabled = false; er.textContent = AuthAPI.why(e); } }; }));
   if ($("go")) { $("go").onclick = async () => { const ti = $("ti").value.trim(); if (!ti) return msg("Атауын жазыңыз.", true); if (!$("d1").value) return msg("Күнін таңдаңыз.", true);
-      try { await AuthAPI.rpc("acct_cal_add", { p_group: $("to").value || null, p_title: ti, p_kind: $("kd").value, p_start: $("d1").value, p_end: $("d2").value || null, p_note: $("nt").value }); await start(); msg("Қосылды ✅"); } catch (e) { msg(/bad date/.test(e.message) ? "Күні дұрыс емес." : /bad end/.test(e.message) ? "Аяқталу күні дұрыс емес." : e.message, true); } };
+      let bad = ""; try { const r = await AuthAPI.rpc("acct_cal_add", { p_group: $("to").value || null, p_title: ti, p_kind: $("kd").value, p_start: $("d1").value, p_end: $("d2").value || null, p_note: $("nt").value }); if (NEW.size && TESTS.includes($("kd").value)) try { await AuthAPI.rpc("acct_cal_topics", { p_id: r.id, p_topics: [...NEW] }); } catch (e) { bad = AuthAPI.why(e); } await start(); msg(bad ? "Оқиға қосылды, бірақ тақырыптары сақталмады: " + bad : "Қосылды ✅", !!bad); } catch (e) { msg(/bad date/.test(e.message) ? "Күні дұрыс емес." : /bad end/.test(e.message) ? "Аяқталу күні дұрыс емес." : e.message, true); } };
     $("ic").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics((E || []).filter((e) => (e.end || e.start) >= t0))], { type: "text/calendar" })); a.download = "sanzhol-kuntizbe.ics"; a.click(); }; }
   OUT.querySelectorAll("[data-d]").forEach((b) => (b.onclick = async () => { if (!confirm("Оқиғаны өшіру керек пе?")) return; try { await AuthAPI.rpc("acct_cal_delete", { p_id: b.dataset.d }); start(); } catch (e) { alert(e.message); } }));
 }
