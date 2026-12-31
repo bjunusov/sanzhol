@@ -32,7 +32,16 @@
   const LANG = (sid) => /^kz/.test(sid || ""); // Kazakh language skills: "таңба", "орны" mean other things there, so nothing is grouped
   const clean = (t) => String(t || "").replace(/<[^>]*>/g, "").replace(/[0-9]+([.,][0-9]+)?/g, "#").replace(/\s+/g, " ").trim(); // the same cleaning as mkTag in app.js
   // hint text -> kind id, or "" when no rule fits
-  function kindOf(text, sid) { if (LANG(sid)) return ""; const t = clean(text).toLowerCase(), k = t && KINDS.find((x) => x.re.test(t)); return k ? k.id : ""; }
+  // wider rules for the hints written skill by skill; tried only when no rule above fits
+  const MORE = [
+    ["units", /(сағат|минут|секунд|тәулік|апта|метр|грамм|\d (км|м|см|мм|кг|г|т|л|ц|га)(-ді|-ны|-да|-де)?)\S* .{0,24}деп алдың/],
+    ["swap", /ауыстырып (ал|жаз)|шатастыр|керісінше|кері (бөл|жаз)|аударылып|екеуінің орнын/],
+    ["op", /(қос|азайт|шегер|көбейт|бөл)[а-яәіңғүұқөһ]*(дың|дің|тың|тің)(:|,|\.| )|(азайтпай|қоспай|шегермей|көбейтпей|бөлмей),|орташасын алдың|жай ортасын/],
+    ["unfinished", /ұмыт|ескермедің|санамадың|(алма|есептеме|қоспа|бөлме|азайтпа|көбейтпе|шегерме)дың|(алме|есептеме|бөлме|көбейтпе|шегерме)дің|тек .{0,60}(таптың|алдың|есептедің|санадың)|қалып қой|тағы бір қадам/],
+    ["other", /^бұл( |—|–|-).{0,80}(:|,|\.)|таптың/],
+    ["calc", /артық (сана|ал|шық)|кем (сана|шық)|екі рет (сана|қос)|қайта сана|тексер/],
+  ];
+  function kindOf(text, sid) { if (LANG(sid)) return ""; const t = clean(text).toLowerCase(), k = t && KINDS.find((x) => x.re.test(t)); if (k) return k.id; const m = t && MORE.find((x) => x[1].test(t)); return m ? m[0] : ""; }
   // hint text -> what is counted: the kind id, "~short text" for an unknown text, "?" when there was no hint at all
   const keyOf = (text, sid) => kindOf(text, sid) || (clean(text) ? "~" + clean(text).slice(0, 60) : "?");
   const nameOf = (key) => (BY[key] ? BY[key].name : key[0] === "~" ? key.slice(1).replace(/#/g, "…") + (key.length > 60 && !/[.!?]$/.test(key) ? "…" : "") : "");
