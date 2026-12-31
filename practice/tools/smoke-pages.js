@@ -85,7 +85,7 @@ const SHOT = process.env.SMOKE_SHOT || "", WIDE = !!process.env.SMOKE_WIDE, PHON
 
 // runs inside the page: what is hard to use with a finger or hard to read
 function phoneLook(W) {
-  const out = {}, seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== "hidden" && +c.opacity > 0.05; };
+  const out = {}, seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && (!e.checkVisibility || e.checkVisibility()) && c.visibility !== "hidden" && +c.opacity > 0.05; };
   const add = (k, e, v) => { const t = (e.innerText || e.placeholder || e.getAttribute("aria-label") || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 28); (out[k] = out[k] || []).push((e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : e.tagName.toLowerCase()) + " «" + t + "» " + v); };
   for (const e of document.querySelectorAll("button, a, select, input, summary, [role=button]")) { if (!seen(e) || e.closest("p, li, td p, .hint, .note") && e.tagName === "A") continue; const r = e.getBoundingClientRect(); if (e.type === "checkbox" || e.type === "radio") { const l = e.closest("label"); if (l && l.getBoundingClientRect().height >= 28) continue; }
     if (r.height < 30 || r.width < 26) add("tap", e, Math.round(r.width) + "x" + Math.round(r.height)); }
