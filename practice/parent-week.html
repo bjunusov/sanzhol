@@ -38,19 +38,19 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const today = new Date().toISOString().slice(0, 10), W = window.SZParentWeek, TITLE = {}, EDIT = {}; // EDIT: texts the teacher has changed, kept while the page is open
-let KIDS = [], TOK = null;
+let KIDS = [], TOK = null, NAMED = false; // NAMED: the names of skills are here (a big file). The list is shown before that, the messages after: a message without the names must not be sent
 const sent = () => get("sanzhol.pmsg", {}), isSent = (k) => W.wasSent(sent()[k], today);
 async function init() {
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}).then(() => { NAMED = true; });
   await SZClass.ready(); const by = {}; for (const r of SZClass.practice()) (by[r.key] ||= []).push(r);
   const A = SZClass.assign(), daily = SZClass.cloud();
   KIDS = [...Object.values(by).map((h) => ({ h, x: h.reduce((a, b) => (b.date >= a.date ? b : a)) })), ...SZClass.silent().map((x) => ({ h: [], x }))]
-    .map(({ h, x }) => ({ key: x.key, name: x.name, noname: !!x.noname, group: x.group || "", f: W.facts(h, { hw: A.filter((a) => (a.g || "") === (x.group || "")), today, title: (id) => TITLE[id] || "", daily, silent: x.silent, claimed: x.claimed !== false }) })).sort((a, b) => a.name.localeCompare(b.name, "kk", { numeric: true }));
+    .map(({ h, x }) => ({ key: x.key, name: x.name, noname: !!x.noname, group: x.group || "", mk: () => W.facts(h, { hw: A.filter((a) => (a.g || "") === (x.group || "")), today, title: (id) => TITLE[id] || "", daily, silent: x.silent, claimed: x.claimed !== false }) })).map((k) => ({ ...k, f: k.mk() })).sort((a, b) => a.name.localeCompare(b.name, "kk", { numeric: true }));
   if (!KIDS.length) { $("out").innerHTML = SZClass.empty(); return; }
   const gs = [...new Set(KIDS.map((k) => k.group))].sort(), q = new URLSearchParams(location.search).get("g");
   $("g").innerHTML = gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); if (gs.includes(q)) $("g").value = q;
   $("lk").hidden = !daily; $("note").value = get("sanzhol.pmsg.note", "");
-  $("g").onchange = $("f").onchange = render; $("note").oninput = () => { put("sanzhol.pmsg.note", $("note").value); render(); }; $("link").onchange = links; render();
+  $("g").onchange = $("f").onchange = render; $("note").oninput = () => { put("sanzhol.pmsg.note", $("note").value); render(); }; $("link").onchange = links; render(); if (!NAMED) names.then(() => { for (const k of KIDS) k.f = k.mk(); render(); });
 }
 async function links() {
   if ($("link").checked && !TOK) { $("lm").textContent = "Жүктелуде…"; try { TOK = Object.fromEntries((await AuthAPI.rpc("acct_parent_links")).map((s) => [s.id, s])); $("lm").textContent = ""; } catch (e) { $("link").checked = false; $("lm").textContent = /not allowed/.test(e.message) ? "Сілтемені топтың мұғалімі ғана қоса алады." : AuthAPI.why(e); } }
@@ -65,8 +65,8 @@ function render() {
   const G = KIDS.filter((k) => k.group === $("g").value), L = G.filter((k) => ($("f").value === "todo" ? !isSent(k.key) : $("f").value === "quiet" ? k.f.st !== "ok" : true)), un = G.filter((k) => k.noname).length;
   $("cnt").textContent = `Жіберілді: ${G.filter((k) => isSent(k.key)).length} / ${G.length}`;
   $("out").innerHTML = (un ? `<div class="note2">${un} оқушының аты бұл браузерде жоқ: хабарламада «Балаңыз» деп жазылады. Аттарын <a href="account.html">Кабинетте</a> енгізуге болады.</div>` : "") +
-    (L.length ? L.map((k) => { const s = isSent(k.key), c = CH[k.f.st], m = msg(k); return `<div class="pc${s ? " sent" : ""}" data-k="${esc(k.key)}"><h3>${esc(k.name || "—")} <span class="chip ${c[0]}">${c[1](k.f)}</span>${s ? '<span class="chip s">✓ жіберілді</span>' : ""}</h3><textarea aria-label="Хабарлама: ${esc(k.name)}">${esc(m)}</textarea>
-      <div class="bt"><button class="dbtn wa" data-a="wa">WhatsApp</button><button class="dbtn" data-a="cp">Көшіру</button>${s ? '<button class="dbtn" data-a="un">Белгіні алу</button>' : ""}${EDIT[k.key] !== undefined ? '<button class="dbtn" data-a="re">Бастапқы мәтін</button>' : ""}</div></div>`; }).join("") : '<div class="note2">Бұл сүзгіде оқушы жоқ.</div>');
+    (L.length ? L.map((k) => { const s = isSent(k.key), c = CH[k.f.st], m = NAMED ? msg(k) : "Жүктелуде…", off = NAMED ? "" : " disabled"; return `<div class="pc${s ? " sent" : ""}" data-k="${esc(k.key)}"><h3>${esc(k.name || "—")} <span class="chip ${c[0]}">${c[1](k.f)}</span>${s ? '<span class="chip s">✓ жіберілді</span>' : ""}</h3><textarea aria-label="Хабарлама: ${esc(k.name)}"${NAMED ? "" : " readonly"}>${esc(m)}</textarea>
+      <div class="bt"><button class="dbtn wa" data-a="wa"${off}>WhatsApp</button><button class="dbtn" data-a="cp"${off}>Көшіру</button>${s ? '<button class="dbtn" data-a="un">Белгіні алу</button>' : ""}${EDIT[k.key] !== undefined ? '<button class="dbtn" data-a="re">Бастапқы мәтін</button>' : ""}</div></div>`; }).join("") : '<div class="note2">Бұл сүзгіде оқушы жоқ.</div>');
   document.querySelectorAll(".pc textarea").forEach(fit);
 }
 $("out").addEventListener("input", (e) => { const c = e.target.closest("[data-k]"); if (c) { EDIT[c.dataset.k] = e.target.value; fit(e.target); } });

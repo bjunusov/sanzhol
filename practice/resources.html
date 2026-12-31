@@ -29,7 +29,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => Math.round(x), DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY);
-const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const loadJSON = async (p) => (await fetch(p + "?v=" + (window.SANZHOL_V || ""))).json();
 // ---- pure. ov = acct_overview, rows = acct_reports, chapterOf: skill -> chapter, today = day number
 // at risk in a chapter: the student's mean latest score over >=3 skills there is under `risk` (40)
 function analyse(ov, rows, chapterOf, today, o) {

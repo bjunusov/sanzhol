@@ -37,15 +37,15 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const TITLE = {}, DIFF = {}, code = (id) => id.toUpperCase().replace(/-/g, ".");
 const TABS = { hard: "Ең қиын", easy: "Ең оңай", mis: "Қиындығы сәйкес емес", used: "Ең көп жаттығылған" };
-let tab = "hard", REC = [], ROWS = [];
+let tab = "hard", REC = [], ROWS = [], NAMED = false; // NAMED: names and difficulty of the skills are here (a big file, the numbers do not wait for it)
 async function init() {
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) { TITLE[s.id] = s.title; DIFF[s.id] = s.difficulty || 3; } } catch (e) {}
+  $("cp").disabled = true; const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) { TITLE[s.id] = s.title; DIFF[s.id] = s.difficulty || 3; } }).catch(() => {}).then(() => { NAMED = true; $("cp").disabled = false; });
   for (const x of get("sanzhol.practice", [])) REC.push({ id: x.key, group: x.group || "", d: x.date, s: x.s || [] });
   if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { for (const r of await AuthAPI.rpc("acct_reports")) REC.push({ id: "c-" + r.id, group: r.group || "", d: r.d, s: (r.p && r.p.s) || [] }); } catch (e) {} }
   if (!REC.length) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ. «Нәтижелер» бетінде оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін.</div>'; return; }
   const groups = [...new Set(REC.map((r) => r.group))].sort();
   $("g").innerHTML = '<option value="*">Барлық топ</option>' + groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
-  $("g").onchange = $("mn").onchange = render; $("cp").onclick = copy; render();
+  $("g").onchange = $("mn").onchange = render; $("cp").onclick = copy; render(); if (!NAMED) names.then(render);
 }
 function compute() {
   const g = $("g").value, mn = +$("mn").value, latest = {};
@@ -55,6 +55,7 @@ function compute() {
   return Object.values(S).filter((a) => a.n >= mn).map((a) => ({ ...a, mp: Math.round((100 * a.m) / a.n), bp: Math.round((100 * a.bad) / a.n), avg: Math.round(a.sum / a.n), diff: DIFF[a.id] || null }));
 }
 function flag(a) { // compare how hard it really is with the 1-5 label
+  if (!NAMED) return ["ok", "…"];
   if (a.diff === null) return ["ok", "белгіленбеген"];
   if (a.diff <= 2 && a.bp >= 40) return ["h", `оңай деп белгіленген, бірақ ${a.bp}% қиналды`];
   if (a.diff >= 4 && a.mp >= 70) return ["e", `қиын деп белгіленген, бірақ ${a.mp}% игерді`];
@@ -64,9 +65,10 @@ function render() {
   $("tabs").innerHTML = Object.entries(TABS).map(([k, t]) => `<button data-k="${k}" class="${k === tab ? "on" : ""}">${t}</button>`).join(""); $("tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { tab = b.dataset.k; render(); }));
   let L = compute(); ROWS = L;
   if (!L.length) { $("out").innerHTML = '<div class="note">Бұл сүзгі бойынша дағды жоқ. «Кемінде» санын азайтыңыз.</div>'; return; }
+  if (tab === "mis" && !NAMED) { $("out").innerHTML = '<p class="sub">Жүктелуде…</p>'; return; }
   L = tab === "hard" ? [...L].sort((a, b) => b.bp - a.bp || a.mp - b.mp) : tab === "easy" ? [...L].sort((a, b) => b.mp - a.mp || a.bp - b.bp) : tab === "mis" ? L.filter((a) => flag(a)[0] !== "ok").sort((a, b) => b.n - a.n) : [...L].sort((a, b) => b.n - a.n);
   ROWS = L.slice(0, 40);
-  $("out").innerHTML = (tab === "mis" && !L.length ? '<div class="note">🎉 Белгіленген қиындық нақты нәтижеге сәйкес келеді.</div>' : "") + `<div class="scroll"><table class="t"><tr><th>Дағды</th><th>Қиындық</th><th>Оқушы</th><th>Игерген</th><th>Қиналған (&lt;60)</th><th>Орта балл</th><th>Талдау</th></tr>${ROWS.map((a) => { const f = flag(a); return `<tr><td class="n"><a href="index.html#/skill/${esc(a.id)}" target="_blank">${code(a.id)}</a> ${esc(TITLE[a.id] || "")}</td><td>${a.diff ?? "—"}</td><td>${a.n}</td><td><div class="hb g"><i style="width:${a.mp}%"></i></div>${a.mp}%</td><td><div class="hb r"><i style="width:${a.bp}%"></i></div>${a.bp}%</td><td>${a.avg}</td><td><span class="tag ${f[0]}">${esc(f[1])}</span></td></tr>`; }).join("")}</table></div><p class="sub">Алғашқы 40 дағды көрсетілген. «Игерген» — 100 балға жеткендер; «қиналған» — игермеген және балы 60-тан төмен.</p>`;
+  $("out").innerHTML = (tab === "mis" && !L.length ? '<div class="note">🎉 Белгіленген қиындық нақты нәтижеге сәйкес келеді.</div>' : "") + `<div class="scroll"><table class="t"><tr><th>Дағды</th><th>Қиындық</th><th>Оқушы</th><th>Игерген</th><th>Қиналған (&lt;60)</th><th>Орта балл</th><th>Талдау</th></tr>${ROWS.map((a) => { const f = flag(a); return `<tr><td class="n"><a href="index.html#/skill/${esc(a.id)}" target="_blank">${code(a.id)}</a> ${esc(TITLE[a.id] || "")}</td><td>${a.diff ?? (NAMED ? "—" : "…")}</td><td>${a.n}</td><td><div class="hb g"><i style="width:${a.mp}%"></i></div>${a.mp}%</td><td><div class="hb r"><i style="width:${a.bp}%"></i></div>${a.bp}%</td><td>${a.avg}</td><td><span class="tag ${f[0]}">${esc(f[1])}</span></td></tr>`; }).join("")}</table></div><p class="sub">Алғашқы 40 дағды көрсетілген. «Игерген» — 100 балға жеткендер; «қиналған» — игермеген және балы 60-тан төмен.</p>`;
 }
 async function copy() {
   const ids = (tab === "easy" || tab === "used" ? [...compute()].sort((a, b) => b.bp - a.bp) : ROWS).filter((a) => a.bp >= 30 || flag(a)[0] === "h").slice(0, 15).map((a) => a.id);

@@ -27,17 +27,20 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const V = Math.floor(Date.now() / 3600000), TITLE = {};
+const TITLE = {};
+// The big skill list (content/index.json, 2 MB): the numbers do not wait for it, the names of skills are written into the page when it arrives.
+const skn = (id, or) => `<data value="${esc(id)}">${esc(TITLE[id] || or || "")}</data>`;
+let asked = null; const getNames = () => (asked ||= fetch(SZ.p("index.json") + "?v=" + (window.SANZHOL_V || "")).then((r) => r.json()).then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; document.querySelectorAll("data[value]").forEach((e) => { if (TITLE[e.value]) e.textContent = TITLE[e.value]; }); }).catch(() => { asked = null; }));
 let LIST = [];
 async function load() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="owner.html">платформа иесі</a> ретінде кіріңіз.</div>'; return; }
-  try { const ix = await (await fetch(SZ.p("index.json") + "?t=" + V)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  getNames();
   try { LIST = await AuthAPI.rpc("owner_question_reports"); } catch (e) { $("out").innerHTML = '<div class="note">Бұл бет тек платформа иесіне арналған.</div>'; return; }
   draw();
 }
 function draw() {
   if (!LIST.length) { $("out").innerHTML = '<div class="note">Ашық шағым жоқ. 🎉</div>'; return; }
-  $("out").innerHTML = `<p class="sub">Ашық шағымы бар дағды: <b>${LIST.length}</b></p>` + LIST.map((x, i) => `<div class="card"><b>${esc(x.skill.replace("-", ".").toUpperCase())}</b> ${esc(TITLE[x.skill] || "")}<div style="margin:6px 0"><span class="tag r">${x.n} шағым · ${x.people} адам</span>${x.wrong ? `<span class="tag">жауап қате: ${x.wrong}</span>` : ""}${x.unclear ? `<span class="tag">түсініксіз: ${x.unclear}</span>` : ""}${x.typo ? `<span class="tag">емле: ${x.typo}</span>` : ""}${x.level ? `<span class="tag">деңгей: ${x.level}</span>` : ""}</div>${(x.samples || []).map((s) => `<div class="smp">${esc(s)}</div>`).join("")}<a class="dbtn" href="index.html#/skill/${esc(x.skill)}">Дағдыны ашу</a><button class="dbtn solid" data-i="${i}" data-s="fixed">✅ Түзетілді</button><button class="dbtn" data-i="${i}" data-s="rejected">Қате емес</button></div>`).join("") + '<div class="card"><button class="dbtn" id="ex">⬇ Тізім (тек ID және сандар)</button> <span class="sub">Мазмұн чатына жіберу үшін: сұрақ мәтіні жоқ.</span></div>';
+  $("out").innerHTML = `<p class="sub">Ашық шағымы бар дағды: <b>${LIST.length}</b></p>` + LIST.map((x, i) => `<div class="card"><b>${esc(x.skill.replace("-", ".").toUpperCase())}</b> ${skn(x.skill)}<div style="margin:6px 0"><span class="tag r">${x.n} шағым · ${x.people} адам</span>${x.wrong ? `<span class="tag">жауап қате: ${x.wrong}</span>` : ""}${x.unclear ? `<span class="tag">түсініксіз: ${x.unclear}</span>` : ""}${x.typo ? `<span class="tag">емле: ${x.typo}</span>` : ""}${x.level ? `<span class="tag">деңгей: ${x.level}</span>` : ""}</div>${(x.samples || []).map((s) => `<div class="smp">${esc(s)}</div>`).join("")}<a class="dbtn" href="index.html#/skill/${esc(x.skill)}">Дағдыны ашу</a><button class="dbtn solid" data-i="${i}" data-s="fixed">✅ Түзетілді</button><button class="dbtn" data-i="${i}" data-s="rejected">Қате емес</button></div>`).join("") + '<div class="card"><button class="dbtn" id="ex">⬇ Тізім (тек ID және сандар)</button> <span class="sub">Мазмұн чатына жіберу үшін: сұрақ мәтіні жоқ.</span></div>';
   document.querySelectorAll("[data-s]").forEach((b) => (b.onclick = async () => { const x = LIST[+b.dataset.i]; b.disabled = true; try { await AuthAPI.rpc("owner_question_resolve", { p_skill: x.skill, p_status: b.dataset.s }); LIST.splice(+b.dataset.i, 1); draw(); } catch (e) { alert("Қате: " + e.message); b.disabled = false; } }));
   $("ex").onclick = () => { const out = { at: new Date().toISOString().slice(0, 10), skills: LIST.map((x) => [x.skill, x.n, x.people, x.wrong, x.unclear, x.typo, x.level]), columns: ["skill", "reports", "people", "wrong", "unclear", "typo", "level"] }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" })); a.download = "question-reports-ids.json"; a.click(); };
 }

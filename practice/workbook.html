@@ -50,13 +50,13 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const code = (id) => id.replace("-", ".").toUpperCase();
-const V = Math.floor(Date.now() / 3600000);
+const V = window.SANZHOL_V || ""; // the same address as on the other pages, so the big files are downloaded once
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 const rich = window.SZMath.rich;
 const LET = "ABCDEFGH";
-const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
-let E, TT = {}, P = [], LINKS = {}, STU = [];
+const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+let E, TT = {}, P = [], LINKS = {}, STU = [], turn = 0, made = 0, need = null; // need: the question engine and the big files: the list of students does not wait for them, the books do
 // ---- pure: the weak skills of one student, weakest first. s = [[id, score, mastered, last]]
 const weakOf = (s, n) => (s || []).filter(SZWeak.is).sort((a, b) => a[1] - b[1]).slice(0, n);
 // ---- pure: ordered booklet plan for one student: [{id, kind: "warm"|"weak", score}]. warm-ups come first, at most 1 per each of the 2 weakest skills, never repeating a skill
@@ -70,17 +70,17 @@ async function records() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
   const N = get("sanzhol.acct.names", {}); return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
 }
-async function init() {
-  await addScript("engine.js"); E = window.SanzholEngine;
-  const index = await loadJSON(SZ.p("index.json") + ""), cur = await loadJSON(SZ.p("curriculum.json") + ""), map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
-  try { LINKS = (await loadJSON("content/prereq-links.json")).links || {}; } catch (e) {}
+const getLists = () => (need ||= Promise.all([loadJSON(SZ.p("index.json")), loadJSON(SZ.p("curriculum.json")), loadJSON(SZ.p("curriculum-map.json")), loadJSON("content/prereq-links.json").catch(() => ({})), addScript("engine.js")]).then(([index, cur, { map }, links]) => {
+  E = window.SanzholEngine; LINKS = links.links || {}; P = [];
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   const by = {}; for (const id in map) (by[map[id][0]] ||= []).push(TT[id]);
   for (const g of cur.grades) for (const c of g.chapters) { const secs = c.sections.map(([sid, title, ids]) => ({ sid, title, skills: (ids ? ids.map((i) => TT[i]) : by[sid] || []).filter(Boolean).sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1)) })); if (secs.length) P.push({ grade: g.grade, chap: c, secs, skills: secs.flatMap((x) => x.skills) }); }
-  $("src").onchange = load; $("grp").onchange = list; $("nsk").oninput = list; load();
+}).catch((e) => { need = null; throw e; })); // no internet: the next press of the button asks again
+function init() {
+  getLists().catch(() => {}); $("src").onchange = load; $("grp").onchange = list; $("nsk").oninput = list; load();
 }
 async function load() {
-  let recs; try { recs = await records(); } catch (e) { $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
+  const my = ++turn; let recs; try { recs = await records(); if (my !== turn) return; } catch (e) { if (my === turn) $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
   const latest = {}; for (const r of recs) if (!latest[r.id] || r.d > latest[r.id].d) latest[r.id] = r;
   STU = Object.values(latest).sort((a, b) => (a.group + a.name).localeCompare(b.group + b.name));
   const gs = [...new Set(STU.map((s) => s.group))]; $("grp").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); list();
@@ -110,11 +110,12 @@ $("make").onclick = async () => {
   const S = picked(), n = Math.max(2, Math.min(10, +$("nsk").value || 6)), per = Math.max(2, Math.min(8, +$("per").value || 4));
   if (!S.length) { $("msg").textContent = "Оқушыны таңдаңыз."; return; }
   if (S.length > 40) { $("msg").textContent = "Бір рет 40 оқушыдан көп емес."; return; }
-  $("msg").textContent = "Жасалуда…";
+  const my = ++made, wup = $("wup").checked; $("msg").textContent = "Жасалуда…";
   try {
-    const plans = S.map((s) => { const done = (id) => { const y = (s.p.s || []).find((x) => x[0] === id); return !!y && (y[2] || y[1] >= 70); }; return { s, items: plan(s.p.s, n, $("wup").checked, P, LINKS, done) }; });
+    await getLists();
+    const plans = S.map((s) => { const done = (id) => { const y = (s.p.s || []).find((x) => x[0] === id); return !!y && (y[2] || y[1] >= 70); }; return { s, items: plan(s.p.s, n, wup, P, LINKS, done) }; });
     const ids = [...new Set(plans.flatMap((x) => x.items.map((i) => i.id)))], SK = {};
-    await Promise.all(ids.map(async (id) => { if (TT[id]) SK[id] = await loadJSON("content/" + TT[id].file); }));
+    await Promise.all(ids.map(async (id) => { if (TT[id]) SK[id] = await loadJSON("content/" + TT[id].file); })); if (my !== made) return;
     const date = new Date().toISOString().slice(0, 10);
     const books = plans.map(({ s, items }) => { let k = 0; const secs = items.filter((i) => SK[i.id]).map((i) => ({ ...i, qs: Array.from({ length: per }, () => ({ n: ++k, q: E.makeQuestion(SK[i.id]) })) })); return { s, secs }; });
     $("sheet").className = "open";
@@ -127,7 +128,7 @@ $("make").onclick = async () => {
     $("msg").textContent = "";
     const pr = (mode, name) => { const old = document.title; document.title = name; document.body.dataset.mode = mode; window.print(); document.body.dataset.mode = "test"; document.title = old; };
     $("close").onclick = () => $("sheet").classList.remove("open"); $("pb").onclick = () => pr("test", "Жеке дәптерлер"); $("pk").onclick = () => pr("key", "Кілттер"); $("again").onclick = () => $("make").click();
-  } catch (e) { $("msg").textContent = "Қате: " + e.message; }
+  } catch (e) { if (my === made) $("msg").textContent = "Қате: " + (e.message || "интернет жоқ"); }
 };
 init();
 </script>

@@ -66,12 +66,10 @@ function makeItem(skill) {
 // ---- the tree of skills (same grades > topics > subtopics as the site)
 let CUR = null, BYSEC = {}, TT = {};
 async function buildTree() {
-  index = await loadJSON(SZ.p("index.json") + "");
-  CUR = await loadJSON(SZ.p("curriculum.json") + "");
-  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  let map; [index, CUR, { map }] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f))));
   const meta = {};
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) meta[s.id] = s;
-  TT = meta; BYSEC = {};
+  TT = meta; BYSEC = {}; fillNames();
   for (const id in map) (BYSEC[map[id][0]] = BYSEC[map[id][0]] || []).push(meta[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => meta[i]).filter(Boolean);
   for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
@@ -108,6 +106,7 @@ async function buildTree() {
   }
   updateCount();
 }
+const fillNames = () => document.querySelectorAll("data[value]").forEach((e) => { e.textContent = (TT[e.value] || {}).title || ""; }); // an answer key opened before the list arrived
 const picked = () => [...document.querySelectorAll("#tree input[type=checkbox]:checked")];
 function updateCount() {
   const per = Math.max(1, Math.min(5, Number($("per").value) || 1));
@@ -243,7 +242,7 @@ async function bulkMake(spec) {
 }
 function show(t) {
   const q = t.items.map((it) => `<div class="qi"><b>${it.n}.</b> <small class="sc">[${code(it.skillId)}]</small> ${rich(it.text)}${window.SanzholFigure.svg(it.figure)}${it.opts.map((o, i) => `<span class="o">${LET[i]}) ${rich(o)}</span>`).join("")}</div>`).join("");
-  const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Код</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td><td style="text-align:left">${esc((TT[it.skillId] || {}).title || "")}</td></tr>`).join("")}</table>`;
+  const key = `<table class="key"><tr><th>№</th><th>Жауап</th><th>Код</th><th>Дағды</th></tr>${t.items.map((it) => `<tr><td>${it.n}</td><td><b>${it.key}</b></td><td>${code(it.skillId)}</td><td style="text-align:left"><data value="${esc(it.skillId)}">${esc((TT[it.skillId] || {}).title || "")}</data></td></tr>`).join("")}</table>`;
   $("sheet").innerHTML = `<div class="noprint row"><button class="dbtn" id="close">✕ Жабу</button><button class="dbtn solid" id="ptest">Тестті PDF-ке сақтау</button><button class="dbtn" id="pkey">Кілтті PDF-ке сақтау</button><button class="dbtn" id="csv">Кілт (CSV)</button><button class="dbtn" id="json">Тестті сақтау (JSON)</button><label class="sub"><input type="checkbox" id="showcode" checked> Сұрақ жанында дағды кодын көрсету</label></div>
   <p class="sub noprint">PDF: ашылған терезеде «Принтер» орнына «PDF ретінде сақтау» (Save as PDF) таңдаңыз.</p>
   <div id="testView"><div class="head"><span>Санжол · ${esc(t.name)} · ${t.date} · №${t.id}</span><span>Аты-жөні: ____________________</span></div><div class="qs">${q}</div></div>
@@ -253,7 +252,7 @@ function show(t) {
   // The document title becomes the suggested PDF file name.
   const toPdf = (mode, name) => { const old = document.title; document.title = name; document.body.dataset.mode = mode; window.print(); document.body.dataset.mode = "test"; document.title = old; };
   $("ptest").onclick = () => toPdf("test", `${t.name} - тест`);
-  $("pkey").onclick = () => toPdf("key", `${t.name} - кілт`);
+  $("pkey").onclick = async () => { await TREE; toPdf("key", `${t.name} - кілт`); }; // the names of the skills are in the key
   $("csv").onclick = () => download(`${t.id}-key.csv`, "n,key,skill\n" + t.items.map((it) => `${it.n},${it.key},${it.skillId}`).join("\n"), "text/csv");
   $("json").onclick = () => download(`${t.id}.json`, JSON.stringify(t, null, 1), "application/json");
   document.body.dataset.mode = "test";
@@ -280,7 +279,7 @@ async function packTest(t) {
 // ---- cloud test: questions + answer key go to the school database; logged-in students answer at test.html#c=<code>, the database grades it
 // retest: the same skills (same number of questions per skill, same order), brand-new questions; compare the two on growth.html
 async function retest(t) {
-  $("msg").textContent = "Қайта тест жасалып жатыр…";
+  $("msg").textContent = "Қайта тест жасалып жатыр…"; await TREE;
   const items = [], skipped = [], cache = {};
   for (const it of t.items) {
     const meta = TT[it.skillId]; if (!meta) { skipped.push(code(it.skillId)); continue; }
@@ -330,5 +329,5 @@ $("list").addEventListener("click", (e) => {
   if (d && confirm("Бұл тестті жою керек пе?")) { store.set("sanzhol.diag.tests", tests().filter((t) => t.id !== d.dataset.del)); renderList(); }
 });
 $("make").addEventListener("click", once(makeTest));
-buildTree().catch((e) => { $("tree").textContent = "Қате: " + e.message; });
+const TREE = buildTree().catch((e) => { $("tree").textContent = "Қате: " + e.message; });
 renderList();

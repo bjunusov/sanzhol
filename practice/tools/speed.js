@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // How fast do the pages open on a weak phone with slow internet? (360 px screen, processor 6 times slower, 400 ms delay before every answer, first and second visit)
-//   NODE_PATH=$(npm root -g) node practice/tools/speed.js                    all pages at 1.5 Mbit/s (about a minute)
+//   NODE_PATH=$(npm root -g) node practice/tools/speed.js                    all pages at 1.5 Mbit/s (about 3 minutes; k/n = a part)
 //   ... speed.js k/n            only part k of n, e.g. 2/3          ... speed.js home topic     only pages whose name starts with these words
 //   SPEED_KBIT=400              a very slow network                 SPEED_RUNS=3                middle value of 3 runs
 //   SPEED_ROOT=<folder>         measure another copy of practice/ (e.g. the old version, to compare)
@@ -21,7 +21,10 @@ const src = fs.readFileSync(path.join(__dirname, "smoke-pages.js"), "utf8"), a =
 if (a < 0 || b < a) { console.error("smoke-pages.js: the mock data part was not found"); process.exit(2); }
 const M = vm.runInNewContext("(() => {" + src.slice(a, b) + "; return { rpcMock, skills, reports, day }; })()", { fs, path, ROOT: HERE, Date, console });
 for (const r of M.reports) r.p.mk = M.skills.map((id, i) => [id, 12, 3 + (i % 5), [["белгіні шатастыру", 2]]]);
+const SUBS = [1, 2, 3, 4].map((n) => ({ id: "st1" + n, num: n, group: "1А", answers: M.skills.map((_, i) => "ABCD"[(i * n) % 4]), score: 5 }));
 const EXTRA = {
+  acct_test_list: () => [3, 20].map((d, i) => ({ code: "T" + (i + 1), title: "Тест " + (i + 1), created: M.day(d), n: M.skills.length, subs: SUBS.length })),
+  acct_test_results: () => ({ title: "Тест", key: M.skills.map((_, i) => "ABCD"[i % 4]), skills: M.skills, subs: SUBS }),
   test_get: () => ({ i: "T1", n: "Тест", q: M.skills.slice(0, 10).map((id, i) => ["(3/4) + " + i + " = ?", ["1", "2", "3", "4"], null, id]) }),
   parent_view: () => ({ reports: [0, 8].map((n) => ({ d: M.day(8 - n), p: { a30: 9, mn: 25, r: 40 + n, m: 3, st: 2, s: M.reports[0].p.s } })) }),
 };
@@ -29,6 +32,7 @@ const EXTRA = {
 // ---------- pages: name, address, who opens it, what counts as "useful content"
 const SESS = (role) => ({ "sanzhol.sess": JSON.stringify({ access: role, refresh: "y", exp: Date.now() + 36e6, email: "t@t" }), "sanzhol.tour": "1" });
 const PROG = JSON.stringify(Object.fromEntries(M.skills.map((id, i) => [id, { score: [100, 85, 40, 20][i % 4], mastered: i % 4 === 0, last: Date.now() - (1 + i) * 864e5, box: i % 4 === 0 ? 2 : 0 }])));
+const LOCAL = { "sanzhol.practice": JSON.stringify(M.reports.map((r) => ({ key: "L" + r.id, name: r.name, group: r.group, date: r.d, st: 1, r: 40, q: 60, m: 3, rv: 0, mn: 20, ...r.p }))) }; // reports loaded in this browser
 const PAGES = [
   ["home", "index.html", null, "#app .tiles a"],
   ["home-old-student", "index.html", null, "#app .tiles a", { "sanzhol.progress": PROG, "sanzhol.tour": "1" }],
@@ -47,6 +51,30 @@ const PAGES = [
   ["graph", "graph.html", "teacher", "#list details"],
   ["district", "district.html", "admin", "#out .kpi"],
   ["owner", "owner.html", "admin", "#out .kpi"],
+  ["student-report", "student-report.html", "teacher", "#out .kpi"],
+  ["mastery-map", "mastery-map.html", "teacher", "#out table"],
+  ["lesson-plan", "lesson-plan.html", "teacher", "#grp"],
+  ["meeting-sheet", "meeting-sheet.html", "teacher", "#stu .one", LOCAL],
+  ["workbook", "workbook.html", "teacher", "#stu .stu", LOCAL],
+  ["results", "results.html", "teacher", "#pout table", LOCAL],
+  ["diag", "diag.html", "teacher", "#tree details"],
+  ["exam", "exam.html", null, "#go"],
+  ["early-warning", "early-warning.html", "teacher", "#out .kpi"],
+  ["effect", "effect.html", "teacher", "#out .kpi", LOCAL],
+  ["growth", "growth.html", "teacher", "#out .kpi"],
+  ["cloud-tests", "cloud-tests.html", "teacher", ".card2"],
+  ["intervention", "intervention.html", "teacher", "#plans .card"],
+  ["parent-week", "parent-week.html", "teacher", ".pc"],
+  ["question-reports", "question-reports.html", "admin", "#out .card"],
+  ["school-live", "school-live.html", "admin", "#out .kpi"],
+  ["school-monthly", "school-monthly.html", "admin", "#out .kpi"],
+  ["school-report", "school-report.html", "admin", "#out .kpi"],
+  ["skill-report", "skill-report.html", "teacher", "#out table"],
+  ["teacher-dev", "teacher-dev.html", "admin", "#out .card, #out .note"],
+  ["resources", "resources.html", "admin", "#out .kpi"],
+  ["digest", "digest.html", "admin", "#out .kpi"],
+  ["school-map", "school-map.html", "admin", "#out table"],
+  ["levels", "levels.html", "teacher", "#chs details"],
 ];
 
 // ---------- the slow server
