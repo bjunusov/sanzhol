@@ -14,6 +14,8 @@
   .dbtn{min-height:42px;box-sizing:border-box}.lk{display:inline-flex;align-items:center;min-height:42px}.err{color:#c0392b}.ok{color:#2fa35b}
   #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:14px;z-index:50}#sheet.open{display:block}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lc{border:2px dashed #7a8794;border-radius:10px;padding:10px 14px;break-inside:avoid;font-size:15px;line-height:1.5}.lc b.big{font-size:22px;letter-spacing:.05em}.lc{display:flex;gap:10px;align-items:center;justify-content:space-between}.lc .qr{flex:none;width:92px;height:92px}.lc .qr svg{width:100%;height:100%}.lc .tx{min-width:0}
+  .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}.pick .dbtn{min-height:84px;font-size:18px;white-space:normal}.pick small{display:block;font-size:14px;font-weight:400;margin-top:4px}
+  .fl{display:block;font-weight:700;font-size:15px;margin:10px 0}.fl input{display:block;width:100%;max-width:420px;box-sizing:border-box;margin-top:4px}.warn{background:#fff6e0;border:1px solid #f0c04a;border-radius:12px;padding:10px 14px;font-size:15px;color:#5a4300}
   @media print{.top,#app,.noprint,#tnav{display:none!important}#sheet.open{position:static;padding:0}}
 </style>
 </head>
@@ -34,7 +36,7 @@ const OUT = $("out");
 const msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
 
 function loginForm(note) {
-  OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">E-mail және құпиясөз (кемінде 8 таңба). Алғаш рет келсеңіз «Тіркелу» басыңыз.</p>
+  OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">E-mail және құпиясөз (кемінде 8 таңба). Бұрын тіркелсеңіз — <b>Кіру</b>, алғаш рет келсеңіз — <b>Тіркелу</b>. Шақыру коды болса, оны келесі қадамда сұраймыз.</p>
     <div class="row"><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="құпиясөз" autocomplete="current-password"></div>
     <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub lk" style="margin:0" href="reset.html">Құпиясөзді ұмыттым</a></div>
     <div class="row"><button class="dbtn" id="gg">🔵 Google арқылы кіру</button></div><p style="margin:0"><a class="lk" href="parent.html#me">👪 Ата-ана болсаңыз, осында басыңыз</a></p><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
@@ -44,15 +46,27 @@ function loginForm(note) {
   $("in").onclick = () => go("in"); $("up").onclick = () => go("up");
   $("gg").onclick = () => AuthAPI.google("account.html");
 }
+// first visit: one question decides between joining a school (code) and making a new one, so nobody makes a second school by mistake
 function setupForm() {
-  OUT.innerHTML = `<div class="card"><h2>Алғашқы баптау</h2><p class="sub">Орталығыңыздың атын және өз атыңызды жазыңыз. Сіз осы орталықтың әкімшісі боласыз. Бұл бет мұғалімдерге арналған: <a href="parent.html#me">ата-ана болсаңыз, осында басыңыз</a>.</p>
-    <div class="row"><input id="sn" placeholder="Орталық / мектеп атауы" style="min-width:260px"><input id="nm" placeholder="Сіздің атыңыз"></div>
-    <div class="row"><button class="dbtn solid" id="go">Жалғастыру</button><button class="dbtn" id="so">Шығу</button></div><p id="m"></p></div>
-    <div class="card"><h2>Немесе: әріптестің мектебіне қосылу</h2><p class="sub">Әкімші сізге шақыру кодын берді ме? Кодты және атыңызды жазыңыз.</p>
-    <div class="row"><input id="ic" placeholder="Шақыру коды (8 таңба)" maxlength="8" style="text-transform:uppercase"><input id="in2" placeholder="Сіздің атыңыз"><button class="dbtn solid" id="jn">Қосылу</button></div></div>`;
-  $("jn").onclick = async () => { try { await AuthAPI.rpc("acct_join", { p_code: $("ic").value, p_name: $("in2").value }); start(); } catch (e) { msg(/invite/i.test(e.message) ? "Код жарамсыз немесе мерзімі өткен." : "Қате: " + e.message, 1); } };
-  $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
-  $("go").onclick = async () => { try { await AuthAPI.rpc("acct_setup", { p_school: $("sn").value, p_name: $("nm").value }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
+  const back = '<button class="dbtn" id="bk">← Артқа</button>', fld = (id, label, more = "") => `<label class="fl">${label}<input id="${id}" ${more}></label>`;
+  const ask = () => {
+    OUT.innerHTML = `<div class="card"><h2>Сізде шақыру коды бар ма?</h2><p class="sub">Шақыру коды — мектеп әкімшісі беретін 8 таңба.</p>
+      <div class="pick"><button class="dbtn solid" id="yes">🎟 Иә, кодым бар<small>Мектебіме қосыламын</small></button><button class="dbtn" id="no">🏫 Жоқ, кодым жоқ<small>Жаңа мектеп немесе орталық ашамын</small></button></div>
+      <p class="sub">Бұл бет мұғалімдерге арналған. <a href="parent.html#me">👪 Ата-ана болсаңыз, осында басыңыз</a></p><div class="row"><button class="dbtn" id="so">Шығу</button></div></div>`;
+    $("yes").onclick = join; $("no").onclick = make; $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
+  };
+  const send = (b, need, rpc, args) => { $("bk").onclick = ask; const go = async () => { if (b.disabled) return; const e = need.find(([id]) => !$(id).value.trim()); if (e) { $(e[0]).focus(); return msg(e[1], 1); }
+    b.disabled = true; try { await AuthAPI.rpc(rpc, args()); start(); } catch (x) { b.disabled = false; msg(/invite/i.test(x.message) ? "Код жарамсыз немесе мерзімі өткен. Әкімшіден жаңа код сұраңыз." : AuthAPI.why(x), 1); } };
+    b.onclick = go; OUT.querySelectorAll("input").forEach((n) => (n.onkeydown = (e) => { if (e.key === "Enter") go(); })); OUT.querySelector("input").focus(); };
+  const join = () => {
+    OUT.innerHTML = `<div class="card"><h2>🎟 Мектепке қосылу</h2>${fld("ic", "Шақыру коды", 'maxlength="8" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"')}${fld("in2", "Сіздің атыңыз", 'maxlength="60" autocomplete="name"')}<div class="row"><button class="dbtn solid" id="jn">Қосылу</button>${back}</div><p id="m" role="status"></p></div>`;
+    send($("jn"), [["ic", "Шақыру кодын жазыңыз."], ["in2", "Атыңызды жазыңыз."]], "acct_join", () => ({ p_code: $("ic").value.trim(), p_name: $("in2").value.trim() }));
+  };
+  const make = () => {
+    OUT.innerHTML = `<div class="card"><h2>🏫 Жаңа мектеп немесе орталық ашу</h2><p class="warn">⚠️ Мектебіңізде Санжолмен жұмыс істейтін әріптесіңіз бар болса, жаңасын ашпаңыз: мектеп әкімшісінен шақыру кодын сұраңыз. Әйтпесе бөлек мектеп пайда болады, әріптестеріңіз сіздің топтарыңызды көрмейді.</p>${fld("sn", "Мектеп немесе орталық атауы", 'maxlength="80" autocomplete="organization"')}${fld("nm", "Сіздің атыңыз", 'maxlength="60" autocomplete="name"')}<p class="sub">Сіз осы мектептің әкімшісі боласыз.</p><div class="row"><button class="dbtn solid" id="go">Мектепті ашу</button>${back}</div><p id="m" role="status"></p></div>`;
+    send($("go"), [["sn", "Мектеп немесе орталық атауын жазыңыз."], ["nm", "Атыңызды жазыңыз."]], "acct_setup", () => ({ p_school: $("sn").value.trim(), p_name: $("nm").value.trim() }));
+  };
+  ask();
 }
 async function distBox(role) { // consent to share anonymous school totals with a district: only the admin can join or leave
   const B = $("distb"); if (!B) return;
