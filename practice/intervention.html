@@ -42,8 +42,8 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const code = (id) => id.replace("-", ".").toUpperCase();
 const DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), today = () => new Date().toISOString().slice(0, 10);
 const addDays = (d, n) => new Date((dnum(d) + n) * DAY).toISOString().slice(0, 10);
-const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-let TT = {}, CH = [], RECS = [];
+const loadJSON = async (p) => (await fetch(p + "?v=" + (window.SANZHOL_V || ""))).json();
+let TT = {}, CH = [], RECS = [], CHST = "", GROUPS = null, turn = 0; // CHST: "" = the chapters are still on their way (big files; the plans do not wait for them), "ok" or an error; GROUPS: groups for the new plan
 let CLOUD = [], OV = null, CANW = true, CNOTE = ""; // cloud plans, acct_overview, may this account write?, message about the cloud
 // ---- pure. recs: [{id, group, d, p:{s:[[skill,score,mastered,last]]}}]
 const latest = (recs, group) => { const m = {}; for (const r of recs) if (r.group === group && (!m[r.id] || r.d >= m[r.id].d)) m[r.id] = r; return m; };
@@ -75,29 +75,38 @@ async function records() {
   return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, group: r.group || "", d: r.d, p: r.p }));
 }
 async function init() {
-  const index = await loadJSON(SZ.p("index.json") + ""), cur = await loadJSON(SZ.p("curriculum.json") + ""), map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))).then(([index, cur, { map }]) => {
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   const by = {}; for (const id in map) (by[map[id][0]] ||= []).push(id);
   for (const g of cur.grades) for (const c of g.chapters) { const ids = c.sections.flatMap(([sid, , x]) => (x || by[sid] || [])).filter((i) => TT[i]); if (ids.length) CH.push({ id: c.id, grade: g.grade, title: c.title, ids }); }
+  CHST = "ok"; }).catch((e) => { CHST = "Тараулар тізімі жүктелмеді: " + e.message; }).then(drawNew);
   const saved = localStorage.getItem("sanzhol.plans.src"), signed = AuthAPI.ok && AuthAPI.signedIn(); // signed in and nothing in this browser: start with the cloud
   $("src").value = signed && (saved === "cloud" || (!saved && !get("sanzhol.practice", []).length)) ? "cloud" : "local";
   $("src").onchange = () => { localStorage.setItem("sanzhol.plans.src", $("src").value); reload(); }; reload();
 }
 const isCloud = () => $("src").value === "cloud";
-async function loadCloud() {
-  CLOUD = []; OV = null; CANW = true; CNOTE = ""; if (!isCloud()) return;
-  OV = await AuthAPI.rpc("acct_overview"); CANW = !!OV && ["admin", "teacher"].includes(OV.me.role);
-  try { CLOUD = (await AuthAPI.rpc("acct_plan_list")).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); }
+async function getCloud() { // asked for at the same time as the reports -> [overview, plans, error of the plans]
+  if (!isCloud() || !AuthAPI.ok || !AuthAPI.signedIn()) return null;
+  const list = AuthAPI.rpc("acct_plan_list").then((L) => [L, null], (e) => [[], e]); return [await AuthAPI.rpc("acct_overview"), ...(await list)];
+}
+function useCloud(c) {
+  CLOUD = []; OV = null; CANW = true; CNOTE = ""; if (!c) return;
+  OV = c[0]; CANW = !!OV && ["admin", "teacher"].includes(OV.me.role);
+  try { if (c[2]) throw c[2]; CLOUD = c[1].map((r) => SZPlans.fromCloud(r, RECS, snapshot)); }
   catch (e) { CNOTE = SZPlans.notInstalled(e) ? "Жоспарды бұлтта сақтау әлі қосылмаған: жоспарлар әзірге осы браузерде ғана сақталады." : "Бұлттағы жоспарлар жүктелмеді: " + e.message; }
 }
-async function reload() { try { RECS = await records(); await loadCloud(); } catch (e) { $("newbox").innerHTML = `<div class="note">${esc(e.message)}</div>`; $("plans").innerHTML = ""; return; } draw(); }
+async function reload() { const my = ++turn; try { const [r, c] = await Promise.all([records(), getCloud()]); if (my !== turn) return; RECS = r; useCloud(c); } catch (e) { if (my !== turn) return; GROUPS = null; $("newbox").innerHTML = `<div class="note">${esc(e.message)}</div>`; $("plans").innerHTML = ""; return; } draw(); }
+function drawNew() { // the form of a new plan: needs the groups and the chapters, whichever arrives last draws it
+  const groups = GROUPS; if (!groups) return;
+  $("newbox").innerHTML = !groups.length ? '<div class="note">Топтар жоқ: оқушылардың есептері түскен соң пайда болады.</div>' : !CHST ? '<p class="sub">Жүктелуде…</p>' : CHST !== "ok" ? `<div class="note">${esc(CHST)}</div>` : `<div class="row"><div><label>Топ</label><select id="ng">${groups.map((g) => `<option value="${esc(g.v)}">${esc(g.t)}</option>`).join("")}</select></div><div class="wide"><label>Тарау</label><select id="nc">${CH.map((c, i) => `<option value="${i}">${c.grade} · ${esc(c.title)}</option>`).join("")}</select></div><div><label>Мерзім (апта)</label><select id="nw"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div><button class="dbtn" id="pick">Әлсіз дағдыларды көрсету</button></div><div id="pickout"></div>`;
+  if ($("pick")) $("pick").onclick = showPick;
+}
 function draw() {
   const seen = new Set(RECS.map((r) => r.group)), cg = OV ? OV.groups.filter((g) => seen.has(g.name)) : null;
   const twice = (n) => cg.filter((g) => g.name === n).length > 1;
-  const groups = cg ? cg.map((g) => ({ v: g.id, t: g.name + (twice(g.name) ? " · " + (g.teacher || "") : "") })) : [...seen].filter((g) => g).map((g) => ({ v: g, t: g }));
+  GROUPS = cg ? cg.map((g) => ({ v: g.id, t: g.name + (twice(g.name) ? " · " + (g.teacher || "") : "") })) : [...seen].filter((g) => g).map((g) => ({ v: g, t: g }));
   $("newh").style.display = $("newbox").style.display = CANW ? "" : "none";
-  $("newbox").innerHTML = groups.length ? `<div class="row"><div><label>Топ</label><select id="ng">${groups.map((g) => `<option value="${esc(g.v)}">${esc(g.t)}</option>`).join("")}</select></div><div class="wide"><label>Тарау</label><select id="nc">${CH.map((c, i) => `<option value="${i}">${c.grade} · ${esc(c.title)}</option>`).join("")}</select></div><div><label>Мерзім (апта)</label><select id="nw"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div><button class="dbtn" id="pick">Әлсіз дағдыларды көрсету</button></div><div id="pickout"></div>` : '<div class="note">Топтар жоқ: оқушылардың есептері түскен соң пайда болады.</div>';
-  if (groups.length) $("pick").onclick = showPick;
+  drawNew();
   const all = plans(), P = all.map((p, i) => [p, i]).filter(([p]) => SZPlans.localOnly([p]).length && (CANW || p.src !== "cloud")), open = CLOUD.filter((p) => !p.closed), closed = CLOUD.filter((p) => p.closed).reverse();
   $("plans").innerHTML = (CNOTE ? `<div class="note">${esc(CNOTE)}</div>` : "") + (!CANW ? '<div class="note">👁 Бұл аккаунт жоспарларды тек көреді.</div>' : "")
     + (isCloud() && !CNOTE ? `<h2>☁ ${CANW ? "Бұлттағы жоспарлар" : "Мұғалімдердің жоспарлары"}</h2>${open.map((p) => planHtml(p, p.id)).join("") || '<p class="sub">Ашық жоспар жоқ.</p>'}` : "")

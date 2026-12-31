@@ -24,7 +24,7 @@
 <main>
   <h1>🏫 Мектеп шолуы (әкімшілікке)</h1>
   <p class="sub noprint">Барлық топтарды бір бетте салыстырады. Деректер: оқушылардың жаттығу есептері.</p>
-  <div class="row noprint"><label><input type="checkbox" id="hide"> Оқушы аттарын көрсетпеу</label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
+  <div class="row noprint"><label><input type="checkbox" id="hide"> Оқушы аттарын көрсетпеу</label><button class="dbtn" onclick="prn(this)">Басып шығару / PDF</button></div>
   <div id="out"></div>
 </main>
 <script src="subjects.js?v=__V__"></script>
@@ -39,10 +39,13 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
 const tone = (v, hi, lo) => (v >= hi ? "g" : v >= lo ? "y" : "r");
-let TITLE = {};
+const TITLE = {};
+// The big skill list (content/index.json, 2 MB): the numbers do not wait for it, the names of skills are written into the page when it arrives.
+const skn = (id, or) => `<data value="${esc(id)}">${esc(TITLE[id] || or || "")}</data>`;
+let asked = null; const getNames = () => (asked ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; document.querySelectorAll("data[value]").forEach((e) => { if (TITLE[e.value]) e.textContent = TITLE[e.value]; }); }).catch(() => { asked = null; }));
+const prn = async (b) => { b.disabled = true; await getNames(); b.disabled = false; window.print(); }; // paper cannot be filled in later: printing waits for the names
 async function init() {
-  try { const ix = await SZ.all("index.json", ""); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
-  await SZClass.ready(); $("hide").onchange = render; render();
+  getNames(); await SZClass.ready(); $("hide").onchange = render; render();
 }
 function groupStats(g, reps, A) {
   const all = reps.filter((x) => (x.group || "") === g), latest = {};
@@ -66,14 +69,14 @@ function render() {
   const obs = [`${G.length} топта ${N} оқушы; соңғы 7 күнде ${act}-і (${pa}%) жаттықты.`, `Апталық минуттың медианасы бүкіл мектеп бойынша — ${mm}.`];
   if (best && G.length > 1) obs.push(`Ең белсенді топ: ${esc(best.g || "(топсыз)")} (${best.pa}%).`);
   if (need.length) obs.push(`Назар аудару керек топтар: <b>${need.map(esc).join(", ")}</b> (белсенділік 50%-дан төмен немесе минут мақсаттың жартысынан аз).`); else obs.push("Барлық топтар қалыпты белсенділікте.");
-  if (top.length) obs.push(`Бүкіл мектепте ең көп қиындық тудырған дағды: ${esc(TITLE[top[0][0]] || top[0][0])} (${top[0][1]} оқушы).`);
+  if (top.length) obs.push(`Бүкіл мектепте ең көп қиындық тудырған дағды: ${skn(top[0][0], top[0][0])} (${top[0][1]} оқушы).`);
   const sil = SZClass.silent().length; if (sil) obs.push(`Тағы ${sil} оқушы әлі бірде-бір есеп жібермеген (жоғарыдағы сандарға кірмейді).`);
   $("out").innerHTML = `<h2 style="margin-top:6px">Бүгін · ${today}</h2>
     <div class="kpis"><div class="kpi"><b>${N}</b><span>оқушы, ${G.length} топ</span></div><div class="kpi ${tone(pa, 70, 40)}"><b>${pa}%</b><span>соңғы 7 күнде белсенді</span></div><div class="kpi"><b>${mm}</b><span>апталық минут, медиана</span></div><div class="kpi ${need.length ? "r" : "g"}"><b>${need.length}</b><span>назар керек топ</span></div></div>
     <div class="obs"><b>Қорытынды</b><ul>${obs.map((o) => `<li>${o}</li>`).join("")}</ul></div>
     <h2>Топтар салыстыруы</h2><table class="t"><tr><th>Топ</th><th>Оқушы</th><th>Белсенді</th><th>Минут (медиана / мақсат)</th><th>Мақсатқа жетті</th><th>Игерген, орташа</th><th>Соңғы үй тапсырмасы</th><th>Ең қиын дағды</th><th></th></tr>
-    ${G.map((s) => `<tr><td class="n"><b>${esc(s.g || "(топсыз)")}</b></td><td>${s.n}</td><td class="${tone(s.pa, 70, 40) === "r" ? "bad" : ""}">${s.pa}% (${s.active})</td><td><div class="hb"><i style="width:${Math.min(100, Math.round((100 * s.mm) / s.tgt))}%;background:${s.mm >= s.tgt ? "#2fa35b" : s.mm >= s.tgt / 2 ? "#e8a317" : "#e5534b"}"></i></div>${s.mm} / ${s.tgt}</td><td>${s.reached}/${s.n}</td><td>${s.avgM}</td><td class="n">${s.hw ? esc(s.hw.t) + ": " + s.hw.done + "/" + s.n : "—"}</td><td class="n">${s.top ? esc(TITLE[s.top[0]] || s.top[0]) + " (" + s.top[1] + ")" : "—"}</td><td class="noprint"><a href="class-report.html?g=${encodeURIComponent(s.g)}">есеп →</a></td></tr>`).join("")}</table>
-    ${top.length ? `<h2>Бүкіл мектептегі ең қиын дағдылар</h2><table class="t"><tr><th>Дағды</th><th>Қиналған оқушы</th></tr>${top.map(([id, c]) => `<tr><td class="n">${esc(id.toUpperCase())} ${esc(TITLE[id] || "")}</td><td>${c}/${N}</td></tr>`).join("")}</table>` : ""}
+    ${G.map((s) => `<tr><td class="n"><b>${esc(s.g || "(топсыз)")}</b></td><td>${s.n}</td><td class="${tone(s.pa, 70, 40) === "r" ? "bad" : ""}">${s.pa}% (${s.active})</td><td><div class="hb"><i style="width:${Math.min(100, Math.round((100 * s.mm) / s.tgt))}%;background:${s.mm >= s.tgt ? "#2fa35b" : s.mm >= s.tgt / 2 ? "#e8a317" : "#e5534b"}"></i></div>${s.mm} / ${s.tgt}</td><td>${s.reached}/${s.n}</td><td>${s.avgM}</td><td class="n">${s.hw ? esc(s.hw.t) + ": " + s.hw.done + "/" + s.n : "—"}</td><td class="n">${s.top ? skn(s.top[0], s.top[0]) + " (" + s.top[1] + ")" : "—"}</td><td class="noprint"><a href="class-report.html?g=${encodeURIComponent(s.g)}">есеп →</a></td></tr>`).join("")}</table>
+    ${top.length ? `<h2>Бүкіл мектептегі ең қиын дағдылар</h2><table class="t"><tr><th>Дағды</th><th>Қиналған оқушы</th></tr>${top.map(([id, c]) => `<tr><td class="n">${esc(id.toUpperCase())} ${skn(id)}</td><td>${c}/${N}</td></tr>`).join("")}</table>` : ""}
     ${(() => { const q = G.flatMap((s) => s.quiet.map((r) => ({ g: s.g, r }))); return q.length ? `<h2>Жеке жұмыс керек (7 күннен артық жаттықпаған)</h2><table class="t"><tr><th>${hide ? "№" : "Оқушы"}</th><th>Топ</th><th>Соңғы жаттығу</th></tr>${q.slice(0, 40).map((o, i) => `<tr><td class="n">${hide ? "№" + (i + 1) : esc(o.r.x.name)}</td><td>${esc(o.g || "—")}</td><td>${o.r.idle >= 999 ? "—" : o.r.idle + " күн бұрын"}</td></tr>`).join("")}</table>${q.length > 40 ? `<p class="sub">…және тағы ${q.length - 40}</p>` : ""}` : ""; })()}
     <p class="sub" style="margin-top:14px">Көмекші көрсеткіш: оқушылардың жаттығу есептеріне негізделген. Нақты шешім қабылдамас бұрын мұғаліммен тексеріңіз.</p>`;
 }

@@ -34,7 +34,10 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const DAY = 864e5, dn = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => (x == null ? null : Math.round(x));
-let TITLE = {};
+const TITLE = {}; let turn = 0;
+// The big skill list (content/index.json, 2 MB): the numbers do not wait for it, the names of skills are written into the page when it arrives.
+const skn = (id, or) => `<data value="${esc(id)}">${esc(TITLE[id] || or || "")}</data>`;
+let asked = null; const getNames = () => (asked ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; document.querySelectorAll("data[value]").forEach((e) => { if (TITLE[e.value]) e.textContent = TITLE[e.value]; }); }).catch(() => { asked = null; }));
 // ---- pure. recs: [{id, d, p:{a30, s:[[skill, score, mastered, last]]}}] -> per skill numbers, practice-days buckets, totals
 function analyse(recs, o) {
   o = Object.assign({ minGap: 3, stuckGap: 7, minN: 5 }, o || {});
@@ -60,11 +63,10 @@ async function records() {
   return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, d: r.d, p: r.p }));
 }
 const code = (id) => id.replace("-", ".").toUpperCase(), dl = (d) => (d == null ? '<span class="eq">·</span>' : `<span class="${d > 0 ? "up" : d < 0 ? "dn" : "eq"}">${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d)}</span>`);
-const tbl = (rows, cols) => `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th>${cols.map((c) => `<th>${c[0]}</th>`).join("")}<th></th></tr>${rows.slice(0, 25).map((s) => `<tr><td class="n"><b>${code(s.id)}</b> ${esc(TITLE[s.id] || "")}</td>${cols.map((c) => `<td>${c[1](s)}</td>`).join("")}<td><a class="dbtn sm" href="index.html#/skill/${s.id}">Ашу</a></td></tr>`).join("")}</table></div>`;
+const tbl = (rows, cols) => `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th>${cols.map((c) => `<th>${c[0]}</th>`).join("")}<th></th></tr>${rows.slice(0, 25).map((s) => `<tr><td class="n"><b>${code(s.id)}</b> ${skn(s.id)}</td>${cols.map((c) => `<td>${c[1](s)}</td>`).join("")}<td><a class="dbtn sm" href="index.html#/skill/${s.id}">Ашу</a></td></tr>`).join("")}</table></div>`;
 async function load() {
-  $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
-  let recs; try { recs = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  const my = ++turn; $("out").innerHTML = '<p class="sub">Жүктелуде…</p>'; getNames();
+  let recs; try { recs = await records(); if (my !== turn) return; } catch (e) { if (my === turn) $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
   const A = analyse(recs), mx = Math.max(1, ...A.B.map((b) => Math.abs(b.delta || 0)));
   if (!A.students) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ.</div>'; return; }
   $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${A.students}</b><span>оқушы</span></div><div class="kpi"><b>${A.withDelta}</b><span>салыстыруға болатын оқушы</span></div><div class="kpi"><b>${A.meanDelta == null ? "·" : (A.meanDelta > 0 ? "+" : "") + A.meanDelta}</b><span>орташа ұпай өсімі</span></div><div class="kpi"><b>${A.skills.length}</b><span>дағды деректі</span></div></div>

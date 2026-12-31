@@ -37,7 +37,7 @@ const rich = window.SZMath.rich;
 const LET = "ABCDE", get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const loadJSON = async (p) => { const r = await fetch(p + "?v=" + (window.SANZHOL_V || "")); if (!r.ok) throw new Error(p); return r.json(); };
 const PRESETS = [["Математикалық сауаттылыққа ұқсас", 10, 20], ["Профильдік математикаға ұқсас", 40, 60], ["Қысқа сынақ", 20, 30]];
-let CUR, TT = {}, BYCH = {}, CHT = {}, ST = null, tick = null;
+let CUR, TT = {}, BYCH = {}, CHT = {}, ST = null, tick = null, list = null; // list: the big skill list; the first screen does not wait for it, the start button does
 // ---- one generated question -> A-E options (same idea as the test maker)
 function numberOptions(a) { const isInt = Number.isInteger(a), cand = [a + 1, a - 1, a + 2, a - 2, a * 2, a / 2, a * 10, a / 10, a + 10, a - 10, a + 5, a - 5, a * 3, a / 3, a + 0.5, a - 0.5], seen = new Set([E.fmt(a)]), w = [];
   for (const c of E.shuffle(cand)) { const v = Math.round(c * 100) / 100; if (!(v > 0) || !Number.isFinite(v) || (isInt && !Number.isInteger(v))) continue; const f = E.fmt(v); if (seen.has(f)) continue; seen.add(f); w.push(v); if (w.length === 4) break; } return w.length === 4 ? w : null; }
@@ -48,11 +48,14 @@ function toMC(q) {
   return null;
 }
 function makeItem(skill) { for (let i = 0; i < 80; i++) { const q = E.makeQuestion(skill), m = toMC(q); if (m && m.key >= 0 && m.opts.length >= 2 && m.opts.length <= 5 && new Set(m.opts).size === m.opts.length) { m.explain = q.explain || ""; return m; } } return null; }
-async function init() {
-  CUR = await loadJSON(SZ.p("curriculum.json") + ""); const index = await loadJSON(SZ.p("index.json") + ""), map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+const getList = (cr) => (list ||= Promise.all([cr || CUR, loadJSON(SZ.p("index.json")), loadJSON(SZ.p("curriculum-map.json"))]).then(([cur, index, { map }]) => {
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   const sec = {}; for (const id in map) (sec[map[id][0]] ||= []).push(id);
-  for (const g of CUR.grades) for (const c of g.chapters) { CHT[c.id] = c.title; BYCH[c.id] = { grade: String(g.grade), ids: [] }; for (const x of c.sections) BYCH[c.id].ids.push(...(x[2] || sec[x[0]] || []).filter((i) => TT[i])); }
+  for (const g of cur.grades) for (const c of g.chapters) { BYCH[c.id] = { grade: String(g.grade), ids: [] }; for (const x of c.sections) BYCH[c.id].ids.push(...(x[2] || sec[x[0]] || []).filter((i) => TT[i])); }
+}).catch((e) => { list = null; throw e; })); // no internet: the next press of the button asks again
+async function init() {
+  const cr = loadJSON(SZ.p("curriculum.json")); getList(cr).catch(() => {}); CUR = await cr;
+  for (const g of CUR.grades) for (const c of g.chapters) CHT[c.id] = c.title;
   const cur = get("sanzhol.exam.cur", null); if (cur && !cur.done) { ST = cur; return cur.start + cur.limit * 1000 > Date.now() ? runPage() : finish("time"); } // an exam whose time ran out while the page was closed is graded as it was
   setup();
 }
@@ -70,7 +73,7 @@ function setup() {
 async function start() {
   const gs = [...app.querySelectorAll("input[type=checkbox]:checked")].map((c) => c.value), n = Math.max(5, Math.min(100, +$("nq").value || 10)), lim = Math.max(5, Math.min(180, +$("tl").value || 20)), pre = PRESETS[+$("pr").value][0];
   if (!gs.length) { $("msg").textContent = "Кемінде бір сыныпты белгіле."; return; }
-  put("sanzhol.exam.grades", gs); $("msg").textContent = "Сұрақтар дайындалып жатыр…";
+  put("sanzhol.exam.grades", gs); $("msg").textContent = "Сұрақтар дайындалып жатыр…"; await getList();
   const chs = E.shuffle(Object.keys(BYCH).filter((c) => gs.includes(BYCH[c].grade) && BYCH[c].ids.length)); if (!chs.length) { $("msg").textContent = "Бұл сыныптарда дағды жоқ."; return; }
   const items = [], used = new Set(), cache = {};
   for (let r = 0; items.length < n && r < n * 6; r++) {

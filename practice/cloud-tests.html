@@ -33,18 +33,21 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const names = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
 const TITLE = {}, code = (id) => String(id).toUpperCase().replace(/-/g, ".");
+// The big skill list (content/index.json, 2 MB): the numbers do not wait for it, the names of skills are written into the page when it arrives.
+const skn = (id, or) => `<data value="${esc(id)}">${esc(TITLE[id] || or || "")}</data>`;
+let asked = null; const getNames = () => (asked ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; document.querySelectorAll("data[value]").forEach((e) => { if (TITLE[e.value]) e.textContent = TITLE[e.value]; }); }).catch(() => { asked = null; }));
+let turn = 0;
 async function init() {
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("list").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
-  let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("list").innerHTML = `<div class="note">Қате: ${esc(e.message)}.</div>`; return; }
+  getNames(); let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("list").innerHTML = `<div class="note">Қате: ${esc(e.message)}.</div>`; return; }
   if (!L.length) { $("list").innerHTML = '<div class="note">Әзірге жарияланған тест жоқ.</div>'; return; }
   $("list").innerHTML = L.map((t) => `<div class="card2" data-c="${t.code}"><span><b>${esc(t.title)}</b> <small>№${t.code} · ${t.n} сұрақ · ${String(t.created).slice(0, 10)}</small></span><span><b>${t.subs}</b> тапсырды</span></div>`).join("");
   $("list").onclick = (e) => { const c = e.target.closest(".card2"); if (!c) return; document.querySelectorAll(".card2").forEach((x) => x.classList.toggle("on", x === c)); show(c.dataset.c); };
   const h = location.hash.slice(1); if (h) show(h);
 }
 async function show(c) {
-  $("res").innerHTML = '<p class="sub">Жүктелуде…</p>';
-  let R; try { R = await AuthAPI.rpc("acct_test_results", { p_code: c }); } catch (e) { $("res").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  const my = ++turn; $("res").innerHTML = '<p class="sub">Жүктелуде…</p>'; // the answer for a test clicked earlier must not cover a newer one
+  let R; try { R = await AuthAPI.rpc("acct_test_results", { p_code: c }); if (my !== turn) return; } catch (e) { if (my === turn) $("res").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
   const N = names(), S = R.subs, key = R.key, n = key.length, sk = R.skills || [];
   if (!S.length) { $("res").innerHTML = `<h2>${esc(R.title)}</h2><div class="note">Әзірге ешкім тапсырған жоқ.</div>`; return; }
   const nm = (s) => N[s.id] || "Оқушы №" + s.num, pct = (s) => Math.round((100 * s.score) / n), avg = Math.round(S.reduce((a, s) => a + pct(s), 0) / S.length);
@@ -52,7 +55,7 @@ async function show(c) {
   const bySk = {}; sk.forEach((id, i) => { if (id) (bySk[id] ||= []).push(qa[i]); });
   const skl = Object.entries(bySk).map(([id, v]) => [id, Math.round(v.reduce((a, b) => a + b, 0) / v.length)]).sort((a, b) => a[1] - b[1]);
   $("res").innerHTML = `<h2>${esc(R.title)}</h2><div class="note">Тапсырған: <b>${S.length}</b> оқушы · орташа нәтиже: <b>${avg}%</b></div>
-    ${skl.length ? `<h3>🎯 Дағдылар бойынша (ең әлсізден)</h3><div class="scroll"><table class="t">${skl.map(([id, p]) => `<tr><td class="n"><a href="index.html#/skill/${esc(id)}" target="_blank">${code(id)}</a> ${esc(TITLE[id] || "")}</td><td style="width:200px"><div class="hb"><i style="width:${p}%;background:${p >= 75 ? "#2fa35b" : p >= 50 ? "#f3c545" : "#e5534b"}"></i></div></td><td>${p}%</td></tr>`).join("")}</table></div>` : ""}
+    ${skl.length ? `<h3>🎯 Дағдылар бойынша (ең әлсізден)</h3><div class="scroll"><table class="t">${skl.map(([id, p]) => `<tr><td class="n"><a href="index.html#/skill/${esc(id)}" target="_blank">${code(id)}</a> ${skn(id)}</td><td style="width:200px"><div class="hb"><i style="width:${p}%;background:${p >= 75 ? "#2fa35b" : p >= 50 ? "#f3c545" : "#e5534b"}"></i></div></td><td>${p}%</td></tr>`).join("")}</table></div>` : ""}
     <h3>👤 Оқушылар</h3><div class="scroll"><table class="t"><tr><th style="text-align:left">Оқушы</th><th>Топ</th><th>Ұпай</th>${[...Array(n)].map((_, i) => `<th>${i + 1}</th>`).join("")}</tr>
     ${S.map((s) => `<tr><td class="n">${esc(nm(s))}</td><td>${esc(s.group)}</td><td><b>${s.score}/${n}</b> (${pct(s)}%)</td>${[...Array(n)].map((_, i) => `<td class="${s.answers[i] === key[i] ? "ok" : s.answers[i] === "-" ? "na" : "no"}">${s.answers[i] === key[i] ? "✓" : esc(s.answers[i])}</td>`).join("")}</tr>`).join("")}
     <tr><td class="n"><b>Дұрыс, %</b></td><td></td><td>${avg}%</td>${qa.map((p) => `<td><small>${p}</small></td>`).join("")}</tr></table></div>

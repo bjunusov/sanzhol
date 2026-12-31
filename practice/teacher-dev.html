@@ -28,7 +28,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => Math.round(x);
-const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const loadJSON = async (p) => (await fetch(p + "?v=" + (window.SANZHOL_V || ""))).json();
 // ---- pure. ov = acct_overview ({groups:[{teacher, students:[{id,claimed}]}]}), rows = acct_reports, chapterOf: skillId -> chapterId
 // per student and chapter: mean latest score over the skills practised there (>= minSk skills)
 function analyse(ov, rows, chapterOf, o) {
@@ -52,7 +52,7 @@ function analyse(ov, rows, chapterOf, o) {
 }
 async function start() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз (мектеп әкімшісі).</div>'; return; }
-  let ov, rows, cur, map, index; try { [ov, rows, cur, map, index] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), loadJSON(SZ.p("curriculum.json") + ""), loadJSON(SZ.p("curriculum-map.json") + ""), loadJSON(SZ.p("index.json") + "")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  let ov, rows, cur, map; try { [ov, rows, cur, map] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), loadJSON(SZ.p("curriculum.json") + ""), loadJSON(SZ.p("curriculum-map.json") + "")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
   const secChap = {}, title = {}; for (const g of cur.grades) for (const c of g.chapters) { title[c.id] = g.grade + " · " + c.title; for (const x of c.sections) secChap[x[0]] = c.id; }
   const chapterOf = {}; for (const id in map.map) { const c = secChap[map.map[id][0]]; if (c) chapterOf[id] = c; }
   const A = analyse(ov, rows, chapterOf), T = Object.entries(A.teachers).sort((a, b) => a[0].localeCompare(b[0]));

@@ -37,7 +37,7 @@ function plan(name) {
 const yearLabel = (d) => { const y = d.getFullYear(), s = d.getMonth() >= 5 ? y : y - 1; return s + "-" + String(s + 1).slice(2); }; // from June on: the coming school year
 async function start() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { OUT.innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз.</div>'; return; }
-  let ov, arch; try { ov = await AuthAPI.rpc("acct_overview"); arch = await AuthAPI.rpc("acct_archived"); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  let ov, arch; try { [ov, arch] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_archived")]); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
   if (!ov || ov.me.role !== "admin") { OUT.innerHTML = '<div class="note">Бұл бет тек мектеп әкімшісіне арналған.</div>'; return; }
   const G = ov.groups || [];
   OUT.innerHTML = `<div class="card"><h2>Топтар</h2>${G.length ? `<div class="row"><label>Оқу жылы: <input id="lab" value="${yearLabel(new Date())}" size="8" maxlength="30"></label></div>

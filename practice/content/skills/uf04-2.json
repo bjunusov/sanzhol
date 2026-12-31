@@ -109,6 +109,7 @@
     "p0": "p[0]",
     "p1": "p[1]",
     "op": "c<0?(-c)+' санын азайту':c+' санын қосу'",
+    "cT": "c<0?(-c)+' санын азайтамыз':c+' санын қосамыз'",
     "BK": "(ans,c,st)=>{const S=[ans],lo=[],hi=[];const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const take=l=>{for(const [v,h] of sh(l)){if(!(v>0)||Math.abs(v*10000-Math.round(v*10000))>1e-6||S.some(z=>Math.abs(z-v)<1e-9))continue;S.push(v);(v<ans?lo:hi).push({v:v,h:h})}};take(c);take([1,2,3].flatMap(k=>[[ans-k*st,''],[ans+k*st,'']]));const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))}",
     "W0": "BK(x,[[t[2]+(t[2]-t[1]),\"Айырма тұрақты емес, көбейту заңдылығын іздеңіз.\"],[(t[2]+t[4])/2,\"Арифметикалық орта алуға болмайды.\"],[x-c,\"Көбейткеннен кейін тағы бір амал бар.\"],[x+c,\"\"],[x+r,\"\"],[2*t[2]-t[1]+r,\"\"]],r)",
     "W2": "(()=>{const A=s,P=p[0],Q=p[1],n4=A*P**4,d4=Q**4,n5=A*P**5,d5=Q**5;const key=n5/d5;const sh=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const seen=[H.fr(n5,d5)],lo=[],hi=[];const M='Алымын да, бөлімін де заңдылықпен тексеріңіз.';const take=l=>{for(const [n,d,h] of sh(l)){if(!(n>0&&d>0))continue;const t=H.fr(n,d);if(seen.includes(t))continue;seen.push(t);(n/d<key?lo:hi).push({s:t,h:h})}};take([[A*P**6,Q**6,'Бір мүше артық есептелді.'],[n4+P,d4+Q,'Алымы мен бөліміне сан қоспаймыз, көбейтеміз.'],[2*n4,d5,M],[n4*P,d4,'Бөлімін де көбейту керек.'],[n4,d5,'Алымын да көбейту керек.'],[n5,d4,M],[n4,d5*Q,M],[n5*P,d5,M]]);take([[n5+1,d5,M],[n5-1,d5,M],[n5,d5+1,M],[n5,d5-1,M],[2*n5,d5,M],[n5,2*d5,M]]);const t=Math.floor(Math.random()*4);const nl=Math.min(lo.length,Math.max(t,3-hi.length));return lo.slice(0,nl).concat(hi.slice(0,3-nl))})()"
@@ -123,7 +124,7 @@
         "W0[1].v",
         "W0[2].v"
       ],
-      "explain": "Әр мүше алдыңғысын {r} санына көбейтіп, {sg} амалын орындаудан шығады. x = {x}.",
+      "explain": "Әр мүшені табу үшін алдыңғы мүшені {r} санына көбейтіп, {cT}. x = {x}.",
       "hints": [
         "{W0.0.h}",
         "{W0.1.h}",

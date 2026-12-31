@@ -235,7 +235,7 @@ async function finish() {
   let saved = "", okS = false;
   try { const rows = pl.map((p, i) => ({ name: p.name, score: p.score, rank: i + 1, right: (PER[p.id] || {}).right || 0, total: (PER[p.id] || {}).total || 0, skills: (PER[p.id] || {}).skills || {} }));
     await LiveAPI.save(LiveAPI.tkey(), ($("grp").value || "").trim(), QS.length, [...new Set(QS.map((q) => q.sid))], rows); okS = true; forget(); saved = "✅ Нәтиже сақталды"; }
-  catch (e) { saved = "⚠️ Нәтиже сақталмады (мұғалім коды?): " + e.message; }
+  catch (e) { saved = "⚠️ Нәтиже сақталмады: " + (/teacher code/i.test(e.message) ? "алғашқы экранда мұғалім коды енгізілмеген немесе қате. Келесі ойынның алдында «Код жасау» батырмасын басыңыз." : "интернетті тексеріңіз."); }
   const sk = {}; QS.forEach((q) => (sk[q.sid] = 1));
   if (okS) try { const log = JSON.parse(localStorage.getItem("sanzhol.livelog") || "[]"); log.push({ t: Date.now(), n: pl.length, q: QS.length, skills: Object.keys(sk) }); localStorage.setItem("sanzhol.livelog", JSON.stringify(log.slice(-30))); } catch (e) {}
   view(`<h1>🏁 Ойын аяқталды!</h1><div class="lbw">${pl.slice(0, 10).map((p, i) => `<div><span>${med[i] || i + 1 + "."} ${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
