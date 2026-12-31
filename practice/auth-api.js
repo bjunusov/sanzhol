@@ -24,6 +24,22 @@ window.AuthAPI = (() => {
     ok: !!(C.url && C.key),
     signedIn: () => !!load(),
     expired: (e) => /not signed in|JWT/i.test(e.message) || e.status === 401, // the session is really over (not just "no internet")
+    offline: (e) => !e.status && (e instanceof TypeError || /fetch|network|load failed/i.test(e.message)),
+    // any error in plain Kazakh words: people never see the English text of the service
+    why: (e) => {
+      const m = String((e && e.message) || ""), has = (r) => r.test(m);
+      if (window.AuthAPI.offline(e)) return "Интернет байланысы жоқ. Интернетті тексеріп, қайталап көріңіз.";
+      if (e.status === 429 || has(/rate limit|too many|seconds/i)) return "Тым жиі басылды. Бірнеше минуттан кейін қайталаңыз.";
+      if (has(/invalid login/i)) return "E-mail немесе құпиясөз дұрыс емес.";
+      if (has(/not confirmed/i)) return "Алдымен поштаңызға келген хаттағы сілтемені басыңыз, содан кейін кіріңіз.";
+      if (has(/already/i)) return "Бұл e-mail бұрын тіркелген. «Кіру» батырмасын басыңыз.";
+      if (has(/password/i)) return has(/same|different/i) ? "Жаңа құпиясөз ескісінен өзгеше болуы керек." : "Құпиясөз тым қарапайым. Кемінде 8 таңба жазыңыз: әріптер мен сандар.";
+      if (has(/email/i)) return "E-mail дұрыс жазылмаған. Тексеріп, қайта жазыңыз.";
+      if (has(/not signed in|JWT/i) || e.status === 401) return "Кіру уақыты аяқталды. Қайта кіріңіз.";
+      if (has(/function|schema cache/i)) return "Бұл бөлім әлі іске қосылмаған. Сайт иесіне айтыңыз.";
+      if (has(/not allowed|not a /i)) return "Бұл аккаунтқа бұл бөлім ашық емес.";
+      return has(/[а-яәіңғүұқөһ]/i) ? m : "Бірдеңе дұрыс болмады. Қайталап көріңіз.";
+    },
     email: () => (load() || {}).email || "",
     signUp: async (email, password) => { const j = await post("/auth/v1/signup", { email, password }); if (j && j.access_token) { keep(j); return "in"; } return "confirm"; },
     signIn: async (email, password) => { keep(await post("/auth/v1/token?grant_type=password", { email, password })); },

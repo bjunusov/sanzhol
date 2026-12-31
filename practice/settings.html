@@ -12,7 +12,7 @@
   label{display:block;font-weight:700;font-size:14px;margin:8px 0 2px}
   input.f{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #dde5ee;border-radius:10px}
   .b{font:inherit;font-weight:700;font-size:15px;padding:9px 16px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer;margin-top:8px}
-  .b.alt{background:#fff;color:#2f7de1}.b.red{background:#fff;border-color:#e5534b;color:#a5281f}
+  .b{min-height:42px;box-sizing:border-box}.lk{display:inline-flex;align-items:center;min-height:42px;padding:0 6px}.b.alt{background:#fff;color:#2f7de1}.b.red{background:#fff;border-color:#e5534b;color:#a5281f}
   .ok{color:#1d6b3a;font-weight:600}.err{color:#c0392b;font-weight:600}
 </style>
 </head>
@@ -25,29 +25,29 @@
 <script>
 const $ = (id) => document.getElementById(id), app = $("app");
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const ROLE = { admin: "мектеп әкімшісі", teacher: "мұғалім", director: "директор", parent: "ата-ана", student: "оқушы" };
+const ROLE = { admin: "мектеп әкімшісі", teacher: "мұғалім", director: "директор", head: "пән жетекшісі", parent: "ата-ана", student: "оқушы" };
 const say = (id, t, bad) => { const e = $(id); e.className = bad ? "err" : "ok"; e.textContent = t; };
 (async () => {
-  if (!AuthAPI.ok || !AuthAPI.signedIn()) { app.innerHTML = `<h1>⚙️ Баптаулар</h1><div class="box"><p>Алдымен кіріңіз:</p><p><a href="login.html">Оқушы</a> · <a href="account.html">Мұғалім</a> · <a href="parent.html#me">Ата-ана</a></p></div>`; return; }
-  let me; try { me = await AuthAPI.rpc("acct_me"); } catch (e) { if (AuthAPI.expired(e)) { AuthAPI.signOut(); location.reload(); } else app.innerHTML = "<h1>Байланыс жоқ</h1><p class='sub'>Интернетті тексеріп, бетті қайта ашыңыз.</p>"; return; }
-  const role = me && me.role, staff = ["admin", "teacher", "director", "head"].includes(role), fake = /@students\.sanzhol\.example$/.test(AuthAPI.email());
-  app.innerHTML = `<h1>⚙️ Баптаулар</h1>
-    <div class="box"><h2>Мен кіммін</h2><p>${fake ? "Оқушы аккаунты" : "E-mail: <b>" + esc(AuthAPI.email()) + "</b>"}<br>Рөлі: <b>${esc(ROLE[role] || "белгісіз")}</b>${me && me.school && role !== "parent" ? "<br>Мектеп: <b>" + esc(me.school) + "</b>" : ""}</p></div>
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { app.innerHTML = `<h1>⚙️ Баптаулар</h1><div class="box"><p>Алдымен кіріңіз:</p><p><a class="lk" href="login.html">Оқушы</a> <a class="lk" href="account.html">Мұғалім</a> <a class="lk" href="parent.html#me">Ата-ана</a></p></div>`; return; }
+  let me; try { me = await AuthAPI.rpc("acct_me"); } catch (e) { if (AuthAPI.expired(e)) { AuthAPI.signOut(); location.reload(); } else { app.innerHTML = "<h1>Байланыс жоқ</h1><p class='sub'>Интернетті тексеріп, төмендегі батырманы басыңыз.</p><button class='b' id='again'>🔄 Қайталау</button>"; $("again").onclick = () => location.reload(); } return; }
+  const role = me && me.role, staff = ["admin", "teacher", "director", "head"].includes(role), par = role === "parent" || (!role && !/@students/.test(AuthAPI.email())), home = par ? "parent.html#me" : "./", fake = /@students\.sanzhol\.example$/.test(AuthAPI.email());
+  app.innerHTML = `${par ? '<a class="lk" id="back" href="parent.html#me">← Баланың бетіне</a>' : ""}<h1>⚙️ Баптаулар</h1>
+    <div class="box"><h2>Мен кіммін</h2><p>${fake ? "Оқушы аккаунты" : "E-mail: <b>" + esc(AuthAPI.email()) + "</b>"}${role ? `<br>Рөлі: <b>${esc(ROLE[role] || "қызметкер")}</b>` : ""}${me && me.school && role !== "parent" ? "<br>Мектеп: <b>" + esc(me.school) + "</b>" : ""}</p></div>
     ${staff ? `<div class="box"><h2>Аты</h2><label>Тізімдерде көрінетін аты</label><input class="f" id="nm" value="${esc(me.name)}" maxlength="60"><button class="b" id="nmb">Сақтау</button> <span id="nmm"></span></div>` : ""}
     <div class="box"><h2>Құпиясөз</h2><label>Жаңа құпиясөз (кемінде ${fake ? 6 : 8} таңба)</label><input class="f" id="p1" type="password" autocomplete="new-password"><label>Қайталаңыз</label><input class="f" id="p2" type="password" autocomplete="new-password"><button class="b" id="pwb">Өзгерту</button> <span id="pwm"></span></div>
-    <div class="box"><h2>Менің деректерім</h2><p class="sub">Жүйеде сіз туралы сақталған барлық мәліметті JSON файл етіп жүктеп алуға болады.</p><button class="b alt" id="exb">⬇ Деректерімді жүктеу</button> <span id="exm"></span></div>
-    <div class="box"><h2>Аккаунтты жою</h2><p class="sub">${role === "student" ? "Жаттығу есептерің мен тест нәтижелерің өшіріледі. Карточкаң босатылады: қайта кіру үшін мұғалімнен жаңа карта сұрайсың." : role === "parent" ? "Баланың аккаунтқа қосылуы өшіріледі. Баланың жаттығу деректері мектепте қалады." : role === "admin" ? "Мектеп әкімшісінің аккаунтын осы жерден жою мүмкін емес — иесіне жазыңыз." : "Тек топтары жоқ мұғалім/директор өзін жоя алады."}</p>${role === "admin" || !role ? "" : `<label>Растау үшін <b>ЖОЮ</b> деп жазыңыз</label><input class="f" id="dl" autocomplete="off"><button class="b red" id="dlb">Аккаунтты жою</button> <span id="dlm"></span>`}</div>
-    <p><button class="b alt" id="so">Шығу</button> <a href="./" style="margin-left:10px">← Басты бет</a></p>`;
-  $("so").onclick = () => { AuthAPI.signOut(); location.href = "./"; };
-  if (staff) $("nmb").onclick = async () => { try { await AuthAPI.rpc("acct_set_name", { p_name: $("nm").value }); say("nmm", "✅ Сақталды"); } catch (e) { say("nmm", "Қате: " + e.message, 1); } };
+    <div class="box"><h2>Менің деректерім</h2><p class="sub">Жүйеде сіз туралы сақталған барлық мәліметті файл етіп жүктеп алуға болады.</p><button class="b alt" id="exb">⬇ Деректерімді жүктеу</button> <span id="exm"></span></div>
+    <div class="box"><h2>Аккаунтты жою</h2><p class="sub">${role === "student" ? "Жаттығу есептерің мен тест нәтижелерің өшіріледі. Карточкаң босатылады: қайта кіру үшін мұғалімнен жаңа карта сұрайсың." : role === "parent" ? "Баланың аккаунтқа қосылуы өшіріледі. Баланың жаттығу деректері мектепте қалады." : !role ? "Аккаунтқа бала да, мектеп те қосылмаған: өшіретін дерек жоқ." : role === "admin" ? "Мектеп әкімшісінің аккаунтын осы жерден жою мүмкін емес — иесіне жазыңыз." : "Тек топтары жоқ мұғалім/директор өзін жоя алады."}</p>${role === "admin" || !role ? "" : `<label>Растау үшін <b>ЖОЮ</b> деп жазыңыз</label><input class="f" id="dl" autocomplete="off"><button class="b red" id="dlb">Аккаунтты жою</button> <span id="dlm"></span>`}</div>
+    <p><button class="b alt" id="so">Шығу</button> ${par ? "" : `<a class="lk" href="./" style="margin-left:10px">← Басты бет</a>`}</p>`;
+  $("so").onclick = () => { AuthAPI.signOut(); location.href = home; };
+  if (staff) $("nmb").onclick = async () => { try { await AuthAPI.rpc("acct_set_name", { p_name: $("nm").value }); say("nmm", "✅ Сақталды"); } catch (e) { say("nmm", AuthAPI.why(e), 1); } };
   $("pwb").onclick = async () => { const a = $("p1").value, min = fake ? 6 : 8; if (a.length < min) return say("pwm", `Кемінде ${min} таңба керек.`, 1); if (a !== $("p2").value) return say("pwm", "Екі құпиясөз сәйкес емес.", 1);
-    try { await AuthAPI.setPassword(a); say("pwm", "✅ Құпиясөз өзгертілді"); $("p1").value = $("p2").value = ""; } catch (e) { say("pwm", /same/i.test(e.message) ? "Жаңасы ескісінен өзгеше болсын." : "Қате: " + e.message, 1); } };
-  $("exb").onclick = async () => { try { const d = await AuthAPI.rpc("acct_my_data"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" })); a.download = "sanzhol-my-data.json"; a.click(); say("exm", "✅ Жүктелді"); } catch (e) { say("exm", /function/i.test(e.message) ? "012 SQL файлы әлі іске қосылмаған." : "Қате: " + e.message, 1); } };
+    try { await AuthAPI.setPassword(a); say("pwm", "✅ Құпиясөз өзгертілді"); $("p1").value = $("p2").value = ""; } catch (e) { say("pwm", AuthAPI.why(e), 1); } };
+  $("exb").onclick = async () => { try { const d = await AuthAPI.rpc("acct_my_data"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" })); a.download = "sanzhol-my-data.json"; a.click(); say("exm", "✅ Жүктелді"); } catch (e) { say("exm", AuthAPI.why(e), 1); } };
   if ($("dlb")) $("dlb").onclick = async () => {
     if ($("dl").value.trim().toUpperCase() !== "ЖОЮ") return say("dlm", "«ЖОЮ» деп жазыңыз.", 1);
     if (!confirm("Аккаунт пен деректер өшіріледі. Қайтару мүмкін емес. Жалғастыру керек пе?")) return;
-    try { const r = await AuthAPI.rpc("acct_delete_me"); AuthAPI.signOut(); if (me && me.role === "student") SZSync.forget(); else localStorage.removeItem("sanzhol.profile"); app.innerHTML = `<h1>Аккаунт жойылды</h1><p>Қош болыңыз! ${r && r.login_removed === false ? "Логин жүйеде қалды, бірақ деректер өшірілді." : ""}</p><p><a href="./">Басты бет</a></p>`; }
-    catch (e) { say("dlm", /has groups/.test(e.message) ? "Алдымен топтарыңызды әкімшіге тапсырыңыз: топтары бар мұғалім өзін жоя алмайды." : /admin/.test(e.message) ? "Әкімші аккаунтын осы жерден жою мүмкін емес." : "Қате: " + e.message, 1); }
+    try { const r = await AuthAPI.rpc("acct_delete_me"); AuthAPI.signOut(); if (me && me.role === "student") SZSync.forget(); else { localStorage.removeItem("sanzhol.profile"); if (par) localStorage.removeItem("sanzhol.parent.names"); } app.innerHTML = `<h1>Аккаунт жойылды</h1><p>Қош болыңыз! ${r && r.login_removed === false ? "Логин жүйеде қалды, бірақ деректер өшірілді." : ""}</p><p><a class="lk" href="./">Басты бет</a></p>`; }
+    catch (e) { say("dlm", /has groups/.test(e.message) ? "Алдымен топтарыңызды әкімшіге тапсырыңыз: топтары бар мұғалім өзін жоя алмайды." : /admin/.test(e.message) ? "Әкімші аккаунтын осы жерден жою мүмкін емес." : AuthAPI.why(e), 1); }
   };
 })();
 </script>

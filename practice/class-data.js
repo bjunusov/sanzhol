@@ -38,7 +38,7 @@
   async function ready() {
     signed = !!(window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()); if (!signed) return;
     const out = document.getElementById("out"), q = new URLSearchParams(location.search); if (out && !out.innerHTML.trim()) out.innerHTML = '<p class="sub">Жүктелуде…</p>';
-    let err = ""; try { const N = get("sanzhol.acct.names", {}), [ov, rows, hw] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), AuthAPI.rpc("acct_hw_list").catch(() => [])]), recs = toRecs(rows, N); C = { recs, silent: silentOf(ov, recs, N), roster: rosterOf(ov, N), hw: hwOf(hw, today) }; } catch (e) { err = e.message || "қате"; }
+    let err = ""; try { const N = get("sanzhol.acct.names", {}), [ov, rows, hw] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), AuthAPI.rpc("acct_hw_list").catch(() => [])]), recs = toRecs(rows, N); C = { recs, silent: silentOf(ov, recs, N), roster: rosterOf(ov, N), hw: hwOf(hw, today) }; } catch (e) { err = window.AuthAPI && AuthAPI.why ? AuthAPI.why(e).replace(/\.$/, "") : "қате"; }
     if (out) out.innerHTML = "";
     let saved = null; try { saved = localStorage.getItem("sanzhol.src"); } catch (e) {}
     SRC = choose({ local: local(), cloud: C && C.recs, saved, k: q.get("k"), g: q.get("g") }); picker(err);

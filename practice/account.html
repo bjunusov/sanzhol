@@ -11,7 +11,7 @@
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input,.row textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
   table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e5ebf2;padding:6px 8px;text-align:left;font-size:15px}th{background:#f2f6fb}
-  .err{color:#c0392b}.ok{color:#2fa35b}
+  .dbtn{min-height:42px;box-sizing:border-box}.lk{display:inline-flex;align-items:center;min-height:42px}.err{color:#c0392b}.ok{color:#2fa35b}
   #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:14px;z-index:50}#sheet.open{display:block}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lc{border:2px dashed #7a8794;border-radius:10px;padding:10px 14px;break-inside:avoid;font-size:15px;line-height:1.5}.lc b.big{font-size:22px;letter-spacing:.05em}.lc{display:flex;gap:10px;align-items:center;justify-content:space-between}.lc .qr{flex:none;width:92px;height:92px}.lc .qr svg{width:100%;height:100%}.lc .tx{min-width:0}
   @media print{.top,#app,.noprint,#tnav{display:none!important}#sheet.open{position:static;padding:0}}
@@ -36,8 +36,8 @@ const msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" :
 function loginForm(note) {
   OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">E-mail және құпиясөз (кемінде 8 таңба). Алғаш рет келсеңіз «Тіркелу» басыңыз.</p>
     <div class="row"><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="құпиясөз" autocomplete="current-password"></div>
-    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub" href="reset.html">Құпиясөзді ұмыттым</a></div>
-    <div class="row"><button class="dbtn" id="gg">🔵 Google арқылы кіру</button></div><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
+    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub lk" style="margin:0" href="reset.html">Құпиясөзді ұмыттым</a></div>
+    <div class="row"><button class="dbtn" id="gg">🔵 Google арқылы кіру</button></div><p style="margin:0"><a class="lk" href="parent.html#me">👪 Ата-ана болсаңыз, осында басыңыз</a></p><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
   const go = async (fn) => { const e = $("em").value.trim(), p = $("pw").value; if (!e || p.length < 8) return msg("E-mail мен 8+ таңбалы құпиясөз керек", 1);
     try { if (fn === "up") { const r = await AuthAPI.signUp(e, p); if (r === "confirm") return msg("Поштаңызға хат жіберілді: ішіндегі сілтемені басып, кейін «Кіру» басыңыз.", 0); } else await AuthAPI.signIn(e, p); start(); }
     catch (x) { msg(/Invalid login/i.test(x.message) ? "E-mail немесе құпиясөз дұрыс емес (немесе пошта расталмаған)" : /already/i.test(x.message) ? "Бұл e-mail тіркелген — «Кіру» басыңыз" : "Қате: " + x.message, 1); } };
@@ -45,7 +45,7 @@ function loginForm(note) {
   $("gg").onclick = () => AuthAPI.google("account.html");
 }
 function setupForm() {
-  OUT.innerHTML = `<div class="card"><h2>Алғашқы баптау</h2><p class="sub">Орталығыңыздың атын және өз атыңызды жазыңыз. Сіз осы орталықтың әкімшісі боласыз.</p>
+  OUT.innerHTML = `<div class="card"><h2>Алғашқы баптау</h2><p class="sub">Орталығыңыздың атын және өз атыңызды жазыңыз. Сіз осы орталықтың әкімшісі боласыз. Бұл бет мұғалімдерге арналған: <a href="parent.html#me">ата-ана болсаңыз, осында басыңыз</a>.</p>
     <div class="row"><input id="sn" placeholder="Орталық / мектеп атауы" style="min-width:260px"><input id="nm" placeholder="Сіздің атыңыз"></div>
     <div class="row"><button class="dbtn solid" id="go">Жалғастыру</button><button class="dbtn" id="so">Шығу</button></div><p id="m"></p></div>
     <div class="card"><h2>Немесе: әріптестің мектебіне қосылу</h2><p class="sub">Әкімші сізге шақыру кодын берді ме? Кодты және атыңызды жазыңыз.</p>
@@ -121,7 +121,7 @@ function printCards(d, gid) {
 async function start() {
   if (!AuthAPI.ok) return (OUT.innerHTML = '<p class="err">Бұлт баптауы жоқ.</p>');
   if (!AuthAPI.signedIn()) return loginForm();
-  try { const d = await AuthAPI.rpc("acct_overview"); if (!d) { const me = await AuthAPI.rpc("acct_me"); if (!me) return setupForm(); OUT.innerHTML = '<p class="err">Бұл аккаунт мұғалім емес.</p>'; return; } home(d); }
+  try { const d = await AuthAPI.rpc("acct_overview"); if (!d) { const me = await AuthAPI.rpc("acct_me"); if (!me) return setupForm(); OUT.innerHTML = me.role === "parent" ? '<div class="card"><p>Бұл бет мұғалімдерге арналған. Сіз ата-ана болып кірдіңіз.</p><a class="dbtn solid" style="display:inline-block;text-decoration:none" href="parent.html#me">👪 Баланың бетіне өту</a></div>' : '<div class="card"><p>Бұл бет мұғалімдерге арналған.</p><a class="dbtn" style="display:inline-block;text-decoration:none" href="login.html">Оқушы беті</a></div>'; return; } home(d); }
   catch (e) { if (AuthAPI.expired(e)) { AuthAPI.signOut(); loginForm(); } else OUT.innerHTML = `<p class="err">Қате: ${esc(e.message)}</p>`; }
 }
 start();

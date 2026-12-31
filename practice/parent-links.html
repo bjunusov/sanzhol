@@ -10,7 +10,8 @@
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
   .card2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:8px 12px;margin:6px 0}
   .card2 b{min-width:150px}.card2 small{color:#5b6b7c}.card2 .bt{display:flex;gap:6px;flex-wrap:wrap}
-  button.s{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:9px;border:2px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer}button.s.p{background:#2f7de1;color:#fff}button.s.d{border-color:#e5a09b;color:#a5281f}
+  button.s{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;min-height:42px;border-radius:9px;border:2px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer}button.s.p{background:#2f7de1;color:#fff}button.s.d{border-color:#e5a09b;color:#a5281f}
+  #g,#w{font:inherit;font-size:16px;min-height:42px;max-width:100%;padding:6px 8px;border:2px solid #dde5ee;border-radius:9px}.lk{display:inline-flex;align-items:center;min-height:42px}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
 </style>
 </head>
@@ -19,7 +20,7 @@
 <main>
   <h1>👪 Ата-ана сілтемелері</h1>
   <p class="sub">Әр оқушыға жеке құпия сілтеме. Ата-ана ашқанда баланың <b>соңғы</b> жаттығуы көрінеді — кодтарды қойып жүрудің қажеті жоқ. Оқушының аты сілтемеде ғана тұрады, бұлтқа жіберілмейді.</p>
-  <p><a href="parent-week.html">💌 Апталық дайын хабарлама жіберу →</a></p>
+  <p><a class="lk" href="parent-week.html">💌 Апталық дайын хабарлама жіберу →</a></p>
   <div class="note">🔒 Сілтемені білген адам ғана көреді. Біреуге қате жіберілсе — «Жаңарту» батырмасын басыңыз: ескі сілтеме жұмыс істемейді, жаңасын қайта жібересіз.</div>
   <div class="row"><label>Топ <select id="g"></select></label><label>Апталық мақсат, мин <input id="w" type="number" value="45" min="10" max="300" style="width:90px"></label><button class="s p" id="all">📋 Барлық хабарламаны көшіру</button><span id="cm" class="sub"></span></div>
   <div id="out"></div>
@@ -38,7 +39,7 @@ const msg = (s) => `Сәлеметсіз бе! ${nm(s)} туралы Санжо�
 const cur = () => L.filter((s) => $("g").value === "*" || s.group === $("g").value);
 async function load() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
-  try { L = await AuthAPI.rpc("acct_parent_links"); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}. Егер «function not found» болса — 008 SQL файлын әлі іске қоспаған шығарсыз.</div>`; return; }
+  try { L = await AuthAPI.rpc("acct_parent_links"); } catch (e) { $("out").innerHTML = `<div class="note">${esc(AuthAPI.why(e))}</div>`; return; }
   const gs = [...new Set(L.map((s) => s.group))];
   $("g").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
   $("g").onchange = $("w").onchange = render; render();
@@ -52,7 +53,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return; const f = (id) => L.find((s) => s.id === id);
   if (b.dataset.c) { const s = f(b.dataset.c); copyText(msg(s), "Көшірілді: " + nm(s)); }
   if (b.dataset.o) window.open(link(f(b.dataset.o)), "_blank");
-  if (b.dataset.r && confirm("Ескі сілтеме жұмыс істемейді, ал бұл баланы аккаунтына қосқан ата-ана оны енді көрмейді: жаңа сілтемемен қайта қосуы керек. Жаңарту керек пе?")) { try { const s = f(b.dataset.r); s.token = await AuthAPI.rpc("acct_parent_reset", { p_student: s.id }); render(); $("cm").textContent = "Жаңа сілтеме жасалды: " + nm(s); } catch (er) { $("cm").textContent = "Қате: " + er.message; } }
+  if (b.dataset.r && confirm("Ескі сілтеме жұмыс істемейді, ал бұл баланы аккаунтына қосқан ата-ана оны енді көрмейді: жаңа сілтемемен қайта қосуы керек. Жаңарту керек пе?")) { try { const s = f(b.dataset.r); s.token = await AuthAPI.rpc("acct_parent_reset", { p_student: s.id }); render(); $("cm").textContent = "Жаңа сілтеме жасалды: " + nm(s); } catch (er) { $("cm").textContent = AuthAPI.why(er); } }
   if (b.id === "all") copyText(cur().map((s) => nm(s) + "\n" + msg(s)).join("\n\n"), "Көшірілді: " + cur().length + " хабарлама");
 });
 load();
