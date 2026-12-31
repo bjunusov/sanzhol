@@ -769,7 +769,7 @@ const BADGES = [
 ];
 function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg; document.body.appendChild(t);
-  const up = [...document.querySelectorAll(".toast")].slice(0, -1).reduce((m, x) => Math.max(m, (+x.dataset.top || 0) + 8), document.getElementById("next") || document.getElementById("bnav")?.offsetHeight ? 92 : 0), at = up && up < innerHeight * 0.7 ? up : 0; // above the ones still on screen
+  const up = [...document.querySelectorAll(".toast")].slice(0, -1).reduce((m, x) => Math.max(m, (+x.dataset.top || 0) + 8), document.querySelector("#next,#app p.q") || document.getElementById("bnav")?.offsetHeight ? 92 : 0), at = up && up < innerHeight * 0.7 ? up : 0; // above the ones still on screen
   if (at) t.style.bottom = at + "px"; t.dataset.top = (at || 24) + t.offsetHeight; // remembered, because the style is still moving
   setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
 }
