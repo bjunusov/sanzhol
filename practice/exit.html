@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — шығу билеті</title>
+<link rel="stylesheet" href="style.css?v=__V__">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;color:#46566a}
+  .row select,.row input[type=number]{display:block;font-size:16px;background-color:#fff;max-width:100%}
+  .dbtn{font:inherit;border:1.5px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.5}
+  .note{background:#fff9ea;border:1px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:10px 0}.err{color:#b3261e}
+  .cnt{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin-top:.5em;font-size:.72em;font-weight:700}.cnt button{font:inherit;width:2em;height:2em;border-radius:12px;border:1.5px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer}.cnt b{min-width:2.4em;text-align:center;font-size:1.3em}.cnt input{flex:1;min-width:180px;height:44px;accent-color:#2f7de1}
+  .res{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 16px;margin:10px 0}.res p{margin:8px 0 4px}.bar2{height:14px;border-radius:8px;background:#e8eef5;overflow:hidden}.bar2 i{display:block;height:100%}.say{border-left:6px solid;border-radius:12px;background:#fff;padding:12px 16px;margin:12px 0;font-size:18px}.old{display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-top:1px solid #edf1f6;font-size:15px}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🎟 Шығу билеті</h1><p class="sub">Сабақтың соңғы 3 минуты: бүгінгі тақырыптан экранға 3 сұрақ. Оқушылар дәптерге шығарады, жауабы ашылғанда дұрыс шығарғандар қол көтереді, сіз санын белгілейсіз.</p>
+  <div id="pick"></div><p id="m" class="err" role="status"></p><div id="out"></div><div id="log"></div>
+</main>
+<script src="subjects.js?v=__V__"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
+<script src="weak.js"></script>
+<script src="mistake-kinds.js"></script>
+<script src="parent-insights.js"></script>
+<script src="class-tools.js"></script>
+<script src="topics.js"></script>
+<script src="sound.js"></script>
+<script src="mathtext.js?v=__V__"></script>
+<script src="figure.js?v=__V__"></script>
+<script src="stage.js?v=__V__"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("sanzhol." + k)); localStorage.setItem("sanzhol." + k, JSON.stringify(v)); } catch (e) { return null; } };
+const groupsOf = () => [...new Set([...SZClass.practice(), ...SZClass.silent()].map((x) => x.group || ""))].sort((a, b) => a.localeCompare(b, "kk", { numeric: true }));
+const pickGroup = (G) => { const q = new URLSearchParams(location.search).get("g"), l = LS("lastgroup"); return G.includes(q) ? q : G.includes(l) ? l : G[0]; };
+let C, TT, G = [];
+const SAY = { go: ["#2fa35b", "✅ Топ тақырыпты түсінді. Келесі тақырыпқа өтуге болады."], short: ["#e8a317", "🟡 Жартысы түсінді. Келесі сабақты осы тақырыпты 5 минут қайталаудан бастаңыз."], again: ["#e5534b", "🔴 Көбі түсінбеді. Тақырыпты басқа мысалмен қайта түсіндірген дұрыс."] };
+const size = (g) => new Set([...SZClass.practice(), ...SZClass.silent()].filter((x) => (x.group || "") === g).map((x) => x.key)).size;
+async function init() {
+  $("pick").innerHTML = '<p class="sub">Жүктелуде…</p>'; SZStage.engine().catch(() => {});
+  const data = SZClass.ready(), list = Promise.all([SZTopics.load(), SZ.all("index.json")]).catch(() => null); await data; const l = await list;
+  if (!l) { $("pick").innerHTML = '<div class="note">Тақырыптар тізімі жүктелмеді. Интернетті тексеріп, бетті қайта ашыңыз.</div>'; return; }
+  C = l[0]; TT = {}; for (const g of l[1].grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; G = groupsOf();
+  const was = LS("exit.last") || {}, gr = C.grades.some((x) => x.grade == was.gr) ? was.gr : C.grades.some((x) => x.grade == 6) ? 6 : C.grades[0].grade;
+  $("pick").innerHTML = `<div class="row">${G.length ? `<label>Топ<select id="g">${G.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></label>` : ""}<label>Сабақта отырған оқушы<input type="number" id="n" min="1" max="60" style="width:110px"></label></div>
+    <div class="row"><label>Сынып<select id="gr">${C.grades.map((g) => `<option value="${esc(g.grade)}">${esc(g.grade)}-сынып</option>`).join("")}</select></label><label style="min-width:0">Бүгінгі тақырып<select id="t"></select></label><label>Бір сұраққа<select id="sec"><option value="45">45 секунд</option><option value="60" selected>1 минут</option><option value="120">2 минут</option><option value="0">уақытсыз</option></select></label></div>
+    <div class="row"><button class="dbtn solid" id="go">▶ Экранға шығару</button></div>`;
+  $("gr").value = gr; if (G.length) $("g").value = pickGroup(G);
+  const n = () => ($("n").value = (G.length && size($("g").value)) || 20); n(); if (G.length) $("g").onchange = () => { LS("lastgroup", $("g").value); n(); };
+  const topics = () => { $("t").innerHTML = C.grades.find((x) => x.grade == $("gr").value).chapters.map((c) => `<optgroup label="${esc(c.title)}">${c.sections.map((x) => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}</optgroup>`).join(""); if ([...$("t").options].some((o) => o.value === was.t)) $("t").value = was.t; };
+  $("gr").onchange = topics; topics(); $("go").onclick = start; log();
+}
+async function start() {
+  const n = Math.min(60, Math.max(1, Math.round(+$("n").value) || 20)), t = $("t").value, name = $("t").selectedOptions[0].textContent, g = G.length ? $("g").value : ""; LS("exit.last", { gr: $("gr").value, t });
+  const S = C.SK[t].filter((i) => TT[i]).sort((a, b) => (TT[a].difficulty || 3) - (TT[b].difficulty || 3)), k = S.length, r = (a, b) => S[a + Math.floor(Math.random() * Math.max(1, b - a))]; // easy, middle, hard third of the topic
+  const ids = k < 3 ? S : [r(0, Math.floor(k / 3)), r(Math.floor(k / 3), Math.floor((2 * k) / 3)), r(Math.floor((2 * k) / 3), k)], R = [];
+  $("go").disabled = true; $("m").textContent = "";
+  try {
+    await SZStage.run({ ids, n: 3, file: (i) => TT[i].file, sec: +$("sec").value, icon: "🎟",
+      extra: (i, box) => {
+        R[i] ??= Math.round(n / 2); box.innerHTML = `<div class="cnt"><span>✋ Дұрыс шығарғандар:</span><button type="button" data-d="-1" aria-label="азайту">−</button><b></b><button type="button" data-d="1" aria-label="көбейту">+</button><input type="range" min="0" max="${n}" aria-label="Дұрыс шығарғандар саны"></div>`;
+        const s = box.querySelector("input"), d = () => { box.querySelector("b").textContent = `${R[i]} / ${n}`; s.value = R[i]; }; s.oninput = () => { R[i] = +s.value; d(); }; box.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { R[i] = Math.min(n, Math.max(0, R[i] + +b.dataset.d)); d(); })); d();
+      },
+      onEnd: (Q, done) => { if (done) result({ d: new Date().toISOString().slice(0, 10), g, t, name, n, sk: Q.map((q) => q.sid), r: R.slice(0, Q.length) }); } });
+  } catch (e) { $("m").textContent = e.message === "none" ? "Бұл тақырыптың сұрақтары экранға шықпайды. Басқа тақырып таңдаңыз." : "Интернет жоқ. Қайта басып көріңіз."; }
+  $("go").disabled = false;
+}
+const col = (p) => (p >= 80 ? "#2fa35b" : p >= 50 ? "#f0b93a" : "#e5534b");
+function result(x) {
+  const e = SZTools.exit(x.r, x.n); LS("exitlog", [{ ...x, av: e.av }, ...(LS("exitlog") || [])].slice(0, 40));
+  $("out").innerHTML = `<h2>${x.g ? esc(x.g) + " · " : ""}${esc(x.name)}: ${e.av}%</h2><div class="say" style="border-color:${SAY[e.say][0]}">${SAY[e.say][1]}</div>
+    <div class="res">${x.sk.map((id, i) => `<p><b>${i + 1}.</b> ${esc(TT[id].title)}: <b>${x.r[i]} / ${x.n}</b></p><div class="bar2"><i style="width:${e.p[i]}%;background:${col(e.p[i])}"></i></div>`).join("")}</div>
+    <div class="row"><button class="dbtn solid" id="hw">📚 Осы дағдылардан үй тапсырмасы</button></div>`;
+  $("hw").onclick = () => { LS("hw.preselect", [...new Set(x.sk)]); location.href = "homework.html"; }; log(); $("out").scrollIntoView({ block: "start" });
+}
+function log() {
+  const L = LS("exitlog") || []; $("log").innerHTML = L.length ? `<h2>Өткен билеттер</h2><p class="sub">Тек осы браузерде сақталады.</p>${L.slice(0, 10).map((x) => `<div class="old"><span>${x.d.slice(8)}.${x.d.slice(5, 7)} · ${x.g ? esc(x.g) + " · " : ""}${esc(x.name)}</span><b style="color:${x.av >= 80 ? "#1d6b3a" : x.av >= 50 ? "#8a5a00" : "#b3261e"}">${x.av}%</b></div>`).join("")}` : "";
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

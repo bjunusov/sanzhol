@@ -11,10 +11,6 @@
   .row select,.row input[type=number]{display:block;font:inherit;font-size:16px;min-height:42px;padding:6px 34px 6px 10px;border:2px solid #cfe0f5;border-radius:10px;background-color:#fff;max-width:100%;box-sizing:border-box}
   .dbtn{font:inherit;font-weight:700;min-height:42px;padding:8px 14px;border:2px solid #2f7de1;border-radius:10px;background:#fff;color:#1f5fb8;cursor:pointer;box-sizing:border-box;text-decoration:none;display:inline-flex;align-items:center}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.5}
   .note{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:10px 0}.err{color:#b3261e}
-  #stage{position:fixed;inset:0;background:#fff;z-index:60;display:flex;flex-direction:column;padding:2.2vh 3vw;box-sizing:border-box;color:#14202c}#stage[hidden]{display:none}
-  .hd{display:flex;align-items:center;gap:12px;font-weight:700;font-size:clamp(15px,2vw,24px)}.hd .tm{margin-left:auto;font-size:clamp(24px,4vw,54px);font-variant-numeric:tabular-nums}.tm.end{color:#b3261e}
-  .qq{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:2.2vh;font-size:clamp(20px,3.3vw,46px);line-height:1.4;overflow-wrap:anywhere}.qq svg{max-height:38vh;max-width:90vw}.qq .o{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22vw),1fr));gap:1.4vh 2vw}.qq .o span{border:3px solid #cfe0f5;border-radius:16px;padding:.35em .7em}.qq .o span.ok{background:#dff5e5;border-color:#2a8a4c}
-  .an{background:#dff5e5;border-radius:16px;padding:.4em .8em}.an small{display:block;font-size:.62em;margin-top:.2em}.bt{display:flex;gap:10px;flex-wrap:wrap;padding-top:10px}
 </style>
 </head>
 <body>
@@ -23,7 +19,6 @@
   <h1>☀️ 5 минуттық қыздыру</h1><p class="sub">Сабақ басында экранға шығаратын 5 сұрақ. Сайт оларды топ соңғы кезде ең көп қателескен дағдылардан өзі таңдайды.</p>
   <div id="pick"></div><div id="out"></div>
 </main>
-<div id="stage" hidden></div>
 <script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -35,17 +30,16 @@
 <script src="sound.js"></script>
 <script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
+<script src="stage.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("sanzhol." + k)); localStorage.setItem("sanzhol." + k, JSON.stringify(v)); } catch (e) { return null; } };
 const groupsOf = () => [...new Set([...SZClass.practice(), ...SZClass.silent()].map((x) => x.group || ""))].sort((a, b) => a.localeCompare(b, "kk", { numeric: true })), kids = (g) => SZTools.students(SZClass.practice(), SZClass.silent(), g);
 const pickGroup = (G) => { const q = new URLSearchParams(location.search).get("g"), l = LS("lastgroup"); return G.includes(q) ? q : G.includes(l) ? l : G[0]; };
-const V = window.SANZHOL_V || "", rich = window.SZMath.rich, LET = "ABCDEFGH", addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
-let E, TT = null, SK = {}, Q = [], at = 0, shown = false, tick = 0, left = 0;
-const ENGINE = () => (ENGINE.p ||= addScript("engine.js").then(() => { E = window.SanzholEngine; }).catch((e) => { ENGINE.p = null; throw e; }));
+let TT = null;
 async function init() {
-  const data = SZClass.ready(), list = SZ.all("index.json").then((ix) => { TT = {}; for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; }).catch(() => {}); ENGINE().catch(() => {}); await data;
+  const data = SZClass.ready(), list = SZ.all("index.json").then((ix) => { TT = {}; for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; }).catch(() => {}); SZStage.engine().catch(() => {}); await data;
   const G = groupsOf(); if (!G.length) { $("out").innerHTML = SZClass.empty(); return; }
   $("pick").innerHTML = `<div class="row"><label>Топ<select id="g">${G.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></label><label>Бір сұраққа<select id="sec"><option value="30">30 секунд</option><option value="60" selected>1 минут</option><option value="90">1,5 минут</option><option value="0">уақытсыз</option></select></label></div>`;
   $("g").value = pickGroup(G); $("g").onchange = () => { LS("lastgroup", $("g").value); draw(); }; $("out").innerHTML = '<p class="sub">Жүктелуде…</p>'; await list; draw();
@@ -60,27 +54,10 @@ function draw() {
 async function start() {
   const ids = [...document.querySelectorAll("#out input:checked")].map((c) => c.value), b = $("go"); if (!ids.length) { $("m").textContent = "Кемінде бір дағды қалдырыңыз."; return; }
   b.disabled = true; $("m").textContent = "";
-  try { await ENGINE(); await Promise.all(ids.filter((i) => !SK[i]).map(async (i) => { const r = await fetch("content/" + TT[i].file + "?v=" + V); if (!r.ok) throw 0; SK[i] = await r.json(); })); } catch (e) { b.disabled = false; $("m").textContent = "Интернет жоқ. Қайта басып көріңіз."; return; }
-  b.disabled = false; Q = []; const seen = new Set(); // always 5 questions: with fewer skills some give two different ones
-  for (let i = 0; i < 5; i++) { let q; for (let k = 0; k < 25; k++) { q = E.makeQuestion(SK[ids[i % ids.length]]); if (q.type !== "order" && !seen.has(q.text)) break; } if (q.type === "order") continue; seen.add(q.text); Q.push(q); }
-  if (!Q.length) { $("m").textContent = "Бұл дағдыларды экранға шығару мүмкін емес. Басқасын таңдаңыз."; return; }
-  at = 0; $("stage").hidden = false; document.documentElement.style.overflow = "hidden"; try { document.documentElement.requestFullscreen && (await document.documentElement.requestFullscreen()); } catch (e) {} show();
+  try { await SZStage.run({ ids, n: 5, file: (i) => TT[i].file, sec: +$("sec").value, icon: "☀️" }); }
+  catch (e) { $("m").textContent = e.message === "none" ? "Бұл дағдыларды экранға шығару мүмкін емес. Басқасын таңдаңыз." : "Интернет жоқ. Қайта басып көріңіз."; }
+  b.disabled = false;
 }
-const time = () => { const t = document.querySelector(".tm"); if (t) { t.textContent = left > 0 ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "⏰"; t.classList.toggle("end", left <= 5); } };
-function show() {
-  clearInterval(tick); shown = false; const q = Q[at], sec = +$("sec").value, opt = q.type === "choice" ? q.options.map((o) => esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")) : q.type === "text" ? q.options.map(rich) : null;
-  $("stage").innerHTML = `<div class="hd"><span>☀️ ${at + 1} / ${Q.length}</span><span class="tm" role="timer"></span></div><div class="qq"><div>${rich(q.text)}</div>${window.SanzholFigure.svg(q.figure) || ""}${opt ? `<div class="o">${opt.map((o, i) => `<span data-o="${i}"><b>${LET[i]})</b> ${o}</span>`).join("")}</div>` : ""}<div id="an"></div></div>
-    <div class="bt"><button class="dbtn" id="pv"${at ? "" : " disabled"}>←</button><button class="dbtn solid" id="sh">✔ Жауабын көрсету</button><button class="dbtn solid" id="nx">${at < Q.length - 1 ? "Келесі →" : "Аяқтау"}</button><button class="dbtn" id="snd" style="margin-left:auto"></button><button class="dbtn" id="cl">✕ Жабу</button></div>`;
-  if (sec) { left = sec; time(); tick = setInterval(() => { left--; time(); if (left > 0) { if (left <= 5) SZSound.hall("tick"); } else { clearInterval(tick); SZSound.hall("bell"); } }, 1000); }
-  $("pv").onclick = () => { if (at) { at--; show(); } }; $("sh").onclick = answer; $("nx").onclick = next; $("cl").onclick = close; SZSound.bind($("snd"), true);
-}
-function answer() {
-  if (shown) return; shown = true; clearInterval(tick); const q = Q[at], i = q.type === "choice" ? q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9) : q.type === "text" ? q.options.indexOf(q.answer) : -1, o = document.querySelector(`[data-o="${i}"]`);
-  if (o) o.classList.add("ok"); $("an").innerHTML = `<div class="an">✔ <b>${rich(q.type === "text" ? q.answer : E.correctText(q))}</b>${q.explain ? `<small>💡 ${rich(q.explain)}</small>` : ""}</div>`; $("sh").disabled = true; $("an").scrollIntoView({ block: "nearest" });
-}
-const next = () => { if (at < Q.length - 1) { at++; show(); } else close(); };
-function close() { clearInterval(tick); $("stage").hidden = true; document.documentElement.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
-addEventListener("keydown", (e) => { if ($("stage").hidden) return; if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); shown ? next() : answer(); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); $("pv").click(); } else if (e.key === "Escape") close(); }); // a presenter remote: first the answer, then the next question
 init();
 </script>
 <script src="teachernav.js"></script>

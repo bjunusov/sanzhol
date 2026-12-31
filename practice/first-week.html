@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — алғашқы апта</title>
+<link rel="stylesheet" href="style.css?v=__V__">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;color:#46566a}
+  .row select,.row input[type=number]{display:block;font-size:16px;background-color:#fff;max-width:100%}
+  .dbtn{font:inherit;border:1.5px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.5}
+  .note{background:#fff9ea;border:1px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:10px 0}.err{color:#b3261e}
+  .day{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 16px;margin:12px 0}.day h2{margin:0}.day>small{color:#5b6b7c;font-size:14px}.day.ok{border-color:#9bd3ac}
+  .sp{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #edf1f6;margin-top:10px}.sp+.sp{margin-top:0}.sp input{width:24px;height:24px;flex:none;margin-top:2px}.sp>div{flex:1;min-width:0}.sp b{font-size:16px}.sp p{margin:3px 0 8px;font-size:14.5px;color:#46566a}.sp.on b{color:#1d6b3a}.st0{font-weight:700;color:#1d6b3a;font-size:14px;margin-left:10px}
+  .tk{flex:none;width:44px;height:44px;margin:-10px 0 0 -10px;display:flex;align-items:center;justify-content:center;cursor:pointer}.sp .tk input{margin:0}.sp{gap:4px}
+  .pb{height:12px;border-radius:8px;background:#e8eef5;overflow:hidden}.pb i{display:block;height:100%;background:#2fa35b}
+  @media print{.top,.tnav,.dbtn,.noprint{display:none!important}.day{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🚀 Алғашқы апта</h1><p class="sub">Санжолды нақты топпен бастаудың 5 күндік жоспары. Орындалғанын белгілеңіз; кейбірін сайт өзі белгілейді.</p>
+  <p id="pn" style="font-weight:700;margin:6px 0"></p><div class="pb"><i id="pb"></i></div>
+  <div id="out"></div>
+  <div class="row noprint"><button class="dbtn" onclick="print()">🖨 Басып шығару</button><a class="dbtn" href="guide-teacher.html">📄 Қысқа нұсқаулық</a></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("sanzhol." + k)); localStorage.setItem("sanzhol." + k, JSON.stringify(v)); } catch (e) { return null; } };
+const DAYS = [["1-күн. Дайындық", "Сабаққа дейін, 20 минут", [["g", "Топ ашып, оқушыларды енгізіңіз", "Кабинетте топ атын жазып, оқушылар тізімін қойыңыз.", "account.html", "Кабинет"], ["print", "Логин карточкаларын басып шығарыңыз", "Топтың тұсындағы «Логин карталарын басып шығару» батырмасы. Қиып, конвертке салыңыз.", "account.html", "Карточкалар"], ["try", "Сайтты оқушы болып көріңіз", "Басты беттен бір дағдыны ашып, 5 сұраққа жауап беріңіз: оқушыға не көрінетінін білесіз.", "./", "Оқушы беті"]]], ["2-күн. Бірге кіру", "Сабақта 15 минут", [["claim", "Оқушылар карточкамен кірсін", "Карточканы таратыңыз. Әркім QR кодты сканерлеп, өзіне пароль қояды. Кіре алмағанына жаңа карточка беріңіз.", "account.html", "Кім кірді"], ["prac", "Әр оқушы 5 сұрақ шығарсын", "Басты беттегі көк батырма деңгейін анықтайды. Сабақта бірге бастаған жақсы.", "today.html", "Кім жаттықты"]]], ["3-күн. Алғашқы үй тапсырмасы", "5 минут", [["hw", "2–3 дағдыдан қысқа тапсырма жіберіңіз", "Бірінші тапсырма жеңіл болсын: мақсат — үйренісу. Мерзімі 2–3 күн.", "homework.html", "Үй тапсырмасы"], ["ann", "Топқа хабарландыру жазыңыз", "Мысалы: «Күніне 10 минут жеткілікті. Сұрақ болса, сабақта сұраңдар».", "announce.html", "Хабарландыру"]]], ["4-күн. Сабақта қолдану", "Сабақта 10–15 минут", [["warm", "Сабақты қыздырудан бастаңыз", "Топ ең көп қателескен дағдылардан 5 сұрақ.", "warmup.html", "5 минуттық қыздыру"], ["live", "Тікелей ойын өткізіңіз", "Сұрақ экранда, жауап телефонда. Алғашқы ойынға 5–8 сұрақ жетеді.", "live-host.html", "Тікелей сабақ"], ["exit", "Сабақты шығу билетімен аяқтаңыз", "3 сұрақ: тақырып түсінікті болды ма, бірден көрінеді.", "exit.html", "Шығу билеті"]]], ["5-күн. Қорытынды", "20 минут", [["look", "Кім жаттықпағанын қараңыз", "Жаттықпаған оқушымен жеке сөйлесіңіз: көбіне себеп — пароль немесе интернет.", "early-warning.html", "Назар аудару"], ["par", "Ата-аналарға сілтеме жіберіңіз", "Әр сілтеме бір баланікі: тек сол баланың ата-анасына жіберіңіз.", "parent-links.html", "Ата-ана сілтемелері"], ["award", "Аптаның үздіктерін марапаттаңыз", "Баға емес, еңбек мақталады. Сертификатты сабақта табыстаңыз.", "awards.html", "Апта марапаттары"]]]];
+const ON = LS("firstweek") || {}, AUTO = {}; // AUTO: what the site can see for itself, with a short text
+function draw() {
+  const all = DAYS.flatMap((d) => d[2]), is = (k) => !!ON[k] || !!(AUTO[k] && AUTO[k].ok), n = all.filter((s) => is(s[0])).length;
+  $("pn").textContent = n === all.length ? "🎉 Бәрі орындалды! Санжол топта жұмыс істеп тұр." : `Орындалды: ${n} / ${all.length}`; $("pb").style.width = (100 * n) / all.length + "%";
+  $("out").innerHTML = DAYS.map(([t, w, S]) => `<section class="day${S.every((s) => is(s[0])) ? " ok" : ""}"><h2>${t}</h2><small>${w}</small>${S.map(([k, b, p, h, l]) => `<div class="sp${is(k) ? " on" : ""}"><label class="tk" aria-label="орындалды"><input type="checkbox" id="c-${k}" data-k="${k}"${is(k) ? " checked" : ""}${AUTO[k] && AUTO[k].ok ? " disabled" : ""}></label><div><label for="c-${k}"><b>${b}</b></label><p>${p}</p><a class="dbtn" href="${h}">${l} →</a>${AUTO[k] ? `<span class="st0"${AUTO[k].ok ? "" : ' style="color:#5b6b7c"'}>${AUTO[k].t}</span>` : ""}</div></div>`).join("")}</section>`).join("");
+}
+$("out").onchange = (e) => { const k = e.target.dataset.k; if (!k) return; if (e.target.checked) ON[k] = 1; else delete ON[k]; LS("firstweek", ON); draw(); };
+draw();
+(async () => {
+  if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
+  const [ov, rows, hw] = await Promise.all(["acct_overview", "acct_reports", "acct_hw_list"].map((f) => AuthAPI.rpc(f).catch(() => null))); if (!ov) return;
+  const S = (ov.groups || []).flatMap((g) => g.students || []), n = S.length, c = S.filter((s) => s.claimed).length, p = new Set((rows || []).map((r) => r.id)).size; if (!n) return;
+  AUTO.g = { ok: true, t: `✓ ${ov.groups.length} топ, ${n} оқушы` }; AUTO.claim = { ok: c >= n * 0.8, t: `${c} / ${n} оқушы кірді` }; AUTO.prac = { ok: p >= n * 0.8, t: `${p} / ${n} оқушы жаттықты` }; if (hw) AUTO.hw = { ok: hw.length > 0, t: hw.length ? `✓ ${hw.length} тапсырма жіберілді` : "әлі жіберілмеген" };
+  draw();
+})();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

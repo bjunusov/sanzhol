@@ -31,6 +31,15 @@
     const todo = rows.filter((r) => r.weak + r.mid + r.none > r.good).slice(0, 4).flatMap((r) => { const n = Object.fromEntries(SK[r.t].map((i) => [i, 0])); for (const x of L) for (const y of rowsOf(x, SK[r.t])) if (W.is(y)) n[y[0]]++; return SK[r.t].slice().sort((a, b) => n[b] - n[a]).slice(0, 2); });
     return { rows, help, todo: [...new Set(todo)] };
   }
-  const api = { students, pairs, warm, ready, score };
+  // praise for one week. H = { key: [{ d, p }] oldest first }, N = { key: name }, back = 0 this week, 1 last week. Effort first; every student is named once, the same result = the same award (up to 3)
+  function awards(H, N, today, back = 0) {
+    const L = Object.keys(H).map((k) => { const w = P.weeks(H[k], today), i = w.length - 1 - back, c = w[i], b = w[i - 1]; return c && c.days ? { key: k, name: N[k], min: c.min, days: c.days, got: c.got, up: b ? c.min - b.min : 0, was: b ? b.min : 0 } : null; }).filter(Boolean);
+    const used = new Set(), out = [], give = (id, f, least) => { const F = L.filter((x) => !used.has(x.key) && f(x) >= least).sort((a, b) => f(b) - f(a) || b.min - a.min || String(a.name).localeCompare(b.name, "kk")); if (!F.length) return; const l = F.filter((x) => f(x) === f(F[0])).slice(0, 3); l.forEach((x) => used.add(x.key)); out.push({ id, n: f(F[0]), l }); };
+    give("min", (x) => x.min, 10); give("days", (x) => x.days, 3); give("up", (x) => (x.was > 0 ? x.up : 0), 5); give("got", (x) => x.got, 1);
+    return { awards: out, active: L.length };
+  }
+  // exit ticket: right = how many students solved each question, n = students in the room -> per cent and what to do: "go" | "short" | "again"
+  function exit(right, n) { const p = right.map((x) => Math.round((100 * Math.min(x, n)) / n)), av = Math.round(p.reduce((a, b) => a + b, 0) / p.length); return { p, av, say: av >= 80 && Math.min(...p) >= 50 ? "go" : av >= 50 ? "short" : "again" }; }
+  const api = { students, pairs, warm, ready, score, awards, exit };
   if (N) module.exports = api; else window.SZTools = api;
 })();
