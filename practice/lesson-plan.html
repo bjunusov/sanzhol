@@ -42,14 +42,14 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const code = (id) => String(id).toUpperCase().replace(/-/g, ".");
-const V = Math.floor(Date.now() / 3600000);
+const V = window.SANZHOL_V || ""; // the same address as on the other pages, so the big files are downloaded once
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 const rich = window.SZMath.rich;
 const LET = "ABCDEFGH";
-const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-let E, TT = {}, SIB = {}, TESTS = [], WEAK = [];
+let E, TT = {}, SIB = {}, TESTS = [], WEAK = [], LISTS = null, listed = false, ENG = null, turn = 0, made = 0; // LISTS: names and order of the skills (big files), ENG: the question engine
 // ---- weak skills of a group from the teacher's practice reports: average score of the students who practised it
 function weakFromPractice(group) {
   const latest = {}; for (const x of SZClass.practice()) if ((x.group || "") === group && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
@@ -65,17 +65,19 @@ function weakFromTest(R, group) {
   (R.skills || []).forEach((id, i) => { if (!id) return; const a = (m[id] ||= [0, 0]); S.forEach((s) => { a[1]++; if (s.answers[i] === R.key[i]) a[0]++; }); });
   return Object.entries(m).map(([id, a]) => [id, Math.round((100 * a[0]) / a[1])]).filter(([, p]) => p < 60).sort((a, b) => a[1] - b[1]);
 }
+const getEngine = () => (ENG ||= addScript("engine.js").then(() => { E = window.SanzholEngine; addScript("preview.js"); }).catch((e) => { ENG = null; throw e; }));
 async function init() {
-  await addScript("engine.js"); E = window.SanzholEngine; addScript("preview.js");
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")), cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map;
+  const data = SZClass.ready(), signed = window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn(), list = signed ? AuthAPI.rpc("acct_test_list").catch(() => []) : null; await new Promise((ok) => setTimeout(ok)); // the small answers are asked for first: they must not queue behind the big files
+  // everything at once: the choice of group and test does not wait for the big files, the list of skills does
+  getEngine().catch(() => {});
+  LISTS = Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => SZ.all(f))).then(([ix, cur, { map }]) => {
     for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
     const sec = {}; for (const id in map) (sec[map[id][0]] ||= []).push(id);
     for (const g of cur.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) sec[x[0]] = x[2];
     for (const k in sec) for (const id of sec[k]) SIB[id] = sec[k].filter((x) => TT[x]);
-  } catch (e) {}
-  await SZClass.ready(); const groups = [...new Set(SZClass.practice().map((x) => x.group || ""))].sort();
-  let cloud = false;
-  if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { TESTS = (await AuthAPI.rpc("acct_test_list")).filter((t) => t.subs > 0); cloud = TESTS.length > 0; } catch (e) {} }
+  }).catch(() => {}).then(() => { listed = true; });
+  await data; const groups = [...new Set(SZClass.practice().map((x) => x.group || ""))].sort();
+  let cloud = false; try { TESTS = ((await list) || []).filter((t) => t.subs > 0); cloud = TESTS.length > 0; } catch (e) {}
   $("pick").innerHTML = `<div class="row"><div><label>Қиналған дағдыларды қайдан алу</label><select id="src"><option value="p">Топтың жаттығу есептерінен</option>${cloud ? '<option value="t">Бұлт тестінің нәтижесінен</option>' : ""}</select></div>
     <div id="gwrap"><label>Топ</label><select id="grp">${groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></div>
     <div id="twrap" style="display:none"><label>Тест</label><select id="tst">${TESTS.map((t) => `<option value="${t.code}">${esc(t.title)} · ${String(t.created).slice(0, 10)}</option>`).join("")}</select></div>
@@ -84,10 +86,11 @@ async function init() {
   $("grp").onchange = $("tst").onchange = load; load();
 }
 async function load() {
-  $("msg").textContent = "";
-  if ($("src").value === "t") { let R; try { R = await AuthAPI.rpc("acct_test_results", { p_code: $("tst").value }); } catch (e) { $("msg").textContent = "Қате: " + e.message; return; } WEAK = weakFromTest(R, ""); }
-  else WEAK = weakFromPractice($("grp").value);
-  WEAK = WEAK.filter(([id]) => TT[id]);
+  const my = ++turn; $("msg").textContent = ""; let W; // a slow answer for an earlier choice must not cover a newer one
+  if (!listed) $("skills").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  if ($("src").value === "t") { let R; try { R = await AuthAPI.rpc("acct_test_results", { p_code: $("tst").value }); } catch (e) { if (my === turn) $("msg").textContent = "Қате: " + e.message; return; } W = weakFromTest(R, ""); }
+  else W = weakFromPractice($("grp").value);
+  await LISTS; if (my !== turn) return; WEAK = W.filter(([id]) => TT[id]);
   if (!WEAK.length) { $("skills").innerHTML = '<div class="note">Қиналған дағды табылмады (60%-дан төмен). Оқушылар әлі аз жаттыққан болуы мүмкін: басқа топты, дерек көзін немесе бұлт тестін таңдаңыз.</div>'; return; }
   const top = WEAK.slice(0, 3).map((x) => x[0]);
   $("skills").innerHTML = `<h3>Қиналған дағдылар (ең әлсізінен). Сабаққа керегін белгілеңіз:</h3>` + WEAK.slice(0, 15).map(([id, p]) => `<label class="sk"><input type="checkbox" data-id="${id}"${top.includes(id) ? " checked" : ""}> <b>${code(id)}</b> ${esc(TT[id].title)} <small>${p}%</small></label>`).join("") + `<div class="row"><button class="btn3" id="go">🧩 Сабақ жоспарын жасау</button></div>`;
@@ -112,11 +115,11 @@ async function build() {
   const ids = [...document.querySelectorAll("#skills input:checked")].map((c) => c.dataset.id);
   if (!ids.length) { $("msg").textContent = "Кемінде бір дағды белгілеңіз."; return; }
   if (ids.length > 6) { $("msg").textContent = "Бір сабаққа 6 дағдыдан артық алмаңыз."; return; }
-  const len = +$("len").value, per = len >= 90 ? 4 : len >= 45 ? 3 : 2; // practice questions per skill
+  const my = ++made, len = +$("len").value, per = len >= 90 ? 4 : len >= 45 ? 3 : 2; // practice questions per skill
   $("msg").textContent = "Жасалып жатыр…";
   const easier = (id) => (SIB[id] || []).filter((x) => (TT[x].difficulty || 3) < (TT[id].difficulty || 3)).sort((a, b) => (TT[b].difficulty || 0) - (TT[a].difficulty || 0))[0] || id;
-  const sk = {}; try { await Promise.all([...new Set(ids.concat(ids.map(easier)))].map(async (id) => { sk[id] = await loadJSON("content/" + TT[id].file); })); } catch (e) { $("msg").textContent = "Интернет жоқ. Қайта басып көріңіз."; return; }
-  let n = 0; const sec = (t, m, body, cls) => `<div class="blk ${cls || ""}"><h2>${t} <small>${m}</small></h2>${body}</div>`;
+  const sk = {}; try { await getEngine(); await Promise.all([...new Set(ids.concat(ids.map(easier)))].map(async (id) => { sk[id] = await loadJSON("content/" + TT[id].file); })); } catch (e) { $("msg").textContent = "Интернет жоқ. Қайта басып көріңіз."; return; }
+  if (my !== made) return; let n = 0; const sec = (t, m, body, cls) => `<div class="blk ${cls || ""}"><h2>${t} <small>${m}</small></h2>${body}</div>`;
   const wmin = Math.max(3, Math.round(len * 0.11)), emin = Math.round(len * 0.3), gmin = Math.round(len * 0.22), imin = Math.round(len * 0.25), xmin = Math.max(4, Math.round(len * 0.1));
   // 1 warm-up: one question per skill from an EASIER skill of the same section (or the skill itself), mixed
   const warm = ids.map((id) => { const e = easier(id); return withKey(++n, e, mkQ(sk[e]), false); }).join("");

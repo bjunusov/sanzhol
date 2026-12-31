@@ -46,9 +46,9 @@ const pct = (r, t) => (t ? Math.round((100 * r) / t) : 0);
 const cls = (p) => (p >= 75 ? "" : p >= 50 ? "m" : "l");
 const bar = (p) => `<span class="bar ${cls(p)}" style="width:${Math.max(2, p)}px"></span> ${p}%`;
 async function load() {
-  try { const ix = await SZ.all("index.json", ""); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; } catch (e) {}
+  let named = false; const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; named = true; }).catch(() => {}); // big file: the results do not wait for it
   try { GAMES = await LiveAPI.read(LiveAPI.tkey()); } catch (e) { $("out").innerHTML = `<p class="sub" style="color:#c0392b">Қате: ${esc(e.message)}</p>`; return; }
-  draw();
+  draw(); if (!named) names.then(() => named && draw());
 }
 function draw() {
   const groups = [...new Set(GAMES.map((g) => g.group_name || ""))];

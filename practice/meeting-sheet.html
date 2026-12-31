@@ -104,25 +104,23 @@ function advice(sm, picks, chTitle) {
 }
 // ---- pure end
 const fmtDate = (d) => (d ? d.split("-").reverse().join(".") : "—");
-let TT = {}, CHN = {}, SK2CH = {}, STU = [], ALL = [];
+let TT = {}, CHN = {}, SK2CH = {}, STU = [], ALL = [], turn = 0, made = 0, LISTS = null; // LISTS: chapters and names of skills (big files): the list of students does not wait for them, the sheets do
 async function records() {
   if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name || "", group: x.group || "", d: x.date, p: x }));
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
   const N = get("sanzhol.acct.names", {}); return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
 }
 async function init() {
-  const v = "?v=" + (window.SANZHOL_V || "");
-  try {
-    const ix = await SZ.all("index.json", v), cur = await SZ.all("curriculum.json", v), map = (await SZ.all("curriculum-map.json", v)).map;
+  LISTS = Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => SZ.all(f))).then(([ix, cur, { map }]) => {
     for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
     const sec2ch = {};
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
     for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]];
-  } catch (e) { $("msg").textContent = "Тараулар тізімі жүктелмеді."; }
+  }).catch(() => { LISTS = "off"; $("msg").textContent = "Тараулар тізімі жүктелмеді."; });
   $("src").onchange = load; $("grp").onchange = list; load();
 }
 async function load() {
-  let recs; try { recs = await records(); } catch (e) { $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
+  const my = ++turn; let recs; try { recs = await records(); if (my !== turn) return; } catch (e) { if (my === turn) $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
   ALL = {}; for (const r of recs) (ALL[r.id] ||= []).push(r);
   STU = Object.values(ALL).map((L) => { L.sort((a, b) => (a.d < b.d ? -1 : 1)); const l = L[L.length - 1]; return { id: l.id, name: l.name, group: l.group, L }; }).sort((a, b) => (a.group + a.name).localeCompare(b.group + b.name));
   const gs = [...new Set(STU.map((s) => s.group))]; $("grp").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); list();
@@ -149,9 +147,10 @@ function sheet(s) {
   <h3>Кеңестер</h3><ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
   <div class="notes"><h3>Мұғалімнің жазбасы</h3><div class="lines"></div></div><div class="ft">Санжол · өзгеріс — екі есепте де бар дағдылар бойынша.</div></article>`;
 }
-$("make").onclick = () => {
+$("make").onclick = async () => {
   const S = picked(); if (!S.length) { $("msg").textContent = "Оқушыны таңдаңыз."; return; }
-  $("msg").textContent = ""; $("sheets").innerHTML = S.map(sheet).join(""); $("prt").style.display = ""; $("sheets").scrollIntoView();
+  const my = ++made; if (LISTS !== "off") { $("msg").textContent = "Жүктелуде…"; await LISTS; if (my !== made) return; }
+  if (LISTS !== "off") $("msg").textContent = ""; $("sheets").innerHTML = S.map(sheet).join(""); $("prt").style.display = ""; $("sheets").scrollIntoView();
 };
 $("prt").onclick = () => window.print();
 init();

@@ -61,6 +61,17 @@ const V = window.SANZHOL_V; // version id, set by subjects.js
 const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
 const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {};
+// The tree has almost 10,000 rows. The rows of a chapter are built when it is opened; the closed ones are built little by little while the page has nothing to do (so Ctrl+F still finds a skill in a closed chapter).
+// So the choice is kept here and not in the checkboxes: ROWS[n] = skill id of row n in page order (a skill can stand in two chapters), ON = numbers of the chosen rows, WAIT = chapters whose rows are not built yet.
+const ROWS = [], ON = new Set(), WAIT = new Map();
+const rowHtml = (s, n) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-n="${n}"${ON.has(n) ? " checked" : ""}> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+function build(d) { // d = <details> of a chapter
+  const secs = WAIT.get(d); if (!secs) return; WAIT.delete(d);
+  d.insertAdjacentHTML("beforeend", secs.map((x) => `<div class="secbox"><div class="row"><b>${esc(x.title)}</b> <small>(${x.list.length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${x.list.map((s, i) => rowHtml(s, x.from + i)).join("")}</div>`).join(""));
+}
+function buildRest() { // chapter by chapter, only while the browser is idle
+  const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f) : setTimeout(f, 50)), step = (dl) => { do { const [d] = WAIT.keys(); if (!d) return; build(d); } while (dl && dl.timeRemaining() > 15); idle(step); }; idle(step);
+}
 const READY = (async () => {
   addScript("preview.js");
   const [index, cur, { map }] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))); CUR = cur;
@@ -68,27 +79,27 @@ const READY = (async () => {
   for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => TT[i]).filter(Boolean);
   for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
-  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
-  const out = [];
+  const out = [], chs = [];
   for (const g of CUR.grades) {
     out.push(`<h2>${g.grade}-сынып</h2>`);
     for (const c of g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length))) {
-      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
-      out.push(`<details><summary>${esc(c.title)} <small>(${n})</small></summary>${c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
-        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("")}</details>`);
+      const from = ROWS.length, secs = c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) => { const list = BYSEC[x[0]], s = { title: x[1], from: ROWS.length, list }; for (const k of list) ROWS.push(k.id); return s; });
+      chs.push(secs); out.push(`<details><summary>${esc(c.title)} <small>(${ROWS.length - from})</small></summary></details>`);
     }
   }
-  $("tree").innerHTML = out.join("");
-  $("tree").addEventListener("change", upd);
-  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
+  $("tree").innerHTML = out.join(""); $("tree").querySelectorAll("details").forEach((d, i) => WAIT.set(d, chs[i]));
+  $("tree").addEventListener("change", (e) => { const n = +e.target.dataset.n; if (e.target.checked) ON.add(n); else ON.delete(n); upd(); });
+  $("tree").addEventListener("click", (e) => { const s = e.target.closest("summary"); if (s) build(s.parentElement); }); // before it opens, so it never opens empty
+  $("tree").addEventListener("toggle", (e) => build(e.target), true); // opened in some other way
+  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => { c.checked = b.dataset.all === "1"; if (c.checked) ON.add(+c.dataset.n); else ON.delete(+c.dataset.n); }); upd(); });
   let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
-  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); $("ht").value = "Қайталау: әлсіз дағдылар"; }
-  upd();
+  if (pre.length) { ROWS.forEach((id, n) => { if (pre.includes(id)) ON.add(n); }); for (const [d, secs] of [...WAIT]) if (secs.some((x) => x.list.some((s) => pre.includes(s.id)))) { build(d); d.open = true; } localStorage.removeItem("sanzhol.hw.preselect"); $("ht").value = "Қайталау: әлсіз дағдылар"; }
+  upd(); buildRest();
 })();
 try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
 $("hd").value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
 $("hm").onchange = () => { $("hnl").style.display = $("hm").value === "n" ? "" : "none"; };
-const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
+const picked = () => [...ON].sort((a, b) => a - b).map((n) => ROWS[n]); // in page order
 function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
 $("make").onclick = () => {
   const sk = picked(); if (!sk.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
