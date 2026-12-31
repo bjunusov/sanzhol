@@ -7,7 +7,7 @@
     .ph-scroll{overflow-x:auto;max-width:100%}
     .ph-more{box-shadow:inset -14px 0 12px -10px rgba(30,60,100,.38)}
     .ph-hint{font-size:13px;color:#5b6b7c;font-weight:600;margin:4px 0;text-align:right}
-    td.ph-name,th.ph-name{position:sticky!important;left:0;z-index:2;box-shadow:1px 0 0 #cfdbe8,-4px 0 0 var(--ph,#fff);max-width:46vw;overflow-wrap:break-word}
+    td.ph-name,th.ph-name{position:sticky!important;left:0;z-index:2;box-shadow:1px 0 0 #cfdbe8;max-width:46vw;overflow-wrap:break-word}
   }@media print{.ph-hint{display:none!important}}@media screen and (min-width:701px){.ph-hint{display:none}}`;
   document.head.appendChild(css);
   const scrolls = (e) => /auto|scroll/.test(getComputedStyle(e).overflowX);
@@ -27,7 +27,7 @@
     const k = /^\s*(№|#)?\s*$/.test(head.cells[0] ? head.cells[0].textContent : "") && head.cells[1] && head.cells[1].colSpan === 1 && head.cells[0].textContent.trim() ? 1 : 0; // the name is in the second column when the first is "№"
     const cells = [...t.rows].map((r) => [...r.cells].slice(0, k + 1)).filter((c) => c.length > k && c.every((x) => x.colSpan === 1)).map((c) => c[k]);
     if (cells.some((c) => getComputedStyle(c).position === "sticky" && getComputedStyle(c).left !== "auto") || Math.max(...cells.map((c) => c.offsetWidth)) > box.clientWidth * 0.6) return;
-    const cs = cells.map(colour), pad = parseFloat(getComputedStyle(box).paddingLeft) || 0; cells.forEach((c, i) => { c.classList.add("ph-name"); if (pad) c.style.left = -pad + "px"; c.style.setProperty("--ph", c.style.backgroundColor || cs[i]); if (!c.style.backgroundColor) c.style.backgroundColor = cs[i]; });
+    const cs = cells.map(colour), pad = parseFloat(getComputedStyle(box).paddingLeft) || 0; cells.forEach((c, i) => { c.classList.add("ph-name"); c.style.left = -pad - 2 + "px"; /* 2px: the shared border of the table is see-through */ if (!c.style.backgroundColor) c.style.backgroundColor = cs[i]; });
   }
   function run() {
     if (!mq.matches) return;
