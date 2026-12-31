@@ -18,7 +18,15 @@
 <script>if (/type=recovery/.test(location.hash)) location.replace("reset.html" + location.hash); else if (/access_token=/.test(location.hash)) location.replace("auth-callback.html" + location.hash);</script>
 <script>(() => { const mark = () => { const r = (location.hash.split("/")[1] || ""); document.querySelectorAll("#bnav a").forEach((a) => a.classList.toggle("on", a.dataset.r === r)); }; addEventListener("hashchange", mark); mark(); })();</script>
 <script src="subjects.js?v=__V__"></script>
-<script>window.SANZHOL_V = "__V__"; // replaced by the commit id when the site is published</script>
+<script>window.SANZHOL_V = "__V__"; // replaced by the commit id when the site is published
+// ask for the lesson files this address needs while the programs are still on their way; app.js load() takes them from here. The home page of a new visitor is drawn without them.
+(() => { try {
+  const [, page, a] = location.hash.split("/"), E = (window.__szEarly = {}), get = (p) => (E[p] = fetch(p + "?v=" + window.SANZHOL_V).catch(() => null));
+  if (["skill", "topic", "chapter"].includes(page) && (/^ph/.test(a) ? "physics" : /^kz/.test(a) ? "kazakh" : "math") !== SZ.cur()) return; // app.js switches the subject first
+  if (page || (localStorage.getItem("sanzhol.progress") || "{}") !== "{}") get(SZ.p("index.json"));
+  if (["skill", "chapter", "cgrade"].includes(page)) ["curriculum.json", "curriculum-map.json"].forEach((f) => get(SZ.p(f)));
+  if (page === "skill" && /^[a-z]+\d+-\d+$/.test(a)) get(SZ.file(a));
+} catch (e) {} })();</script>
 <script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script src="engine.js?v=__V__"></script>
@@ -28,6 +36,7 @@
 <script src="prereq.js?v=__V__"></script>
 <script src="weak.js?v=__V__"></script>
 <script src="smart.js?v=__V__"></script>
+<script src="mistake-kinds.js?v=__V__"></script>
 <script src="sync.js?v=__V__"></script>
 <script src="app.js?v=__V__"></script>
 <script src="preview.js?v=__V__"></script>

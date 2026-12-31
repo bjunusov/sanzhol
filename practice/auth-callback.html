@@ -16,11 +16,11 @@
   const app = document.getElementById("app");
   try {
     await AuthAPI.adopt(location.hash);
-    let next = "account.html"; try { next = sessionStorage.getItem("sz.after") || next; sessionStorage.removeItem("sz.after"); } catch (e) {}
+    let next = "account.html"; try { next = sessionStorage.getItem("sz.after") || localStorage.getItem("sz.after") || next; sessionStorage.removeItem("sz.after"); localStorage.removeItem("sz.after"); } catch (e) {}
     if (!/^[\w.\-]+(#[\w=&%.\-]*)?$/.test(next)) next = "account.html"; // only pages of this site
     history.replaceState(null, "", "auth-callback.html"); location.replace(next);
   } catch (e) {
-    app.innerHTML = `<h1>Кіру мүмкін болмады</h1><p class="sub">${String(e.message).replace(/[<>&]/g, "")}</p><p><a href="account.html">Мұғалім кабинеті</a> · <a href="parent.html#me">Ата-ана аккаунты</a></p>`;
+    app.innerHTML = `<h1>Кіру мүмкін болмады</h1><p class="sub">${/[а-яәі]/i.test(e.message) || AuthAPI.offline(e) ? AuthAPI.why(e).replace(/[<>&]/g, "") : "Кіру аяқталмады. Қайталап көріңіз немесе e-mail мен құпиясөз арқылы кіріңіз."}</p><p><a style="display:inline-block;padding:10px 6px" href="parent.html#me">👪 Ата-ана аккаунты</a> <a style="display:inline-block;padding:10px 6px" href="account.html">Мұғалім кабинеті</a></p>`;
   }
 })();
 </script>

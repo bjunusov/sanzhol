@@ -27,7 +27,7 @@
   <div class="row noprint"><label>Топ <select id="g"></select></label><label><input type="checkbox" id="hide"> Оқушы аттарын жасыру (№ ғана)</label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -39,13 +39,13 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
 let TITLE = {};
 async function init() {
-  try { const ix = await SZ.all("index.json", ""); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const titles = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}); // big file: the report does not wait for it, the names of skills are added when it arrives
   await SZClass.ready(); const reps = SZClass.practice();
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
   if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
   const qg = new URLSearchParams(location.search).get("g"); if (qg !== null && groups.includes(qg)) $("g").value = qg;
-  $("g").onchange = $("hide").onchange = render; render();
+  $("g").onchange = $("hide").onchange = render; render(); titles.then(render);
 }
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
 function render() {

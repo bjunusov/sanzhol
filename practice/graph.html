@@ -35,7 +35,7 @@
   <div class="row"><button class="dbtn solid" id="dl">⬇ Тексеруді жүктеу (JSON)</button><button class="dbtn" id="rs">Өзгерістерді тастау</button></div>
   <div id="list"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="prereq.js"></script>
@@ -61,8 +61,7 @@ async function records() {
 }
 async function init() {
   const V = "?v=" + (window.SANZHOL_V || "");
-  try { DRAFT = (await (await fetch("content/prereq-links.json" + V)).json()).links;
-    const cur = await SZ.all("curriculum.json", V), map = (await SZ.all("curriculum-map.json", V)).map, sec2ch = {};
+  try { const [links, cur, { map }] = await Promise.all([fetch("content/prereq-links.json" + V).then((r) => r.json()), SZ.all("curriculum.json"), SZ.all("curriculum-map.json")]), sec2ch = {}; DRAFT = links.links;
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; GR[c.id] = String(g.grade); CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
     for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) { $("list").innerHTML = '<div class="note">Қате: карта жүктелмеді.</div>'; return; }
   $("src").onchange = refresh; refresh();

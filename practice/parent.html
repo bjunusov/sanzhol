@@ -18,10 +18,12 @@
   .lg{font-size:13px;color:#567}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
   .wk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #edf1f6}.wk a{flex:1;color:#1d2b3a;text-decoration:none}.wk .go{color:#2f7de1;font-weight:700;white-space:nowrap}
   .note2{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:12px 0;white-space:pre-wrap}
-  .btn2{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+  .btn2{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer;min-height:42px;box-sizing:border-box}.btn2.w{background:#fff;color:#2f7de1;text-decoration:none}.btn2.sm{font-size:14px;padding:6px 12px}a.btn2{display:inline-flex;align-items:center;text-decoration:none}.btn2:disabled{opacity:.6}
+  .fld{display:block;width:100%;box-sizing:border-box;margin:4px 0 8px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #cfd9e5;border-radius:10px}
+  .lk{display:inline-flex;align-items:center;min-height:42px;padding:0 4px}.trow .lk{width:100%;padding:0}.wk .go{display:inline-flex;align-items:center;min-height:42px}h1,.hero,.note2,.btn2{overflow-wrap:anywhere}
   @media print{.noprint,header.top{display:none!important}body{background:#fff}.pbar i,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
+<!-- no manifest here on purpose: "add to the home screen" must keep this very address (the child's link), not open the student's home page -->
 <meta name="theme-color" content="#2f7de1">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,6 +44,13 @@ async function unpack(s) {
   const r = new Response(new Blob([unb64(s)]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
   return JSON.parse(new TextDecoder().decode(await r.arrayBuffer()));
 }
+const NOW = () => new Date().toISOString().slice(0, 10), dm2 = (d) => String(d || "").replace(/^(\d{4})-(\d\d)-(\d\d).*$/, "$3.$2"), dmy = (d) => String(d || "").replace(/^(\d{4})-(\d\d)-(\d\d).*$/, "$3.$2.$1");
+const accLink = '<a class="lk" href="#me">👪 Ата-ана аккаунты</a>';
+const offline = (app, e) => { app.innerHTML = `<h1>${!e || AuthAPI.offline(e) ? "Байланыс жоқ" : "Бет ашылмады"}</h1><p class="sub">${!e || AuthAPI.offline(e) ? "Интернетті тексеріп, төмендегі батырманы басыңыз." : "Сәл күтіп, төмендегі батырманы басыңыз."}</p><button class="btn2" id="again">🔄 Қайталау</button>`; $("again").onclick = () => location.reload(); };
+async function copyText(t) { // older phones and browsers inside other apps have no modern clipboard
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px"; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); if (!ok) prompt("Мәтінді көшіріп алыңыз:", t); return ok;
+}
 const tone = (p) => (p >= 75 ? "g" : p >= 50 ? "y" : "r");
 // ---- weekly digest for the parent: this week vs last, strongest and weakest chapter, one tip; copy or WhatsApp
 const avgOf = (x) => (x.length ? x.reduce((s, v) => s + v, 0) / x.length : null);
@@ -54,97 +63,118 @@ function digestData(H, L, sk, ch) { // pure: H = reports [{d,p}], L = latest, sk
   const chs = Object.entries(per).filter(([, v]) => v.length >= 2).map(([c, v]) => [c, Math.round(avgOf(v))]).sort((x, y) => x[1] - y[1]);
   return { thisW: days(0, 6), prevW: days(7, 13), delta: diffs.length >= 3 ? Math.round(avgOf(diffs)) : null, weak: chs.length ? chs[0] : null, strong: chs.length > 1 && chs[chs.length - 1][1] >= 60 ? chs[chs.length - 1] : null };
 }
-async function weeklyDigest(app, nm, H, L, sk, pr, mn, dm, adv) {
+async function weeklyDigest(app, nm, H, L, sk, pr, mn, dm, adv, old) {
   let ch = {};
-  try { const cur = await (await fetch("content/curriculum.json")).json(), map = (await (await fetch("content/curriculum-map.json")).json()).map, sec = {};
-    for (const g of cur.grades) for (const c of g.chapters) for (const x of c.sections) { sec[x[0]] = g.grade + " · " + c.title; for (const id of x[2] || []) ch[id] = g.grade + " · " + c.title; }
+  try { const [cur, { map }] = await Promise.all(["content/curriculum.json", "content/curriculum-map.json"].map((f) => fetch(f + "?v=__V__").then((r) => r.json()))), sec = {};
+    for (const g of cur.grades) for (const c of g.chapters) for (const x of c.sections) { sec[x[0]] = g.grade + "-сынып · " + c.title; for (const id of x[2] || []) ch[id] = g.grade + "-сынып · " + c.title; }
     for (const id in map) if (!ch[id] && sec[map[id][0]]) ch[id] = sec[map[id][0]]; } catch (e) {}
-  const D = digestData(H, L, sk, ch), cmp = D.thisW > D.prevW ? "өткен аптадан көп" : D.thisW < D.prevW ? "өткен аптадан аз" : "өткен аптадай";
+  pr = await pr; const D = digestData(H, L, sk, ch); if (old) D.delta = null; const cmp = D.thisW > D.prevW ? "өткен аптадан көп" : D.thisW < D.prevW ? "өткен аптадан аз" : "өткен аптадай";
   const lines = [`📰 ${nm}: апталық есеп`, `• Осы аптада ${D.thisW} күн жаттықты (өткен аптада ${D.prevW}), ${mn} минут.`, dm > 0 ? `• Жаңа игерілген дағды: ${dm} 🏅` : "", D.delta != null ? `• Орташа ұпай ${D.delta > 0 ? "өсті ▲ +" + D.delta : D.delta < 0 ? "төмендеді ▼ " + D.delta : "өзгерген жоқ"}.` : "", D.strong ? `• Күшті жағы: ${D.strong[0]} (${D.strong[1]}%).` : "", D.weak ? `• Көңіл бөлетін тақырып: ${D.weak[0]} (${D.weak[1]}%).` : "", pr.length ? `• Үйде бір дағды: ${pr[0][1]} — күніне 10 минут.` : "", `💬 ${adv}`, "Санжол"].filter(Boolean);
   const text = lines.join("\n"), box = document.createElement("div");
   box.className = "hero"; box.id = "wdig";
   box.innerHTML = `<b>📰 Апталық дайджест</b><p style="margin:6px 0;line-height:1.5">${lines.slice(1, -2).map(esc).join("<br>")}</p><p class="sub" style="margin:4px 0">Осы аптада жаттығу ${cmp}.</p>
-    <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn2" id="wa" target="_blank" rel="noopener" style="text-decoration:none;font-size:14px;padding:6px 12px" href="https://wa.me/?text=${encodeURIComponent(text)}">📲 WhatsApp</a><button class="btn2" id="cp" style="background:#fff;color:#2f7de1;font-size:14px;padding:6px 12px">📋 Көшіру</button></div>`;
+    <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn2 sm" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">📲 WhatsApp</a><button class="btn2 sm w" id="cp">📋 Көшіру</button></div>`;
   const first = app.querySelector(".hero"); first ? first.insertAdjacentElement("afterend", box) : app.appendChild(box);
-  box.querySelector("#cp").onclick = (e) => { navigator.clipboard && navigator.clipboard.writeText(text).then(() => (e.target.textContent = "✅ Көшірілді")); };
+  box.querySelector("#cp").onclick = async (e) => { const b = e.currentTarget; if (await copyText(text)) b.textContent = "✅ Көшірілді"; };
 }
 async function liveView(app, nm, grp, TGT, R) {
     const H = R.reports, L = H[H.length - 1], lp = L.p || {}, day = (d) => Math.floor(new Date(d) / 864e5), base = [...H].reverse().find((x) => day(L.d) - day(x.d) >= 7) || (H.length > 1 ? H[0] : null);
-    const TI = {}; try { for (const f of ["content/index.json", "content/physics/index.json"]) { const ix = await (await fetch(f)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } } catch (e) {}
     const code = (id) => id.toUpperCase().replace(/-/g, "."), sk = lp.s || [], lastTs = sk.map((y) => y[3]).filter(Boolean).sort().pop() || L.d, idle = Math.max(0, day(new Date().toISOString().slice(0, 10)) - day(lastTs));
-    const mn = lp.mn || 0, dr = (lp.r || 0) - (base ? (base.p || {}).r || 0 : 0), dm = (lp.m || 0) - (base ? (base.p || {}).m || 0 : 0), st = lp.st || 0, a30 = lp.a30 || 0;
-    const pr = sk.filter(SZWeak.is).sort((a, b) => a[1] - b[1]).slice(0, 3).map((y) => [y[0], (code(y[0]) + " " + (TI[y[0]] || "")).trim()]);
+    const age = day(NOW()) - day(L.d), old = age >= 7; // the numbers belong to the day of the last report: "this week" and "in a row" of a child who stopped are over
+    const mn = old ? 0 : lp.mn || 0, dr = old || !base ? 0 : (lp.r || 0) - ((base.p || {}).r || 0), dm = old || !base ? 0 : (lp.m || 0) - ((base.p || {}).m || 0), st = age > 1 ? 0 : lp.st || 0;
+    const a30 = old ? new Set(H.flatMap((r) => [r.d, ...((r.p || {}).s || []).map((y) => y[3])]).filter((d) => d && day(NOW()) - day(d) < 30)).size : lp.a30 || 0;
+    const TI = {}, low = sk.filter(SZWeak.is).sort((a, b) => a[1] - b[1]).slice(0, 3), named = (end) => low.map((y) => [y[0], TI[y[0]] || (end ? code(y[0]) : "…")]), pr = named();
+    // big files, only for the names of these 3 skills: the report does not wait for them
+    const titles = !low.length ? Promise.resolve() : Promise.all(["content/index.json", "content/physics/index.json"].map(async (f) => { try { const ix = await (await fetch(f + "?v=__V__")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } catch (e) {} }));
     const pc = Math.min(100, Math.round((100 * mn) / TGT)), tn = pc >= 100 ? "g" : pc >= 50 ? "y" : "r";
     const adv = idle > 7 ? "Соңғы күндері жаттықпаған. Күніне 10 минут уақыт бөліп, жаттығуды еске салыңыз." : mn >= TGT ? "Апталық мақсат орындалды! Баланы мақтап қойыңыз." : mn < TGT / 2 ? "Бұл аптада жаттығу аз болды. Күніне 10–15 минут жеткілікті: қысқа әрі жиі жаттыққан жақсы." : "Жақсы жүріп жатыр. Мақсатқа аз қалды: бірнеше қысқа жаттығу жеткілікті.";
     document.title = "Санжол — " + nm;
-    app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">${esc(grp)}${grp ? " · " : ""}жаңартылған: ${esc(L.d)} · тірі есеп</p>
+    app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">${esc(grp)}${grp ? " · " : ""}жаңартылған: ${esc(dmy(L.d))} · тірі есеп</p>
       <div class="hero ${tn}"><span class="big2">${mn}</span><span class="lvl ${tn}">минут / ${TGT} (осы аптада)</span><span class="pbar ${tn}"><i style="width:${pc}%"></i></span></div>
       <div class="note2" style="background:#eefaf1;border-color:#9bd3ac"><b>💬 Кеңес:</b> ${esc(adv)}</div>
-      <div class="hero"><b>Қысқаша</b><p style="margin:6px 0">• Соңғы 30 күнде <b>${a30}</b> күн жаттықты, қатарынан <b>${st}</b> күн.<br>• Игерген дағдылар: <b>${lp.m || 0}</b>${base ? ` (бір аптада ${dm >= 0 ? "+" : ""}${dm}; дұрыс жауап ${dr >= 0 ? "+" : ""}${dr})` : ""}.</p></div>
+      <div class="hero"><b>Қысқаша</b><p style="margin:6px 0">• Соңғы 30 күнде <b>${a30}</b> күн жаттықты${st ? `, қатарынан <b>${st}</b> күн` : ""}.<br>• Игерген дағдылар: <b>${lp.m || 0}</b>${base && !old ? ` (бір аптада ${dm >= 0 ? "+" : ""}${dm}; дұрыс жауап ${dr >= 0 ? "+" : ""}${dr})` : ""}.</p></div>
       ${st >= 3 || dm > 0 ? `<div class="note2" style="background:#fff9ea"><b>🎉 Мақтауға тұрарлық:</b> ${[st >= 3 ? `қатарынан <b>${st}</b> күн жаттықты 🔥` : "", dm > 0 ? `<b>${dm}</b> жаңа дағды игерді 🏅` : ""].filter(Boolean).join("; ")}</div>` : ""}
-      ${pr.length ? `<h2>🏠 Осы аптада үйде</h2><p class="sub">Күніне 10 минут. Төмендегі дағдыларды басып жаттығыңыз.</p>${pr.map((y) => `<div class="trow"><div class="tl"><a href="./#/skill/${esc(y[0])}">${esc(y[1])}</a></div></div>`).join("")}` : ""}
-      <p class="sub" style="margin-top:18px">Бұл бет өздігінен жаңарады: әр ашқанда соңғы жаттығу көрінеді. Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді. Жаттығу: <a href="./">Санжол</a>.</p>
-      <div class="noprint" style="margin:14px 0"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button></div>`;
-    weeklyDigest(app, nm, H, L, sk, pr, mn, dm, adv).catch(() => {});
+      ${pr.length ? `<h2>🏠 Осы аптада үйде</h2><p class="sub">Күніне 10 минут. Төмендегі дағдыларды басып жаттығыңыз.</p>${pr.map((y) => `<div class="trow"><a class="lk" data-pr href="./#/skill/${esc(y[0])}">${esc(y[1])}</a></div>`).join("")}<p class="sub" style="margin-top:8px">Нәтиже осы бетке қосылуы үшін бала өз карточкасымен кірген телефонда жаттығуы керек.</p>` : ""}
+      <p class="sub" style="margin-top:18px">Бұл бет өздігінен жаңарады: әр ашқанда соңғы жаттығу көрінеді. Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді.</p>
+      <div class="noprint" style="margin:14px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button>${location.hash.startsWith("#me") || !location.hash ? "" : `<a class="btn2 w" href="#me">👪 Ата-ана аккаунты</a>`}</div>`;
+    const ready = titles.then(() => { const l = named(true); app.querySelectorAll("[data-pr]").forEach((e, i) => (e.textContent = l[i][1])); return l; });
+    weeklyDigest(app, nm, H, L, sk, ready, mn, dm, adv, old).catch(() => {});
 }
 // ---- parent account: e-mail + password, children added with the secret link/code from the teacher
 const PN = () => { try { return JSON.parse(localStorage.getItem("sanzhol.parent.names")) || {}; } catch (e) { return {}; } };
-async function meView(app) {
-  const form = (msg) => { app.innerHTML = `<h1>👪 Ата-ана аккаунты</h1><p class="sub">Бір рет тіркеліп, баланың жаттығуын әрдайым осы жерден көріңіз. Сілтемені қайта-қайта ашудың қажеті жоқ.</p>
-    <label class="sub">E-mail<input id="em" type="email" autocomplete="username" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 8px"></label>
-    <label class="sub">Құпиясөз (кемінде 6 таңба)<input id="pw" type="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 8px"></label>
-    <div style="display:flex;gap:8px"><button class="btn2" id="in">Кіру</button><button class="btn2" id="up" style="background:#fff;color:#2f7de1">Тіркелу</button></div><div style="margin-top:8px"><button class="btn2" id="gg" style="background:#fff;color:#2f7de1">🔵 Google арқылы кіру</button></div><p class="sub" id="er" style="color:#c0392b">${esc(msg || "")}</p><p class="sub"><a href="reset.html">Құпиясөзді ұмыттым</a> · <a href="help.html#parent">❓ Нұсқаулық</a></p>`;
-    const go = async (reg) => { const em = $("em").value.trim(), pw = $("pw").value; if (!em || pw.length < 6) { $("er").textContent = "E-mail және кемінде 6 таңбалы құпиясөз жазыңыз."; return; }
-      try { if (reg) { try { await AuthAPI.signUp(em, pw); } catch (e) { if (/already/i.test(e.message)) await AuthAPI.signIn(em, pw); else throw e; } } else await AuthAPI.signIn(em, pw); meView(app); } catch (e) { $("er").textContent = /Invalid login/i.test(e.message) ? "E-mail немесе құпиясөз дұрыс емес." : "Қате: " + e.message; } };
+const badLink = (app) => { app.innerHTML = window.DecompressionStream ? `<h1>Сілтеме дұрыс емес</h1><p class="sub">Сілтеме толық көшірілмеген болуы мүмкін. Мұғалімнен қайта сұраңыз.</p><p class="sub">${accLink}</p>` : `<h1>Бет ашылмады</h1><p class="sub">Бұл телефонның браузері ескі. Телефонды жаңартыңыз немесе сілтемені басқа телефонда, компьютерде ашыңыз.</p>`; };
+let RUN = 0; // a slow answer of an earlier screen must not draw over the newer one
+async function meView(app, have) {
+  const my = ++RUN;
+  const form = (msg) => { app.innerHTML = `<h1>👪 Ата-ана аккаунты</h1><p class="sub">Бір рет тіркеліп, баланың жаттығуын әрдайым осы жерден көріңіз. Алғаш рет келсеңіз, e-mail мен өзіңіз ойлаған құпиясөзді жазып, «Тіркелу» батырмасын басыңыз.</p>
+    <label class="sub">E-mail<input id="em" class="fld" type="email" inputmode="email" autocapitalize="none" autocomplete="username"></label>
+    <label class="sub">Құпиясөз (тіркелгенде кемінде 8 таңба)<input id="pw" class="fld" type="password" autocomplete="current-password"></label>
+    <div style="display:flex;gap:8px"><button class="btn2" id="in">Кіру</button><button class="btn2 w" id="up">Тіркелу</button></div><div style="margin-top:8px"><button class="btn2 w" id="gg">🔵 Google арқылы кіру</button></div><p class="sub" id="er" role="status" style="color:#c0392b;margin:10px 0">${esc(msg || "")}</p><p class="sub"><a class="lk" href="reset.html">Құпиясөзді ұмыттым</a> <a class="lk" href="help.html#parent">❓ Нұсқаулық</a></p>`;
+    const go = async (reg) => { const em = $("em").value.trim(), pw = $("pw").value; const er = (t, good) => { if ($("er")) { $("er").textContent = t; $("er").style.color = good ? "#1d6b3a" : "#c0392b"; } }, busy = (on) => ["in", "up"].forEach((i) => { if ($(i)) $(i).disabled = on; });
+      if (!em || !pw) return er("E-mail мен құпиясөз жазыңыз."); if (reg && pw.length < 8) return er("Тіркелу үшін кемінде 8 таңбалы құпиясөз жазыңыз.");
+      busy(true); er("Күте тұрыңыз…", true);
+      try {
+        if (reg) { let r; try { r = await AuthAPI.signUp(em, pw); } catch (e) { if (!/already/i.test(e.message)) throw e; try { await AuthAPI.signIn(em, pw); } catch (e2) { throw /invalid login/i.test(e2.message) ? new Error("Бұл e-mail бұрын тіркелген, бірақ құпиясөзі басқа. «Құпиясөзді ұмыттым» сілтемесін басыңыз.") : e2; } }
+          if (r === "confirm") { try { localStorage.setItem("sz.after", "parent.html#me"); } catch (e) {} busy(false); return er("Поштаңызға хат жіберілді. Хаттағы сілтемені басып, содан кейін осы бетте «Кіру» батырмасын басыңыз.", true); }
+        } else await AuthAPI.signIn(em, pw);
+        meView(app);
+      } catch (e) { busy(false); er(AuthAPI.why(e)); } };
+    ["em", "pw"].forEach((i) => ($(i).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); i === "em" ? $("pw").focus() : go(false); } }));
     $("in").onclick = () => go(false); $("up").onclick = () => go(true); $("gg").onclick = () => AuthAPI.google("parent.html#me"); };
   if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return form("");
-  let C; try { C = await AuthAPI.rpc("parent_children"); } catch (e) { if (/not a parent/.test(e.message)) C = []; else if (AuthAPI.expired(e)) { AuthAPI.signOut(); return form("Қайта кіріңіз."); } else { app.innerHTML = "<h1>Байланыс жоқ</h1><p class='sub'>Интернетті тексеріп, бетті қайта ашыңыз.</p>"; return; } }
-  const N = PN();
-  const addBox = `<div class="note2"><b>➕ Бала қосу</b><p class="sub" style="margin:4px 0">Мұғалім жіберген сілтемені (немесе ондағы 24 таңбалы кодты) осында қойыңыз.</p><input id="ad" placeholder="https://…#t=…" style="width:100%;box-sizing:border-box;margin-bottom:6px"><label class="sub" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" id="adc" style="width:20px;height:20px;flex:none"><span>Мен бұл баланың ата-анасы (заңды өкілі) екенімді растаймын және баланың Санжолда жаттығуына, нәтижесінің мұғалімге көрінуіне келісемін.</span></label><button class="btn2" id="adb">Қосу</button> <span class="sub" id="ade" style="color:#c0392b"></span></div>`;
-  const top = `<div class="noprint" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center"><span class="sub">${esc(AuthAPI.email())}</span> <a class="btn2" href="settings.html" style="padding:4px 10px;font-size:13px;background:#fff;color:#2f7de1;text-decoration:none">⚙️ Баптаулар</a> <button class="btn2" id="so" style="padding:4px 10px;font-size:13px;background:#fff;color:#2f7de1">Шығу</button></div>`;
-  const sel = +(sessionStorage.getItem("sz.pchild") || 0), ch = C[Math.min(sel, C.length - 1)];
-  app.innerHTML = top + (C.length ? `<div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${C.map((c, i) => `<button class="btn2" data-i="${i}" style="${i === Math.min(sel, C.length - 1) ? "" : "background:#fff;color:#2f7de1"}">${esc(N[c.id] || "Бала №" + c.num)}</button>`).join("")}</div><div id="kid"></div>` : `<h1>👪 Сәлем!</h1><p class="sub">Әзірге бала қосылмаған.</p>`) + `<div class="noprint">${addBox}</div>`;
+  if (!have) app.innerHTML = '<p class="sub">Жүктелуде…</p>';
+  let C = have; if (!C) try { C = (await AuthAPI.rpc("parent_children")) || []; C.sort((a, b) => a.group.localeCompare(b.group, "kk", { numeric: true }) || a.num - b.num || (a.id < b.id ? -1 : 1)); if (my !== RUN) return; } catch (e) { if (my !== RUN) return; if (/not a parent/.test(e.message)) C = []; else if (AuthAPI.expired(e)) { AuthAPI.signOut(); return form("Кіру уақыты аяқталды. Қайта кіріңіз."); } else return offline(app, e); }
+  const N = PN(), label = (c) => N[c.id] || `Бала №${c.num} (${c.group})`;
+  const addBox = `<div class="note2"><b>➕ Бала қосу</b><p class="sub" style="margin:4px 0">Мұғалім жіберген сілтемені (немесе ондағы 24 таңбалы кодты) осында қойыңыз.</p><input id="ad" class="fld" autocapitalize="none" autocomplete="off" placeholder="Сілтемені осында қойыңыз"><label class="sub" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;min-height:42px"><input type="checkbox" id="adc" style="width:20px;height:20px;flex:none"><span>Мен бұл баланың ата-анасы (заңды өкілі) екенімді растаймын және баланың Санжолда жаттығуына, нәтижесінің мұғалімге көрінуіне келісемін.</span></label><button class="btn2" id="adb">Қосу</button><p class="sub" id="ade" role="status" style="color:#c0392b;margin:6px 0 0"></p></div>`;
+  const top = `<div class="noprint" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center"><span class="sub" style="margin:0;overflow-wrap:anywhere">${esc(AuthAPI.email())}</span> <a class="btn2 sm w" href="settings.html">⚙️ Баптаулар</a> <button class="btn2 sm w" id="so">Шығу</button></div>`;
+  const sel = sessionStorage.getItem("sz.pchild"), ch = C.find((c) => c.id === sel) || C[0];
+  app.innerHTML = top + `<div id="news"><div></div><div></div><div></div><div></div></div>` + (C.length ? `<div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${C.map((c, i) => `<button class="btn2${c === ch ? "" : " w"}" data-i="${i}" aria-pressed="${c === ch}">${esc(label(c))}</button>`).join("")}<button class="btn2 sm w" id="ren" style="border-color:transparent;background:none">✏️ Атын жазу</button></div><div id="kid"></div>` : `<h1>👪 Сәлем!</h1><p class="sub">Әзірге бала қосылмаған.</p>`) + `<div class="noprint">${addBox}</div>`;
   $("so").onclick = () => { AuthAPI.signOut(); meView(app); };
-  AuthAPI.rpc("parent_kudos").then((l) => { const KK = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектесті", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" }; l = (l || []).filter((k) => ch && k.child === ch.id && Date.now() - new Date(k.created).getTime() < 30 * 864e5).slice(0, 3); if (!l.length) return; app.insertAdjacentHTML("afterbegin", `<div class="noprint" style="background:#fff8e1;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>🌟 Мұғалім баланы мақтады</b>${l.map((k) => `<div style="font-size:14px;margin-top:3px">${KK[k.kind] || "⭐"}${k.note ? " — " + esc(k.note) : ""} <small style="color:#5b6b7c">(${String(k.created).slice(8, 10)}.${String(k.created).slice(5, 7)})</small></div>`).join("")}</div>`); }).catch(() => {});
-  AuthAPI.rpc("parent_cal").then((l) => { if (!l || !l.length) return; const KI = { test: "📝", olympiad: "🏆", exam: "📚", holiday: "🌴", deadline: "⏰", event: "📌" }; app.insertAdjacentHTML("afterbegin", `<div class="noprint" style="background:#f4f8fd;border:2px solid #cfe0f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📅 Алда</b>${l.slice(0, 4).map((e) => `<div style="font-size:14px;margin-top:3px">${KI[e.kind] || "📌"} <b>${esc(e.title)}</b> <small style="color:#5b6b7c">(${e.start.slice(8)}.${e.start.slice(5, 7)}${e.end && e.end !== e.start ? "–" + e.end.slice(8) + "." + e.end.slice(5, 7) : ""})</small></div>`).join("")}</div>`); }).catch(() => {});
-  AuthAPI.rpc("parent_hw").then((l) => { if (!l || !l.length) return; const today = new Date().toISOString().slice(0, 10); app.insertAdjacentHTML("afterbegin", `<div class="noprint" style="background:#f0f7ff;border:2px solid #b9d6f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📚 Үй тапсырмасы</b>${l.slice(0, 5).map((x) => `<div style="font-size:14px;margin-top:2px">${esc(x.title)} · ${x.skills} дағды · ⏰ ${esc(String(x.due).slice(5, 10))}${x.due < today ? " (мерзімі өтті)" : ""}</div>`).join("")}</div>`); }).catch(() => {});
-  AuthAPI.rpc("parent_ann").then((l) => { if (!l || !l.length) return; app.insertAdjacentHTML("afterbegin", l.slice(0, 3).map((x) => `<div class="noprint" style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}</div>`).join("")); }).catch(() => {});
-  app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { sessionStorage.setItem("sz.pchild", b.dataset.i); meView(app); }));
-  $("adb").onclick = async () => { const raw = $("ad").value.trim(), m = raw.match(/[#&]t=([A-Za-z0-9]{24})/) || raw.match(/^([A-Za-z0-9]{24})$/); if (!m) { $("ade").textContent = "Сілтеме немесе 24 таңбалы код дұрыс емес."; return; } if (!$("adc").checked) { $("ade").textContent = "Алдымен келісімді растайтын белгіні қойыңыз."; return; }
-    const nn = (raw.match(/[#&]n=([^&]+)/) || [])[1]; try { const r = await AuthAPI.rpc("parent_claim", { p_token: m[1] }); try { await AuthAPI.rpc("consent_parent_ack", { p_student: r.id, p_version: window.CONSENT_VERSION }); } catch (e) { /* consent table not installed yet */ } if (nn) { const n2 = PN(); try { n2[r.id] = decodeURIComponent(nn); } catch (e) {} localStorage.setItem("sanzhol.parent.names", JSON.stringify(n2)); } meView(app); } catch (e) { $("ade").textContent = /bad code/.test(e.message) ? "Код дұрыс емес немесе ескірген." : /not a parent/.test(e.message) ? "Бұл аккаунт ата-ана аккаунты емес." : "Қате: " + e.message; } };
-  if (ch) { const R = { reports: ch.reports }; if (!R.reports.length) $("kid").innerHTML = `<h1>${esc(N[ch.id] || "Бала №" + ch.num)}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді.</p>`; else await liveView($("kid"), N[ch.id] || "Бала №" + ch.num, ch.group, 45, R); }
+  const news = [...$("news").children]; // announcements, homework, calendar, praise: always in this order, whichever answer comes first
+  if ($("ren")) $("ren").onclick = () => { const v = prompt("Баланың атын жазыңыз (тек осы телефонда сақталады):", N[ch.id] || ""); if (v == null) return; const n2 = PN(); if (v.trim()) n2[ch.id] = v.trim().slice(0, 60); else delete n2[ch.id]; localStorage.setItem("sanzhol.parent.names", JSON.stringify(n2)); meView(app, C); };
+  AuthAPI.rpc("parent_kudos").then((l) => { const KK = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектесті", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" }; l = (l || []).filter((k) => ch && k.child === ch.id && Date.now() - new Date(k.created).getTime() < 30 * 864e5).slice(0, 3); if (!l.length) return; news[3].insertAdjacentHTML("beforeend", `<div class="noprint" style="background:#fff8e1;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>🌟 Мұғалім баланы мақтады</b>${l.map((k) => `<div style="font-size:14px;margin-top:3px">${KK[k.kind] || "⭐"}${k.note ? " — " + esc(k.note) : ""} <small style="color:#5b6b7c">(${String(k.created).slice(8, 10)}.${String(k.created).slice(5, 7)})</small></div>`).join("")}</div>`); }).catch(() => {});
+  AuthAPI.rpc("parent_cal").then((l) => { if (!l || !l.length) return; const KI = { test: "📝", olympiad: "🏆", exam: "📚", holiday: "🌴", deadline: "⏰", event: "📌" }; news[2].insertAdjacentHTML("beforeend", `<div class="noprint" style="background:#f4f8fd;border:2px solid #cfe0f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📅 Алда</b>${l.slice(0, 4).map((e) => `<div style="font-size:14px;margin-top:3px">${KI[e.kind] || "📌"} <b>${esc(e.title)}</b> <small style="color:#5b6b7c">(${e.start.slice(8)}.${e.start.slice(5, 7)}${e.end && e.end !== e.start ? "–" + e.end.slice(8) + "." + e.end.slice(5, 7) : ""})</small></div>`).join("")}</div>`); }).catch(() => {});
+  AuthAPI.rpc("parent_hw").then((l) => { l = (l || []).filter((x) => ch && x.child === ch.id); if (!l.length) return; const today = NOW(); news[1].insertAdjacentHTML("beforeend", `<div class="noprint" style="background:#f0f7ff;border:2px solid #b9d6f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📚 Үй тапсырмасы</b>${l.slice(0, 5).map((x) => `<div style="font-size:14px;margin-top:2px">${esc(x.title)} · ${x.skills} дағды · ⏰ ${esc(dm2(x.due))} дейін${x.due < today ? " (мерзімі өтті)" : ""}</div>`).join("")}</div>`); }).catch(() => {});
+  AuthAPI.rpc("parent_ann").then((l) => { if (!l || !l.length) return; news[0].insertAdjacentHTML("beforeend", l.slice(0, 3).map((x) => `<div class="noprint" style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}</div>`).join("")); }).catch(() => {});
+  app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { sessionStorage.setItem("sz.pchild", C[b.dataset.i].id); meView(app, C); }));
+  $("adb").onclick = async () => { const raw = $("ad").value.trim(), m = raw.match(/[#&]t=([A-Za-z0-9]{24})/) || raw.match(/^([A-Za-z0-9]{24})$/); if (!m) { $("ade").textContent = "Сілтеме немесе 24 таңбалы код дұрыс емес. Мұғалімнің хабарламасын түгел көшіріп қойып көріңіз."; return; } if (!$("adc").checked) { $("ade").textContent = "Алдымен келісімді растайтын белгіні қойыңыз."; return; }
+    const nn = (raw.match(/[#&]n=([^&\s]+)/) || [])[1]; $("adb").disabled = true; $("ade").textContent = ""; try { const r = await AuthAPI.rpc("parent_claim", { p_token: m[1] }); try { await AuthAPI.rpc("consent_parent_ack", { p_student: r.id, p_version: window.CONSENT_VERSION }); } catch (e) { /* consent table not installed yet */ } if (nn) { const n2 = PN(); try { n2[r.id] = decodeURIComponent(nn); } catch (e) {} localStorage.setItem("sanzhol.parent.names", JSON.stringify(n2)); } sessionStorage.setItem("sz.pchild", r.id); meView(app); } catch (e) { if (!$("adb")) return; $("adb").disabled = false; $("ade").textContent = /bad code/.test(e.message) ? "Сілтеме немесе код ескірген. Мұғалімнен жаңасын сұраңыз." : /not a parent/.test(e.message) ? "Бұл аккаунт мұғалімге немесе оқушыға тиесілі. Ата-ана ретінде басқа e-mail-мен тіркеліңіз." : AuthAPI.why(e); } };
+  if (ch) { const R = { reports: ch.reports }; if (!R.reports.length) $("kid").innerHTML = `<h1>${esc(label(ch))}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді.</p>`; else await liveView($("kid"), N[ch.id] || "Бала №" + ch.num, ch.group, 45, R); }
 }
 (async () => {
   const app = $("app");
-  if (location.hash.startsWith("#me")) return meView(app);
+  addEventListener("hashchange", () => location.reload()); // another link pasted into the same tab, "parent account", Back
+  if (!location.hash.slice(1) || location.hash.startsWith("#me")) return meView(app);
   if (location.hash.startsWith("#t=")) { // live link: the newest progress of one child, read from the cloud with a secret token
     const q = new URLSearchParams(location.hash.slice(1)), nm = q.get("n") || "Оқушы", grp = q.get("g") || "", TGT = +q.get("w") || 45;
-    let R; try { R = await AuthAPI.rpcPublic("parent_view", { p_token: q.get("t") }); } catch (e) { app.innerHTML = "<h1>Байланыс жоқ</h1><p class='sub'>Интернетті тексеріп, бетті қайта ашыңыз.</p>"; return; }
-    if (!R || !R.reports || !R.reports.length) { app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді. Сілтеме дұрыс болса, кейінірек қайта ашыңыз.</p><p class="sub"><a href="#me">👪 Ата-ана аккаунты</a></p>`; return; }
+    app.innerHTML = '<p class="sub">Жүктелуде…</p>';
+    let R; try { R = await AuthAPI.rpcPublic("parent_view", { p_token: q.get("t") }); } catch (e) { return offline(app, e); }
+    if (!R) { app.innerHTML = `<h1>Сілтеме жұмыс істемейді</h1><p class="sub">Сілтеме толық көшірілмеген немесе мұғалім оны жаңасына ауыстырған. Мұғалімнен жаңа сілтеме сұраңыз.</p><p class="sub">${accLink}</p>`; return; }
+    if (!R.reports || !R.reports.length) { app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді. Кейінірек қайта ашыңыз.</p><p class="sub">${accLink}</p>`; return; }
     await liveView(app, nm, grp, TGT, R);
     return;
   }
   if (location.hash.startsWith("#p=")) {
-    let P; try { P = await unpack(location.hash.slice(3)); if (!P.n) throw 0; } catch { app.innerHTML = "<h1>Сілтеме дұрыс емес</h1><p class='sub'>Мұғалімнен сілтемені қайта сұраңыз.</p>"; return; }
+    let P; try { P = await unpack(location.hash.slice(3)); if (!P.n) throw 0; } catch { badLink(app); return; }
     document.title = "Санжол — " + P.n; const pc = Math.min(100, Math.round((100 * P.mn) / P.t)), tn = pc >= 100 ? "g" : pc >= 50 ? "y" : "r";
-    app.innerHTML = `<h1>${esc(P.n)}</h1><p class="sub">${esc(P.g)}${P.g ? " · " : ""}${esc(P.d)} · жаттығу есебі</p>
+    app.innerHTML = `<h1>${esc(P.n)}</h1><p class="sub">${esc(P.g)}${P.g ? " · " : ""}${esc(dmy(P.d))} · жаттығу есебі</p>
       <div class="hero ${tn}"><span class="big2">${P.mn}</span><span class="lvl ${tn}">минут / ${P.t} (осы аптада)</span><span class="pbar ${tn}"><i style="width:${pc}%"></i></span></div>
       <div class="note2" style="background:#eefaf1;border-color:#9bd3ac"><b>💬 Кеңес:</b> ${esc(P.adv)}</div>
       <div class="hero"><b>Қысқаша</b><p style="margin:6px 0">• Соңғы 30 күнде <b>${P.a30}</b> күн жаттықты, қатарынан <b>${P.st}</b> күн.<br>• Игерген дағдылар: <b>${P.m}</b>${P.dm > 0 ? ` (<b>+${P.dm}</b> ${P.wk ? "осы аптада" : "барлығы"})` : ""}.<br>${P.dr > 0 ? `• ${P.wk ? "Осы аптада" : "Барлығы"} <b>${P.dr}</b> дұрыс жауап қосты.` : ""}</p></div>
       ${(() => { const g = []; if (P.st >= 3) g.push(`қатарынан <b>${P.st}</b> күн жаттықты 🔥`); if (P.dm > 0) g.push(`<b>${P.dm}</b> жаңа дағды игерді 🏅`); if (P.dr > 0) g.push(`<b>${P.dr}</b> дұрыс жауап қосылды ✅`); if (P.mn >= P.t) g.push("апталық мақсатты орындады 🎯"); const hd = (P.hw || []).filter((h) => h[1] >= h[2]).length; if (hd) g.push(`үй тапсырмасы: <b>${hd}</b> орындалды 📚`); return g.length ? `<div class="note2" style="background:#fff9ea;border-color:#f0c36d"><b>🎉 Мақтауға тұрарлық:</b><br>${g.map((x) => "• " + x).join("<br>")}</div>` : ""; })()}
       ${P.pr && P.pr.length && P.u ? `<h2>🏠 Осы аптада үйде</h2><p class="sub">Күніне 10 минут. Төмендегі дағдыларды басып жаттығыңыз — әр жаттығу жаңа сандармен шығады.</p>${P.pr.map((x) => `<div class="wk"><a href="${esc(P.u)}#/skill/${esc(x[0])}" target="_blank">${esc(x[1])}</a><a class="go noprint" href="${esc(P.u)}#/skill/${esc(x[0])}" target="_blank">Жаттығу →</a></div>`).join("")}<p class="sub">💡 Кеңес: баламен бірге отырып, бір сұрақты <i>ауызша түсіндіруін</i> сұраңыз — түсіндіре алса, меңгерген.</p>` : ""}
-      ${P.hw.length ? `<h2>Үй тапсырмасы</h2>${P.hw.map((h) => `<div class="trow"><div class="tl">${esc(h[0])}<br><small class="sub">мерзімі ${esc(h[3])}</small></div><div class="tb"><div class="hb"><i style="width:${Math.round((100 * h[1]) / h[2])}%;background:${h[1] >= h[2] ? "#2fa35b" : "#e8a317"}"></i><b>${h[1]}/${h[2]}</b></div></div></div>`).join("")}` : ""}
+      ${P.hw.length ? `<h2>Үй тапсырмасы</h2>${P.hw.map((h) => `<div class="trow"><div class="tl">${esc(h[0])}<br><small class="sub">мерзімі ${esc(dm2(h[3]))}</small></div><div class="tb"><div class="hb"><i style="width:${Math.round((100 * h[1]) / h[2])}%;background:${h[1] >= h[2] ? "#2fa35b" : "#e8a317"}"></i><b>${h[1]}/${h[2]}</b></div></div></div>`).join("")}` : ""}
       ${P.w.length ? `<h2>Көбірек көңіл бөлетін тақырыптар</h2><p>${P.w.map(esc).join("; ")}</p>` : ""}
-      <p class="sub" style="margin-top:18px">Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді. Жаттығу: <a href="./">Санжол сайты</a>.</p>
+      <p class="sub" style="margin-top:18px">Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді.</p>
       <div class="noprint" style="margin:14px 0"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button></div>`;
     return;
   }
   let D;
   try { D = await unpack(location.hash.replace(/^#r=/, "")); if (!D.n) throw 0; }
-  catch { app.innerHTML = "<h1>Сілтеме дұрыс емес</h1><p class='sub'>Мұғалімнен сілтемені қайта сұраңыз.</p>"; return; }
+  catch { badLink(app); return; }
   document.title = "Санжол — " + D.n;
   const word = { g: "Жақсы нәтиже", y: "Орташа нәтиже", r: "Қосымша жаттығу керек" }[tone(D.o)];
-  app.innerHTML = `<h1>${esc(D.n)}</h1><p class="sub">${esc(D.g || "")}${D.g ? " · " : ""}${esc(D.d)} · диагностикалық тест</p>
+  app.innerHTML = `<h1>${esc(D.n)}</h1><p class="sub">${esc(D.g || "")}${D.g ? " · " : ""}${esc(dmy(D.d))} · диагностикалық тест</p>
     <div class="hero ${tone(D.o)}"><span class="big2">${D.o}%</span><span class="lvl ${tone(D.o)}">${word}</span><span class="pbar ${tone(D.o)}"><i style="width:${D.o}%"></i></span>
     <p class="sub" style="margin:8px 0 0">Жалпы дұрыс жауап. ${D.s ? `Жақсы меңгерген дағды: ${D.s}.` : ""}</p></div>
     ${D.c ? `<div class="note2"><b>Мұғалімнің пікірі:</b>\n${esc(D.c)}</div>` : ""}

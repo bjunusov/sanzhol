@@ -16,6 +16,9 @@
   table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
   .bar{display:inline-block;height:12px;border-radius:6px;background:#e0663a;vertical-align:middle}
   .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px;margin:8px 0}.card b.t{display:block}
+  .dbtn.on,.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.6;cursor:default}
+  .mk{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 14px;margin:10px 0}.mk>b{display:block;font-size:18px;line-height:1.3}.mk .cnt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.mk .cnt span{background:#fdeee8;color:#9a3412;border-radius:20px;padding:3px 10px;font-size:14px;font-weight:700}
+  .mk ul{margin:6px 0 8px;padding-left:18px;font-size:14px}.mk li{margin:3px 0}.mk .row{margin:6px 0 0;align-items:center}.mk .say{font-size:14px;margin:6px 0 0}
   @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -27,15 +30,16 @@
   <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="cloud">Бұлт (мектептің барлық оқушысы)</option><option value="local">Осы браузердегі есептер</option></select></div><div><label>Топ</label><select id="grp"><option value="">Барлығы</option></select></div></div>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="mistake-kinds.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const code = (id) => id.replace("-", ".").toUpperCase();
-let TITLE = {}, RECS = [];
+let TITLE = {}, RECS = [], GR = null, PER = "", SENT = {}; // GR = { list: groups, hw: homework } of a teacher or admin, who may send homework
 // ---- pure logic (unit-tested in Node) -------------------------------------------------- pure begin
 // recs: [{id, d, group, p:{mk:[[skill, answers, wrong, [[tag, count],...]], ...]}}]; only each student's LATEST report counts (the counters are cumulative).
 function latestPerStudent(recs) { const by = {}; for (const r of recs) if (!by[r.id] || r.d > by[r.id].d) by[r.id] = r; return Object.values(by); }
@@ -64,12 +68,42 @@ async function records() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
   return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, d: r.d, group: r.group || "", p: r.p }));
 }
+// ---- top mistakes of the class: the same kind of mistake in different skills is one line (mistake-kinds.js); homework in one click
+const today = () => new Date().toISOString().slice(0, 10), dm = (d) => d.slice(8) + "." + d.slice(5, 7), hwIds = (l) => SZKinds.hwSkills(l.skills, (id) => !!TITLE[id]);
+function topBox(recs, g) {
+  const T = today(), W = SZKinds.classTop(recs, T), per = PER || (W.dated ? "w" : "all"), all = per === "all", K = all ? SZKinds.classTop(recs, T, { all: true }) : W, lines = K.lines.slice(0, 5), old = recs.length - W.dated;
+  const what = all ? "Барлық уақыттағы қателер, тек соңғы аптаныкі емес." + (W.dated ? "" : " Күндер бойынша санау енді басталды: оқушылар сайтқа кіріп жаттыққан соң «Соңғы 7 күн» де толады.") : `${dm(K.from)} – ${dm(T)} аралығы.` + (old ? ` ${old} оқушының есебінде күндері жоқ (сайттың жаңа нұсқасымен әлі жаттықпаған): олар бұл санға кірмейді.` : "");
+  const grp = GR && g ? GR.list.filter((x) => x.name === g) : [], one = grp.length === 1 ? grp[0] : null;
+  const btn = (l, i) => {
+    const ids = hwIds(l); if (!ids.length) return "";
+    const run = one && GR.hw.find((a) => !a.archived && a.group_id === one.id && a.due >= T && ids.every((id) => (a.skills || []).includes(id)));
+    if (one && SENT[one.id + l.key]) return `<p class="say" style="color:#1d6b3a"><b>✅ «${esc(g)}» тобына жіберілді.</b> Оқушылар басты беттен көреді. <a href="homework.html#cloudbox">Кім орындады?</a></p>`;
+    if (run) return `<p class="say">⏳ Бұл дағдыларға үй тапсырмасы берілген (мерзімі ${dm(run.due)}). <a href="homework.html#cloudbox">Кім орындады?</a></p>`;
+    return `<div class="row">${one ? `<button class="dbtn solid" data-send="${i}">📚 «${esc(g)}» тобына үй тапсырмасын беру</button><button class="dbtn" data-pre="${i}">✏️ Өзгертіп беру</button>` : `<button class="dbtn solid" data-pre="${i}">📚 Үй тапсырмасын беру</button>`}</div><p class="say" data-say="${i}" style="color:#c0392b"></p>`;
+  };
+  return { lines, one, html: `<h2>🎯 Топтың басты қателері</h2><div class="row"><button class="dbtn${all ? "" : " on"}" data-per="w">Соңғы 7 күн</button><button class="dbtn${all ? " on" : ""}" data-per="all">Барлық уақыт</button></div>
+    <p class="sub">${what}${K.wrong ? ` Барлығы ${K.wrong} қате, себебі анықталғаны: ${K.known}.` : ""}</p>
+    ${lines.length ? lines.map((l, i) => { const more = l.skills.length - 3; return `<div class="mk"><b>${i + 1}. ${esc(l.name)}</b><div class="cnt"><span>👥 ${l.stu} оқушы</span><span>${l.n} рет</span></div>${l.tip ? `<div class="sub" style="margin:0">💡 ${esc(l.tip)}</div>` : ""}<ul>${l.skills.slice(0, 3).map(([id, n]) => `<li><b>${esc(code(id))}</b> ${esc(TITLE[id] || "")} · ${n} рет</li>`).join("")}${more > 0 ? `<li>тағы ${more} дағды</li>` : ""}</ul>${btn(l, i)}</div>`; }).join("") : `<div class="note">${all ? "Себебі анықталған қателер әлі аз." : "Соңғы 7 күнде қайталанған қате табылмады."}</div>`}
+    ${lines.length && GR && !one ? '<p class="sub">Жоғарыдан топты таңдасаңыз, тапсырма бір батырмамен бірден жіберіледі.</p>' : ""}` };
+}
+function bindTop(B) {
+  document.querySelectorAll("[data-per]").forEach((b) => (b.onclick = () => { PER = b.dataset.per; draw(); }));
+  document.querySelectorAll("[data-pre]").forEach((b) => (b.onclick = () => { localStorage.setItem("sanzhol.hw.preselect", JSON.stringify(hwIds(B.lines[b.dataset.pre]))); location.href = "homework.html" + (GR ? "#cloudbox" : ""); }));
+  document.querySelectorAll("[data-send]").forEach((b) => (b.onclick = async () => {
+    const l = B.lines[b.dataset.send], ids = hwIds(l), due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    if (!confirm(`«${B.one.name}» тобына үй тапсырмасы: ${l.name}\n\n${ids.map((id) => code(id) + " " + TITLE[id]).join("\n")}\n\nӘр дағдыдан 5 дұрыс жауап, мерзімі ${dm(due)}. Жіберу керек пе?`)) return;
+    b.disabled = true;
+    try { await AuthAPI.rpc("acct_hw_create", { p_group: B.one.id, p_title: ("Қатемен жұмыс: " + l.name).slice(0, 80), p_skills: ids, p_mode: "n", p_n: 5, p_due: due, p_note: "" }); SENT[B.one.id + l.key] = 1; draw(); }
+    catch (e) { b.disabled = false; document.querySelector(`[data-say="${b.dataset.send}"]`).textContent = "Жіберілмеді: " + e.message; }
+  }));
+}
 function draw() {
   const g = $("grp").value, A = analyse(RECS.filter((r) => !g || r.group === g));
   if (!A.students) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ.</div>'; return; }
   if (!A.withData) { $("out").innerHTML = `<div class="note warn">Қателер деректері әлі жиналмаған. Оқушылар сайттың жаңа нұсқасымен жаттығып, карточкамен кіріп, есеп бұлтқа түскенде осында көрінеді (әдетте бірнеше күн). Тексерілген оқушы: ${A.students}.</div>`; return; }
   const tl = (id) => `<b>${esc(code(id))}</b> ${esc(TITLE[id] || "")}`;
-  $("out").innerHTML = `<div class="kpis"><div class="kpi"><b>${A.withData}</b><span>оқушыдан дерек бар (${A.students} ішінен)</span></div><div class="kpi"><b>${A.answers}</b><span>жауап</span></div><div class="kpi"><b>${A.wrong}</b><span>қате жауап</span></div><div class="kpi"><b>${A.answers ? Math.round((100 * A.wrong) / A.answers) : 0}%</b><span>қате үлесі</span></div></div>
+  const B = topBox(latestPerStudent(RECS.filter((r) => !g || r.group === g)), g);
+  $("out").innerHTML = `${B.html}<h2>📊 Толық талдау</h2><p class="sub">Төмендегі сандар барлық уақыт бойынша.</p><div class="kpis"><div class="kpi"><b>${A.withData}</b><span>оқушыдан дерек бар (${A.students} ішінен)</span></div><div class="kpi"><b>${A.answers}</b><span>жауап</span></div><div class="kpi"><b>${A.wrong}</b><span>қате жауап</span></div><div class="kpi"><b>${A.answers ? Math.round((100 * A.wrong) / A.answers) : 0}%</b><span>қате үлесі</span></div></div>
   <div class="note warn">Дағды тізімге кіруі үшін кемінде 10 жауап және 3 оқушы керек. Дерек аз болса, қорытынды жасамаңыз.</div>
   <h2>🔻 Ең көп қателесетін дағдылар</h2>
   ${A.top.length ? `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th><th>Қате</th><th>Жауап</th><th>Қате %</th><th>Қателескен оқушы</th><th></th></tr>${A.top.slice(0, 15).map((s) => `<tr><td class="n">${tl(s.id)}</td><td>${s.w}</td><td>${s.a}</td><td>${s.rate}%</td><td>${s.stuW} / ${s.stu}</td><td><span class="bar" style="width:${Math.max(3, s.rate)}px"></span></td></tr>`).join("")}</table></div>` : '<div class="note">Әзірге жеткілікті дерек жоқ.</div>'}
@@ -77,15 +111,18 @@ function draw() {
   ${A.patterns.length ? A.patterns.slice(0, 12).map((p) => `<div class="card"><b class="t">${esc(p.t.replace(/#/g, "…"))}</b><small>${tl(p.id)} · ${p.n} рет · осы дағдыдағы қателердің ${p.share}%</small></div>`).join("") : '<div class="note">Түсіндірмесі бар қателер әлі жоқ.</div>'}
   <h2>🕳 Түсіндірмесі жоқ қателер (мазмұнға тапсырма)</h2><p class="sub">Бұл дағдыларда қате көп, бірақ қатенің себебі сайтта жазылмаған (қате жауапқа «💡 ықтимал қате» кеңесі жоқ). Кеңес қосу керек.</p>
   ${A.gaps.length ? `<div class="scroll"><table class="t"><tr><th style="text-align:left">Дағды</th><th>Қате</th><th>Түсіндірмесіз %</th></tr>${A.gaps.slice(0, 15).map((s) => `<tr><td class="n">${tl(s.id)}</td><td>${s.w}</td><td>${s.unexplained}%</td></tr>`).join("")}</table></div><div class="row"><button class="dbtn" id="ex">⬇ Тізім (ID) мазмұн чатына</button></div><p class="sub">Файлда тек дағды кодтары мен сандар бар.</p>` : '<div class="note">Табылмады.</div>'}`;
+  bindTop(B);
   const ex = $("ex"); if (ex) ex.onclick = () => { const out = { at: new Date().toISOString().slice(0, 10), group: g, gaps: A.gaps.map((s) => [s.id, s.w, s.unexplained]), top: A.top.slice(0, 15).map((s) => [s.id, s.w, s.a]) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = "mistakes-skill-ids.json"; a.click(); };
 }
+let titles = null, turn = 0; // big file: the numbers do not wait for it, the names of skills are added when it arrives
 async function load() {
+  const my = ++turn; titles ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => { titles = null; });
   $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  GR = null; if ($("src").value === "cloud" && AuthAPI.ok && AuthAPI.signedIn()) try { const [ov, hw] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); if (ov && ["admin", "teacher"].includes(ov.me.role)) GR = { list: ov.groups || [], hw: hw || [] }; } catch (e) {}
   try { RECS = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
   const gs = [...new Set(RECS.map((r) => r.group).filter(Boolean))].sort(), cur = $("grp").value;
-  $("grp").innerHTML = '<option value="">Барлығы</option>' + gs.map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
-  draw();
+  $("grp").innerHTML = '<option value="">Барлығы</option>' + gs.map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join(""); if (gs.length === 1) $("grp").value = gs[0];
+  draw(); if (titles) titles.then(() => my === turn && draw());
 }
 $("src").onchange = load; $("grp").onchange = draw; load();
 </script>

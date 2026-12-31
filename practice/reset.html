@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Санжол — құпиясөзді қалпына келтіру</title>
 <link rel="stylesheet" href="style.css">
-<style>main{max-width:460px;margin:0 auto;padding:18px}label{display:block;margin:10px 0;font-weight:700;font-size:14px}input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:17px;padding:10px}.btn2{font:inherit;font-weight:700;font-size:16px;padding:11px 18px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}.err{color:#c0392b}.ok{color:#1d6b3a}</style>
+<style>main{max-width:460px;margin:0 auto;padding:18px}label{display:block;margin:10px 0;font-weight:700;font-size:14px}input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:17px;padding:10px}.lk{display:inline-flex;align-items:center;min-height:42px;padding:0 6px}.btn2{min-height:42px;box-sizing:border-box;font:inherit;font-weight:700;font-size:16px;padding:11px 18px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}.err{color:#c0392b}.ok{color:#1d6b3a}</style>
 </head>
 <body>
 <header class="top"><a href="./" class="logo">Санжол</a></header>
@@ -22,15 +22,15 @@ else if (rec) {
   app.innerHTML = `<h1>🔑 Жаңа құпиясөз</h1><label>Жаңа құпиясөз (кемінде 8 таңба)<input id="p1" type="password" autocomplete="new-password"></label><label>Қайталаңыз<input id="p2" type="password" autocomplete="new-password"></label><button class="btn2" id="go">Сақтау</button><p id="er"></p>`;
   $("go").onclick = async () => {
     const a = $("p1").value; if (a.length < 8) return bad("Кемінде 8 таңба керек."); if (a !== $("p2").value) return bad("Екі құпиясөз сәйкес емес.");
-    try { await AuthAPI.setPassword(a, rec); history.replaceState(null, "", "reset.html"); $("er").className = "ok"; $("er").innerHTML = "✅ Құпиясөз өзгертілді. <a href='account.html'>Мұғалім кабинеті</a> · <a href='parent.html#me'>Ата-ана аккаунты</a>"; $("go").disabled = true; }
-    catch (e) { bad(/same/i.test(e.message) ? "Жаңа құпиясөз ескісінен өзгеше болуы керек." : /weak|short/i.test(e.message) ? "Құпиясөз тым оңай." : "Қате: " + e.message); }
+    try { await AuthAPI.setPassword(a, rec); history.replaceState(null, "", "reset.html"); $("er").className = "ok"; $("er").innerHTML = "✅ Құпиясөз өзгертілді. <br><a class='lk' href='parent.html#me'>👪 Ата-ана аккаунты</a> <a class='lk' href='account.html'>Мұғалім кабинеті</a>"; $("go").disabled = true; }
+    catch (e) { bad(AuthAPI.expired(e) || /token|session|expired/i.test(e.message) ? "Сілтеменің мерзімі өтті. «Құпиясөзді ұмыттым» бетінен жаңасын сұраңыз." : AuthAPI.why(e)); }
   };
 } else {
-  app.innerHTML = `<h1>🔑 Құпиясөзді ұмыттым</h1><p class="sub">Тіркелген e-mailіңізді жазыңыз — құпиясөзді жаңартатын сілтеме жіберіледі. (Оқушылар үшін: мұғалімнен жаңа карта сұраңыз.)</p><label>E-mail<input id="em" type="email" autocomplete="username"></label><button class="btn2" id="go">Сілтеме жіберу</button><p id="er"></p>`;
+  app.innerHTML = `<h1>🔑 Құпиясөзді ұмыттым</h1><p class="sub">Тіркелген e-mailіңізді жазыңыз — құпиясөзді жаңартатын сілтеме жіберіледі. (Оқушылар үшін: мұғалімнен жаңа карта сұраңыз.)</p><label>E-mail<input id="em" type="email" autocomplete="username"></label><button class="btn2" id="go">Сілтеме жіберу</button><p id="er"></p><p><a class="lk" href="parent.html#me">← Ата-ана аккаунты</a> <a class="lk" href="account.html">← Мұғалім кабинеті</a></p>`;
   $("go").onclick = async () => {
     const e = $("em").value.trim(); if (!e) return bad("E-mail жазыңыз.");
     try { await AuthAPI.recover(e, new URL("reset.html", location.href).href); $("er").className = "ok"; $("er").textContent = "Егер бұл e-mail тіркелген болса, хат жіберілді. Поштаңызды (және «Спам» бөлімін) тексеріңіз."; }
-    catch (x) { bad(/rate|seconds|limit/i.test(x.message) ? "Тым жиі сұрадыңыз. Бірнеше минуттан кейін қайталаңыз." : "Қате: " + x.message); }
+    catch (x) { bad(AuthAPI.why(x)); }
   };
 }
 </script>

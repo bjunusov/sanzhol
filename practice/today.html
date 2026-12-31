@@ -29,7 +29,7 @@
   <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -139,7 +139,9 @@ function draw() {
   }).join("");
   document.querySelectorAll("[data-t]").forEach((b) => (b.onchange = () => { localStorage.setItem("sanzhol.today", JSON.stringify(setTick(get("sanzhol.today", {}), TODAY, b.dataset.t, b.checked))); draw(); }));
 }
-async function reload() { try { RECS = await records(); CPLANS = []; CHW = []; if ($("src").value === "cloud") try { const [o, l] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); CHW = SZHw.urgent(l, o.groups, RECS, TODAY); } catch (e) {} if ($("src").value === "cloud") try { CPLANS = (await AuthAPI.rpc("acct_plan_list")).filter((r) => !r.closed).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); } catch (e) {} } catch (e) { $("out").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; } draw(); }
+async function reload() {
+  const cloud = $("src").value === "cloud", early = cloud && AuthAPI.ok && AuthAPI.signedIn() ? [Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]), AuthAPI.rpc("acct_plan_list")] : []; early.forEach((p) => p.catch(() => {})); // everything is asked for at once
+  try { RECS = await records(); CPLANS = []; CHW = []; if (cloud) try { const [o, l] = await early[0]; CHW = SZHw.urgent(l, o.groups, RECS, TODAY); } catch (e) {} if (cloud) try { CPLANS = (await early[1]).filter((r) => !r.closed).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); } catch (e) {} } catch (e) { $("out").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; } draw(); }
 $("src").onchange = reload; reload();
 </script>
 <script src="teachernav.js"></script>

@@ -287,7 +287,7 @@
   }
   // a fraction answer that is right in one part only
   function slipPart(g, a) {
-    if (!Number.isFinite(g) || !Number.isFinite(a) || Number.isInteger(a) || Number.isInteger(g) || g * a <= 0 || eqr(g, a) || Math.abs(a) < 1 && Math.abs(g) < 1) return "";
+    if (!Number.isFinite(g) || !Number.isFinite(a) || Number.isInteger(a) || Number.isInteger(g) || g * a <= 0 || eqr(g, a) || Math.abs(a) < 1 || Math.abs(g) < 1) return "";
     return eqv(Math.round(g - a), g - a) ? "Бөлшек бөлігі дұрыс, ал бүтін бөлігін қайта тексер." : "";
   }
   const slipValue = (q, g, a) => slipSum(q, g, a) || slipStory(q, g, a) || slipPart(g, a);
