@@ -36,7 +36,7 @@ const TITLE = {}, code = (id) => String(id).toUpperCase().replace(/-/g, ".");
 async function init() {
   try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("list").innerHTML = '<div class="note">Алдымен «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</div>'; return; }
-  let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("list").innerHTML = `<div class="note">Қате: ${esc(e.message)}. «function not found» болса — 009 SQL файлын әлі іске қоспаған шығарсыз.</div>`; return; }
+  let L; try { L = await AuthAPI.rpc("acct_test_list"); } catch (e) { $("list").innerHTML = `<div class="note">Қате: ${esc(e.message)}.</div>`; return; }
   if (!L.length) { $("list").innerHTML = '<div class="note">Әзірге жарияланған тест жоқ.</div>'; return; }
   $("list").innerHTML = L.map((t) => `<div class="card2" data-c="${t.code}"><span><b>${esc(t.title)}</b> <small>№${t.code} · ${t.n} сұрақ · ${String(t.created).slice(0, 10)}</small></span><span><b>${t.subs}</b> тапсырды</span></div>`).join("");
   $("list").onclick = (e) => { const c = e.target.closest(".card2"); if (!c) return; document.querySelectorAll(".card2").forEach((x) => x.classList.toggle("on", x === c)); show(c.dataset.c); };
@@ -73,7 +73,7 @@ function assignBox(R, S, key, sk, qa, nm) {
   const groups = [...new Set(S.map((s) => s.group))];
   const who = S.map((s) => ({ s, w: weakOf(s) }));
   const box = $("asg");
-  box.innerHTML = `<div class="note"><b>Бүкіл топқа:</b> ${clsWeak.length ? `тестте 60%-дан төмен болған ${clsWeak.length} дағды.` : "барлық дағды 60%-дан жоғары, ортақ тапсырма керек емес."}${clsWeak.length ? ` Топ: <select id="agrp">${groups.map((g) => `<option>${esc(g)}</option>`).join("")}</select> <button class="btn3" id="acls">Ортақ тапсырма жасау</button>` : ""}<div id="aclsout"></div></div>
+  box.innerHTML = `<div class="note"><b>Бүкіл топқа:</b> ${clsWeak.length ? `тестте 60%-дан төмен болған ${clsWeak.length} дағды.` : "барлық дағды 60%-дан жоғары, ортақ тапсырма керек емес."}${clsWeak.length ? ` Топ: <select id="agrp">${groups.map((g) => `<option>${esc(g)}</option>`).join("")}</select> <button class="btn3" id="acls">Ортақ тапсырма жасау (сілтеме)</button> <button class="btn3" id="acl2">☁️ Басты бетіне жіберу</button>` : ""}<div id="aclsout"></div></div>
     <div class="note"><b>Әр оқушыға жеке:</b> әр оқушының өзі қателескен дағдылары (көп дегенде 12). Оқушы сілтемені ашады — сол дағдыларды ғана жаттықтырады.<br>
     <button class="btn3" id="aall">📋 Барлық хабарламаны көшіру</button> <span id="aallm" class="sub"></span></div>
     <div class="scroll"><table class="t">${who.map(({ s, w }, i) => `<tr><td class="n">${esc(nm(s))}</td><td>${w.length ? `<small>${w.map((x) => code(x)).join(", ")}</small>` : "✅ қате жоқ"}</td><td>${w.length ? `<button class="btn3" data-cp="${i}">Көшіру</button> <a class="btn3" style="text-decoration:none;display:inline-block" target="_blank" data-wa="${i}">WhatsApp</a>` : ""}</td></tr>`).join("")}</table></div>`;
@@ -83,6 +83,7 @@ function assignBox(R, S, key, sk, qa, nm) {
   box.onclick = async (e) => {
     const b = e.target.closest("[data-cp]"); if (b) { try { await navigator.clipboard.writeText(M(+b.dataset.cp)); b.textContent = "Көшірілді ✓"; } catch (er) {} return; }
     if (e.target.id === "aall") { const t = who.map((x, i) => x.w.length ? M(i) : null).filter(Boolean).join("\n\n"); try { await navigator.clipboard.writeText(t); $("aallm").textContent = "✅ Көшірілді — әр оқушыға өз хабарламасын жіберіңіз"; } catch (er) { $("aallm").textContent = "Көшіру мүмкін болмады"; } }
+    if (e.target.id === "acl2") { localStorage.setItem("sanzhol.hw.preselect", JSON.stringify(clsWeak)); location.href = "homework.html#cloudbox"; return; } // students with a card see it on their home page
     if (e.target.id === "acls") { const g = $("agrp").value, d = mk("Қайталау: " + R.title, g, clsWeak);
       let A = []; try { A = JSON.parse(localStorage.getItem("sanzhol.assign")) || []; } catch (er) {} A.push({ ...d, created: new Date().toISOString().slice(0, 10), auto: true }); localStorage.setItem("sanzhol.assign", JSON.stringify(A));
       const link = hwLink(d), msg = `Үй тапсырмасы (${d.d} дейін): ${link}`;

@@ -3,8 +3,8 @@
 //  * merge(L, rep): the newest cloud report of the SAME student is added to what this device knows; nothing is ever lowered or removed except a skill level that is older than the cloud's.
 const SZSync = (() => {
   // everything on this device that belongs to one student (not to the device, not to a teacher)
-  const KEYS = "badges bosses cardseen challenges cloud.last cloud.sig daily days drill gamemedals goal goalsnap hw hwdefs mini mistakes mk myteam name placement profile progress quests reviewDays rewards seasonlast seasons secs shelf smart stats stepback stickers wgoal".split(" ").map((k) => "sanzhol." + k);
-  const mine = (k) => KEYS.includes(k) || k.startsWith("sanzhol.online.");
+  const KEYS = "badges bosses cardseen challenges cloud.last cloud.sig daily days diagplan drill exam.cur exam.grades exams gamemedals goal goalsnap hw hwdefs mini mistakes mk myteam name placement profile progress quests reviewDays rewards seasonlast seasons secs shelf smart stats stepback stickers wgoal".split(" ").map((k) => "sanzhol." + k);
+  const mine = (k) => KEYS.includes(k) || k.startsWith("sanzhol.online.") || k.startsWith("sanzhol.cloudtest.");
   const day = (ts) => new Date(ts).toISOString().slice(0, 10);
   // L = { progress, stats, days, secs, hw, mk, placement, rewards, badges }, changed in place. Returns true when something was added.
   function merge(L, rep, today = day(Date.now())) {

@@ -9,6 +9,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const code = (id) => id.replace("-", ".").toUpperCase();
 const tests = () => store.get("sanzhol.diag.tests", []);
 const results = () => store.get("sanzhol.diag.results", []); // {testId, group, date, key, name, answers:{n:{l,ok}}}
+const saveRes = (L) => { try { localStorage.setItem("sanzhol.diag.results", JSON.stringify(L)); return true; } catch (e) { alert("Браузер жады толды: нәтижелер сақталмады. Алдымен «Көшірме» бетінде көшірме сақтап, ескі тесттерді жойыңыз."); return false; } }; // never "loaded" when nothing was kept
 let titles = {};
 // ---- class lists: {group: [names]}; names from ZipGrade, online tests and practice reports are matched to them
 const roster = () => store.get("sanzhol.roster", {});
@@ -121,7 +122,7 @@ $("imp").addEventListener("click", () => {
       n++;
     }
   }
-  store.set("sanzhol.diag.results", all);
+  if (!saveRes(all)) return;
   setTimeout(bkInfo, 0);
   $("imsg").textContent = `Жүктелді: ${n} оқушы нәтижесі.` + (n === 0 ? " Ештеңе табылмады: бағандар мен аттарды тексеріңіз." : "");
   render();
@@ -510,7 +511,7 @@ $("impc").addEventListener("click", async () => {
       all.push({ testId: t.id, group: grp, date: t.date, key: w.key, name: w.name, answers }); ok++;
     } catch { bad++; }
   }
-  store.set("sanzhol.diag.results", all);
+  if (!saveRes(all)) return;
   $("cmsg").textContent = `Жүктелді: ${ok} оқушы.` + (bad ? ` Оқылмаған код: ${bad}.` : "") + (unknown.size ? ` Бұл браузерде тест табылмады (${[...unknown].join(", ")}): тестті жасаған браузерде ашыңыз.` : "");
   if (ok) $("codes").value = "";
   render(); bkInfo();
@@ -699,7 +700,7 @@ $("imp2").addEventListener("change", async () => {
     const ids = new Set(tests().map((t) => t.id)), newT = (d.tests || []).filter((t) => !ids.has(t.id));
     store.set("sanzhol.diag.tests", [...tests(), ...newT]);
     const key = (r) => r.testId + "|" + r.key, have = new Set(results().map(key)), newR = (d.results || []).filter((r) => !have.has(key(r)));
-    store.set("sanzhol.diag.results", [...results(), ...newR]);
+    if (!saveRes([...results(), ...newR])) return;
     const pk = (x) => x.key + "|" + x.date, hp = new Set(pracList().map(pk)), newP = (d.practice || []).filter((x) => !hp.has(pk(x)));
     store.set("sanzhol.practice", [...pracList(), ...newP]);
     const R0 = roster(); for (const [g, l] of Object.entries(d.roster || {})) R0[g] = [...new Set([...(R0[g] || []), ...l])]; store.set("sanzhol.roster", R0);
