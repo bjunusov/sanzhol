@@ -38,6 +38,7 @@
 <main id="app">
   <section id="controls">
     <h1>📱 Тікелей сабақ (телефондармен)</h1>
+    <div id="back"></div>
     <p class="sub">Сұрақтар проекторда, оқушылар телефонынан PIN арқылы кіріп жауап береді. Ұпай жылдамдыққа байланысты.</p>
     <div class="row"><label>Сұрақ саны <select id="bn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
       <label>Уақыт (сек) <select id="bs"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></label></div>
@@ -123,18 +124,45 @@ const setState = (st) => again(() => LiveAPI.setState(PIN, KEY, st));
 let busy = false, ended = true; // busy: a second click on "next" while the first one is still being sent must not skip a question
 const oops = (t) => { let e = $("oops"); if (!e) { R.insertAdjacentHTML("beforeend", '<p id="oops" style="color:#ffb4a8;font-size:22px;font-weight:700"></p>'); e = $("oops"); } e.textContent = t; };
 const view = (h) => (R.innerHTML = h);
+// ---- the game survives a reload or a restart of this computer. The room, the answers and the points are in the cloud; this browser remembers the questions and the step.
+// ph: "lobby" | "q" question I is open | "r" question I is counted | "fin" the last question is over, results are not saved yet
+const RK = "sanzhol.live.room", snap = () => { try { const s = JSON.parse(localStorage.getItem(RK)); if (s && s.pin && Date.now() - s.t < 6 * 3600e3) return s; localStorage.removeItem(RK); return null; } catch (e) { return null; } };
+let LAST = null; // what the reveal screen shows: counts and the top five
+function keep(ph, i = I) { try { localStorage.setItem(RK, JSON.stringify({ t: Date.now(), ph, i, pin: PIN, key: KEY, qs: QS, sec: SEC, sc: SCORES, st: STREAK, per: PER, endAt, last: LAST, g: $("grp").value })); sessionStorage.setItem(RK, PIN); } catch (e) {} }
+const forget = () => { const s = snap(); if (!s || s.pin === PIN) localStorage.removeItem(RK); sessionStorage.removeItem(RK); };
+async function resume() {
+  const s = snap(); if (!s) return backBox();
+  $("msg").textContent = "Ойын жалғасуда…"; let room;
+  try { room = await again(() => LiveAPI.room(s.pin)); } catch (e) { $("msg").textContent = "Интернет жоқ. Қайта басып көріңіз."; return backBox(); }
+  $("msg").textContent = "";
+  if (!room) { localStorage.removeItem(RK); $("msg").textContent = "Бұл бөлме жабылған."; return backBox(); }
+  PIN = s.pin; KEY = s.key; QS = s.qs; SEC = s.sec; SCORES = s.sc; STREAK = s.st; PER = s.per; I = s.i; endAt = s.endAt; LAST = s.last; $("grp").value = s.g || ""; ended = false; busy = false; revealed = true;
+  R.classList.add("open"); $("back").innerHTML = "";
+  const st = room.state || {};
+  if (s.ph === "lobby") return lobby();
+  if (s.ph === "q") { if (st.phase === "q" && st.i === I) { revealed = false; return showQ(); } I--; view(""); return nextQ(); } // the question had not reached the phones: send it again
+  if (s.ph === "r") { showReveal(); return tell(); } // the same points again, nothing is added twice
+  view('<button class="hb" id="nx">🏁 Аяқтау</button>'); $("nx").onclick = finish; finish();
+}
+function backBox() {
+  const s = snap(); if (!s) { $("back").innerHTML = ""; return; }
+  $("back").innerHTML = `<div style="background:#fff7dc;border:2px solid #f0c64a;border-radius:14px;padding:12px 16px;margin:10px 0"><b>Аяқталмаған ойын бар</b> · PIN ${esc(s.pin)} · ${s.ph === "lobby" ? "әлі басталған жоқ" : `${s.i + 1} / ${s.qs.length} сұрақ`}<p class="sub" style="margin:4px 0 8px">Ұпайлар мен жауаптар сақталған, оқушылар қайта кірмейді.</p><button class="dbtn solid" id="bgo" type="button">▶ Жалғастыру</button> <button class="dbtn" id="bno" type="button">Ойынды жабу</button></div>`;
+  $("bgo").onclick = () => { $("bgo").disabled = true; resume(); };
+  $("bno").onclick = async () => { if (!confirm("Ойын жабылады, нәтижесі сақталмайды. Жабамыз ба?")) return; localStorage.removeItem(RK); sessionStorage.removeItem(RK); backBox(); LiveAPI.setState(s.pin, s.key, { phase: "end", n: s.qs.length }).catch(() => {}); };
+}
 
 $("make").onclick = async () => {
   $("msg").textContent = "";
   if (!LiveAPI.ok) return ($("msg").textContent = "Бұлт баптауы жоқ (cloud-config.js).");
   const ids = picked(); if (!ids.length) return ($("msg").textContent = "Алдымен дағдыларды белгілеңіз.");
+  { const s = snap(); if (s) { if (!confirm("Аяқталмаған ойын бар (PIN " + s.pin + "). Жаңасын ашсаңыз, ол жабылады. Ашамыз ба?")) return; localStorage.removeItem(RK); LiveAPI.setState(s.pin, s.key, { phase: "end", n: s.qs.length }).catch(() => {}); backBox(); } }
   $("make").disabled = true; $("msg").textContent = "Сұрақтар дайындалуда…";
   try {
     await new Promise((ok) => { if (window.SanzholEngine) ok(); else { const t = setInterval(() => window.SanzholEngine && (clearInterval(t), ok()), 100); } });
     QS = await mkQ(ids, +$("bn").value); SEC = +$("bs").value;
     if (QS.length < 3) throw new Error("Бұл дағдылардан тестке жарайтын сұрақ жеткіліксіз. Басқа дағдыларды қосыңыз.");
-    const r = await LiveAPI.create(); PIN = r.pin; KEY = r.host_key; I = -1; SCORES = {}; STREAK = {}; PER = {}; ended = false; busy = false;
-    localStorage.setItem("sanzhol.live.host", JSON.stringify({ pin: PIN, t: Date.now() }));
+    const r = await LiveAPI.create(); PIN = r.pin; KEY = r.host_key; I = -1; SCORES = {}; STREAK = {}; PER = {}; LAST = null; ended = false; busy = false;
+    keep("lobby");
     R.classList.add("open"); lobby(); $("msg").textContent = "";
   } catch (e) { $("msg").textContent = "Қате: " + e.message; }
   $("make").disabled = false;
@@ -147,18 +175,22 @@ function lobby() {
   $("cl").onclick = closeRoom; $("st").onclick = () => nextQ();
   clearInterval(poll); poll = setInterval(async () => { const p = await names(); if (!p || !$("nm")) return; $("nm").innerHTML = p.map((x) => `<span>${esc(x.name)}</span>`).join(""); $("cn").textContent = p.length; }, 1500);
 }
-function closeRoom() { clearInterval(poll); clearInterval(tick); R.classList.remove("open"); if (!ended) { ended = true; setState({ phase: "end", n: QS.length }).catch(() => {}); } } // phones must not wait for a closed room
-addEventListener("beforeunload", (e) => { if (R.classList.contains("open") && !ended) { e.preventDefault(); e.returnValue = ""; } }); // an accidental reload would end the game for the whole class
+function closeRoom() { clearInterval(poll); clearInterval(tick); R.classList.remove("open"); forget(); if (!ended) { ended = true; setState({ phase: "end", n: QS.length }).catch(() => {}); } } // phones must not wait for a closed room
+addEventListener("beforeunload", (e) => { if (R.classList.contains("open") && !ended) { e.preventDefault(); e.returnValue = ""; } }); // the class would have to wait
 
 async function nextQ() {
   if (busy) return; busy = true;
   if (I + 1 >= QS.length) { try { await finish(); } finally { busy = false; } return; }
   const q = QS[I + 1], o = q.options.map((x) => (q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : "")));
   q._ok = q.options.findIndex((x) => isRight(q, x));
-  try { await setState({ phase: "q", i: I + 1, n: QS.length, t: q.text, o, sec: SEC, ...(q.figure ? { f: q.figure } : {}) }); } catch (e) { busy = false; return oops("Интернет жоқ. Байланыс оралғанда батырманы қайта басыңыз."); }
+  endAt = Date.now() + SEC * 1000; const was = localStorage.getItem(RK); keep("q", I + 1); // before sending: resume() compares it with the room
+  try { await setState({ phase: "q", i: I + 1, n: QS.length, t: q.text, o, sec: SEC, ...(q.figure ? { f: q.figure } : {}) }); } catch (e) { busy = false; try { if (was) localStorage.setItem(RK, was); } catch (x) {} if (!$("st") && !$("nx")) { view('<button class="hb" id="nx">Келесі сұрақ ▶</button>'); $("nx").onclick = nextQ; } return oops("Интернет жоқ. Байланыс оралғанда батырманы қайта басыңыз."); }
   clearInterval(poll); I++; revealed = false; busy = false;
-  endAt = Date.now() + SEC * 1000;
-  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length} · PIN ${PIN}</p><div class="tm" id="tm">${SEC}</div><div class="rq">${rich(q.text)}</div>${figBox(q.figure)}
+  endAt = Date.now() + SEC * 1000; keep("q"); showQ();
+}
+function showQ() {
+  const q = QS[I], o = q.options.map((x) => (q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : "")));
+  view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length} · PIN ${PIN}</p><div class="tm" id="tm">${Math.max(0, Math.ceil((endAt - Date.now()) / 1000))}</div><div class="rq">${rich(q.text)}</div>${figBox(q.figure)}
     <div class="ro">${o.map((t, i) => `<div class="c${i}"><i>${LET[i]}</i>${rich(t)}</div>`).join("")}</div>
     <p id="ac" style="color:#b8c0e0;font-size:22px">Жауап берген: 0</p><button class="hb" id="rv">Жауапты көрсету</button>`);
   $("rv").onclick = reveal;
@@ -182,8 +214,13 @@ async function reveal() {
     else STREAK[a.player_id] = 0;
   });
   pl.forEach((p) => { if (!ans.some((a) => a.player_id === p.id)) STREAK[p.id] = 0; });
-  try { await again(() => LiveAPI.setScores(PIN, KEY, SCORES)); await setState({ phase: "reveal", i: I, n: QS.length, correct: q._ok }); } catch (e) {}
   const top = Object.entries(SCORES).map(([id, s]) => [(pl.find((p) => p.id === id) || {}).name || "?", s]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  LAST = { counts, top }; keep("r"); // counted: from here on a reload must not count this question again
+  await tell(); showReveal();
+}
+async function tell() { try { await again(() => LiveAPI.setScores(PIN, KEY, SCORES)); await setState({ phase: "reveal", i: I, n: QS.length, correct: QS[I]._ok }); } catch (e) {} }
+function showReveal() {
+  const q = QS[I], { counts, top } = LAST;
   view(`<p style="color:#b8c0e0">${I + 1} / ${QS.length}</p><div class="rq">${rich(q.text)}</div>${figBox(q.figure)}
     <div class="ro">${q.options.map((x, i) => `<div class="c${i} ${i === q._ok ? "right" : "dim"}"><i>${LET[i]}</i>${rich(q.type === "text" ? String(x) : E.fmt(x) + (q.unit ? " " + q.unit : ""))}<em>${counts[i]}</em></div>`).join("")}</div>
     <h2>🏆 Үздік бесеу</h2><div class="lbw">${top.map((t, i) => `<div><span>${i + 1}. ${esc(t[0])}</span><b>${t[1]}</b></div>`).join("")}</div>
@@ -192,21 +229,27 @@ async function reveal() {
 }
 
 async function finish() {
-  let pl; try { pl = await again(() => LiveAPI.players(PIN)); await setState({ phase: "end", n: QS.length }); } catch (e) { return oops("Интернет жоқ. Нәтижені көрсету үшін батырманы қайта басыңыз."); }
+  keep("fin");
+  let pl; try { if (Object.keys(SCORES).length) await again(() => LiveAPI.setScores(PIN, KEY, SCORES)); pl = await again(() => LiveAPI.players(PIN)); await setState({ phase: "end", n: QS.length }); } catch (e) { return oops("Интернет жоқ. Нәтижені көрсету үшін батырманы қайта басыңыз."); }
   ended = true;
   const med = ["🥇", "🥈", "🥉"];
-  let saved = "";
+  let saved = "", okS = false;
   try { const rows = pl.map((p, i) => ({ name: p.name, score: p.score, rank: i + 1, right: (PER[p.id] || {}).right || 0, total: (PER[p.id] || {}).total || 0, skills: (PER[p.id] || {}).skills || {} }));
-    await LiveAPI.save(LiveAPI.tkey(), ($("grp").value || "").trim(), QS.length, [...new Set(QS.map((q) => q.sid))], rows); saved = "✅ Нәтиже сақталды"; }
+    await LiveAPI.save(LiveAPI.tkey(), ($("grp").value || "").trim(), QS.length, [...new Set(QS.map((q) => q.sid))], rows); okS = true; forget(); saved = "✅ Нәтиже сақталды"; }
   catch (e) { saved = "⚠️ Нәтиже сақталмады (мұғалім коды?): " + e.message; }
   const sk = {}; QS.forEach((q) => (sk[q.sid] = 1));
-  try { const log = JSON.parse(localStorage.getItem("sanzhol.livelog") || "[]"); log.push({ t: Date.now(), n: pl.length, q: QS.length, skills: Object.keys(sk) }); localStorage.setItem("sanzhol.livelog", JSON.stringify(log.slice(-30))); } catch (e) {}
+  if (okS) try { const log = JSON.parse(localStorage.getItem("sanzhol.livelog") || "[]"); log.push({ t: Date.now(), n: pl.length, q: QS.length, skills: Object.keys(sk) }); localStorage.setItem("sanzhol.livelog", JSON.stringify(log.slice(-30))); } catch (e) {}
   view(`<h1>🏁 Ойын аяқталды!</h1><div class="lbw">${pl.slice(0, 10).map((p, i) => `<div><span>${med[i] || i + 1 + "."} ${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
-    <p style="color:#b8c0e0">Қатысушы: ${pl.length} · ${saved}</p><button class="hb" id="cl">Жабу</button>`);
-  $("cl").onclick = closeRoom;
+    <p style="color:#b8c0e0">Қатысушы: ${pl.length} · ${esc(saved)}</p>${okS ? "" : '<button class="hb" id="rs">Қайта сақтау</button>'}<button class="hb gray" id="cl">Жабу</button>`);
+  $("cl").onclick = () => { if (okS || confirm("Нәтиже сақталмады. Бәрібір жабамыз ба?")) closeRoom(); };
+  if (!okS) $("rs").onclick = () => { $("rs").disabled = true; finish(); };
 }
 </script>
 <script src="engine.js"></script>
+<script>
+// the same tab was reloaded: go on at once; a new tab or a restarted computer: ask first
+{ const s = snap(); if (s) { if (sessionStorage.getItem(RK) === s.pin) resume(); else backBox(); } }
+</script>
 <script src="teachernav.js"></script>
 </body>
 </html>
