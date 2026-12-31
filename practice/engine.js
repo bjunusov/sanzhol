@@ -31,8 +31,31 @@
   }
   // a hint can come from a derived string that itself holds {placeholders}, so fill it twice
   const fillHint = (tpl, vars) => fill(fill(tpl, vars), vars);
+  // the Kazakh ending after a number follows how the number is read: 16-сы (он алты), 20-ға (жиырма), 5-ке (бес)
+  const NUM = { 0: "нөл", 1: "бір", 2: "екі", 3: "үш", 4: "төрт", 5: "бес", 6: "алты", 7: "жеті", 8: "сегіз", 9: "тоғыз", 10: "он", 20: "жиырма", 30: "отыз", 40: "қырық", 50: "елу", 60: "алпыс", 70: "жетпіс", 80: "сексен", 90: "тоқсан", 100: "жүз", 1000: "мың", 1000000: "миллион" };
+  function numWord(num) {
+    const n = Number(num.replace(/[\s\u00a0]/g, "").split(",").pop());
+    return NUM[!n ? 0 : n % 10 ? n % 10 : n % 100 ? n % 100 : n % 1000 ? 100 : n % 1e6 ? 1000 : 1e6];
+  }
+  const ENDS = [ // [endings of one family, the right one for (front vowel, last sound: v vowel, t voiceless, n, z other)]
+    ["ке қа ге ға", (f, e) => (e === "t" ? (f ? "ке" : "қа") : f ? "ге" : "ға")],
+    ["ні ны ді ды ті ты", (f, e) => (e === "v" ? "н" : e === "t" ? "т" : "д") + (f ? "і" : "ы")],
+    ["нен нан ден дан тен тан", (f, e) => (e === "n" ? "н" : e === "t" ? "т" : "д") + (f ? "ен" : "ан")],
+    ["де да те та", (f, e) => (e === "t" ? "т" : "д") + (f ? "е" : "а")],
+    ["нің ның дің дың тің тың", (f, e) => (e === "v" || e === "n" ? "н" : e === "t" ? "т" : "д") + (f ? "ің" : "ың")],
+    ["і ы сі сы", (f, e, w) => (e === "v" && w !== "елу" ? "с" : "") + (f ? "і" : "ы")],
+    ["ші шы", (f) => (f ? "ші" : "шы")],
+    ["мен бен пен", (f, e, w) => (e === "t" ? "пен" : /з$/.test(w) ? "бен" : "мен")],
+  ].map(([l, g]) => [l.split(" "), g]);
+  let plainEnds = false; // Kazakh language questions are about the endings themselves: leave them as written
+  const endings = (t) => (plainEnds ? t : t.replace(/(^\(?|[^\p{L}\d.,/^(]|[^^]\()((?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:,\d+)?)-([а-яәғқңөұүһі]{1,3})(?![-\d\p{L}])/gu, (m, a, num, end) => {
+    const fam = ENDS.find((x) => x[0].includes(end));
+    if (!fam || /^0\d/.test(num)) return m; // 13:00-де
+    const w = numWord(num);
+    return a + num + "-" + fam[1](/[әіөүе]/.test(w), /[аыіу]$/.test(w) ? "v" : /[шстқ]$/.test(w) ? "t" : /[нң]$/.test(w) ? "n" : "z", w);
+  }));
   // real minus signs, and brackets around a negative number that follows an operation: "x + (−5)"
-  const tidy = (t) => t.replace(/(^|[ (;|=])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?(?:\(\d+\/\d+\))?[a-z²³]*)/g, "$1 ($2)");
+  const tidy = (t) => endings(t).replace(/(^|[ (;|=])-(?=\d)/g, "$1−").replace(/([+−·]) (−\d+(?:,\d+)?(?:\(\d+\/\d+\))?[a-z²³]*)/g, "$1 ($2)").replace(/(^\(?|[^\p{L}\d\p{No},.\/_^(]|[^^]\()1(?=([a-df-z])(?![\p{L}\d]| сан)(?! ?[=<>≤≥][^;]*[,.] (?:\p{L}+ )?\2 ?[=<>≤≥]))/gu, "$1"); // 1x -> x
 
   function drawParams(skill) {
     const v = {};
@@ -50,6 +73,7 @@
   const figures = () => root.SanzholFigure || (typeof require === "function" ? require("./figure.js") : null);
 
   function makeQuestion(skill) {
+    plainEnds = /^kz/.test(skill.id || "");
     for (let guard = 0; guard < 10000; guard++) {
       const v = drawParams(skill);
       if ((skill.where || []).some((c) => !evalExpr(c, v))) continue;
@@ -121,7 +145,7 @@
     return q.steps.map((s, i) => i + 1 + ") " + s).join(" ");
   }
 
-  const api = { makeQuestion, check, correctText, diagnose, fmt, shuffle };
+  const api = { endings, makeQuestion, check, correctText, diagnose, fmt, shuffle };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SanzholEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

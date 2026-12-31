@@ -117,7 +117,7 @@
   "P": "(n,d)=>{if(n===0)return '0';const g=(a,b)=>b?g(b,a%b):a;if(d<0){n=-n;d=-d;}const k=g(Math.abs(n),d);n/=k;d/=k;const m=Math.abs(n);return (n<0?'−':'')+(m===1?'':m)+'π'+(d===1?'':'/'+d);}",
   "U": "(c,l)=>{const r=[c];for(const x of l){if(r.length<4&&!r.includes(x))r.push(x);}while(r.length<4)r.push('§');return r;}",
   "deg": "w*360+f.n*360/f.d",
-  "sg": "x=>(x<0?'−':'')+Math.abs(x)+'°'",
+  "sg": "x=>(x<0?'−':'')+String(Math.abs(x)).replace('.',',')+'°'",
   "T": "h*60+m",
   "mins": "g/6",
   "o1": "U(sg(r.s*deg),[sg(-r.s*deg),sg(r.s*deg/2),sg(r.s*f.n*360/f.d),sg(r.s*(deg+360)),sg(r.s*(deg-90))])",
