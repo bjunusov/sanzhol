@@ -22,8 +22,10 @@
   .fld{display:block;width:100%;box-sizing:border-box;margin:4px 0 8px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #cfd9e5;border-radius:10px}
   .lk{display:inline-flex;align-items:center;min-height:42px;padding:0 4px}.trow .lk{width:100%;padding:0}.wk .go{display:inline-flex;align-items:center;min-height:42px}h1,.hero,.note2,.btn2{overflow-wrap:anywhere}
   .wks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;margin:12px 0 4px}.wks>div{text-align:center;font-size:12px;color:#5b6b7c;min-width:0}.wks b{display:block;color:#1d2b3a;font-size:13px}.wks i{display:block;background:#2f7de1;border-radius:4px 4px 0 0;min-height:2px}.wks .nw i{background:#9cc3f3}.wks em{display:block;font-style:normal;color:#1e8449;font-weight:700;min-height:17px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 6px;max-width:420px}.cal span,.cal i{display:block;text-align:center;font-style:normal;font-size:12px;border-radius:7px}.cal span{color:#5b6b7c}.cal i{padding:4px 0;background:#eef2f7;color:#5b6b7c;min-height:34px;box-sizing:border-box;line-height:1.1}.cal i b{display:block;font-size:12px}.cal i.a{background:#bfe5cb;color:#14532d}.cal i.b{background:#2a8a4c;color:#fff}.cal i.f{background:none;color:#a7b3c0}.cal i.t{outline:2px solid #2f7de1}
+  .yr{padding:7px 0;border-top:1px solid #edf1f6;font-size:15px}.yr small{color:#5b6b7c}.yb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#e6ecf3;margin-top:4px}.yb u{background:#2a8a4c}.yb s{background:#f0b93a}#year summary{min-height:42px;display:flex;align-items:center;font-weight:700;color:#1f5fb8;cursor:pointer}#year select{font:inherit;font-size:16px;min-height:42px;border:2px solid #cfd9e5;border-radius:10px;padding:4px 8px;background:#fff}
   .mk{padding:8px 0;border-top:1px solid #edf1f6}.mk:first-of-type{border-top:0}.mk small{color:#5b6b7c}.tst li{margin:5px 0}.tst ul{list-style:none;padding:0;margin:6px 0}.tst ul b{font-size:14px;white-space:nowrap}
-  @media print{.wks i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.noprint,header.top{display:none!important}body{background:#fff}.pbar i,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  @media print{.wks i,.cal i,.yb,.yb *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.noprint,header.top{display:none!important}body{background:#fff}.pbar i,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 <!-- no manifest here on purpose: "add to the home screen" must keep this very address (the child's link), not open the student's home page -->
 <meta name="theme-color" content="#2f7de1">
@@ -66,6 +68,31 @@ function mistakesBox(H) {
   const m = SZParent.mistakes(H, NOW()); if (!m.length) return "";
   return `<div class="hero" id="mks"><b>🔍 Жиі кездесетін қателер</b><p class="sub" style="margin:4px 0">Соңғы 4 аптада. Қателесу — үйренудің бір бөлігі: ұрыспай, бірге талдаңыз.</p>
     ${m.map((x) => `<div class="mk"><b>${esc(SZKinds.nameOf(x.kind))}</b> <small>(${x.n} рет)</small>${x.less ? ' <b style="color:#1e8449">✅ азайып келеді</b>' : ""}<br><span class="sub">💬 Балаға айтыңыз: «${esc(SZKinds.tipOf(x.kind))}»</span></div>`).join("")}</div>`;
+}
+function monthBox(H) {
+  const m = SZParent.month(H, NOW()); if (!m.n) return "";
+  const say = { good: "Жақсы әдет: бала жиі жаттығады. Осылай жалғастырсын!", rare: "Жаттығу сирек. Аптасына 3–4 күн, 10 минуттан жаттыққан жақсы.", rush: "Жаттығудың көбі бір күнде өткен. Бірнеше күнге бөліп, қысқа жаттыққан пайдалырақ." }[m.habit];
+  return `<div class="hero" id="mon"><b>🗓 Жаттыққан күндер</b><p class="sub" style="margin:4px 0">Соңғы 28 күнде — <b>${m.n}</b> күн. Жоғарыда — ай күні, төменде — минут.</p>
+    <div class="cal">${["Дс", "Сс", "Ср", "Бс", "Жм", "Сн", "Жс"].map((x) => `<span>${x}</span>`).join("")}${m.days.map((x) => `<i class="${x.future ? "f" : x.min >= 10 ? "b" : x.on ? "a" : ""}${x.d === NOW() ? " t" : ""}">${+x.d.slice(8)}${x.on ? `<b>${x.min || "✓"}</b>` : ""}</i>`).join("")}</div><p style="margin:6px 0 0">${say}</p></div>`;
+}
+const LSJ = (k) => { try { return JSON.parse(localStorage.getItem("sanzhol.parent." + k)) || {}; } catch (e) { return {}; } }, LSS = (k, v) => { try { localStorage.setItem("sanzhol.parent." + k, JSON.stringify(v)); } catch (e) {} };
+function sinceBox(H, key) { // compared with what this phone saw on the last visit of an earlier day; nothing is sent
+  const V = LSJ("visit"), v = SZParent.visit(V[key], SZParent.snap(H, NOW())); V[key] = v; LSS("visit", V);
+  const x = SZParent.since(v.prev, H, NOW()); if (!x) return "";
+  const l = [x.min ? `⏱ <b>${x.min}</b> минут жаттықты` : "", x.right ? `✅ <b>${x.right}</b> дұрыс жауап берді` : "", x.got ? `🏅 <b>${x.got}</b> жаңа дағды игерді` : "", ...x.less.map((k) => `📉 «${esc(SZKinds.nameOf(k))}» — бұл қате азайып келеді`)].filter(Boolean);
+  return `<div class="hero noprint" id="snc" style="background:#f0f7ff;border-color:#b9d6f5"><b>🆕 Соңғы рет ашқаннан бері</b> <small class="sub">(${esc(dm2(x.d))})</small><p style="margin:6px 0 0;line-height:1.5">${l.length ? l.join("<br>") : "Жаңа жаттығу жоқ. Бүгін 10 минут жаттығуды еске салыңыз."}</p></div>`;
+}
+async function yearBox(app, s, grp) {
+  const [cur, { map }] = await curriculum(), { SK } = SZParent.sections(cur, map), at = app.querySelector("#year"); if (!at) return;
+  const G = cur.grades.map((g) => String(g.grade)), nm = (g) => (/^\d+$/.test(g) ? g + "-сынып" : g), row = (c) => `<div class="yr">${esc(c.title)} <small>${c.good} / ${c.all}</small><div class="yb"><u style="width:${(100 * c.good) / c.all}%"></u><s style="width:${(100 * c.mid) / c.all}%"></s></div></div>`;
+  let g = LSJ("grade")[grp]; if (!G.includes(g)) g = SZParent.gradeOf(grp, cur, SK, s); if (!g) return;
+  const draw = () => { const y = SZParent.year(g, cur, SK, s), on = y.chapters.filter((c) => c.good + c.mid), off = y.chapters.filter((c) => !(c.good + c.mid));
+    at.innerHTML = `<div class="hero"><b>🎓 Оқу жылының бағдарламасы</b> <label class="noprint"><select aria-label="Сынып">${G.map((x) => `<option value="${esc(x)}"${x === g ? " selected" : ""}>${esc(nm(x))}</option>`).join("")}</select></label>
+      <p style="margin:6px 0;line-height:1.5">Барлығы <b>${y.all}</b> тақырып:<br>🟢 жақсы біледі — <b>${y.good}</b><br>🟡 үйреніп жүр — <b>${y.mid}</b><br>⚪ әлі бастамаған — <b>${y.none}</b></p>${on.map(row).join("")}
+      ${off.length ? `<details><summary>Әлі басталмаған тараулар: ${off.length}</summary>${off.map((c) => `<div class="yr">${esc(c.title)} <small>${c.all} тақырып</small></div>`).join("")}</details>` : ""}
+      <p class="sub" style="margin:6px 0 0">Бұл — Санжолдағы жаттығу ғана. Басталмаған тақырып мектепте әлі өтілмеген болуы мүмкін.</p></div>`;
+    at.querySelector("select").onchange = (e) => { g = e.target.value; const o = LSJ("grade"); o[grp] = g; LSS("grade", o); draw(); }; };
+  draw();
 }
 const LV = { good: ["✅", "жақсы біледі", "#1e8449"], mid: ["🟡", "тағы жаттығу керек", "#8a5a00"], weak: ["🔴", "қиналып жүр", "#c0392b"], none: ["⚪", "әлі жаттықпаған", "#5b6b7c"] };
 async function testsBox(app, tests, s, names) { // names(ids) -> titles of skills, when the big list has arrived
@@ -122,16 +149,18 @@ async function liveView(app, nm, grp, TGT, R) {
     const pc = Math.min(100, Math.round((100 * mn) / TGT)), tn = pc >= 100 ? "g" : pc >= 50 ? "y" : "r";
     const adv = idle > 7 ? "Соңғы күндері жаттықпаған. Күніне 10 минут уақыт бөліп, жаттығуды еске салыңыз." : mn >= TGT ? "Апталық мақсат орындалды! Баланы мақтап қойыңыз." : mn < TGT / 2 ? "Бұл аптада жаттығу аз болды. Күніне 10–15 минут жеткілікті: қысқа әрі жиі жаттыққан жақсы." : "Жақсы жүріп жатыр. Мақсатқа аз қалды: бірнеше қысқа жаттығу жеткілікті.";
     document.title = "Санжол — " + nm;
-    app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">${esc(grp)}${grp ? " · " : ""}жаңартылған: ${esc(dmy(L.d))} · тірі есеп</p>
+    app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">${esc(grp)}${grp ? " · " : ""}жаңартылған: ${esc(dmy(L.d))} · тірі есеп</p>${sinceBox(H, R.key || nm)}
       <div class="hero ${tn}"><span class="big2">${mn}</span><span class="lvl ${tn}">минут / ${TGT} (осы аптада)</span><span class="pbar ${tn}"><i style="width:${pc}%"></i></span></div>
       <div class="note2" style="background:#eefaf1;border-color:#9bd3ac"><b>💬 Кеңес:</b> ${esc(adv)}</div>
       <div class="hero"><b>Қысқаша</b><p style="margin:6px 0">• Соңғы 30 күнде <b>${a30}</b> күн жаттықты${st ? `, қатарынан <b>${st}</b> күн` : ""}.<br>• Игерген дағдылар: <b>${lp.m || 0}</b>${base && !old ? ` (бір аптада ${dm >= 0 ? "+" : ""}${dm}; дұрыс жауап ${dr >= 0 ? "+" : ""}${dr})` : ""}.</p></div>
-      <div id="rdy"></div>${weeksBox(H)}${mistakesBox(H)}
+      <div id="rdy"></div>
       ${st >= 3 || dm > 0 ? `<div class="note2" style="background:#fff9ea"><b>🎉 Мақтауға тұрарлық:</b> ${[st >= 3 ? `қатарынан <b>${st}</b> күн жаттықты 🔥` : "", dm > 0 ? `<b>${dm}</b> жаңа дағды игерді 🏅` : ""].filter(Boolean).join("; ")}</div>` : ""}
       ${pr.length ? `<h2>🏠 Осы аптада үйде</h2><p class="sub">Күніне 10 минут. Төмендегі дағдыларды басып жаттығыңыз.</p>${pr.map((y) => `<div class="trow"><a class="lk" data-pr href="./#/skill/${esc(y[0])}">${esc(y[1])}</a></div>`).join("")}<p class="sub" style="margin-top:8px">Нәтиже осы бетке қосылуы үшін бала өз карточкасымен кірген телефонда жаттығуы керек.</p>` : ""}
-      <p class="sub" style="margin-top:18px">Бұл бет өздігінен жаңарады: әр ашқанда соңғы жаттығу көрінеді. Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді.</p><p class="sub">Мұғалім бұл беттің қай күні ашылғанын ғана көреді.</p>
+      ${weeksBox(H)}${monthBox(H)}${mistakesBox(H)}<div id="year"></div>
+      <p class="sub" style="margin-top:18px">Бұл бет өздігінен жаңарады: әр ашқанда соңғы жаттығу көрінеді. Санжол: күніне 10–15 минут, аптасына 3–4 рет жаттығу — ең жақсы нәтиже береді.</p><p class="sub">Мұғалім бұл беттің қай күні ашылғанын көреді.</p>
       <div class="noprint" style="margin:14px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" onclick="window.print()">Басып шығару / PDF</button>${location.hash.startsWith("#me") || !location.hash ? "" : `<a class="btn2 w" href="#me">👪 Ата-ана аккаунты</a>`}</div>`;
     const ready = titles.then(() => { const l = named(true); app.querySelectorAll("[data-pr]").forEach((e, i) => (e.textContent = l[i][1])); return l; });
+    yearBox(app, sk, grp).catch(() => {});
     testsBox(app, R.tests, sk, () => titles.then(() => TI)).catch(() => {});
     weeklyDigest(app, nm, H, L, sk, ready, mn, dm, adv, old).catch(() => {});
 }
@@ -180,7 +209,7 @@ async function meView(app, have) {
   app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { sessionStorage.setItem("sz.pchild", C[b.dataset.i].id); meView(app, C); }));
   $("adb").onclick = async () => { const raw = $("ad").value.trim(), m = raw.match(/[#&]t=([A-Za-z0-9]{24})/) || raw.match(/^([A-Za-z0-9]{24})$/); if (!m) { $("ade").textContent = "Сілтеме немесе 24 таңбалы код дұрыс емес. Мұғалімнің хабарламасын түгел көшіріп қойып көріңіз."; return; } if (!$("adc").checked) { $("ade").textContent = "Алдымен келісімді растайтын белгіні қойыңыз."; return; }
     const nn = (raw.match(/[#&]n=([^&\s]+)/) || [])[1]; $("adb").disabled = true; $("ade").textContent = ""; try { const r = await AuthAPI.rpc("parent_claim", { p_token: m[1] }); try { await AuthAPI.rpc("consent_parent_ack", { p_student: r.id, p_version: window.CONSENT_VERSION }); } catch (e) { /* consent table not installed yet */ } if (nn) { const n2 = PN(); try { n2[r.id] = decodeURIComponent(nn); } catch (e) {} localStorage.setItem("sanzhol.parent.names", JSON.stringify(n2)); } sessionStorage.setItem("sz.pchild", r.id); meView(app); } catch (e) { if (!$("adb")) return; $("adb").disabled = false; $("ade").textContent = /bad code/.test(e.message) ? "Сілтеме немесе код ескірген. Мұғалімнен жаңасын сұраңыз." : /not a parent/.test(e.message) ? "Бұл аккаунт мұғалімге немесе оқушыға тиесілі. Ата-ана ретінде басқа e-mail-мен тіркеліңіз." : AuthAPI.why(e); } };
-  if (ch) { const R = { reports: ch.reports, tests: ch.tests }; seen({ p_student: ch.id }); if (!R.reports.length) $("kid").innerHTML = `<h1>${esc(label(ch))}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді.</p>`; else await liveView($("kid"), N[ch.id] || "Бала №" + ch.num, ch.group, 45, R); }
+  if (ch) { const R = { reports: ch.reports, tests: ch.tests, key: ch.id }; seen({ p_student: ch.id }); if (!R.reports.length) $("kid").innerHTML = `<h1>${esc(label(ch))}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді.</p>`; else await liveView($("kid"), N[ch.id] || "Бала №" + ch.num, ch.group, 45, R); }
 }
 (async () => {
   const app = $("app");
@@ -193,7 +222,7 @@ async function meView(app, have) {
     if (!R) { app.innerHTML = `<h1>Сілтеме жұмыс істемейді</h1><p class="sub">Сілтеме толық көшірілмеген немесе мұғалім оны жаңасына ауыстырған. Мұғалімнен жаңа сілтеме сұраңыз.</p><p class="sub">${accLink}</p>`; return; }
     seen({ p_token: q.get("t") });
     if (!R.reports || !R.reports.length) { app.innerHTML = `<h1>${esc(nm)}</h1><p class="sub">Әзірге деректер жоқ. Оқушы карточкамен кіріп жаттыққанда осында көрінеді. Кейінірек қайта ашыңыз.</p><p class="sub">${accLink}</p>`; return; }
-    await liveView(app, nm, grp, TGT, R);
+    R.key = "t" + q.get("t").slice(0, 8); await liveView(app, nm, grp, TGT, R);
     return;
   }
   if (location.hash.startsWith("#p=")) {

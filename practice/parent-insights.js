@@ -48,6 +48,33 @@
     const T = {}, SK = {}; for (const id in map) (SK[map[id][0]] ||= []).push(id);
     for (const g of cur.grades) for (const c of g.chapters) for (const x of c.sections) { T[x[0]] = x[1]; if (x[2]) SK[x[0]] = x[2]; } for (const k in SK) if (!T[k]) delete SK[k]; return { T, SK };
   }
-  const api = { weeks, trend, mistakes, level, ready, sections };
+  // which grade: written in the group's name ("7А", "5 «Білім»", "8-сынып"), otherwise the grade of most of the practised skills; null when nothing is known
+  function gradeOf(group, cur, SK, s) {
+    const has = (g) => cur.grades.some((x) => String(x.grade) === String(g)), m = String(group || "").match(/(?:^|[^0-9])(1[01]|[1-9])(?=\s*(?:-\s*)?(?:сынып|[«"]|[А-ЯЁӘҒҚҢӨҰҮҺІA-Z](?![а-яёәғқңөұүһі]{2})))/);
+    if (m && has(m[1])) return m[1];
+    const by = new Set((s || []).filter((y) => y[2] || y[1] > 0 || y[5] > 0).map((y) => y[0])), n = cur.grades.map((g) => [String(g.grade), g.chapters.flatMap((c) => c.sections).reduce((t, x) => t + (SK[x[0]] || []).filter((i) => by.has(i)).length, 0)]).sort((a, b) => b[1] - a[1])[0];
+    return n && n[1] ? n[0] : null;
+  }
+  // the year: { good, mid, none, all, chapters: [{ title, good, mid, none, all }] } counted in sections that have exercises; "mid" = begun
+  function year(grade, cur, SK, s) {
+    const by = Object.fromEntries((s || []).map((y) => [y[0], y])), sum = { good: 0, mid: 0, none: 0, all: 0, chapters: [] }, g = cur.grades.find((x) => String(x.grade) === String(grade)); if (!g) return sum;
+    for (const c of g.chapters) { const o = { title: c.title, good: 0, mid: 0, none: 0, all: 0 }; for (const x of c.sections) { const k = SK[x[0]] || []; if (!k.length) continue; const l = level(k.map((i) => by[i]).filter(Boolean), k.length), f = l === "weak" ? "mid" : l; o[f]++; o.all++; sum[f]++; sum.all++; } if (o.all) sum.chapters.push(o); }
+    return sum;
+  }
+  // the last 5 weeks day by day, Monday first: [{ d, min, on, future }], on = practised that day; habit: "good" (spread out), "rare", "rush" (most of the time in one day) or null (too little)
+  function month(H, today) {
+    const M = minutes(H), D = new Set([...H.flatMap((r) => (r.p || {}).dy || []), ...Object.keys(M).filter((d) => M[d] > 0)]), t = num(today), a = monday(t) - 28;
+    const days = Array.from({ length: 35 }, (_, i) => ({ d: str(a + i), min: Math.ceil((M[str(a + i)] || 0) / 60), on: D.has(str(a + i)), future: a + i > t })), last = days.filter((x) => !x.future && num(x.d) > t - 28), n = last.filter((x) => x.on).length, tot = last.reduce((s, x) => s + x.min, 0);
+    const habit = !n ? null : n >= 10 ? "good" : tot >= 40 && Math.max(...last.map((x) => x.min)) >= tot * 0.6 ? "rush" : "rare";
+    return { days, n, habit };
+  }
+  // what is kept on the parent's own phone after a visit, and what changed since the visit before (prev = the last visit of an EARLIER day)
+  const snap = (H, today) => { const p = (H[H.length - 1] || {}).p || {}; return { d: today, m: p.m || 0, r: p.r || 0, sec: minutes(H)[today] || 0, less: mistakes(H, today).filter((x) => x.less).map((x) => x.kind) }; };
+  const visit = (old, now) => (!old || !old.now ? { now } : old.now.d < now.d ? { prev: old.now, now } : { prev: old.prev, now: old.now }); // several visits in one day are compared with the same earlier day
+  function since(prev, H, today) {
+    if (!prev || prev.d >= today) return null; const M = minutes(H), n = snap(H, today), sec = Object.entries(M).reduce((s, [d, x]) => s + (d >= prev.d ? x : 0), 0) - (prev.sec || 0);
+    return { d: prev.d, min: Math.max(0, Math.ceil(sec / 60)), got: Math.max(0, n.m - prev.m), right: Math.max(0, n.r - prev.r), less: n.less.filter((k) => !(prev.less || []).includes(k)) };
+  }
+  const api = { gradeOf, year, month, snap, visit, since, weeks, trend, mistakes, level, ready, sections };
   if (typeof module !== "undefined") module.exports = api; else window.SZParent = api;
 })();
