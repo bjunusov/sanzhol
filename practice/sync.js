@@ -3,10 +3,10 @@
 //  * merge(L, rep): the newest cloud report of the SAME student is added to what this device knows; nothing is ever lowered or removed except a skill level that is older than the cloud's.
 const SZSync = (() => {
   // everything on this device that belongs to one student (not to the device, not to a teacher)
-  const KEYS = "badges bosses cardseen challenges cloud.last cloud.sig daily days diagplan drill exam.cur exam.grades exams gamemedals goal goalsnap hw hwdefs mini mistakes mk myteam name placement profile progress quests reviewDays rewards seasonlast seasons secs shelf smart stats stepback stickers wgoal".split(" ").map((k) => "sanzhol." + k);
+  const KEYS = "badges bosses cardseen challenges cloud.last cloud.sig daily days diagplan drill exam.cur exam.grades exams gamemedals goal goalsnap hw hwdefs mini mistakes mk mkd myteam name placement profile progress quests reviewDays rewards seasonlast seasons secs shelf smart stats stepback stickers wgoal".split(" ").map((k) => "sanzhol." + k);
   const mine = (k) => KEYS.includes(k) || k.startsWith("sanzhol.online.") || k.startsWith("sanzhol.cloudtest.");
   const day = (ts) => new Date(ts).toISOString().slice(0, 10);
-  // L = { progress, stats, days, secs, hw, mk, placement, rewards, badges }, changed in place. Returns true when something was added.
+  // L = { progress, stats, days, secs, hw, mk, mkd, placement, rewards, badges }, changed in place. Returns true when something was added.
   function merge(L, rep, today = day(Date.now())) {
     const before = JSON.stringify(L), P = L.progress;
     for (const [id, sc, m, last, box] of rep.s || []) {
@@ -21,6 +21,7 @@ const SZSync = (() => {
     for (const h in rep.hw || {}) for (const k in rep.hw[h]) { const c = Array.isArray(rep.hw[h][k]) ? rep.hw[h][k][0] : 0; (L.hw[h] ||= {})[k] = Math.max(L.hw[h][k] || 0, c || 0); }
     for (const y of rep.s || []) if (y[5] > ((L.mk[y[0]] || {}).a || 0)) L.mk[y[0]] = { a: y[5], w: y[6] || 0, t: (L.mk[y[0]] || {}).t || {} };
     for (const [id, a, w, tags] of rep.mk || []) if (!L.mk[id] || L.mk[id].a < a || (L.mk[id].a === a && !Object.keys(L.mk[id].t).length && (tags || []).length)) L.mk[id] = { a, w, t: { ...((L.mk[id] || {}).t || {}), ...Object.fromEntries(tags || []) } };
+    if (L.mkd) for (const [d, sid, key, c] of rep.mw || []) { const e = (L.mkd[d] ||= {}), k = (key === "?" ? "" : sid) + "|" + key; e[k] = Math.max(e[k] || 0, c || 0); } // mistakes by day (mistake-kinds.js)
     for (const c in rep.pl || {}) if (!L.placement[c]) L.placement[c] = { level: rep.pl[c] };
     for (const r of rep.rw || []) L.rewards[r] ||= today;
     for (const r of rep.bd || []) L.badges[r] ||= today;

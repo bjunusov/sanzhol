@@ -60,6 +60,7 @@ async function route() {
     if (page === "season") return seasonPage();
     if (page === "placement") return placementPage(index, a);
     if (page === "mistakes") return mistakesPage(index);
+    if (page === "fix") return fixPage(index);
     if (page === "duel") return duelPage(index, a);
     if (page === "quiz") return quizPage(index, a);
     if (page === "team") return teamPage(a);
@@ -116,7 +117,7 @@ function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${smartCard(index)}${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<a class="lgn" href="help.html" style="margin-left:6px">❓</a><a class="lgn" href="exam.html" style="margin-left:6px">📝 Сынақ емтихан</a><div id="nextcard"></div><div id="plan"></div>${mistakeChip()}${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${smartCard(index)}${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<a class="lgn" href="help.html" style="margin-left:6px">❓</a><a class="lgn" href="exam.html" style="margin-left:6px">📝 Сынақ емтихан</a><div id="nextcard"></div><div id="plan"></div>${mistakeChip()}${fixCard(index)}${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
@@ -800,7 +801,7 @@ let cloudBusy = null; const CLOUD_ME = (store.get("sanzhol.profile", {}).cloud |
 addEventListener("storage", (e) => { if (e.key === "sanzhol.profile" && (store.get("sanzhol.profile", {}).cloud || {}).u !== CLOUD_ME) location.reload(); }); // another student signed in in another tab: this tab must not mix the two
 async function cloudPull() {
   const me = SZSync.device(), rep = await SZSync.newest(AuthAPI, !Object.keys(progress).length); sessionStorage.setItem("sz.pulled", String(Date.now())); if (!rep || rep.dv === me) return;
-  const g = (k) => store.get("sanzhol." + k, {}), L = { progress, stats, days: store.get("sanzhol.days", []), secs: g("secs"), hw: g("hw"), mk: g("mk"), placement: g("placement"), rewards: g("rewards"), badges: g("badges") };
+  const g = (k) => store.get("sanzhol." + k, {}), L = { progress, stats, days: store.get("sanzhol.days", []), secs: g("secs"), hw: g("hw"), mk: g("mk"), mkd: g("mkd"), placement: g("placement"), rewards: g("rewards"), badges: g("badges") };
   if (!SZSync.merge(L, rep)) return;
   for (const k in L) store.set("sanzhol." + k, L[k]); if (/^#?\/?$/.test(location.hash)) route(); // the home page shows the added work at once
 }
@@ -811,7 +812,7 @@ async function cloudSync(force, leaving) {
     const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || pr.cloud.u !== CLOUD_ME || !window.AuthAPI || !AuthAPI.signedIn()) return;
     if (!leaving && Date.now() - (+sessionStorage.getItem("sz.pulled") || 0) > 600000) await cloudPull();
     const rep = buildReport("", pr.g || ""); delete rep.n;
-    try { const mk = mkExport(); if (mk.length) rep.mk = mk; } catch (e) {}
+    try { const mk = mkExport(); if (mk.length) rep.mk = mk; rep.mw = SZKinds.week(store.get("sanzhol.mkd", {}), dayKey()); } catch (e) {}
     const secs = store.get("sanzhol.secs", {}); rep.dv = SZSync.device(); rep.dy = [...allDays()].sort().slice(-30); rep.sc = Object.fromEntries(Object.entries(secs).sort().slice(-7)); rep.bd = Object.keys(store.get("sanzhol.badges", {}));
     const sig = pr.cloud.u + JSON.stringify(rep); let h = 0; for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) | 0;
     if (String(h) === localStorage.getItem("sanzhol.cloud.sig")) return; // nothing new since the last time
@@ -1184,9 +1185,9 @@ function reviewSummary(R) {
   if (R.smart) return smartSummary(R);
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
   if (R.res.length) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
-  const streak = reviewStreak();
+  const streak = reviewStreak(), fixed = R.fix && fixDone(R);
   app.innerHTML = `<div class="big">${R.res.length && right >= R.res.length * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${R.res.length}</div>
-    <p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан жаттықтың!` : "Бүгінгі қайталау аяқталды!"}</p>
+    ${R.fix ? `<div class="card" style="cursor:default"><b>🎯 ${esc(SZKinds.nameOf(R.fix.kind))}</b><span>${fixed ? "✅ Бұл қатені жеңдің! Қайталанса, қайта еске саламыз." : esc(SZKinds.tipOf(R.fix.kind)) + " Тағы бір рет жаттығып көр."}</span></div>` : ""}<p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан жаттықтың!` : R.fix ? "Жаттығу аяқталды!" : "Бүгінгі қайталау аяқталды!"}</p>
     ${missed.length ? `<p><b>Қиын болған дағдылар (ертең қайта шығады):</b></p>${missed.map((id) => { const m = findSkill(R.index, id); return `<a class="card" href="#/skill/${id}"><b><span class="code">${code(id)}</span> ${esc(m ? m.title : id)}</b></a>`; }).join("")}` : '<p class="okmsg" style="text-align:center">Бәрін дұрыс орындадың!</p>'}
     <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
 }
@@ -1197,9 +1198,9 @@ function next(s) {
   else {
     // redraw when this exact question was asked among the last few
     const key = (q) => q.text + "|" + E.correctText(q);
-    s.seen = s.seen || [];
-    for (let i = 0; i < 15; i++) { s.q = E.makeQuestion(s.skill); if (!s.seen.includes(key(s.q))) break; }
-    s.seen = s.seen.concat(key(s.q)).slice(-8);
+    s.seen = s.seen || (R && R.fix && R.fix.seen) || [];
+    for (let i = 0; i < 15; i++) { s.q = E.makeQuestion(s.skill); if (!s.seen.includes(key(s.q)) && (!R || !R.fix || i > 11 || SZKinds.possible(E, s.q, R.fix.kind, s.meta.id))) break; } // #/fix: prefer questions where that mistake can be made
+    s.seen = s.seen.concat(key(s.q)).slice(-8); if (R && R.fix) R.fix.seen = s.seen; // one list for the whole set: a skill comes back several times
   }
   s.done = false;
   draw(s);
@@ -1209,6 +1210,9 @@ function next(s) {
 function meter(s) {
   if (s.review && s.review.quiz) return `<a class="back" href="#/">← Шығу</a><p class="sub">🎯 ${s.review.i + 1} / ${s.review.queue.length} · ${s.review.quiz.pts} ұпай</p><div class="meter" hidden><i></i><span></span></div>`;
   if (s.review && s.review.smart) return `<a class="back" href="#/">← Басты бет</a><p class="sub">✨ ${s.review.i + 1} / ${s.review.queue.length} · ${SMWHY[(s.review.smart.why[s.meta.id] || {}).why] || ""}</p>
+    <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
+    <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
+  if (s.review && s.review.fix) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🎯 Қателеріммен жұмыс: ${s.review.i + 1} / ${s.review.queue.length}</p><div class="fixhd"><b>${esc(SZKinds.nameOf(s.review.fix.kind))}</b><span>💡 ${esc(SZKinds.tipOf(s.review.fix.kind))}</span></div>
     <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
   if (s.review) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🔁 Қайталау: ${s.review.i + 1} / ${s.review.queue.length}</p>
@@ -1270,6 +1274,7 @@ function noteMisc(sid, right, hint) {
   if (!right) { e.w++; const k = mkTag(hint); if (k) { e.t[k] = (e.t[k] || 0) + 1; const ks = Object.keys(e.t); if (ks.length > 6) { ks.sort((x, y) => e.t[x] - e.t[y]); delete e.t[ks[0]]; } } }
   const ids = Object.keys(M); if (ids.length > 120) { ids.sort((x, y) => M[x].a - M[y].a); delete M[ids[0]]; }
   store.set("sanzhol.mk", M);
+  if (!right) store.set("sanzhol.mkd", SZKinds.note(store.get("sanzhol.mkd", {}), dayKey(), sid, hint)); // the same by day, for "this week" and for #/fix
 }
 function mkExport() { // [[skill, answers, wrong, [[tag, count], top 2]]] for the 30 skills with most wrong answers
   const M = store.get("sanzhol.mk", {});
@@ -1299,11 +1304,27 @@ async function mistakesPage(index) {
   const sids = Object.keys(bySid).sort((x, y) => bySid[y].length - bySid[x].length);
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>📓 Қателер дәптері</h1>
     <p class="sub">Қателескен есептерің осында сақталады. Сол дағдыдан жаңа есептерді <b>қатарынан 2 рет</b> дұрыс шығарсаң, қате «түзетілді» болады ✅.</p>
-    <div class="card" style="margin:10px 0"><b>Қайталау керек: ${open.length}</b> · түзетілді: ${fixed.length}</div>` +
+    <div class="card" style="margin:10px 0"><b>Қайталау керек: ${open.length}</b> · түзетілді: ${fixed.length}</div>${fixCard(index)}` +
     (sids.length ? sids.map((sid) => `<div class="card" style="margin:10px 0"><b><span class="code">${esc(code(sid))}</span> ${esc((meta[sid] || {}).title || "")}</b> <small class="sub">· ${bySid[sid].length} қате</small>
       ${bySid[sid].slice(0, 5).map((m) => `<details class="how" style="margin-top:8px"><summary>${rich(m.text.length > 90 ? m.text.slice(0, 90) + "…" : m.text)}${m.n > 1 ? ` <small class="sub">(${m.n} рет)</small>` : ""}</summary><p class="q" style="margin:8px 0">${rich(m.text)}</p>${m.figure ? window.SanzholFigure.svg(m.figure) : ""}<p><b>Дұрыс жауап:</b> ${rich(m.ans)}</p>${m.exp ? `<div class="note"><b>Қалай шешеміз:</b> ${rich(m.exp)}</div>` : ""}</details>`).join("")}
       <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="#/skill/${esc(sid)}">Жаңа есептермен жаттықтыру →</a></div>`).join("") : `<div class="card"><p>🎉 Қайталайтын қате жоқ! Жаттығуды жалғастыр — қателесіп қалсаң, осында сақталады.</p></div>`) +
     (fixed.length ? `<details class="how"><summary>✅ Түзетілген қателер (${fixed.length})</summary>${fixed.slice(0, 20).map((m) => `<p class="sub">${esc(code(m.sid))} · ${esc(m.fixed)}</p>`).join("")}</details>` : "");
+}
+// ---- "Қателеріммен жұмыс" (#/fix): 5-8 questions from the skills where this student makes the same KIND of mistake most often (last 14 days, mistake-kinds.js).
+const fixMine = (index) => { const on = {}; return SZKinds.mine(store.get("sanzhol.mkd", {}), (id) => (on[id] ??= !!findSkill(index, id))); };
+function fixCard(index) { // only when one kind was repeated 3+ times
+  const f = fixMine(index);
+  return f ? `<a class="lgn" id="fixcard" href="#/fix" style="display:block;margin:8px 0">🎯 Қателеріммен жұмыс: <b>${esc(SZKinds.nameOf(f.kind))}</b> · ${f.n} рет →</a>` : "";
+}
+function fixPage(index) {
+  const f = fixMine(index);
+  if (!f) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 Қателеріммен жұмыс</h1><p class="sub">Қазір жиі қайталанатын қатең жоқ. Жаттығуды жалғастыр!</p>`; return; }
+  const queue = SZKinds.queue(f.skills);
+  reviewNext({ index, queue, i: -1, res: [], retried: new Set(queue), fix: { kind: f.kind, n: queue.length } }); // "retried": every skill comes several times anyway
+}
+function fixDone(R) { // most answers right: this kind counts as worked through and the card goes away until the mistake is repeated
+  if (R.res.length < R.fix.n || R.res.filter((x) => x.right).length < R.fix.n * 0.8) return false;
+  store.set("sanzhol.mkd", SZKinds.done(store.get("sanzhol.mkd", {}), R.fix.kind, dayKey())); return true;
 }
 // ---- step back: after two wrong answers in a row on a hard skill, offer the easier skills of the same section; when one of them is
 // practised well enough (70+), offer the way back. "Easier" = same section, lower difficulty (nothing invented), not yet mastered.
