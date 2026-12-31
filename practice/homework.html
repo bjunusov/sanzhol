@@ -99,7 +99,7 @@ const READY = (async () => {
 try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
 $("hd").value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
 $("hm").onchange = () => { $("hnl").style.display = $("hm").value === "n" ? "" : "none"; };
-const picked = () => [...ON].sort((a, b) => a - b).map((n) => ROWS[n]); // in page order
+const picked = () => [...new Set([...ON].sort((a, b) => a - b).map((n) => ROWS[n]))]; // in page order; a skill that stands in two chapters counts once
 function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
 $("make").onclick = () => {
   const sk = picked(); if (!sk.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
