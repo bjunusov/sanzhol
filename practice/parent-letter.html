@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — ата-анаға хат</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* two letters on one A4 page: after any change of the text print it to PDF and check that a letter still fits half a page */
+  main{max-width:820px;margin:0 auto;padding:14px 16px 50px;color:#111}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}.bar label{font-size:14px;font-weight:700;color:#5b6b7c}.bar select,.bar input{display:block;font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:2px solid #cfe0f5;border-radius:10px;background:#fff;max-width:100%;box-sizing:border-box}
+  .bar button{font:inherit;font-weight:700;min-height:42px;padding:8px 16px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
+  .lt{background:#fff;border:2px solid #111;border-radius:12px;padding:16px 18px;margin:14px 0;font-size:16px;line-height:1.42}
+  .lt h2{margin:0 0 6px;font-size:21px;color:#111}.lt p{margin:6px 0}.lt ol{margin:6px 0;padding-left:22px}.lt li{margin:4px 0}
+  .in{display:flex;gap:16px;align-items:flex-start}.in>div:first-child{flex:1;min-width:0}.qr{flex:none;width:132px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.25}.qr svg{display:block;width:128px;height:128px;margin:0 auto 5px}
+  .ft{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:10px;border-top:1px solid #999;padding-top:8px}.ln{display:inline-block;min-width:130px;border-bottom:1px solid #111}
+  @media screen and (max-width:560px){.in{flex-direction:column}.qr{align-self:center}}
+  @page{size:A4 portrait;margin:9mm 12mm}
+  @media print{html,body{background:#fff!important;margin:0;padding:0}.tnav,.np,header.top{display:none!important}main{max-width:none;padding:0 1mm}
+    .lt{margin:0;height:134mm;box-sizing:border-box;overflow:hidden;font-size:12.4pt;line-height:1.38;break-inside:avoid;border-width:1.5px}.lt h2{font-size:15pt}.lt:nth-child(odd){margin-bottom:8mm}.lt:nth-child(even):not(:last-child){break-after:page}
+    .in{flex-direction:row}.qr{width:42mm;font-size:9.5pt}.qr svg{width:41mm;height:41mm}}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <div class="np">
+    <h1>✉️ Ата-анаға хат</h1>
+    <p class="sub">Бір А4 параққа екі хат сияды. Топты таңдасаңыз, әр хатта сол баланың өз QR коды болады. Таңдамасаңыз, жалпы үлгі шығады.</p>
+    <div class="bar"><label>Топ<select id="g"><option value="">Жалпы үлгі (QR-сыз)</option></select></label><label>Мұғалімнің аты-жөні<input id="t" maxlength="60" autocomplete="name"></label><button type="button" id="p">🖨 Басып шығару / PDF</button></div>
+    <p class="sub" id="m" role="status"></p>
+  </div>
+  <div id="out"></div>
+</main>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const names = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
+let L = [];
+// the same secret link as on parent-links.html; the name is only inside the link and on the paper
+const link = (s) => new URL("parent.html", location.href).href + "#t=" + s.token + "&n=" + encodeURIComponent(names()[s.id] || "Оқушы №" + s.num) + "&g=" + encodeURIComponent(s.group) + "&w=45";
+const qr = (u) => { const q = qrcode(0, "L"); q.addData(u); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };
+const letter = (s) => `<section class="lt"><h2>Құрметті ата-ана!</h2><div class="in"><div>
+  <p>${s ? `<b>${esc(names()[s.id] || "Оқушы №" + s.num)}</b> (${esc(s.group)})` : "Балаңыз"} <b>Санжол</b> сайтында математикадан жаттығады. Сайт есептің жауабын бірден тексеріп, қате болса, себебін түсіндіреді.</p>
+  <p><b>Нәтижені қалай көруге болады:</b></p>
+  <ol>${s ? "<li>Телефон камерасымен QR кодты сканерлеңіз.</li><li>Ашылған бетте баланың осы аптада неше минут жаттыққаны және қай тақырыпты қайталау керегі көрінеді.</li>" : "<li>Мұғалім сізге жеке сілтеме жібереді. Соны телефонда ашыңыз.</li><li>Бетте баланың осы аптада неше минут жаттыққаны және қай тақырыпты қайталау керегі көрінеді.</li>"}<li>Сілтемені сақтап қойыңыз: бет өзі жаңарып отырады.</li></ol>
+  </div>${s ? `<div class="qr">${qr(link(s))}Тек сізге арналған: басқаға бермеңіз</div>` : ""}</div>
+  <p><b>Үйде не істеу керек:</b> бала күніне 10 минут, аптасына 3–4 рет жаттықса жеткілікті. Жауабын айтып бермеңіз, «Мұны қалай шығардың?» деп сұраңыз. Еңбегі үшін мақтап қойыңыз.</p>
+  <p>Сұрағыңыз болса, мұғалімге жазыңыз.</p>
+  <div class="ft"><span>Мұғалім: ${$("t").value.trim() ? `<b>${esc($("t").value.trim())}</b>` : '<span class="ln"></span>'}</span><span>Телефон: <span class="ln"></span></span></div></section>`;
+function draw() { const g = $("g").value; $("out").innerHTML = g ? L.filter((s) => s.group === g).map(letter).join("") : letter() + letter(); }
+$("g").onchange = $("t").oninput = draw; $("p").onclick = () => print(); draw();
+(async () => {
+  if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("m").textContent = "Әр балаға жеке QR код шығару үшін алдымен «🔑 Кабинет» бетінде кіріңіз."; return; }
+  try { L = (await AuthAPI.rpc("acct_parent_links")) || []; } catch (e) { $("m").textContent = AuthAPI.why(e); return; }
+  $("g").insertAdjacentHTML("beforeend", [...new Set(L.map((s) => s.group))].map((g) => `<option value="${esc(g)}">${esc(g)} (жеке QR кодпен)</option>`).join(""));
+})();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>
