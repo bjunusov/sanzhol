@@ -46,7 +46,7 @@ const say = (id, t, bad) => { const e = $(id); e.className = bad ? "err" : "ok";
   if ($("dlb")) $("dlb").onclick = async () => {
     if ($("dl").value.trim().toUpperCase() !== "ЖОЮ") return say("dlm", "«ЖОЮ» деп жазыңыз.", 1);
     if (!confirm("Аккаунт пен деректер өшіріледі. Қайтару мүмкін емес. Жалғастыру керек пе?")) return;
-    try { const r = await AuthAPI.rpc("acct_delete_me"); AuthAPI.signOut(); if (me && me.role === "student") SZSync.forget(); else { localStorage.removeItem("sanzhol.profile"); if (par) localStorage.removeItem("sanzhol.parent.names"); } app.innerHTML = `<h1>Аккаунт жойылды</h1><p>Қош болыңыз! ${r && r.login_removed === false ? "Логин жүйеде қалды, бірақ деректер өшірілді." : ""}</p><p><a class="lk" href="./">Басты бет</a></p>`; }
+    try { const r = await AuthAPI.rpc("acct_delete_me"); AuthAPI.signOut(); if (me && me.role === "student") SZSync.forget(); else { localStorage.removeItem("sanzhol.profile"); if (par) ["names", "visit", "grade"].forEach((k) => localStorage.removeItem("sanzhol.parent." + k)); } app.innerHTML = `<h1>Аккаунт жойылды</h1><p>Қош болыңыз! ${r && r.login_removed === false ? "Логин жүйеде қалды, бірақ деректер өшірілді." : ""}</p><p><a class="lk" href="./">Басты бет</a></p>`; }
     catch (e) { say("dlm", /has groups/.test(e.message) ? "Алдымен топтарыңызды әкімшіге тапсырыңыз: топтары бар мұғалім өзін жоя алмайды." : /admin/.test(e.message) ? "Әкімші аккаунтын осы жерден жою мүмкін емес." : AuthAPI.why(e), 1); }
   };
 })();
