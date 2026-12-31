@@ -15,14 +15,16 @@ const DIFF = ["", "Өте жеңіл", "Жеңіл", "Орташа", "Күрде
 const dots = (n) => n ? `<span class="dif" title="Күрделілігі: ${DIFF[n]}">${"●".repeat(n)}<i>${"●".repeat(5 - n)}</i></span>` : "";
 const code = (id) => id.replace("-", ".").toUpperCase();
 const fig = (q) => window.SanzholFigure.svg(q.figure); // picture of a question, "" if it has none
-const cache = {};
+const cache = {}, coming = {}; // coming: files on their way, so that nobody asks for the same file twice
 async function load(path) {
-  if (!cache[path]) {
-    const r = await fetch(path + "?v=" + (window.SANZHOL_V || ""));
-    if (!r.ok) throw new Error(path + " (" + r.status + ")");
-    cache[path] = await r.json();
-  }
-  return cache[path];
+  return cache[path] || (coming[path] ||= (async () => {
+    try {
+      const early = window.__szEarly || {}, e = await early[path]; delete early[path]; // index.html may have asked for it already
+      const r = e && e.ok ? e : await fetch(path + "?v=" + (window.SANZHOL_V || ""));
+      if (!r.ok) throw new Error(path + " (" + r.status + ")");
+      return (cache[path] = await r.json());
+    } finally { delete coming[path]; }
+  })());
 }
 
 // a link to a skill, topic, chapter or homework of the other subject switches to that subject first
@@ -45,7 +47,11 @@ async function route() {
   window.scrollTo(0, 0);
   if (followLink(page, a)) return;
   try {
+    const first = !window.__szIndex, at = location.hash;
+    if (first && !page && !Object.keys(progress).length) homePage({ grades: [] }); // first visit: the home page does not wait for the big list of skills
+    else if (first) app.innerHTML = '<p class="sub">Жүктелуде…</p>';
     const index = await load(SZ.p("index.json") + ""); window.__szIndex = index;
+    if (first && location.hash !== at) return; // the student has already gone to another screen
     if (page === "cgrade") return cGradePage(index, a);
     if (page === "chapter") return chapterPage(index, a);
     if (page === "extra") return cGradePage(index, "6");
@@ -216,7 +222,7 @@ function gradePage(index, grade) {
 }
 
 // ---------- Curriculum view: chapters of the grade 5/6 textbooks -> sections -> skills ----------
-async function loadCur() { return { cur: await load(SZ.p("curriculum.json") + ""), map: (await load(SZ.p("curriculum-map.json") + "")).map }; }
+async function loadCur() { const [cur, m] = await Promise.all([load(SZ.p("curriculum.json")), load(SZ.p("curriculum-map.json"))]); return { cur, map: m.map }; }
 function skillCardOf(s) {
   const p = progress[s.id] || { score: 0 };
   return `<a class="card" href="#/skill/${s.id}">
@@ -315,7 +321,7 @@ function topicPage(index, id) {
 
 // ---------- Practice session ----------
 async function stateFor(meta, id) {
-  const skill = await load("content/" + meta.file);
+  loadCur().catch(() => {}); const skill = await load("content/" + meta.file); // both at the same time
   // "back" goes to the textbook chapter the skill sits in (same structure the student browsed), not the old topic list
   let back = { href: `#/topic/${meta.topic.id}`, title: meta.topic.title, grade: meta.grade };
   try {
@@ -603,7 +609,7 @@ const TOUR = [
   { ic: "⏱", t: "Күніне 10–15 минут жеткілікті", x: "Аз, бірақ күнде жаттыққан — ең жақсы жол. Бүгінгі қайталау ескі дағдыларды естен шығармауға көмектеседі." },
 ];
 function showTour(force) {
-  if (!force && (store.get("sanzhol.tour", false) || Object.keys(progress).length)) return;
+  if (!force && (store.get("sanzhol.tour", false) || Object.keys(progress).length || document.querySelector(".tour"))) return;
   let i = 0; const ov = document.createElement("div"); ov.className = "tour";
   const draw = () => {
     const d = TOUR[i], last = i === TOUR.length - 1;

@@ -28,7 +28,7 @@
   <h1>🏛 Аудан / округ</h1>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -63,8 +63,9 @@ async function start() {
   if (!AuthAPI.signedIn()) return loginForm();
   let me; try { me = await AuthAPI.rpc("district_me"); } catch (e) { return loginForm(); }
   if (!me) return setupForm();
+  const files = Promise.all([SZ.all("curriculum.json"), SZ.all("curriculum-map.json")]); files.catch(() => {}); // at the same time as the numbers
   let ov; try { ov = await AuthAPI.rpc("district_overview"); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
-  try { const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, sec2ch = {};
+  try { const [cur, { map }] = await files, sec2ch = {};
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
     for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) {}
   render(me, ov);

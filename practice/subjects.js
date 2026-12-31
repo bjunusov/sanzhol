@@ -2,6 +2,8 @@
 // Every other subject keeps its three structure files in content/<id>/ (index.json, curriculum.json, curriculum-map.json).
 // Skill generator paths inside index.json are always relative to content/ (e.g. "physics/skills/ph01-1.json").
 // A subject appears for students and teachers only when "live" is true (flip it when the first skills are ready).
+// The version id written after subjects.js?v= (publish-site.yml) is the version of the lesson files too: all pages then ask for the same address, so a big file is downloaded once, not once per page.
+if (window.SANZHOL_V === undefined) window.SANZHOL_V = ((((document.currentScript || {}).src || "").match(/[?&]v=(\w+)/)) || [])[1] || "";
 window.SZ = (() => {
   const LIST = [
     { id: "math", title: "Математика", icon: "➗", live: true },
@@ -15,10 +17,9 @@ window.SZ = (() => {
     list: LIST, live, cur,
     // generator file of any skill id, whatever subject is picked (physics ids start "ph", Kazakh "kz")
     file: (id) => "content/" + (/^ph\d/.test(id) ? "physics/" : /^kz\d/.test(id) ? "kazakh/" : "") + "skills/" + id + ".json",
-    // a structure file of EVERY live subject merged into one (teacher pages that look up titles of skills of any subject). name: "index.json" | "curriculum.json" | "curriculum-map.json"
-    all: async (name, v) => {
-      const got = [];
-      for (const s of live()) { try { const r = await fetch("content/" + (s.id === "math" ? "" : s.id + "/") + name + (v || "")); if (r.ok) got.push([s, await r.json()]); } catch (e) {} }
+    // a structure file of EVERY live subject merged into one (teacher pages that look up titles of skills of any subject). name: "index.json" | "curriculum.json" | "curriculum-map.json"; the subjects are asked for at the same time
+    all: async (name) => {
+      const got = (await Promise.all(live().map(async (s) => { try { const r = await fetch("content/" + (s.id === "math" ? "" : s.id + "/") + name + "?v=" + window.SANZHOL_V); return r.ok && [s, await r.json()]; } catch (e) { return null; } }))).filter(Boolean);
       if (!got.length) throw new Error("no " + name);
       if (name === "curriculum-map.json") return { map: Object.assign({}, ...got.map((x) => x[1].map || {})) };
       const out = got[0][1];

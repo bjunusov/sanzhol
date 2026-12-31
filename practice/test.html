@@ -55,7 +55,7 @@ let T = null, ans = {}, skey = "";
     if (!C || !C.q) { app.innerHTML = "<h1>Тест табылмады</h1><p class='sub'>Сілтемені тексеріңіз немесе мұғалімнен қайта сұраңыз.</p>"; return; }
     T = { i: C.i, n: C.n, q: C.q }; skey = "sanzhol.cloudtest." + code; const sv = JSON.parse(localStorage.getItem(skey) || "{}"); ans = sv.a || {};
     document.title = "Санжол — " + T.n;
-    const TI = {}; try { for (const f of ["content/index.json", "content/physics/index.json"]) { const ix = await (await fetch(f)).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } } catch (e) {}
+    const TI = {}, titles = Promise.all(["content/index.json", "content/physics/index.json"].map(async (f) => { try { const ix = await (await fetch(f + "?v=__V__")).json(); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TI[s.id] = s.title; } catch (e) {} })); // big files, needed only for the result: the questions do not wait for them
     const result = (R) => {
       const S = {}; T.q.forEach((q, i) => { const id = q[3]; if (!id) return; const s = (S[id] ||= { r: 0, n: 0 }); s.n++; if (R.ok[i] === "1") s.r++; });
       const ids = Object.keys(S), weak = ids.filter((id) => S[id].r / S[id].n < 0.6), strong = ids.filter((id) => S[id].r / S[id].n >= 0.6), code = (id) => id.toUpperCase().replace(/-/g, ".");
@@ -70,7 +70,7 @@ let T = null, ans = {}, skey = "";
         <p class="sub">Қате болған сұрақтарды мұғаліммен талқылаңыз. Нәтиже мұғалімге өздігінен көрінеді.</p><p><a class="btn2 solid" href="./">Жаттығуға өту</a></p>`;
     };
     const gone = () => { app.innerHTML = `<div class="big">✅</div><h1>${esc(T.n)}</h1><p class="sub" style="font-size:18px">Бұл тестті сен бұрын тапсырғансың. Жауаптарың мұғалімде, нәтижеңді содан сұра.</p><p><a class="btn2 solid" href="./">Жаттығуға өту</a></p>`; };
-    if (sv.res) return result(sv.res); if (sv.gone) return gone();
+    if (sv.res) { result(sv.res); titles.then(() => result(sv.res)); return; } if (sv.gone) return gone();
     app.innerHTML = `<h1>${esc(T.n)}</h1><p class="sub">${T.q.length} сұрақ. Әр сұраққа бір жауап таңда. Бір рет қана тапсырасың.</p>${me ? "" : `<p class="q">👩‍🏫 Бұл — алдын ала көру. Тестті тек карточкамен кірген оқушы тапсыра алады.</p>`}
       <div class="bar"><div class="prog"><i id="pg"></i></div><div class="sub" id="pt"></div></div>
       <div id="qs">${T.q.map((q, i) => `<div class="q" id="q${i + 1}"><b class="n">${i + 1}.</b>${rich(q[0])}${window.SanzholFigure.svg(q[2])}<div class="ops">${q[1].map((o, j) => `<label data-n="${i + 1}" data-l="${LET[j]}"><input type="radio" name="r${i + 1}" ${ans[i + 1] === LET[j] ? "checked" : ""}> <b>${LET[j]}</b> ${rich(o)}</label>`).join("")}</div></div>`).join("")}</div>
@@ -81,7 +81,7 @@ let T = null, ans = {}, skey = "";
       const miss = T.q.map((q, i) => i + 1).filter((n) => !ans[n]);
       if (miss.length && !confirm(`${miss.length} сұраққа жауап берілмеген. Бәрібір жіберу керек пе?`)) return;
       $("send").disabled = true;
-      try { const R = await AuthAPI.rpc("test_submit", { p_code: code, p_answers: T.q.map((q, i) => ans[i + 1] || "-").join("") }); try { localStorage.setItem(skey, JSON.stringify({ a: ans, res: R })); } catch (e) {} result(R); }
+      try { const R = await AuthAPI.rpc("test_submit", { p_code: code, p_answers: T.q.map((q, i) => ans[i + 1] || "-").join("") }); try { localStorage.setItem(skey, JSON.stringify({ a: ans, res: R })); } catch (e) {} result(R); titles.then(() => result(R)); }
       catch (e) { $("send").disabled = false; const m = String(e.message); if (/already/.test(m)) { localStorage.setItem(skey, JSON.stringify({ a: ans, gone: 1 })); return gone(); } $("err").textContent = /not your school/.test(m) ? "Бұл — басқа мектептің тесті." : /fetch|network|load failed/i.test(m) ? "Байланыс жоқ, жауаптар жіберілмеді. Олар осы құрылғыда сақталды: интернет қосылғанда қайта бас." : /not a student/.test(m) ? "Тестті оқушы карточкасымен кіріп тапсыру керек." : "Қате: " + m; }
     };
     return;

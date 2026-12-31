@@ -34,7 +34,7 @@
   <div class="leg"><span><i style="background:#2fa35b"></i>игерілген</span><span><i style="background:#f3c545"></i>жаттығып жүр (60–99)</span><span><i style="background:#a9cdf5"></i>жаңа бастады</span><span><i style="background:#e5534b"></i>қиын (60-тан төмен)</span><span><i style="background:#eef2f7;border:1px solid #dde5ee"></i>әлі жаттықпаған</span></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -45,18 +45,17 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const TITLE = {}, CH = {}, CHN = {}, code = (id) => id.toUpperCase().replace(/-/g, ".");
 async function init() {
-  const v = "?v=" + (window.SANZHOL_V || "");
-  try {
-    const ix = await SZ.all("index.json", v); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title;
-    const cur = await SZ.all("curriculum.json", v), map = (await SZ.all("curriculum-map.json", v)).map, s2c = {};
+  // big files: the map does not wait for them, names of skills and chapters are added when they arrive
+  const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}), titles = (async () => { try {
+    const [cur, { map }] = await Promise.all([SZ.all("curriculum.json"), SZ.all("curriculum-map.json")]), s2c = {};
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) s2c[x[0]] = c.id; }
     for (const id in map) CH[id] = s2c[map[id][0]];
-  } catch (e) {}
+  } catch (e) {} await names; })();
   await SZClass.ready(); const reps = SZClass.practice();
   if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort(), qg = new URLSearchParams(location.search).get("g");
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); if (qg !== null && groups.includes(qg)) $("g").value = qg;
-  $("g").onchange = () => { chapters(); render(); }; $("c").onchange = $("o").onchange = render; chapters(); render();
+  $("g").onchange = () => { chapters(); render(); }; $("c").onchange = $("o").onchange = render; chapters(); render(); titles.then(() => { chapters(); render(); });
 }
 const latest = () => { const L = {}; for (const x of SZClass.practice()) if ((x.group || "") === $("g").value && (!L[x.key] || x.date > L[x.key].date)) L[x.key] = x; return Object.values(L); };
 function chapters() { // only chapters where at least one student has practised, most-practised first

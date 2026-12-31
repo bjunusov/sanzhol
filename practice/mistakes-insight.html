@@ -30,7 +30,7 @@
   <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="cloud">Бұлт (мектептің барлық оқушысы)</option><option value="local">Осы браузердегі есептер</option></select></div><div><label>Топ</label><select id="grp"><option value="">Барлығы</option></select></div></div>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="mistake-kinds.js"></script>
@@ -114,14 +114,15 @@ function draw() {
   bindTop(B);
   const ex = $("ex"); if (ex) ex.onclick = () => { const out = { at: new Date().toISOString().slice(0, 10), group: g, gaps: A.gaps.map((s) => [s.id, s.w, s.unexplained]), top: A.top.slice(0, 15).map((s) => [s.id, s.w, s.a]) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = "mistakes-skill-ids.json"; a.click(); };
 }
+let titles = null, turn = 0; // big file: the numbers do not wait for it, the names of skills are added when it arrives
 async function load() {
+  const my = ++turn; titles ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => { titles = null; });
   $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
   GR = null; if ($("src").value === "cloud" && AuthAPI.ok && AuthAPI.signedIn()) try { const [ov, hw] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); if (ov && ["admin", "teacher"].includes(ov.me.role)) GR = { list: ov.groups || [], hw: hw || [] }; } catch (e) {}
   try { RECS = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
   const gs = [...new Set(RECS.map((r) => r.group).filter(Boolean))].sort(), cur = $("grp").value;
   $("grp").innerHTML = '<option value="">Барлығы</option>' + gs.map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join(""); if (gs.length === 1) $("grp").value = gs[0];
-  draw();
+  draw(); if (titles) titles.then(() => my === turn && draw());
 }
 $("src").onchange = load; $("grp").onchange = draw; load();
 </script>
