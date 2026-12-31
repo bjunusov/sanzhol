@@ -32,6 +32,7 @@
 <script src="mistake-kinds.js"></script>
 <script src="parent-insights.js"></script>
 <script src="class-tools.js"></script>
+<script src="sound.js"></script>
 <script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script>
@@ -69,9 +70,9 @@ const time = () => { const t = document.querySelector(".tm"); if (t) { t.textCon
 function show() {
   clearInterval(tick); shown = false; const q = Q[at], sec = +$("sec").value, opt = q.type === "choice" ? q.options.map((o) => esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")) : q.type === "text" ? q.options.map(rich) : null;
   $("stage").innerHTML = `<div class="hd"><span>☀️ ${at + 1} / ${Q.length}</span><span class="tm" role="timer"></span></div><div class="qq"><div>${rich(q.text)}</div>${window.SanzholFigure.svg(q.figure) || ""}${opt ? `<div class="o">${opt.map((o, i) => `<span data-o="${i}"><b>${LET[i]})</b> ${o}</span>`).join("")}</div>` : ""}<div id="an"></div></div>
-    <div class="bt"><button class="dbtn" id="pv"${at ? "" : " disabled"}>←</button><button class="dbtn solid" id="sh">✔ Жауабын көрсету</button><button class="dbtn solid" id="nx">${at < Q.length - 1 ? "Келесі →" : "Аяқтау"}</button><button class="dbtn" id="cl" style="margin-left:auto">✕ Жабу</button></div>`;
-  if (sec) { left = sec; time(); tick = setInterval(() => { left--; time(); if (left <= 0) clearInterval(tick); }, 1000); }
-  $("pv").onclick = () => { if (at) { at--; show(); } }; $("sh").onclick = answer; $("nx").onclick = next; $("cl").onclick = close;
+    <div class="bt"><button class="dbtn" id="pv"${at ? "" : " disabled"}>←</button><button class="dbtn solid" id="sh">✔ Жауабын көрсету</button><button class="dbtn solid" id="nx">${at < Q.length - 1 ? "Келесі →" : "Аяқтау"}</button><button class="dbtn" id="snd" style="margin-left:auto"></button><button class="dbtn" id="cl">✕ Жабу</button></div>`;
+  if (sec) { left = sec; time(); tick = setInterval(() => { left--; time(); if (left > 0) { if (left <= 5) SZSound.hall("tick"); } else { clearInterval(tick); SZSound.hall("bell"); } }, 1000); }
+  $("pv").onclick = () => { if (at) { at--; show(); } }; $("sh").onclick = answer; $("nx").onclick = next; $("cl").onclick = close; SZSound.bind($("snd"), true);
 }
 function answer() {
   if (shown) return; shown = true; clearInterval(tick); const q = Q[at], i = q.type === "choice" ? q.options.findIndex((x) => Math.abs(x - q.answer) < 1e-9) : q.type === "text" ? q.options.indexOf(q.answer) : -1, o = document.querySelector(`[data-o="${i}"]`);

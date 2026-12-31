@@ -29,6 +29,7 @@
   #room h1,#room h2{color:#fff}
   .tm{font-size:clamp(30px,6vh,60px);font-weight:900;color:#ffe066}
   .lbw{max-width:620px;margin:10px auto;text-align:left}.lbw div{display:flex;justify-content:space-between;background:#2b3160;border-radius:12px;padding:10px 18px;margin:6px 0;font-size:clamp(18px,3.4vh,32px);font-weight:700}
+  #snd{position:fixed;top:10px;right:14px;font-size:22px;width:48px;height:44px;background:#2b3160;color:#fff;border:2px solid #fff4;border-radius:10px;cursor:pointer}
   .hb{font:inherit;font-size:20px;font-weight:800;padding:12px 26px;border-radius:12px;border:0;background:#2fa35b;color:#fff;cursor:pointer;margin:12px 6px 0}.hb.gray{background:#4a5190}
 .gfig{background:#fff;color:#1d2733;border-radius:16px;padding:8px 14px;margin:8px auto;width:fit-content;max-width:min(96%,560px)}.gfig .fig{margin:0}.gfig svg{max-height:34vh;width:auto}
 </style>
@@ -55,6 +56,7 @@
 <script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="live-api.js"></script>
+<script src="sound.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -122,7 +124,7 @@ const again = async (f, n = 4) => { for (let k = 1; ; k++) try { return await f(
 const setState = (st) => again(() => LiveAPI.setState(PIN, KEY, st));
 let busy = false, ended = true; // busy: a second click on "next" while the first one is still being sent must not skip a question
 const oops = (t) => { let e = $("oops"); if (!e) { R.insertAdjacentHTML("beforeend", '<p id="oops" style="color:#ffb4a8;font-size:22px;font-weight:700"></p>'); e = $("oops"); } e.textContent = t; };
-const view = (h) => (R.innerHTML = h);
+const view = (h) => { R.innerHTML = h + '<button id="snd"></button>'; SZSound.bind($("snd"), true); };
 // ---- the game survives a reload or a restart of this computer. The room, the answers and the points are in the cloud; this browser remembers the questions and the step.
 // ph: "lobby" | "q" question I is open | "r" question I is counted | "fin" the last question is over, results are not saved yet
 const RK = "sanzhol.live.room", snap = () => { try { const s = JSON.parse(localStorage.getItem(RK)); if (s && s.pin && Date.now() - s.t < 6 * 3600e3) return s; localStorage.removeItem(RK); return null; } catch (e) { return null; } };
@@ -172,7 +174,7 @@ function lobby() {
   view(`<h1>📱 Кіру: <span class="url">${esc(joinUrl())}</span></h1><div class="pin">${PIN}</div><p class="sub" style="color:#b8c0e0;font-size:20px">Телефоннан сілтемені ашып PIN мен атыңызды енгізіңіз</p>
     <div class="names" id="nm"></div><button class="hb" id="st">▶ Бастау (<span id="cn">0</span>)</button><button class="hb gray" id="cl">Жабу</button>`);
   $("cl").onclick = closeRoom; $("st").onclick = () => nextQ();
-  clearInterval(poll); poll = setInterval(async () => { const p = await names(); if (!p || !$("nm")) return; $("nm").innerHTML = p.map((x) => `<span>${esc(x.name)}</span>`).join(""); $("cn").textContent = p.length; }, 1500);
+  clearInterval(poll); poll = setInterval(async () => { const p = await names(); if (!p || !$("nm")) return; $("nm").innerHTML = p.map((x) => `<span>${esc(x.name)}</span>`).join(""); if (p.length > +$("cn").textContent) SZSound.hall("join"); $("cn").textContent = p.length; }, 1500);
 }
 function closeRoom() { clearInterval(poll); clearInterval(tick); R.classList.remove("open"); forget(); if (!ended) { ended = true; setState({ phase: "end", n: QS.length }).catch(() => {}); } } // phones must not wait for a closed room
 addEventListener("beforeunload", (e) => { if (R.classList.contains("open") && !ended) { e.preventDefault(); e.returnValue = ""; } }); // the class would have to wait
@@ -194,7 +196,7 @@ function showQ() {
     <p id="ac" style="color:#b8c0e0;font-size:22px">Жауап берген: 0</p><button class="hb" id="rv">Жауапты көрсету</button>`);
   $("rv").onclick = reveal;
   clearInterval(tick); tick = setInterval(async () => {
-    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); if ($("tm")) $("tm").textContent = left;
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); if ($("tm")) $("tm").textContent = left; if (left > 0 && left <= 5 && !revealed) SZSound.hall("tick");
     if (left % 2 === 0 || left === 0) { try { const a = await LiveAPI.answers(PIN, I); if ($("ac")) $("ac").textContent = "Жауап берген: " + a.length; } catch (e) {} }
     if (Date.now() >= endAt) reveal();
   }, 1000);
@@ -215,7 +217,7 @@ async function reveal() {
   pl.forEach((p) => { if (!ans.some((a) => a.player_id === p.id)) STREAK[p.id] = 0; });
   const top = Object.entries(SCORES).map(([id, s]) => [(pl.find((p) => p.id === id) || {}).name || "?", s]).sort((a, b) => b[1] - a[1]).slice(0, 5);
   LAST = { counts, top }; keep("r"); // counted: from here on a reload must not count this question again
-  await tell(); showReveal();
+  SZSound.hall("show"); await tell(); showReveal();
 }
 async function tell() { try { await again(() => LiveAPI.setScores(PIN, KEY, SCORES)); await setState({ phase: "reveal", i: I, n: QS.length, correct: QS[I]._ok }); } catch (e) {} }
 function showReveal() {
@@ -230,6 +232,7 @@ function showReveal() {
 async function finish() {
   keep("fin");
   let pl; try { if (Object.keys(SCORES).length) await again(() => LiveAPI.setScores(PIN, KEY, SCORES)); pl = await again(() => LiveAPI.players(PIN)); await setState({ phase: "end", n: QS.length }); } catch (e) { return oops("Интернет жоқ. Нәтижені көрсету үшін батырманы қайта басыңыз."); }
+  if (!ended && pl.length) SZSound.hall("fan");
   ended = true;
   const med = ["🥇", "🥈", "🥉"];
   let saved = "", okS = false;

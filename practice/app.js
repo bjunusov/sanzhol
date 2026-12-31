@@ -591,7 +591,7 @@ async function miniPlay(index, mode) {
     else if (q.type === "choice") body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
     else body += `<input class="num" id="mi" inputmode="decimal" autocomplete="off" style="width:100%;box-sizing:border-box"><button class="btn" id="mok" style="margin-top:8px">Жауап беру</button>`;
     app.innerHTML = body + `<div id="mmsg"></div>`;
-    let done = false; const fin = (resp, btn) => { if (done) return; done = true; const ok = E.check(q, resp); S.n++; if (ok) S.right++; else if (mode === "survive") S.lives--; else S.wrong++;
+    let done = false; const fin = (resp, btn) => { if (done) return; done = true; const ok = E.check(q, resp); S.n++; SZSound.student(ok ? "ok" : "soft"); if (ok) S.right++; else if (mode === "survive") S.lives--; else S.wrong++;
       if (btn) btn.classList.add(ok ? "right" : "wrong"); document.getElementById("mmsg").innerHTML = ok ? `<div class="fb good">✅</div>` : `<div class="fb miss">❌ Дұрыс жауап: ${rich(E.correctText(q))}</div>`;
       app.querySelectorAll(".opt").forEach((x) => (x.disabled = true));
       setTimeout(() => { if ((mode === "survive" && S.lives <= 0) || (mode === "race" && S.n >= 10)) return end(); nextQ(); }, ok ? 500 : 1500); };
@@ -788,9 +788,9 @@ function toast(msg) {
 }
 function checkBadges() {
   checkRewards(); wgCheck();
-  const got = store.get("sanzhol.badges", {});
-  for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
-  store.set("sanzhol.badges", got);
+  const got = store.get("sanzhol.badges", {}); let fresh = false;
+  for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); fresh = true; toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
+  store.set("sanzhol.badges", got); if (fresh) SZSound.student("badge", 0.6);
 }
 function recordPractice(right) {
   addSecs(); stats.asked++;
@@ -1385,6 +1385,7 @@ function answer(s, response, el) {
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
   recordPractice(right); if (right) hwTick(s.meta.id, s.review && s.review.smart && (s.review.smart.why[s.meta.id] || {}).hw);
+  SZSound.student(!right ? "soft" : s.score >= 100 && !pp.mastered ? "win" : "ok");
   s.wrongRun = right ? 0 : (s.wrongRun || 0) + 1; if (right) stepBackHome(s.meta.id);
   if (!s.review || !s.review.quiz) noteMistake(s.meta.id, q, right, response);
   if (!s.review || !s.review.quiz) { try { noteMisc(s.meta.id, right, right ? "" : E.diagnose(q, response)); } catch (e) {} }
