@@ -8,12 +8,13 @@
 <style>
   #app{max-width:900px}
   details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
-  summary{cursor:pointer;font-weight:700}
+  summary{cursor:pointer;font-weight:700;min-height:42px;box-sizing:border-box;padding:9px 0;overflow-wrap:anywhere}
   .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
+  #sendbox.on{position:sticky;bottom:6px;z-index:5}#sendbox.on p.sub:not(#cm){display:none}
   .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
   .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
-  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;min-height:42px;box-sizing:border-box}
   .dbtn.solid{background:#2f7de1;color:#fff}
   #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 24px;z-index:50}
   #sheet.open{display:block}
@@ -33,20 +34,22 @@
 <main id="app">
   <section id="controls">
     <h1>Үй тапсырмасын жасау</h1>
-    <p class="sub">Дағдыларды таңдаңыз, мерзімін қойыңыз — бір сілтеме шығады. Оқушы сілтемені ашып, тек сол дағдыларды орындайды; сайт өзі тексереді. Орындалғанын нәтижелер бетінде көресіз.</p>
+    <p class="sub">Дағдыларды таңдап, мерзімін қойыңыз да, топқа жіберіңіз. Оқушы оны басты бетінен көреді, сайт өзі тексереді, ал кім бітіргені осы бетте көрінеді. Карточкасы жоқ оқушыларға сілтеме жіберуге болады.</p>
     <p id="tocloud" hidden><a class="dbtn" style="display:inline-block;text-decoration:none" href="#cloudbox">☁ Жіберілгендер: кім бітірмеді?</a></p>
     <div id="autobox"></div>
     <h2 id="byhand" hidden>✍️ Немесе өзіңіз таңдаңыз</h2>
-    <div class="row"><label>Атауы <input type="text" id="ht" placeholder="Мысалы: Бөлшектер, 1-апта" size="28"></label><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist></div>
+    <div class="row"><label>Атауы <input type="text" id="ht" placeholder="Мысалы: Бөлшектер, 1-апта" size="28"></label></div>
     <div class="row"><label>Мерзімі <input type="date" id="hd"></label>
       <label>Орындау шарты <select id="hm"><option value="n">Әр дағдыдан N дұрыс жауап</option><option value="m">Дағдыны игеру (100/100)</option></select></label>
-      <label id="hnl">N = <input type="number" id="hn" min="1" max="30" value="5" style="width:70px"></label>
-      <label>Апталық мақсат (мин) <input type="number" id="hmt" min="10" max="300" value="45" style="width:80px"></label></div>
+      <label id="hnl">N = <input type="number" id="hn" min="1" max="30" value="5" style="width:70px"></label></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
-    <div class="row"><button class="dbtn solid" id="make">Сілтеме жасау</button><span id="count" class="sub"></span></div>
+    <p id="count" class="sub" style="font-weight:700"></p>
+    <div id="sendbox"></div>
+    <details id="linkbox" open><summary style="min-height:42px;display:flex;align-items:center;font-weight:700;cursor:pointer">🔗 Карточкасы жоқ оқушыларға: сілтеме жасау</summary>
+      <div class="row"><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist><label>Апталық мақсат (мин) <input type="number" id="hmt" min="10" max="300" value="45" style="width:80px"></label><button class="dbtn" id="make">🔗 Сілтеме жасау</button></div>
+      <p id="msg" class="sub" style="color:#c0392b"></p>
+      <div id="out"></div></details>
     <div id="cloudbox"></div>
-    <p id="msg" class="sub" style="color:#c0392b"></p>
-    <div id="out"></div>
   </section>
 </main>
 <script src="subjects.js?v=__V__"></script>
@@ -100,7 +103,7 @@ try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.
 $("hd").value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
 $("hm").onchange = () => { $("hnl").style.display = $("hm").value === "n" ? "" : "none"; };
 const picked = () => [...new Set([...ON].sort((a, b) => a - b).map((n) => ROWS[n]))]; // in page order; a skill that stands in two chapters counts once
-function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
+function upd() { const n = picked().length; $("sendbox").classList.toggle("on", !!picked().length); $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
 $("make").onclick = () => {
   const sk = picked(); if (!sk.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
   if (sk.length > 40) { $("msg").textContent = "Бір тапсырмаға 40 дағдыдан артық қоспаңыз."; return; }
@@ -119,7 +122,7 @@ $("make").onclick = () => {
 <script src="hw-status.js"></script>
 <script>
 // ---- cloud homework: send to a whole group (students see it on their home page), and see who has done it
-const fdate = (s) => String(s).slice(5, 10);
+const fdate = (s) => String(s).slice(8, 10) + "." + String(s).slice(5, 7); // 07.01
 const isoToday = () => new Date().toISOString().slice(0, 10), SITE = new URL("./", location.href).href, ST = { none: ["🔴", "бастаған жоқ"], part: ["🟡", "бастады"], unknown: ["⚪", "мәлімет жоқ"], nologin: ["🔑", "сайтқа әлі кірмеген"], done: ["✅", "бітірді"] };
 const HWNAMES = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
 const nameOf = (x) => x.name || HWNAMES[x.id] || "", openHw = new Set();
@@ -161,14 +164,16 @@ async function cloudBox() {
   const stOf = (a) => SZHw.statuses(a, (G.find((g) => g.id === a.group_id) || {}).students, reps);
   const rows = (list || []).filter((a) => !a.archived).map((a) => { const g = a.group, L = stOf(a), dn = L.filter((x) => x.st === "done").length, late = a.due < isoToday();
     return `<div class="box" style="background:#fff;border:2px solid ${late ? "#f0c36d" : "#dde5ee"};border-radius:14px;padding:8px 14px;margin:8px 0"><b>${esc(a.title)}</b> <small>👥 ${esc(g)} · ⏰ ${fdate(a.due)}${late ? " (мерзімі өтті)" : ""} · ${a.skills.length} дағды</small><div>✅ бітірді: <b>${dn}</b> / ${L.length} оқушы</div>${L.length > dn ? `<button class="dbtn" data-see="${a.id}">👀 Кім бітірмеді? (${L.length - dn})</button> ` : L.length ? "🎉 Бәрі бітірді! " : ""}${can && a.mine ? `<button class="dbtn" data-end="${a.id}">🗄 Мұрағатқа</button>` : ""}${openHw.has(a.id) && L.length > dn ? whoHtml(a, L, can) : ""}</div>`; }).join("");
-  box.innerHTML = `<h2>☁ Топқа жіберу</h2>${can ? `<p class="sub">Жоғарыда дағдыларды таңдаңыз. Оқушылар тапсырманы басты беттен көреді (сілтеме керек емес), ата-ана мерзімін көреді. Орындалуын оқушының есебінен көресіз.</p>
-    <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub"></p>` : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
+  // one clear way for a class with cards; the link stays folded below it
+  $("sendbox").innerHTML = can && G.length ? `<div style="background:#eef5ff;border:2px solid #b9d6f5;border-radius:14px;padding:10px 14px;margin:10px 0"><b>☁ Таңдалған дағдыларды топқа жіберу</b><p class="sub" style="margin:4px 0">Оқушылар тапсырманы басты беттен көреді, ата-ана мерзімін көреді. Сілтеме керек емес.</p>
+    <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub" role="status"></p></div>` : ""; if (can && G.length) $("linkbox").open = false;
+  box.innerHTML = `${can ? "" : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
     <h3>Жіберілген тапсырмалар</h3>${rows || '<p class="sub">Әзірге жоқ.</p>'}`;
   if (can) autoBox(G, list || [], reps);
   if (rows) $("tocloud").hidden = false; if (location.hash === "#cloudbox" && !cloudBox.went) { cloudBox.went = 1; box.scrollIntoView(); } // the box is filled after the page has opened
   if ($("csend")) $("csend").onclick = async () => {
     const sk = picked(), cm = $("cm"); if (!sk.length) { cm.textContent = "Алдымен дағдыларды таңдаңыз."; return; } if (sk.length > 40) { cm.textContent = "40 дағдыдан артық болмасын."; return; }
-    try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); await cloudBox(); $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = e.message; } };
+    try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); const to = $("cg").value; await cloudBox(); $("cg").value = to; $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = AuthAPI.why(e); } };
   box.querySelectorAll("[data-see]").forEach((b) => (b.onclick = () => { const id = b.dataset.see, a = list.find((x) => x.id === id), old = box.querySelector(`[data-who="${id}"]`); if (old) { openHw.delete(id); old.remove(); return; } openHw.add(id); b.parentElement.insertAdjacentHTML("beforeend", whoHtml(a, stOf(a), can)); bindWho(a); }));
   const bindWho = (a) => { const el = box.querySelector(`[data-who="${a.id}"]`); if (!el) return; const L = stOf(a), out = el.querySelector("[data-out]");
     el.querySelectorAll("[data-msg]").forEach((b) => (b.onclick = async () => { const x = L.find((y) => y.id === b.dataset.sid), k = b.dataset.msg, t = k === "g" ? SZHw.msgGroup(a, isoToday(), SITE) : k === "s" ? SZHw.msgStudent(a, x, nameOf(x), isoToday(), SITE) : SZHw.msgParent(a, x, nameOf(x), isoToday());

@@ -73,20 +73,22 @@ async function buildTree() {
   for (const id in map) (BYSEC[map[id][0]] = BYSEC[map[id][0]] || []).push(meta[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => meta[i]).filter(Boolean);
   for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
-  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-file="${esc(s.file)}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
-  const out = [];
+  const row = (s, n) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-n="${n}"${ON.has(n) ? " checked" : ""}> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+  const out = [], late = []; ROWS.length = 0; ON.clear(); WAIT.clear();
   for (const g of CUR.grades) {
     const chs = g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length));
     out.push(`<h2>${g.grade}-сынып</h2><div class="row">${/^\d+$/.test(String(g.grade)) && Number(g.grade) > 1 ? `<button type="button" class="dbtn solid" data-entry="${g.grade}">🎯 ${g.grade}-сыныпқа кіру тесті</button>` : ""}<button type="button" class="dbtn solid" data-bulk="g:${g.grade}">▶ ${g.grade}-сыныптың барлық бөлімдеріне тест жасау (әр бөлімге бір тест)</button></div>`);
     for (const c of chs) {
       const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
-      const secs = c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
-        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn solid" data-one="s:${x[0]}">▶ Тест жасау</button><button type="button" class="dbtn" data-all="1" data-scope="sec">Белгілеу</button><button type="button" class="dbtn" data-all="0" data-scope="sec">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("");
-      out.push(`<details data-chapter="${c.id}"><summary>${esc(c.title)} <small>(${n})</small></summary><div class="row"><button type="button" class="dbtn solid" data-one="c:${c.id}">▶ Бүкіл тараудан тест жасау</button><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${secs}</details>`);
+      const L = c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) => { const from = ROWS.length; ROWS.push(...BYSEC[x[0]]); return [x, from]; });
+      late.push({ ids: new Set(L.flatMap(([x]) => BYSEC[x[0]].map((s) => s.id))), html: () => L.map(([x, from]) =>
+        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn solid" data-one="s:${x[0]}">▶ Тест жасау</button><button type="button" class="dbtn" data-all="1" data-scope="sec">Белгілеу</button><button type="button" class="dbtn" data-all="0" data-scope="sec">Белгіні алу</button></div>${BYSEC[x[0]].map((s, i) => row(s, from + i)).join("")}</div>`).join("") });
+      out.push(`<details data-chapter="${c.id}"><summary>${esc(c.title)} <small>(${n})</small></summary><div class="row"><button type="button" class="dbtn solid" data-one="c:${c.id}">▶ Бүкіл тараудан тест жасау</button><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div></details>`);
     }
   }
-  $("tree").innerHTML = out.join("");
-  $("tree").addEventListener("change", updateCount);
+  $("tree").innerHTML = out.join(""); $("tree").querySelectorAll("details").forEach((d, i) => WAIT.set(d, late[i]));
+  $("tree").addEventListener("change", (e) => { if (e.target.dataset.n) mark(e.target); updateCount(); });
+  $("tree").addEventListener("click", (e) => { const s = e.target.closest("summary"); if (s) fill(s.parentElement); }); $("tree").addEventListener("toggle", (e) => fill(e.target), true);
   $("tree").addEventListener("click", (e) => {
     const ent = e.target.closest("button[data-entry]");
     if (ent) return once(entryTest)(ent.dataset.entry);
@@ -95,19 +97,24 @@ async function buildTree() {
     if (bulk) return once(bulkMake)(bulk.dataset.bulk);
     const b = e.target.closest("button[data-all]");
     if (!b) return;
-    (b.dataset.scope === "sec" ? b.closest(".secbox") : b.closest("details")).querySelectorAll("input[type=checkbox]").forEach((c) => { c.checked = b.dataset.all === "1"; });
+    if (b.dataset.scope !== "sec") fill(b.closest("details"));
+    (b.dataset.scope === "sec" ? b.closest(".secbox") : b.closest("details")).querySelectorAll("input[type=checkbox]").forEach((c) => { c.checked = b.dataset.all === "1"; mark(c); });
     updateCount();
   });
   const pre = store.get("sanzhol.diag.preselect", []);
   if (pre.length) {
-    document.querySelectorAll("#tree input[type=checkbox]").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } });
+    ROWS.forEach((s, n) => { if (pre.includes(s.id)) ON.add(n); }); for (const [d, l] of [...WAIT]) if (pre.some((i) => l.ids.has(i))) { fill(d); d.open = true; }
     store.set("sanzhol.diag.preselect", []);
     $("msg").textContent = "Әлсіз дағдылар белгіленді: қажет болса өзгертіңіз де «Тест жасау» батырмасын басыңыз.";
   }
   updateCount();
+  const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f) : setTimeout(f, 50)), step = () => { const [d] = WAIT.keys(); if (d) { fill(d); idle(step); } }; idle(step); // the closed chapters, one by one, so that Ctrl+F finds every skill
 }
 const fillNames = () => document.querySelectorAll("data[value]").forEach((e) => { e.textContent = (TT[e.value] || {}).title || ""; }); // an answer key opened before the list arrived
-const picked = () => [...document.querySelectorAll("#tree input[type=checkbox]:checked")];
+// almost 10,000 rows: a chapter is built when it is opened. ROWS[n] = skill of row n in page order, ON = numbers of the chosen rows, WAIT = chapters not built yet
+const ROWS = [], ON = new Set(), WAIT = new Map(), mark = (c) => (c.checked ? ON.add(+c.dataset.n) : ON.delete(+c.dataset.n));
+function fill(d) { const l = WAIT.get(d); if (l) { WAIT.delete(d); d.insertAdjacentHTML("beforeend", l.html()); } }
+const picked = () => [...new Set([...ON].sort((a, b) => a - b).map((n) => ROWS[n]))]; // a skill that stands in two chapters counts once
 function updateCount() {
   const per = Math.max(1, Math.min(5, Number($("per").value) || 1));
   const tot = Number($("total").value) || 0;
@@ -137,7 +144,7 @@ async function makeTest() {
   for (const [ci, c] of sel.entries()) {
     const per = quota[ci];
     if (!per) continue;
-    const skill = await loadJSON("content/" + c.dataset.file);
+    const skill = await loadJSON("content/" + c.file);
     const seen = new Set();
     let got = 0;
     for (let tries = 0; tries < 40 && got < per; tries++) {
@@ -145,9 +152,9 @@ async function makeTest() {
       const same = m && m.text + JSON.stringify(m.figure || ""); // same words, different picture = different question
       if (!m || seen.has(same)) continue;
       seen.add(same); got++;
-      items.push({ n: items.length + 1, skillId: c.dataset.sid, text: m.text, figure: m.figure, opts: m.opts, key: LET[m.key] });
+      items.push({ n: items.length + 1, skillId: c.id, text: m.text, figure: m.figure, opts: m.opts, key: LET[m.key] });
     }
-    if (got < per) skipped.push(code(c.dataset.sid));
+    if (got < per) skipped.push(code(c.id));
   }
   if ($("mix").checked) { // Fisher-Yates shuffle, then renumber
     for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
