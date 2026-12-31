@@ -91,10 +91,10 @@ async function buildTree() {
   $("tree").addEventListener("change", updateCount);
   $("tree").addEventListener("click", (e) => {
     const ent = e.target.closest("button[data-entry]");
-    if (ent) return entryTest(ent.dataset.entry).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
+    if (ent) return once(entryTest)(ent.dataset.entry);
     const one = e.target.closest("button[data-one]"), bulk = e.target.closest("button[data-bulk]");
-    if (one) return oneClick(one.dataset.one).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
-    if (bulk) return bulkMake(bulk.dataset.bulk).catch((er) => { $("msg").textContent = "Қате: " + er.message; });
+    if (one) return once(oneClick)(one.dataset.one);
+    if (bulk) return once(bulkMake)(bulk.dataset.bulk);
     const b = e.target.closest("button[data-all]");
     if (!b) return;
     (b.dataset.scope === "sec" ? b.closest(".secbox") : b.closest("details")).querySelectorAll("input[type=checkbox]").forEach((c) => { c.checked = b.dataset.all === "1"; });
@@ -120,6 +120,9 @@ $("total").addEventListener("input", updateCount);
 
 // ---- make, save, show
 function tests() { return store.get("sanzhol.diag.tests", []); }
+// a full browser store must never look like success: the test would be gone after a reload
+function saveTests(L) { try { localStorage.setItem("sanzhol.diag.tests", JSON.stringify(L)); } catch (e) { throw new Error("браузер жады толды, тест сақталмады. Тізімнен ескі тесттерді жойып, қайта көріңіз."); } }
+let busy = false; const once = (f) => async (...a) => { if (busy) return; busy = true; try { return await f(...a); } catch (e) { $("msg").textContent = "Қате: " + e.message; } finally { busy = false; } }; // a double click makes one test, not two
 async function makeTest() {
   const per = Math.max(1, Math.min(5, Number($("per").value) || 1));
   const sel = picked();
@@ -153,7 +156,7 @@ async function makeTest() {
   }
   if (!items.length) { $("msg").textContent = "Бұл дағдылардан тест жасалмады (тек реттеу сұрақтары болуы мүмкін)."; return; }
   const t = { id: "T" + Date.now().toString(36), name: $("tname").value.trim() || "Тест", date: new Date().toISOString().slice(0, 10), items };
-  store.set("sanzhol.diag.tests", [t, ...tests()]);
+  saveTests([t, ...tests()]);
   $("msg").textContent = `Дайын: ${items.length} сұрақ.` + (skipped.length ? ` Толық болмаған дағдылар: ${skipped.join(", ")}.` : "");
   renderList();
   $("msg").textContent += " Тізімнен тестті басып, алдын ала қарап шығыңыз.";
@@ -168,9 +171,9 @@ async function buildOne(list, name) {
     if (!m) { skipped.push(code(sk.id)); continue; }
     items.push({ n: items.length + 1, skillId: sk.id, text: m.text, figure: m.figure, opts: m.opts, key: LET[m.key] });
   }
-  const made = [], parts = Math.ceil(items.length / MAX_Q);
+  const made = [], PART = 75, parts = Math.ceil(items.length / PART); // our own answer sheet holds 75
   for (let p = 0; p < parts; p++) {
-    const part = items.slice(p * MAX_Q, (p + 1) * MAX_Q).map((it, i) => ({ ...it, n: i + 1 }));
+    const part = items.slice(p * PART, (p + 1) * PART).map((it, i) => ({ ...it, n: i + 1 }));
     made.push({ id: "T" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name + (parts > 1 ? ` (${p + 1}/${parts})` : ""), date: new Date().toISOString().slice(0, 10), items: part });
   }
   return { made, skipped };
@@ -188,7 +191,7 @@ async function oneClick(spec) {
   if (!list.length) { $("msg").textContent = "Мұнда дағды жоқ."; return; }
   $("msg").textContent = "Жасалып жатыр…";
   const { made, skipped } = await buildOne(list, name);
-  store.set("sanzhol.diag.tests", [...made, ...tests()]);
+  saveTests([...made, ...tests()]);
   renderList();
   $("msg").textContent = `Дайын: «${name}» — ${made.reduce((a, t) => a + t.items.length, 0)} сұрақ (әр дағдыдан біреу, реті сақталды).` + (skipped.length ? ` Жасалмаған дағдылар: ${skipped.join(", ")}.` : "") + " Төмендегі «Сақталған тесттер» тізімінен ашыңыз.";
   $("list").scrollIntoView();
@@ -218,7 +221,7 @@ async function entryTest(grade) {
   if (!list || !list.length) { $("msg").textContent = "Алдыңғы сынып дағдылары жоқ."; return; }
   $("msg").textContent = "Жасалып жатыр…";
   const { made, skipped } = await buildOne(list, `Кіру тесті · ${grade}-сыныпқа келгендер (${Number(grade) - 1}-сынып негізгі дағдылары)`);
-  store.set("sanzhol.diag.tests", [...made, ...tests()]);
+  saveTests([...made, ...tests()]);
   renderList();
   $("msg").textContent = `Дайын: кіру тесті — ${made.reduce((a, t) => a + t.items.length, 0)} сұрақ, әр тараудан 1–2 негізгі дағды.` + (skipped.length ? ` Жасалмаған: ${skipped.join(", ")}.` : "") + " Бұлтқа жариялап, оқушыларға кодын беріңіз: нәтиже «Бұлттағы тесттер» бетінде.";
   $("list").scrollIntoView();
@@ -233,7 +236,7 @@ async function bulkMake(spec) {
     const { name, list } = scopeOf(sp);
     all = all.concat((await buildOne(list, name)).made);
   }
-  store.set("sanzhol.diag.tests", [...all, ...tests()]);
+  saveTests([...all, ...tests()]);
   renderList();
   $("msg").textContent = `Дайын: ${all.length} тест (${all.reduce((a, t) => a + t.items.length, 0)} сұрақ). «Сақталған тесттер» тізімінде.`;
   $("list").scrollIntoView();
@@ -288,18 +291,20 @@ async function retest(t) {
   }
   if (!items.length) { $("msg").textContent = "Қайта тест жасалмады."; return; }
   const nt = { id: "T" + Date.now().toString(36), name: "Қайталау · " + t.name.replace(/^Қайталау · /, ""), date: new Date().toISOString().slice(0, 10), items };
-  store.set("sanzhol.diag.tests", [nt, ...tests()]); renderList();
+  saveTests([nt, ...tests()]); renderList();
   $("msg").textContent = `Дайын: «${nt.name}» — ${items.length} сұрақ, сол дағдылар, жаңа есептер.` + (skipped.length ? ` Жасалмаған: ${skipped.join(", ")}.` : "") + " Бұлтқа жариялап, оқушыларға беріңіз; өсуді «Өсу» бетінде көресіз.";
   $("list").scrollIntoView();
 }
 async function publishCloud(t) {
   const note = (h) => { let box = document.getElementById("linkbox"); if (!box) { box = document.createElement("div"); box.id = "linkbox"; box.style.cssText = "position:fixed;inset:0;background:rgba(20,40,80,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px"; document.body.appendChild(box); } box.innerHTML = `<div style="background:#fff;border-radius:14px;padding:16px;max-width:560px;width:100%">${h}<div class="row"><button class="dbtn" id="lkx">Жабу</button></div></div>`; $("lkx").onclick = () => box.remove(); return box; };
   if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) { note(`<h2 style="margin-top:0">Алдымен кіріңіз</h2><p class="sub">Бұлтқа жариялау үшін «🔑 Кабинет» бетінде мұғалім ретінде кіріңіз.</p>`); return; }
-  let code; const payload = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => [it.text, it.opts, it.figure || null, it.skillId]) };
-  try { code = await AuthAPI.rpc("acct_test_publish", { p_title: t.name, p_payload: payload, p_key: t.items.map((it) => it.key).join(""), p_skills: t.items.map((it) => it.skillId) }); }
-  catch (e) { note(`<h2 style="margin-top:0">Қате</h2><p class="sub">${esc(e.message)}. Егер «function not found» болса — 009 SQL файлын әлі іске қоспаған шығарсыз.</p>`); return; }
+  let code = store.get("sanzhol.diag.cloud", {})[t.id], old = !!code; const payload = { v: 1, i: t.id, n: t.name, d: t.date, q: t.items.map((it) => [it.text, it.opts, it.figure || null, it.skillId]) };
+  if (old) { try { old = (await AuthAPI.rpc("acct_test_list")).some((x) => x.code === code); } catch (e) {} } // this very test is in the cloud already: the same code again, so the results stay together
+  if (!old) try { code = await AuthAPI.rpc("acct_test_publish", { p_title: t.name, p_payload: payload, p_key: t.items.map((it) => it.key).join(""), p_skills: t.items.map((it) => it.skillId) }); }
+  catch (e) { note(`<h2 style="margin-top:0">Қате</h2><p class="sub">${esc(e.message)}. Интернетті тексеріп, қайта көріңіз.</p>`); return; }
+  if (!old) store.set("sanzhol.diag.cloud", { ...store.get("sanzhol.diag.cloud", {}), [t.id]: code });
   const url = new URL("test.html", location.href).href.split("#")[0] + "#c=" + code, msg = `Сәлеметсіздер ме! Санжолда тест: ${t.name}. Карточкаңмен кіріп (${new URL("login.html", location.href).href}), мына сілтемені аш:\n${url}`;
-  const box = note(`<h2 style="margin-top:0">☁️ Жарияланды: ${esc(t.name)}</h2><p class="sub">Тест коды: <b style="font-size:20px">${code}</b>. Оқушылар карточкамен кіріп, сілтемені ашады; нәтиже өздігінен «Бұлт тесттері» бетінде көрінеді. Бір оқушы бір рет тапсырады.</p><textarea id="lk" readonly style="width:100%;height:100px;font:13px monospace;box-sizing:border-box">${esc(msg)}</textarea><div class="row"><button class="dbtn solid" id="lkc">Хабарламаны көшіру</button><a class="dbtn" href="cloud-tests.html">📊 Нәтижелер</a></div><p class="sub" id="lkm"></p>`);
+  const box = note(`<h2 style="margin-top:0">☁️ ${old ? "Бұрын жарияланған" : "Жарияланды"}: ${esc(t.name)}</h2><p class="sub">Тест коды: <b style="font-size:20px">${code}</b>. Оқушылар карточкамен кіріп, сілтемені ашады; нәтиже өздігінен «Бұлт тесттері» бетінде көрінеді. Бір оқушы бір рет тапсырады.</p><textarea id="lk" readonly style="width:100%;height:100px;font:13px monospace;box-sizing:border-box">${esc(msg)}</textarea><div class="row"><button class="dbtn solid" id="lkc">Хабарламаны көшіру</button><a class="dbtn" href="cloud-tests.html">📊 Нәтижелер</a></div><p class="sub" id="lkm"></p>`);
   $("lkc").onclick = async () => { $("lk").select(); try { await navigator.clipboard.writeText(msg); } catch { document.execCommand("copy"); } $("lkm").textContent = "Көшірілді ✔"; };
 }
 async function showLink(t) {
@@ -315,8 +320,8 @@ async function showLink(t) {
   $("lkx").onclick = () => box.remove();
 }
 $("list").addEventListener("click", (e) => {
-  const rt = e.target.closest("[data-retest]"); if (rt) { e.stopPropagation(); return retest(tests().find((t) => t.id === rt.dataset.retest)).catch((er) => { $("msg").textContent = "Қате: " + er.message; }); }
-  const cl = e.target.closest("[data-cloud]"); if (cl) { e.stopPropagation(); return publishCloud(tests().find((t) => t.id === cl.dataset.cloud)); }
+  const rt = e.target.closest("[data-retest]"); if (rt) { e.stopPropagation(); return once(retest)(tests().find((t) => t.id === rt.dataset.retest)); }
+  const cl = e.target.closest("[data-cloud]"); if (cl) { e.stopPropagation(); return once(publishCloud)(tests().find((t) => t.id === cl.dataset.cloud)); }
   const lk = e.target.closest("[data-link]"); if (lk) { e.stopPropagation(); return showLink(tests().find((t) => t.id === lk.dataset.link)); }
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
   const c = e.target.closest(".card");
@@ -324,6 +329,6 @@ $("list").addEventListener("click", (e) => {
   if (o) show(tests().find((t) => t.id === o.dataset.open));
   if (d && confirm("Бұл тестті жою керек пе?")) { store.set("sanzhol.diag.tests", tests().filter((t) => t.id !== d.dataset.del)); renderList(); }
 });
-$("make").addEventListener("click", () => makeTest().catch((e) => { $("msg").textContent = "Қате: " + e.message; }));
+$("make").addEventListener("click", once(makeTest));
 buildTree().catch((e) => { $("tree").textContent = "Қате: " + e.message; });
 renderList();

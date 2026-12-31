@@ -23,10 +23,11 @@
     const L = layout(o.n), s = [];
     M.forEach(([x, y]) => s.push(`<rect x="${x - MS / 2}" y="${y - MS / 2}" width="${MS}" height="${MS}" fill="#000"/>`));
     s.push(`<text x="22" y="26" font-size="6" font-weight="700">Санжол · жауап парағы</text>`);
-    s.push(`<text x="22" y="34" font-size="4">${esc(o.title || "")}</text>`);
+    const tl = [""]; for (const w of String(o.title || "").split(/\s+/)) { if ((tl[tl.length - 1] + " " + w).length > 78 && tl[tl.length - 1]) tl.push(w); else tl[tl.length - 1] = (tl[tl.length - 1] + " " + w).trim(); } // a long name goes on two lines, not off the page
+    tl.slice(0, 2).forEach((x, i) => s.push(`<text x="22" y="${(tl.length > 1 ? 32 : 34) + i * 4.8}" font-size="4">${esc(x)}${i && tl.length > 2 ? "…" : ""}</text>`));
     s.push(`<text x="22" y="46" font-size="4.2">Аты-жөні: ${o.name ? `<tspan font-weight="700">${esc(o.name)}</tspan>` : "______________________________"}</text>`);
     s.push(`<text x="22" y="56" font-size="4.2">Тобы: ${o.group ? esc(o.group) : "__________"}   Күні: ____________</text>`);
-    s.push(`<text x="22" y="68" font-size="3" fill="#555">Қарындашпен немесе қара қаламмен дөңгелекті толық бояңыз. Бір сұраққа бір жауап.</text>`);
+    s.push(`<text x="22" y="73" font-size="3" fill="#555">Қарындашпен немесе қара қаламмен дөңгелекті толық бояңыз. Бір сұраққа бір жауап.</text>`);
     s.push(`<text x="${ID_X}" y="45" font-size="3" fill="#555">Оқушы нөмірі (мұғалім толтырады)</text>`);
     const idd = o.idNum ? [Math.floor(o.idNum / 10), o.idNum % 10] : null;
     L.id.forEach((row, ri) => row.forEach(([x, y], k) => {
@@ -129,7 +130,11 @@
   async function readSheet(file, n) {
     const im = await toGray(file), { g, W, H, cv } = im, mk = findMarkers(g, W, H);
     if (!mk) return { ok: false, error: "Беттің төрт бұрышындағы қара шаршылар табылмады. Парақты толық, жарықта және тегіс түсіріңіз.", cv };
-    const map = homography(M, mk), L = layout(n), answers = [], scores = [];
+    // the photo may be sideways or upside down (the four squares look the same): the right way up is where the printed circles really are
+    const L = layout(n), P = [[0, 1, 2, 3], [1, 3, 0, 2], [3, 2, 1, 0], [2, 0, 3, 1]].map((o) => homography(M, o.map((i) => mk[i]))), rings = [...L.id.flat(), ...L.q.flatMap((q) => q.b).filter((_, i) => i % 3 === 0)];
+    const fit = P.map((m) => rings.filter(([x, y]) => { const r = []; for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6; r.push(sample(g, W, H, m, x + BR * Math.cos(a), y + BR * Math.sin(a), 0.2)); } r.sort((a, b) => a - b); return r[8] < 0.9 * paperAt(g, W, H, m, x, y); }).length / rings.length), top = fit.indexOf(Math.max(...fit));
+    if (fit[top] < 0.35) return { ok: false, error: "Жауап дөңгелектері табылмады. Дәл осы тесттің парағы екенін тексеріп, жарықта, анық қылып қайта түсіріңіз.", cv };
+    const map = P[top], answers = [], scores = [];
     for (const q of L.q) {
       const sc = q.b.map((p) => score(g, W, H, map, p)), idx = sc.map((v, i) => i).sort((a, b) => sc[b] - sc[a]);
       scores.push(sc);
@@ -139,7 +144,7 @@
     }
     const dig = L.id.map((row) => { const sc = row.map((p) => score(g, W, H, map, p)), m = Math.max(...sc); return m >= THR ? sc.indexOf(m) : -1; });
     const idNum = dig[0] >= 0 && dig[1] >= 0 ? dig[0] * 10 + dig[1] : 0;
-    return { ok: true, answers, scores, idNum, map, W, H, cv, layout: L };
+    return { ok: true, answers, scores, idNum, map, W, H, cv, layout: L, turn: top, fit };
   }
 
   // draw rings on the photo: green = read answer, orange = unclear

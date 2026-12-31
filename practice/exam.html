@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
   html,body{overflow-x:hidden}main{max-width:760px;margin:0 auto;padding:14px}
-  .bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid #dde5ee;margin:-14px -14px 10px;padding:8px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .bar{height:auto;overflow:visible;border-radius:0;position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid #dde5ee;margin:-14px -14px 10px;padding:8px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between}
   .tm{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.tm.low{color:#c0392b}
   .nav{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.nav button{width:36px;height:36px;border-radius:9px;border:2px solid #dde5ee;background:#fff;font:inherit;font-weight:700;cursor:pointer}
   .nav button.a{background:#cfe3ff;border-color:#2f7de1}.nav button.f{border-color:#e8a317;box-shadow:inset 0 0 0 2px #fbe3a8}.nav button.c{outline:3px solid #1d2733}
@@ -65,10 +65,10 @@ function setup() {
     <div class="row"><button class="btn" id="go">▶ Емтиханды бастау</button></div><p class="sub" id="msg" style="color:#c0392b"></p>
     ${H.length ? `<h3>Алдыңғы әрекеттер</h3>${H.slice(0, 8).map((h) => `<div class="res" style="padding:8px 12px">${esc(h.d)} · ${esc(h.p)} · <b>${h.r}/${h.n}</b> (${Math.round((100 * h.r) / h.n)}%) · ${Math.round(h.t / 60)} мин</div>`).join("")}` : ""}`;
   const fill = () => { const p = PRESETS[+$("pr").value]; $("nq").value = p[1]; $("tl").value = p[2]; }; $("pr").onchange = fill; fill();
-  $("go").onclick = start;
+  $("go").onclick = async () => { const b = $("go"); if (b.disabled) return; b.disabled = true; try { await start(); } catch (e) { const m = $("msg"); if (m) m.textContent = "Емтихан басталмады: интернетті тексеріп, қайта көр."; } b.disabled = false; };
 }
 async function start() {
-  const gs = [...app.querySelectorAll("input[type=checkbox]:checked")].map((c) => c.value), n = Math.max(5, Math.min(100, +$("nq").value || 10)), lim = Math.max(5, Math.min(180, +$("tl").value || 20));
+  const gs = [...app.querySelectorAll("input[type=checkbox]:checked")].map((c) => c.value), n = Math.max(5, Math.min(100, +$("nq").value || 10)), lim = Math.max(5, Math.min(180, +$("tl").value || 20)), pre = PRESETS[+$("pr").value][0];
   if (!gs.length) { $("msg").textContent = "Кемінде бір сыныпты белгіле."; return; }
   put("sanzhol.exam.grades", gs); $("msg").textContent = "Сұрақтар дайындалып жатыр…";
   const chs = E.shuffle(Object.keys(BYCH).filter((c) => gs.includes(BYCH[c].grade) && BYCH[c].ids.length)); if (!chs.length) { $("msg").textContent = "Бұл сыныптарда дағды жоқ."; return; }
@@ -80,7 +80,7 @@ async function start() {
     items.push({ sid, ch: c, text: m.text, figure: m.figure || null, opts: m.opts, key: m.key, explain: m.explain });
   }
   if (items.length < 5) { $("msg").textContent = "Жеткілікті сұрақ жасалмады."; return; }
-  ST = { start: Date.now(), limit: lim * 60, items: E.shuffle(items), ans: items.map(() => -1), flag: items.map(() => 0), i: 0, preset: PRESETS[+$("pr").value][0], done: false };
+  ST = { start: Date.now(), limit: lim * 60, items: E.shuffle(items), ans: items.map(() => -1), flag: items.map(() => 0), i: 0, preset: pre, done: false };
   save(); runPage();
 }
 const save = () => put("sanzhol.exam.cur", ST);
