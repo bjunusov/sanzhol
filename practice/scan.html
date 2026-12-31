@@ -7,12 +7,12 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  .box{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .box{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:14px 18px;margin:12px 0}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
   .row input,.row select{font-size:16px;padding:7px 9px;width:auto}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
   .dbtn.solid{background:#2f7de1;color:#fff}
-  .card2{display:flex;gap:14px;flex-wrap:wrap;border:2px solid #dde5ee;border-radius:12px;padding:10px;margin:10px 0;background:#fff}
+  .card2{display:flex;gap:14px;flex-wrap:wrap;border:1px solid #dfe6ee;border-radius:12px;padding:10px;margin:10px 0;background:#fff}
   .card2.bad{border-color:#e67e22}.card2 canvas{max-width:260px;height:auto;border-radius:8px;border:1px solid #ccd}
   .ansg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px 6px;flex:1;min-width:260px;align-content:start}
   .ansg label{font-size:13px;display:flex;gap:3px;align-items:center}.ansg select{font-size:14px;padding:2px 4px!important;width:46px;appearance:none;text-align:center;font-weight:700;min-width:0;border-radius:6px;background-image:none;margin:0}.ansg .fl select{background:#fff3cd}
@@ -86,7 +86,7 @@ $("files").onchange = async (e) => {
     let r; try { r = await OMR.readSheet(f, t.items.length); } catch (er) { r = { ok: false, error: "Суретті ашу мүмкін болмады: " + er.message }; }
     const i = SCANS.length; SCANS.push({ f, r });
     const card = document.createElement("div"); card.className = "card2" + (r.ok ? "" : " bad");
-    if (!r.ok) { card.innerHTML = `<div><b>${esc(f.name)}</b><p style="color:#c0392b">${esc(r.error)}</p></div>`; $("out").appendChild(card); continue; }
+    if (!r.ok) { card.innerHTML = `<div><b>${esc(f.name)}</b><p style="color:#b3261e">${esc(r.error)}</p></div>`; $("out").appendChild(card); continue; }
     const byId = r.idNum && R[r.idNum - 1] ? R[r.idNum - 1] : "", blanks = r.answers.filter((a) => !a).length, multi = r.answers.filter((a) => a === "*").length;
     if (blanks + multi > 0) card.classList.add("bad");
     card.innerHTML = `<div></div><div style="flex:1;min-width:260px"><label>Аты-жөні <input class="nm" list="rl${i}" value="${esc(byId)}" size="26" placeholder="аты-жөнін жазыңыз"></label><datalist id="rl${i}">${R.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>

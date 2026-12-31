@@ -8,17 +8,17 @@
 <style>
   main{max-width:1100px;margin:0 auto;padding:16px}
   .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
-  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;max-height:70vh}
+  .scroll{overflow:auto;border:1px solid #dfe6ee;border-radius:14px;background:#fff;max-height:70vh}
   table.h{border-collapse:separate;border-spacing:0;font-size:13px}
   table.h th,table.h td{padding:0;text-align:center}
-  table.h thead th{position:sticky;top:0;background:#f4f8fd;z-index:2;height:170px;vertical-align:bottom;border-bottom:2px solid #dde5ee}
+  table.h thead th{position:sticky;top:0;background:#f4f8fd;z-index:2;height:170px;vertical-align:bottom;border-bottom:2px solid #dfe6ee}
   table.h th.sk div{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;max-width:20px;margin:0 auto 6px;overflow:visible;font-weight:600;font-size:12px}
   table.h th.sk{min-width:26px;max-width:26px}
-  table.h td.n,table.h th.n{position:sticky;left:0;background:#fff;z-index:3;text-align:left;padding:4px 12px;white-space:nowrap;font-weight:700;border-right:2px solid #dde5ee;min-width:130px}
+  table.h td.n,table.h th.n{position:sticky;left:0;background:#fff;z-index:3;text-align:left;padding:4px 12px;white-space:nowrap;font-weight:700;border-right:2px solid #dfe6ee;min-width:130px}
   table.h thead th.n{background:#f4f8fd;z-index:4}
   table.h td.c{width:26px;height:26px;border:1px solid #fff;cursor:pointer}
   td.c.m{background:#2fa35b}td.c.y{background:#f3c545}td.c.r{background:#e5534b}td.c.s{background:#a9cdf5}td.c.o{background:#eef2f7}
-  td.c:hover{outline:3px solid #1d2b3a;outline-offset:-3px}
+  td.c:hover{outline:3px solid #1d2733;outline-offset:-3px}
   .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
   .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
   .bad{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:8px 16px;margin:12px 0}
@@ -31,7 +31,7 @@
   <h1>🗺 Сынып картасы</h1>
   <p class="sub noprint">Қатарда — оқушы, бағанда — дағды. Түсі бір қарағанда кімге не қиын екенін көрсетеді. Шаршыны бассаңыз — оқушының толық есебі ашылады.</p>
   <div class="row noprint"><label>Топ <select id="g"></select></label><label>Тарау <select id="c"></select></label><label>Сұрыптау <select id="o"><option value="weak">Көмек керектер жоғарыда</option><option value="name">Аты бойынша</option></select></label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
-  <div class="leg"><span><i style="background:#2fa35b"></i>игерілген</span><span><i style="background:#f3c545"></i>жаттығып жүр (60–99)</span><span><i style="background:#a9cdf5"></i>жаңа бастады</span><span><i style="background:#e5534b"></i>қиын (60-тан төмен)</span><span><i style="background:#eef2f7;border:1px solid #dde5ee"></i>әлі жаттықпаған</span></div>
+  <div class="leg"><span><i style="background:#2fa35b"></i>игерілген</span><span><i style="background:#f3c545"></i>жаттығып жүр (60–99)</span><span><i style="background:#a9cdf5"></i>жаңа бастады</span><span><i style="background:#e5534b"></i>қиын (60-тан төмен)</span><span><i style="background:#eef2f7;border:1px solid #dfe6ee"></i>әлі жаттықпаған</span></div>
   <div id="out"></div>
 </main>
 <script src="subjects.js?v=__V__"></script>
@@ -74,7 +74,7 @@ function render() {
   const hardest = ids.map((id) => [id, data.filter((d) => d.m[id] && SZWeak.is(d.m[id])).length]).filter((h) => h[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
   $("out").innerHTML = (hardest.length ? `<div class="bad"><b>⚠️ Көпшілікке қиын дағдылар:</b><br>${hardest.map(([id, n]) => `• ${code(id)} ${esc(TITLE[id] || "")} — ${n} оқушы қиналды`).join("<br>")}<br><small>Сабақта осыларды түсіндіріп шығу керек.</small></div>` : '<div class="bad" style="background:#effaf3;border-color:#bfe3cc">🎉 Қиын дағды жоқ — сынып жақсы жүріп жатыр.</div>') +
     `<div class="scroll"><table class="h"><thead><tr><th class="n">Оқушы</th>${ids.map((id) => `<th class="sk" title="${esc(code(id) + " " + (TITLE[id] || ""))}"><div>${code(id)} ${esc((TITLE[id] || "").slice(0, 26))}</div></th>`).join("")}</tr></thead><tbody>` +
-    data.map((d) => `<tr><td class="n">${esc(d.x.name)}${d.bad ? ` <small class="dn" style="color:#c0392b">${d.bad}</small>` : ""}</td>${ids.map((id) => { const y = d.m[id]; return `<td class="c ${cls(y)}" data-k="${esc(d.x.key)}" title="${esc(d.x.name + " · " + code(id) + " " + (TITLE[id] || "") + (y ? " · " + y[1] + "/100" : " · әлі жаттықпаған"))}"></td>`; }).join("")}</tr>`).join("") + `</tbody></table></div>` +
+    data.map((d) => `<tr><td class="n">${esc(d.x.name)}${d.bad ? ` <small class="dn" style="color:#b3261e">${d.bad}</small>` : ""}</td>${ids.map((id) => { const y = d.m[id]; return `<td class="c ${cls(y)}" data-k="${esc(d.x.key)}" title="${esc(d.x.name + " · " + code(id) + " " + (TITLE[id] || "") + (y ? " · " + y[1] + "/100" : " · әлі жаттықпаған"))}"></td>`; }).join("")}</tr>`).join("") + `</tbody></table></div>` +
     (cut ? '<p class="sub">Ең көп жаттығылған 40 дағды көрсетілді. Нақтырақ көру үшін тарауды таңдаңыз.</p>' : "");
   $("out").querySelectorAll("td.c").forEach((t) => (t.onclick = () => open("student-report.html?k=" + encodeURIComponent(t.dataset.k), "_blank")));
 }

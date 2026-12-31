@@ -95,15 +95,15 @@ async function annBox() {
     const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
     let c; try { c = JSON.parse(sessionStorage.getItem("sz.ann3")); } catch (e) {}
     if (!c || Date.now() - c.t > 3e5) { const [l, cal, ku] = await Promise.all([AuthAPI.rpc("stu_ann"), AuthAPI.rpc("stu_cal").catch(() => []), AuthAPI.rpc("stu_kudos").catch(() => [])]); c = { t: Date.now(), l, cal, ku }; sessionStorage.setItem("sz.ann3", JSON.stringify(c)); }
-    const l = (c.l || []).slice(0, 3), cal = (c.cal || []).slice(0, 3), ku = (c.ku || []).filter((k) => Date.now() - new Date(k.created).getTime() < 14 * 864e5).slice(0, 2), b = document.querySelector(".bub"); if (!b || document.getElementById("annbox") || (!l.length && !cal.length && !ku.length)) return;
+    const l = (c.l || []).slice(0, 3), cal = (c.cal || []).slice(0, 3), ku = (c.ku || []).filter((k) => Date.now() - new Date(k.created).getTime() < 14 * 864e5).slice(0, 2), b = document.getElementById("annslot"); if (!b || document.getElementById("annbox") || (!l.length && !cal.length && !ku.length)) return;
     const KK = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектестің", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" };
     const KI = { test: "📝", olympiad: "🏆", exam: "📚", holiday: "🌴", deadline: "⏰", event: "📌" }, t0 = Math.floor(Date.now() / 864e5);
     const when = (e) => { const d = Math.floor(new Date(e.start + "T00:00:00Z").getTime() / 864e5) - t0; return d < 0 ? "қазір жүріп жатыр" : d === 0 ? "бүгін" : d === 1 ? "ертең" : d + " күннен кейін"; };
-    b.insertAdjacentHTML("afterend", `<div id="annbox">${ku.map((k) => `<div style="background:linear-gradient(135deg,#fff8e1,#ffe9a8);border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>🌟 Мұғалімнен: ${KK[k.kind] || "⭐"}!</b>${k.note ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(k.note)}</div>` : ""}</div>`).join("")}${l.map((x) => `<div style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}<small style="display:block;color:#7a5b00">${x.whole ? "бүкіл мектепке" : "тобыңызға"}</small></div>`).join("")}${cal.length ? `<div style="background:#f4f8fd;border:2px solid #cfe0f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📅 Алда</b>${cal.map((e) => `<div style="font-size:14px;margin-top:3px">${KI[e.kind] || "📌"} <b>${esc(e.title)}</b> · <span style="color:#2a5ea8">${when(e)}</span> <small style="color:#5b6b7c">(${e.start.slice(8)}.${e.start.slice(5, 7)})</small></div>`).join("")}</div>` : ""}</div>`);
+    const line = (ic, b, t, sm) => `<div class="msgl"><span>${ic}</span><div><b>${b}</b>${t ? `<div>${t}</div>` : ""}${sm ? `<small>${sm}</small>` : ""}</div></div>`;
+    b.innerHTML = `<div id="annbox" class="msgs">${ku.map((k) => line("🌟", `Мұғалімнен: ${KK[k.kind] || "⭐"}!`, esc(k.note || ""))).join("")}${l.map((x) => line("📢", esc(x.title), esc(x.body || ""), x.whole ? "бүкіл мектепке" : "тобыңа")).join("")}${cal.map((e) => line(KI[e.kind] || "📌", esc(e.title), "", `${when(e)} · ${e.start.slice(8)}.${e.start.slice(5, 7)}`)).join("")}</div>`;
   } catch (e) {}
 }
 // homework the teacher sent to the group from the cloud: put it into the same store as link homework and show a card on the home page (cached 5 minutes)
-const homeTop = () => document.getElementById("smartcard") || document.querySelector(".bub"); // boxes of the home page are added below this
 async function hwBox(index) {
   try {
     const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
@@ -111,37 +111,43 @@ async function hwBox(index) {
     if (!c || Date.now() - c.t > 3e5) { c = { t: Date.now(), l: (await AuthAPI.rpc("stu_hw")) || [] }; sessionStorage.setItem("sz.hwc", JSON.stringify(c)); }
     const defs = hwDefs(), live = new Set(c.l.map((d) => d.id)); for (const k in defs) if (defs[k].c && !live.has(k)) defs[k].x = 1; // archived by the teacher: no longer offered
     for (const d of c.l) defs[d.id] = { id: d.id, t: d.t, g: d.g, d: d.d, m: d.m, n: d.n, sk: d.sk, c: 1 }; store.set("sanzhol.hwdefs", defs); if (!c.l.length) return;
-    const b = homeTop(); if (!b || document.getElementById("hwbox")) return; const today = dayKey();
+    const b = document.getElementById("hwslot"); if (!b || document.getElementById("hwbox")) return; const today = dayKey();
     const rows = c.l.map((d) => { const def = defs[d.id], ok = def.sk.filter((x) => hwDone(def, x)).length, left = Math.ceil((new Date(def.d) - new Date(today)) / 864e5);
       const link = "#/hw/" + btoa(unescape(encodeURIComponent(JSON.stringify(def)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       return { ok, n: def.sk.length, left, html: `<a class="card hwrow${ok === def.sk.length ? " done" : ""}" href="${link}"><b>${ok === def.sk.length ? "✅" : "📚"} ${esc(def.t)}</b><span>${ok} / ${def.sk.length} · ${left > 0 ? left + " күн қалды" : left === 0 ? "бүгін!" : "мерзімі өтті"}</span></a>` }; })
       .sort((x, y) => (x.ok === x.n) - (y.ok === y.n) || x.left - y.left).slice(0, 3);
-    b.insertAdjacentHTML("afterend", `<div id="hwbox"><h2>📚 Үй тапсырмасы</h2>${rows.map((r) => r.html).join("")}</div>`);
+    b.innerHTML = `<div id="hwbox"><h2>Үй тапсырмасы</h2>${rows.map((r) => r.html).join("")}</div>`;
   } catch (e) {}
 }
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${smartCard(index)}${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a><a class="lgn" href="parent.html">👪 Ата-анаға</a>`}<a class="lgn" href="help.html" style="margin-left:6px">❓</a><a class="lgn" href="exam.html" style="margin-left:6px">📝 Сынақ емтихан</a><div id="nextcard"></div><div id="plan"></div>${mistakeChip()}${fixCard(index)}${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  const smart = smartCard(index), inn = !!(store.get("sanzhol.profile", {}) || {}).cloud, q = cfg().quests ? questBox() : "", G = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><h1>${hi}${me ? ", " + esc(me) : ""}!</h1><p>${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен!` : due ? `Қайталайтын ${due} дағды күтіп тұр.` : "Бүгін 10 минут жаттығайық!"}</p></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div>
+    ${smart || '<div id="nextcard" class="nx0"></div>'}
+    ${inn ? "" : `<p class="loginl">Карточкаң бар ма? <a href="login.html">Кіру →</a></p>`}
+    <div id="hwslot"></div>${smart ? '<div id="nextcard"></div>' : ""}${comebackBox()}${mistakeChip()}${fixCard(index)}<div id="annslot"></div><div id="plan"></div>
+    <h2>Менің ілгерілеуім</h2><div class="prog">${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}<div id="wgslot"></div></div>
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
       ${cfg().drill === false ? "" : tile("#/drill", "⚡", "Жылдам", "60 секунд")}
     </div>
-    <h2>Ойын және жетістік</h2><div class="tiles">
+    <h2>Сыныбыңды таңда</h2>${SZ.cur() === "math" ? `<div class="gchips">${G.map((g) => `<a href="#/cgrade/${g}" aria-label="${g}-сынып">${g}</a>`).join("")}<a class="w" href="#/cgrade/ҚГБ 10">10 ҚГБ</a><a class="w" href="#/cgrade/ҚГБ 11">11 ҚГБ</a></div><p class="sub gnote">10 және 11: жаратылыстану-математика, ҚГБ: қоғамдық-гуманитарлық бағыт</p>` : `<div class="gchips" id="subjgrades"></div>`}
+    <details class="fold"><summary>Барлық тақырыптар</summary><div class="gchips txt">${[...index.grades].sort((a, b) => a.grade - b.grade).map((g) => `<a href="#/grade/${g.grade}">${/^\d+$/.test(g.grade) ? g.grade + "-сынып" : esc(g.title || g.grade)} <small>${g.topics.filter((t) => t.skills.length).length}</small></a>`).join("")}</div></details>
+    <h2>Ойындар және тесттер</h2><div class="tiles">
       ${tile("#/map", "🗺", "Карта", "тараулар жолы")}
-      ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
+      ${tile("#/me", "🏅", "Жетістіктер", `${nb} / ${BADGES.length}`)}
       ${tile("#/mini", "🎮", "Мини-ойын", "тірі қал")}
       ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
       ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
+      ${tile("exam.html", "📝", "Сынақ", "емтихан")}
     </div>
-    ${cfg().quests ? questBox() : ""}${rewardsBox()}
-    ${SZ.cur() === "math" ? `<h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/1"><b>1-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/2"><b>2-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/3"><b>3-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/4"><b>4-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/9"><b>9-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/10"><b>10-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 10"><b>10-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a><a class="tile big" href="#/cgrade/11"><b>11-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 11"><b>11-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a></div>` : `<h2>Сынып таңда</h2><div class="tiles two" id="subjgrades"></div>`}
-    ${index.grades.map((g) => `<a class="plink" href="#/grade/${g.grade}">Барлық тақырыптар (${g.topics.filter((t) => t.skills.length).length}) →</a>`).join("")}
-    <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
+    ${q}${rewardsBox()}${teamChip()}${goalChip()}${shelfChip()}
+    <div class="foot">${inn ? `<a href="login.html">✅ ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : ""}<a href="help.html">Көмек</a><a href="parent.html">Ата-анаға</a><a href="#/teacher">Мұғалімге</a></div>`;
   SZ.bindPicker(app);
-  if (SZ.cur() !== "math") loadCur().then(({ cur }) => { const el = document.getElementById("subjgrades"); if (el) el.innerHTML = cur.grades.map((g) => `<a class="tile big" href="#/cgrade/${g.grade}"><b>${g.grade}-сынып</b><small>${SZ.info().title}</small></a>`).join("") || `<p class="sub">Бұл пәннің мазмұны жақында қосылады.</p>`; }).catch(() => {});
+  if (SZ.cur() !== "math") loadCur().then(({ cur }) => { const el = document.getElementById("subjgrades"); if (el) el.innerHTML = cur.grades.map((g) => `<a href="#/cgrade/${g.grade}" aria-label="${g.grade}-сынып">${g.grade}</a>`).join("") || `<p class="sub">Бұл пәннің мазмұны жақында қосылады.</p>`; }).catch(() => {});
   bindChest(); nextCard(index).catch(() => {}); planBox(index); showTour(false);
 }
 
@@ -162,7 +168,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   for (const d of A.slice(-4)) {
     const grp = L.filter((x) => !d.g || x.group === d.g); if (!grp.length || !d.d) continue;
     const done = grp.filter((x) => x.hw && x.hw[d.id] && d.sk.every((k) => x.hw[d.id][k] && x.hw[d.id][k][1])).length, left = -dd(d.d);
-    const when = left < 0 ? `<span style="color:#c0392b">мерзімі өтті (${-left} күн)</span>` : left <= 3 ? `мерзімі ${left} күннен кейін` : "";
+    const when = left < 0 ? `<span style="color:#b3261e">мерзімі өтті (${-left} күн)</span>` : left <= 3 ? `мерзімі ${left} күннен кейін` : "";
     if (when) items.push(`<li>📚 «${esc(d.t)}»: <b>${done}/${grp.length}</b> оқушы орындады, ${when} ${link("results.html", "Қарау")}</li>`);
   }
   const cnt = {}; for (const r of rows) for (const y of r.weak) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
@@ -207,7 +213,7 @@ function teacherPage(index) {
     <a class="live-hero" href="live-host.html"><span>📱</span><div><b>Тікелей сабақ</b><small>Сұрақ проекторда, оқушылар телефонынан PIN арқылы жауап береді</small></div><i>Бастау →</i></a>
     <h2>Тапсыру</h2><div class="tgrid">${T("homework.html", "📚", "Үй тапсырмасы", "сілтеме, мерзімімен")}${T("worksheet.html", "📝", "Жұмыс парағы", "қағазға басып шығару")}${T("diag.html", "🧪", "Диагностикалық тест", "тест пен кілт")}${T("scan.html", "📷", "Жауап парағы", "сканерлеу")}</div>
     <h2>Сабақта ойнау</h2><div class="tgrid">${T("game-hub.html", "🎮", "Сынып ойындары", "22 ойын, проекторға")}${T("jeopardy.html", "🔲", "Тақырыптар торы", "Jeopardy")}${T("board.html", "📽", "Тақта ойыны", "командалық")}${T("quiz.html", "🎯", "Сынып викторинасы", "Kahoot сияқты")}</div>
-    <h2>Нәтиже және талдау</h2><div class="tgrid">${T("analytics.html", "📈", "Аналитика", "барлық есептер бір жерде")}${T("results.html", "📊", "Нәтижелер", "жаттығу, әлсіз дағдылар")}${T("class-heatmap.html", "🗺", "Сынып картасы", "кімге не қиын")}${T("early-warning.html", "🚨", "Назар аудару", "кімге көмек керек")}${T("group-trends.html", "📊", "Топтарды салыстыру", "апталық өсу")}${T("live-results.html", "📈", "Тікелей ойын нәтижесі", "сақталған ойындар")}${T("class-report.html", "🏫", "Сынып есебі", "әкімшілікке")}${T("school-live.html", "🏫", "Мектеп тақтасы", "бұлттан, тікелей")}${T("school-monthly.html", "🗓", "Айлық есеп", "әкімшілікке, PDF")}${T("school-report.html", "🏛", "Мектеп шолуы", "барлық топ бір бетте")}${T("account.html", "🔑", "Кабинет", "топтар, логин карталары")}</div>
+    <h2>Нәтиже және талдау</h2><div class="tgrid">${T("analytics.html", "📈", "Аналитика", "барлық есептер бір жерде")}${T("results.html", "📊", "Нәтижелер", "жаттығу, әлсіз дағдылар")}${T("class-heatmap.html", "🗺", "Сынып картасы", "кімге не қиын")}${T("early-warning.html", "🚨", "Назар аудару", "кімге көмек керек")}${T("account.html", "🔑", "Кабинет", "топтар, логин карталары")}</div>
     <h2>Қызықтыру</h2><div class="tgrid">${T("trophies.html", "🏆", "Кубоктар", "сынып сөресі")}${T("class-goal.html", "🌡", "Ортақ мақсат", "термометр")}${T("teams.html", "👥", "Командалар", "теңдестірілген")}${T("class-settings.html", "⚙️", "Баптаулар", "сыйлықтар")}${T("certificate.html", "📜", "Сертификат", "басып шығару")}</div>
     <h2>Мазмұн</h2><div class="tgrid">${T("studio.html", "🛠", "Контент студиясы", "дағдыларды өңдеу")}</div>`;
   bindAutoHw(index);
@@ -652,7 +658,7 @@ const weekMins = () => { const m = store.get("sanzhol.secs", {}); let t = 0; for
 const minTarget = () => store.get("sanzhol.minTarget", 45);
 function minBox() {
   const w = weekMins(), t = minTarget(), pc = Math.min(100, Math.round((100 * w) / t));
-  return `<div class="questbox" style="background:#f3fbf5;border-color:#b8e0c4"><div class="xpl"><b>⏱ Осы аптадағы жаттығу</b><span>${w} / ${t} мин</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${w >= t ? "🎉 Апталық мақсат орындалды!" : "Күніне 10–15 минут жеткілікті."}</small></div>`;
+  return `<div class="questbox"><div class="xpl"><b>⏱ Осы аптадағы жаттығу</b><span>${w} / ${t} мин</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${w >= t ? "🎉 Апталық мақсат орындалды!" : "Күніне 10–15 минут жеткілікті."}</small></div>`;
 }
 const hwDefs = () => store.get("sanzhol.hwdefs", {}), hwProg = () => store.get("sanzhol.hw", {});
 function hwDone(def, sid) { const c = (hwProg()[def.id] || {})[sid] || 0; return def.m === "m" ? !!(progress[sid] || {}).mastered : c >= def.n; }
@@ -734,13 +740,13 @@ function wgCheck() { // called after every answer / review; gives the reward onc
   toast(`🎯 <b>Апталық мақсат орындалды!</b> +${40 + bonus} XP ${st}${run >= 2 ? `<br>🔥 ${run} апта қатарынан!` : ""}`);
 }
 function wgBox() {
-  const b = homeTop(); if (!b || document.getElementById("wgbox")) return;
-  let pick = false; const box = document.createElement("div"); box.id = "wgbox"; b.insertAdjacentElement("afterend", box);
+  const b = document.getElementById("wgslot"); if (!b || document.getElementById("wgbox")) return;
+  let pick = false; const box = document.createElement("div"); box.id = "wgbox"; b.appendChild(box);
   const draw = () => {
     const g = wgState();
-    if (!g || pick) { box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Осы аптаның мақсаты</b></div><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div style="margin:4px 0">${v.icon} ${v.name}: ${v.opts.map((n) => `<button class="btn alt" style="display:inline-block;width:auto;min-width:52px;padding:4px 14px;margin:2px 4px;font-size:16px" data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</div>`; }
+    if (!g || pick) { box.innerHTML = `<details class="questbox wgpick"${pick ? " open" : ""}><summary>🎯 Осы аптаға мақсат таңда</summary><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div class="wgr"><span>${v.name}</span>${v.opts.map((n) => `<button data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</details>`; }
     else { const T = WG_TYPES[g.t], pr = Math.min(wgProgress(g), g.n), pc = Math.round((100 * pr) / g.n), run = wgStreak(g);
-      box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Апталық мақсат: ${T.icon} ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="btn alt" style="display:inline-block;width:auto;padding:2px 10px;margin:4px 0 0;font-size:13px" data-wgx="1">өзгерту</button>`}</div>`; }
+      box.innerHTML = `<div class="questbox"><div class="xpl"><b>🎯 Апталық мақсат: ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="lnk" data-wgx="1">өзгерту</button>`}</div>`; }
     box.querySelectorAll("[data-wg]").forEach((x) => (x.onclick = () => { const [t, n] = x.dataset.wg.split(":"); wgSet(t, +n); pick = false; draw(); }));
     box.querySelectorAll("[data-wgx]").forEach((x) => (x.onclick = () => { pick = true; draw(); }));
   };
@@ -759,7 +765,7 @@ function xpBar() {
   const L = lvlOf(stats.xp), lo = 50 * (L - 1) * (L - 1), hi = 50 * L * L, pc = Math.round((100 * (stats.xp - lo)) / (hi - lo));
   const g = goalN(), d = Math.min(dailyN(), g), C = 2 * Math.PI * 26, off = C * (1 - d / g);
   return `<div class="xpbox"><div class="avt">${AVATARS[Math.min(L, 10) - 1]}</div><div style="flex:1;min-width:0"><div class="xpl"><b>${L}-деңгей · ${esc(rankOf(L))}</b><span>${stats.xp} XP</span></div><div class="mini"><i style="width:${pc}%"></i></div><small>Келесі деңгейге ${hi - stats.xp} XP қалды</small></div>
-    ${cfg().goal === false ? "" : `<div class="ring" title="Бүгінгі мақсат"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#f0e2b0" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${d >= g ? "#27ae60" : "#f39c12"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg><b>${d}/${g}</b></div>`}</div>`;
+    ${cfg().goal === false ? "" : `<div class="ring" title="Бүгінгі мақсат"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#f0e2b0" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${d >= g ? "#2fa35b" : "#f39c12"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg><b>${d}/${g}</b></div>`}</div>`;
 }
 const BADGES = [
   { id: "first", icon: "🌱", name: "Бірінші қадам", how: "Бірінші дұрыс жауап бер", ok: () => stats.right >= 1 },
@@ -843,7 +849,7 @@ function mePage(index) {
   const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   document.getElementById("mkrep").onclick = async () => {
     const n = document.getElementById("pn").value.trim(), g = document.getElementById("pg").value.trim(), out = document.getElementById("repout");
-    if (!n) { out.innerHTML = '<p class="sub" style="color:#c0392b">Алдымен аты-жөнінді жаз.</p>'; return; }
+    if (!n) { out.innerHTML = '<p class="sub" style="color:#b3261e">Алдымен аты-жөнінді жаз.</p>'; return; }
     store.set("sanzhol.profile", { n, g });
     const rep = buildReport(n, g);
     const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(rep))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
@@ -894,7 +900,9 @@ async function nextCard(index) {
   for (const [id, p] of Object.entries(progress)) if ((p.last || 0) > lastT) { lastT = p.last; lastId = id; }
   const ch = lastId ? P.find((c) => c.skills.some((x) => x.id === lastId)) : null;
   const nx = ch && nextIn(ch);
-  box.innerHTML = nx
+  box.innerHTML = nx && document.getElementById("smartcard")
+    ? `<a class="card next1" href="#/skill/${nx.id}"><b>▶ Жалғастыр: ${esc(nx.title)}</b><span>${code(nx.id)} · ${esc(ch.chap.title)}</span></a>`
+    : nx
     ? `<a class="hero2" href="#/skill/${nx.id}"><small>Жалғастыр</small><b>${code(nx.id)} ${esc(nx.title)}</b><span>${esc(ch.chap.title)}</span><i>Бастау →</i></a>`
     : `<a class="hero2" href="#/placement"><small>Бастайық!</small><b>Деңгейіңді анықта</b><span>Қысқа тест: қай тараудан бастау керек</span><i>Бастау →</i></a>`;
 }
@@ -933,7 +941,7 @@ async function placementPage(index, pre) {
   const P = await pathData(index), pl = placement(), want = pre ? decodeURIComponent(pre).split(",") : [];
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 Деңгейімді анықтау</h1><p class="sub">Әр таңдалған тараудан 3–5 сұрақ. Дұрыс жауап берсең, келесі сұрақ қиындайды, қате болса — жеңілдейді. Соңында әр тараудағы деңгейің мен жаттығуды қайдан бастау керек екені көрсетіледі.</p>` +
     [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => `<label class="plrow"><input type="checkbox" value="${c.chap.id}"${want.includes(c.chap.id) ? " checked" : ""}> <span>${esc(c.chap.title)}</span>${pl[c.chap.id] ? `<small>деңгей: ${pl[c.chap.id].level}/5</small>` : ""}</label>`).join("")).join("") +
-    `<button class="btn" id="plgo">Бастау</button><p class="sub" id="plmsg" style="color:#c0392b"></p>`;
+    `<button class="btn" id="plgo">Бастау</button><p class="sub" id="plmsg" style="color:#b3261e"></p>`;
   document.getElementById("plgo").onclick = () => {
     const ids = [...app.querySelectorAll("input:checked")].map((x) => x.value);
     if (!ids.length) { document.getElementById("plmsg").textContent = "Кемінде бір тарауды белгіле (5–6 тарау жеткілікті)."; return; }
@@ -1089,7 +1097,7 @@ const smToday = () => store.get("sanzhol.smart", {})[dayKey()];
 function smartCard(index) { // shown when there is something to build the set from
   if (!Object.values(progress).some((p) => p.last) && !smHomework(index).length) return "";
   const t = smToday();
-  return `<a class="hero2" id="smartcard" href="#/smart" style="background:linear-gradient(135deg,#2fa35b,#1d7a41);box-shadow:0 6px 0 #1d7a41"><small>${t ? "✅ Бүгін орындалды" : "Бүгінгі жаттығу"}</small><b>✨ 10 минут — саған арналған</b><span>${t ? "Тағы бір жиынтық жасаймыз ба?" : "Үй тапсырмасы, қайталау, әлсіз жерің және жаңа дағды — бәрі бірге"}</span><i style="color:#1d7a41">${t ? "Тағы бастау" : "Бастау"} →</i></a>`;
+  return `<a class="hero2" id="smartcard" href="#/smart"><small>${t ? "✅ Бүгін орындалды" : "Бүгінгі жаттығу"}</small><b>✨ 10 минут — саған арналған</b><span>${t ? "Тағы бір жиынтық жасаймыз ба?" : "Үй тапсырмасы, қайталау, әлсіз жерің және жаңа дағды — бәрі бірге"}</span><i>${t ? "Тағы бастау" : "Бастау"} →</i></a>`;
 }
 async function smartPage(index) {
   app.innerHTML = '<p class="sub">Саған жаттығу жинап жатырмыз…</p>';

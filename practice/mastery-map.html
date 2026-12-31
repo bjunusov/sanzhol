@@ -8,17 +8,17 @@
 <style>
   main{max-width:1000px;margin:0 auto;padding:16px}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
-  .row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #dfe6ee;border-radius:10px;max-width:100%}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
-  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  .scroll{overflow:auto;border:1px solid #dfe6ee;border-radius:14px;background:#fff;margin:8px 0}
   table.t{border-collapse:collapse;font-size:13px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:5px 7px;text-align:center}table.t td.n{text-align:left;white-space:nowrap;cursor:pointer;color:#1f5fb8;font-weight:700}table.t th{background:#f4f8fd}
   .c0{background:#fff;color:#b7c2ce}.c1{background:#f7c9c5}.c2{background:#fff2b3}.c3{background:#a9dfb5}
   .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1px solid #cfd8e3}
-  .chap{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 12px;margin:8px 0}.chap h3{margin:0 0 6px;font-size:16px}
+  .chap{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:10px 12px;margin:8px 0}.chap h3{margin:0 0 6px;font-size:16px}
   .tiles{display:flex;flex-wrap:wrap;gap:6px}
   .tile{border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.25;min-width:120px;max-width:230px;border:2px solid transparent;text-decoration:none;color:#1d2733}
-  .tile b{display:block;font-size:12px}.tile small{color:#4a5b6c}.tile.w{border-color:#c0392b;box-shadow:0 0 0 2px #fbd5d1}
-  .kp{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.kp div{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;text-align:center}.kp b{font-size:22px;display:block}.kp span{font-size:12px;color:#5b6b7c}
+  .tile b{display:block;font-size:12px}.tile small{color:#4a5b6c}.tile.w{border-color:#b3261e;box-shadow:0 0 0 2px #fbd5d1}
+  .kp{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.kp div{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:8px 14px;text-align:center}.kp b{font-size:22px;display:block}.kp span{font-size:12px;color:#5b6b7c}
   .btn3{font:inherit;font-weight:700;font-size:14px;padding:7px 12px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
 </style>
 </head>
@@ -94,7 +94,7 @@ function student() {
   const strong = all.filter((x) => x[1] >= 70).length, mid = all.filter((x) => x[1] >= 40 && x[1] < 70).length, low = all.filter((x) => x[1] < 40).length;
   const chs = Object.keys(byCh).sort((a, b) => (CHORDER.indexOf(a) + 1 || 999) - (CHORDER.indexOf(b) + 1 || 999));
   $("out").innerHTML = `<h2 style="margin:6px 0">${esc(nm(s))} <small class="sub">${esc(s.group)} · ${s.tests} тест</small></h2>
-    <div class="kp"><div><b style="color:#1d6b3a">${strong}</b><span>білетін (70%+)</span></div><div><b style="color:#b07d00">${mid}</b><span>орташа</span></div><div><b style="color:#a5281f">${low}</b><span>әлсіз (&lt;40%)</span></div><div><b>${all.length}</b><span>тексерілген дағды</span></div></div>
+    <div class="kp"><div><b style="color:#1d6b3a">${strong}</b><span>білетін (70%+)</span></div><div><b style="color:#b07d00">${mid}</b><span>орташа</span></div><div><b style="color:#b3261e">${low}</b><span>әлсіз (&lt;40%)</span></div><div><b>${all.length}</b><span>тексерілген дағды</span></div></div>
     ${weak.length ? `<div class="note">🔴 <b>Ең әлсіз ${weak.length}:</b> ${weak.map((x) => `${code(x[0])} ${x[1]}%`).join(" · ")} <button class="btn3" id="hw" style="margin-left:8px">📚 Үй тапсырмасына</button></div>` : '<div class="note">✅ Әлсіз дағды жоқ.</div>'}
     <div class="leg"><span><i class="c1"></i>0–39%</span><span><i class="c2"></i>40–69%</span><span><i class="c3"></i>70–100%</span><span>қызыл жиек — ең әлсіз 5</span></div>
     ${chs.map((c) => { const v = byCh[c], t = v.reduce((a, x) => [a[0] + x[2][0], a[1] + x[2][1]], [0, 0]); return `<div class="chap"><h3>${esc(CHN[c] || "Басқа")} <small class="sub">${pc(t)}%</small></h3><div class="tiles">${v.sort((a, b) => a[1] - b[1]).map(([sid, p, c2]) => `<a class="tile ${cls(p)}${ws.has(sid) ? " w" : ""}" href="index.html#/skill/${esc(sid)}" target="_blank"><b>${code(sid)} · ${p}%</b>${skn(sid)}<br><small>${c2[0]}/${c2[1]} дұрыс</small></a>`).join("")}</div></div>`; }).join("")}`;

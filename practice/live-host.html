@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  details{background:#fff;border:2px solid #dfe6ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
   summary{cursor:pointer;font-weight:700}
   .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
   .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
@@ -30,7 +30,7 @@
   .tm{font-size:clamp(30px,6vh,60px);font-weight:900;color:#ffe066}
   .lbw{max-width:620px;margin:10px auto;text-align:left}.lbw div{display:flex;justify-content:space-between;background:#2b3160;border-radius:12px;padding:10px 18px;margin:6px 0;font-size:clamp(18px,3.4vh,32px);font-weight:700}
   .hb{font:inherit;font-size:20px;font-weight:800;padding:12px 26px;border-radius:12px;border:0;background:#2fa35b;color:#fff;cursor:pointer;margin:12px 6px 0}.hb.gray{background:#4a5190}
-.gfig{background:#fff;color:#1d2b3a;border-radius:16px;padding:8px 14px;margin:8px auto;width:fit-content;max-width:min(96%,560px)}.gfig .fig{margin:0}.gfig svg{max-height:34vh;width:auto}
+.gfig{background:#fff;color:#1d2733;border-radius:16px;padding:8px 14px;margin:8px auto;width:fit-content;max-width:min(96%,560px)}.gfig .fig{margin:0}.gfig svg{max-height:34vh;width:auto}
 </style>
 </head>
 <body>
@@ -42,11 +42,11 @@
     <p class="sub">Сұрақтар проекторда, оқушылар телефонынан PIN арқылы кіріп жауап береді. Ұпай жылдамдыққа байланысты.</p>
     <div class="row"><label>Сұрақ саны <select id="bn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
       <label>Уақыт (сек) <select id="bs"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></label></div>
-    <div id="tk" class="row" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px"></div>
+    <div id="tk" class="row" style="background:#fff;border:2px solid #dfe6ee;border-radius:14px;padding:10px 14px"></div>
     <div class="row"><label>Топ / сынып <input type="text" id="grp" list="grl" placeholder="мыс. 7А" style="width:120px"></label><datalist id="grl"></datalist></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
     <div class="row"><button class="dbtn solid" id="make">▶ Бөлме ашу</button><span id="count" class="sub"></span></div>
-    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <p id="msg" class="sub" style="color:#b3261e"></p>
   </section>
 </main>
 <div id="room"></div>
@@ -106,7 +106,7 @@ async function tkBox(onOk) {
   const el = document.getElementById("tk"); if (!el) return;
   const k = LiveAPI.tkey();
   if (k) { try { if (await LiveAPI.check(k)) { el.innerHTML = `🔑 Мұғалім коды қосулы. <button class="dbtn" id="tkshow" type="button">Кодты көрсету</button> <span id="tkv" class="sub"></span>`; document.getElementById("tkshow").onclick = () => (document.getElementById("tkv").textContent = k); onOk && onOk(); return; } } catch (e) { el.textContent = "Желі қатесі, қайта жүктеңіз."; return; } }
-  el.innerHTML = `🔑 Нәтижелерді сақтау үшін мұғалім коды керек. <button class="dbtn solid" id="tknew" type="button">Код жасау (бірінші рет)</button> <span class="sub">немесе бар кодты енгізіңіз:</span> <input type="text" id="tkin" placeholder="код" style="width:190px"> <button class="dbtn" id="tkset" type="button">OK</button> <span id="tkm" class="sub" style="color:#c0392b"></span>`;
+  el.innerHTML = `🔑 Нәтижелерді сақтау үшін мұғалім коды керек. <button class="dbtn solid" id="tknew" type="button">Код жасау (бірінші рет)</button> <span class="sub">немесе бар кодты енгізіңіз:</span> <input type="text" id="tkin" placeholder="код" style="width:190px"> <button class="dbtn" id="tkset" type="button">OK</button> <span id="tkm" class="sub" style="color:#b3261e"></span>`;
   document.getElementById("tknew").onclick = async () => {
     const nk = "sz" + crypto.randomUUID().replace(/-/g, "");
     try { const r = await LiveAPI.claim(nk); if (r === "new") { LiveAPI.setTkey(nk); alert("Мұғалім коды жасалды. Оны міндетті түрде жазып алыңыз (басқа компьютерде керек болады):\n\n" + nk); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код бұрын жасалған — оны енгізіңіз."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; }
