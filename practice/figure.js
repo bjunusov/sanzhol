@@ -165,7 +165,7 @@
     const check = (p) => (p[0] >= x0 - 1e-9 && p[0] <= x1 + 1e-9 && p[1] >= y0 - 1e-9 && p[1] <= y1 + 1e-9 ? p : bad("plane: point (" + p + ") is outside the grid"));
     const P = (p) => [X(p[0]), Y(p[1])];
     const ax = X(Math.min(Math.max(0, x0), x1)), ay = Y(Math.min(Math.max(0, y0), y1));
-    let b = "";
+    let b = "", nums = ""; // nums: x-axis numbers, drawn over the curves so that no number is crossed out
     if (f.grid !== false) {
       for (let i = 0; i <= Math.round(nx); i++) b += line(L + i * c, T, L + i * c, T + ph, "grid");
       for (let j = 0; j <= Math.round(ny); j++) b += line(L, T + j * c, L + pw, T + j * c, "grid");
@@ -174,7 +174,7 @@
     b += label(L + pw + 22, ay - 11, f.xName || "x", "name", "end") + label(ax + 9, T - 12, f.yName || "y", "name", "start");
     const kx = Math.max(1, Math.ceil((Math.max(textW(show(x0)), textW(show(x1))) + 3) / c)), ky = Math.max(1, Math.ceil(16 / c));
     const zero = x0 <= 0 && x1 >= 0 && y0 <= 0 && y1 >= 0;
-    for (let i = 0; i <= Math.round(nx); i++) { const v = clean(x0 + i * sx); if (Math.round(v / sx) % kx === 0 && !(zero && v === 0)) b += line(X(v), ay - 3, X(v), ay + 3, "ax thin") + label(X(v), ay + 12, show(v), "num"); }
+    for (let i = 0; i <= Math.round(nx); i++) { const v = clean(x0 + i * sx); if (Math.round(v / sx) % kx === 0 && !(zero && v === 0)) b += line(X(v), ay - 3, X(v), ay + 3, "ax thin"), nums += label(X(v), ay + 12, show(v), "num"); }
     for (let j = 0; j <= Math.round(ny); j++) { const v = clean(y0 + j * sy); if (Math.round(v / sy) % ky === 0 && !(zero && v === 0)) b += line(ax - 3, Y(v), ax + 3, Y(v), "ax thin") + label(ax - 6, Y(v), show(v), "num", "end"); }
     if (zero) b += label(ax - 6, ay + 12, "0", "num");
     let inner = "", top = "";
@@ -215,7 +215,7 @@
       const [px, py] = P(check([p.x, p.y])), left = p.label && px + 8 + textW(p.label) > W;
       top += dot(px, py, p.open) + (p.label ? label(px + (left ? -7 : 7), py - 11, p.label, "name", left ? "end" : "start") : "");
     }
-    return { w: W, h: H, body: b + inner + top };
+    return { w: W, h: H, body: b + inner + nums + top };
   }
 
   function shape(f) {
