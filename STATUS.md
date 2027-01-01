@@ -541,3 +541,4 @@ deeper version to replace the old one on the site. The old version is kept in `p
 - Divisibility, powers, scale ("sortirovka bolingishtik dareje"): sorted into 124 skills against 121 built, teacher chose to keep the old skills (not built).
 - Geometry ("geo"): already fine (218 skills), so not re-sorted; the 54 missing picture skills were built instead.
 - Joint work ("jumis"): only the 8 crowded skills (162 questions) were split, into 21 (13 new; the simplest part keeps the old code); 11 questions moved to better fitting skills (AS10.1, AS09.1, AS09.2, AS07.3, AS06.1); as07-1 and as21-1 narrowed so they do not repeat others. No correct option in the source: BJ1-P01-Q07 (2/3 day), BJ3-P13-Q26 (20 days). Kazakh needs a native check.
+- Sets, coordinates, mean ("jiin koordinata"): already fine-grained (122 skills from 438 questions), so the sorting was kept and the 16 missing picture skills plus `ag61-1` were built; topic complete 123 / 123.
