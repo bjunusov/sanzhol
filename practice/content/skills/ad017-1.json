@@ -1,0 +1,1945 @@
+{
+ "id": "ad017-1",
+ "title": "Диаграмма бойынша деңгейді бөлшекпен жазу",
+ "source": "AD017.1 (Диаграмма бойынша деңгейді бөлшекпен жазу)",
+ "params": {
+  "z": {
+   "int": [
+    1,
+    99991
+   ]
+  },
+  "n": {
+   "pick": [
+    5,
+    6,
+    8,
+    9,
+    10,
+    12
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "ob": {
+   "pick": [
+    {
+     "t": "Телефон батареясының заряды",
+     "q": "Батареяның қандай бөлігі зарядталған?"
+    },
+    {
+     "t": "Ноутбук батареясының заряды",
+     "q": "Батареяның қандай бөлігі зарядталған?"
+    },
+    {
+     "t": "Файлдың жүктелу барысы",
+     "q": "Файлдың қандай бөлігі жүктелді?"
+    },
+    {
+     "t": "Ыдыстағы судың деңгейі",
+     "q": "Ыдыстың қандай бөлігіне су құйылған?"
+    }
+   ]
+  },
+  "sn": {
+   "int": [
+    5,
+    12
+   ]
+  },
+  "sk": {
+   "int": [
+    1,
+    11
+   ]
+  },
+  "so": {
+   "pick": [
+    {
+     "t": "Дөңгелек диаграммада гүлзардың гүл егілген бөлігі боялған.",
+     "q": "Гүлзардың қандай бөлігіне гүл егілмеген?"
+    },
+    {
+     "t": "Дөңгелек диаграммада үй тапсырмасының орындалған бөлігі боялған.",
+     "q": "Тапсырманың қандай бөлігі әлі орындалмаған?"
+    },
+    {
+     "t": "Дөңгелек диаграммада кітаптың оқылған бөлігі боялған.",
+     "q": "Кітаптың қандай бөлігі әлі оқылмаған?"
+    },
+    {
+     "t": "Дөңгелек диаграммада бюджеттің жұмсалған бөлігі боялған.",
+     "q": "Бюджеттің қандай бөлігі қалды?"
+    }
+   ]
+  },
+  "gr": {
+   "int": [
+    3,
+    5
+   ]
+  },
+  "gc": {
+   "int": [
+    4,
+    7
+   ]
+  },
+  "gm": {
+   "int": [
+    4,
+    18
+   ]
+  },
+  "jW": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "jn": {
+   "int": [
+    3,
+    6
+   ]
+  },
+  "jk": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "jo": {
+   "pick": [
+    {
+     "a": "Бірдей құтыларға шырын құйылған.",
+     "b": "шырын",
+     "c": "құты"
+    },
+    {
+     "a": "Бірдей банкаларға бал құйылған.",
+     "b": "бал",
+     "c": "банка"
+    },
+    {
+     "a": "Бірдей шелектерге су құйылған.",
+     "b": "су",
+     "c": "шелек"
+    }
+   ]
+  },
+  "bs": {
+   "pick": [
+    5,
+    10,
+    20
+   ]
+  },
+  "bt": {
+   "int": [
+    5,
+    10
+   ]
+  },
+  "bk": {
+   "int": [
+    1,
+    9
+   ]
+  },
+  "bo": {
+   "pick": [
+    {
+     "a": "бактың",
+     "n": "Бактың",
+     "s": "жанармай",
+     "y": "л"
+    },
+    {
+     "a": "цистернаның",
+     "n": "Цистернаның",
+     "s": "су",
+     "y": "м³"
+    },
+    {
+     "a": "бассейннің",
+     "n": "Бассейннің",
+     "s": "су",
+     "y": "м³"
+    }
+   ]
+  },
+  "tg": {
+   "pick": [
+    {
+     "p": 1,
+     "q": 2,
+     "m": 3
+    },
+    {
+     "p": 1,
+     "q": 2,
+     "m": 4
+    },
+    {
+     "p": 1,
+     "q": 3,
+     "m": 2
+    },
+    {
+     "p": 2,
+     "q": 3,
+     "m": 2
+    },
+    {
+     "p": 1,
+     "q": 4,
+     "m": 2
+    },
+    {
+     "p": 3,
+     "q": 4,
+     "m": 2
+    }
+   ]
+  }
+ },
+ "where": [
+  "k<n",
+  "n!==2*k",
+  "sk<sn",
+  "sn!==2*sk",
+  "gm<gr*gc&&2*gm!==gr*gc",
+  "gm<=18",
+  "gr*gc<=30",
+  "jk<jn",
+  "bk<bt&&2*bk!==bt"
+ ],
+ "derive": {
+  "bat": "((n,d,W)=>{const f=((n,d)=>{const g=((a,b)=>{while(b)[a,b]=[b,a%b];return a})(n,d);return '('+n/g+'/'+d/g+')'}),o=[f(n,d)],h=[];for(const [a,b,m] of W){if(o.length>3)break;if(!(a>0&&b>0&&a<b))continue;const s=f(a,b);if(!o.includes(s)){o.push(s);h.push(m)}}return {o,h}})(k,n,[[n-k,n,'Бұл — бос тұрған бөлігі. Боялған бөліктерді санаңыз.'],[k,n-k,'Бөлімге боялмағандарды емес, барлық бөлікті жазыңыз.'],[n-k,k,'Боялған бөлікті барлық бөлікпен салыстырыңыз.'],[k+1,n,'Боялған бөліктердің санын қайта тексеріңіз.'],[k,n+1,'Барлық бөліктердің санын қайта тексеріңіз.'],[k-1,n,'Боялған бөліктердің санын қайта тексеріңіз.']])",
+  "bw": "((n,d)=>{const g=((a,b)=>{while(b)[a,b]=[b,a%b];return a})(n,d);return '('+n/g+'/'+d/g+')'})(k,n)",
+  "bg": "((a,b)=>{while(b)[a,b]=[b,a%b];return a})(k,n)",
+  "be": "bg>1?' Қысқартамыз: ({k}/{n}) = '.replace('{k}',k).replace('{n}',n)+bw+'.':''",
+  "su": "sn-sk",
+  "sg": "((a,b)=>{while(b)[a,b]=[b,a%b];return a})(su,sn)",
+  "sp": "su/sg",
+  "sq": "sn/sg",
+  "se": "sg>1?' = ('+sp+'/'+sq+')':''",
+  "N": "gr*gc",
+  "cells": "((z,gr,gc,gm)=>{const R=(s=>{let x=(s*48271+11)%2147483647;return n=>{x=(x*48271+7)%2147483647;return Math.floor(x/2147483647*n)}})(z),A=[];for(let i=0;i<gr;i++)for(let j=0;j<gc;j++)A.push([j,i]);const o=[];while(o.length<gm)o.push(A.splice(R(A.length),1)[0]);return o})(z,gr,gc,gm)",
+  "grd": "((n,d,W)=>{const f=((n,d)=>{const g=((a,b)=>{while(b)[a,b]=[b,a%b];return a})(n,d);return '('+n/g+'/'+d/g+')'}),o=[f(n,d)],h=[];for(const [a,b,m] of W){if(o.length>3)break;if(!(a>0&&b>0&&a<b))continue;const s=f(a,b);if(!o.includes(s)){o.push(s);h.push(m)}}return {o,h}})(gm,N,[[N-gm,N,'Бұл — боялмаған бөлігі. Сұрақта боялған бөлігі керек.'],[gm,N-gm,'Бөлімге боялмаған шаршыларды емес, барлық шаршыны жазыңыз.'],[N-gm,gm,'Боялған шаршыларды барлық шаршымен салыстырыңыз.'],[gm+1,N,'Боялған шаршыларды қайта санаңыз.'],[gm-1,N,'Боялған шаршыларды қайта санаңыз.'],[gm,N+gr,'Барлық шаршының санын қайта тексеріңіз: қатарын бағанына көбейтіңіз.']])",
+  "gw": "((n,d)=>{const g=((a,b)=>{while(b)[a,b]=[b,a%b];return a})(n,d);return '('+n/g+'/'+d/g+')'})(gm,N)",
+  "gg": "((a,b)=>{while(b)[a,b]=[b,a%b];return a})(gm,N)",
+  "ge": "gg>1?'Қысқартамыз: ('+gm+'/'+N+') = '+gw+'.':'Бұл бөлшек қысқармайды.'",
+  "jg": "((a,b)=>{while(b)[a,b]=[b,a%b];return a})(jk,jn)",
+  "jp": "jk/jg",
+  "jq": "jn/jg",
+  "je": "jg>1?' = ('+jp+'/'+jq+')':''",
+  "jt": "jW*jn+jk",
+  "ja": "jn*(jW+1)",
+  "cap": "bs*bt",
+  "now": "bs*bk",
+  "bar": "((n,d,W)=>{const f=((n,d)=>{const g=((a,b)=>{while(b)[a,b]=[b,a%b];return a})(n,d);return '('+n/g+'/'+d/g+')'}),o=[f(n,d)],h=[];for(const [a,b,m] of W){if(o.length>3)break;if(!(a>0&&b>0&&a<b))continue;const s=f(a,b);if(!o.includes(s)){o.push(s);h.push(m)}}return {o,h}})(bk,bt,[[bt-bk,bt,'Бұл — бос бөлігі. Қазір бар мөлшерін толық сыйымдылыққа бөліңіз.'],[bk,bt-bk,'Бөлімге бос бөлігін емес, толық сыйымдылықты жазыңыз.'],[bk,bt+bk,'Екі бағанды қоспаңыз: бөлімге толық сыйымдылық жазылады.'],[bk+1,bt,'Бағанның биіктігін шкаладан қайта қараңыз.'],[bk-1,bt,'Бағанның биіктігін шкаладан қайта қараңыз.'],[bk,bt+1,'Толық бағанның биіктігін шкаладан қайта қараңыз.']])",
+  "rw": "((n,d)=>{const g=((a,b)=>{while(b)[a,b]=[b,a%b];return a})(n,d);return '('+n/g+'/'+d/g+')'})(bk,bt)",
+  "ves": "((z,tg)=>{const R=(s=>{let x=(s*48271+11)%2147483647;return n=>{x=(x*48271+7)%2147483647;return Math.floor(x/2147483647*n)}})(z*7+3),p=tg.p,q=tg.q,m=tg.m,A=[[p*m,q*m]],C=[];for(let n=3;n<=8;n++)for(let k=1;k<n;k++)if(k*q!==n*p)C.push([k,n]);const own=C.filter(c=>c[1]===q*m),al=C.filter(c=>c[0]===p*m||c[0]===p),any=C;const add=L=>{for(let t=0;t<60;t++){const c=L[R(L.length)];if(c&&!A.some(x=>x[0]*c[1]===x[1]*c[0])){A.push(c);return}}};add(own);add(al);while(A.length<4)add(any);const s=A.map((x,i)=>[R(1e6),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return {j:s.map(i=>({k:A[i][0],n:A[i][1]})),i:s.indexOf(0)}})(z,tg)",
+  "vl": "['А','Б','В','Г']",
+  "va": "vl[ves.i]",
+  "vk": "ves.j[ves.i].k",
+  "vn": "ves.j[ves.i].n",
+  "vh": "ves.j.map(c=>'Бұл ыдыстың '+c.n+' бөлігінің '+c.k+' бөлігі толған. Осы бөлшекті берілген бөлшекпен салыстырыңыз.')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{ob.t} суретте боялып көрсетілген. {ob.q}",
+   "options": [
+    "{bat.o.0}",
+    "{bat.o.1}",
+    "{bat.o.2}",
+    "{bat.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{bat.h.0}",
+    "{bat.h.1}",
+    "{bat.h.2}"
+   ],
+   "explain": "Барлығы {n} тең бөлік бар, оның {k} бөлігі боялған. Бөлшек: ({k}/{n}).{be}",
+   "figure": {
+    "type": "shape",
+    "alt": "Тең бөліктерге бөлінген жолақ",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "12*k/n",
+        0
+       ],
+       [
+        "12*k/n",
+        3
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        12,
+        0
+       ],
+       [
+        12,
+        3
+       ],
+       [
+        0,
+        3
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(1,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(1,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(2,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(2,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(3,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(3,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(4,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(4,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(5,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(5,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(6,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(6,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(7,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(7,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(8,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(8,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(9,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(9,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(10,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(10,n-1)/n",
+       3
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "12*Math.min(11,n-1)/n",
+       0
+      ],
+      "to": [
+       "12*Math.min(11,n-1)/n",
+       3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "{so.t} {so.q} Жауабын қысқармайтын бөлшекпен жазыңыз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "sp"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "sq"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "sk/((a,b)=>{while(b)[a,b]=[b,a%b];return a})(sk,sn)",
+     "msg": "Бұл — боялған бөлігі. Сұрақта боялмаған бөлігі керек."
+    },
+    {
+     "field": 1,
+     "answer": "sk",
+     "msg": "Бөлімге барлық тең бөліктің саны жазылады."
+    }
+   ],
+   "explain": "Дөңгелек {sn} тең бөлікке бөлінген, {sk} бөлігі боялған. Боялмағаны: {sn} − {sk} = {su}. Бөлшек: ({su}/{sn}){se}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Тең бөліктерге бөлінген дөңгелек",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5,
+      "from": "90-360*sk/sn",
+      "to": 90
+     },
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(0,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(1,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(2,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(3,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(4,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(5,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(6,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(7,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(8,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(9,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(10,sn-1)/sn",
+      "length": 5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(11,sn-1)/sn",
+      "length": 5
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Еден бірдей шаршы тақталардан құралған, түсті тақталар боялып көрсетілген. Түсті тақталар барлық тақталардың қандай бөлігін құрайды?",
+   "options": [
+    "{grd.o.0}",
+    "{grd.o.1}",
+    "{grd.o.2}",
+    "{grd.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{grd.h.0}",
+    "{grd.h.1}",
+    "{grd.h.2}"
+   ],
+   "explain": "Барлық тақта: {gr} · {gc} = {N}. Түсті тақта: {gm}. Бөлшек: ({gm}/{N}). {ge}",
+   "figure": {
+    "type": "shape",
+    "alt": "Шаршы тақталар",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(0,gm-1)]",
+       "cells[Math.min(0,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(0,gm-1)].map(v=>v+1)",
+       "cells[Math.min(0,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "0<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(1,gm-1)]",
+       "cells[Math.min(1,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(1,gm-1)].map(v=>v+1)",
+       "cells[Math.min(1,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "1<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(2,gm-1)]",
+       "cells[Math.min(2,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(2,gm-1)].map(v=>v+1)",
+       "cells[Math.min(2,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "2<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(3,gm-1)]",
+       "cells[Math.min(3,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(3,gm-1)].map(v=>v+1)",
+       "cells[Math.min(3,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "3<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(4,gm-1)]",
+       "cells[Math.min(4,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(4,gm-1)].map(v=>v+1)",
+       "cells[Math.min(4,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "4<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(5,gm-1)]",
+       "cells[Math.min(5,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(5,gm-1)].map(v=>v+1)",
+       "cells[Math.min(5,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "5<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(6,gm-1)]",
+       "cells[Math.min(6,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(6,gm-1)].map(v=>v+1)",
+       "cells[Math.min(6,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "6<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(7,gm-1)]",
+       "cells[Math.min(7,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(7,gm-1)].map(v=>v+1)",
+       "cells[Math.min(7,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "7<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(8,gm-1)]",
+       "cells[Math.min(8,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(8,gm-1)].map(v=>v+1)",
+       "cells[Math.min(8,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "8<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(9,gm-1)]",
+       "cells[Math.min(9,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(9,gm-1)].map(v=>v+1)",
+       "cells[Math.min(9,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "9<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(10,gm-1)]",
+       "cells[Math.min(10,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(10,gm-1)].map(v=>v+1)",
+       "cells[Math.min(10,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "10<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(11,gm-1)]",
+       "cells[Math.min(11,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(11,gm-1)].map(v=>v+1)",
+       "cells[Math.min(11,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "11<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(12,gm-1)]",
+       "cells[Math.min(12,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(12,gm-1)].map(v=>v+1)",
+       "cells[Math.min(12,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "12<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(13,gm-1)]",
+       "cells[Math.min(13,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(13,gm-1)].map(v=>v+1)",
+       "cells[Math.min(13,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "13<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(14,gm-1)]",
+       "cells[Math.min(14,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(14,gm-1)].map(v=>v+1)",
+       "cells[Math.min(14,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "14<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(15,gm-1)]",
+       "cells[Math.min(15,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(15,gm-1)].map(v=>v+1)",
+       "cells[Math.min(15,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "15<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(16,gm-1)]",
+       "cells[Math.min(16,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(16,gm-1)].map(v=>v+1)",
+       "cells[Math.min(16,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "16<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "cells[Math.min(17,gm-1)]",
+       "cells[Math.min(17,gm-1)].map((v,i)=>i?v:v+1)",
+       "cells[Math.min(17,gm-1)].map(v=>v+1)",
+       "cells[Math.min(17,gm-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "17<gm"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "gc",
+        0
+       ],
+       [
+        "gc",
+        "gr"
+       ],
+       [
+        0,
+        "gr"
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(1,gc-1)",
+       0
+      ],
+      "to": [
+       "Math.min(1,gc-1)",
+       "gr"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(2,gc-1)",
+       0
+      ],
+      "to": [
+       "Math.min(2,gc-1)",
+       "gr"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(3,gc-1)",
+       0
+      ],
+      "to": [
+       "Math.min(3,gc-1)",
+       "gr"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(4,gc-1)",
+       0
+      ],
+      "to": [
+       "Math.min(4,gc-1)",
+       "gr"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(5,gc-1)",
+       0
+      ],
+      "to": [
+       "Math.min(5,gc-1)",
+       "gr"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "Math.min(6,gc-1)",
+       0
+      ],
+      "to": [
+       "Math.min(6,gc-1)",
+       "gr"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "Math.min(1,gr-1)"
+      ],
+      "to": [
+       "gc",
+       "Math.min(1,gr-1)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "Math.min(2,gr-1)"
+      ],
+      "to": [
+       "gc",
+       "Math.min(2,gr-1)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "Math.min(3,gr-1)"
+      ],
+      "to": [
+       "gc",
+       "Math.min(3,gr-1)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "Math.min(4,gr-1)"
+      ],
+      "to": [
+       "gc",
+       "Math.min(4,gr-1)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "{jo.a} Барлығы неше {jo.c} {jo.b} бар? Жауабын аралас санмен жазыңыз (бөлшек бөлігі қысқармайтын болсын).",
+   "fields": [
+    {
+     "label": "Бүтін",
+     "answer": "jW"
+    },
+    {
+     "label": "Алымы",
+     "answer": "jp"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "jq"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "jW+1",
+     "msg": "Соңғы ыдыс толмаған, оны бүтін деп санамаңыз."
+    },
+    {
+     "field": 1,
+     "answer": "jn-jk",
+     "msg": "Соңғы ыдыстың бос емес, толған бөліктерін санаңыз."
+    },
+    {
+     "field": 2,
+     "answer": "ja",
+     "msg": "Бөлімге бір ыдыстағы бөліктердің саны жазылады."
+    }
+   ],
+   "explain": "Толық ыдыс саны: {jW}. Соңғы ыдыс {jn} тең бөлікке бөлінген, {jk} бөлігі толған: ({jk}/{jn}){je}. Барлығы: {jW}({jp}/{jq}).",
+   "figure": {
+    "type": "shape",
+    "alt": "Бірдей ыдыстар",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(0,jW)",
+        0
+       ],
+       [
+        "5*Math.min(0,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(0,jW)+3.6",
+        "0<jW?6:6*jk/jn"
+       ],
+       [
+        "5*Math.min(0,jW)",
+        "0<jW?6:6*jk/jn"
+       ]
+      ],
+      "fill": "0<=jW"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(1,jW)",
+        0
+       ],
+       [
+        "5*Math.min(1,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(1,jW)+3.6",
+        "1<jW?6:6*jk/jn"
+       ],
+       [
+        "5*Math.min(1,jW)",
+        "1<jW?6:6*jk/jn"
+       ]
+      ],
+      "fill": "1<=jW"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(2,jW)",
+        0
+       ],
+       [
+        "5*Math.min(2,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(2,jW)+3.6",
+        "2<jW?6:6*jk/jn"
+       ],
+       [
+        "5*Math.min(2,jW)",
+        "2<jW?6:6*jk/jn"
+       ]
+      ],
+      "fill": "2<=jW"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(3,jW)",
+        0
+       ],
+       [
+        "5*Math.min(3,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(3,jW)+3.6",
+        "3<jW?6:6*jk/jn"
+       ],
+       [
+        "5*Math.min(3,jW)",
+        "3<jW?6:6*jk/jn"
+       ]
+      ],
+      "fill": "3<=jW"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(0,jW)",
+        0
+       ],
+       [
+        "5*Math.min(0,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(0,jW)+3.6",
+        6
+       ],
+       [
+        "5*Math.min(0,jW)",
+        6
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(1,jW)",
+        0
+       ],
+       [
+        "5*Math.min(1,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(1,jW)+3.6",
+        6
+       ],
+       [
+        "5*Math.min(1,jW)",
+        6
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(2,jW)",
+        0
+       ],
+       [
+        "5*Math.min(2,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(2,jW)+3.6",
+        6
+       ],
+       [
+        "5*Math.min(2,jW)",
+        6
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        "5*Math.min(3,jW)",
+        0
+       ],
+       [
+        "5*Math.min(3,jW)+3.6",
+        0
+       ],
+       [
+        "5*Math.min(3,jW)+3.6",
+        6
+       ],
+       [
+        "5*Math.min(3,jW)",
+        6
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(0,jW)",
+       "6*Math.min(1,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(0,jW)+3.6",
+       "6*Math.min(1,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(0,jW)",
+       "6*Math.min(2,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(0,jW)+3.6",
+       "6*Math.min(2,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(0,jW)",
+       "6*Math.min(3,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(0,jW)+3.6",
+       "6*Math.min(3,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(0,jW)",
+       "6*Math.min(4,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(0,jW)+3.6",
+       "6*Math.min(4,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(0,jW)",
+       "6*Math.min(5,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(0,jW)+3.6",
+       "6*Math.min(5,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(1,jW)",
+       "6*Math.min(1,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(1,jW)+3.6",
+       "6*Math.min(1,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(1,jW)",
+       "6*Math.min(2,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(1,jW)+3.6",
+       "6*Math.min(2,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(1,jW)",
+       "6*Math.min(3,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(1,jW)+3.6",
+       "6*Math.min(3,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(1,jW)",
+       "6*Math.min(4,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(1,jW)+3.6",
+       "6*Math.min(4,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(1,jW)",
+       "6*Math.min(5,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(1,jW)+3.6",
+       "6*Math.min(5,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(2,jW)",
+       "6*Math.min(1,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(2,jW)+3.6",
+       "6*Math.min(1,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(2,jW)",
+       "6*Math.min(2,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(2,jW)+3.6",
+       "6*Math.min(2,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(2,jW)",
+       "6*Math.min(3,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(2,jW)+3.6",
+       "6*Math.min(3,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(2,jW)",
+       "6*Math.min(4,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(2,jW)+3.6",
+       "6*Math.min(4,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(2,jW)",
+       "6*Math.min(5,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(2,jW)+3.6",
+       "6*Math.min(5,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(3,jW)",
+       "6*Math.min(1,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(3,jW)+3.6",
+       "6*Math.min(1,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(3,jW)",
+       "6*Math.min(2,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(3,jW)+3.6",
+       "6*Math.min(2,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(3,jW)",
+       "6*Math.min(3,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(3,jW)+3.6",
+       "6*Math.min(3,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(3,jW)",
+       "6*Math.min(4,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(3,jW)+3.6",
+       "6*Math.min(4,jn-1)/jn"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "5*Math.min(3,jW)",
+       "6*Math.min(5,jn-1)/jn"
+      ],
+      "to": [
+       "5*Math.min(3,jW)+3.6",
+       "6*Math.min(5,jn-1)/jn"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Диаграммада {bo.a} толық сыйымдылығы мен ондағы {bo.s} мөлшері көрсетілген. {bo.n} қандай бөлігі толған?",
+   "options": [
+    "{bar.o.0}",
+    "{bar.o.1}",
+    "{bar.o.2}",
+    "{bar.o.3}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "",
+    "{bar.h.0}",
+    "{bar.h.1}",
+    "{bar.h.2}"
+   ],
+   "explain": "Толық сыйымдылық — {cap} {bo.y}, қазір {now} {bo.y} бар. Бөлшек: {now} : {cap} = {rw}.",
+   "figure": {
+    "type": "bar",
+    "alt": "Сыйымдылық пен қазіргі мөлшер",
+    "yName": "{bo.y}",
+    "yStep": "bs",
+    "values": false,
+    "bars": [
+     {
+      "label": "Толық",
+      "value": "cap"
+     },
+     {
+      "label": "Қазір",
+      "value": "now"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Суретте төрт бірдей ыдыс көрсетілген, әрқайсысының шкаласы тең бөліктерге бөлінген. Қай ыдыстың ({tg.p}/{tg.q}) бөлігі толған?",
+   "options": [
+    "А",
+    "Б",
+    "В",
+    "Г"
+   ],
+   "shuffle": false,
+   "answerIndex": "ves.i",
+   "hints": [
+    "{vh.0}",
+    "{vh.1}",
+    "{vh.2}",
+    "{vh.3}"
+   ],
+   "explain": "{va} ыдысында {vn} тең бөліктің {vk} бөлігі толған. ({vk}/{vn}) бөлшегінің алымы мен бөлімін {tg.m} санына бөлсек, ({tg.p}/{tg.q}) шығады.",
+   "figure": {
+    "type": "shape",
+    "alt": "А, Б, В, Г ыдыстары",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        3.4,
+        0
+       ],
+       [
+        3.4,
+        "9*ves.j[0].k/ves.j[0].n"
+       ],
+       [
+        0,
+        "9*ves.j[0].k/ves.j[0].n"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        5,
+        0
+       ],
+       [
+        8.4,
+        0
+       ],
+       [
+        8.4,
+        "9*ves.j[1].k/ves.j[1].n"
+       ],
+       [
+        5,
+        "9*ves.j[1].k/ves.j[1].n"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        10,
+        0
+       ],
+       [
+        13.4,
+        0
+       ],
+       [
+        13.4,
+        "9*ves.j[2].k/ves.j[2].n"
+       ],
+       [
+        10,
+        "9*ves.j[2].k/ves.j[2].n"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        15,
+        0
+       ],
+       [
+        18.4,
+        0
+       ],
+       [
+        18.4,
+        "9*ves.j[3].k/ves.j[3].n"
+       ],
+       [
+        15,
+        "9*ves.j[3].k/ves.j[3].n"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        3.4,
+        0
+       ],
+       [
+        3.4,
+        9
+       ],
+       [
+        0,
+        9
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        5,
+        0
+       ],
+       [
+        8.4,
+        0
+       ],
+       [
+        8.4,
+        9
+       ],
+       [
+        5,
+        9
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        10,
+        0
+       ],
+       [
+        13.4,
+        0
+       ],
+       [
+        13.4,
+        9
+       ],
+       [
+        10,
+        9
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        15,
+        0
+       ],
+       [
+        18.4,
+        0
+       ],
+       [
+        18.4,
+        9
+       ],
+       [
+        15,
+        9
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "9*Math.min(1,ves.j[0].n-1)/ves.j[0].n"
+      ],
+      "to": [
+       1.5,
+       "9*Math.min(1,ves.j[0].n-1)/ves.j[0].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "9*Math.min(2,ves.j[0].n-1)/ves.j[0].n"
+      ],
+      "to": [
+       1.5,
+       "9*Math.min(2,ves.j[0].n-1)/ves.j[0].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "9*Math.min(3,ves.j[0].n-1)/ves.j[0].n"
+      ],
+      "to": [
+       1.5,
+       "9*Math.min(3,ves.j[0].n-1)/ves.j[0].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "9*Math.min(4,ves.j[0].n-1)/ves.j[0].n"
+      ],
+      "to": [
+       1.5,
+       "9*Math.min(4,ves.j[0].n-1)/ves.j[0].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "9*Math.min(5,ves.j[0].n-1)/ves.j[0].n"
+      ],
+      "to": [
+       1.5,
+       "9*Math.min(5,ves.j[0].n-1)/ves.j[0].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "9*Math.min(6,ves.j[0].n-1)/ves.j[0].n"
+      ],
+      "to": [
+       1.5,
+       "9*Math.min(6,ves.j[0].n-1)/ves.j[0].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "9*Math.min(7,ves.j[0].n-1)/ves.j[0].n"
+      ],
+      "to": [
+       1.5,
+       "9*Math.min(7,ves.j[0].n-1)/ves.j[0].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       "9*Math.min(1,ves.j[1].n-1)/ves.j[1].n"
+      ],
+      "to": [
+       6.5,
+       "9*Math.min(1,ves.j[1].n-1)/ves.j[1].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       "9*Math.min(2,ves.j[1].n-1)/ves.j[1].n"
+      ],
+      "to": [
+       6.5,
+       "9*Math.min(2,ves.j[1].n-1)/ves.j[1].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       "9*Math.min(3,ves.j[1].n-1)/ves.j[1].n"
+      ],
+      "to": [
+       6.5,
+       "9*Math.min(3,ves.j[1].n-1)/ves.j[1].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       "9*Math.min(4,ves.j[1].n-1)/ves.j[1].n"
+      ],
+      "to": [
+       6.5,
+       "9*Math.min(4,ves.j[1].n-1)/ves.j[1].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       "9*Math.min(5,ves.j[1].n-1)/ves.j[1].n"
+      ],
+      "to": [
+       6.5,
+       "9*Math.min(5,ves.j[1].n-1)/ves.j[1].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       "9*Math.min(6,ves.j[1].n-1)/ves.j[1].n"
+      ],
+      "to": [
+       6.5,
+       "9*Math.min(6,ves.j[1].n-1)/ves.j[1].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       5,
+       "9*Math.min(7,ves.j[1].n-1)/ves.j[1].n"
+      ],
+      "to": [
+       6.5,
+       "9*Math.min(7,ves.j[1].n-1)/ves.j[1].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       "9*Math.min(1,ves.j[2].n-1)/ves.j[2].n"
+      ],
+      "to": [
+       11.5,
+       "9*Math.min(1,ves.j[2].n-1)/ves.j[2].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       "9*Math.min(2,ves.j[2].n-1)/ves.j[2].n"
+      ],
+      "to": [
+       11.5,
+       "9*Math.min(2,ves.j[2].n-1)/ves.j[2].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       "9*Math.min(3,ves.j[2].n-1)/ves.j[2].n"
+      ],
+      "to": [
+       11.5,
+       "9*Math.min(3,ves.j[2].n-1)/ves.j[2].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       "9*Math.min(4,ves.j[2].n-1)/ves.j[2].n"
+      ],
+      "to": [
+       11.5,
+       "9*Math.min(4,ves.j[2].n-1)/ves.j[2].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       "9*Math.min(5,ves.j[2].n-1)/ves.j[2].n"
+      ],
+      "to": [
+       11.5,
+       "9*Math.min(5,ves.j[2].n-1)/ves.j[2].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       "9*Math.min(6,ves.j[2].n-1)/ves.j[2].n"
+      ],
+      "to": [
+       11.5,
+       "9*Math.min(6,ves.j[2].n-1)/ves.j[2].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       10,
+       "9*Math.min(7,ves.j[2].n-1)/ves.j[2].n"
+      ],
+      "to": [
+       11.5,
+       "9*Math.min(7,ves.j[2].n-1)/ves.j[2].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       15,
+       "9*Math.min(1,ves.j[3].n-1)/ves.j[3].n"
+      ],
+      "to": [
+       16.5,
+       "9*Math.min(1,ves.j[3].n-1)/ves.j[3].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       15,
+       "9*Math.min(2,ves.j[3].n-1)/ves.j[3].n"
+      ],
+      "to": [
+       16.5,
+       "9*Math.min(2,ves.j[3].n-1)/ves.j[3].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       15,
+       "9*Math.min(3,ves.j[3].n-1)/ves.j[3].n"
+      ],
+      "to": [
+       16.5,
+       "9*Math.min(3,ves.j[3].n-1)/ves.j[3].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       15,
+       "9*Math.min(4,ves.j[3].n-1)/ves.j[3].n"
+      ],
+      "to": [
+       16.5,
+       "9*Math.min(4,ves.j[3].n-1)/ves.j[3].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       15,
+       "9*Math.min(5,ves.j[3].n-1)/ves.j[3].n"
+      ],
+      "to": [
+       16.5,
+       "9*Math.min(5,ves.j[3].n-1)/ves.j[3].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       15,
+       "9*Math.min(6,ves.j[3].n-1)/ves.j[3].n"
+      ],
+      "to": [
+       16.5,
+       "9*Math.min(6,ves.j[3].n-1)/ves.j[3].n"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       15,
+       "9*Math.min(7,ves.j[3].n-1)/ves.j[3].n"
+      ],
+      "to": [
+       16.5,
+       "9*Math.min(7,ves.j[3].n-1)/ves.j[3].n"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.7,
+       -1
+      ],
+      "text": "А"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.7,
+       -1
+      ],
+      "text": "Б"
+     },
+     {
+      "kind": "text",
+      "at": [
+       11.7,
+       -1
+      ],
+      "text": "В"
+     },
+     {
+      "kind": "text",
+      "at": [
+       16.7,
+       -1
+      ],
+      "text": "Г"
+     }
+    ]
+   }
+  }
+ ]
+}

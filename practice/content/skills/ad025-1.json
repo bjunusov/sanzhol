@@ -1,0 +1,1111 @@
+{
+ "id": "ad025-1",
+ "title": "Жетіспейтін бөлікті сурет бойынша табу",
+ "source": "AD025.1 (Жетіспейтін бөлікті сурет бойынша табу)",
+ "params": {
+  "z": {
+   "int": [
+    1,
+    99991
+   ]
+  },
+  "sz": {
+   "pick": [
+    4,
+    5,
+    5,
+    5
+   ]
+  },
+  "hs": {
+   "int": [
+    5,
+    11
+   ]
+  },
+  "gw": {
+   "int": [
+    6,
+    8
+   ]
+  },
+  "gh": {
+   "int": [
+    4,
+    5
+   ]
+  },
+  "ob": {
+   "pick": [
+    {
+     "a": "Тікбұрышты әйнек",
+     "b": "әйнек"
+    },
+    {
+     "a": "Тікбұрышты айна",
+     "b": "айна"
+    },
+    {
+     "a": "Тікбұрышты плитка",
+     "b": "плитка"
+    }
+   ]
+  },
+  "th": {
+   "int": [
+    50,
+    170
+   ],
+   "step": 10
+  },
+  "of": {
+   "int": [
+    0,
+    350
+   ],
+   "step": 10
+  },
+  "rn": {
+   "pick": [
+    {
+     "a": "Дөңгелек тақтайшадан",
+     "b": "тақтайша"
+    },
+    {
+     "a": "Дөңгелек әйнектен",
+     "b": "әйнек"
+    },
+    {
+     "a": "Дөңгелек картоннан",
+     "b": "картон"
+    }
+   ]
+  },
+  "wn": {
+   "pick": [
+    {
+     "a": "Қабырғаға бірдей плиткалар жапсырылған еді.",
+     "b": "плитка"
+    },
+    {
+     "a": "Еденге бірдей тақташалар төселген еді.",
+     "b": "тақташа"
+    },
+    {
+     "a": "Терезе бірдей шағын әйнектерден құралған еді.",
+     "b": "әйнек"
+    }
+   ]
+  }
+ },
+ "where": [
+  "gw*gh-hs<=35"
+ ],
+ "derive": {
+  "g": "((z)=>{const R=(s=>{let x=(s*48271+11)%2147483647;return n=>{x=(x*48271+7)%2147483647;return Math.floor(x/2147483647*n)}})(z),W=11,H=7.5,per=2*(W+H),pt=t=>{t=(t%per+per)%per;return t<W?[t,0]:t<W+H?[W,t-W]:t<2*W+H?[2*W+H-t,H]:[0,per-t]},corn=[0,W,W+H,2*W+H];\nconst cut=(P,a,b)=>{const c=corn.concat(corn.map(x=>x+per)).filter(x=>x>a+0.01&&x<b-0.01);return [P,pt(a),...c.map(pt),pt(b)]};\nconst sides=p=>p.map((v,i)=>{const w=p[(i+1)%p.length];return Math.hypot(v[0]-w[0],v[1]-w[1])});const area=p=>Math.abs(p.reduce((s,v,i)=>{const w=p[(i+1)%p.length];return s+v[0]*w[1]-v[1]*w[0]},0)/2);\nconst diff=(p,q)=>{if(p.length!==q.length)return 9;const a=sides(p),b=sides(q),n=a.length;let m=99;for(let s=0;s<n;s++)for(const f of[1,-1])m=Math.min(m,Math.max(...a.map((v,i)=>Math.abs(v-b[((s+f*i)%n+n)%n]))));return m};\nconst box=p=>{const x=p.map(v=>v[0]),y=p.map(v=>v[1]);return [Math.min(...x),Math.min(...y),Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y)]};\nconst good=p=>{const b=box(p);return b[2]<=5.2&&b[3]<=5.2&&b[2]>=2&&b[3]>=2&&area(p)>=5};\nfor(let g=0;g<5000;g++){const P=[3.5+R(41)/10,2.5+R(26)/10],ts=[];for(let i=0;i<6;i++)ts.push(Math.round((i+0.15+R(70)/100)*per/6*10)/10);const pcs=ts.map((t,i)=>cut(P,t,i<5?ts[i+1]:ts[0]+per));const ok=pcs.map((p,i)=>i).filter(i=>pcs[i].length===4&&good(pcs[i]));if(!ok.length)continue;const m=ok[R(ok.length)],M=pcs[m],C=[M];\nfor(let q=0;q<400&&C.length<4;q++){const Q=[3+R(51)/10,2+R(36)/10],a=ts[m]+R(50)/10-2.5,b=(m<5?ts[m+1]:ts[0]+per)+R(50)/10-2.5;if(b-a<2)continue;const p=cut(Q,a,b);if(p.length!==4||!good(p))continue;if(C.some(c=>diff(c,p)<1.5))continue;C.push(p)}\nif(C.length<4)continue;const o=((R,n)=>Array.from({length:n},(_,i)=>[R(1e6),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]))(R,4);return {G:pcs.filter((_,i)=>i!==m),M,i:o.indexOf(0),C:o.map((j,s)=>{const b=box(C[j]);return C[j].map(v=>[v[0]-b[0]+s*6.2+(5.2-b[2])/2,v[1]-b[1]-7.6+(5.2-b[3])/2])}),W,H}}})(z)",
+  "p": "((z,sz)=>{const R=(s=>{let x=(s*48271+11)%2147483647;return n=>{x=(x*48271+7)%2147483647;return Math.floor(x/2147483647*n)}})(z*3+5),nrm=c=>{const x=Math.min(...c.map(v=>v[0])),y=Math.min(...c.map(v=>v[1]));return c.map(v=>[v[0]-x,v[1]-y]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])},rot=c=>c.map(([x,y])=>[y,-x]),mir=c=>c.map(([x,y])=>[-x,y]),key=c=>nrm(c).join(';'),all=c=>{const o=[];let a=c;for(let i=0;i<4;i++){o.push(nrm(a),nrm(mir(a)));a=rot(a)}return o},can=c=>all(c).map(key).sort()[0];\nconst grow=(W,H)=>{const c=[[R(W),R(H)]];let g=0;while(c.length<sz&&g++<99){const b=c[R(c.length)],d=[[1,0],[-1,0],[0,1],[0,-1]][R(4)],q=[b[0]+d[0],b[1]+d[1]];if(q[0]<0||q[1]<0||q[0]>=W||q[1]>=H||c.some(v=>v[0]===q[0]&&v[1]===q[1]))continue;c.push(q)}return c};\nconst H=4,W=4;for(let g=0;g<500;g++){const M=grow(W,H),L=[M],K=[can(M)];for(let q=0;q<200&&L.length<4;q++){const p=grow(3,4),k=can(p);if(!K.includes(k)){K.push(k);L.push(p)}}if(L.length<4||M.length<sz)continue;const o=((R,n)=>Array.from({length:n},(_,i)=>[R(1e6),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]))(R,4),has=(x,y)=>M.some(v=>v[0]===x&&v[1]===y),w=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!has(x,y))w.push([x+5.5,y+5.4]);const C=[];o.forEach((j,s)=>{let c=L[j];const t=[c];let a=c;for(let i=0;i<3;i++){a=rot(a);t.push(a)}const u=t.map(nrm).filter(c=>Math.max(...c.map(v=>v[0]))<=2);c=u[R(u.length)];const mx=Math.max(...c.map(v=>v[0]))+1;c.forEach(v=>C.push([v[0]+s*4+(3-mx)/2,v[1]]))});return {w,C,i:o.indexOf(0),n:w.length,m:C.length}}})(z,sz)",
+  "h": "((z,hs,gw,gh)=>{const R=(s=>{let x=(s*48271+11)%2147483647;return n=>{x=(x*48271+7)%2147483647;return Math.floor(x/2147483647*n)}})(z*11+2),c=[[1+R(gw-2),1+R(gh-2)]];while(c.length<hs){const b=c[R(c.length)],d=[[1,0],[-1,0],[0,1],[0,-1]][R(4)],q=[b[0]+d[0],b[1]+d[1]];if(q[0]<0||q[1]<0||q[0]>=gw||q[1]>=gh||c.some(v=>v.join()===q.join()))continue;c.push(q)}const w=[],r=[];for(let y=0;y<gh;y++){let k=0;for(let x=0;x<gw;x++)if(c.some(v=>v[0]===x&&v[1]===y))k++;else w.push([x,y]);r.push(k)}return {w,r:r.reverse().filter(k=>k)}})(z,hs,gw,gh)",
+  "s": "((z,th)=>{const R=(s=>{let x=(s*48271+11)%2147483647;return n=>{x=(x*48271+7)%2147483647;return Math.floor(x/2147483647*n)}})(z*13+1),A=[th];let g=0;while(A.length<4&&g++<500){const a=40+10*R(15);if(A.every(x=>Math.abs(x-a)>=30))A.push(a)}while(A.length<4)A.push([40,80,120,160,200].find(x=>A.every(y=>Math.abs(x-y)>=20)));const o=((R,n)=>Array.from({length:n},(_,i)=>[R(1e6),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]))(R,4);return {a:o.map(i=>A[i]),r:o.map(()=>30*R(12)),i:o.indexOf(0)}})(z,th)",
+  "L": "['А','Б','В','Г']",
+  "gl": "L[g.i]",
+  "pl": "L[p.i]",
+  "sl": "L[s.i]",
+  "N": "gw*gh",
+  "lf": "h.w.length",
+  "hr": "h.r.join(' + ')",
+  "rest": "360-th",
+  "sh": "s.a.map(a=>a>th?'Бұл бөлік бос орыннан үлкен, оған сыймайды.':'Бұл бөлік бос орыннан кіші, саңылау қалады.')"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{ob.a} сынып, бір бөлігі түсіп қалды (үстіңгі сурет). Қай бөлік бос орынға дәл келеді?",
+   "options": [
+    "А",
+    "Б",
+    "В",
+    "Г"
+   ],
+   "shuffle": false,
+   "answerIndex": "g.i",
+   "hints": [
+    "Бос орынның қабырғаларын осы бөліктің қабырғаларымен бір-бірлеп салыстырыңыз: ұзындықтары сәйкес емес.",
+    "Бос орынның қабырғаларын осы бөліктің қабырғаларымен бір-бірлеп салыстырыңыз: ұзындықтары сәйкес емес.",
+    "Бос орынның қабырғаларын осы бөліктің қабырғаларымен бір-бірлеп салыстырыңыз: ұзындықтары сәйкес емес.",
+    "Бос орынның қабырғаларын осы бөліктің қабырғаларымен бір-бірлеп салыстырыңыз: ұзындықтары сәйкес емес."
+   ],
+   "explain": "Бос орынның төрт қабырғасын және тік бұрышын бөліктермен салыстырамыз. Барлық қабырғасы сәйкес келетін жалғыз бөлік — {gl}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Сынған әйнек және төрт бөлік",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "g.G[0].map(v=>[v[0]+6.4,v[1]])",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.G[1].map(v=>[v[0]+6.4,v[1]])",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.G[2].map(v=>[v[0]+6.4,v[1]])",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.G[3].map(v=>[v[0]+6.4,v[1]])",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.G[4].map(v=>[v[0]+6.4,v[1]])",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.M.map(v=>[v[0]+6.4,v[1]])",
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.C[0]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.C[1]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.C[2]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "g.C[3]",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       2.6,
+       -8.6
+      ],
+      "text": "А"
+     },
+     {
+      "kind": "text",
+      "at": [
+       8.8,
+       -8.6
+      ],
+      "text": "Б"
+     },
+     {
+      "kind": "text",
+      "at": [
+       15,
+       -8.6
+      ],
+      "text": "В"
+     },
+     {
+      "kind": "text",
+      "at": [
+       21.200000000000003,
+       -8.6
+      ],
+      "text": "Г"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Шаршы тақтайдан бір бөлік кесіп алынған (үстіңгі сурет). Қай бөлік бос орынға дәл келеді? Бөліктерді бұруға болады.",
+   "options": [
+    "А",
+    "Б",
+    "В",
+    "Г"
+   ],
+   "shuffle": false,
+   "answerIndex": "p.i",
+   "hints": [
+    "Бұл бөлікті қалай бұрсаңыз да, бос орынның пішінімен сәйкес келмейді. Бос шаршылардың орналасуын салыстырыңыз.",
+    "Бұл бөлікті қалай бұрсаңыз да, бос орынның пішінімен сәйкес келмейді. Бос шаршылардың орналасуын салыстырыңыз.",
+    "Бұл бөлікті қалай бұрсаңыз да, бос орынның пішінімен сәйкес келмейді. Бос шаршылардың орналасуын салыстырыңыз.",
+    "Бұл бөлікті қалай бұрсаңыз да, бос орынның пішінімен сәйкес келмейді. Бос шаршылардың орналасуын салыстырыңыз."
+   ],
+   "explain": "Бос орында {sz} шаршы жетіспейді. Барлық бөлікте {sz} шаршы бар, сондықтан пішінін салыстырамыз. Бұрғанда бос орынға дәл келетіні — {pl}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Тақтай және төрт бөлік",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        5.5,
+        5.4
+       ],
+       [
+        9.5,
+        5.4
+       ],
+       [
+        9.5,
+        9.4
+       ],
+       [
+        5.5,
+        9.4
+       ]
+      ],
+      "dashed": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(0,p.n-1)]",
+       "p.w[Math.min(0,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(0,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(0,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "0<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(1,p.n-1)]",
+       "p.w[Math.min(1,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(1,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(1,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "1<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(2,p.n-1)]",
+       "p.w[Math.min(2,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(2,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(2,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "2<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(3,p.n-1)]",
+       "p.w[Math.min(3,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(3,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(3,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "3<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(4,p.n-1)]",
+       "p.w[Math.min(4,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(4,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(4,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "4<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(5,p.n-1)]",
+       "p.w[Math.min(5,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(5,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(5,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "5<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(6,p.n-1)]",
+       "p.w[Math.min(6,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(6,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(6,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "6<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(7,p.n-1)]",
+       "p.w[Math.min(7,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(7,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(7,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "7<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(8,p.n-1)]",
+       "p.w[Math.min(8,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(8,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(8,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "8<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(9,p.n-1)]",
+       "p.w[Math.min(9,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(9,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(9,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "9<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(10,p.n-1)]",
+       "p.w[Math.min(10,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(10,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(10,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "10<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.w[Math.min(11,p.n-1)]",
+       "p.w[Math.min(11,p.n-1)].map((v,i)=>i?v:v+1)",
+       "p.w[Math.min(11,p.n-1)].map(v=>v+1)",
+       "p.w[Math.min(11,p.n-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "11<p.n"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(0,p.m-1)]",
+       "p.C[Math.min(0,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(0,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(0,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "0<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(1,p.m-1)]",
+       "p.C[Math.min(1,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(1,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(1,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "1<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(2,p.m-1)]",
+       "p.C[Math.min(2,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(2,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(2,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "2<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(3,p.m-1)]",
+       "p.C[Math.min(3,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(3,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(3,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "3<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(4,p.m-1)]",
+       "p.C[Math.min(4,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(4,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(4,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "4<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(5,p.m-1)]",
+       "p.C[Math.min(5,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(5,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(5,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "5<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(6,p.m-1)]",
+       "p.C[Math.min(6,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(6,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(6,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "6<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(7,p.m-1)]",
+       "p.C[Math.min(7,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(7,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(7,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "7<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(8,p.m-1)]",
+       "p.C[Math.min(8,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(8,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(8,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "8<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(9,p.m-1)]",
+       "p.C[Math.min(9,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(9,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(9,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "9<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(10,p.m-1)]",
+       "p.C[Math.min(10,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(10,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(10,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "10<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(11,p.m-1)]",
+       "p.C[Math.min(11,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(11,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(11,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "11<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(12,p.m-1)]",
+       "p.C[Math.min(12,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(12,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(12,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "12<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(13,p.m-1)]",
+       "p.C[Math.min(13,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(13,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(13,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "13<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(14,p.m-1)]",
+       "p.C[Math.min(14,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(14,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(14,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "14<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(15,p.m-1)]",
+       "p.C[Math.min(15,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(15,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(15,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "15<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(16,p.m-1)]",
+       "p.C[Math.min(16,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(16,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(16,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "16<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(17,p.m-1)]",
+       "p.C[Math.min(17,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(17,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(17,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "17<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(18,p.m-1)]",
+       "p.C[Math.min(18,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(18,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(18,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "18<p.m"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "p.C[Math.min(19,p.m-1)]",
+       "p.C[Math.min(19,p.m-1)].map((v,i)=>i?v:v+1)",
+       "p.C[Math.min(19,p.m-1)].map(v=>v+1)",
+       "p.C[Math.min(19,p.m-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "19<p.m"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.5,
+       -0.9
+      ],
+      "text": "А"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5.5,
+       -0.9
+      ],
+      "text": "Б"
+     },
+     {
+      "kind": "text",
+      "at": [
+       9.5,
+       -0.9
+      ],
+      "text": "В"
+     },
+     {
+      "kind": "text",
+      "at": [
+       13.5,
+       -0.9
+      ],
+      "text": "Г"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "{wn.a} Суретте олардың бір бөлігі түсіп қалғаны көрінеді. Неше {wn.b} жетіспейді?",
+   "fields": [
+    {
+     "answer": "hs"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "lf",
+     "msg": "Бұл — орнында қалғандары. Түсіп қалғандарын санаңыз."
+    },
+    {
+     "answer": "N",
+     "msg": "Бұл — бастапқы барлық саны. Орнында қалғандарын азайтыңыз."
+    },
+    {
+     "answer": "hs-1",
+     "msg": "Бос орындарды қатар бойынша қайта санаңыз."
+    },
+    {
+     "answer": "hs+1",
+     "msg": "Бос орындарды қатар бойынша қайта санаңыз."
+    }
+   ],
+   "explain": "Бастапқыда {gh} қатарда {gw} данадан болған: {gh} · {gw} = {N}. Орнында {lf} қалды. Жетіспейтіні: {N} − {lf} = {hs}. Қатарлар бойынша санасақ та: {hr} = {hs}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Бірнеше шаршысы түсіп қалған қабырға",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(0,lf-1)]",
+       "h.w[Math.min(0,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(0,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(0,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "0<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(1,lf-1)]",
+       "h.w[Math.min(1,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(1,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(1,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "1<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(2,lf-1)]",
+       "h.w[Math.min(2,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(2,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(2,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "2<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(3,lf-1)]",
+       "h.w[Math.min(3,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(3,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(3,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "3<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(4,lf-1)]",
+       "h.w[Math.min(4,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(4,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(4,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "4<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(5,lf-1)]",
+       "h.w[Math.min(5,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(5,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(5,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "5<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(6,lf-1)]",
+       "h.w[Math.min(6,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(6,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(6,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "6<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(7,lf-1)]",
+       "h.w[Math.min(7,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(7,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(7,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "7<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(8,lf-1)]",
+       "h.w[Math.min(8,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(8,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(8,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "8<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(9,lf-1)]",
+       "h.w[Math.min(9,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(9,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(9,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "9<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(10,lf-1)]",
+       "h.w[Math.min(10,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(10,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(10,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "10<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(11,lf-1)]",
+       "h.w[Math.min(11,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(11,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(11,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "11<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(12,lf-1)]",
+       "h.w[Math.min(12,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(12,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(12,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "12<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(13,lf-1)]",
+       "h.w[Math.min(13,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(13,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(13,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "13<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(14,lf-1)]",
+       "h.w[Math.min(14,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(14,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(14,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "14<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(15,lf-1)]",
+       "h.w[Math.min(15,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(15,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(15,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "15<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(16,lf-1)]",
+       "h.w[Math.min(16,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(16,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(16,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "16<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(17,lf-1)]",
+       "h.w[Math.min(17,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(17,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(17,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "17<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(18,lf-1)]",
+       "h.w[Math.min(18,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(18,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(18,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "18<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(19,lf-1)]",
+       "h.w[Math.min(19,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(19,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(19,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "19<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(20,lf-1)]",
+       "h.w[Math.min(20,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(20,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(20,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "20<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(21,lf-1)]",
+       "h.w[Math.min(21,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(21,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(21,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "21<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(22,lf-1)]",
+       "h.w[Math.min(22,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(22,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(22,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "22<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(23,lf-1)]",
+       "h.w[Math.min(23,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(23,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(23,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "23<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(24,lf-1)]",
+       "h.w[Math.min(24,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(24,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(24,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "24<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(25,lf-1)]",
+       "h.w[Math.min(25,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(25,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(25,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "25<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(26,lf-1)]",
+       "h.w[Math.min(26,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(26,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(26,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "26<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(27,lf-1)]",
+       "h.w[Math.min(27,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(27,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(27,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "27<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(28,lf-1)]",
+       "h.w[Math.min(28,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(28,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(28,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "28<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(29,lf-1)]",
+       "h.w[Math.min(29,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(29,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(29,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "29<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(30,lf-1)]",
+       "h.w[Math.min(30,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(30,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(30,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "30<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(31,lf-1)]",
+       "h.w[Math.min(31,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(31,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(31,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "31<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(32,lf-1)]",
+       "h.w[Math.min(32,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(32,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(32,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "32<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(33,lf-1)]",
+       "h.w[Math.min(33,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(33,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(33,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "33<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       "h.w[Math.min(34,lf-1)]",
+       "h.w[Math.min(34,lf-1)].map((v,i)=>i?v:v+1)",
+       "h.w[Math.min(34,lf-1)].map(v=>v+1)",
+       "h.w[Math.min(34,lf-1)].map((v,i)=>i?v+1:v)"
+      ],
+      "fill": "34<lf"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        "gw",
+        0
+       ],
+       [
+        "gw",
+        "gh"
+       ],
+       [
+        0,
+        "gh"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "{rn.a} бір бөлік кесіп алынған. Қай бөлік бос орынға дәл келеді? Бөліктерді бұруға болады.",
+   "options": [
+    "А",
+    "Б",
+    "В",
+    "Г"
+   ],
+   "shuffle": false,
+   "answerIndex": "s.i",
+   "hints": [
+    "{sh.0}",
+    "{sh.1}",
+    "{sh.2}",
+    "{sh.3}"
+   ],
+   "explain": "Дөңгелектің радиусы бірдей, сондықтан бұрыштарын салыстырамыз. Қалған бөлігінің бұрышы {rest}°, бос орындікі: 360° − {rest}° = {th}°. Осындай бұрышы бар бөлік — {sl}.",
+   "figure": {
+    "type": "shape",
+    "alt": "Бөлігі кесілген дөңгелек және төрт бөлік",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 3,
+      "from": "of+th",
+      "to": "of+360"
+     },
+     {
+      "kind": "sector",
+      "center": [
+       7.8,
+       3.6
+      ],
+      "r": 3,
+      "from": "s.r[0]",
+      "to": "s.r[0]+s.a[0]",
+      "label": "А"
+     },
+     {
+      "kind": "sector",
+      "center": [
+       14.399999999999999,
+       3.6
+      ],
+      "r": 3,
+      "from": "s.r[1]",
+      "to": "s.r[1]+s.a[1]",
+      "label": "Б"
+     },
+     {
+      "kind": "sector",
+      "center": [
+       7.8,
+       -3.6
+      ],
+      "r": 3,
+      "from": "s.r[2]",
+      "to": "s.r[2]+s.a[2]",
+      "label": "В"
+     },
+     {
+      "kind": "sector",
+      "center": [
+       14.399999999999999,
+       -3.6
+      ],
+      "r": 3,
+      "from": "s.r[3]",
+      "to": "s.r[3]+s.a[3]",
+      "label": "Г"
+     }
+    ]
+   }
+  }
+ ]
+}
