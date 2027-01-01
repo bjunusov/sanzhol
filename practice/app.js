@@ -8,62 +8,23 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const progress = store.get("sanzhol.progress", {}); // skillId -> { score, mastered }
-// Fractions: "3/4", "(3/4)", "2(1/3)" and "2 1/3" are drawn with the numerator above the denominator.
-const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-// Staircase fractions: "(6/(1+(3/x)))" is drawn level by level. Plain "(3/4)" is left to the rules below.
-function stair(s) {
-  let out = "", i = 0;
-  while (i < s.length) {
-    if (s[i] !== "(") { out += s[i++]; continue; }
-    let depth = 0, j = i, slash = [];
-    for (; j < s.length; j++) {
-      if (s[j] === "(") depth++;
-      else if (s[j] === ")") { if (!--depth) break; }
-      else if (s[j] === "/" && depth === 1) slash.push(j);
-    }
-    if (j >= s.length) return out + s.slice(i);
-    const inner = s.slice(i + 1, j);
-    const plain = /^\d+\/\d+$/.test(inner) || /[а-яәіңғүұқөһё]|[a-z]{2}/i.test(inner);
-    if (slash.length === 1 && !plain) out += frac(stair(unwrap(s.slice(i + 1, slash[0]))), stair(unwrap(s.slice(slash[0] + 1, j))));
-    else out += "(" + stair(inner) + ")";
-    i = j + 1;
-  }
-  return out;
-}
-// drop brackets that only hold a whole numerator or denominator: "(3+x)" -> "3+x", but keep "(1/3)"
-function unwrap(s) {
-  if (s[0] !== "(" || s[s.length - 1] !== ")") return s;
-  let depth = 0, slash = false;
-  for (let i = 0; i < s.length; i++) {
-    if (s[i] === "(") depth++;
-    else if (s[i] === ")") { if (!--depth && i < s.length - 1) return s; }
-    else if (s[i] === "/" && depth === 1) slash = true;
-  }
-  return slash ? s : s.slice(1, -1);
-}
-const rich = (t) => stair(String(esc(t))
-  // long expressions without spaces may wrap after + − = on a phone
-  .replace(/\S{20,}/g, (s) => s.replace(/(?<=[\p{L}\d)²³])([+−=])/gu, "$1\u200B")))
-  // a short |x + 4| stays on one line
-  .replace(/\|[^|<>=]{1,12}\|/g, (s) => s.replace(/ /g, "\u00a0"))
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
+const { rich, frac } = window.SZMath; // fractions, powers, indexes: mathtext.js
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // "as01-3" -> "AS01.3" (the code used in the teacher's files and Excel index)
 const DIFF = ["", "Өте жеңіл", "Жеңіл", "Орташа", "Күрделі", "Өте күрделі"];
 const dots = (n) => n ? `<span class="dif" title="Күрделілігі: ${DIFF[n]}">${"●".repeat(n)}<i>${"●".repeat(5 - n)}</i></span>` : "";
 const code = (id) => id.replace("-", ".").toUpperCase();
 const fig = (q) => window.SanzholFigure.svg(q.figure); // picture of a question, "" if it has none
-const cache = {};
+const cache = {}, coming = {}; // coming: files on their way, so that nobody asks for the same file twice
 async function load(path) {
-  if (!cache[path]) {
-    const r = await fetch(path + "?v=" + (window.SANZHOL_V || ""));
-    if (!r.ok) throw new Error(path + " (" + r.status + ")");
-    cache[path] = await r.json();
-  }
-  return cache[path];
+  return cache[path] || (coming[path] ||= (async () => {
+    try {
+      const early = window.__szEarly || {}, e = await early[path]; delete early[path]; // index.html may have asked for it already
+      const r = e && e.ok ? e : await fetch(path + "?v=" + (window.SANZHOL_V || ""));
+      if (!r.ok) throw new Error(path + " (" + r.status + ")");
+      return (cache[path] = await r.json());
+    } finally { delete coming[path]; }
+  })());
 }
 
 // a link to a skill, topic, chapter or homework of the other subject switches to that subject first
@@ -86,7 +47,11 @@ async function route() {
   window.scrollTo(0, 0);
   if (followLink(page, a)) return;
   try {
+    const first = !window.__szIndex, at = location.hash;
+    if (first && !page && !Object.keys(progress).length) homePage({ grades: [] }); // first visit: the home page does not wait for the big list of skills
+    else if (first) app.innerHTML = '<p class="sub">Жүктелуде…</p>';
     const index = await load(SZ.p("index.json") + ""); window.__szIndex = index;
+    if (first && location.hash !== at) return; // the student has already gone to another screen
     if (page === "cgrade") return cGradePage(index, a);
     if (page === "chapter") return chapterPage(index, a);
     if (page === "extra") return cGradePage(index, "6");
@@ -101,6 +66,7 @@ async function route() {
     if (page === "season") return seasonPage();
     if (page === "placement") return placementPage(index, a);
     if (page === "mistakes") return mistakesPage(index);
+    if (page === "fix") return fixPage(index);
     if (page === "duel") return duelPage(index, a);
     if (page === "quiz") return quizPage(index, a);
     if (page === "team") return teamPage(a);
@@ -129,15 +95,15 @@ async function annBox() {
     const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
     let c; try { c = JSON.parse(sessionStorage.getItem("sz.ann3")); } catch (e) {}
     if (!c || Date.now() - c.t > 3e5) { const [l, cal, ku] = await Promise.all([AuthAPI.rpc("stu_ann"), AuthAPI.rpc("stu_cal").catch(() => []), AuthAPI.rpc("stu_kudos").catch(() => [])]); c = { t: Date.now(), l, cal, ku }; sessionStorage.setItem("sz.ann3", JSON.stringify(c)); }
-    const l = (c.l || []).slice(0, 3), cal = (c.cal || []).slice(0, 3), ku = (c.ku || []).filter((k) => Date.now() - new Date(k.created).getTime() < 14 * 864e5).slice(0, 2), b = document.querySelector(".bub"); if (!b || document.getElementById("annbox") || (!l.length && !cal.length && !ku.length)) return;
+    const l = (c.l || []).slice(0, 3), cal = (c.cal || []).slice(0, 3), ku = (c.ku || []).filter((k) => Date.now() - new Date(k.created).getTime() < 14 * 864e5).slice(0, 2), b = document.getElementById("annslot"); if (!b || document.getElementById("annbox") || (!l.length && !cal.length && !ku.length)) return;
     const KK = { effort: "💪 Еңбекқорлық", progress: "📈 Өсім", help: "🤝 Көмектестің", accuracy: "🎯 Дәлдік", idea: "💡 Тапқыр ой", star: "⭐ Жұлдыз" };
     const KI = { test: "📝", olympiad: "🏆", exam: "📚", holiday: "🌴", deadline: "⏰", event: "📌" }, t0 = Math.floor(Date.now() / 864e5);
     const when = (e) => { const d = Math.floor(new Date(e.start + "T00:00:00Z").getTime() / 864e5) - t0; return d < 0 ? "қазір жүріп жатыр" : d === 0 ? "бүгін" : d === 1 ? "ертең" : d + " күннен кейін"; };
-    b.insertAdjacentHTML("afterend", `<div id="annbox">${ku.map((k) => `<div style="background:linear-gradient(135deg,#fff8e1,#ffe9a8);border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>🌟 Мұғалімнен: ${KK[k.kind] || "⭐"}!</b>${k.note ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(k.note)}</div>` : ""}</div>`).join("")}${l.map((x) => `<div style="background:#fffaf0;border:2px solid #f0c36d;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📢 ${esc(x.title)}</b>${x.body ? `<div style="font-size:14px;white-space:pre-wrap;margin-top:2px">${esc(x.body)}</div>` : ""}<small style="display:block;color:#7a5b00">${x.whole ? "бүкіл мектепке" : "тобыңызға"}</small></div>`).join("")}${cal.length ? `<div style="background:#f4f8fd;border:2px solid #cfe0f5;border-radius:14px;padding:8px 12px;margin:8px 0"><b>📅 Алда</b>${cal.map((e) => `<div style="font-size:14px;margin-top:3px">${KI[e.kind] || "📌"} <b>${esc(e.title)}</b> · <span style="color:#2a5ea8">${when(e)}</span> <small style="color:#5b6b7c">(${e.start.slice(8)}.${e.start.slice(5, 7)})</small></div>`).join("")}</div>` : ""}</div>`);
+    const line = (ic, b, t, sm) => `<div class="msgl"><span>${ic}</span><div><b>${b}</b>${t ? `<div>${t}</div>` : ""}${sm ? `<small>${sm}</small>` : ""}</div></div>`;
+    b.innerHTML = `<div id="annbox" class="msgs">${ku.map((k) => line("🌟", `Мұғалімнен: ${KK[k.kind] || "⭐"}!`, esc(k.note || ""))).join("")}${l.map((x) => line("📢", esc(x.title), esc(x.body || ""), x.whole ? "бүкіл мектепке" : "тобыңа")).join("")}${cal.map((e) => line(KI[e.kind] || "📌", esc(e.title), "", `${when(e)} · ${e.start.slice(8)}.${e.start.slice(5, 7)}`)).join("")}</div>`;
   } catch (e) {}
 }
 // homework the teacher sent to the group from the cloud: put it into the same store as link homework and show a card on the home page (cached 5 minutes)
-const homeTop = () => document.getElementById("smartcard") || document.querySelector(".bub"); // boxes of the home page are added below this
 async function hwBox(index) {
   try {
     const pr = store.get("sanzhol.profile", {}) || {}; if (!pr.cloud || !window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
@@ -145,37 +111,43 @@ async function hwBox(index) {
     if (!c || Date.now() - c.t > 3e5) { c = { t: Date.now(), l: (await AuthAPI.rpc("stu_hw")) || [] }; sessionStorage.setItem("sz.hwc", JSON.stringify(c)); }
     const defs = hwDefs(), live = new Set(c.l.map((d) => d.id)); for (const k in defs) if (defs[k].c && !live.has(k)) defs[k].x = 1; // archived by the teacher: no longer offered
     for (const d of c.l) defs[d.id] = { id: d.id, t: d.t, g: d.g, d: d.d, m: d.m, n: d.n, sk: d.sk, c: 1 }; store.set("sanzhol.hwdefs", defs); if (!c.l.length) return;
-    const b = homeTop(); if (!b || document.getElementById("hwbox")) return; const today = dayKey();
+    const b = document.getElementById("hwslot"); if (!b || document.getElementById("hwbox")) return; const today = dayKey();
     const rows = c.l.map((d) => { const def = defs[d.id], ok = def.sk.filter((x) => hwDone(def, x)).length, left = Math.ceil((new Date(def.d) - new Date(today)) / 864e5);
       const link = "#/hw/" + btoa(unescape(encodeURIComponent(JSON.stringify(def)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       return { ok, n: def.sk.length, left, html: `<a class="card hwrow${ok === def.sk.length ? " done" : ""}" href="${link}"><b>${ok === def.sk.length ? "✅" : "📚"} ${esc(def.t)}</b><span>${ok} / ${def.sk.length} · ${left > 0 ? left + " күн қалды" : left === 0 ? "бүгін!" : "мерзімі өтті"}</span></a>` }; })
       .sort((x, y) => (x.ok === x.n) - (y.ok === y.n) || x.left - y.left).slice(0, 3);
-    b.insertAdjacentHTML("afterend", `<div id="hwbox"><h2>📚 Үй тапсырмасы</h2>${rows.map((r) => r.html).join("")}</div>`);
+    b.innerHTML = `<div id="hwbox"><h2>Үй тапсырмасы</h2>${rows.map((r) => r.html).join("")}</div>`;
   } catch (e) {}
 }
 function homePage(index) {
   const due = dueList(index).length, streak = reviewStreak(), nb = Object.keys(store.get("sanzhol.badges", {})).length;
   const tile = (href, ic, t, sub, badge) => `<a class="tile" href="${href}"><span class="ti">${ic}</span><b>${t}</b><small>${sub}</small>${badge ? `<i class="tb">${badge}</i>` : ""}</a>`;
   const hr = new Date().getHours(), hi = hr < 5 ? "Қайырлы түн" : hr < 12 ? "Қайырлы таң" : hr < 18 ? "Қайырлы күн" : "Қайырлы кеш", me = (localStorage.getItem("sanzhol.name") || "").split(" ")[0];
-  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><small>${hi}${me ? "," : "!"}</small><h1>${me ? esc(me) + "! " : ""}👋</h1></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div><div class="bub">${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен! 🦅` : due ? `Қайталайтын ${due} дағды күтіп тұр. Бірге қарайық!` : "Бүгін 10 минут жаттығайық — бірге ұшамыз! ✨"}</div>${smartCard(index)}${((store.get("sanzhol.profile", {}) || {}).cloud) ? `<a class="lgn on" href="login.html">✅ Кірдің: ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : `<a class="lgn" href="login.html">🔑 Карточкаң бар ма? Кіру</a>`}<a class="lgn" href="help.html" style="margin-left:6px">❓</a><a class="lgn" href="exam.html" style="margin-left:6px">📝 Сынақ емтихан</a><div id="nextcard"></div><div id="plan"></div>${mistakeChip()}${teamChip()}${goalChip()}${shelfChip()}${comebackBox()}${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}
+  const smart = smartCard(index), inn = !!(store.get("sanzhol.profile", {}) || {}).cloud, q = cfg().quests ? questBox() : "", G = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  app.innerHTML = `${SZ.picker()}<div class="greet"><div class="mas" title="Қыран">${MAS(streak >= 3 ? "cheer" : "happy")}</div><div class="gtx"><h1>${hi}${me ? ", " + esc(me) : ""}!</h1><p>${streak >= 3 ? `${streak} күн қатарынан! Ұша бер, Қыран сенімен!` : due ? `Қайталайтын ${due} дағды күтіп тұр.` : "Бүгін 10 минут жаттығайық!"}</p></div>${streak ? `<span class="stk" title="Қатарынан күндер">🔥 ${streak}</span>` : ""}</div>
+    ${smart || '<div id="nextcard" class="nx0"></div>'}
+    ${inn ? "" : `<p class="loginl">Карточкаң бар ма? <a href="login.html">Кіру →</a></p>`}
+    <div id="hwslot"></div>${smart ? '<div id="nextcard"></div>' : ""}${comebackBox()}${mistakeChip()}${fixCard(index)}<div id="annslot"></div><div id="plan"></div>
+    <h2>Менің ілгерілеуім</h2><div class="prog">${cfg().xp ? xpBar() : ""}${cfg().minutes ? minBox() : ""}<div id="wgslot"></div></div>
     <h2>Жаттығу</h2><div class="tiles main">
       ${tile("#/review", "🔁", "Қайталау", due ? due + " дағды дайын" : "әзірге жоқ", due || "")}
       ${tile("#/mix", "🔀", "Аралас", "әртүрлі тақырып")}
       ${cfg().drill === false ? "" : tile("#/drill", "⚡", "Жылдам", "60 секунд")}
     </div>
-    <h2>Ойын және жетістік</h2><div class="tiles">
+    <h2>Сыныбыңды таңда</h2>${SZ.cur() === "math" ? `<div class="gchips">${G.map((g) => `<a href="#/cgrade/${g}" aria-label="${g}-сынып">${g}</a>`).join("")}<a class="w" href="#/cgrade/ҚГБ 10">10 ҚГБ</a><a class="w" href="#/cgrade/ҚГБ 11">11 ҚГБ</a></div><p class="sub gnote">10 және 11: жаратылыстану-математика, ҚГБ: қоғамдық-гуманитарлық бағыт</p>` : `<div class="gchips" id="subjgrades"></div>`}
+    <details class="fold"><summary>Барлық тақырыптар</summary><div class="gchips txt">${[...index.grades].sort((a, b) => a.grade - b.grade).map((g) => `<a href="#/grade/${g.grade}">${/^\d+$/.test(g.grade) ? g.grade + "-сынып" : esc(g.title || g.grade)} <small>${g.topics.filter((t) => t.skills.length).length}</small></a>`).join("")}</div></details>
+    <h2>Ойындар және тесттер</h2><div class="tiles">
       ${tile("#/map", "🗺", "Карта", "тараулар жолы")}
-      ${tile("#/me", "🏅", "Жетістіктер", `${nb}/${BADGES.length}${streak ? " · 🔥 " + streak : ""}`)}
+      ${tile("#/me", "🏅", "Жетістіктер", `${nb} / ${BADGES.length}`)}
       ${tile("#/mini", "🎮", "Мини-ойын", "тірі қал")}
       ${tile("#/duel", "🤝", "Доспен", "бірге жарыс")}
       ${tile("#/placement", "🎯", "Деңгейім", "қысқа тест")}
+      ${tile("exam.html", "📝", "Сынақ", "емтихан")}
     </div>
-    ${cfg().quests ? questBox() : ""}${rewardsBox()}
-    ${SZ.cur() === "math" ? `<h2>Сынып таңда</h2><div class="tiles two"><a class="tile big" href="#/cgrade/1"><b>1-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/2"><b>2-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/3"><b>3-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/4"><b>4-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/5"><b>5-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/6"><b>6-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/7"><b>7-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/8"><b>8-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/9"><b>9-сынып</b><small>оқулық бойынша</small></a><a class="tile big" href="#/cgrade/10"><b>10-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 10"><b>10-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a><a class="tile big" href="#/cgrade/11"><b>11-сынып</b><small>жаратылыстану-математика</small></a><a class="tile big" href="#/cgrade/ҚГБ 11"><b>11-сынып ҚГБ</b><small>қоғамдық-гуманитарлық</small></a></div>` : `<h2>Сынып таңда</h2><div class="tiles two" id="subjgrades"></div>`}
-    ${index.grades.map((g) => `<a class="plink" href="#/grade/${g.grade}">Барлық тақырыптар (${g.topics.filter((t) => t.skills.length).length}) →</a>`).join("")}
-    <a class="card tcard" href="#/teacher"><b>👩‍🏫 Мұғалім панелі</b><span>Үй тапсырмасы, жұмыс парағы, тесттер, нәтижелер, сынып баптаулары</span></a>`;
+    ${q}${rewardsBox()}${teamChip()}${goalChip()}${shelfChip()}
+    <div class="foot">${inn ? `<a href="login.html">✅ ${esc(store.get("sanzhol.profile", {}).g || "")} тобы</a>` : ""}<a href="help.html">Көмек</a><a href="parent.html">Ата-анаға</a><a href="#/teacher">Мұғалімге</a></div>`;
   SZ.bindPicker(app);
-  if (SZ.cur() !== "math") loadCur().then(({ cur }) => { const el = document.getElementById("subjgrades"); if (el) el.innerHTML = cur.grades.map((g) => `<a class="tile big" href="#/cgrade/${g.grade}"><b>${g.grade}-сынып</b><small>${SZ.info().title}</small></a>`).join("") || `<p class="sub">Бұл пәннің мазмұны жақында қосылады.</p>`; }).catch(() => {});
+  if (SZ.cur() !== "math") loadCur().then(({ cur }) => { const el = document.getElementById("subjgrades"); if (el) el.innerHTML = cur.grades.map((g) => `<a href="#/cgrade/${g.grade}" aria-label="${g.grade}-сынып">${g.grade}</a>`).join("") || `<p class="sub">Бұл пәннің мазмұны жақында қосылады.</p>`; }).catch(() => {});
   bindChest(); nextCard(index).catch(() => {}); planBox(index); showTour(false);
 }
 
@@ -187,7 +159,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   const items = [], link = (h, t) => `<a class="btn alt tl" href="${h}">${t}</a>`;
   if (!L.length && window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Оқушылар карточкамен кіргенде нәтижелері бұлтқа өздігінен түседі: код жинаудың қажеті жоқ.</p>${link("today.html", "✅ Бүгін не істеу керек")} ${link("early-warning.html", "🚨 Назар аудару")}</div>`;
   if (!L.length) return `<div class="today"><b>📋 Бүгін</b><p class="sub">Әзірге оқушылардың есебі жоқ. Бастау үшін: 1) оқушыларға үй тапсырмасының сілтемесін жіберіңіз; 2) олар «Жетістіктер» бетінен есеп кодын жібереді; 3) кодтарды «Нәтижелер» бетіне қойыңыз.</p>${link("homework.html", "Үй тапсырмасын жасау")} ${link("results.html", "Нәтижелер")}</div>`;
-  const rows = L.map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { ...x, idle: last ? dd(last) : 999, weak: x.s.filter((y) => !y[2] && y[1] < 60) }; });
+  const rows = L.map((x) => { const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || ""; return { ...x, idle: last ? dd(last) : 999, weak: x.s.filter(SZWeak.is) }; });
   const quiet = rows.filter((r) => r.idle > 7);
   if (quiet.length) items.push(`<li>😴 <b>${quiet.length}</b> оқушы 7 күннен артық жаттықпады: ${quiet.slice(0, 4).map((r) => esc(r.name)).join(", ")}${quiet.length > 4 ? "…" : ""} ${link("results.html", "Қарау")}</li>`);
   const toks = (n) => String(n).toLowerCase().split(/\s+/).filter(Boolean), loose = (a, b) => { const A = toks(a), B = toks(b), [m, g] = A.length <= B.length ? [A, B] : [B, A]; return m.length && m.every((t) => g.includes(t)); };
@@ -196,7 +168,7 @@ function todayBox(index) { // "Бүгін": what needs the teacher's attention, 
   for (const d of A.slice(-4)) {
     const grp = L.filter((x) => !d.g || x.group === d.g); if (!grp.length || !d.d) continue;
     const done = grp.filter((x) => x.hw && x.hw[d.id] && d.sk.every((k) => x.hw[d.id][k] && x.hw[d.id][k][1])).length, left = -dd(d.d);
-    const when = left < 0 ? `<span style="color:#c0392b">мерзімі өтті (${-left} күн)</span>` : left <= 3 ? `мерзімі ${left} күннен кейін` : "";
+    const when = left < 0 ? `<span style="color:#b3261e">мерзімі өтті (${-left} күн)</span>` : left <= 3 ? `мерзімі ${left} күннен кейін` : "";
     if (when) items.push(`<li>📚 «${esc(d.t)}»: <b>${done}/${grp.length}</b> оқушы орындады, ${when} ${link("results.html", "Қарау")}</li>`);
   }
   const cnt = {}; for (const r of rows) for (const y of r.weak) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
@@ -223,7 +195,7 @@ function bindAutoHw(index) {
   go.onclick = () => {
     const g = document.getElementById("ahg").value, today = new Date().toISOString().slice(0, 10), latest = {};
     for (const x of store.get("sanzhol.practice", [])) if ((x.group || "") === g && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
-    const cnt = {}; for (const r of Object.values(latest)) for (const y of r.s) if (!y[2] && y[1] < 60) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
+    const cnt = {}; for (const r of Object.values(latest)) for (const y of r.s) if (SZWeak.is(y)) cnt[y[0]] = (cnt[y[0]] || 0) + 1;
     let ids = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([id]) => id).filter((id) => findSkill(index, id)).slice(0, 5);
     const out = document.getElementById("ahout");
     if (ids.length < 3) { out.innerHTML = `<p class="sub">Әлсіз дағдылар аз (${ids.length}). «Үй тапсырмасы» бетінде өзіңіз таңдаңыз.</p><a class="btn alt" href="homework.html" style="display:block;text-align:center;text-decoration:none">Қолмен жасау</a>`; return; }
@@ -241,7 +213,7 @@ function teacherPage(index) {
     <a class="live-hero" href="live-host.html"><span>📱</span><div><b>Тікелей сабақ</b><small>Сұрақ проекторда, оқушылар телефонынан PIN арқылы жауап береді</small></div><i>Бастау →</i></a>
     <h2>Тапсыру</h2><div class="tgrid">${T("homework.html", "📚", "Үй тапсырмасы", "сілтеме, мерзімімен")}${T("worksheet.html", "📝", "Жұмыс парағы", "қағазға басып шығару")}${T("diag.html", "🧪", "Диагностикалық тест", "тест пен кілт")}${T("scan.html", "📷", "Жауап парағы", "сканерлеу")}</div>
     <h2>Сабақта ойнау</h2><div class="tgrid">${T("game-hub.html", "🎮", "Сынып ойындары", "22 ойын, проекторға")}${T("jeopardy.html", "🔲", "Тақырыптар торы", "Jeopardy")}${T("board.html", "📽", "Тақта ойыны", "командалық")}${T("quiz.html", "🎯", "Сынып викторинасы", "Kahoot сияқты")}</div>
-    <h2>Нәтиже және талдау</h2><div class="tgrid">${T("analytics.html", "📈", "Аналитика", "барлық есептер бір жерде")}${T("results.html", "📊", "Нәтижелер", "жаттығу, әлсіз дағдылар")}${T("class-heatmap.html", "🗺", "Сынып картасы", "кімге не қиын")}${T("early-warning.html", "🚨", "Назар аудару", "кімге көмек керек")}${T("group-trends.html", "📊", "Топтарды салыстыру", "апталық өсу")}${T("live-results.html", "📈", "Тікелей ойын нәтижесі", "сақталған ойындар")}${T("class-report.html", "🏫", "Сынып есебі", "әкімшілікке")}${T("school-live.html", "🏫", "Мектеп тақтасы", "бұлттан, тікелей")}${T("school-monthly.html", "🗓", "Айлық есеп", "әкімшілікке, PDF")}${T("school-report.html", "🏛", "Мектеп шолуы", "барлық топ бір бетте")}${T("account.html", "🔑", "Кабинет", "топтар, логин карталары")}</div>
+    <h2>Нәтиже және талдау</h2><div class="tgrid">${T("analytics.html", "📈", "Аналитика", "барлық есептер бір жерде")}${T("results.html", "📊", "Нәтижелер", "жаттығу, әлсіз дағдылар")}${T("class-heatmap.html", "🗺", "Сынып картасы", "кімге не қиын")}${T("early-warning.html", "🚨", "Назар аудару", "кімге көмек керек")}${T("account.html", "🔑", "Кабинет", "топтар, логин карталары")}</div>
     <h2>Қызықтыру</h2><div class="tgrid">${T("trophies.html", "🏆", "Кубоктар", "сынып сөресі")}${T("class-goal.html", "🌡", "Ортақ мақсат", "термометр")}${T("teams.html", "👥", "Командалар", "теңдестірілген")}${T("class-settings.html", "⚙️", "Баптаулар", "сыйлықтар")}${T("certificate.html", "📜", "Сертификат", "басып шығару")}</div>
     <h2>Мазмұн</h2><div class="tgrid">${T("studio.html", "🛠", "Контент студиясы", "дағдыларды өңдеу")}</div>`;
   bindAutoHw(index);
@@ -256,7 +228,7 @@ function gradePage(index, grade) {
 }
 
 // ---------- Curriculum view: chapters of the grade 5/6 textbooks -> sections -> skills ----------
-async function loadCur() { return { cur: await load(SZ.p("curriculum.json") + ""), map: (await load(SZ.p("curriculum-map.json") + "")).map }; }
+async function loadCur() { const [cur, m] = await Promise.all([load(SZ.p("curriculum.json")), load(SZ.p("curriculum-map.json"))]); return { cur, map: m.map }; }
 function skillCardOf(s) {
   const p = progress[s.id] || { score: 0 };
   return `<a class="card" href="#/skill/${s.id}">
@@ -355,7 +327,7 @@ function topicPage(index, id) {
 
 // ---------- Practice session ----------
 async function stateFor(meta, id) {
-  const skill = await load("content/" + meta.file);
+  loadCur().catch(() => {}); const skill = await load("content/" + meta.file); // both at the same time
   // "back" goes to the textbook chapter the skill sits in (same structure the student browsed), not the old topic list
   let back = { href: `#/topic/${meta.topic.id}`, title: meta.topic.title, grade: meta.grade };
   try {
@@ -619,7 +591,7 @@ async function miniPlay(index, mode) {
     else if (q.type === "choice") body += `<div class="opts">${q.options.map((o) => `<button class="opt" data-v="${o}">${E.fmt(o)}${q.unit ? " " + esc(q.unit) : ""}</button>`).join("")}</div>`;
     else body += `<input class="num" id="mi" inputmode="decimal" autocomplete="off" style="width:100%;box-sizing:border-box"><button class="btn" id="mok" style="margin-top:8px">Жауап беру</button>`;
     app.innerHTML = body + `<div id="mmsg"></div>`;
-    let done = false; const fin = (resp, btn) => { if (done) return; done = true; const ok = E.check(q, resp); S.n++; if (ok) S.right++; else if (mode === "survive") S.lives--; else S.wrong++;
+    let done = false; const fin = (resp, btn) => { if (done) return; done = true; const ok = E.check(q, resp); S.n++; SZSound.student(ok ? "ok" : "soft"); if (ok) S.right++; else if (mode === "survive") S.lives--; else S.wrong++;
       if (btn) btn.classList.add(ok ? "right" : "wrong"); document.getElementById("mmsg").innerHTML = ok ? `<div class="fb good">✅</div>` : `<div class="fb miss">❌ Дұрыс жауап: ${rich(E.correctText(q))}</div>`;
       app.querySelectorAll(".opt").forEach((x) => (x.disabled = true));
       setTimeout(() => { if ((mode === "survive" && S.lives <= 0) || (mode === "race" && S.n >= 10)) return end(); nextQ(); }, ok ? 500 : 1500); };
@@ -643,7 +615,7 @@ const TOUR = [
   { ic: "⏱", t: "Күніне 10–15 минут жеткілікті", x: "Аз, бірақ күнде жаттыққан — ең жақсы жол. Бүгінгі қайталау ескі дағдыларды естен шығармауға көмектеседі." },
 ];
 function showTour(force) {
-  if (!force && (store.get("sanzhol.tour", false) || Object.keys(progress).length)) return;
+  if (!force && (store.get("sanzhol.tour", false) || Object.keys(progress).length || document.querySelector(".tour"))) return;
   let i = 0; const ov = document.createElement("div"); ov.className = "tour";
   const draw = () => {
     const d = TOUR[i], last = i === TOUR.length - 1;
@@ -686,7 +658,7 @@ const weekMins = () => { const m = store.get("sanzhol.secs", {}); let t = 0; for
 const minTarget = () => store.get("sanzhol.minTarget", 45);
 function minBox() {
   const w = weekMins(), t = minTarget(), pc = Math.min(100, Math.round((100 * w) / t));
-  return `<div class="questbox" style="background:#f3fbf5;border-color:#b8e0c4"><div class="xpl"><b>⏱ Осы аптадағы жаттығу</b><span>${w} / ${t} мин</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${w >= t ? "🎉 Апталық мақсат орындалды!" : "Күніне 10–15 минут жеткілікті."}</small></div>`;
+  return `<div class="questbox"><div class="xpl"><b>⏱ Осы аптадағы жаттығу</b><span>${w} / ${t} мин</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${w >= t ? "🎉 Апталық мақсат орындалды!" : "Күніне 10–15 минут жеткілікті."}</small></div>`;
 }
 const hwDefs = () => store.get("sanzhol.hwdefs", {}), hwProg = () => store.get("sanzhol.hw", {});
 function hwDone(def, sid) { const c = (hwProg()[def.id] || {})[sid] || 0; return def.m === "m" ? !!(progress[sid] || {}).mastered : c >= def.n; }
@@ -768,13 +740,13 @@ function wgCheck() { // called after every answer / review; gives the reward onc
   toast(`🎯 <b>Апталық мақсат орындалды!</b> +${40 + bonus} XP ${st}${run >= 2 ? `<br>🔥 ${run} апта қатарынан!` : ""}`);
 }
 function wgBox() {
-  const b = homeTop(); if (!b || document.getElementById("wgbox")) return;
-  let pick = false; const box = document.createElement("div"); box.id = "wgbox"; b.insertAdjacentElement("afterend", box);
+  const b = document.getElementById("wgslot"); if (!b || document.getElementById("wgbox")) return;
+  let pick = false; const box = document.createElement("div"); box.id = "wgbox"; b.appendChild(box);
   const draw = () => {
     const g = wgState();
-    if (!g || pick) { box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Осы аптаның мақсаты</b></div><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div style="margin:4px 0">${v.icon} ${v.name}: ${v.opts.map((n) => `<button class="btn alt" style="display:inline-block;width:auto;min-width:52px;padding:4px 14px;margin:2px 4px;font-size:16px" data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</div>`; }
+    if (!g || pick) { box.innerHTML = `<details class="questbox wgpick"${pick ? " open" : ""}><summary>🎯 Осы аптаға мақсат таңда</summary><div class="sub" style="margin:4px 0">Бір мақсат таңда — орындасаң XP және стикер аласың:</div>${Object.entries(WG_TYPES).map(([t, v]) => `<div class="wgr"><span>${v.name}</span>${v.opts.map((n) => `<button data-wg="${t}:${n}">${n}</button>`).join("")}</div>`).join("")}</details>`; }
     else { const T = WG_TYPES[g.t], pr = Math.min(wgProgress(g), g.n), pc = Math.round((100 * pr) / g.n), run = wgStreak(g);
-      box.innerHTML = `<div class="questbox" style="background:#f6f3ff;border-color:#cfc3f5"><div class="xpl"><b>🎯 Апталық мақсат: ${T.icon} ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="btn alt" style="display:inline-block;width:auto;padding:2px 10px;margin:4px 0 0;font-size:13px" data-wgx="1">өзгерту</button>`}</div>`; }
+      box.innerHTML = `<div class="questbox"><div class="xpl"><b>🎯 Апталық мақсат: ${g.n} ${T.name}</b><span>${pr} / ${g.n}</span></div><div class="mini"><i style="width:${pc}%"></i></div><small class="sub">${g.done ? "🎉 Орындалды! Келесі аптада жаңа мақсат." : "Аптаның аяғына дейін орындасаң — XP және стикер."}${run >= 1 ? ` · 🔥 ${run} апта қатарынан` : ""}</small>${g.done ? "" : ` <button class="lnk" data-wgx="1">өзгерту</button>`}</div>`; }
     box.querySelectorAll("[data-wg]").forEach((x) => (x.onclick = () => { const [t, n] = x.dataset.wg.split(":"); wgSet(t, +n); pick = false; draw(); }));
     box.querySelectorAll("[data-wgx]").forEach((x) => (x.onclick = () => { pick = true; draw(); }));
   };
@@ -793,7 +765,7 @@ function xpBar() {
   const L = lvlOf(stats.xp), lo = 50 * (L - 1) * (L - 1), hi = 50 * L * L, pc = Math.round((100 * (stats.xp - lo)) / (hi - lo));
   const g = goalN(), d = Math.min(dailyN(), g), C = 2 * Math.PI * 26, off = C * (1 - d / g);
   return `<div class="xpbox"><div class="avt">${AVATARS[Math.min(L, 10) - 1]}</div><div style="flex:1;min-width:0"><div class="xpl"><b>${L}-деңгей · ${esc(rankOf(L))}</b><span>${stats.xp} XP</span></div><div class="mini"><i style="width:${pc}%"></i></div><small>Келесі деңгейге ${hi - stats.xp} XP қалды</small></div>
-    ${cfg().goal === false ? "" : `<div class="ring" title="Бүгінгі мақсат"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#f0e2b0" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${d >= g ? "#27ae60" : "#f39c12"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg><b>${d}/${g}</b></div>`}</div>`;
+    ${cfg().goal === false ? "" : `<div class="ring" title="Бүгінгі мақсат"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#f0e2b0" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${d >= g ? "#2fa35b" : "#f39c12"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg><b>${d}/${g}</b></div>`}</div>`;
 }
 const BADGES = [
   { id: "first", icon: "🌱", name: "Бірінші қадам", how: "Бірінші дұрыс жауап бер", ok: () => stats.right >= 1 },
@@ -810,15 +782,15 @@ const BADGES = [
 ];
 function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg; document.body.appendChild(t);
-  const up = [...document.querySelectorAll(".toast")].slice(0, -1).reduce((m, x) => Math.max(m, (+x.dataset.top || 0) + 8), 0), at = up && up < innerHeight * 0.7 ? up : 0; // above the ones still on screen
+  const up = [...document.querySelectorAll(".toast")].slice(0, -1).reduce((m, x) => Math.max(m, (+x.dataset.top || 0) + 8), document.querySelector("#next,#app p.q") || document.getElementById("bnav")?.offsetHeight ? 92 : 0), at = up && up < innerHeight * 0.7 ? up : 0; // above the ones still on screen
   if (at) t.style.bottom = at + "px"; t.dataset.top = (at || 24) + t.offsetHeight; // remembered, because the style is still moving
   setTimeout(() => t.classList.add("show"), 20); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4500);
 }
 function checkBadges() {
   checkRewards(); wgCheck();
-  const got = store.get("sanzhol.badges", {});
-  for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
-  store.set("sanzhol.badges", got);
+  const got = store.get("sanzhol.badges", {}); let fresh = false;
+  for (const b of BADGES) if (!got[b.id] && b.ok()) { got[b.id] = dayKey(); fresh = true; toast(`${b.icon} <b>Жаңа жетістік!</b> ${esc(b.name)}`); }
+  store.set("sanzhol.badges", got); if (fresh) SZSound.student("badge", 0.6);
 }
 function recordPractice(right) {
   addSecs(); stats.asked++;
@@ -829,23 +801,38 @@ function recordPractice(right) {
   checkBadges();
 }
 function buildReport(n, g) {
+  const mkc = store.get("sanzhol.mk", {}); // answers and wrong answers per skill: tells "just started" from "struggling" (weak.js)
   const days = allDays(), cut = dayKey(new Date(Date.now() - 29 * 864e5));
   const rep = { v: 1, n, g, d: dayKey(), st: reviewStreak(), a30: [...days].filter((x) => x >= cut).length, r: stats.right, q: stats.asked, m: mastered(), rv: stats.reviews, xp: stats.xp, mn: weekMins(), rw: Object.keys(store.get("sanzhol.rewards", {})), hw: Object.fromEntries(Object.entries(hwProg()).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).map(([k, c]) => [k, [c, hwDefs()[id] && hwDone(hwDefs()[id], k) ? 1 : 0]]))])), pl: Object.fromEntries(Object.entries(store.get("sanzhol.placement", {})).map(([k, v]) => [k, v.level])),
-    s: Object.entries(progress).filter(([, p]) => p.score || p.mastered).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : ""]) };
+    s: Object.entries(progress).filter(([, p]) => p.score || p.mastered || p.last).map(([id, p]) => [id, p.score || 0, p.mastered ? 1 : 0, p.last ? dayKey(new Date(p.last)) : "", boxOf(p), ...(mkc[id] ? [mkc[id].a, mkc[id].w] : [])]) };
   return rep;
 }
-// ---- cloud sync: a logged-in student's report is saved to the school database at most every 10 minutes (no name is sent)
-async function cloudSync(force) {
-  try {
-    const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || !window.AuthAPI || !AuthAPI.signedIn()) return;
-    const last = +localStorage.getItem("sanzhol.cloud.last") || 0; if (!force && Date.now() - last < 600000) return;
-    const rep = buildReport("", pr.g || ""); delete rep.n;
-    try { const mk = mkExport(); if (mk.length) rep.mk = mk; } catch (e) {}
-    await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now()));
-  } catch (e) {}
+// ---- cloud sync: a logged-in student's report is saved to the school database when something changed: on opening, after a session, every 2 minutes while practising
+// and when the page is left (no name is sent). First the newest report from the student's OTHER devices is added to this one (sync.js), so that a phone never overwrites the school computer's work.
+let cloudBusy = null; const CLOUD_ME = (store.get("sanzhol.profile", {}).cloud || {}).u;
+addEventListener("storage", (e) => { if (e.key === "sanzhol.profile" && (store.get("sanzhol.profile", {}).cloud || {}).u !== CLOUD_ME) location.reload(); }); // another student signed in in another tab: this tab must not mix the two
+async function cloudPull() {
+  const me = SZSync.device(), rep = await SZSync.newest(AuthAPI, !Object.keys(progress).length); sessionStorage.setItem("sz.pulled", String(Date.now())); if (!rep || rep.dv === me) return;
+  const g = (k) => store.get("sanzhol." + k, {}), L = { progress, stats, days: store.get("sanzhol.days", []), secs: g("secs"), hw: g("hw"), mk: g("mk"), mkd: g("mkd"), placement: g("placement"), rewards: g("rewards"), badges: g("badges") };
+  if (!SZSync.merge(L, rep)) return;
+  for (const k in L) store.set("sanzhol." + k, L[k]); if (/^#?\/?$/.test(location.hash)) route(); // the home page shows the added work at once
 }
-addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") cloudSync(); });
-setTimeout(() => cloudSync(), 4000);
+async function cloudSync(force, leaving) {
+  while (cloudBusy) { if (leaving) return; await cloudBusy; }
+  let free; cloudBusy = new Promise((r) => (free = r));
+  try {
+    const pr = store.get("sanzhol.profile", {}); if (!pr.cloud || pr.cloud.u !== CLOUD_ME || !window.AuthAPI || !AuthAPI.signedIn()) return;
+    if (!leaving && Date.now() - (+sessionStorage.getItem("sz.pulled") || 0) > 600000) await cloudPull();
+    const rep = buildReport("", pr.g || ""); delete rep.n;
+    try { const mk = mkExport(); if (mk.length) rep.mk = mk; rep.mw = SZKinds.week(store.get("sanzhol.mkd", {}), dayKey()); } catch (e) {}
+    const secs = store.get("sanzhol.secs", {}); rep.dv = SZSync.device(); rep.dy = [...allDays()].sort().slice(-30); rep.sc = Object.fromEntries(Object.entries(secs).sort().slice(-7)); rep.bd = Object.keys(store.get("sanzhol.badges", {}));
+    const sig = pr.cloud.u + JSON.stringify(rep); let h = 0; for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) | 0;
+    if (String(h) === localStorage.getItem("sanzhol.cloud.sig")) return; // nothing new since the last time
+    await AuthAPI.rpc("stu_report_save", { p_payload: rep }); localStorage.setItem("sanzhol.cloud.last", String(Date.now())); localStorage.setItem("sanzhol.cloud.sig", String(h));
+  } catch (e) {} finally { cloudBusy = null; free(); }
+}
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") cloudSync(false, true); });
+setTimeout(() => cloudSync(), 1500); setInterval(() => { if (document.visibilityState === "visible") cloudSync(); }, 120000);
 function mePage(index) {
   const got = store.get("sanzhol.badges", {}), streak = reviewStreak();
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🏅 Менің жетістіктерім</h1><div class="sumhd"><div class="mas">${MAS(Object.keys(got).length ? "cheer" : "think")}</div><div class="bub" style="margin:0;flex:1">${Object.keys(got).length ? `${Object.keys(got).length} жетістік жинадың — тамаша! Келесісіне бірге ұмтыламыз.` : "Бірінші жетістікке аз қалды. Бүгін аз-ақ жаттығайық!"}</div></div>${cfg().xp ? xpBar() : ""}${cfg().quests ? questBox() : ""}${rewardsBox()}${gameMedalsBox()}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/season">${seasonInfo().th[0]} Маусым: ${esc(seasonInfo().th[1])} · ${seasonDays(seasonInfo())} күн</a><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="#/cards">🃏 Карточкаларым (әр тарау — бір жануар)</a><h2>🎴 Стикерлерім (${store.get("sanzhol.stickers", []).length}/${STICKERS.length})</h2><div class="stk">${STICKERS.map((x) => `<span class="${store.get("sanzhol.stickers", []).includes(x) ? "on" : ""}">${store.get("sanzhol.stickers", []).includes(x) ? x : "❔"}</span>`).join("")}</div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" id="mycert" href="#">🏆 Сертификат (басып шығару)</a><label class="sub">Күндік мақсат (дұрыс жауап): <select id="goalsel">${[5, 10, 20, 30, 50].map((n) => `<option ${n === goalN() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -862,7 +849,7 @@ function mePage(index) {
   const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   document.getElementById("mkrep").onclick = async () => {
     const n = document.getElementById("pn").value.trim(), g = document.getElementById("pg").value.trim(), out = document.getElementById("repout");
-    if (!n) { out.innerHTML = '<p class="sub" style="color:#c0392b">Алдымен аты-жөнінді жаз.</p>'; return; }
+    if (!n) { out.innerHTML = '<p class="sub" style="color:#b3261e">Алдымен аты-жөнінді жаз.</p>'; return; }
     store.set("sanzhol.profile", { n, g });
     const rep = buildReport(n, g);
     const r = new Response(new Blob([new TextEncoder().encode(JSON.stringify(rep))]).stream().pipeThrough(new CompressionStream("deflate-raw")));
@@ -913,7 +900,9 @@ async function nextCard(index) {
   for (const [id, p] of Object.entries(progress)) if ((p.last || 0) > lastT) { lastT = p.last; lastId = id; }
   const ch = lastId ? P.find((c) => c.skills.some((x) => x.id === lastId)) : null;
   const nx = ch && nextIn(ch);
-  box.innerHTML = nx
+  box.innerHTML = nx && document.getElementById("smartcard")
+    ? `<a class="card next1" href="#/skill/${nx.id}"><b>▶ Жалғастыр: ${esc(nx.title)}</b><span>${code(nx.id)} · ${esc(ch.chap.title)}</span></a>`
+    : nx
     ? `<a class="hero2" href="#/skill/${nx.id}"><small>Жалғастыр</small><b>${code(nx.id)} ${esc(nx.title)}</b><span>${esc(ch.chap.title)}</span><i>Бастау →</i></a>`
     : `<a class="hero2" href="#/placement"><small>Бастайық!</small><b>Деңгейіңді анықта</b><span>Қысқа тест: қай тараудан бастау керек</span><i>Бастау →</i></a>`;
 }
@@ -952,7 +941,7 @@ async function placementPage(index, pre) {
   const P = await pathData(index), pl = placement(), want = pre ? decodeURIComponent(pre).split(",") : [];
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 Деңгейімді анықтау</h1><p class="sub">Әр таңдалған тараудан 3–5 сұрақ. Дұрыс жауап берсең, келесі сұрақ қиындайды, қате болса — жеңілдейді. Соңында әр тараудағы деңгейің мен жаттығуды қайдан бастау керек екені көрсетіледі.</p>` +
     [...new Set(P.map((c) => c.grade))].map((gr) => `<h2>${gr}-сынып</h2>` + P.filter((c) => c.grade === gr).map((c) => `<label class="plrow"><input type="checkbox" value="${c.chap.id}"${want.includes(c.chap.id) ? " checked" : ""}> <span>${esc(c.chap.title)}</span>${pl[c.chap.id] ? `<small>деңгей: ${pl[c.chap.id].level}/5</small>` : ""}</label>`).join("")).join("") +
-    `<button class="btn" id="plgo">Бастау</button><p class="sub" id="plmsg" style="color:#c0392b"></p>`;
+    `<button class="btn" id="plgo">Бастау</button><p class="sub" id="plmsg" style="color:#b3261e"></p>`;
   document.getElementById("plgo").onclick = () => {
     const ids = [...app.querySelectorAll("input:checked")].map((x) => x.value);
     if (!ids.length) { document.getElementById("plmsg").textContent = "Кемінде бір тарауды белгіле (5–6 тарау жеткілікті)."; return; }
@@ -982,7 +971,7 @@ async function placeRun(R) {
   if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, Number(b.dataset.v)))));
   else if (q.type === "text") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => fin(E.check(q, b.dataset.t))));
   else {
-    const inputs = [...app.querySelectorAll(".num")], go = () => inputs.every((x) => x.value.trim()) && fin(E.check(q, inputs.map((x) => x.value)));
+    const inputs = [...app.querySelectorAll("input.num")], go = () => inputs.every((x) => x.value.trim()) && fin(E.check(q, inputs.map((x) => x.value)));
     document.getElementById("go").onclick = go; document.getElementById("skip").onclick = () => fin(false);
     inputs.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); inputs[0].focus();
   }
@@ -1033,7 +1022,7 @@ async function drillRun(index, chapId) {
     const fin = (ok) => { if (busy) return; busy = true; ok ? right++ : wrong++; recordPractiseSafe(ok); next(); };
     if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)), Number(x.dataset.v))));
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t), x.dataset.t)));
-    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value)), ins.map((x) => x.value)); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
+    else { const ins = [...app.querySelectorAll("input.num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value)), ins.map((x) => x.value)); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
   const recordPractiseSafe = (ok) => { addSecs(); stats.asked++; if (ok) { stats.right++; addXP(5); bumpDaily(); qTick("right"); } store.set("sanzhol.stats", stats); const d = new Set(store.get("sanzhol.days", [])); d.add(dayKey()); store.set("sanzhol.days", [...d].slice(-400)); };
   next();
@@ -1075,7 +1064,7 @@ async function bossRun(index, chapId) {
     };
     if (q.type === "choice") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, Number(x.dataset.v)))));
     else if (q.type === "text") app.querySelectorAll(".opt").forEach((x) => (x.onclick = () => fin(E.check(q, x.dataset.t))));
-    else { const ins = [...app.querySelectorAll(".num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
+    else { const ins = [...app.querySelectorAll("input.num")], go = () => ins.every((x) => x.value.trim()) && fin(E.check(q, ins.map((x) => x.value))); document.getElementById("go").onclick = go; ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); ins[0].focus(); }
   };
   const end = () => {
     const win = hits >= 7, first = win && !bosses[chapId] || false;
@@ -1108,13 +1097,14 @@ const smToday = () => store.get("sanzhol.smart", {})[dayKey()];
 function smartCard(index) { // shown when there is something to build the set from
   if (!Object.values(progress).some((p) => p.last) && !smHomework(index).length) return "";
   const t = smToday();
-  return `<a class="hero2" id="smartcard" href="#/smart" style="background:linear-gradient(135deg,#2fa35b,#1d7a41);box-shadow:0 6px 0 #1d7a41"><small>${t ? "✅ Бүгін орындалды" : "Бүгінгі жаттығу"}</small><b>✨ 10 минут — саған арналған</b><span>${t ? "Тағы бір жиынтық жасаймыз ба?" : "Үй тапсырмасы, қайталау, әлсіз жерің және жаңа дағды — бәрі бірге"}</span><i style="color:#1d7a41">${t ? "Тағы бастау" : "Бастау"} →</i></a>`;
+  return `<a class="hero2" id="smartcard" href="#/smart"><small>${t ? "✅ Бүгін орындалды" : "Бүгінгі жаттығу"}</small><b>✨ 10 минут — саған арналған</b><span>${t ? "Тағы бір жиынтық жасаймыз ба?" : "Үй тапсырмасы, қайталау, әлсіз жерің және жаңа дағды — бәрі бірге"}</span><i>${t ? "Тағы бастау" : "Бастау"} →</i></a>`;
 }
 async function smartPage(index) {
   app.innerHTML = '<p class="sub">Саған жаттығу жинап жатырмыз…</p>';
   const P = await pathData(index), here = (id) => !!findSkill(index, id), pr = (id) => progress[id] || {}, now = Date.now();
   const open = {}; for (const m of mistakes()) if (!m.fixed) open[m.sid] = (open[m.sid] || 0) + 1;
-  const isWeak = (id) => !isDone(id) && (pr(id).score < 60 || open[id]), rested = (id) => now - (pr(id).last || 0) > 4 * 36e5;
+  const mk = store.get("sanzhol.mk", {}), row = (id) => [id, pr(id).score, 0, "", 0, (mk[id] || {}).a, (mk[id] || {}).w];
+  const isWeak = (id) => !isDone(id) && (SZWeak.is(row(id)) || open[id]), rested = (id) => now - (pr(id).last || 0) > 4 * 36e5;
   const due = dueList(index).map((x) => x.id), rev = due.filter((id) => !isWeak(id));
   const gaps = [...store.get("sanzhol.diagplan", []).flatMap((x) => x.weak || []), ...Object.values(store.get("sanzhol.placement", {})).flatMap((v) => v.gaps || [])].filter((id) => !isDone(id) && !pr(id).last);
   const weak = [...new Set([...Object.keys(progress).filter((id) => isWeak(id) && pr(id).last && rested(id)).sort((a, b) => (open[b] || 0) - (open[a] || 0) || pr(a).score - pr(b).score), ...gaps])].filter(here);
@@ -1122,7 +1112,7 @@ async function smartPage(index) {
   // where the student is now: the chapter of the last practised skill, then the next chapters of the same grade
   let lastId = null, lastT = 0; for (const id in progress) if ((pr(id).last || 0) > lastT && here(id)) { lastT = pr(id).last; lastId = id; }
   const ci = lastId ? P.findIndex((c) => c.skills.some((x) => x.id === lastId)) : -1, ahead = ci < 0 ? [] : P.slice(ci).filter((c) => c.grade === P[ci].grade).slice(0, 4);
-  const started = ci < 0 ? [] : P[ci].skills.filter((x) => !isDone(x.id) && pr(x.id).last && pr(x.id).score >= 60 && !due.includes(x.id)).sort((a, b) => pr(b.id).last - pr(a.id).last).map((x) => x.id);
+  const started = ci < 0 ? [] : P[ci].skills.filter((x) => !isDone(x.id) && pr(x.id).last && !isWeak(x.id) && !due.includes(x.id)).sort((a, b) => pr(b.id).last - pr(a.id).last).map((x) => x.id);
   const lv = (c) => (store.get("sanzhol.placement", {})[c.chap.id] || {}).level || 1, fresh = ahead.flatMap((c) => c.skills.filter((x) => !pr(x.id).last && !isDone(x.id) && (x.difficulty || 3) >= lv(c) - 1)).slice(0, 2).map((x) => x.id);
   const set = SZSmart.pick({ hw: smHomework(index), rev, weak, base, cont: started.length >= 3 ? started : [], fresh });
   if (location.hash.slice(2).split("/")[0] !== "smart") return; // the student left while it was loading
@@ -1193,22 +1183,25 @@ async function reviewPage(index) {
   reviewNext(R);
 }
 async function reviewNext(R) {
-  R.i++;
-  const id = R.queue[R.i], meta = findSkill(R.index, id);
-  if (!meta) return R.i >= R.queue.length - 1 ? reviewSummary(R) : reviewNext(R);
-  const s = await stateFor(meta, id);
+  if (R.busy || R.over) return; R.busy = true; // a double tap on "next" must not skip a question
+  let s; try {
+    let meta = null; while (!meta && R.i < R.queue.length - 1) meta = findSkill(R.index, R.queue[++R.i]);
+    if (!meta) return reviewSummary(R);
+    try { s = await stateFor(meta, R.queue[R.i]); } catch (e) { R.i--; toast("📶 Интернет жоқ. Байланыс оралғанда қайта бас."); return; }
+  } finally { R.busy = false; }
   s.review = R;
   next(s);
 }
 function reviewSummary(R) {
+  if (R.over) return; R.over = true; // counted once, however many times the button is tapped
   if (R.duel) return duelSummary(R);
   if (R.quiz) return quizSummary(R);
   if (R.smart) return smartSummary(R);
   const right = R.res.filter((x) => x.right).length, missed = [...new Set(R.res.filter((x) => !x.right).map((x) => x.id))];
   if (R.res.length) { qTick("rev"); stats.reviews++; store.set("sanzhol.stats", stats); checkBadges(); }
-  const streak = reviewStreak();
+  const streak = reviewStreak(), fixed = R.fix && fixDone(R);
   app.innerHTML = `<div class="big">${R.res.length && right >= R.res.length * 0.8 ? "👍" : "💪"}</div><div class="score">${right} / ${R.res.length}</div>
-    <p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан жаттықтың!` : "Бүгінгі қайталау аяқталды!"}</p>
+    ${R.fix ? `<div class="card" style="cursor:default"><b>🎯 ${esc(SZKinds.nameOf(R.fix.kind))}</b><span>${fixed ? "✅ Бұл қатені жеңдің! Қайталанса, қайта еске саламыз." : esc(SZKinds.tipOf(R.fix.kind)) + " Тағы бір рет жаттығып көр."}</span></div>` : ""}<p class="sub" style="text-align:center">${streak > 1 ? `🔥 ${streak} күн қатарынан жаттықтың!` : R.fix ? "Жаттығу аяқталды!" : "Бүгінгі қайталау аяқталды!"}</p>
     ${missed.length ? `<p><b>Қиын болған дағдылар (ертең қайта шығады):</b></p>${missed.map((id) => { const m = findSkill(R.index, id); return `<a class="card" href="#/skill/${id}"><b><span class="code">${code(id)}</span> ${esc(m ? m.title : id)}</b></a>`; }).join("")}` : '<p class="okmsg" style="text-align:center">Бәрін дұрыс орындадың!</p>'}
     <a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/">Басты бет</a>`;
 }
@@ -1219,9 +1212,9 @@ function next(s) {
   else {
     // redraw when this exact question was asked among the last few
     const key = (q) => q.text + "|" + E.correctText(q);
-    s.seen = s.seen || [];
-    for (let i = 0; i < 15; i++) { s.q = E.makeQuestion(s.skill); if (!s.seen.includes(key(s.q))) break; }
-    s.seen = s.seen.concat(key(s.q)).slice(-8);
+    s.seen = s.seen || (R && R.fix && R.fix.seen) || [];
+    for (let i = 0; i < 15; i++) { s.q = E.makeQuestion(s.skill); if (!s.seen.includes(key(s.q)) && (!R || !R.fix || i > 11 || SZKinds.possible(E, s.q, R.fix.kind, s.meta.id))) break; } // #/fix: prefer questions where that mistake can be made
+    s.seen = s.seen.concat(key(s.q)).slice(-8); if (R && R.fix) R.fix.seen = s.seen; // one list for the whole set: a skill comes back several times
   }
   s.done = false;
   draw(s);
@@ -1231,6 +1224,9 @@ function next(s) {
 function meter(s) {
   if (s.review && s.review.quiz) return `<a class="back" href="#/">← Шығу</a><p class="sub">🎯 ${s.review.i + 1} / ${s.review.queue.length} · ${s.review.quiz.pts} ұпай</p><div class="meter" hidden><i></i><span></span></div>`;
   if (s.review && s.review.smart) return `<a class="back" href="#/">← Басты бет</a><p class="sub">✨ ${s.review.i + 1} / ${s.review.queue.length} · ${SMWHY[(s.review.smart.why[s.meta.id] || {}).why] || ""}</p>
+    <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
+    <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
+  if (s.review && s.review.fix) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🎯 Қателеріммен жұмыс: ${s.review.i + 1} / ${s.review.queue.length}</p><div class="fixhd"><b>${esc(SZKinds.nameOf(s.review.fix.kind))}</b><span>💡 ${esc(SZKinds.tipOf(s.review.fix.kind))}</span></div>
     <div class="skill"><span class="code">${code(s.meta.id)}</span> ${esc(s.meta.title)}</div>
     <div class="meter"><i style="width:${s.score}%"></i><span>${s.score}/100</span></div>`;
   if (s.review) return `<a class="back" href="#/">← Басты бет</a><p class="sub">🔁 Қайталау: ${s.review.i + 1} / ${s.review.queue.length}</p>
@@ -1263,11 +1259,11 @@ function draw(s) {
   if (q.type === "choice") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(s, Number(b.dataset.v), b)));
   if (q.type === "text") app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(s, b.dataset.t, b)));
   if (q.type === "number") {
-    const inputs = [...app.querySelectorAll(".num")];
+    const inputs = [...app.querySelectorAll("input.num")];
     const go = () => inputs.every((x) => x.value.trim()) && answer(s, inputs.map((x) => x.value), null);
     document.getElementById("go").onclick = go;
     inputs.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
-    inputs[0].focus();
+    if (!(matchMedia("(pointer: coarse)").matches && q.text.length > 60)) inputs[0].focus(); // on a phone the keyboard would cover a long question: first read, then tap the field
   }
   if (q.type === "order") {
     const render = () => {
@@ -1292,6 +1288,7 @@ function noteMisc(sid, right, hint) {
   if (!right) { e.w++; const k = mkTag(hint); if (k) { e.t[k] = (e.t[k] || 0) + 1; const ks = Object.keys(e.t); if (ks.length > 6) { ks.sort((x, y) => e.t[x] - e.t[y]); delete e.t[ks[0]]; } } }
   const ids = Object.keys(M); if (ids.length > 120) { ids.sort((x, y) => M[x].a - M[y].a); delete M[ids[0]]; }
   store.set("sanzhol.mk", M);
+  if (!right) store.set("sanzhol.mkd", SZKinds.note(store.get("sanzhol.mkd", {}), dayKey(), sid, hint)); // the same by day, for "this week" and for #/fix
 }
 function mkExport() { // [[skill, answers, wrong, [[tag, count], top 2]]] for the 30 skills with most wrong answers
   const M = store.get("sanzhol.mk", {});
@@ -1321,11 +1318,27 @@ async function mistakesPage(index) {
   const sids = Object.keys(bySid).sort((x, y) => bySid[y].length - bySid[x].length);
   app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>📓 Қателер дәптері</h1>
     <p class="sub">Қателескен есептерің осында сақталады. Сол дағдыдан жаңа есептерді <b>қатарынан 2 рет</b> дұрыс шығарсаң, қате «түзетілді» болады ✅.</p>
-    <div class="card" style="margin:10px 0"><b>Қайталау керек: ${open.length}</b> · түзетілді: ${fixed.length}</div>` +
+    <div class="card" style="margin:10px 0"><b>Қайталау керек: ${open.length}</b> · түзетілді: ${fixed.length}</div>${fixCard(index)}` +
     (sids.length ? sids.map((sid) => `<div class="card" style="margin:10px 0"><b><span class="code">${esc(code(sid))}</span> ${esc((meta[sid] || {}).title || "")}</b> <small class="sub">· ${bySid[sid].length} қате</small>
       ${bySid[sid].slice(0, 5).map((m) => `<details class="how" style="margin-top:8px"><summary>${rich(m.text.length > 90 ? m.text.slice(0, 90) + "…" : m.text)}${m.n > 1 ? ` <small class="sub">(${m.n} рет)</small>` : ""}</summary><p class="q" style="margin:8px 0">${rich(m.text)}</p>${m.figure ? window.SanzholFigure.svg(m.figure) : ""}<p><b>Дұрыс жауап:</b> ${rich(m.ans)}</p>${m.exp ? `<div class="note"><b>Қалай шешеміз:</b> ${rich(m.exp)}</div>` : ""}</details>`).join("")}
       <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="#/skill/${esc(sid)}">Жаңа есептермен жаттықтыру →</a></div>`).join("") : `<div class="card"><p>🎉 Қайталайтын қате жоқ! Жаттығуды жалғастыр — қателесіп қалсаң, осында сақталады.</p></div>`) +
     (fixed.length ? `<details class="how"><summary>✅ Түзетілген қателер (${fixed.length})</summary>${fixed.slice(0, 20).map((m) => `<p class="sub">${esc(code(m.sid))} · ${esc(m.fixed)}</p>`).join("")}</details>` : "");
+}
+// ---- "Қателеріммен жұмыс" (#/fix): 5-8 questions from the skills where this student makes the same KIND of mistake most often (last 14 days, mistake-kinds.js).
+const fixMine = (index) => { const on = {}; return SZKinds.mine(store.get("sanzhol.mkd", {}), (id) => (on[id] ??= !!findSkill(index, id))); };
+function fixCard(index) { // only when one kind was repeated 3+ times
+  const f = fixMine(index);
+  return f ? `<a class="lgn" id="fixcard" href="#/fix" style="display:block;margin:8px 0">🎯 Қателеріммен жұмыс: <b>${esc(SZKinds.nameOf(f.kind))}</b> · ${f.n} рет →</a>` : "";
+}
+function fixPage(index) {
+  const f = fixMine(index);
+  if (!f) { app.innerHTML = `<a class="back" href="#/">← Басты бет</a><h1>🎯 Қателеріммен жұмыс</h1><p class="sub">Қазір жиі қайталанатын қатең жоқ. Жаттығуды жалғастыр!</p>`; return; }
+  const queue = SZKinds.queue(f.skills);
+  reviewNext({ index, queue, i: -1, res: [], retried: new Set(queue), fix: { kind: f.kind, n: queue.length } }); // "retried": every skill comes several times anyway
+}
+function fixDone(R) { // most answers right: this kind counts as worked through and the card goes away until the mistake is repeated
+  if (R.res.length < R.fix.n || R.res.filter((x) => x.right).length < R.fix.n * 0.8) return false;
+  store.set("sanzhol.mkd", SZKinds.done(store.get("sanzhol.mkd", {}), R.fix.kind, dayKey())); return true;
 }
 // ---- step back: after two wrong answers in a row on a hard skill, offer the easier skills of the same section; when one of them is
 // practised well enough (70+), offer the way back. "Easier" = same section, lower difficulty (nothing invented), not yet mastered.
@@ -1372,6 +1385,7 @@ function answer(s, response, el) {
   progress[s.meta.id] = { score: s.score, mastered: s.score >= 100 || pp.mastered, last: now, box: right ? (now - (pp.last || 0) > 432e5 ? Math.min(5, b0 + 1) : b0) : 0 };
   store.set("sanzhol.progress", progress);
   recordPractice(right); if (right) hwTick(s.meta.id, s.review && s.review.smart && (s.review.smart.why[s.meta.id] || {}).hw);
+  SZSound.student(!right ? "soft" : s.score >= 100 && !pp.mastered ? "win" : "ok");
   s.wrongRun = right ? 0 : (s.wrongRun || 0) + 1; if (right) stepBackHome(s.meta.id);
   if (!s.review || !s.review.quiz) noteMistake(s.meta.id, q, right, response);
   if (!s.review || !s.review.quiz) { try { noteMisc(s.meta.id, right, right ? "" : E.diagnose(q, response)); } catch (e) {} }
@@ -1393,7 +1407,7 @@ function answer(s, response, el) {
     app.insertAdjacentHTML("beforeend", `<button class="btn" id="next">${lastQ ? "Нәтижені көру" : "Келесі"}</button><button class="btn alt" id="stop">Аяқтау</button>`);
     document.getElementById("next").onclick = () => (lastQ ? reviewSummary(R) : reviewNext(R));
     document.getElementById("stop").onclick = () => reviewSummary(R);
-    setTimeout(() => { const n = document.getElementById("next"); if (n) n.focus(); }, 250);
+    setTimeout(() => afterAnswer(right), 250);
     return;
   }
   const mastered = s.score >= 100;
@@ -1402,7 +1416,21 @@ function answer(s, response, el) {
   document.getElementById("next").onclick = () => (mastered ? summary(s, true) : next(s));
   document.getElementById("stop").onclick = () => summary(s, false);
   // Focus later: the Enter key that submitted the answer must not also press the new button.
-  setTimeout(() => { const n = document.getElementById("next"); if (n) n.focus(); }, 250);
+  setTimeout(() => afterAnswer(right), 250);
+}
+// a quick double tap on "next": the second tap must not press whatever the new screen put under the finger (the menu, an answer)
+let nextTap = null;
+document.addEventListener("click", (e) => {
+  if (nextTap && e.detail > 0 && Date.now() - nextTap.t < 450 && Math.hypot(e.clientX - nextTap.x, e.clientY - nextTap.y) < 30) { e.preventDefault(); e.stopPropagation(); return; }
+  nextTap = e.target.closest && e.target.closest("#next") ? { t: Date.now(), x: e.clientX, y: e.clientY } : null;
+}, true);
+// the button gets the focus; after a wrong answer the page moves so that the right answer and "how to solve" are not hidden below the screen or behind the button
+function afterAnswer(right) {
+  const n = document.getElementById("next"), m = document.getElementById("msg"); if (!n || !m) return;
+  n.focus({ preventScroll: true }); if (right) return;
+  const last = [...m.querySelectorAll(".fb,.wrongx")].pop(); if (!last) return;
+  const space = innerHeight - n.offsetHeight - 40, down = last.getBoundingClientRect().bottom - space, top = m.getBoundingClientRect().top - 12;
+  if (down > 0) scrollBy({ top: Math.min(down, Math.max(top, 0)), behavior: document.body.classList.contains("calm") ? "auto" : "smooth" });
 }
 
 function summary(s, mastered) {

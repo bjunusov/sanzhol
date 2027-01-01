@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  details{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
   summary{cursor:pointer;font-weight:700}
   .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
   .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
@@ -29,7 +29,7 @@
 .podium{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:14px 0}.pd{background:#fff9ea;border:2px solid #f0c36d;border-radius:14px;padding:10px 16px;text-align:center;min-width:100px}
 .pd span{font-size:36px;display:block}.pd b{display:block}.pd em{font-style:normal;font-weight:800;color:#1f5fb8;font-size:20px}.pd.p1{padding-top:26px;order:2}.pd.p2{order:1}.pd.p3{order:3}
 body.proj #app{max-width:none;font-size:22px}body.proj .tnav,body.proj #controls{display:none}body.proj .pd b{font-size:28px}body.proj .pd em{font-size:34px}
-table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g td{border:1px solid #dde5ee;padding:6px 10px;text-align:center;background:#fff}table.g th{background:#eef2f7}
+table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g td{border:1px solid #dfe6ee;padding:6px 10px;text-align:center;background:#fff}table.g th{background:#eef2f7}
 </style>
 </head>
 <body data-mode="test">
@@ -43,30 +43,31 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
       <label>Бір сұраққа секунд <select id="qs"><option>10</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></label></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
     <div class="row"><button class="dbtn solid" id="make">Сілтеме жасау</button><span id="count" class="sub"></span></div>
-    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <p id="msg" class="sub" style="color:#b3261e"></p>
     <div id="out"></div>
   </section>
-  <section class="box" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 18px;margin-top:16px">
+  <section class="box" style="background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 18px;margin-top:16px">
     <h2 style="margin-top:0">Нәтижелер (жеңімпаздар тақтасы)</h2>
     <p class="sub">Оқушылар викторинаның соңында код жібереді (QZ1.…). Кодтарды мына жерге қойыңыз.</p>
     <input type="hidden" id="qid"><div class="row"><label>Викторина <select id="qsel"></select></label></div>
-    <textarea id="qcodes" style="width:100%;height:90px;font:13px monospace;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:8px" placeholder="QZ1.…"></textarea>
+    <textarea id="qcodes" style="width:100%;height:90px;font:13px monospace;box-sizing:border-box;border:1px solid #dfe6ee;border-radius:10px;padding:8px" placeholder="QZ1.…"></textarea>
     <div class="row"><button class="dbtn solid" id="qimp">Кодтарды жүктеу</button><span id="qmsg" class="sub"></span></div><div id="qboard"></div>
   </section>
 </main>
-<script src="subjects.js"></script>
+<script src="mathtext.js?v=__V__"></script>
+<script src="figure.js?v=__V__"></script>
+<script src="subjects.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const code = (id) => id.replace("-", ".").toUpperCase();
-const V = Math.floor(Date.now() / 3600000);
-const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const V = window.SANZHOL_V; // version id, set by subjects.js
+const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {};
 (async () => {
   addScript("preview.js");
-  const index = await loadJSON(SZ.p("index.json") + ""); CUR = await loadJSON(SZ.p("curriculum.json") + "");
-  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  const [index, cur, { map }] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))); CUR = cur;
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => TT[i]).filter(Boolean);
@@ -100,7 +101,7 @@ $("make").onclick = () => {
   list.push({ ...d, created: new Date().toISOString().slice(0, 10) }); localStorage.setItem("sanzhol.quizzes", JSON.stringify(list));
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), link = new URL("./#/quiz/" + b64, location.href).href;
   const msg = `Санжол викторинасы: ${d.t}\n${d.n} сұрақ, әрқайсысына ${d.sec} секунд. Жылдам әрі дұрыс жауап бер!\n${link}`;
-  $("out").innerHTML = `<div class="box" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 16px;margin-top:12px"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="dbtn" id="cp">Көшіру</button></div>`;
+  $("out").innerHTML = `<div class="box" style="background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 16px;margin-top:12px"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="dbtn" id="cp">Көшіру</button></div>`;
   $("cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("cp").textContent = "Көшірілді ✓"; } catch (e) {} };
   $("qid").value = d.id; $("qsel").innerHTML = optsQuizzes(); $("qsel").value = d.id;
 };

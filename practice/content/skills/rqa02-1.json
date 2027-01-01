@@ -39,7 +39,10 @@
  "derive": {
   "G": "(function(){\n const one=(k,x,y)=>{\n  if(k==='box')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y]];\n  if(k==='cross')return [[x,y],[x,y+1],[x+1,y+1],[x+1,y],[x,y],[x+1,y+1],[x,y+1],[x+1,y]];\n  if(k==='tri')return [[x,y],[x+0.5,y+1],[x+1,y]];\n  if(k==='rho')return [[x+0.5,y],[x,y+0.5],[x+0.5,y+1],[x+1,y+0.5],[x+0.5,y]];\n  if(k==='ball')return [-90,-120,-150,180,150,120,90,60,30,0,-30,-60,-90].map(a=>[x+0.5+0.5*Math.cos(a*Math.PI/180),y+0.5+0.5*Math.sin(a*Math.PI/180)]);\n  const st=[234,198,162,126,90,54,18,-18,-54,-90].map((a,i)=>{const r=i%2?0.27:0.62;return [x+0.5+r*Math.cos(a*Math.PI/180),y+0.5+r*Math.sin(a*Math.PI/180)];});\n  return st.concat([st[0]]);\n };\n const row=(k,n,x,y,s)=>{let p=[];for(let i=0;i<n;i++)p=p.concat(one(k,x+i*(s||1.5),y));return p;};\n const at=(k,i,n,x,y,s)=>{if(i<n)return one(k,x+i*(s||1.5),y);const p=one(k,x,y)[0];return [p,p,p];};\n return {one,row,at};\n})()",
   "b": "eq===1?a:other",
-  "z": "eq===2?x:y"
+  "z": "eq===2?x:y",
+  "eC": "a===b?a+' = '+b+', екеуі тең':a+(a>b?' > ':' < ')+b",
+  "eS": "((x,y)=>x===y?'Сандар тең: '+x+' = '+y+'.':'Белгінің ашық жағы үлкен санға қарайды: '+x+(x>y?' > ':' < ')+y+'.')(a,b)",
+  "eX": "((x,y)=>x===y?'Сандар тең: '+x+' = '+y+'.':'Белгінің ашық жағы үлкен санға қарайды: '+x+(x>y?' > ':' < ')+y+'.')(x,z)"
  },
  "variants": [
   {
@@ -162,7 +165,8 @@
       "text": ""
      }
     ]
-   }
+   },
+   "explain": "Екеуін де сана. Шаршы — {a}, үшбұрыш — {b}. {eC}."
   },
   {
    "type": "text",
@@ -284,7 +288,8 @@
       "text": ""
      }
     ]
-   }
+   },
+   "explain": "Екеуін де сана. Шаршы — {a}, үшбұрыш — {b}. {eC}."
   },
   {
    "type": "text",
@@ -406,7 +411,8 @@
       "text": ""
      }
     ]
-   }
+   },
+   "explain": "{eS}"
   },
   {
    "type": "text",
@@ -429,7 +435,8 @@
     "="
    ],
    "answerIndex": "x>z?0:x<z?1:2",
-   "shuffle": false
+   "shuffle": false,
+   "explain": "{eX}"
   }
  ]
 }

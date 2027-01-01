@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  details{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
   summary{cursor:pointer;font-weight:700}
   .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
   .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
@@ -42,31 +42,27 @@
       <label><input type="checkbox" id="wmix"> Есептерді араластыру</label></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
     <div class="row"><button class="dbtn solid" id="make">Жұмыс парағын жасау</button><span id="count" class="sub"></span></div>
-    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <p id="msg" class="sub" style="color:#b3261e"></p>
   </section>
   <section id="sheet"></section>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const code = (id) => id.replace("-", ".").toUpperCase();
-const V = Math.floor(Date.now() / 3600000); // scripts and data are re-fetched at most once an hour
+const V = window.SANZHOL_V; // version id, set by subjects.js
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
-const rich = (t) => esc(t)
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
-  .replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac(n, d));
-const LET = "ABCDE";
-const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const rich = window.SZMath.rich;
+const LET = "ABCDEFGH";
+const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {}, E;
 (async () => {
   await addScript("engine.js"); E = window.SanzholEngine; addScript("preview.js");
-  const index = await loadJSON(SZ.p("index.json") + ""); CUR = await loadJSON(SZ.p("curriculum.json") + "");
-  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  const [index, cur, { map }] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))); CUR = cur;
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => TT[i]).filter(Boolean);

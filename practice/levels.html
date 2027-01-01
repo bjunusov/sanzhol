@@ -8,14 +8,14 @@
 <style>
   main{max-width:1000px;margin:0 auto;padding:16px}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
-  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff}
+  .scroll{overflow:auto;border:1px solid #dfe6ee;border-radius:14px;background:#fff}
   table.t{border-collapse:collapse;font-size:14px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}
   table.t th{background:#f4f8fd;font-size:12px;max-width:110px;vertical-align:bottom}table.t td.n{text-align:left;white-space:nowrap;position:sticky;left:0;background:#fff}
   td.l1{background:#f7c9c5}td.l2{background:#fbe0b8}td.l3{background:#fff2b3}td.l4{background:#d6efc4}td.l5{background:#a9dfb5}td.l0{color:#b7c2ce}
   tr.avg td{font-weight:800;background:#f4f8fd}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
   .btn3{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{border:2px solid #dde5ee;border-radius:20px;padding:4px 10px;background:#fff;cursor:pointer;font-size:14px}.chips label.on{border-color:#2f7de1;background:#eaf2fd}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{border:1px solid #dfe6ee;border-radius:20px;padding:4px 10px;background:#fff;cursor:pointer;font-size:14px}.chips label.on{border-color:#2f7de1;background:#eaf2fd}
   .lg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-2px}
 </style>
 </head>
@@ -32,7 +32,7 @@
   <div class="chips" id="chs"></div>
   <div class="row"><button class="btn3" id="mk">📋 Хабарламаны көшіру</button><span class="sub" id="cm"></span></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -42,9 +42,10 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const CH = {}, ORDER = [], CNT = {}, GRD = {}; let REC = [], pick = new Set();
 const LV = ["", "1 · негізін қайталау", "2 · бастапқы", "3 · орташа", "4 · жақсы", "5 · жоғары"];
 async function init() {
+  const reps = window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn() ? AuthAPI.rpc("acct_reports").catch(() => []) : []; // at the same time as the chapters
   try { const c = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")); for (const g of c.grades) for (const ch of g.chapters) { CH[ch.id] = g.grade + " · " + ch.title; ORDER.push(ch.id); CNT[ch.id] = ch.sections.length; GRD[ch.id] = String(g.grade); } } catch (e) {}
   for (const x of get("sanzhol.practice", [])) REC.push({ id: x.key, name: x.name, group: x.group || "", d: x.date, pl: x.pl || {} });
-  if (window.AuthAPI && AuthAPI.ok && AuthAPI.signedIn()) { try { const N = get("sanzhol.acct.names", {}); for (const r of await AuthAPI.rpc("acct_reports")) REC.push({ id: "c-" + r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, pl: (r.p && r.p.pl) || {} }); } catch (e) {} }
+  { try { const N = get("sanzhol.acct.names", {}); for (const r of await reps) REC.push({ id: "c-" + r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, pl: (r.p && r.p.pl) || {} }); } catch (e) {} }
   const groups = [...new Set(REC.map((r) => r.group))].sort();
   $("g").innerHTML = '<option value="*">Барлық топ</option>' + groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); $("g").onchange = render;
   $("lg").innerHTML = '<i style="background:#f7c9c5"></i>1 қиын<i style="background:#fff2b3"></i>3 орташа<i style="background:#a9dfb5"></i>5 жоғары<i style="background:#fff;border:1px solid #ccc"></i>тест жоқ';

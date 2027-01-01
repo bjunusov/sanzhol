@@ -8,9 +8,9 @@
 <style>
   html,body{overflow-x:hidden}main{max-width:1000px;margin:0 auto;padding:16px}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}.note.warn{background:#fffaf0;border:2px solid #f0c36d}
-  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 14px;margin:10px 0}
+  .card{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 14px;margin:10px 0}
   .card h3{margin:0 0 6px}.li{padding:5px 0;border-top:1px solid #edf1f6;font-size:15px}.li:first-of-type{border-top:0}
-  .up{color:#1b7a3d;font-weight:700}.dn{color:#b3261e;font-weight:700}.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#eef3f9;color:#4a5b6c;margin-left:4px}
+  .up{color:#1d6b3a;font-weight:700}.dn{color:#b3261e;font-weight:700}.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#eef3f9;color:#4a5b6c;margin-left:4px}
   .dbtn{font:inherit;font-size:14px;font-weight:700;padding:4px 10px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none;display:inline-block}
 </style>
 </head>
@@ -21,14 +21,14 @@
   <p class="sub">Қай тарауда қай мұғалімнің оқушылары мектеп орташасынан төмен, ал кім <b>күшті</b>? Күштісі — әріптесіне тәлімгер. Мақсат — <b>жазалау емес</b>, бір-бірінен үйрену мен біліктілікті көтеру тақырыбын табу.</p>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), rnd = (x) => Math.round(x);
-const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
+const loadJSON = async (p) => (await fetch(p + "?v=" + (window.SANZHOL_V || ""))).json();
 // ---- pure. ov = acct_overview ({groups:[{teacher, students:[{id,claimed}]}]}), rows = acct_reports, chapterOf: skillId -> chapterId
 // per student and chapter: mean latest score over the skills practised there (>= minSk skills)
 function analyse(ov, rows, chapterOf, o) {
@@ -52,7 +52,7 @@ function analyse(ov, rows, chapterOf, o) {
 }
 async function start() {
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="note">Алдымен <a href="account.html">Кабинетке</a> кіріңіз (мектеп әкімшісі).</div>'; return; }
-  let ov, rows, cur, map, index; try { [ov, rows, cur, map, index] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), loadJSON(SZ.p("curriculum.json") + ""), loadJSON(SZ.p("curriculum-map.json") + ""), loadJSON(SZ.p("index.json") + "")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
+  let ov, rows, cur, map; try { [ov, rows, cur, map] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports"), loadJSON(SZ.p("curriculum.json") + ""), loadJSON(SZ.p("curriculum-map.json") + "")]); } catch (e) { $("out").innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
   const secChap = {}, title = {}; for (const g of cur.grades) for (const c of g.chapters) { title[c.id] = g.grade + " · " + c.title; for (const x of c.sections) secChap[x[0]] = c.id; }
   const chapterOf = {}; for (const id in map.map) { const c = secChap[map.map[id][0]]; if (c) chapterOf[id] = c; }
   const A = analyse(ov, rows, chapterOf), T = Object.entries(A.teachers).sort((a, b) => a[0].localeCompare(b[0]));

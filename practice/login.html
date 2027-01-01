@@ -8,11 +8,12 @@
 <style>
   main{max-width:440px;margin:0 auto;padding:18px}
   label{display:block;font-weight:700;margin:12px 0 4px;color:#27425f}
-  input.f{width:100%;box-sizing:border-box;font:inherit;font-size:20px;padding:12px 14px;border:3px solid #dde5ee;border-radius:14px;background:#fff}
+  input.f{width:100%;box-sizing:border-box;font:inherit;font-size:20px;padding:12px 14px;border:3px solid #dfe6ee;border-radius:14px;background:#fff}
   input.f:focus{outline:none;border-color:#2f7de1}
-  .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;font:inherit;font-weight:800;padding:10px;border-radius:14px;border:3px solid #dde5ee;background:#fff;color:#3a4a5c;cursor:pointer}.tabs button.on{background:#2f7de1;border-color:#2f7de1;color:#fff}
-  .msg{margin:12px 0;padding:10px 14px;border-radius:12px;font-weight:600}.msg.err{background:#fdecea;color:#a5281f}.msg.ok{background:#e6f5ec;color:#1d6b3a}
-  .me{background:#fff;border:3px solid #dde5ee;border-radius:18px;padding:16px;margin-top:14px}
+  .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;font:inherit;font-weight:800;padding:10px;border-radius:14px;border:3px solid #dfe6ee;background:#fff;color:#3a4a5c;cursor:pointer}.tabs button.on{background:#2f7de1;border-color:#2f7de1;color:#fff}
+  .msg{margin:12px 0;padding:10px 14px;border-radius:12px;font-weight:600}.msg.err{background:#fdecea;color:#b3261e}.msg.ok{background:#e6f5ec;color:#1d6b3a}
+  .lk{display:inline-flex;align-items:center;min-height:42px}
+  .me{background:#fff;border:3px solid #dfe6ee;border-radius:18px;padding:16px;margin-top:14px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f7de1">
@@ -26,16 +27,19 @@
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="consent.js"></script>
+<script src="sync.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), app = $("#app"), A = window.AuthAPI;
+  const TEST = (new URLSearchParams(location.search).get("test") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12); // came from a test link: back to the test after signing in
   const DOM = "@students.sanzhol.example", mail = (u) => u.trim().toLowerCase() + DOM;
   const msg = (t, c) => ($("#msg").innerHTML = t ? `<div class="msg ${c || "err"}">${t}</div>` : "");
   const WHY = { card: "Мұндай карточка табылмады. Логинді тексер (мысалы, s12345).", code: "Код дұрыс емес. Карточкадағы 6 таңбалы кодты тексер.", used: "Бұл карточка бұрын қолданылған. «Кіру» бетін бас.", locked: "Көп қате енгізілді. Мұғалімге айт — жаңа карточка береді." };
-  const show = (m) => { // after login: save group into the profile so teachers see the right group, then go home
+  const show = (m) => { try { SZSync.switchTo(m.username); } catch (e) {} // another student on a shared computer: own work only
+    // after login: save group into the profile so teachers see the right group, then go home
     const p = JSON.parse(localStorage.getItem("sanzhol.profile") || "{}"); p.g = m.group; if (m.name) p.n = m.name; p.cloud = { u: m.username, num: m.num };
     localStorage.setItem("sanzhol.profile", JSON.stringify(p)); if (m.name) localStorage.setItem("sanzhol.name", m.name);
-    app.innerHTML = `<h1>🦅 Сәлем!</h1><div class="me"><b>${m.name ? m.name.replace(/</g, "&lt;") : "Оқушы № " + m.num}</b><br>${m.group.replace(/</g, "&lt;")} тобы · ${m.school.replace(/</g, "&lt;")}</div><p class="sub">Сен жүйеге кірдің. Топ аты сақталды — мұғалім нәтижеңді дұрыс топта көреді.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="./">Жаттығуға өту</a><button class="btn alt" id="out" style="margin-top:10px">Шығу</button> <a href="settings.html" class="btn alt" style="text-decoration:none;display:inline-block;margin-top:10px">⚙️ Баптаулар</a>`;
+    app.innerHTML = `<h1>🦅 Сәлем!</h1><div class="me"><b>${m.name ? m.name.replace(/</g, "&lt;") : "Оқушы № " + m.num}</b><br>${m.group.replace(/</g, "&lt;")} тобы · ${m.school.replace(/</g, "&lt;")}</div><p class="sub">Сен жүйеге кірдің. Топ аты сақталды — мұғалім нәтижеңді дұрыс топта көреді.</p>${TEST ? `<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" href="test.html#c=${TEST}">📝 Тестке өту</a>` : ""}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="./">Жаттығуға өту</a><button class="btn alt" id="out" style="margin-top:10px">Шығу</button> <a href="settings.html" class="btn alt" style="text-decoration:none;display:inline-block;margin-top:10px">⚙️ Баптаулар</a>`;
     $("#out").onclick = () => { A.signOut(); location.reload(); };
   };
   async function form(mode) {
@@ -45,11 +49,11 @@
       <input class="f" id="p" type="password" autocomplete="${mode === "new" ? "new-password" : "current-password"}">
       ${mode === "new" ? `<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-weight:600"><input type="checkbox" id="cn" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Ата-анам (заңды өкілім) менің Санжолда жаттығуыма және нәтижемнің мұғалімге көрінуіне келісті.</span></label>` : ""}
       <div id="msg"></div><button class="btn" id="go">${mode === "new" ? "Тіркелу" : "Кіру"}</button>
-      <p class="sub" style="margin-top:16px"><a href="help.html#student">❓ Қалай кіремін? Нұсқаулық</a></p>
+      <p class="sub" style="margin:10px 0 0"><a class="lk" href="help.html#student">❓ Қалай кіремін? Нұсқаулық</a><br><a class="lk" href="parent.html#me">👪 Ата-ана болсаңыз, осында басыңыз</a></p>
       <p class="sub" style="margin-top:16px">Қонақ ретінде де жаттығуға болады — бірақ кірсең, нәтижең тобыңа қосылады.</p>`;
     app.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => form(b.dataset.m)));
     $("#go").onclick = async () => {
-      const u = $("#u").value.trim(), p = $("#p").value; if (!u || !p) return msg("Логин мен парольді жаз.");
+      const u = $("#u").value.trim(), p = $("#p").value; if (/@/.test(u)) return msg('Бұл бет оқушыларға арналған. <a href="parent.html#me">Ата-аналар осы жерден кіреді →</a>'); if (!u || !p) return msg("Логин мен парольді жаз.");
       if (mode === "new" && !$("#cn").checked) return msg("Алдымен ата-анаңның келісімін растайтын белгіні қой.");
       if (mode === "new" && p.length < 6) return msg("Пароль кемінде 6 таңба болсын.");
       $("#go").disabled = true; msg("Күте тұр…", "ok");
@@ -65,7 +69,7 @@
         const m = await A.rpc("stu_me");
         if (!m) { A.signOut(); throw new Error("Бұл логин оқушыға тиесілі емес. Логинді тексер."); }
         show(m);
-      } catch (e) { $("#go").disabled = false; msg(/Invalid login/i.test(e.message) ? "Логин немесе пароль қате." : e.message); }
+      } catch (e) { $("#go").disabled = false; msg(/Invalid login/i.test(e.message) ? "Логин немесе пароль қате." : A.offline(e) ? "Интернет байланысы жоқ. Тексеріп, қайта бас." : /[а-яәі]/i.test(e.message) ? e.message : "Бірдеңе дұрыс болмады. Қайталап көр."); }
     };
   }
   (async () => {

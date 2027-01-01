@@ -7,15 +7,15 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  .box{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .box{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:14px 18px;margin:12px 0}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
   .row input,.row select{font-size:16px;padding:7px 9px;width:auto}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
   .dbtn.solid{background:#2f7de1;color:#fff}
-  .card2{display:flex;gap:14px;flex-wrap:wrap;border:2px solid #dde5ee;border-radius:12px;padding:10px;margin:10px 0;background:#fff}
+  .card2{display:flex;gap:14px;flex-wrap:wrap;border:1px solid #dfe6ee;border-radius:12px;padding:10px;margin:10px 0;background:#fff}
   .card2.bad{border-color:#e67e22}.card2 canvas{max-width:260px;height:auto;border-radius:8px;border:1px solid #ccd}
   .ansg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px 6px;flex:1;min-width:260px;align-content:start}
-  .ansg label{font-size:13px;display:flex;gap:3px;align-items:center}.ansg select{font-size:14px;padding:1px}.ansg .fl select{background:#fff3cd}
+  .ansg label{font-size:13px;display:flex;gap:3px;align-items:center}.ansg select{font-size:14px;padding:2px 4px!important;width:46px;appearance:none;text-align:center;font-weight:700;min-width:0;border-radius:6px;background-image:none;margin:0}.ansg .fl select{background:#fff3cd}
   #sheets{display:none}
   body.printing .top,body.printing #app{display:none}
   body.printing #sheets{display:block}
@@ -59,13 +59,13 @@ const toks = (s) => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^\p{L
 const loose = (a, b) => { const A = toks(a), B = toks(b); if (!A.length || !B.length) return false; const [s, l] = A.length <= B.length ? [A, B] : [B, A]; return s.every((t) => l.includes(t)); };
 function init() {
   const T = tests();
-  $("tsel").innerHTML = T.length ? T.slice().reverse().map((t) => `<option value="${esc(t.id)}">${esc(t.name)} · ${t.date} · ${t.items.length} сұрақ</option>`).join("") : `<option value="">(тест жоқ — алдымен «Тест жасау» бетінде жасаңыз)</option>`;
+  $("tsel").innerHTML = T.length ? T.map((t) => `<option value="${esc(t.id)}">${esc(t.name)} · ${t.date} · ${t.items.length} сұрақ</option>`).join("") : `<option value="">(тест жоқ — алдымен «Тест жасау» бетінде жасаңыз)</option>`;
   $("grl").innerHTML = Object.keys(roster()).map((g) => `<option value="${esc(g)}">`).join("");
   info();
 }
 const curT = () => tests().find((t) => t.id === $("tsel").value);
 function info() { const t = curT(); $("tinfo").textContent = !t ? "" : t.items.length > OMR.MAXQ ? `Бұл тестте ${t.items.length} сұрақ — бір парақ ${OMR.MAXQ} сұраққа дейін сияды.` : `Бір парақта ${t.items.length} сұрақ. Дұрыс жауаптар тестте сақталған — тексеру автоматты.`; }
-$("tsel").onchange = info;
+$("tsel").onchange = () => { info(); if (SCANS.length) { SCANS = []; $("out").innerHTML = ""; $("savebar").style.display = "none"; $("smsg").textContent = "Тест ауысты: парақтарды қайта таңдаңыз."; } }; // answers of one test are never checked with the key of another
 function printSheets(list) {
   const t = curT(); if (!t) return alert("Алдымен тест таңдаңыз.");
   if (t.items.length > OMR.MAXQ) return alert(`Тестте ${t.items.length} сұрақ, парақ ${OMR.MAXQ}-ге дейін қолдайды.`);
@@ -75,16 +75,18 @@ function printSheets(list) {
 $("pblank").onclick = () => printSheets(Array.from({ length: Math.max(1, Math.min(60, +$("cp").value || 1)) }, () => ({ group: $("grp").value.trim() })));
 $("proster").onclick = () => { const g = $("grp").value.trim(), L = roster()[g]; if (!L) return alert("Топ атын жазыңыз (тізімі сақталған болуы керек: нәтижелер бетінде «Топ тізімдері»)."); printSheets(L.slice(0, 99).map((n, i) => ({ group: g, name: n, idNum: i + 1 }))); };
 
-let SCANS = [];
+let SCANS = [], ST = null; // ST: the test these photos were read for
 $("files").onchange = async (e) => {
   const t = curT(); if (!t) { $("smsg").textContent = "Алдымен тест таңдаңыз."; return; }
-  const g = $("grp").value.trim(), R = roster()[g] || [], files = [...e.target.files];
+  if (t.items.length > OMR.MAXQ) { $("smsg").textContent = `Тестте ${t.items.length} сұрақ, парақ ${OMR.MAXQ}-ге дейін қолдайды.`; return; }
+  ST = t; $("svmsg").textContent = "";
+  const g = $("grp").value.trim(), R = roster()[g] || [], files = [...e.target.files]; e.target.value = ""; // the same photo can be chosen again
   $("smsg").textContent = "Оқылып жатыр…"; $("out").innerHTML = ""; SCANS = [];
   for (const f of files) {
     let r; try { r = await OMR.readSheet(f, t.items.length); } catch (er) { r = { ok: false, error: "Суретті ашу мүмкін болмады: " + er.message }; }
     const i = SCANS.length; SCANS.push({ f, r });
     const card = document.createElement("div"); card.className = "card2" + (r.ok ? "" : " bad");
-    if (!r.ok) { card.innerHTML = `<div><b>${esc(f.name)}</b><p style="color:#c0392b">${esc(r.error)}</p></div>`; $("out").appendChild(card); continue; }
+    if (!r.ok) { card.innerHTML = `<div><b>${esc(f.name)}</b><p style="color:#b3261e">${esc(r.error)}</p></div>`; $("out").appendChild(card); continue; }
     const byId = r.idNum && R[r.idNum - 1] ? R[r.idNum - 1] : "", blanks = r.answers.filter((a) => !a).length, multi = r.answers.filter((a) => a === "*").length;
     if (blanks + multi > 0) card.classList.add("bad");
     card.innerHTML = `<div></div><div style="flex:1;min-width:260px"><label>Аты-жөні <input class="nm" list="rl${i}" value="${esc(byId)}" size="26" placeholder="аты-жөнін жазыңыз"></label><datalist id="rl${i}">${R.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
@@ -96,17 +98,18 @@ $("files").onchange = async (e) => {
   $("savebar").style.display = SCANS.some((s) => s.r.ok) ? "" : "none";
 };
 $("save").onclick = () => {
-  const t = curT(), g = $("grp").value.trim(), R = roster()[g] || [], pool = g ? [R] : Object.values(roster());
-  let all = get("sanzhol.diag.results", []), n = 0, miss = 0;
+  const t = ST, g = $("grp").value.trim(), R = roster()[g] || [], pool = g ? [R] : Object.values(roster());
+  let all = get("sanzhol.diag.results", []), n = 0, miss = 0; const seen = new Set(), twice = [];
   document.querySelectorAll("#out .card2").forEach((c) => {
     if (!c.dataset.i) return; const nm = c.querySelector(".nm").value.trim(); if (!nm) { miss++; return; }
     const hits = [...new Set(pool.flatMap((l) => l.filter((x) => loose(x, nm))))], name = hits.length === 1 ? hits[0] : nm, key = name.toLowerCase();
+    if (seen.has(key)) { twice.push(name); c.style.opacity = 1; c.classList.add("bad"); return; } seen.add(key);
     const letters = [...c.querySelectorAll("select")].map((s) => s.value), answers = {};
     t.items.forEach((it, k) => (answers[it.n] = { l: letters[k], ok: letters[k] === it.key }));
     all = all.filter((x) => !(x.testId === t.id && x.key === key)); all.push({ testId: t.id, group: g, date: t.date, key, name, answers }); n++; c.style.opacity = ".5";
   });
-  localStorage.setItem("sanzhol.diag.results", JSON.stringify(all));
-  $("svmsg").textContent = `Сақталды: ${n} оқушы.${miss ? ` Аты жазылмаған ${miss} парақ өткізілді.` : ""} Нәтижелер бетінде көріңіз.`;
+  try { localStorage.setItem("sanzhol.diag.results", JSON.stringify(all)); } catch (e) { $("svmsg").textContent = "Браузер жады толды: нәтижелер сақталмады. Ескі тесттерді жойып, қайта басыңыз."; return; }
+  $("svmsg").textContent = `Сақталды: ${n} оқушы.${miss ? ` Аты жазылмаған ${miss} парақ өткізілді.` : ""}${twice.length ? ` Бір ат екі парақта, екіншісі сақталмады: ${twice.join(", ")}. Атын түзетіп, қайта сақтаңыз.` : ""} Нәтижелер бетінде көріңіз.`;
 };
 init();
 </script>

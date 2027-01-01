@@ -20,21 +20,29 @@
   .bar{height:8px;background:#fff3;border-radius:4px;overflow:hidden;margin:8px 0}.bar b{display:block;height:100%;background:#ffe066;transition:width .3s linear}
   .lb{background:#2b3160;border-radius:14px;padding:6px 14px;text-align:left}.lb div{display:flex;justify-content:space-between;padding:6px 0;font-size:18px}.lb .me{color:#ffe066;font-weight:800}
   .err{color:#ff9a94;min-height:22px}
+.gfig{background:#fff;color:#1d2733;border-radius:16px;padding:8px 14px;margin:8px auto;width:fit-content;max-width:min(96%,560px)}.gfig .fig{margin:0}.gfig svg{max-height:34vh;width:auto}
 </style>
 </head>
 <body>
 <div id="w"></div>
 <script src="cloud-config.js"></script>
 <script src="live-api.js"></script>
+<script src="mathtext.js?v=__V__"></script>
+<script src="figure.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id), W = $("w");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const rich = (t) => String(esc(t))
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap">${w}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const rich = window.SZMath.rich;
 const LET = ["A", "B", "C", "D"];
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sanzhol.live.me")); } catch (e) {}
-let seen = "", t0 = 0, answered = {}, timer = null, lastState = null;
+const figBox = (f) => { const s = f ? window.SanzholFigure.svg(f) : ""; return s ? `<div class="gfig">${s}</div>` : ""; };
+let seen = "", t0 = 0, answered = {}, timer = null, lastTop = [];
+// what this phone has answered and when each question appeared survives a reload: otherwise the page would offer the question again with a fresh clock
+const GK = "sanzhol.live.game", saveG = () => { try { localStorage.setItem(GK, JSON.stringify({ id: ME.id, a: answered, s: started })); } catch (e) {} }; let started = {};
+try { const g = JSON.parse(localStorage.getItem(GK)); if (g && ME && g.id === ME.id) { answered = g.a || {}; started = g.s || {}; } } catch (e) {}
+{ const q = new URLSearchParams(location.search).get("pin"); if (q && ME && q !== ME.pin) ME = null; } // a link to a new room wins over the old one
+const leave = () => { localStorage.removeItem("sanzhol.live.me"); ME = null; answered = {}; started = {}; seen = ""; clearTimeout(timer); history.replaceState(null, "", "live.html"); joinForm(); };
+const exitLink = () => { const p = document.createElement("p"); p.className = "sub"; p.innerHTML = '<button id="ex" style="font:inherit;font-size:14px;background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;padding:10px">Басқа бөлмеге кіру</button>'; W.appendChild(p); $("ex").onclick = () => { if (confirm("Бұл бөлмеден шығасыз ба?")) leave(); }; };
 
 function joinForm(msg) {
   const pin = new URLSearchParams(location.search).get("pin") || (ME && ME.pin) || "";
@@ -48,7 +56,7 @@ function joinForm(msg) {
     if (!/^\d{6}$/.test(p)) return ($("er").textContent = "PIN — 6 сан");
     if (!n) return ($("er").textContent = "Атыңызды жазыңыз");
     $("go").disabled = true;
-    try { const r = await LiveAPI.join(p, n); ME = { pin: p, id: r.id, token: r.token, name: n }; localStorage.setItem("sanzhol.live.me", JSON.stringify(ME)); try { localStorage.setItem("sanzhol.name", n); } catch (e) {} poll(); }
+    try { const r = await LiveAPI.join(p, n); ME = { pin: p, id: r.id, token: r.token, name: n }; answered = {}; started = {}; seen = ""; localStorage.setItem("sanzhol.live.me", JSON.stringify(ME)); try { localStorage.setItem("sanzhol.name", n); } catch (e) {} poll(); }
     catch (e) { $("go").disabled = false; $("er").textContent = /not found/.test(e.message) ? "Мұндай бөлме жоқ. PIN-ді тексеріңіз." : /full/.test(e.message) ? "Бөлме толы." : "Қосылу мүмкін болмады: " + e.message; }
   };
 }
@@ -56,19 +64,22 @@ function joinForm(msg) {
 function render(st, me, top) {
   const key = JSON.stringify([st.phase, st.i]);
   const changed = key !== seen; seen = key;
-  if (st.phase === "lobby") { W.innerHTML = `<div class="big">⏳</div><h1>Сәлем, ${esc(ME.name)}!</h1><p class="sub">Сіз бөлмеге кірдіңіз.<br>Мұғалім ойынды бастағанша күтіңіз…</p>`; return; }
+  if (st.phase === "lobby") { W.innerHTML = `<div class="big">⏳</div><h1>Сәлем, ${esc(ME.name)}!</h1><p class="sub">Сіз бөлмеге кірдіңіз.<br>Мұғалім ойынды бастағанша күтіңіз…</p>`; exitLink(); return; }
   if (st.phase === "q") {
-    if (changed) { t0 = Date.now(); }
+    if (changed) { t0 = started[st.i] ||= Date.now(); saveG(); }
     const done = answered[st.i];
     const left = Math.max(0, st.sec - (Date.now() - t0) / 1000);
     if (!changed && W.dataset.k === key) { const b = W.querySelector(".bar b"); if (b && st.sec) b.style.width = (left / st.sec * 100) + "%"; return; }
     W.dataset.k = key;
-    W.innerHTML = `<p class="sub">${st.i + 1} / ${st.n}</p>${st.sec ? `<div class="bar"><b style="width:100%"></b></div>` : ""}<div class="qt">${rich(st.t)}</div>` +
+    W.innerHTML = `<p class="sub">${st.i + 1} / ${st.n}</p>${st.sec ? `<div class="bar"><b style="width:100%"></b></div>` : ""}<div class="qt">${rich(st.t)}</div>${figBox(st.f)}` +
       st.o.map((o, i) => `<button class="opt o${i}${done !== undefined ? (done === i ? " mine" : " dim") : ""}" data-i="${i}" ${done !== undefined ? "disabled" : ""}><i>${LET[i]}</i><span>${rich(o)}</span></button>`).join("") +
-      (done !== undefined ? `<p class="sub">✅ Жауап қабылданды. Күтіңіз…</p>` : "");
+      (done !== undefined ? `<p class="sub" id="ack">✅ Жауап қабылданды. Күтіңіз…</p>` : ""); if (done !== undefined) exitLink();
     W.querySelectorAll(".opt:not([disabled])").forEach((b) => (b.onclick = async () => {
-      const c = +b.dataset.i, qi = st.i; answered[qi] = c; W.dataset.k = ""; render(st, me, top);
-      try { await LiveAPI.answer(ME.pin, ME.id, ME.token, qi, c, Date.now() - t0); } catch (e) { /* already answered or room closed */ }
+      const c = +b.dataset.i, qi = st.i, ms = Date.now() - t0; answered[qi] = c; saveG(); W.dataset.k = ""; render(st, me, top);
+      const say = (t) => { if ($("ack") && JSON.parse(seen)[1] === qi) $("ack").textContent = t; };
+      for (let k = 1; k <= 8 && ME; k++) { // a weak signal: keep trying while the question is open
+        try { await LiveAPI.answer(ME.pin, ME.id, ME.token, qi, c, ms); say("✅ Жауап қабылданды. Күтіңіз…"); return; } catch (e) { if (/bad player/.test(e.message)) return; say("📶 Байланыс нашар, жауап қайта жіберіліп жатыр…"); await new Promise((r) => setTimeout(r, 700 * k)); if (JSON.parse(seen)[0] !== "q" || JSON.parse(seen)[1] !== qi) { delete answered[qi]; saveG(); return; } }
+      }
     }));
     return;
   }
@@ -85,7 +96,7 @@ function render(st, me, top) {
     W.innerHTML = `<div class="big">${pos === 1 ? "🥇" : pos === 2 ? "🥈" : pos === 3 ? "🥉" : "🏁"}</div><h1>Ойын аяқталды!</h1><div class="sc">${me ? me.score : 0} ұпай</div><p class="sub">${pos} орын / ${top.length}</p>
       <div class="lb">${top.slice(0, 5).map((p, i) => `<div class="${me && p.id === me.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
       <button class="go" id="again">Басқа ойынға кіру</button>`;
-    $("again").onclick = () => { localStorage.removeItem("sanzhol.live.me"); ME = null; answered = {}; seen = ""; clearTimeout(timer); history.replaceState(null, "", "live.html"); joinForm(); };
+    $("again").onclick = leave;
   }
 }
 

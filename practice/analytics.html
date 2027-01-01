@@ -11,13 +11,16 @@
   .hero .mas{width:70px;height:70px;flex:none}.hero h1{margin:0;font-size:22px;color:#fff}.hero p{margin:4px 0 0;opacity:.95;font-size:15px;line-height:1.4}
   .src{font-size:13px;color:#5b6b7c;margin:4px 0 10px}.stale{background:#fff4d6;border:2px solid #f0c36d;border-radius:12px;padding:8px 14px;margin:8px 0;font-weight:600}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 0 #e1e9f3}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 0 #e1e9f3}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}
   .kpi.g{border-color:#9bd3ac}.kpi.y{border-color:#f0c36d}.kpi.r{border-color:#e9a3a0}
   h2{margin:22px 0 8px;font-size:18px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-  .tl{display:flex;flex-direction:column;gap:3px;background:#fff;border:2px solid #dde5ee;border-top:6px solid var(--c,#2f7de1);border-radius:16px;padding:12px 14px;text-decoration:none;color:#1a2b3c;transition:transform .15s,box-shadow .15s}.tl:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.1)}
-  .tl i{font-style:normal;font-size:30px}.tl b{font-size:16px}.tl span{font-size:13px;color:#5b6b7c;line-height:1.35}.tl em{font-style:normal;font-size:12px;font-weight:800;color:var(--c,#2f7de1)}
-  .c-st{--c:#2fa35b}.c-cl{--c:#2f7de1}.c-sc{--c:#6a3fd1}.c-lv{--c:#e8a317}
+  .tl{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #dfe6ee;padding:12px 14px;text-decoration:none;color:#1d2733}
+  .tl i{font-style:normal;font-size:24px}.tl b{font-size:16px}.tl span{font-size:13.5px;color:#5b6b7c;line-height:1.4}
+  .grid.main{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.grid.main .tl b{font-size:17px}
+  .sect{background:#fff;border:1px solid #dfe6ee;border-radius:14px;margin:8px 0;padding:0 14px}.sect>summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}.sect>summary::-webkit-details-marker{display:none}
+  .sect>summary b{font-size:16px;flex:none}.sect>summary small{flex:1;min-width:0;color:#5b6b7c;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sect>summary i{font-style:normal;font-weight:700;font-size:13px;color:#1f5fb8;background:#eaf2fd;border-radius:20px;padding:2px 10px}
+  .sect>summary::after{content:"";width:7px;height:7px;border:solid #9aa7b5;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px;flex:none}.sect[open]>summary::after{transform:rotate(225deg);margin-top:4px}.sect .grid{padding:2px 0 14px}.sect .tl{background:#f8fafd}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px}
   .att{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6;font-size:14px}.att small{color:#8a3a33}
 </style>
@@ -25,56 +28,69 @@
 <body>
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main>
-  <div class="hero"><div class="mas" id="mas"></div><div><h1>📈 Аналитика</h1><p id="say">Деректер жүктелуде…</p></div></div>
+  <div class="hero"><div class="mas" id="mas"></div><div><h1>Аналитика</h1><p id="say">Деректер жүктелуде…</p></div></div>
   <div class="src" id="src"></div><div id="stale"></div>
   <div class="kpis" id="kpis"></div>
   <div id="today"></div>
-  <h2>👤 Оқушы бойынша</h2>
-  <div class="grid">
-    <a class="tl c-st" href="student-report.html"><i>📄</i><b>Оқушы есебі</b><em>басып шығаруға болады</em><span>Өсу графигі, күшті және әлсіз жақтары, мұғалімге ұсыныс.</span></a>
-    <a class="tl c-st" href="early-warning.html"><i>🚨</i><b>Назар аудару</b><em>кімге көмек керек</em><span>Жаттықпағандар, нәтижесі түскендер, ата-анаға дайын хабарлама.</span></a>
-    <a class="tl c-st" href="parent-links.html"><i>👪</i><b>Ата-ана сілтемелері</b><em>әрдайым жаңа</em><span>Әр баланың жеке сілтемесі: ата-ана ашқанда соңғы жаттығуы көрінеді.</span></a>
-    <a class="tl c-st" href="results.html"><i>📈</i><b>Нәтижелер</b><em>кодтар, тесттер</em><span>Оқушы кодтарын жүктеу, ZipGrade, тест талдауы.</span></a>
+  <h2>Күнделікті</h2>
+  <div class="grid main">
+    <a class="tl" href="today.html"><i>✅</i><b>Бүгін не істеу керек</b><span>Бүгінгі істер: кімге хабарласу, қай жоспарды тексеру, кімді мақтау, бәрі бір бетте.</span></a>
+    <a class="tl" href="early-warning.html"><i>🚨</i><b>Назар аудару</b><span>Жаттықпағандар, нәтижесі түскендер, ата-анаға дайын хабарлама.</span></a>
+    <a class="tl" href="group-ready.html"><i>📊</i><b>Топ тестке дайын ба?</b><span>Қай тақырып әлсіз, кімге көмек керек және не тапсыру керек.</span></a>
+    <a class="tl" href="results.html"><i>📈</i><b>Нәтижелер</b><span>Оқушы кодтарын жүктеу, ZipGrade, тест талдауы.</span></a>
+    <a class="tl" href="parent-week.html"><i>💌</i><b>Ата-анаға апталық хабарлама</b><span>Әр балаға қысқа мәтін: неше күн жаттықты, не игерді, не қиын, үй тапсырмасы.</span></a>
+    <a class="tl" href="class-heatmap.html"><i>🗺</i><b>Сынып картасы</b><span>Кімге не қиын — бір қарағанда.</span></a>
   </div>
-  <h2>👥 Сынып бойынша</h2>
-  <div class="grid">
-    <a class="tl c-lv" href="skill-report.html"><i>🎯</i><b>Дағдылар есебі</b><em>қай дағды қиын</em><span>Нақты нәтиже бойынша қиын, оңай және қиындығы сәйкес емес дағдылар.</span></a>
-    <a class="tl c-cl" href="cloud-tests.html"><i>☁️</i><b>Бұлт тесттері</b><em>кодсыз нәтиже</em><span>Жарияланған тесттердің нәтижесі, дағды бойынша талдау, Excel.</span></a>
-    <a class="tl c-sc" href="lesson-plan.html"><i>🧩</i><b>Сабақ жоспары</b><em>қиналған дағдылардан</em><span>Топтың әлсіз дағдыларынан дайын сабақ: түсіндіру, бірге, өз бетінше, тексеру. Басып шығару.</span></a>
-    <a class="tl c-st" href="teacher-impact.html"><i>👩‍🏫</i><b>Мұғалімдер: жүктеме</b><em>директорға</em><span>Әр мұғалімнің топтары, белсенділігі және 30 күндегі өзгеріс: қайда көмек керек.</span></a>
-    <a class="tl c-st" href="mistakes-insight.html"><i>🧠</i><b>Қателер талдауы</b><em>сабаққа</em><span>Қай дағдыда ең көп қателеседі және қандай қате ойлауға түседі: бүкіл топқа талдайтын қателер.</span></a>
-    <a class="tl c-st" href="consent.html"><i>📝</i><b>Ата-ана келісімі</b><em>тізім</em><span>Қай оқушының ата-анасы келісім бергенін көріңіз, қағаз келісімді белгілеңіз.</span></a>
-    <a class="tl c-st" href="today.html"><i>✅</i><b>Бүгін не істеу керек</b><em>тізім</em><span>Бүгінгі істер: кімге хабарласу, қай жоспарды тексеру, кімді мақтау, бәрі бір бетте.</span></a>
-    <a class="tl c-st" href="meeting-sheet.html"><i>📄</i><b>Жиналысқа парақ</b><em>A4</em><span>Әр оқушыға ата-аналар жиналысына арналған бір беттік парақ.</span></a>
-    <a class="tl c-st" href="demo.html"><i>🎬</i><b>Демо деректер</b><em>сынау үшін</em><span>Ойдан шығарылған сыныптың есептерін осы браузерге жүктеп, мұғалім беттерін сынап көріңіз.</span></a>
-    <a class="tl c-st" href="forecast.html"><i>🔮</i><b>Болжам</b><em>аралықпен</em><span>Қазіргі қарқынмен бірнеше аптадан кейін ұпай қандай болады, қаншалықты сенімді.</span></a>
-    <a class="tl c-lv" href="resources.html"><i>🧭</i><b>Қолдау қайда керек</b><em>ресурстарды бөлу</em><span>Қай топта, қай тарауда оқушылар қауіпте және кімге көбірек көмек керек.</span></a>
-    <a class="tl c-cl" href="teacher-dev.html"><i>🧑‍🏫</i><b>Мұғалімдерді дамыту</b><em>тәлімгерлік</em><span>Қай тарауда кімге көмек керек, кім күшті: бір-бірінен үйрену тақырыптары.</span></a>
-    <a class="tl c-st" href="benchmark.html"><i>⚖️</i><b>Әділ салыстыру</b><em>бастапқы деңгейді ескеріп</em><span>Топтарды бастапқы деңгейі бірдей оқушылармен салыстырады: кім күтілгеннен көп өсті.</span></a>
-    <a class="tl c-cl" href="intervention.html"><i>🎯</i><b>Араласу жоспары</b><em>көмектесті ме?</em><span>Топтың әлсіз дағдысына мақсат пен мерзім қойып, нәтижесін салыстыру.</span></a>
-    <a class="tl c-st" href="effect.html"><i>🔬</i><b>Жаттығу тиімділігі</b><em>мазмұнды жақсарту</em><span>Жаттығу ұпайды көтере ме? Тұрып қалған, тым қиын және тым оңай дағдылар.</span></a>
-    <a class="tl c-lv" href="workbook.html"><i>📘</i><b>Жеке жұмыс дәптері</b><em>әр оқушыға өзінше</em><span>Әр оқушының әлсіз дағдыларынан жеке дәптер + кілт; алдыңғы тақырыптан жылыту.</span></a>
-    <a class="tl c-cl" href="graph.html"><i>🕸</i><b>Білім графы</b><em>негізгі себеп</em><span>Тарау қайсысынан кейін өтіледі; қай әлсіз тақырыпты алдымен түзету керек.</span></a>
-    <a class="tl c-lv" href="digest.html"><i>📰</i><b>Апталық есеп</b><em>директорға, баспаға</em><span>Бір бетте: белсенділік, әлсіз тараулар, көмек керек топтар, өсім көрсеткендер, ұсыныстар.</span></a>
-    <a class="tl c-st" href="adoption.html"><i>📶</i><b>Қолдану белсенділігі</b><em>кім жаттығып жатыр</em><span>Тіркелгендер, апталық белсенділік, үнсіз топтар, тоқтап қалған оқушылар.</span></a>
-    <a class="tl c-lv" href="school-map.html"><i>🏫</i><b>Мектеп картасы</b><em>директорға</em><span>Тарау × топ картасы, параллель сыныптарды салыстыру, ең әлсіз орындар.</span></a>
-    <a class="tl c-cl" href="mastery-map.html"><i>🗺</i><b>Игеру картасы</b><em>тест нәтижелерінен</em><span>Әр оқушының тарау мен дағды бойынша картасы, ең әлсіз 5 дағды.</span></a>
-    <a class="tl c-cl" href="growth.html"><i>📈</i><b>Өсу</b><em>бұрын және қазір</em><span>Екі тестті салыстырып, әр оқушы мен топтың өсуін көрсетеді.</span></a>
-    <a class="tl c-cl" href="levels.html"><i>🎯</i><b>Деңгейлер</b><em>кіру тесті</em><span>Әр оқушының тараулар бойынша деңгейі (1–5) және топқа тест тапсырмасы.</span></a>
-    <a class="tl c-cl" href="class-heatmap.html"><i>🗺</i><b>Сынып картасы</b><em>оқушы × дағды</em><span>Кімге не қиын — бір қарағанда.</span></a>
-    <a class="tl c-cl" href="group-trends.html"><i>📊</i><b>Топтарды салыстыру</b><em>апталық өсу</em><span>Қай топ өсіп жатыр, қайсысы тоқтады.</span></a>
-    <a class="tl c-cl" href="live-results.html"><i>📱</i><b>Тікелей сабақ нәтижесі</b><em>телефон ойыны</em><span>Әлсіз дағдылар, оқушылар, ойындар.</span></a>
-    <a class="tl c-cl" href="class-report.html"><i>🏫</i><b>Сынып есебі</b><em>әкімшілікке бір бет</em><span>Белсенділік, мақсат, әлсіз дағдылар.</span></a>
-  </div>
-  <h2>🏛 Мектеп бойынша</h2>
-  <div class="grid">
-    <a class="tl c-sc" href="school-live.html"><i>🏫</i><b>Мектеп тақтасы</b><em>бұлттан, тікелей</em><span>Барлық топтар, жаңарып отырады.</span></a>
-    <a class="tl c-sc" href="school-monthly.html"><i>🗓</i><b>Айлық есеп</b><em>әкімшілікке, PDF</em><span>Қысқаша мәтін, көрсеткіштер, ұсыныстар.</span></a>
-    <a class="tl c-sc" href="school-report.html"><i>🏛</i><b>Мектеп шолуы</b><em>кодтардан</em><span>Барлық топ бір бетте.</span></a>
-  </div>
+  <details class="sect"><summary><b>Оқушы</b><small>оқушы есебі, жеке жұмыс дәптері, игеру картасы…</small><i>5</i></summary><div class="grid">
+    <a class="tl" href="student-report.html"><b>Оқушы есебі</b><span>Өсу графигі, күшті және әлсіз жақтары, мұғалімге ұсыныс.</span></a>
+    <a class="tl" href="workbook.html"><b>Жеке жұмыс дәптері</b><span>Әр оқушының әлсіз дағдыларынан жеке дәптер + кілт; алдыңғы тақырыптан жылыту.</span></a>
+    <a class="tl" href="mastery-map.html"><b>Игеру картасы</b><span>Әр оқушының тарау мен дағды бойынша картасы, ең әлсіз 5 дағды.</span></a>
+    <a class="tl" href="levels.html"><b>Деңгейлер</b><span>Әр оқушының тараулар бойынша деңгейі (1–5) және топқа тест тапсырмасы.</span></a>
+    <a class="tl" href="growth.html"><b>Өсу</b><span>Екі тестті салыстырып, әр оқушы мен топтың өсуін көрсетеді.</span></a>
+  </div></details>
+  <details class="sect"><summary><b>Топ</b><small>дағдылар есебі, қателер талдауы, топтарды салыстыру…</small><i>7</i></summary><div class="grid">
+    <a class="tl" href="skill-report.html"><b>Дағдылар есебі</b><span>Нақты нәтиже бойынша қиын, оңай және қиындығы сәйкес емес дағдылар.</span></a>
+    <a class="tl" href="mistakes-insight.html"><b>Қателер талдауы</b><span>Қай дағдыда ең көп қателеседі және қандай қате ойлауға түседі: бүкіл топқа талдайтын қателер.</span></a>
+    <a class="tl" href="group-trends.html"><b>Топтарды салыстыру</b><span>Қай топ өсіп жатыр, қайсысы тоқтады.</span></a>
+    <a class="tl" href="class-report.html"><b>Сынып есебі</b><span>Белсенділік, мақсат, әлсіз дағдылар.</span></a>
+    <a class="tl" href="graph.html"><b>Білім графы</b><span>Тарау қайсысынан кейін өтіледі; қай әлсіз тақырыпты алдымен түзету керек.</span></a>
+    <a class="tl" href="live-results.html"><b>Тікелей сабақ нәтижесі</b><span>Әлсіз дағдылар, оқушылар, ойындар.</span></a>
+    <a class="tl" href="cloud-tests.html"><b>Бұлт тесттері</b><span>Жарияланған тесттердің нәтижесі, дағды бойынша талдау, Excel.</span></a>
+  </div></details>
+  <details class="sect"><summary><b>Сабаққа дайындық</b><small>5 минуттық қыздыру, жұптар, сабақ жоспары…</small><i>6</i></summary><div class="grid">
+    <a class="tl" href="warmup.html"><b>5 минуттық қыздыру</b><span>Сабақ басына 5 сұрақ: топ ең көп қателескен дағдылардан, уақытпен және жауабымен.</span></a>
+    <a class="tl" href="pairs.html"><b>Жұптар</b><span>Тақырыпты жақсы білетін оқушыны көмек керек оқушымен жұптайды.</span></a>
+    <a class="tl" href="exit.html"><b>Шығу билеті</b><span>Сабақ соңында 3 сұрақ: топ бүгінгі тақырыпты түсінді ме, бірден көрінеді.</span></a>
+    <a class="tl" href="awards.html"><b>Апта марапаттары</b><span>Кім көп еңбектенді, кім алға жылжыды: дайын сертификаттар.</span></a>
+    <a class="tl" href="lesson-plan.html"><b>Сабақ жоспары</b><span>Топтың әлсіз дағдыларынан дайын сабақ: түсіндіру, бірге, өз бетінше, тексеру. Басып шығару.</span></a>
+    <a class="tl" href="intervention.html"><b>Араласу жоспары</b><span>Топтың әлсіз дағдысына мақсат пен мерзім қойып, нәтижесін салыстыру.</span></a>
+  </div></details>
+  <details class="sect"><summary><b>Ата-ана</b><small>ата-ана сілтемелері, жиналысқа парақ, ата-ана келісімі</small><i>3</i></summary><div class="grid">
+    <a class="tl" href="parent-links.html"><b>Ата-ана сілтемелері</b><span>Әр баланың жеке сілтемесі: ата-ана ашқанда соңғы жаттығуы көрінеді.</span></a>
+    <a class="tl" href="meeting-sheet.html"><b>Жиналысқа парақ</b><span>Әр оқушыға ата-аналар жиналысына арналған бір беттік парақ.</span></a>
+    <a class="tl" href="consent.html"><b>Ата-ана келісімі</b><span>Қай оқушының ата-анасы келісім бергенін көріңіз, қағаз келісімді белгілеңіз.</span></a>
+  </div></details>
+  <details class="sect"><summary><b>Мектеп және директор</b><small>мектеп тақтасы, айлық есеп, мектеп шолуы…</small><i>10</i></summary><div class="grid">
+    <a class="tl" href="school-live.html"><b>Мектеп тақтасы</b><span>Барлық топтар, жаңарып отырады.</span></a>
+    <a class="tl" href="school-monthly.html"><b>Айлық есеп</b><span>Қысқаша мәтін, көрсеткіштер, ұсыныстар.</span></a>
+    <a class="tl" href="school-report.html"><b>Мектеп шолуы</b><span>Барлық топ бір бетте.</span></a>
+    <a class="tl" href="school-map.html"><b>Мектеп картасы</b><span>Тарау × топ картасы, параллель сыныптарды салыстыру, ең әлсіз орындар.</span></a>
+    <a class="tl" href="digest.html"><b>Апталық есеп</b><span>Бір бетте: белсенділік, әлсіз тараулар, көмек керек топтар, өсім көрсеткендер, ұсыныстар.</span></a>
+    <a class="tl" href="adoption.html"><b>Қолдану белсенділігі</b><span>Тіркелгендер, апталық белсенділік, үнсіз топтар, тоқтап қалған оқушылар.</span></a>
+    <a class="tl" href="resources.html"><b>Қолдау қайда керек</b><span>Қай топта, қай тарауда оқушылар қауіпте және кімге көбірек көмек керек.</span></a>
+    <a class="tl" href="teacher-impact.html"><b>Мұғалімдер: жүктеме</b><span>Әр мұғалімнің топтары, белсенділігі және 30 күндегі өзгеріс: қайда көмек керек.</span></a>
+    <a class="tl" href="teacher-dev.html"><b>Мұғалімдерді дамыту</b><span>Қай тарауда кімге көмек керек, кім күшті: бір-бірінен үйрену тақырыптары.</span></a>
+    <a class="tl" href="benchmark.html"><b>Әділ салыстыру</b><span>Топтарды бастапқы деңгейі бірдей оқушылармен салыстырады: кім күтілгеннен көп өсті.</span></a>
+  </div></details>
+  <details class="sect"><summary><b>Зерттеу және сынау</b><small>болжам, жаттығу тиімділігі, демо деректер</small><i>3</i></summary><div class="grid">
+    <a class="tl" href="forecast.html"><b>Болжам</b><span>Қазіргі қарқынмен бірнеше аптадан кейін ұпай қандай болады, қаншалықты сенімді.</span></a>
+    <a class="tl" href="effect.html"><b>Жаттығу тиімділігі</b><span>Жаттығу ұпайды көтере ме? Тұрып қалған, тым қиын және тым оңай дағдылар.</span></a>
+    <a class="tl" href="demo.html"><b>Демо деректер</b><span>Ойдан шығарылған сыныптың есептерін осы браузерге жүктеп, мұғалім беттерін сынап көріңіз.</span></a>
+  </div></details>
   <p class="note">💡 Деректер екі жолмен келеді: оқушылар карточкамен кірсе — бұлттан («Кабинет»), әйтпесе — оқушы кодтарын «Нәтижелер» бетіне қойсаңыз.</p>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="mascot.js"></script>
@@ -93,7 +109,7 @@ async function rows() { // newest report per student from the cloud (if signed i
 }
 async function init() {
   $("mas").innerHTML = SanzholMascot.svg("happy");
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const titles = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}); // big file: the numbers do not wait for it
   const { out, src } = await rows();
   if (!out.length) { $("say").textContent = "Әзірге деректер жоқ. Төмендегі беттер деректер келгенде толады: оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін."; $("mas").innerHTML = SanzholMascot.svg("think"); return; }
   $("src").textContent = "Дерек көзі: " + src.join(" + ");
@@ -101,7 +117,7 @@ async function init() {
   const L = Object.values(latest), newest = L.reduce((m, r) => (r.d > m ? r.d : m), "");
   const last = (r) => (r.p.s || []).map((y) => y[3]).filter(Boolean).sort().pop() || r.d, idle = (r) => dd(today, last(r));
   const act7 = L.filter((r) => idle(r) <= 7).length, att = L.filter((r) => idle(r) > 7).sort((a, b) => idle(b) - idle(a)), age = dd(today, newest);
-  const hard = {}; for (const r of L) for (const y of r.p.s || []) if (!y[2] && y[1] < 60) hard[y[0]] = (hard[y[0]] || 0) + 1;
+  const hard = {}; for (const r of L) for (const y of r.p.s || []) if (SZWeak.is(y)) hard[y[0]] = (hard[y[0]] || 0) + 1;
   const hardest = Object.entries(hard).sort((a, b) => b[1] - a[1])[0];
   const byG = {}; for (const r of L) (byG[r.group || "(топсыз)"] ||= []).push(r);
   const gs = Object.entries(byG).map(([g, a]) => [g, a.reduce((s, r) => s + (r.p.m || 0), 0) / a.length]).sort((a, b) => b[1] - a[1]);
@@ -112,7 +128,8 @@ async function init() {
   if (age > 7) $("stale").innerHTML = `<div class="stale">⏰ Соңғы есеп ${age} күн бұрын. Жаңа деректер үшін оқушы кодтарын жүктеңіз немесе оқушылар карточкамен кірсін.</div>`;
   $("today").innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
     <div class="note"><b>⚠️ Бүгінгі назар</b>${att.length ? att.slice(0, 6).map((r) => `<div class="att"><span>${esc(r.name)} · ${esc(r.group || "—")}</span><small>${idle(r)} күн жаттықпаған</small></div>`).join("") + (att.length > 6 ? `<div class="att"><span><a href="early-warning.html">…барлығы (${att.length}) →</a></span></div>` : "") : "<div class='att'><span>🎉 Бәрі жақында жаттыққан.</span></div>"}</div>
-    <div class="note"><b>🏆 Топтар (игерілген дағды, орта)</b>${gs.map(([g, v], i) => `<div class="att"><span>${i + 1}. ${esc(g)}</span><small style="color:#1d6b3a">${v.toFixed(1)}</small></div>`).join("")}${hardest ? `<div class="att"><span>🎯 ${esc(TITLE[hardest[0]] || code(hardest[0]))}</span><small>${hardest[1]} оқушы</small></div>` : ""}</div></div>`;
+    <div class="note"><b>🏆 Топтар (игерілген дағды, орта)</b>${gs.map(([g, v], i) => `<div class="att"><span>${i + 1}. ${esc(g)}</span><small style="color:#1d6b3a">${v.toFixed(1)}</small></div>`).join("")}${hardest ? `<div class="att"><span>🎯 <span id="hardt">${esc(TITLE[hardest[0]] || code(hardest[0]))}</span></span><small>${hardest[1]} оқушы</small></div>` : ""}</div></div>`;
+  if (hardest) titles.then(() => { if (TITLE[hardest[0]]) $("hardt").textContent = TITLE[hardest[0]]; });
 }
 init();
 </script>

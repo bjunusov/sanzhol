@@ -1,5 +1,6 @@
 // Unit checks for the pure block of practice/meeting-sheet.html. Run: node practice/tools/test-meeting-sheet.js
 const fs = require("fs"), path = require("path"), assert = require("assert");
+global.SZWeak = require("../weak.js");
 const html = fs.readFileSync(path.join(__dirname, "..", "meeting-sheet.html"), "utf8");
 const src = html.split("// ---- pure begin")[1].split("// ---- pure end")[0];
 const { summary, chapterStats, pickChapters, weakSkills, advice } = new Function(src.replace(/^[^\n]*\n/, "") + "; return { summary, chapterStats, pickChapters, weakSkills, advice };")();

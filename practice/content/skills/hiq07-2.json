@@ -79,7 +79,7 @@
  "where": [],
  "derive": {
   "H": "(function(){\n  const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};\n  const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a};\n  const F=(n,d)=>{if(d<0){n=-n;d=-d}const k=g(n,d)||1;n/=k;d/=k;const s=n<0?'−':'';const a=Math.abs(n),w=Math.floor(a/d),r=a-w*d;if(!r)return s+w;return s+(w?w:'')+'('+r+'/'+d+')'};\n  const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';\n  const T=(k,v)=>(k===1?'':k===-1?'−':S(k))+v;\n  const P=v=>v<0?'('+S(v)+')':S(v);\n  const SG=['<','>','≤','≥'];\n  const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};\n  const ST={'<':'≤','>':'≥','≤':'<','≥':'>'};\n  const I=(l,lc,u,uc)=>({l,lc:l===-Infinity?false:!!lc,u,uc:u===Infinity?false:!!uc});\n  const iv=a=>a===null?'∅':(a.lc?'[':'(')+(a.l===-Infinity?'−∞':S(a.l))+'; '+(a.u===Infinity?'+∞':S(a.u))+(a.uc?']':')');\n  const and=(a,b)=>{const l=Math.max(a.l,b.l),u=Math.min(a.u,b.u);const lc=(a.l<l||a.lc)&&(b.l<l||b.lc);const uc=(a.u>u||a.uc)&&(b.u>u||b.uc);if(l>u||(l===u&&!(lc&&uc)))return null;return I(l,lc,u,uc)};\n  const or=(a,b)=>{if(a.l>b.l||(a.l===b.l&&!a.lc&&b.lc)){const t=a;a=b;b=t}if(b.l>a.u||(b.l===a.u&&!a.uc&&!b.lc))return iv(a)+' ∪ '+iv(b);const l=a.l,lc=a.lc||(b.l===l&&b.lc);const u=Math.max(a.u,b.u);const uc=(a.u===u&&a.uc)||(b.u===u&&b.uc);return iv(I(l,lc,u,uc))};\n  const has=(a,x)=>a!==null&&(x>a.l||(a.lc&&x===a.l))&&(x<a.u||(a.uc&&x===a.u));\n  const ints=(a,lo,hi)=>{const r=[];for(let x=lo===undefined?-200:lo;x<=(hi===undefined?200:hi);x++)if(has(a,x))r.push(x);return r};\n  const list=r=>r.length?r.map(S).join('; '):'ондай сан жоқ';\n  const ineq=(a,v)=>{v=v||'x';if(a.l===-Infinity)return v+(a.uc?' ≤ ':' < ')+S(a.u);if(a.u===Infinity)return v+(a.lc?' ≥ ':' > ')+S(a.l);return S(a.l)+(a.lc?' ≤ ':' < ')+v+(a.uc?' ≤ ':' < ')+S(a.u)};\n  const rot=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];\n  return {S,g,F,J,T,P,SG,FL,ST,I,iv,and,or,has,ints,list,ineq,rot};\n})()",
-  "V1": "((p,H)=>{const r=((q,H)=>{const n=q.n,c=q.c,x=q.x,S=n*x+c;return {t:`Оқушы ${n} дәптер және ${c} теңгеге бір қалам сатып алып, барлығы ${S} теңгеден аз төледі. Бір дәптердің x бағасы туралы не айтуға болады?`,o:[`x < ${x} теңге`,`x > ${x} теңге`,`x > ${H.S(S/n)} теңге`,`x = ${x} теңге`],e:`${n}x + ${c} < ${S}, яғни ${n}x < ${S-c}, x < ${x}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({n,c,x,h,l,t,s,j,y,m,v},H)",
+  "V1": "((p,H)=>{const r=((q,H)=>{const n=q.n,c=q.c,x=q.x,S=n*x+c;return {t:`Оқушы ${n} дәптер және ${c} теңгеге бір қалам сатып алып, барлығы ${S} теңгеден аз төледі. Бір дәптердің x бағасы туралы не айтуға болады?`,o:[`x < ${x} теңге`,`x > ${x} теңге`,`x > ${H.S(Math.round(S/n))} теңге`,`x = ${x} теңге`],e:`${n}x + ${c} < ${S}, яғни ${n}x < ${S-c}, x < ${x}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({n,c,x,h,l,t,s,j,y,m,v},H)",
   "V2": "((p,H)=>{const r=((q,H)=>{const t=q.t,a=q.s,b=2;let h=Math.floor(t/2)+q.v;if(h>t-1)h=t-1;const N=a*h-b*(t-h)-(q.j%2?1:2);const need=Math.floor((N+b*t)/(a+b))+1;return {t:`Мерген ${t} рет атты. Әр дәл тигізгені үшін ${a} ұпай алады, әр мүлт кеткені үшін ${b} ұпайынан айырылады. ${N} ұпайдан артық жинау үшін ол кем дегенде неше рет дәл тигізуі керек?`,a:need,m:[need-1,Math.floor(N/a)+1],e:`${a}x − ${b}(${t} − x) > ${N}, яғни ${a+b}x > ${N+b*t}. Ең кіші бүтін x = ${need}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({n,c,x,h,l,t,s,j,y,m,v},H)",
   "V3": "((p,H)=>{const r=((q,H)=>{const j=q.j,d=q.l,p=q.h%2?2.5:3,y=q.y,r=q.v*0.5;const M=j*d+y*p+r;const ans=Math.floor((M-j*d)/p);return {t:`Шеберхана ${H.S(M)} м мата алды. ${j} жейде тігілді, әрқайсысына ${d} м мата кетті. Бір көйлекке ${H.S(p)} метрден кем емес мата кетеді. Қалған матадан ең көп дегенде неше көйлек тігуге болады?`,a:ans,m:[Math.floor(M/p),ans+1],e:`Қалған мата: ${H.S(M)} − ${j} · ${d} = ${H.S(M-j*d)} м. ${H.S(M-j*d)} : ${H.S(p)} бөліндісінің бүтін бөлігі ${ans}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({n,c,x,h,l,t,s,j,y,m,v},H)",
   "V4": "((p,H)=>{const r=((q,H)=>{const m=q.m,ev=q.v%2;const N=3*m+3-1-q.n%3;return {t:`Тізбектес үш натурал санның қосындысы ${N} санынан үлкен. Ең кіші сан кем дегенде неше болуы мүмкін?`,a:m,m:[m-1,m+1],e:`x + (x + 1) + (x + 2) > ${N}, яғни 3x > ${N-3}, x > ${H.F(N-3,3)}. Ең кіші натурал x = ${m}.`}})(p,H);if(r.o){r.i=r.i===undefined?0:r.i;r.o=r.o.filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);while(r.o.length<4)r.o.push(r.o[0]);r.o.forEach((x,j)=>r['o'+j]=x)}return r})({n,c,x,h,l,t,s,j,y,m,v},H)",
@@ -96,7 +96,13 @@
     "{V1.o3}"
    ],
    "answerIndex": "V1.i",
-   "explain": "{V1.e}"
+   "explain": "{V1.e}",
+   "hints": [
+    "",
+    "Белгінің бағытын тексер: төлем берілген сомадан аз болса, дәптердің бағасы да шектен аз болады.",
+    "Қаламның {c} теңгесін шегермедің, белгі де керісінше: алдымен {c}-ні азайт, сосын {n}-ге бөл.",
+    "Төлем дәл сомаға тең емес, одан аз: теңдік емес, теңсіздік құр."
+   ]
   },
   {
    "type": "number",
@@ -171,6 +177,18 @@
    "fields": [
     {
      "answer": "Z1.a"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "Z1.a-2",
+     "msg": "Жұптағы кіші санды жаздың: сұрақта жұптың үлкен саны керек."
+    },
+    {
+     "field": 0,
+     "answer": "Z1.a+2",
+     "msg": "Бұл жұптың қосындысы берілген саннан асып кетеді: екі санды қосып тексер."
     }
    ]
   }

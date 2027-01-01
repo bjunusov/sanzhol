@@ -33,8 +33,8 @@
   <div class="row"><label>Қосымша жол (мысалы тақырып) <input id="sb" size="34" placeholder="Мысалы: «Бөлшектер» тарауы"></label></div>
   <div class="row"><label>Күні <input type="date" id="dt"></label><label>Мұғалім / орталық <input id="tc" size="26" placeholder="Мұғалім аты-жөні"></label><label>Белгі <select id="md"><option>🏆</option><option>🥇</option><option>🌟</option><option>🎓</option><option>🚀</option></select></label></div>
   <div class="row"><label>Топ тізімінен <select id="rg"><option value="">—</option></select></label><button class="dbtn" id="ld">Тізімді жүктеу</button></div>
-  <label class="sub">Оқушылар (әр аты жаңа жолдан)</label>
-  <textarea id="nm" style="width:100%;height:120px;font:16px sans-serif;box-sizing:border-box;border:2px solid #dde5ee;border-radius:10px;padding:8px"></textarea>
+  <label class="sub">Оқушылар (әр аты жаңа жолдан). Әркімге бөлек марапат керек болса: аты | марапат | қосымша жол</label>
+  <textarea id="nm" style="width:100%;height:120px;font:16px sans-serif;box-sizing:border-box;border:1px solid #dfe6ee;border-radius:10px;padding:8px"></textarea>
   <div class="row"><button class="dbtn solid" id="pr">Басып шығару</button><span class="sub" id="msg"></span></div>
   <p class="sub">Принтерде «Альбомдық» бағыт пен «Масштаб — 100%» таңдаңыз.</p>
 </main>
@@ -51,11 +51,12 @@ $("ld").onclick = () => { const g = $("rg").value; if (g) $("nm").value = R[g].j
 const H = new URLSearchParams(location.hash.slice(1));
 if (H.get("n")) $("nm").value = H.get("n"); if (H.get("s")) $("sb").value = H.get("s");
 if (H.get("a")) { $("aw").value = ""; $("awc").style.display = ""; $("awc").value = H.get("a"); }
+if (location.hash === "#list") try { $("nm").value = sessionStorage.getItem("sz.cert") || ""; } catch (e) {} // from awards.html: every line has its own award
 $("pr").onclick = () => {
   const names = $("nm").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
   if (!names.length) { $("msg").textContent = "Оқушының атын жазыңыз."; return; }
   const aw = $("aw").value || $("awc").value.trim() || "Жақсы оқығаны үшін", d = $("dt").value.split("-").reverse().join(".");
-  $("pages").innerHTML = names.map((n) => `<div class="cert"><div class="in"><div class="logo2">САНЖОЛ</div><div class="medal">${$("md").value}</div><h1>СЕРТИФИКАТ</h1><div class="lbl">Осы сертификат</div><div class="nm">${esc(n)}</div><div class="aw">${esc(aw)}</div>${$("sb").value ? `<div class="sb">${esc($("sb").value)}</div>` : ""}<div class="ft"><span>Күні: ${d}</span><span>${esc($("tc").value)}${$("tc").value ? " ____________" : ""}</span></div></div></div>`).join("");
+  $("pages").innerHTML = names.map((line) => { const [n, a1, s1] = line.split("|").map((x) => x.trim()), sb = s1 || $("sb").value; return `<div class="cert"><div class="in"><div class="logo2">САНЖОЛ</div><div class="medal">${$("md").value}</div><h1>СЕРТИФИКАТ</h1><div class="lbl">Осы сертификат</div><div class="nm">${esc(n)}</div><div class="aw">${esc(a1 || aw)}</div>${sb ? `<div class="sb">${esc(sb)}</div>` : ""}<div class="ft"><span>Күні: ${d}</span><span>${esc($("tc").value)}${$("tc").value ? " ____________" : ""}</span></div></div></div>`; }).join("");
   document.body.classList.add("printing"); setTimeout(() => { window.print(); document.body.classList.remove("printing"); }, 200);
 };
 </script>

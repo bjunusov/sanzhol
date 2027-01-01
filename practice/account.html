@@ -7,13 +7,15 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .card{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:14px 18px;margin:12px 0}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input,.row textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
   table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e5ebf2;padding:6px 8px;text-align:left;font-size:15px}th{background:#f2f6fb}
-  .err{color:#c0392b}.ok{color:#2fa35b}
+  .dbtn{min-height:42px;box-sizing:border-box}.lk{display:inline-flex;align-items:center;min-height:42px}.err{color:#b3261e}.ok{color:#2fa35b}
   #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:14px;z-index:50}#sheet.open{display:block}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lc{border:2px dashed #7a8794;border-radius:10px;padding:10px 14px;break-inside:avoid;font-size:15px;line-height:1.5}.lc b.big{font-size:22px;letter-spacing:.05em}.lc{display:flex;gap:10px;align-items:center;justify-content:space-between}.lc .qr{flex:none;width:92px;height:92px}.lc .qr svg{width:100%;height:100%}.lc .tx{min-width:0}
+  .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}.pick .dbtn{min-height:84px;font-size:18px;white-space:normal}.pick small{display:block;font-size:14px;font-weight:400;margin-top:4px}
+  .fl{display:block;font-weight:700;font-size:15px;margin:10px 0}.fl input{display:block;width:100%;max-width:420px;box-sizing:border-box;margin-top:4px}.warn{background:#fff6e0;border:1px solid #f0c04a;border-radius:12px;padding:10px 14px;font-size:15px;color:#5a4300}
   @media print{.top,#app,.noprint,#tnav{display:none!important}#sheet.open{position:static;padding:0}}
 </style>
 </head>
@@ -34,25 +36,37 @@ const OUT = $("out");
 const msg = (t, bad) => { const m = $("m"); if (m) { m.className = bad ? "err" : "ok"; m.textContent = t; } };
 
 function loginForm(note) {
-  OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">E-mail және құпиясөз (кемінде 8 таңба). Алғаш рет келсеңіз «Тіркелу» басыңыз.</p>
+  OUT.innerHTML = `<div class="card"><h2>Кіру / тіркелу</h2><p class="sub">E-mail және құпиясөз (кемінде 8 таңба). Бұрын тіркелсеңіз — <b>Кіру</b>, алғаш рет келсеңіз — <b>Тіркелу</b>. Шақыру коды болса, оны келесі қадамда сұраймыз.</p>
     <div class="row"><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="құпиясөз" autocomplete="current-password"></div>
-    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub" href="reset.html">Құпиясөзді ұмыттым</a></div>
-    <div class="row"><button class="dbtn" id="gg">🔵 Google арқылы кіру</button></div><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
+    <div class="row"><button class="dbtn solid" id="in">Кіру</button><button class="dbtn" id="up">Тіркелу</button><a class="sub lk" style="margin:0" href="reset.html">Құпиясөзді ұмыттым</a></div>
+    <div class="row"><button class="dbtn" id="gg">🔵 Google арқылы кіру</button></div><p style="margin:0"><a class="lk" href="parent.html#me">👪 Ата-ана болсаңыз, осында басыңыз</a></p><p id="m" class="${note ? "ok" : ""}">${note || ""}</p></div>`;
   const go = async (fn) => { const e = $("em").value.trim(), p = $("pw").value; if (!e || p.length < 8) return msg("E-mail мен 8+ таңбалы құпиясөз керек", 1);
     try { if (fn === "up") { const r = await AuthAPI.signUp(e, p); if (r === "confirm") return msg("Поштаңызға хат жіберілді: ішіндегі сілтемені басып, кейін «Кіру» басыңыз.", 0); } else await AuthAPI.signIn(e, p); start(); }
     catch (x) { msg(/Invalid login/i.test(x.message) ? "E-mail немесе құпиясөз дұрыс емес (немесе пошта расталмаған)" : /already/i.test(x.message) ? "Бұл e-mail тіркелген — «Кіру» басыңыз" : "Қате: " + x.message, 1); } };
   $("in").onclick = () => go("in"); $("up").onclick = () => go("up");
   $("gg").onclick = () => AuthAPI.google("account.html");
 }
+// first visit: one question decides between joining a school (code) and making a new one, so nobody makes a second school by mistake
 function setupForm() {
-  OUT.innerHTML = `<div class="card"><h2>Алғашқы баптау</h2><p class="sub">Орталығыңыздың атын және өз атыңызды жазыңыз. Сіз осы орталықтың әкімшісі боласыз.</p>
-    <div class="row"><input id="sn" placeholder="Орталық / мектеп атауы" style="min-width:260px"><input id="nm" placeholder="Сіздің атыңыз"></div>
-    <div class="row"><button class="dbtn solid" id="go">Жалғастыру</button><button class="dbtn" id="so">Шығу</button></div><p id="m"></p></div>
-    <div class="card"><h2>Немесе: әріптестің мектебіне қосылу</h2><p class="sub">Әкімші сізге шақыру кодын берді ме? Кодты және атыңызды жазыңыз.</p>
-    <div class="row"><input id="ic" placeholder="Шақыру коды (8 таңба)" maxlength="8" style="text-transform:uppercase"><input id="in2" placeholder="Сіздің атыңыз"><button class="dbtn solid" id="jn">Қосылу</button></div></div>`;
-  $("jn").onclick = async () => { try { await AuthAPI.rpc("acct_join", { p_code: $("ic").value, p_name: $("in2").value }); start(); } catch (e) { msg(/invite/i.test(e.message) ? "Код жарамсыз немесе мерзімі өткен." : "Қате: " + e.message, 1); } };
-  $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
-  $("go").onclick = async () => { try { await AuthAPI.rpc("acct_setup", { p_school: $("sn").value, p_name: $("nm").value }); start(); } catch (e) { msg("Қате: " + e.message, 1); } };
+  const back = '<button class="dbtn" id="bk">← Артқа</button>', fld = (id, label, more = "") => `<label class="fl">${label}<input id="${id}" ${more}></label>`;
+  const ask = () => {
+    OUT.innerHTML = `<div class="card"><h2>Сізде шақыру коды бар ма?</h2><p class="sub">Шақыру коды — мектеп әкімшісі беретін 8 таңба.</p>
+      <div class="pick"><button class="dbtn solid" id="yes">🎟 Иә, кодым бар<small>Мектебіме қосыламын</small></button><button class="dbtn" id="no">🏫 Жоқ, кодым жоқ<small>Жаңа мектеп немесе орталық ашамын</small></button></div>
+      <p class="sub">Бұл бет мұғалімдерге арналған. <a href="parent.html#me">👪 Ата-ана болсаңыз, осында басыңыз</a></p><div class="row"><button class="dbtn" id="so">Шығу</button></div></div>`;
+    $("yes").onclick = join; $("no").onclick = make; $("so").onclick = () => { AuthAPI.signOut(); loginForm(); };
+  };
+  const send = (b, need, rpc, args) => { $("bk").onclick = ask; const go = async () => { if (b.disabled) return; const e = need.find(([id]) => !$(id).value.trim()); if (e) { $(e[0]).focus(); return msg(e[1], 1); }
+    b.disabled = true; try { await AuthAPI.rpc(rpc, args()); start(); } catch (x) { b.disabled = false; msg(/invite/i.test(x.message) ? "Код жарамсыз немесе мерзімі өткен. Әкімшіден жаңа код сұраңыз." : AuthAPI.why(x), 1); } };
+    b.onclick = go; OUT.querySelectorAll("input").forEach((n) => (n.onkeydown = (e) => { if (e.key === "Enter") go(); })); OUT.querySelector("input").focus(); };
+  const join = () => {
+    OUT.innerHTML = `<div class="card"><h2>🎟 Мектепке қосылу</h2>${fld("ic", "Шақыру коды", 'maxlength="8" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"')}${fld("in2", "Сіздің атыңыз", 'maxlength="60" autocomplete="name"')}<div class="row"><button class="dbtn solid" id="jn">Қосылу</button>${back}</div><p id="m" role="status"></p></div>`;
+    send($("jn"), [["ic", "Шақыру кодын жазыңыз."], ["in2", "Атыңызды жазыңыз."]], "acct_join", () => ({ p_code: $("ic").value.trim(), p_name: $("in2").value.trim() }));
+  };
+  const make = () => {
+    OUT.innerHTML = `<div class="card"><h2>🏫 Жаңа мектеп немесе орталық ашу</h2><p class="warn">⚠️ Мектебіңізде Санжолмен жұмыс істейтін әріптесіңіз бар болса, жаңасын ашпаңыз: мектеп әкімшісінен шақыру кодын сұраңыз. Әйтпесе бөлек мектеп пайда болады, әріптестеріңіз сіздің топтарыңызды көрмейді.</p>${fld("sn", "Мектеп немесе орталық атауы", 'maxlength="80" autocomplete="organization"')}${fld("nm", "Сіздің атыңыз", 'maxlength="60" autocomplete="name"')}<p class="sub">Сіз осы мектептің әкімшісі боласыз.</p><div class="row"><button class="dbtn solid" id="go">Мектепті ашу</button>${back}</div><p id="m" role="status"></p></div>`;
+    send($("go"), [["sn", "Мектеп немесе орталық атауын жазыңыз."], ["nm", "Атыңызды жазыңыз."]], "acct_setup", () => ({ p_school: $("sn").value.trim(), p_name: $("nm").value.trim() }));
+  };
+  ask();
 }
 async function distBox(role) { // consent to share anonymous school totals with a district: only the admin can join or leave
   const B = $("distb"); if (!B) return;
@@ -77,7 +91,7 @@ function home(d) {
   const nm = names(), ro = d.me.role === "director" || d.me.role === "head"; // both are read-only
 
   OUT.innerHTML = `<p class="sub">🏫 <b>${esc(d.me.school)}</b> · ${esc(d.me.name)} (${{ admin: "әкімші", director: "директор", head: "пән жетекшісі" }[d.me.role] || "мұғалім"}) · ${esc(AuthAPI.email())} <button class="dbtn" id="so" style="margin-left:10px">Шығу</button> <a class="dbtn" href="settings.html" style="text-decoration:none">⚙️ Баптаулар</a></p>
-    ${d.me.role === "admin" || ro ? `<div class="card"><h2>👩‍🏫 Мұғалімдер</h2>${(d.teachers || []).map((t) => `<div class="sub">• <span style="font-weight:800;color:#1d2b3a">${esc(t.name || "—")}</span> (${{ admin: "әкімші", director: "директор", head: "пән жетекшісі" }[t.role] || "мұғалім"}) · ${t.groups} топ</div>`).join("")}${d.me.role === "admin" ? `<div class="row"><button class="dbtn" id="inv">+ Мұғалімді шақыру</button><button class="dbtn" id="invh">+ Пән жетекшісін шақыру</button><button class="dbtn" id="invd">+ Директорды шақыру (тек көреді)</button><b id="invc" style="font-size:22px;letter-spacing:2px"></b></div><p class="sub">Код 7 күн жарамды және бір рет қолданылады. Жаңа мұғалім өз e-mailімен тіркеліп, осы кодты енгізеді. Ол тек өз топтарын көреді, әкімші — барлығын. Директор барлығын көреді, бірақ ештеңені өзгерте алмайды.</p>` : ""}</div>` : ""}
+    ${d.me.role === "admin" || ro ? `<div class="card"><h2>👩‍🏫 Мұғалімдер</h2>${(d.teachers || []).map((t) => `<div class="sub">• <span style="font-weight:800;color:#1d2733">${esc(t.name || "—")}</span> (${{ admin: "әкімші", director: "директор", head: "пән жетекшісі" }[t.role] || "мұғалім"}) · ${t.groups} топ</div>`).join("")}${d.me.role === "admin" ? `<div class="row"><button class="dbtn" id="inv">+ Мұғалімді шақыру</button><button class="dbtn" id="invh">+ Пән жетекшісін шақыру</button><button class="dbtn" id="invd">+ Директорды шақыру (тек көреді)</button><b id="invc" style="font-size:22px;letter-spacing:2px"></b></div><p class="sub">Код 7 күн жарамды және бір рет қолданылады. Жаңа мұғалім өз e-mailімен тіркеліп, осы кодты енгізеді. Ол тек өз топтарын көреді, әкімші — барлығын. Директор барлығын көреді, бірақ ештеңені өзгерте алмайды.</p>` : ""}</div>` : ""}
     ${d.me.role === "admin" || d.me.role === "teacher" ? `<div class="card"><a href="announce.html" style="font-weight:800;text-decoration:none">📢 Хабарландырулар</a> <span class="sub">· топқа қысқа хабар жазу</span> · <a href="calendar.html" style="font-weight:800;text-decoration:none">📅 Күнтізбе</a> · <a href="kudos.html" style="font-weight:800;text-decoration:none">🌟 Мақтау</a></div>` : ""}
     ${d.me.role === "admin" ? `<div class="card" id="heads"><h2>🧭 Пән жетекшілері</h2><p class="sub">Пән жетекшісі — тек оқу құқығы бар: әкімші тағайындаған мұғалімдердің топтарын көреді, өзгерте алмайды.</p><div id="headb"><p class="sub">Жүктелуде…</p></div></div>` : ""}
     ${d.me.role === "admin" ? `<div class="card"><a href="start-school.html" style="font-weight:800;text-decoration:none">🚀 Мектепті іске қосу тізімі</a> <span class="sub" id="obp"></span> · <a href="year-switch.html" style="font-weight:800;text-decoration:none">🎓 Оқу жылын ауыстыру</a></div>` : ""}
@@ -121,8 +135,8 @@ function printCards(d, gid) {
 async function start() {
   if (!AuthAPI.ok) return (OUT.innerHTML = '<p class="err">Бұлт баптауы жоқ.</p>');
   if (!AuthAPI.signedIn()) return loginForm();
-  try { const d = await AuthAPI.rpc("acct_overview"); if (!d) { const me = await AuthAPI.rpc("acct_me"); if (!me) return setupForm(); OUT.innerHTML = '<p class="err">Бұл аккаунт мұғалім емес.</p>'; return; } home(d); }
-  catch (e) { if (/not signed in|JWT/i.test(e.message)) { AuthAPI.signOut(); loginForm(); } else OUT.innerHTML = `<p class="err">Қате: ${esc(e.message)}</p>`; }
+  try { const d = await AuthAPI.rpc("acct_overview"); if (!d) { const me = await AuthAPI.rpc("acct_me"); if (!me) return setupForm(); OUT.innerHTML = me.role === "parent" ? '<div class="card"><p>Бұл бет мұғалімдерге арналған. Сіз ата-ана болып кірдіңіз.</p><a class="dbtn solid" style="display:inline-block;text-decoration:none" href="parent.html#me">👪 Баланың бетіне өту</a></div>' : '<div class="card"><p>Бұл бет мұғалімдерге арналған.</p><a class="dbtn" style="display:inline-block;text-decoration:none" href="login.html">Оқушы беті</a></div>'; return; } home(d); }
+  catch (e) { if (AuthAPI.expired(e)) { AuthAPI.signOut(); loginForm(); } else OUT.innerHTML = `<p class="err">Қате: ${esc(e.message)}</p>`; }
 }
 start();
 </script>

@@ -17,10 +17,10 @@
 <header class="top"><a href="./" class="logo">Санжол</a> <span class="sub" style="margin-left:10px">тікелей ойын нәтижелері</span></header>
 <main id="app">
   <h1>📊 Тікелей ойындар: нәтижелер</h1>
-  <div id="tk" class="row" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px 14px"></div>
+  <div id="tk" class="row" style="background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:10px 14px"></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="live-api.js"></script>
 <script>
@@ -33,7 +33,7 @@ async function tkBox(onOk) {
   const el = document.getElementById("tk"); if (!el) return;
   const k = LiveAPI.tkey();
   if (k) { try { if (await LiveAPI.check(k)) { el.innerHTML = `🔑 Мұғалім коды қосулы. <button class="dbtn" id="tkshow" type="button">Кодты көрсету</button> <span id="tkv" class="sub"></span>`; document.getElementById("tkshow").onclick = () => (document.getElementById("tkv").textContent = k); onOk && onOk(); return; } } catch (e) { el.textContent = "Желі қатесі, қайта жүктеңіз."; return; } }
-  el.innerHTML = `🔑 Нәтижелерді сақтау үшін мұғалім коды керек. <button class="dbtn solid" id="tknew" type="button">Код жасау (бірінші рет)</button> <span class="sub">немесе бар кодты енгізіңіз:</span> <input type="text" id="tkin" placeholder="код" style="width:190px"> <button class="dbtn" id="tkset" type="button">OK</button> <span id="tkm" class="sub" style="color:#c0392b"></span>`;
+  el.innerHTML = `🔑 Нәтижелерді сақтау үшін мұғалім коды керек. <button class="dbtn solid" id="tknew" type="button">Код жасау (бірінші рет)</button> <span class="sub">немесе бар кодты енгізіңіз:</span> <input type="text" id="tkin" placeholder="код" style="width:190px"> <button class="dbtn" id="tkset" type="button">OK</button> <span id="tkm" class="sub" style="color:#b3261e"></span>`;
   document.getElementById("tknew").onclick = async () => {
     const nk = "sz" + crypto.randomUUID().replace(/-/g, "");
     try { const r = await LiveAPI.claim(nk); if (r === "new") { LiveAPI.setTkey(nk); alert("Мұғалім коды жасалды. Оны міндетті түрде жазып алыңыз (басқа компьютерде керек болады):\n\n" + nk); tkBox(onOk); } else document.getElementById("tkm").textContent = "Код бұрын жасалған — оны енгізіңіз."; } catch (e) { document.getElementById("tkm").textContent = "Қате: " + e.message; }
@@ -46,9 +46,9 @@ const pct = (r, t) => (t ? Math.round((100 * r) / t) : 0);
 const cls = (p) => (p >= 75 ? "" : p >= 50 ? "m" : "l");
 const bar = (p) => `<span class="bar ${cls(p)}" style="width:${Math.max(2, p)}px"></span> ${p}%`;
 async function load() {
-  try { const ix = await SZ.all("index.json", ""); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; } catch (e) {}
-  try { GAMES = await LiveAPI.read(LiveAPI.tkey()); } catch (e) { $("out").innerHTML = `<p class="sub" style="color:#c0392b">Қате: ${esc(e.message)}</p>`; return; }
-  draw();
+  let named = false; const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; named = true; }).catch(() => {}); // big file: the results do not wait for it
+  try { GAMES = await LiveAPI.read(LiveAPI.tkey()); } catch (e) { $("out").innerHTML = `<p class="sub" style="color:#b3261e">Қате: ${esc(e.message)}</p>`; return; }
+  draw(); if (!named) names.then(() => named && draw());
 }
 function draw() {
   const groups = [...new Set(GAMES.map((g) => g.group_name || ""))];

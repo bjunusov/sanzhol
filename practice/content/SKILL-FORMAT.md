@@ -35,6 +35,7 @@ All variants: `text`, optional `explain` (shown after the answer, in plain words
 - `text` variants: `hints: [...]`, same length and order as `options`; `""` for the right option.
 - `number` variants: `mistakes: [{"field":0, "answer":"expr", "msg":"text"}]`: if the typed number in that field equals the expression, the message is shown.
 - Messages are one short Kazakh sentence and may use `{vars}`. Leave a hint empty when the cause is unclear. Never reveal the correct answer.
+- Slips that can be computed from the question itself (other operation, order of operations, brackets, sign, comma) are recognised automatically; write hints for the mistakes that are special to the skill.
 - Content Studio edits `distractors` as text lines; if you add, remove or reorder distractors there, re-check `hints` (they match by position).
 
 ## Pictures (`figure`, optional, on any variant)

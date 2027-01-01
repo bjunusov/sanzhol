@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — 5 минуттық қыздыру</title>
+<link rel="stylesheet" href="style.css?v=__V__">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;color:#46566a}
+  .row select,.row input[type=number]{display:block;font:inherit;font-size:16px;min-height:42px;padding:6px 34px 6px 10px;border:2px solid #cfe0f5;border-radius:10px;background-color:#fff;max-width:100%;box-sizing:border-box}
+  .dbtn{font:inherit;font-weight:700;min-height:42px;padding:8px 14px;border:2px solid #2f7de1;border-radius:10px;background:#fff;color:#1f5fb8;cursor:pointer;box-sizing:border-box;text-decoration:none;display:inline-flex;align-items:center}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.5}
+  .note{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:10px 0}.err{color:#b3261e}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>☀️ 5 минуттық қыздыру</h1><p class="sub">Сабақ басында экранға шығаратын 5 сұрақ. Сайт оларды топ соңғы кезде ең көп қателескен дағдылардан өзі таңдайды.</p>
+  <div id="pick"></div><div id="out"></div>
+</main>
+<script src="subjects.js?v=__V__"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
+<script src="weak.js"></script>
+<script src="mistake-kinds.js"></script>
+<script src="parent-insights.js"></script>
+<script src="class-tools.js"></script>
+<script src="sound.js"></script>
+<script src="mathtext.js?v=__V__"></script>
+<script src="figure.js?v=__V__"></script>
+<script src="stage.js?v=__V__"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("sanzhol." + k)); localStorage.setItem("sanzhol." + k, JSON.stringify(v)); } catch (e) { return null; } };
+const groupsOf = () => [...new Set([...SZClass.practice(), ...SZClass.silent()].map((x) => x.group || ""))].sort((a, b) => a.localeCompare(b, "kk", { numeric: true })), kids = (g) => SZTools.students(SZClass.practice(), SZClass.silent(), g);
+const pickGroup = (G) => { const q = new URLSearchParams(location.search).get("g"), l = LS("lastgroup"); return G.includes(q) ? q : G.includes(l) ? l : G[0]; };
+let TT = null;
+async function init() {
+  const data = SZClass.ready(), list = SZ.all("index.json").then((ix) => { TT = {}; for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s; }).catch(() => {}); SZStage.engine().catch(() => {}); await data;
+  const G = groupsOf(); if (!G.length) { $("out").innerHTML = SZClass.empty(); return; }
+  $("pick").innerHTML = `<div class="row"><label>Топ<select id="g">${G.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></label><label>Бір сұраққа<select id="sec"><option value="30">30 секунд</option><option value="60" selected>1 минут</option><option value="90">1,5 минут</option><option value="0">уақытсыз</option></select></label></div>`;
+  $("g").value = pickGroup(G); $("g").onchange = () => { LS("lastgroup", $("g").value); draw(); }; $("out").innerHTML = '<p class="sub">Жүктелуде…</p>'; await list; draw();
+}
+function draw() {
+  if (!TT) { $("out").innerHTML = '<div class="note">Дағдылар тізімі жүктелмеді. Интернетті тексеріп, бетті қайта ашыңыз.</div>'; return; }
+  const W = SZTools.warm(kids($("g").value), (id) => !!TT[id]);
+  if (!W.length) { $("out").innerHTML = '<div class="note">Бұл топта әзірге қиын дағды табылмады: оқушылар аз жаттыққан немесе бәрін игерген.</div>'; return; }
+  $("out").innerHTML = `<h2>Бүгінгі дағдылар</h2>${W.map((x) => `<label style="display:flex;gap:10px;align-items:center;min-height:42px;border-bottom:1px solid #edf1f6"><input type="checkbox" value="${esc(x.id)}" checked style="width:20px;height:20px;flex:none"><span>${esc(TT[x.id].title)} <small class="sub">${x.n ? `🔴 ${x.n} оқушы қиналады` : `🟡 ${x.mid} оқушы бастады, әлі игерген жоқ`}</small></span></label>`).join("")}<div class="row"><button class="dbtn solid" id="go">▶ Экранға шығару</button></div><p id="m" class="err" role="status"></p>`;
+  $("go").onclick = start;
+}
+async function start() {
+  const ids = [...document.querySelectorAll("#out input:checked")].map((c) => c.value), b = $("go"); if (!ids.length) { $("m").textContent = "Кемінде бір дағды қалдырыңыз."; return; }
+  b.disabled = true; $("m").textContent = "";
+  try { await SZStage.run({ ids, n: 5, file: (i) => TT[i].file, sec: +$("sec").value, icon: "☀️" }); }
+  catch (e) { $("m").textContent = e.message === "none" ? "Бұл дағдыларды экранға шығару мүмкін емес. Басқасын таңдаңыз." : "Интернет жоқ. Қайта басып көріңіз."; }
+  b.disabled = false;
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

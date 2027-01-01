@@ -18,3 +18,4 @@ Also opened: the screens inside `index.html` (`#/smart`, `#/review`, `#/map` …
 
     SMOKE_SHOT=/tmp/shots ...   # also saves a picture of every page
     SMOKE_WIDE=1 ...            # computer screen (1280 px) instead of a phone
+    SMOKE_PHONE=360 ...         # small phone: also lists tiny buttons, tiny letters, cut-off text and fields that make an iPhone zoom

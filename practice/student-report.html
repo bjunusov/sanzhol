@@ -10,12 +10,12 @@
   .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
   .who{display:flex;align-items:center;gap:14px;margin:6px 0 12px}.who .mas{width:72px;height:72px;flex:none}.who h1{margin:0}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
-  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 0 #e1e9f3}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}.kpi small{display:block;font-size:12px;font-weight:700;margin-top:2px}
-  .up{color:#1d8a4a}.dn{color:#c0392b}
-  .box{background:#fff;border:2px solid #dde5ee;border-radius:16px;padding:14px 16px;margin:14px 0}.box h2{margin:0 0 8px;font-size:18px}
+  .kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 0 #e1e9f3}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}.kpi small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+  .up{color:#1d8a4a}.dn{color:#b3261e}
+  .box{background:#fff;border:1px solid #dfe6ee;border-radius:16px;padding:14px 16px;margin:14px 0}.box h2{margin:0 0 8px;font-size:18px}
   .tip{background:#fff9ea;border-color:#f0c36d}.good{background:#effaf3;border-color:#bfe3cc}
   .br{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}.br .t{flex:0 0 42%;min-width:0}.br .b{flex:1;height:14px;background:#eef2f7;border-radius:7px;overflow:hidden}.br .b i{display:block;height:100%;background:linear-gradient(90deg,#2f7de1,#5aa0f0)}.br .v{flex:0 0 48px;text-align:right;font-weight:700}
-  .srow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6}.srow a{color:#1d2b3a;text-decoration:none}.pv{color:#c0392b}
+  .srow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6}.srow a{color:#1d2733;text-decoration:none}.pv{color:#b3261e}
   .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
   svg.ch{width:100%;height:auto;display:block}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
   @media print{.noprint,.tnav{display:none!important}body{background:#fff}.kpi,.br .b i{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0}.box{break-inside:avoid}}
@@ -24,10 +24,11 @@
 <body>
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main>
-  <div class="row noprint"><label>Топ <select id="g"></select></label><label>Оқушы <select id="s"></select></label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
+  <div class="row noprint"><label>Топ <select id="g"></select></label><label>Оқушы <select id="s"></select></label><button class="dbtn" onclick="prn(this)">Басып шығару / PDF</button></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="mascot.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
@@ -37,28 +38,30 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
-const TITLE = {}, CODE = {}, CH = {}, CHN = {};
+const TITLE = {}, CH = {}, CHN = {}; let CHOK = false, all3 = null; // CHOK: the chapters are here
+const prn = async (b) => { b.disabled = true; await all3; b.disabled = false; window.print(); }; // paper cannot be filled in later: printing waits for the names
 async function init() {
-  const v = "?v=" + (window.SANZHOL_V || "");
-  try {
-    const ix = await SZ.all("index.json", v); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title;
-    const cur = await SZ.all("curriculum.json", v), map = (await SZ.all("curriculum-map.json", v)).map, s2c = {};
+  const data = SZClass.ready(); await new Promise((ok) => setTimeout(ok)); // the small answers are asked for first: they must not queue behind the big files
+  // big files, all asked for at once: the numbers do not wait for them, chapters and names of skills are added when they arrive
+  const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {});
+  const chaps = Promise.all([SZ.all("curriculum.json"), SZ.all("curriculum-map.json")]).then(([cur, { map }]) => { const s2c = {};
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) s2c[x[0]] = c.id; }
     for (const id in map) CH[id] = s2c[map[id][0]];
-  } catch (e) {}
-  await SZClass.ready(); const reps = SZClass.practice();
+  }).catch(() => {}).then(() => { CHOK = true; });
+  all3 = Promise.all([names, chaps]);
+  await data; const reps = SZClass.practice();
   if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort(), q = new URLSearchParams(location.search), qk = q.get("k");
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
   const first = qk && reps.find((x) => x.key === qk); if (first) $("g").value = first.group || "";
   const fill = () => { const names = {}; for (const x of reps) if ((x.group || "") === $("g").value) names[x.key] = x.name; $("s").innerHTML = Object.entries(names).sort((a, b) => a[1].localeCompare(b[1], "kk")).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join(""); };
   fill(); if (first) $("s").value = qk;
-  $("g").onchange = () => { fill(); render(); }; $("s").onchange = render; render();
+  $("g").onchange = () => { fill(); render(); }; $("s").onchange = render; render(); chaps.then(render); names.then(render);
 }
 const code = (id) => id.toUpperCase().replace(/-/g, ".");
 function chart(hist, key, col, label) { // one line chart per measure (own scale), by report date
   const W = 380, H = 170, P = 30, xs = hist.map((_, i) => P + (i * (W - 2 * P)) / (hist.length - 1)), mx = Math.max(1, ...hist.map((h) => h[key])), pts = hist.map((h, i) => [xs[i], H - P - ((H - 2 * P) * h[key]) / mx]);
-  return `<div><b style="color:${col}">${label}</b><svg class="ch" viewBox="0 0 ${W} ${H}"><line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" stroke="#dde5ee"/><polyline points="${pts.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${col}"/><text x="${q[0]}" y="${q[1] - 9}" text-anchor="middle" font-size="12" fill="${col}" font-weight="700">${hist[i][key]}</text>`).join("")}${hist.map((h, i) => `<text x="${xs[i]}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5b6b7c">${esc(h.date.slice(5))}</text>`).join("")}</svg></div>`;
+  return `<div><b style="color:${col}">${label}</b><svg class="ch" viewBox="0 0 ${W} ${H}"><line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" stroke="#dfe6ee"/><polyline points="${pts.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${col}"/><text x="${q[0]}" y="${q[1] - 9}" text-anchor="middle" font-size="12" fill="${col}" font-weight="700">${hist[i][key]}</text>`).join("")}${hist.map((h, i) => `<text x="${xs[i]}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5b6b7c">${esc(h.date.slice(5))}</text>`).join("")}</svg></div>`;
 }
 const charts = (hist) => (hist.length < 2 ? '<p class="sub">Өсу графигі үшін әртүрлі күнгі кемінде екі есеп керек.</p>' : `<div class="two">${chart(hist, "m", "#2f7de1", "Игерілген дағдылар")}${chart(hist, "r", "#e8a317", "Дұрыс жауаптар")}</div>`);
 function render() {
@@ -69,7 +72,7 @@ function render() {
   // chapters: share mastered among the skills the student has touched in that chapter
   const per = {}; for (const [id, sc, ms] of x.s) { const c = CH[id] || "?", p = (per[c] ||= { t: 0, m: 0 }); p.t++; if (ms) p.m++; }
   const chaps = Object.entries(per).filter(([c]) => c !== "?").map(([c, p]) => ({ c, n: CHN[c] || c, pc: Math.round((100 * p.m) / p.t), ...p })).sort((a, b) => b.pc - a.pc || b.m - a.m);
-  const strong = chaps.filter((c) => c.m >= 1).slice(0, 3), weakSk = x.s.filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]).slice(0, 8);
+  const strong = chaps.filter((c) => c.m >= 1).slice(0, 3), weakSk = x.s.filter(SZWeak.is).sort((a, b) => a[1] - b[1]).slice(0, 8);
   const mood = idle !== null && idle > 7 ? "think" : dm > 0 ? "cheer" : "happy";
   const adv = idle !== null && idle > 7 ? `Соңғы ${idle} күн жаттықпаған. Жеке хабарласып, 10 минуттық қысқа жаттығудан бастатыңыз.` : (x.mn || 0) >= tgt ? "Апталық мақсат орындалды — жария түрде мақтап қойыңыз." : weakSk.length ? `Келесі қадам: «${esc(TITLE[weakSk[0][0]] || code(weakSk[0][0]))}» дағдысын бірге қайталаңыз.` : "Әлсіз дағды жоқ. Қиынырақ тақырыпқа өтуге болады.";
   const d = (v) => (v === null ? "" : `<small class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${v > 0 ? "▲ +" : v < 0 ? "▼ " : "• "}${v} соңғы аптада</small>`);
@@ -78,7 +81,7 @@ function render() {
   <div class="box tip"><h2>💡 Мұғалімге ұсыныс</h2>${adv}</div>
   <div class="box"><h2>📈 Өсу</h2>${charts(hist)}</div>
   ${strong.length ? `<div class="box good"><h2>💪 Күшті жақтары</h2>${strong.map((c) => `<div class="br"><div class="t">${esc(c.n)}</div><div class="b"><i style="width:${c.pc}%"></i></div><div class="v">${c.m}/${c.t}</div></div>`).join("")}</div>` : ""}
-  <div class="box"><h2>📚 Тараулар бойынша (жаттыққан дағдылар)</h2>${chaps.length ? chaps.map((c) => `<div class="br"><div class="t">${esc(c.n)}</div><div class="b"><i style="width:${c.pc}%"></i></div><div class="v">${c.pc}%</div></div>`).join("") : '<p class="sub">Деректер әзірге жоқ.</p>'}</div>
+  <div class="box"><h2>📚 Тараулар бойынша (жаттыққан дағдылар)</h2>${chaps.length ? chaps.map((c) => `<div class="br"><div class="t">${esc(c.n)}</div><div class="b"><i style="width:${c.pc}%"></i></div><div class="v">${c.pc}%</div></div>`).join("") : `<p class="sub">${CHOK ? "Деректер әзірге жоқ." : "Жүктелуде…"}</p>`}</div>
   <div class="box"><h2>🎯 Қайталау керек дағдылар</h2>${weakSk.length ? weakSk.map((y) => `<div class="srow"><a href="./#/skill/${esc(y[0])}" target="_blank">${code(y[0])} ${esc(TITLE[y[0]] || "")}</a><b class="pv">${y[1]}/100</b></div>`).join("") : '<p class="sub">🎉 Әлсіз дағды жоқ.</p>'}</div>`;
 }
 init();

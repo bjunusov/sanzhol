@@ -11,10 +11,10 @@
   .rep h1{margin:0 0 2px}.rep .meta{color:#5b6b7c;margin-bottom:12px}
   .sum{background:#f4f8fd;border-left:6px solid #2f7de1;border-radius:12px;padding:12px 16px;margin:12px 0;line-height:1.55}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}.kpi small{display:block;font-size:12px;font-weight:700;margin-top:2px}
-  .up{color:#1d8a4a}.dn{color:#c0392b}
+  .kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}.kpi small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+  .up{color:#1d8a4a}.dn{color:#b3261e}
   h2{margin:20px 0 6px;font-size:18px}
-  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dde5ee;padding:6px 8px;text-align:center}table.t td.n{text-align:left;font-weight:700}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dfe6ee;padding:6px 8px;text-align:center}table.t td.n{text-align:left;font-weight:700}
   .hb{background:#eef2f7;border-radius:5px;height:12px;min-width:60px;overflow:hidden}.hb i{display:block;height:100%;background:#2f7de1}
   ul.l{margin:6px 0;padding-left:20px}ul.l li{margin:4px 0}
   .sig{display:flex;justify-content:space-between;gap:30px;margin-top:40px}.sig div{flex:1;border-top:1px solid #333;padding-top:4px;font-size:13px;color:#555}
@@ -26,10 +26,11 @@
 <body>
 <header class="top"><a href="./" class="logo">Санжол</a></header>
 <main>
-  <div class="row noprint"><label>Ай <input type="month" id="mo"></label><label>Дерек көзі <select id="src"><option value="cloud">Бұлт (кабинеттен)</option><option value="local">Жүктелген кодтар (осы браузер)</option></select></label><label><input type="checkbox" id="hide" checked> Оқушы аттарын көрсетпеу</label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
+  <div class="row noprint"><label>Ай <input type="month" id="mo"></label><label>Дерек көзі <select id="src"><option value="cloud">Бұлт (кабинеттен)</option><option value="local">Жүктелген кодтар (осы браузер)</option></select></label><label><input type="checkbox" id="hide" checked> Оқушы аттарын көрсетпеу</label><button class="dbtn" onclick="prn(this)">Басып шығару / PDF</button></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -37,16 +38,20 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const TITLE = {}, code = (id) => id.toUpperCase().replace(/-/g, "."), MN = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
-let REC = null, SCHOOL = "";
-async function records() { // -> [{id,name,group,d,p}]
-  if ($("src").value === "local") { SCHOOL = ""; return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name, group: x.group || "", d: x.date, p: x })); }
+let REC = null, SCHOOL = "", turn = 0;
+// The big skill list (content/index.json, 2 MB): the numbers do not wait for it, the names of skills are written into the page when it arrives.
+const skn = (id, or) => `<data value="${esc(id)}">${esc(TITLE[id] || or || "")}</data>`;
+let asked = null; const getNames = () => (asked ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; document.querySelectorAll("data[value]").forEach((e) => { if (TITLE[e.value]) e.textContent = TITLE[e.value]; }); }).catch(() => { asked = null; }));
+const prn = async (b) => { b.disabled = true; await getNames(); b.disabled = false; window.print(); }; // paper cannot be filled in later: printing waits for the names
+async function records() { // -> [[{id,name,group,d,p}], school name]
+  if ($("src").value === "local") return [get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name, group: x.group || "", d: x.date, p: x })), ""];
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
-  const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); SCHOOL = (ov && ov.me && ov.me.school) || "";
-  const N = get("sanzhol.acct.names", {}); return rows.map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
+  const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]);
+  const N = get("sanzhol.acct.names", {}); return [rows.map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p })), (ov && ov.me && ov.me.school) || ""];
 }
 async function load() {
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
-  try { REC = await records(); } catch (e) { $("out").innerHTML = `<div class="msg">${e.message}</div>`; return; }
+  const my = ++turn; getNames();
+  try { const r = await records(); if (my !== turn) return; [REC, SCHOOL] = r; } catch (e) { if (my === turn) $("out").innerHTML = `<div class="msg">${e.message}</div>`; return; }
   if (!REC.length) { $("out").innerHTML = '<div class="msg">Бұл көзде әзірге есеп жоқ.</div>'; return; }
   if (!$("mo").value) $("mo").value = new Date().toISOString().slice(0, 7);
   render();
@@ -72,7 +77,7 @@ function render() {
   const groups = [...new Set(cur.map((x) => x.group))].sort().map((g) => { const L = cur.filter((x) => x.group === g), kk = k(L); return { g: g || "(топсыз)", ...kk, pa: Math.round((100 * kk.active) / kk.n), per: kk.n ? kk.dm / kk.n : 0 }; });
   const best = [...groups].sort((x, y) => y.per - x.per)[0], weak = [...groups].filter((x) => x.n >= 3).sort((x, y) => x.pa - y.pa)[0];
   const imp = [...cur].sort((x, y) => y.dm - x.dm || y.dr - x.dr).filter((x) => x.dm > 0).slice(0, 5), idle = cur.filter((x) => x.days === 0).length;
-  const hard = {}; for (const x of cur) for (const y of x.p.s || []) if (!y[2] && y[1] < 60) hard[y[0]] = (hard[y[0]] || 0) + 1;
+  const hard = {}; for (const x of cur) for (const y of x.p.s || []) if (SZWeak.is(y)) hard[y[0]] = (hard[y[0]] || 0) + 1;
   const hardest = Object.entries(hard).sort((x, y) => y[1] - x[1]).slice(0, 5), pa = Math.round((100 * C.active) / C.n);
   const summary = `${MN[mi][0].toUpperCase() + MN[mi].slice(1)} айында Санжол платформасында <b>${C.n}</b> оқушының есебі түсті, олардың <b>${C.active}</b>-ы (${pa}%) айына кемінде 3 күн жаттықты. Оқушылар барлығы <b>${C.dm}</b> жаңа дағды игеріп, <b>${C.dr}</b> дұрыс жауап қосты${C.acc !== null ? ` (дәлдік ${C.acc}%)` : ""}. Жалпы жаттығу уақыты — шамамен <b>${Math.round(C.mn / 60)}</b> сағат. ${best && groups.length > 1 ? `Ең жақсы өсім — <b>${esc(best.g)}</b> тобында. ` : ""}${weak && weak.pa < 60 ? `<b>${esc(weak.g)}</b> тобында белсенділік төмен (${weak.pa}%) — қолдау қажет. ` : ""}${idle ? `Ай бойы жаттықпағандар: ${idle} оқушы.` : ""}`;
   $("out").innerHTML = `<div class="rep"><h1>Айлық есеп · ${MN[mi]} ${ym.slice(0, 4)}</h1><div class="meta">${esc(SCHOOL || "Санжол")} · ${a} — ${b} · әзірленген күні ${new Date().toISOString().slice(0, 10)}</div>
@@ -80,8 +85,8 @@ function render() {
   <div class="kpis"><div class="kpi"><b>${C.n}</b><span>оқушы есеп берді</span>${delta(C.n, P && P.n)}</div><div class="kpi"><b>${pa}%</b><span>белсенді (3+ күн)</span>${delta(pa, P && Math.round((100 * P.active) / P.n))}</div><div class="kpi"><b>${C.dm}</b><span>жаңа игерілген дағды</span>${delta(C.dm, P && P.dm)}</div><div class="kpi"><b>${C.dr}</b><span>қосылған дұрыс жауап</span>${delta(C.dr, P && P.dr)}</div><div class="kpi"><b>${Math.round(C.mn / 60)}</b><span>сағат жаттығу</span>${delta(Math.round(C.mn / 60), P && Math.round(P.mn / 60))}</div></div>
   <h2>Топтар бойынша</h2><table class="t"><tr><th>Топ</th><th>Оқушы</th><th>Белсенді</th><th>Жаңа дағды</th><th>Орта өсім</th><th>Дәлдік</th></tr>${groups.map((x) => `<tr><td class="n">${esc(x.g)}</td><td>${x.n}</td><td><div class="hb"><i style="width:${x.pa}%"></i></div>${x.pa}%</td><td>${x.dm}</td><td>${x.per.toFixed(1)}</td><td>${x.acc === null ? "—" : x.acc + "%"}</td></tr>`).join("")}</table>
   ${imp.length ? `<h2>Ең көп өскен оқушылар</h2><ul class="l">${imp.map((x, i) => `<li>${hide ? "Оқушы " + (i + 1) + " (" + esc(x.group || "—") + ")" : esc(x.name) + " (" + esc(x.group || "—") + ")"} — +${x.dm} дағды, +${x.dr} дұрыс жауап</li>`).join("")}</ul>` : ""}
-  <h2>Ең қиын дағдылар</h2>${hardest.length ? `<ul class="l">${hardest.map(([id, n]) => `<li>${code(id)} ${esc(TITLE[id] || "")} — ${n} оқушыға қиын</li>`).join("")}</ul>` : "<p>Қиын дағды анықталмады.</p>"}
-  <h2>Ұсыныстар</h2><ul class="l">${weak && weak.pa < 60 ? `<li>${esc(weak.g)} тобында белсенділікті көтеру: ата-аналарға хабарлама, сабақта 10 минуттық жаттығу.</li>` : ""}${hardest[0] ? `<li>Келесі айда «${esc(TITLE[hardest[0][0]] || code(hardest[0][0]))}» дағдысын сабақта қайта түсіндіру.</li>` : ""}${idle ? `<li>Ай бойы жаттықпаған ${idle} оқушымен жеке жұмыс («Назар аудару» бетіндегі тізім).</li>` : ""}<li>Апталық мақсатты сақтау: оқушыға күніне 10–15 минут.</li></ul>
+  <h2>Ең қиын дағдылар</h2>${hardest.length ? `<ul class="l">${hardest.map(([id, n]) => `<li>${code(id)} ${skn(id)} — ${n} оқушыға қиын</li>`).join("")}</ul>` : "<p>Қиын дағды анықталмады.</p>"}
+  <h2>Ұсыныстар</h2><ul class="l">${weak && weak.pa < 60 ? `<li>${esc(weak.g)} тобында белсенділікті көтеру: ата-аналарға хабарлама, сабақта 10 минуттық жаттығу.</li>` : ""}${hardest[0] ? `<li>Келесі айда «${skn(hardest[0][0], code(hardest[0][0]))}» дағдысын сабақта қайта түсіндіру.</li>` : ""}${idle ? `<li>Ай бойы жаттықпаған ${idle} оқушымен жеке жұмыс («Назар аудару» бетіндегі тізім).</li>` : ""}<li>Апталық мақсатты сақтау: оқушыға күніне 10–15 минут.</li></ul>
   <div class="sig"><div>Мұғалім / әдіскер</div><div>Мектеп әкімшілігі</div></div></div>`;
 }
 $("mo").onchange = $("hide").onchange = () => REC && render(); $("src").onchange = load; load();

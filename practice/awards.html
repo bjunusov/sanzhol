@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — апта марапаттары</title>
+<link rel="stylesheet" href="style.css?v=__V__">
+<style>
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;color:#46566a}
+  .row select,.row input[type=number]{display:block;font-size:16px;background-color:#fff;max-width:100%}
+  .dbtn{font:inherit;border:1.5px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn:disabled{opacity:.5}
+  .note{background:#fff9ea;border:1px solid #f0c36d;border-radius:12px;padding:10px 14px;margin:10px 0}.err{color:#b3261e}
+  .aw{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 16px;margin:10px 0}.aw i{font-style:normal;font-size:36px}.aw>div{flex:1;min-width:0}.aw b.t{font-size:15px;color:#5b6b7c}.aw label{display:flex;gap:10px;align-items:center;min-height:42px;font-size:19px;font-weight:800;overflow-wrap:anywhere}.aw input{flex:none}.aw small{color:#5b6b7c;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>🏅 Апта марапаттары</h1><p class="sub">Сайт аптаның қорытындысын шығарады: кім көп еңбектенді, кім жиі жаттықты, кім алға жылжыды. Баға емес, еңбек мақталады.</p>
+  <div id="pick"></div><div id="out"></div>
+</main>
+<script src="subjects.js?v=__V__"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
+<script src="weak.js"></script>
+<script src="mistake-kinds.js"></script>
+<script src="parent-insights.js"></script>
+<script src="class-tools.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("sanzhol." + k)); localStorage.setItem("sanzhol." + k, JSON.stringify(v)); } catch (e) { return null; } };
+const groupsOf = () => [...new Set([...SZClass.practice(), ...SZClass.silent()].map((x) => x.group || ""))].sort((a, b) => a.localeCompare(b, "kk", { numeric: true }));
+const pickGroup = (G) => { const q = new URLSearchParams(location.search).get("g"), l = LS("lastgroup"); return G.includes(q) ? q : G.includes(l) ? l : G[0]; };
+const KIND = {
+  min: ["💪", "Аптаның ең еңбекқоры", (n) => `Бір аптада ${n} минут жаттықты`],
+  days: ["🔥", "Аптаның ең тұрақты оқушысы", (n) => `Бір аптада ${n} күн жаттықты`],
+  up: ["🚀", "Аптаның үлкен серпілісі", (n) => `Алдыңғы аптадан ${n} минут көп жаттықты`],
+  got: ["🧠", "Жаңа дағды шебері", (n) => `Бір аптада ${n} жаңа дағды меңгерді`],
+};
+async function init() {
+  await SZClass.ready(); const G = groupsOf(); if (!G.length) { $("out").innerHTML = SZClass.empty(); return; }
+  $("pick").innerHTML = `<div class="row"><label>Топ<select id="g">${G.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("")}</select></label><label>Апта<select id="w"><option value="0">осы апта</option><option value="1">өткен апта</option></select></label></div>`;
+  $("g").value = pickGroup(G); const wd = new Date().getDay(); $("w").value = wd >= 1 && wd <= 3 ? "1" : "0"; // Monday to Wednesday: the week that has just ended
+  $("g").onchange = () => { LS("lastgroup", $("g").value); draw(); }; $("w").onchange = draw; draw();
+}
+function draw() {
+  const H = {}, N = {}; let noname = false; for (const x of SZClass.practice()) if ((x.group || "") === $("g").value) { (H[x.key] ||= []).push({ d: x.date, p: x }); N[x.key] = x.name; if (x.noname) noname = true; }
+  for (const k in H) H[k].sort((a, b) => (a.d < b.d ? -1 : 1)); const R = SZTools.awards(H, N, new Date().toISOString().slice(0, 10), +$("w").value);
+  if (!R.awards.length) { $("out").innerHTML = '<div class="note">Бұл аптада марапатқа жететін жаттығу әзірге жоқ. Басқа аптаны таңдаңыз немесе топқа үй тапсырмасын беріңіз.</div>'; return; }
+  $("out").innerHTML = `<p class="sub">Осы аптада жаттыққан оқушы: ${R.active}</p>${noname ? '<div class="note">Кейбір оқушының аты бұл браузерде жоқ, сондықтан нөмірі тұр. Аттарын сертификат бетінде жазып шығыңыз.</div>' : ""}
+    ${R.awards.map((a) => `<div class="aw"><i>${KIND[a.id][0]}</i><div><b class="t">${KIND[a.id][1]}</b>${a.l.map((x) => `<label><input type="checkbox" data-k="${a.id}" data-n="${a.n}" value="${esc(x.name)}" checked> ${esc(x.name)}</label>`).join("")}<small>${KIND[a.id][2](a.n)}</small></div></div>`).join("")}
+    <div class="row"><button class="dbtn solid" id="ce">📜 Сертификаттарын басып шығару</button><button class="dbtn" id="cp">📋 Топ чатына мәтін</button><a class="dbtn" href="kudos.html">🌟 Сайтта мақтау</a></div><p id="m" class="sub" role="status"></p>`;
+  const on = () => [...document.querySelectorAll("#out input:checked")].map((c) => ({ n: c.value, k: KIND[c.dataset.k], v: c.dataset.n }));
+  $("ce").onclick = () => { const l = on(); if (!l.length) return ($("m").textContent = "Кемінде бір оқушыны қалдырыңыз."); try { sessionStorage.setItem("sz.cert", l.map((x) => `${x.n.replace(/\|/g, " ")} | ${x.k[1]} | ${x.k[2](x.v)}`).join("\n")); } catch (e) {} location.href = "certificate.html#list"; };
+  $("cp").onclick = async () => { const l = on(); if (!l.length) return ($("m").textContent = "Кемінде бір оқушыны қалдырыңыз."); const t = `🏅 ${$("g").value}: апта марапаттары\n` + l.map((x) => `${x.k[0]} ${x.k[1]}: ${x.n}. ${x.k[2](x.v)}.`).join("\n") + "\nЖарайсыңдар! 👏"; try { await navigator.clipboard.writeText(t); $("m").textContent = "✅ Мәтін көшірілді."; } catch (e) { prompt("Көшіріңіз:", t); } };
+}
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

@@ -9,11 +9,11 @@
   main{max-width:860px;margin:0 auto;padding:16px}
   .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
   .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b7c}
   .kpi.r{border-color:#e9a3a0}.kpi.y{border-color:#f0c36d}.kpi.g{border-color:#9bd3ac}
-  .st{background:#fff;border:2px solid #dde5ee;border-left:8px solid #e5534b;border-radius:14px;padding:12px 16px;margin:12px 0}.st.y{border-left-color:#f3c545}
+  .st{background:#fff;border:1px solid #dfe6ee;border-left:8px solid #e5534b;border-radius:14px;padding:12px 16px;margin:12px 0}.st.y{border-left-color:#f3c545}
   .st h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.st h3 a{font-size:13px;font-weight:700}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips span{font-size:12.5px;font-weight:700;background:#fdecea;color:#a5281f;border-radius:20px;padding:3px 10px}.st.y .chips span{background:#fff4d6;color:#8a6200}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips span{font-size:12.5px;font-weight:700;background:#fdecea;color:#b3261e;border-radius:20px;padding:3px 10px}.st.y .chips span{background:#fff4d6;color:#8a6200}
   .act{background:#f4f8fd;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0}
   .msg{width:100%;box-sizing:border-box;font-size:14px;min-height:62px;margin-top:6px}
   .cp{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#1f5fb8;cursor:pointer;margin-top:6px}
@@ -29,7 +29,8 @@
   <div class="row noprint"><label>Топ <select id="g"></select></label></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="class-data.js"></script>
@@ -39,13 +40,14 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
 const TITLE = {}, code = (id) => id.toUpperCase().replace(/-/g, ".");
+let named = false; const title = (id) => TITLE[id] || (named ? code(id) : "…"); // big file: the list does not wait for it; a message with a skill in it can be copied when the name is there
 async function init() {
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}).then(() => { named = true; });
   await SZClass.ready(); const reps = [...SZClass.practice(), ...SZClass.silent()];
   if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
-  $("g").onchange = render; render();
+  $("g").onchange = render; render(); if (!named) names.then(render);
 }
 function analyse(x, all, A, tgt) {
   const flags = [], last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || "", idle = last ? dd(today, last) : null, prev = all.filter((h) => h.key === x.key && h.date < x.date && (!SZClass.cloud() || dd(x.date, h.date) >= 7)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
@@ -59,27 +61,27 @@ function analyse(x, all, A, tgt) {
   if ((x.mn || 0) < tgt / 2 && idle !== null && idle <= 7) { flags.push(`аптада ${x.mn || 0} мин (мақсат ${tgt})`); sev += 1.5; }
   if (!x.st && (x.a30 || 0) >= 5) { flags.push("қатар күндер үзілген"); sev += 1; }
   for (const d of x.silent ? [] : A) { if (d.d >= today) continue; const h = (x.hw || {})[d.id], done = h ? d.sk.filter((k) => h[k] && h[k][1]).length : 0; if (done < d.sk.length) { flags.push(`үй тапсырмасы орындалмаған: «${d.t}» (${done}/${d.sk.length})`); sev += 2; } }
-  const weak = x.s.filter((y) => !y[2] && y[1] < 60).sort((a, b) => a[1] - b[1]);
+  const weak = x.s.filter(SZWeak.is).sort((a, b) => a[1] - b[1]);
   return { x, flags, sev, idle, weak };
 }
 function action(r) {
   if (r.x.silent && !r.x.claimed) return "Карточкасын беріп, бірінші рет бірге кіріңіз: логин мен код карточкада. Карточка жоғалса — Кабинетте жаңасын басып шығарыңыз.";
   if (r.idle === null || r.idle > 14) return "Ата-анаға жеке хабарласыңыз: оқушы ұзақ уақыт жаттықпаған. Себебін сұраңыз (қолжетімділік, уақыт, қиындық).";
   if (r.idle > 7) return "Сабақта жеке жақындап, 10 минуттық қысқа жаттығуды бірге бастаңыз.";
-  if (r.flags.some((f) => f.startsWith("дәлдік"))) return r.weak.length ? `Оқушымен «${TITLE[r.weak[0][0]] || code(r.weak[0][0])}» дағдысын бірге қайталаңыз — нәтиже төмендеді.` : "Жеңілірек тапсырмаға оралыңыз, сенімін қалпына келтіріңіз.";
+  if (r.flags.some((f) => f.startsWith("дәлдік"))) return r.weak.length ? `Оқушымен «${title(r.weak[0][0])}» дағдысын бірге қайталаңыз — нәтиже төмендеді.` : "Жеңілірек тапсырмаға оралыңыз, сенімін қалпына келтіріңіз.";
   return "Бір рет мақтап, шағын мақсат қойыңыз (мысалы, 3 күн қатарынан 10 минут).";
 }
 function msg(r) {
   const n = r.x.noname ? "Балаңыз" : r.x.name.split(/\s+/)[0], link = new URL("./", location.href).href;
   const why = r.x.silent && !r.x.claimed ? `Санжол платформасына әлі кірмеді (логин мен код карточкада)` : r.idle === null || r.idle > 7 ? `соңғы кезде Санжол платформасында жаттықпады` : `жаттығу нәтижесі сәл төмендеді`;
-  return `Сәлеметсіз бе! ${n} ${why}. Күніне 10 минут қана жаттықса жеткілікті — қысқа әрі тұрақты жаттығу ең жақсы нәтиже береді. Сілтеме: ${link}${r.weak.length ? "\nЕң алдымен: " + (TITLE[r.weak[0][0]] || code(r.weak[0][0])) + "." : ""} Сұрағыңыз болса, жазыңыз.`;
+  return `Сәлеметсіз бе! ${n} ${why}. Күніне 10 минут қана жаттықса жеткілікті — қысқа әрі тұрақты жаттығу ең жақсы нәтиже береді. Сілтеме: ${link}${r.weak.length ? "\nЕң алдымен: " + title(r.weak[0][0]) + "." : ""} Сұрағыңыз болса, жазыңыз.`;
 }
 function render() {
   const g = $("g").value, all = [...SZClass.current(), ...SZClass.silent()], latest = {};
   for (const x of all) if ((x.group || "") === g && (!latest[x.key] || x.date > latest[x.key].date)) latest[x.key] = x;
   const A = SZClass.assign().filter((d) => !d.g || d.g === g), tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
   const res = Object.values(latest).map((x) => analyse(x, all, A, tgt)), bad = res.filter((r) => r.sev >= 5).sort((a, b) => b.sev - a.sev), mid = res.filter((r) => r.sev >= 2 && r.sev < 5).sort((a, b) => b.sev - a.sev), fine = res.length - bad.length - mid.length;
-  const card = (r, c) => `<div class="st ${c}"><h3><span>${esc(r.x.name)}</span>${r.x.silent ? "" : `<a class="noprint" href="student-report.html?k=${encodeURIComponent(r.x.key)}" target="_blank">📄 Толық есеп</a>`}</h3><div class="chips">${r.flags.map((f) => `<span>${esc(f)}</span>`).join("")}</div><div class="act">👉 ${esc(action(r))}</div><textarea class="msg noprint" readonly>${esc(msg(r))}</textarea><button class="cp noprint">📋 Хабарламаны көшіру</button></div>`;
+  const card = (r, c) => `<div class="st ${c}"><h3><span>${esc(r.x.name)}</span>${r.x.silent ? "" : `<a class="noprint" href="student-report.html?k=${encodeURIComponent(r.x.key)}" target="_blank">📄 Толық есеп</a>`}</h3><div class="chips">${r.flags.map((f) => `<span>${esc(f)}</span>`).join("")}</div><div class="act">👉 ${esc(action(r))}</div><textarea class="msg noprint" readonly>${esc(msg(r))}</textarea><button class="cp noprint"${!named && r.weak.length ? " disabled" : ""}>📋 Хабарламаны көшіру</button></div>`;
   $("out").innerHTML = `<div class="kpis"><div class="kpi r"><b>${bad.length}</b><span>шұғыл көмек</span></div><div class="kpi y"><b>${mid.length}</b><span>бақылау керек</span></div><div class="kpi g"><b>${fine}</b><span>барлығы жақсы</span></div></div>` +
     (bad.length || mid.length ? bad.map((r) => card(r, "r")).join("") + mid.map((r) => card(r, "y")).join("") : '<div class="ok">🎉 Бұл топта назар аударатын оқушы жоқ. Барлығы жақсы жаттығып жүр!</div>');
   $("out").querySelectorAll(".cp").forEach((b) => (b.onclick = async () => { const t = b.previousElementSibling; t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand("copy"); } b.textContent = "✅ Көшірілді"; setTimeout(() => (b.textContent = "📋 Хабарламаны көшіру"), 1800); }));

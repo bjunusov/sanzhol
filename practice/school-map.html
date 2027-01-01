@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="style.css">
 <style>
   main{max-width:1100px;margin:0 auto;padding:16px}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #dfe6ee;border-radius:10px;max-width:100%}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
-  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  .scroll{overflow:auto;border:1px solid #dfe6ee;border-radius:14px;background:#fff;margin:8px 0}
   table.t{border-collapse:collapse;font-size:13px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
   .c0{background:#fff;color:#b7c2ce}.c1{background:#f7c9c5}.c2{background:#fff2b3}.c3{background:#a9dfb5}
   .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1px solid #cfd8e3}
-  .risk{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #f0c9c6;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}.risk b{color:#a5281f;min-width:48px}
+  .risk{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #f0c9c6;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}.risk b{color:#b3261e;min-width:48px}
   .best{outline:3px solid #2fa35b;outline-offset:-3px}.worst{outline:3px solid #e5534b;outline-offset:-3px}
   @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
 </style>
@@ -27,7 +27,7 @@
   <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="cloud">Бұлт (мектептің барлық оқушысы)</option><option value="local">Осы браузердегі есептер</option></select></div><div><label>Параллель</label><select id="par"></select></div></div>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -46,21 +46,22 @@ function analyse(recs, sk2ch) {
   const cell = {}; for (const g in groups) { cell[g] = {}; const all = {}; for (const s of groups[g]) for (const c in s.ch) (all[c] ||= []).push(s.ch[c]); for (const c in all) cell[g][c] = { p: Math.round(all[c].reduce((a, b) => a + b, 0) / all[c].length), n: all[c].length }; }
   return { S, groups, cell };
 }
-async function records() {
-  if ($("src").value === "local") { SCHOOL = ""; return get("sanzhol.practice", []).map((x) => ({ id: x.key, group: x.group || "", d: x.date, p: x })); }
+async function records() { // -> [reports, school name]
+  if ($("src").value === "local") return [get("sanzhol.practice", []).map((x) => ({ id: x.key, group: x.group || "", d: x.date, p: x })), ""];
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен <a href='account.html'>Кабинетке</a> кіріңіз.");
-  const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); SCHOOL = (ov && ov.me && ov.me.school) || "";
-  return rows.map((r) => ({ id: r.id, group: r.group || "", d: r.d, p: r.p }));
+  const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]);
+  return [rows.map((r) => ({ id: r.id, group: r.group || "", d: r.d, p: r.p })), (ov && ov.me && ov.me.school) || ""];
 }
-async function init() {
-  try { const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, sec2ch = {};
+let chaps = null, turn = 0; const getChaps = () => (chaps ||= Promise.all([SZ.all("curriculum.json"), SZ.all("curriculum-map.json")]).then(([cur, { map }]) => { const sec2ch = {}; // asked for at the same time as the reports
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
-    for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) {}
+    for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]];
+}).catch(() => { chaps = null; }));
+async function init() {
   $("src").onchange = load; $("par").onchange = render; load();
 }
 async function load() {
-  $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
-  try { REC = await records(); } catch (e) { $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
+  const my = ++turn; $("out").innerHTML = '<p class="sub">Жүктелуде…</p>';
+  try { const [r] = await Promise.all([records(), getChaps()]); if (my !== turn) return; [REC, SCHOOL] = r; } catch (e) { if (my === turn) $("out").innerHTML = `<div class="note">${e.message}</div>`; return; }
   if (!REC.length) { $("out").innerHTML = '<div class="note">Әзірге деректер жоқ. Оқушылар карточкамен кіріп жаттықсын (бұлт), не «Нәтижелер» бетінде кодтарды жүктеңіз (осы браузер).</div>'; return; }
   const A = analyse(REC, SK2CH), ps = [...new Set(Object.keys(A.groups).map(par))].sort((a, b) => (+a || 99) - (+b || 99));
   const keep = $("par").value; $("par").innerHTML = '<option value="*">Барлық параллель</option>' + ps.map((p) => `<option value="${p}">${p === "—" ? "Нөмірсіз топтар" : p + "-сынып параллельдері"}</option>`).join(""); if (keep && [...$("par").options].some((o) => o.value === keep)) $("par").value = keep;

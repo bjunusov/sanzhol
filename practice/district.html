@@ -7,18 +7,18 @@
 <link rel="stylesheet" href="style.css">
 <style>
   main{max-width:1100px;margin:0 auto;padding:16px}
-  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:14px 18px;margin:12px 0}
+  .card{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:14px 18px;margin:12px 0}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #cfd9e5;border-radius:10px;max-width:100%}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
-  .err{color:#b3261e}.ok{color:#1b7a3d}
-  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
+  .err{color:#b3261e}.ok{color:#1d6b3a}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}.kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:#5b6b7c}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
-  .scroll{overflow:auto;border:2px solid #dde5ee;border-radius:14px;background:#fff;margin:8px 0}
+  .scroll{overflow:auto;border:1px solid #dfe6ee;border-radius:14px;background:#fff;margin:8px 0}
   table.t{border-collapse:collapse;font-size:13px;width:100%}table.t th,table.t td{border:1px solid #edf1f6;padding:6px 8px;text-align:center}table.t td.n{text-align:left}table.t th{background:#f4f8fd}
   .c0{background:#fff;color:#b7c2ce}.c1{background:#f7c9c5}.c2{background:#fff2b3}.c3{background:#a9dfb5}
   .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1px solid #cfd8e3}
   .best{outline:3px solid #2fa35b;outline-offset:-3px}.worst{outline:3px solid #e5534b;outline-offset:-3px}
-  .dcode{font-size:28px;letter-spacing:3px;font-weight:800;color:#1d2b3a}
+  .dcode{font-size:28px;letter-spacing:3px;font-weight:800;color:#1d2733}
   @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -28,7 +28,7 @@
   <h1>🏛 Аудан / округ</h1>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -63,8 +63,9 @@ async function start() {
   if (!AuthAPI.signedIn()) return loginForm();
   let me; try { me = await AuthAPI.rpc("district_me"); } catch (e) { return loginForm(); }
   if (!me) return setupForm();
+  const files = Promise.all([SZ.all("curriculum.json"), SZ.all("curriculum-map.json")]); files.catch(() => {}); // at the same time as the numbers
   let ov; try { ov = await AuthAPI.rpc("district_overview"); } catch (e) { OUT.innerHTML = `<div class="note">Қате: ${esc(e.message)}</div>`; return; }
-  try { const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || "")), map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, sec2ch = {};
+  try { const [cur, { map }] = await files, sec2ch = {};
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; CHORDER.push(c.id); for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
     for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]]; } catch (e) {}
   render(me, ov);
@@ -94,5 +95,6 @@ function render(me, ov) {
 }
 start();
 </script>
+<script src="phone.js"></script>
 </body>
 </html>

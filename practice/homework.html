@@ -7,13 +7,14 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
-  summary{cursor:pointer;font-weight:700}
+  details{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:700;min-height:42px;box-sizing:border-box;padding:9px 0;overflow-wrap:anywhere}
   .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
+  #sendbox.on{position:sticky;bottom:6px;z-index:5}#sendbox.on p.sub:not(#cm){display:none}
   .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
   .row input[type=text],.row input[type=number]{font-size:17px;padding:8px 10px;width:auto}
-  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}
+  .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;min-height:42px;box-sizing:border-box}
   .dbtn.solid{background:#2f7de1;color:#fff}
   #sheet{display:none;position:fixed;inset:0;overflow:auto;background:#fff;padding:20px 24px;z-index:50}
   #sheet.open{display:block}
@@ -33,62 +34,76 @@
 <main id="app">
   <section id="controls">
     <h1>Үй тапсырмасын жасау</h1>
-    <p class="sub">Дағдыларды таңдаңыз, мерзімін қойыңыз — бір сілтеме шығады. Оқушы сілтемені ашып, тек сол дағдыларды орындайды; сайт өзі тексереді. Орындалғанын нәтижелер бетінде көресіз.</p>
+    <p class="sub">Дағдыларды таңдап, мерзімін қойыңыз да, топқа жіберіңіз. Оқушы оны басты бетінен көреді, сайт өзі тексереді, ал кім бітіргені осы бетте көрінеді. Карточкасы жоқ оқушыларға сілтеме жіберуге болады.</p>
     <p id="tocloud" hidden><a class="dbtn" style="display:inline-block;text-decoration:none" href="#cloudbox">☁ Жіберілгендер: кім бітірмеді?</a></p>
     <div id="autobox"></div>
     <h2 id="byhand" hidden>✍️ Немесе өзіңіз таңдаңыз</h2>
-    <div class="row"><label>Атауы <input type="text" id="ht" placeholder="Мысалы: Бөлшектер, 1-апта" size="28"></label><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist></div>
+    <div class="row"><label>Атауы <input type="text" id="ht" placeholder="Мысалы: Бөлшектер, 1-апта" size="28"></label></div>
     <div class="row"><label>Мерзімі <input type="date" id="hd"></label>
       <label>Орындау шарты <select id="hm"><option value="n">Әр дағдыдан N дұрыс жауап</option><option value="m">Дағдыны игеру (100/100)</option></select></label>
-      <label id="hnl">N = <input type="number" id="hn" min="1" max="30" value="5" style="width:70px"></label>
-      <label>Апталық мақсат (мин) <input type="number" id="hmt" min="10" max="300" value="45" style="width:80px"></label></div>
+      <label id="hnl">N = <input type="number" id="hn" min="1" max="30" value="5" style="width:70px"></label></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
-    <div class="row"><button class="dbtn solid" id="make">Сілтеме жасау</button><span id="count" class="sub"></span></div>
+    <p id="count" class="sub" style="font-weight:700"></p>
+    <div id="sendbox"></div>
+    <details id="linkbox" open><summary style="min-height:42px;display:flex;align-items:center;font-weight:700;cursor:pointer">🔗 Карточкасы жоқ оқушыларға: сілтеме жасау</summary>
+      <div class="row"><label>Топ <input type="text" id="hg" list="grl" size="8" placeholder="6А"></label><datalist id="grl"></datalist><label>Апталық мақсат (мин) <input type="number" id="hmt" min="10" max="300" value="45" style="width:80px"></label><button class="dbtn" id="make">🔗 Сілтеме жасау</button></div>
+      <p id="msg" class="sub" style="color:#b3261e"></p>
+      <div id="out"></div></details>
     <div id="cloudbox"></div>
-    <p id="msg" class="sub" style="color:#c0392b"></p>
-    <div id="out"></div>
   </section>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
+<script src="mathtext.js?v=__V__"></script>
 <script src="figure.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const code = (id) => id.replace("-", ".").toUpperCase();
-const V = Math.floor(Date.now() / 3600000);
-const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const V = window.SANZHOL_V; // version id, set by subjects.js
+const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {};
+// The tree has almost 10,000 rows. The rows of a chapter are built when it is opened; the closed ones are built little by little while the page has nothing to do (so Ctrl+F still finds a skill in a closed chapter).
+// So the choice is kept here and not in the checkboxes: ROWS[n] = skill id of row n in page order (a skill can stand in two chapters), ON = numbers of the chosen rows, WAIT = chapters whose rows are not built yet.
+const ROWS = [], ON = new Set(), WAIT = new Map();
+const rowHtml = (s, n) => `<label class="sk"><input type="checkbox" data-sid="${s.id}" data-n="${n}"${ON.has(n) ? " checked" : ""}> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
+function build(d) { // d = <details> of a chapter
+  const secs = WAIT.get(d); if (!secs) return; WAIT.delete(d);
+  d.insertAdjacentHTML("beforeend", secs.map((x) => `<div class="secbox"><div class="row"><b>${esc(x.title)}</b> <small>(${x.list.length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${x.list.map((s, i) => rowHtml(s, x.from + i)).join("")}</div>`).join(""));
+}
+function buildRest() { // chapter by chapter, only while the browser is idle
+  const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f) : setTimeout(f, 50)), step = (dl) => { do { const [d] = WAIT.keys(); if (!d) return; build(d); } while (dl && dl.timeRemaining() > 15); idle(step); }; idle(step);
+}
 const READY = (async () => {
   addScript("preview.js");
-  const index = await loadJSON(SZ.p("index.json") + ""); CUR = await loadJSON(SZ.p("curriculum.json") + "");
-  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  const [index, cur, { map }] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))); CUR = cur;
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => TT[i]).filter(Boolean);
   for (const k in BYSEC) BYSEC[k].sort((a, b) => (a.difficulty || 0) - (b.difficulty || 0) || (a.id < b.id ? -1 : 1));
-  const row = (s) => `<label class="sk"><input type="checkbox" data-sid="${s.id}"> <b>${code(s.id)}</b> ${esc(s.title)} <small>${"●".repeat(s.difficulty || 0)}</small></label>`;
-  const out = [];
+  const out = [], chs = [];
   for (const g of CUR.grades) {
     out.push(`<h2>${g.grade}-сынып</h2>`);
     for (const c of g.chapters.filter((c) => c.sections.some((x) => (BYSEC[x[0]] || []).length))) {
-      const n = c.sections.reduce((a, x) => a + (BYSEC[x[0]] || []).length, 0);
-      out.push(`<details><summary>${esc(c.title)} <small>(${n})</small></summary>${c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) =>
-        `<div class="secbox"><div class="row"><b>${esc(x[1])}</b> <small>(${BYSEC[x[0]].length})</small><button type="button" class="dbtn" data-all="1">Бәрін белгілеу</button><button type="button" class="dbtn" data-all="0">Белгіні алу</button></div>${BYSEC[x[0]].map(row).join("")}</div>`).join("")}</details>`);
+      const from = ROWS.length, secs = c.sections.filter((x) => (BYSEC[x[0]] || []).length).map((x) => { const list = BYSEC[x[0]], s = { title: x[1], from: ROWS.length, list }; for (const k of list) ROWS.push(k.id); return s; });
+      chs.push(secs); out.push(`<details><summary>${esc(c.title)} <small>(${ROWS.length - from})</small></summary></details>`);
     }
   }
-  $("tree").innerHTML = out.join("");
-  $("tree").addEventListener("change", upd);
-  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => (c.checked = b.dataset.all === "1")); upd(); });
+  $("tree").innerHTML = out.join(""); $("tree").querySelectorAll("details").forEach((d, i) => WAIT.set(d, chs[i]));
+  $("tree").addEventListener("change", (e) => { const n = +e.target.dataset.n; if (e.target.checked) ON.add(n); else ON.delete(n); upd(); });
+  $("tree").addEventListener("click", (e) => { const s = e.target.closest("summary"); if (s) build(s.parentElement); }); // before it opens, so it never opens empty
+  $("tree").addEventListener("toggle", (e) => build(e.target), true); // opened in some other way
+  $("tree").addEventListener("click", (e) => { const b = e.target.closest("button[data-all]"); if (!b) return; b.closest(".secbox").querySelectorAll("input").forEach((c) => { c.checked = b.dataset.all === "1"; if (c.checked) ON.add(+c.dataset.n); else ON.delete(+c.dataset.n); }); upd(); });
   let pre = []; try { pre = JSON.parse(localStorage.getItem("sanzhol.hw.preselect")) || []; } catch (e) {}
-  if (pre.length) { document.querySelectorAll("#tree input").forEach((c) => { if (pre.includes(c.dataset.sid)) { c.checked = true; c.closest("details").open = true; } }); localStorage.removeItem("sanzhol.hw.preselect"); $("ht").value = "Қайталау: әлсіз дағдылар"; }
-  upd();
+  if (pre.length) { ROWS.forEach((id, n) => { if (pre.includes(id)) ON.add(n); }); for (const [d, secs] of [...WAIT]) if (secs.some((x) => x.list.some((s) => pre.includes(s.id)))) { build(d); d.open = true; } localStorage.removeItem("sanzhol.hw.preselect"); $("ht").value = "Қайталау: әлсіз дағдылар"; }
+  upd(); buildRest();
 })();
 try { $("grl").innerHTML = Object.keys(JSON.parse(localStorage.getItem("sanzhol.roster")) || {}).map((g) => `<option value="${esc(g)}">`).join(""); } catch (e) {}
 $("hd").value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
 $("hm").onchange = () => { $("hnl").style.display = $("hm").value === "n" ? "" : "none"; };
-const picked = () => [...document.querySelectorAll("#tree input:checked")].map((c) => c.dataset.sid);
-function upd() { const n = picked().length; $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
+const picked = () => [...new Set([...ON].sort((a, b) => a - b).map((n) => ROWS[n]))]; // in page order; a skill that stands in two chapters counts once
+function upd() { const n = picked().length; $("sendbox").classList.toggle("on", !!picked().length); $("count").textContent = n ? `Таңдалды: ${n} дағды` : ""; }
 $("make").onclick = () => {
   const sk = picked(); if (!sk.length) { $("msg").textContent = "Алдымен кемінде бір дағды таңдаңыз."; return; }
   if (sk.length > 40) { $("msg").textContent = "Бір тапсырмаға 40 дағдыдан артық қоспаңыз."; return; }
@@ -98,7 +113,7 @@ $("make").onclick = () => {
   list.push({ ...d, created: new Date().toISOString().slice(0, 10) }); localStorage.setItem("sanzhol.assign", JSON.stringify(list));
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), link = new URL("./#/hw/" + b64, location.href).href;
   const msg = `${d.t}\nМерзімі: ${d.d}\n${link}`;
-  $("out").innerHTML = `<div class="box" style="background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 16px;margin-top:12px"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз. Тапсырма осы браузерде сақталды: нәтижелер бетінде орындалуын көресіз.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="dbtn" id="cp">Көшіру</button></div>`;
+  $("out").innerHTML = `<div class="box" style="background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 16px;margin-top:12px"><b>Сілтеме дайын.</b> Оқушыларға жіберіңіз. Тапсырма осы браузерде сақталды: нәтижелер бетінде орындалуын көресіз.<textarea readonly style="width:100%;height:70px;font:12px monospace;box-sizing:border-box;margin:8px 0">${esc(link)}</textarea><a class="dbtn solid" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="dbtn" id="cp">Көшіру</button></div>`;
   $("cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("cp").textContent = "Көшірілді ✓"; } catch (e) {} };
 };
 </script>
@@ -107,7 +122,7 @@ $("make").onclick = () => {
 <script src="hw-status.js"></script>
 <script>
 // ---- cloud homework: send to a whole group (students see it on their home page), and see who has done it
-const fdate = (s) => String(s).slice(5, 10);
+const fdate = (s) => String(s).slice(8, 10) + "." + String(s).slice(5, 7); // 07.01
 const isoToday = () => new Date().toISOString().slice(0, 10), SITE = new URL("./", location.href).href, ST = { none: ["🔴", "бастаған жоқ"], part: ["🟡", "бастады"], unknown: ["⚪", "мәлімет жоқ"], nologin: ["🔑", "сайтқа әлі кірмеген"], done: ["✅", "бітірді"] };
 const HWNAMES = (() => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } })();
 const nameOf = (x) => x.name || HWNAMES[x.id] || "", openHw = new Set();
@@ -133,7 +148,7 @@ async function autoBox(G, list, reps) {
     box.innerHTML = `<div style="background:#effaf3;border:2px solid #9bd3ac;border-radius:16px;padding:12px 16px;margin:12px 0"><b style="font-size:18px">⚡ Келесі үй тапсырмасы</b>${S.list.length ? '<p class="sub" style="margin:4px 0">Сайт топтың ең әлсіз дағдыларын өзі таңдады. Тексеріп, бір батырмамен жіберіңіз.</p>' : ""}
       <div class="row"><label>Топ <select id="ag">${G.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label><label>Мерзімі <input type="date" id="ad" value="${dueDef}" min="${today}"></label><label>Дұрыс жауап <select id="an"><option>3</option><option selected>5</option><option>8</option></select></label></div>
       ${R.length ? `<p class="sub">⏳ Бұл топта мерзімі өтпеген тапсырма бар: ${R.map((a) => `«${esc(a.title)}» (${fdate(a.due)})`).join(", ")}. Оның дағдылары қайталанбайды.</p>` : ""}
-      ${S.list.length ? S.list.map((x) => `<label class="sk" style="display:block;padding:6px 0;border-top:1px solid #d5ecdc"><input type="checkbox" data-as="${x.id}" checked> <b>${code(x.id)}</b> ${esc(TT[x.id].title)} <small>${x.kind === "weak" ? `🔴 ${x.n} оқушы қиналады` : `🟡 ${x.n} оқушы әлі игерген жоқ`}</small></label>`).join("") + `<p style="margin:10px 0 0"><button class="dbtn solid" id="asend">☁ «${esc(g.name)}» тобына жіберу</button></p>` : `<p class="sub">${S.reported ? "Бұл топта жаңа тапсырмаға лайық әлсіз дағды табылмады. Төменде өзіңіз таңдаңыз." : "Бұл топтан әзірге есеп жоқ: оқушылар карточкамен кіріп жаттыққаннан кейін ұсыныс шығады. Әзірге төменде өзіңіз таңдаңыз."}</p>`}<p class="sub" id="am" style="color:#c0392b"></p></div>`;
+      ${S.list.length ? S.list.map((x) => `<label class="sk" style="display:block;padding:6px 0;border-top:1px solid #d5ecdc"><input type="checkbox" data-as="${x.id}" checked> <b>${code(x.id)}</b> ${esc(TT[x.id].title)} <small>${x.kind === "weak" ? `🔴 ${x.n} оқушы қиналады` : `🟡 ${x.n} оқушы бастады, әлі игерген жоқ`}</small></label>`).join("") + `<p style="margin:10px 0 0"><button class="dbtn solid" id="asend">☁ «${esc(g.name)}» тобына жіберу</button></p>` : `<p class="sub">${S.reported ? "Бұл топта жаңа тапсырмаға лайық әлсіз дағды табылмады. Төменде өзіңіз таңдаңыз." : "Бұл топтан әзірге есеп жоқ: оқушылар карточкамен кіріп жаттыққаннан кейін ұсыныс шығады. Әзірге төменде өзіңіз таңдаңыз."}</p>`}<p class="sub" id="am" style="color:#b3261e"></p></div>`;
     $("ag").value = gid; $("ag").onchange = () => { gid = $("ag").value; draw(); };
     if ($("asend")) $("asend").onclick = async () => {
       const sk = [...box.querySelectorAll("[data-as]:checked")].map((c) => c.dataset.as), b = $("asend"); if (!sk.length) { $("am").textContent = "Кемінде бір дағды қалдырыңыз."; return; } if (!$("ad").value || $("ad").value < today) { $("am").textContent = "Мерзімін дұрыс қойыңыз."; return; }
@@ -143,24 +158,26 @@ async function autoBox(G, list, reps) {
 }
 async function cloudBox() {
   const box = $("cloudbox"); if (!window.AuthAPI || !AuthAPI.ok || !AuthAPI.signedIn()) return;
-  let ov, list, reps = []; try { [ov, list] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); } catch (e) { return; }
+  const late = AuthAPI.rpc("acct_reports").catch(() => []); let ov, list, reps = []; try { [ov, list] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); } catch (e) { return; }
   if (!ov) return; const role = ov.me.role, G = ov.groups || [], can = role === "admin" || role === "teacher";
-  try { reps = (await AuthAPI.rpc("acct_reports")) || []; } catch (e) {}
+  reps = (await late) || [];
   const stOf = (a) => SZHw.statuses(a, (G.find((g) => g.id === a.group_id) || {}).students, reps);
   const rows = (list || []).filter((a) => !a.archived).map((a) => { const g = a.group, L = stOf(a), dn = L.filter((x) => x.st === "done").length, late = a.due < isoToday();
-    return `<div class="box" style="background:#fff;border:2px solid ${late ? "#f0c36d" : "#dde5ee"};border-radius:14px;padding:8px 14px;margin:8px 0"><b>${esc(a.title)}</b> <small>👥 ${esc(g)} · ⏰ ${fdate(a.due)}${late ? " (мерзімі өтті)" : ""} · ${a.skills.length} дағды</small><div>✅ бітірді: <b>${dn}</b> / ${L.length} оқушы</div>${L.length > dn ? `<button class="dbtn" data-see="${a.id}">👀 Кім бітірмеді? (${L.length - dn})</button> ` : L.length ? "🎉 Бәрі бітірді! " : ""}${can && a.mine ? `<button class="dbtn" data-end="${a.id}">🗄 Мұрағатқа</button>` : ""}${openHw.has(a.id) && L.length > dn ? whoHtml(a, L, can) : ""}</div>`; }).join("");
-  box.innerHTML = `<h2>☁ Топқа жіберу</h2>${can ? `<p class="sub">Жоғарыда дағдыларды таңдаңыз. Оқушылар тапсырманы басты беттен көреді (сілтеме керек емес), ата-ана мерзімін көреді. Орындалуын оқушының есебінен көресіз.</p>
-    <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub"></p>` : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
+    return `<div class="box" style="background:#fff;border:2px solid ${late ? "#f0c36d" : "#dfe6ee"};border-radius:14px;padding:8px 14px;margin:8px 0"><b>${esc(a.title)}</b> <small>👥 ${esc(g)} · ⏰ ${fdate(a.due)}${late ? " (мерзімі өтті)" : ""} · ${a.skills.length} дағды</small><div>✅ бітірді: <b>${dn}</b> / ${L.length} оқушы</div>${L.length > dn ? `<button class="dbtn" data-see="${a.id}">👀 Кім бітірмеді? (${L.length - dn})</button> ` : L.length ? "🎉 Бәрі бітірді! " : ""}${can && a.mine ? `<button class="dbtn" data-end="${a.id}">🗄 Мұрағатқа</button>` : ""}${openHw.has(a.id) && L.length > dn ? whoHtml(a, L, can) : ""}</div>`; }).join("");
+  // one clear way for a class with cards; the link stays folded below it
+  $("sendbox").innerHTML = can && G.length ? `<div style="background:#eef5ff;border:2px solid #b9d6f5;border-radius:14px;padding:10px 14px;margin:10px 0"><b>☁ Таңдалған дағдыларды топқа жіберу</b><p class="sub" style="margin:4px 0">Оқушылар тапсырманы басты беттен көреді, ата-ана мерзімін көреді. Сілтеме керек емес.</p>
+    <div class="row"><label>Топ <select id="cg">${G.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><button class="dbtn solid" id="csend">☁ Топқа жіберу</button></div><p id="cm" class="sub" role="status"></p></div>` : ""; if (can && G.length) $("linkbox").open = false;
+  box.innerHTML = `${can ? "" : '<p class="sub">👁 Бұл аккаунт тапсырмаларды тек көреді.</p>'}
     <h3>Жіберілген тапсырмалар</h3>${rows || '<p class="sub">Әзірге жоқ.</p>'}`;
   if (can) autoBox(G, list || [], reps);
   if (rows) $("tocloud").hidden = false; if (location.hash === "#cloudbox" && !cloudBox.went) { cloudBox.went = 1; box.scrollIntoView(); } // the box is filled after the page has opened
   if ($("csend")) $("csend").onclick = async () => {
     const sk = picked(), cm = $("cm"); if (!sk.length) { cm.textContent = "Алдымен дағдыларды таңдаңыз."; return; } if (sk.length > 40) { cm.textContent = "40 дағдыдан артық болмасын."; return; }
-    try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); await cloudBox(); $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = e.message; } };
+    try { await AuthAPI.rpc("acct_hw_create", { p_group: $("cg").value, p_title: $("ht").value.trim() || "Үй тапсырмасы", p_skills: sk, p_mode: $("hm").value, p_n: Math.max(1, +$("hn").value || 5), p_due: $("hd").value, p_note: "" }); const to = $("cg").value; await cloudBox(); $("cg").value = to; $("cm").textContent = "Жіберілді ✅ Оқушылар басты беттен көреді."; } catch (e) { cm.textContent = AuthAPI.why(e); } };
   box.querySelectorAll("[data-see]").forEach((b) => (b.onclick = () => { const id = b.dataset.see, a = list.find((x) => x.id === id), old = box.querySelector(`[data-who="${id}"]`); if (old) { openHw.delete(id); old.remove(); return; } openHw.add(id); b.parentElement.insertAdjacentHTML("beforeend", whoHtml(a, stOf(a), can)); bindWho(a); }));
   const bindWho = (a) => { const el = box.querySelector(`[data-who="${a.id}"]`); if (!el) return; const L = stOf(a), out = el.querySelector("[data-out]");
     el.querySelectorAll("[data-msg]").forEach((b) => (b.onclick = async () => { const x = L.find((y) => y.id === b.dataset.sid), k = b.dataset.msg, t = k === "g" ? SZHw.msgGroup(a, isoToday(), SITE) : k === "s" ? SZHw.msgStudent(a, x, nameOf(x), isoToday(), SITE) : SZHw.msgParent(a, x, nameOf(x), isoToday());
-      b.closest("div").after(out); out.innerHTML = '<p class="sub" style="margin:6px 0 2px" data-cs></p><textarea rows="5" style="width:100%;font:inherit;font-size:15px;padding:8px;border:2px solid #dde5ee;border-radius:10px"></textarea>'; const ta = out.querySelector("textarea"), cs = out.querySelector("[data-cs]"); ta.value = t;
+      b.closest("div").after(out); out.innerHTML = '<p class="sub" style="margin:6px 0 2px" data-cs></p><textarea rows="5" style="width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid #dfe6ee;border-radius:10px"></textarea>'; const ta = out.querySelector("textarea"), cs = out.querySelector("[data-cs]"); ta.value = t;
       try { await navigator.clipboard.writeText(t); cs.textContent = "✓ Көшірілді. Чатқа қойыңыз:"; } catch (e) { ta.select(); cs.textContent = "Мәтінді белгілеп, көшіріп алыңыз:"; } }));
     const an = el.querySelector("[data-ann]"); if (an) an.onclick = async () => { if (!confirm(`«${a.group}» тобының барлық оқушысы мен ата-анасына сайтта еске салу хабарландыруы шығады (2 күн, аты-жөнсіз). Жіберу керек пе?`)) return; an.disabled = true;
       try { await AuthAPI.rpc("acct_ann_post", { p_group: a.group_id, p_title: "📚 Үй тапсырмасын аяқта", p_body: `«${a.title}»: ${SZHw.when(a.due, isoToday())}. Басты беттегі «Үй тапсырмасы» карточкасын аш.`, p_days: 2 }); an.textContent = "📢 Жіберілді ✓"; } catch (e) { an.disabled = false; alert("Жіберілмеді: " + e.message); } }; };

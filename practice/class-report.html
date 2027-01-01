@@ -9,9 +9,9 @@
   main{max-width:900px;margin:0 auto;padding:16px}
   .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.row select,.row input{font-size:16px;padding:7px 9px;width:auto}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}
   .kpi.g{border-color:#9bd3ac}.kpi.y{border-color:#f0c36d}.kpi.r{border-color:#e9a3a0}
-  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dde5ee;padding:5px 8px;text-align:center}table.t td.n{text-align:left}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dfe6ee;padding:5px 8px;text-align:center}table.t td.n{text-align:left}
   .hb{background:#eef2f7;border-radius:5px;height:16px;position:relative;min-width:80px}.hb i{display:block;height:100%;border-radius:5px;background:#2f7de1}
   .obs{background:#fff9ea;border:2px solid #f0c36d;border-radius:12px;padding:8px 16px;margin:12px 0}.obs li{margin:6px 0}
   .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
@@ -27,7 +27,8 @@
   <div class="row noprint"><label>Топ <select id="g"></select></label><label><input type="checkbox" id="hide"> Оқушы аттарын жасыру (№ ғана)</label><button class="dbtn" onclick="window.print()">Басып шығару / PDF</button></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="class-data.js"></script>
@@ -38,13 +39,13 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
 let TITLE = {};
 async function init() {
-  try { const ix = await SZ.all("index.json", ""); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const titles = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}); // big file: the report does not wait for it, the names of skills are added when it arrives
   await SZClass.ready(); const reps = SZClass.practice();
   const groups = [...new Set(reps.map((x) => x.group || ""))].sort();
   if (!reps.length) { $("out").innerHTML = SZClass.empty(); return; }
   $("g").innerHTML = groups.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join("");
   const qg = new URLSearchParams(location.search).get("g"); if (qg !== null && groups.includes(qg)) $("g").value = qg;
-  $("g").onchange = $("hide").onchange = render; render();
+  $("g").onchange = $("hide").onchange = render; render(); titles.then(render);
 }
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
 function render() {
@@ -53,7 +54,7 @@ function render() {
   const A = SZClass.assign().filter((d) => !d.g || d.g === g), tgt = ([...A].reverse().find((d) => d.mt) || {}).mt || 45;
   const rows = Object.values(latest).map((x) => {
     const last = x.s.map((y) => y[3]).filter(Boolean).sort().pop() || "", prev = all.filter((y) => y.key === x.key && dd(x.date, y.date) >= 7).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-    return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, dm: prev ? x.m - prev.m : null, weak: x.s.filter((y) => !y[2] && y[1] < 60) };
+    return { x, idle: last ? dd(today, last) : 999, mn: x.mn || 0, m: x.m, dm: prev ? x.m - prev.m : null, weak: x.s.filter(SZWeak.is) };
   }).sort((a, b) => a.x.name.localeCompare(b.x.name, "kk"));
   const n = rows.length, active = rows.filter((r) => r.idle <= 7).length, pa = Math.round((100 * active) / n);
   const mm = med(rows.map((r) => r.mn)), reached = rows.filter((r) => r.mn >= tgt).length;

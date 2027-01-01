@@ -4224,6 +4224,7 @@
   "V": "Math.round(top/bot*1e6)/1e6",
   "ft": "F(top)",
   "fb": "F(bot)",
+  "o": "Math.round((q.M-V)*1e6)/1e6",
   "bal": "(A,real,lo0,hi0,k)=>{const r=v=>Math.round(v*1e4)/1e4;const u=[];for(const [v,h] of real.concat(lo0.map(v=>[v,'']),hi0.map(v=>[v,'']))){const x=r(v);if(Number.isFinite(x)&&x>0&&Math.abs(x-A)>1e-6&&!u.some(e=>e[0]===x))u.push([x,h])}const lo=u.filter(e=>e[0]<A),hi=u.filter(e=>e[0]>A),nl=Math.min(lo.length,k),o=lo.slice(0,nl).concat(hi.slice(0,3-nl));for(const e of u){if(o.length<3&&!o.includes(e))o.push(e)}return {d0:o[0][0],d1:o[1][0],d2:o[2][0],h0:o[0][1],h1:o[1][1],h2:o[2][1]}}",
   "B": "(()=>{const A=Math.round((q.M-V)*1e6)/1e6;return bal(A,[[V,'Бөлшектің мәнін таптың, енді оны '+q.M+' санынан азайт.'],[q.M+V,'Бөлшекті азайту керек еді, сен қостың.'],[q.M,'']].filter((e,i)=>(rot>>2)!==i||i===2),[A-1,A-2,A-3],[A+1,A+2,A+3],rot%4)})()"
  },
@@ -4254,7 +4255,7 @@
      "msg": "Алымын бөліміне бөлуді ұмыттың."
     }
    ],
-   "explain": "Алымы: {ft}, бөлімі: {fb}. Бөлшектің мәні {ft} : {fb} = {V}. Сонда {q.M} − {V} санын аламыз."
+   "explain": "Алымы: {ft}, бөлімі: {fb}. Бөлшектің мәні {ft} : {fb} = {V}. Сонда {q.M} − {V} = {o}."
   },
   {
    "type": "choice",
@@ -4270,7 +4271,7 @@
     "{B.h1}",
     "{B.h2}"
    ],
-   "explain": "Алымы: {ft}, бөлімі: {fb}. Бөлшектің мәні {ft} : {fb} = {V}."
+   "explain": "Алымы: {ft}, бөлімі: {fb}. Бөлшектің мәні {ft} : {fb} = {V}. Сонда {q.M} − {V} = {o}."
   },
   {
    "type": "choice",
@@ -4286,7 +4287,7 @@
     "{B.h1}",
     "{B.h2}"
    ],
-   "explain": "Алымы: {ft}, бөлімі: {fb}. Бөлшектің мәні {ft} : {fb} = {V}."
+   "explain": "Алымы: {ft}, бөлімі: {fb}. Бөлшектің мәні {ft} : {fb} = {V}. Сонда {q.M} − {V} = {o}."
   }
  ]
 }

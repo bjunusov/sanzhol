@@ -21,6 +21,8 @@ for (const file of targets) {
       if (/[{}]|NaN|undefined|Infinity/.test(q.text + q.explain + (q.unit || "") + E.correctText(q))) throw new Error("bad text: " + q.text);
       const hints = [...(q.mistakes || []).map((m) => m.msg), ...Object.values(q.msgs || {})];
       const badHint = hints.find((h) => /[{}]|NaN|undefined|Infinity/.test(h || ""));
+      const badOpt = [...(q.type === "text" ? q.options : []), ...(q.steps || []), ...(q.fields || []).flatMap((f) => [f.label, f.unit])].find((h) => /[{}]|NaN|undefined|Infinity/.test(h || ""));
+      if (badOpt) throw new Error("bad answer option or label: " + badOpt);
       if (badHint) throw new Error("bad hint: " + badHint);
       // makeQuestion already rejects a wrong description; this also checks the stored form (test links) can be drawn
       if (q.figure && !F.svg(JSON.parse(JSON.stringify(q.figure))).includes("<svg")) throw new Error("picture cannot be drawn: " + q.text);

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #app{max-width:900px}
-  details{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
+  details{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:8px 14px;margin-bottom:8px}
   summary{cursor:pointer;font-weight:700}
   .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
   .secbox{border-top:1px solid #e5ebf2;margin-top:8px;padding-top:4px}
@@ -29,7 +29,7 @@
 .podium{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:14px 0}.pd{background:#fff9ea;border:2px solid #f0c36d;border-radius:14px;padding:10px 16px;text-align:center;min-width:100px}
 .pd span{font-size:36px;display:block}.pd b{display:block}.pd em{font-style:normal;font-weight:800;color:#1f5fb8;font-size:20px}.pd.p1{padding-top:26px;order:2}.pd.p2{order:1}.pd.p3{order:3}
 body.proj #app{max-width:none;font-size:22px}body.proj .tnav,body.proj #controls{display:none}body.proj .pd b{font-size:28px}body.proj .pd em{font-size:34px}
-table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g td{border:1px solid #dde5ee;padding:6px 10px;text-align:center;background:#fff}table.g th{background:#eef2f7}
+table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g td{border:1px solid #dfe6ee;padding:6px 10px;text-align:center;background:#fff}table.g th{background:#eef2f7}
 
 #game[hidden]{display:none}
 #game{position:fixed;inset:0;background:#1b1f3b;color:#fff;z-index:50;display:flex;flex-direction:column;padding:14px 22px;font-family:inherit;overflow:auto}
@@ -45,6 +45,7 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
 #game .aw{border:3px solid var(--c);background:#2b3160;color:#fff;border-radius:14px;padding:10px 18px;font:inherit;font-size:20px;font-weight:800;cursor:pointer}#game .aw.on{background:var(--c);color:#111}
 #game .hint{text-align:center;opacity:.7;font-size:16px}#game .big{font-size:clamp(40px,7vw,90px);text-align:center;font-weight:800}
 .fr{font-size:.9em}
+.gfig{background:#fff;color:#1d2733;border-radius:16px;padding:8px 14px;margin:6px auto;width:fit-content;max-width:min(96%,560px)}.gfig .fig{margin:0}.gfig svg{max-height:34vh;width:auto}
 </style>
 </head>
 <body data-mode="test">
@@ -59,25 +60,26 @@ table.g{border-collapse:collapse;width:100%;margin-top:10px}table.g th,table.g t
     <div class="row" id="bnames"></div>
     <div id="tree"><p class="sub">Жүктелуде…</p></div>
     <div class="row"><button class="dbtn solid" id="make">▶ Ойынды бастау</button><span id="count" class="sub"></span></div>
-    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <p id="msg" class="sub" style="color:#b3261e"></p>
     <div id="out"></div>
   </section>
   
 </main>
 <div id="game" hidden></div>
-<script src="subjects.js"></script>
+<script src="mathtext.js?v=__V__"></script>
+<script src="figure.js?v=__V__"></script>
+<script src="subjects.js?v=__V__"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const code = (id) => id.replace("-", ".").toUpperCase();
-const V = Math.floor(Date.now() / 3600000);
-const loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?t=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const V = window.SANZHOL_V; // version id, set by subjects.js
+const loadJSON = async (p) => (await fetch(p + "?v=" + V)).json();
+const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + "?v=" + V; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 let CUR, BYSEC = {}, TT = {};
 (async () => {
   addScript("preview.js");
-  const index = await loadJSON(SZ.p("index.json") + ""); CUR = await loadJSON(SZ.p("curriculum.json") + "");
-  const map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  const [index, cur, { map }] = await Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))); CUR = cur;
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   for (const id in map) (BYSEC[map[id][0]] ||= []).push(TT[id]);
   for (const g of CUR.grades) for (const c of g.chapters) for (const x of c.sections) if (x[2]) BYSEC[x[0]] = x[2].map((i) => TT[i]).filter(Boolean);
@@ -110,9 +112,8 @@ const SFX = { tick: () => tone(880, 0.08, 0, "square", 0.08), ding: () => { tone
 function confetti() { if (!document.getElementById("cfs")) { const st = document.createElement("style"); st.id = "cfs"; st.textContent = "@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}.cf{position:fixed;top:-40px;z-index:99;font-size:28px;pointer-events:none;animation:cfall 3.2s linear forwards}"; document.head.appendChild(st); } for (let i = 0; i < 45; i++) { const e = document.createElement("span"); e.className = "cf"; e.textContent = ["🎉", "🎊", "⭐", "✨", "🏆"][i % 5]; e.style.left = Math.random() * 100 + "vw"; e.style.animationDelay = Math.random() * 1.2 + "s"; document.body.appendChild(e); setTimeout(() => e.remove(), 5000); } }
 // ---------------- board game ----------------
 const E = new Proxy({}, { get: (_, k) => window.SanzholEngine[k] });
-const rich = (t) => String(esc(t))
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap">${w}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`)
-  .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const rich = window.SZMath.rich;
+const figBox = (q) => { const s = q.figure ? window.SanzholFigure.svg(q.figure) : ""; return s ? `<div class="gfig">${s}</div>` : ""; }; // the picture of a question on a white card (the games are dark)
 const TEAMS = [["🦁", "Арыстандар", "#e8a317"], ["🐯", "Жолбарыстар", "#e5534b"], ["🐺", "Қасқырлар", "#9aa7b5"], ["🦅", "Қырандар", "#2f7de1"], ["🐼", "Панда", "#2fa35b"], ["🦊", "Түлкілер", "#d1701a"]];
 const drawNames = () => { const k = +$("bk").value; $("bnames").innerHTML = TEAMS.slice(0, k).map((t, i) => `<label>${t[0]} <input class="tn" data-i="${i}" value="${t[1]}" size="12"></label>`).join(""); };
 $("bk").onchange = drawNames; drawNames();
@@ -123,7 +124,7 @@ $("make").onclick = async () => {
   const N = +$("bn").value, sec = +$("bs").value, teams = [...document.querySelectorAll(".tn")].map((x, i) => ({ e: TEAMS[i][0], n: x.value.trim() || TEAMS[i][1], c: TEAMS[i][2], sc: 0 }));
   const skills = []; for (const id of sk.slice(0, 40)) { try { skills.push(await loadJSON("content/" + TT[id].file)); } catch (e) {} }
   const qs = []; let tries = 0;
-  while (qs.length < N && tries++ < N * 40 && skills.length) { const q = (() => { try { return E.makeQuestion(skills[Math.floor(Math.random() * skills.length)]); } catch (e) { return null; } })(); if (q && (q.type === "choice" || q.type === "text") && q.options && q.options.length >= 2 && !qs.some((x) => x.text === q.text)) qs.push(q); }
+  while (qs.length < N && tries++ < N * 40 && skills.length) { const q = (() => { try { return E.makeQuestion(skills[Math.floor(Math.random() * skills.length)]); } catch (e) { return null; } })(); if (q && window.SZMath.gameQ(q, 2) && !qs.some((x) => x.text === q.text)) qs.push(q); }
   $("make").disabled = false;
   if (!qs.length) { $("msg").textContent = "Бұл дағдылардан таңдау сұрақтары шықпады (тек жазып жауап беретін сұрақтар бар). Басқа дағдыларды таңдаңыз."; return; }
   $("msg").textContent = qs.length < N ? `Тек ${qs.length} сұрақ дайындалды (қалғаны жазып жауап беретін түрде).` : "";
@@ -140,7 +141,7 @@ function play(G) {
   function show() {
     clearTimeout(timer); rev = false; const q = G.qs[G.i], pts = dbl(G.i) ? 200 : 100;
     const opts = q.options.map((o, i) => `<div class="gopt o${i}" data-i="${i}"><i>${LET[i]}</i><span>${q.type === "text" ? rich(o) : esc(E.fmt(o)) + (q.unit ? " " + esc(q.unit) : "")}</span></div>`).join("");
-    g.innerHTML = `${sb()}<div class="gq"><div class="hint">Сұрақ ${G.i + 1} / ${G.qs.length} · ${pts} ұпай${pts === 200 ? " ⭐ ЕСЕЛЕНГЕН!" : ""}</div><div class="qt">${rich(q.text)}</div>${G.sec ? '<div class="tbar"><i id="tb"></i></div>' : ""}<div class="go">${opts}</div>
+    g.innerHTML = `${sb()}<div class="gq"><div class="hint">Сұрақ ${G.i + 1} / ${G.qs.length} · ${pts} ұпай${pts === 200 ? " ⭐ ЕСЕЛЕНГЕН!" : ""}</div><div class="qt">${rich(q.text)}</div>${figBox(q)}${G.sec ? '<div class="tbar"><i id="tb"></i></div>' : ""}<div class="go">${opts}</div>
       <div class="ctl"><button class="gb" id="rv">Жауапты көрсету (Бос орын)</button><button class="gb alt" id="qt2">✕ Шығу</button></div></div>`;
     document.getElementById("rv").onclick = reveal; document.getElementById("qt2").onclick = () => { if (confirm("Ойыннан шығасыз ба?")) quit(); };
     if (G.sec) { const b = document.getElementById("tb"); requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = `width ${G.sec}s linear`; b.style.width = "0%"; })); timer = setTimeout(reveal, G.sec * 1000); clrTicks(); for (let k = 5; k >= 1; k--) if (G.sec > k) tickT.push(setTimeout(SFX.tick, (G.sec - k) * 1000)); }

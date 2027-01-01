@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="style.css">
 <style>
   html,body{overflow-x:hidden}main{max-width:760px;margin:0 auto;padding:16px}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
-  .tc{background:#fff;border:2px solid #dde5ee;border-left:8px solid #2f7de1;border-radius:14px;padding:12px 16px;margin:12px 0;min-width:0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row>div{min-width:0;max-width:100%}.row select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #dfe6ee;border-radius:10px;max-width:100%}
+  .tc{background:#fff;border:1px solid #dfe6ee;border-left:8px solid #2f7de1;border-radius:14px;padding:12px 16px;margin:12px 0;min-width:0}
   .tc.hi{border-left-color:#e5534b}.tc.mid{border-left-color:#f3c545}.tc.lo{border-left-color:#2fa35b}.tc.done{opacity:.55}
   .tc h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
   .cnt{font-size:22px;font-weight:800;flex:none}
@@ -29,7 +29,8 @@
   <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div></div>
   <div id="out"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="plans.js"></script>
@@ -138,7 +139,9 @@ function draw() {
   }).join("");
   document.querySelectorAll("[data-t]").forEach((b) => (b.onchange = () => { localStorage.setItem("sanzhol.today", JSON.stringify(setTick(get("sanzhol.today", {}), TODAY, b.dataset.t, b.checked))); draw(); }));
 }
-async function reload() { try { RECS = await records(); CPLANS = []; CHW = []; if ($("src").value === "cloud") try { const [o, l] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]); CHW = SZHw.urgent(l, o.groups, RECS, TODAY); } catch (e) {} if ($("src").value === "cloud") try { CPLANS = (await AuthAPI.rpc("acct_plan_list")).filter((r) => !r.closed).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); } catch (e) {} } catch (e) { $("out").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; } draw(); }
+async function reload() {
+  const cloud = $("src").value === "cloud", early = cloud && AuthAPI.ok && AuthAPI.signedIn() ? [Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_hw_list")]), AuthAPI.rpc("acct_plan_list")] : []; early.forEach((p) => p.catch(() => {})); // everything is asked for at once
+  try { RECS = await records(); CPLANS = []; CHW = []; if (cloud) try { const [o, l] = await early[0]; CHW = SZHw.urgent(l, o.groups, RECS, TODAY); } catch (e) {} if (cloud) try { CPLANS = (await early[1]).filter((r) => !r.closed).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); } catch (e) {} } catch (e) { $("out").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; } draw(); }
 $("src").onchange = reload; reload();
 </script>
 <script src="teachernav.js"></script>

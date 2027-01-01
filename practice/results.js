@@ -9,6 +9,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const code = (id) => id.replace("-", ".").toUpperCase();
 const tests = () => store.get("sanzhol.diag.tests", []);
 const results = () => store.get("sanzhol.diag.results", []); // {testId, group, date, key, name, answers:{n:{l,ok}}}
+const saveRes = (L) => { try { localStorage.setItem("sanzhol.diag.results", JSON.stringify(L)); return true; } catch (e) { alert("Браузер жады толды: нәтижелер сақталмады. Алдымен «Көшірме» бетінде көшірме сақтап, ескі тесттерді жойыңыз."); return false; } }; // never "loaded" when nothing was kept
 let titles = {};
 // ---- class lists: {group: [names]}; names from ZipGrade, online tests and practice reports are matched to them
 const roster = () => store.get("sanzhol.roster", {});
@@ -121,7 +122,7 @@ $("imp").addEventListener("click", () => {
       n++;
     }
   }
-  store.set("sanzhol.diag.results", all);
+  if (!saveRes(all)) return;
   setTimeout(bkInfo, 0);
   $("imsg").textContent = `Жүктелді: ${n} оқушы нәтижесі.` + (n === 0 ? " Ештеңе табылмады: бағандар мен аттарды тексеріңіз." : "");
   render();
@@ -131,6 +132,15 @@ $("imp").addEventListener("click", () => {
 const cls = (c, n) => (n === 0 ? "cx" : c / n >= 0.75 ? "c2" : c / n >= 0.5 ? "c1" : "c0");
 const cmpSel = new Set(); // students picked for comparison
 let chapOf = {}, chapName = {}, diffOf = {}, LAST = null; // skill id -> chapter id; chapter id -> "5-сынып · Title"
+// Names of skills and chapters are big files, asked for at once: the page does not wait for them (the names are added by redraw() at the end), but everything that leaves the page does (links for parents, lesson plan, printing, Excel).
+let named = false, OPEN = null; // OPEN: the student whose page is open
+const LISTS = Promise.all([
+  SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) { titles[s.id] = s.title; diffOf[s.id] = s.difficulty || 3; } }).catch(() => {}),
+  Promise.all([SZ.all("curriculum.json"), SZ.all("curriculum-map.json")]).then(([cur, { map }]) => { const sec2c = {};
+    for (const g of cur.grades) for (const c of g.chapters) { chapName[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) sec2c[x[0]] = c.id; }
+    for (const id in map) chapOf[id] = sec2c[map[id][0]]; }).catch(() => {}),
+]).then(() => { named = true; });
+const chN = (c) => chapName[c] || (named ? "Басқа" : "Жүктелуде…");
 const FIL = ["gf", "tf", "cf", "d1", "d2", "sq", "ss", "ks"];
 function setOpts(id, opts, all) {
   const el = $(id), old = el.value;
@@ -162,7 +172,7 @@ function chartsHtml(recs, st, names, tot, pct, stu) {
   chaps.sort((a, b) => rate(recs.filter((r) => r.chap === a)) - rate(recs.filter((r) => r.chap === b)));
   h += `<h3>Тақырыптар бойынша нәтиже</h3>` + chaps.map((c) => {
     const inC = recs.filter((r) => r.chap === c);
-    return `<div class="trow"><div class="tl" title="${esc(chapName[c] || "")}">${esc(chapName[c] || "Басқа")}</div><div class="tb">${series.map((x) => { const v = rate(inC.filter(x.of)); return v === null ? "" : `<div class="hb" title="${esc(x.label)}: ${v}%"><i style="width:${v}%;background:${x.color}"></i><b>${v}%</b></div>`; }).join("")}</div></div>`;
+    return `<div class="trow"><div class="tl" title="${esc(chapName[c] || "")}">${esc(chN(c))}</div><div class="tb">${series.map((x) => { const v = rate(inC.filter(x.of)); return v === null ? "" : `<div class="hb" title="${esc(x.label)}: ${v}%"><i style="width:${v}%;background:${x.color}"></i><b>${v}%</b></div>`; }).join("")}</div></div>`;
   }).join("");
   // 3. over time
   const dates = [...new Set(recs.map((r) => r.date))].sort();
@@ -219,12 +229,12 @@ function openStudent(key) {
   h += `<h2>Тесттер бойынша</h2>` + tl.map((x) => `<div class="srow"><div class="stitle">${esc(x.date)} · ${esc(x.name)}</div>${bar(x.p)}<span class="cnt">${x.c}/${x.n}</span></div>`).join("");
   h += `<h2>Тақырыптар бойынша (оқушы <span class="dot" style="background:#2f7de1;margin:0 2px"></span> және топ орташасы <span class="dot" style="background:#e8a317;margin:0 2px"></span>)</h2>` + chaps.map((c) => {
     const a = pct(per[c].c, per[c].n), g = G[c] ? pct(G[c].c, G[c].n) : null;
-    return `<div class="trow"><div class="tl" title="${esc(chapName[c] || "")}">${esc(chapName[c] || "Басқа")}</div><div class="tb"><div class="hb"><i style="width:${a}%;background:#2f7de1"></i><b>${a}%</b></div>${g === null ? "" : `<div class="hb"><i style="width:${g}%;background:#e8a317"></i><b>${g}%</b></div>`}</div></div>`;
+    return `<div class="trow"><div class="tl" title="${esc(chapName[c] || "")}">${esc(chN(c))}</div><div class="tb"><div class="hb"><i style="width:${a}%;background:#2f7de1"></i><b>${a}%</b></div>${g === null ? "" : `<div class="hb"><i style="width:${g}%;background:#e8a317"></i><b>${g}%</b></div>`}</div></div>`;
   }).join("");
   h += `<h2>Қайталау керек дағдылар</h2>` + (weak.length ? weak.map((x, i) => `<div class="srow"><span class="no">${i + 1}.</span><div class="stitle"><a href="./#/skill/${x}" target="_blank">${code(x)}</a> ${esc(titles[x] || "")}<div class="qn">Қате жауап берген сұрақ: ${esc(nums(sk[x].bad))}</div></div>${bar(pct(sk[x].c, sk[x].n))}<span class="cnt">${sk[x].c}/${sk[x].n}</span></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ 👍</p>');
-  $("student").innerHTML = h; $("student").hidden = false; document.body.classList.add("stuview"); scrollTo(0, 0);
-  $("sback").onclick = () => { $("student").hidden = true; document.body.classList.remove("stuview"); };
-  $("sprint").onclick = () => { const old = document.title; document.title = `${name} - нәтиже`; window.print(); document.title = old; };
+  $("student").innerHTML = h; $("student").hidden = false; document.body.classList.add("stuview"); scrollTo(0, 0); OPEN = key;
+  $("sback").onclick = () => { OPEN = null; $("student").hidden = true; document.body.classList.remove("stuview"); };
+  $("sprint").onclick = async () => { await LISTS; const old = document.title; document.title = `${name} - нәтиже`; window.print(); document.title = old; };
   $("spar").onclick = () => parentOne(key);
   $("snb").onclick = () => notebook(key);
   $("sretest").onclick = () => { store.set("sanzhol.diag.preselect", weak.slice(0, 15)); location.href = "diag.html"; };
@@ -263,6 +273,7 @@ function modal(html) {
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } }
 async function parentOne(key) {
+  await LISTS;
   const name = results().find((r) => r.key === key).name, note = ($("pnote") || {}).value || "";
   const url = await parentLink(key, note);
   modal(`<h2 style="margin-top:0">Ата-анаға сілтеме: ${esc(name)}</h2><p class="sub">Сілтемені ата-анаға жіберіңіз. Ол ашып, нәтижені көреді және басып шығара алады.</p>
@@ -271,6 +282,7 @@ async function parentOne(key) {
   $("pcp").onclick = async () => { await copyText(url); $("pcm").textContent = "Көшірілді ✔"; };
 }
 async function parentAll() {
+  await LISTS;
   const keys = [...document.querySelectorAll("details.stud [data-open]")].map((b) => b.dataset.open);
   if (!keys.length) return;
   const rows = [];
@@ -282,12 +294,11 @@ async function parentAll() {
 
 
 // ---- lesson plan: the weakest skills of the shown group become a ready 45-minute lesson
-const richT = (t) => { const fr = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`; return esc(t)
-  .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${fr(n, d)}</span>`).replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => fr(n, d))
-  .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${fr(n, d)}</span>`).replace(/(?<![\d\/])(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => fr(n, d)); };
-const LETS = "ABCDE";
+const richT = window.SZMath.rich;
+const LETS = "ABCDEFGH";
 const figT = (q) => window.SanzholFigure.svg(q.figure);
 async function lessonPlan() {
+  await LISTS;
   if (!LAST || !LAST.weak.length) { alert("Бұл топта әлсіз дағды жоқ (барлығы 60%-дан жоғары) — сабақ жоспары керек емес."); return; }
   const E = window.SanzholEngine, V = window.SANZHOL_V || "";
   const getSk = async (id) => (await fetch(`${SZ.file(id)}?v=${V}`)).json();
@@ -344,6 +355,7 @@ async function lessonPlan() {
 
 // ---- mistake notebook: the student's wrong test questions + a worked example and 2 practice problems per skill
 async function notebook(key) {
+  await LISTS;
   const E = window.SanzholEngine, V = window.SANZHOL_V || "";
   const R = results().filter((r) => r.key === key), T = Object.fromEntries(tests().map((t) => [t.id, t]));
   const name = R[0].name, bad = {}; // skill -> [{t, it, a}]
@@ -512,7 +524,7 @@ $("impc").addEventListener("click", async () => {
       all.push({ testId: t.id, group: grp, date: t.date, key: w.key, name: w.name, answers }); ok++;
     } catch { bad++; }
   }
-  store.set("sanzhol.diag.results", all);
+  if (!saveRes(all)) return;
   $("cmsg").textContent = `Жүктелді: ${ok} оқушы.` + (bad ? ` Оқылмаған код: ${bad}.` : "") + (unknown.size ? ` Бұл браузерде тест табылмады (${[...unknown].join(", ")}): тестті жасаған браузерде ашыңыз.` : "");
   if (ok) $("codes").value = "";
   render(); bkInfo();
@@ -567,7 +579,7 @@ function renderPractice() {
   const g = $("pgf").value, so = $("pso").value, today = new Date().toISOString().slice(0, 10);
   const days = (d) => Math.floor((new Date(today) - new Date(d)) / 864e5);
   let rows = Object.values(latest).filter((x) => g === "*" || x.group === g).map((x) => {
-    const sk = x.s.map(([id, sc, m, last]) => ({ id, sc, m, last })), weak = sk.filter((y) => !y.m && y.sc < 60);
+    const sk = x.s.map((y) => ({ id: y[0], sc: y[1], m: y[2], last: y[3], w: SZWeak.is(y) })), weak = sk.filter((y) => y.w);
     const lastAct = sk.map((y) => y.last).filter(Boolean).sort().pop() || "", idle = lastAct ? days(lastAct) : 999;
     return { ...x, sk, weak, lastAct, idle, hist: all.filter((y) => y.key === x.key).sort((a, b) => (a.date < b.date ? -1 : 1)) };
   });
@@ -606,31 +618,12 @@ function renderPractice() {
     return { n: r.name, g: r.group || "", d: last.date, mn, t: tgt, a30: r.a30, st: r.st, m: last.m, dm, dr, wk: !!base, hw: mine.map((d) => { const x = r.hw[d.id], done = d.sk.filter((k) => x[k] && x[k][1]).length; return [d.t, done, d.sk.length, d.d]; }), w: wc, adv, pr: r.weak.slice(0, 3).map((y) => [y.id, (code(y.id) + " " + (titles[y.id] || "")).trim()]), u: new URL("./", location.href).href };
   };
   $("plbtn").onclick = async () => {
-    const out = [];
+    await LISTS; const out = [];
     for (const r of rows) { const code = await packObj(parentPayload(r)), link = new URL("parent.html", location.href).href.split("#")[0] + "#p=" + code, t = `Сәлеметсіз бе! ${given(r.name)} туралы Санжол есебі:\n${link}`; out.push({ r, link, t }); }
     $("wkout").innerHTML = `<h3>👪 Ата-ана беттері (${out.length})</h3><p class="sub">Әр ата-анаға жеке сілтеме: ашқанда баланың жаттығуы, апталық минуты, үй тапсырмасы және бір сөйлем кеңес көрінеді.</p>` + out.map((o) => `<div class="stat" style="margin:6px 0;text-align:left"><b>${esc(o.r.name)}</b> <a class="dbtn" target="_blank" href="${esc(o.link)}">Ашу</a> <a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(o.t)}">WhatsApp</a> <button class="dbtn" data-cp="${esc(o.link)}">Көшіру</button></div>`).join("");
     $("wkout").onclick = async (e) => { const b = e.target.closest("[data-cp]"); if (b) { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = "Көшірілді ✓"; } catch (er) { prompt("Көшіріңіз:", b.dataset.cp); } } };
   };
-  $("wkbtn").onclick = () => { // short weekly message per student, Kazakh, ready for WhatsApp
-    const msgs = rows.map((r) => {
-      const h = r.hist, last = h[h.length - 1], base = [...h].reverse().find((x) => days(x.date) - days(last.date) >= 7) || (h.length > 1 ? h[0] : null);
-      const dr = last.r - (base ? base.r : 0), dm = last.m - (base ? base.m : 0), first = given(r.name);
-      const cnt = {}; for (const y of r.weak) { const c = chapOf[y.id]; if (c) cnt[c] = (cnt[c] || 0) + 1; }
-      const wc = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], L = Math.floor(Math.sqrt((r.xp || 0) / 50)) + 1;
-      let t = `Сәлеметсіз бе! ${first} туралы апталық қысқаша есеп (Санжол).\n`;
-      if (r.idle > 7) t += `Соңғы рет ${r.idle >= 999 ? "әлі жаттықпады" : r.idle + " күн бұрын жаттықты"}. Аптасына кемінде 3 рет 10 минуттан жаттықсақ, нәтиже жақсарады — қолдау көрсетсеңіз өте риза боламыз.`;
-      else {
-        t += `• Соңғы 30 күнде ${r.a30} күн жаттықты, қатарынан ${r.st} күн.\n`;
-        if (dr > 0 || dm > 0) t += `• ${base ? "Осы аптада" : "Барлығы"}: +${dr} дұрыс жауап${dm > 0 ? `, +${dm} дағды игерілді` : ""}.\n`;
-        if (r.xp) t += `• Деңгейі: ${L}-деңгей.\n`;
-        t += wc ? `• Көбірек көңіл бөлетін тақырып: «${chapName[wc]}».\n` : "• Әлсіз тақырып байқалмады, жарайсың!\n";
-        t += `Жақсы жұмыс — мақтап қойыңыз! 🌟`;
-      }
-      return { name: r.name, t };
-    });
-    $("wkout").innerHTML = `<h3>📨 Ата-анаға апталық хабарламалар (${msgs.length})</h3>` + msgs.map((m) => `<div class="stat" style="margin:6px 0;text-align:left"><b>${esc(m.name)}</b><pre style="white-space:pre-wrap;font:14px sans-serif;margin:4px 0">${esc(m.t)}</pre><a class="dbtn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(m.t)}">WhatsApp</a> <button class="dbtn" data-cp="${esc(m.t)}">Көшіру</button></div>`).join("");
-    $("wkout").onclick = async (e) => { const b = e.target.closest("[data-cp]"); if (b) { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = "Көшірілді ✓"; } catch (er) { prompt("Көшіріңіз:", b.dataset.cp); } } };
-  };
+  $("wkbtn").onclick = () => { location.href = "parent-week.html"; };
   { // class challenge link
     const d0 = new Date().toISOString().slice(0, 10), d7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
     if (!$("chs").value) { $("chs").value = d0; $("che").value = d7; }
@@ -651,11 +644,11 @@ function renderPractice() {
     const td = e.target.closest("[data-pr]"); if (!td) return;
     const r = rows.find((x) => x.key === td.dataset.pr);
     const weak = r.weak.sort((a, b) => a.sc - b.sc).slice(0, 12);
-    $("pdet").innerHTML = `<h3>${esc(r.name)} <a class="noprint" style="font-size:14px;font-weight:700;margin-left:10px" href="student-report.html?k=${encodeURIComponent(r.key)}" target="_blank">📄 Толық есеп</a></h3>
+    $("pdet").dataset.k = r.key; $("pdet").innerHTML = `<h3>${esc(r.name)} <a class="noprint" style="font-size:14px;font-weight:700;margin-left:10px" href="student-report.html?k=${encodeURIComponent(r.key)}" target="_blank">📄 Толық есеп</a></h3>
       ${r.hist.length > 1 ? `<p class="sub">Өзгеріс: ${r.hist.map((h) => `${esc(h.date)}: ${h.m} игерілген, ${h.r} дұрыс жауап`).join(" → ")}</p>` : ""}
       ${r.rw && r.rw.length ? `<p><b>🎁 Ашқан сыйлықтары (беруді ұмытпаңыз):</b> ${r.rw.map((id) => { const cf = store.get("sanzhol.classcfgs", []).find((c) => id.startsWith(c.id)); const rw = cf && cf.rw[+id.slice(cf.id.length)]; return rw ? esc((rw.i || "") + " " + rw.x) : ""; }).filter(Boolean).join("; ") || "—"}</p>` : ""}
       ${r.pl && Object.keys(r.pl).length ? `<p><b>Деңгейін анықтау тесті:</b> ${Object.entries(r.pl).map(([c, l]) => `${esc(chapName[c] || c)} — ${l}/5`).join("; ")}</p>` : ""}
-      <p><b>Әлсіз дағдылар (60-тан төмен, игерілмеген):</b></p>${weak.length ? weak.map((y) => `<div class="srow"><div class="stitle"><a href="./#/skill/${y.id}" target="_blank">${code(y.id)}</a> ${esc(titles[y.id] || "")}</div><b class="pv">${y.sc}/100</b></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ.</p>'}`;
+      <p><b>Әлсіз дағдылар (қатесі көп, 60-тан төмен):</b></p>${weak.length ? weak.map((y) => `<div class="srow"><div class="stitle"><a href="./#/skill/${y.id}" target="_blank">${code(y.id)}</a> ${esc(titles[y.id] || "")}</div><b class="pv">${y.sc}/100</b></div>`).join("") : '<p class="okmsg">Әлсіз дағды жоқ.</p>'}`;
   };
 }
 $("pgf").addEventListener("change", renderPractice); $("pso").addEventListener("change", renderPractice);
@@ -705,7 +698,8 @@ $("exp").addEventListener("click", () => {
   $("bkmsg").textContent = "Файл сақталды (жүктеулер папкасын қараңыз).";
   bkInfo();
 });
-$("csvall").addEventListener("click", () => {
+$("csvall").addEventListener("click", async () => {
+  await LISTS;
   const T = Object.fromEntries(tests().map((t) => [t.id, t])), q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
   const lines = [["Оқушы", "Топ", "Тест", "Күні", "Сұрақ №", "Дағды коды", "Дағды", "Дұрыс (1/0)"].map(q).join(",")];
   for (const r of results()) { const t = T[r.testId]; if (!t) continue;
@@ -720,7 +714,7 @@ $("imp2").addEventListener("change", async () => {
     const ids = new Set(tests().map((t) => t.id)), newT = (d.tests || []).filter((t) => !ids.has(t.id));
     store.set("sanzhol.diag.tests", [...tests(), ...newT]);
     const key = (r) => r.testId + "|" + r.key, have = new Set(results().map(key)), newR = (d.results || []).filter((r) => !have.has(key(r)));
-    store.set("sanzhol.diag.results", [...results(), ...newR]);
+    if (!saveRes([...results(), ...newR])) return;
     const pk = (x) => x.key + "|" + x.date, hp = new Set(pracList().map(pk)), newP = (d.practice || []).filter((x) => !hp.has(pk(x)));
     store.set("sanzhol.practice", [...pracList(), ...newP]);
     const R0 = roster(); for (const [g, l] of Object.entries(d.roster || {})) R0[g] = [...new Set([...(R0[g] || []), ...l])]; store.set("sanzhol.roster", R0);
@@ -729,14 +723,11 @@ $("imp2").addEventListener("change", async () => {
   } catch { $("bkmsg").textContent = "Файл оқылмады. Санжолдан сақталған көшірме файлын таңдаңыз."; }
   $("imp2").value = "";
 });
-(async () => {
-  try {
-    const idx = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || ""));
-    for (const g of idx.grades) for (const t of g.topics) for (const s of t.skills) { titles[s.id] = s.title; diffOf[s.id] = s.difficulty || 3; }
-    const cur = await SZ.all("curriculum.json", "?v=" + (window.SANZHOL_V || ""));
-    const map = (await SZ.all("curriculum-map.json", "?v=" + (window.SANZHOL_V || ""))).map, sec2c = {};
-    for (const g of cur.grades) for (const c of g.chapters) { chapName[c.id] = `${g.grade}-сынып · ${c.title}`; for (const x of c.sections) sec2c[x[0]] = c.id; }
-    for (const id in map) chapOf[id] = sec2c[map[id][0]];
-  } catch {}
-  refreshTests(); rosterUI(); render(); renderPractice(); bkInfo();
-})();
+// the names have arrived: draw again, and keep what the teacher has opened meanwhile
+function redraw() {
+  const kid = (d) => { const b = d.querySelector("[data-open]"); return d.classList.contains("full") ? "*" : b ? b.dataset.open : ""; }, open = new Set([...$("out").querySelectorAll("details[open]")].map(kid)), k = ($("pdet") || { dataset: {} }).dataset.k;
+  render(); $("out").querySelectorAll("details").forEach((d) => { if (open.has(kid(d))) d.open = true; });
+  renderPractice(); if (k) { const td = [...$("pout").querySelectorAll("[data-pr]")].find((x) => x.dataset.pr === k); if (td) td.click(); }
+  if (OPEN) { const n = $("pnote"), v = n.value, f = document.activeElement === n, at = n.selectionStart, y = scrollY; openStudent(OPEN); $("pnote").value = v; if (f) { $("pnote").focus(); $("pnote").setSelectionRange(at, at); } scrollTo(0, y); }
+}
+refreshTests(); rosterUI(); render(); renderPractice(); bkInfo(); LISTS.then(redraw);

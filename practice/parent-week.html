@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Санжол — ата-анаға апталық хабарлама</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px}.row select{display:block;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #dfe6ee;border-radius:10px;max-width:100%}
+  #note{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #dfe6ee;border-radius:10px;margin-top:4px}
+  .dbtn{min-height:42px;font:inherit;font-size:15px;font-weight:700;padding:9px 15px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+  .pc{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 16px;margin:12px 0}.pc.sent{opacity:.6}
+  .pc h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pc .chip{margin:0;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:#e6f5ec;color:#1b6b38}.pc .chip.q{background:#fff1d6;color:#8a5a00}.pc .chip.s{background:#e8effa;color:#1f4f94}
+  .pc textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;border:2px solid #edf1f6;border-radius:10px;padding:10px 12px;resize:vertical;background:#fafcff;color:inherit}
+  .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.note2{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" class="logo">Санжол</a></header>
+<main>
+  <h1>💌 Ата-анаға апталық хабарлама</h1>
+  <p class="sub">Әр балаға соңғы 7 күннің қысқа дайын мәтіні. Қарап шығып, қажет болса түзетіңіз де, WhatsApp батырмасын басып ата-ананы таңдаңыз. Өздігінен ештеңе жіберілмейді.</p>
+  <div class="row"><label>Топ <select id="g"></select></label><label>Көрсету <select id="f"><option value="all">Барлығы</option><option value="todo">Әлі жіберілмегендер</option><option value="quiet">Жаттықпағандар</option></select></label><span id="cnt" class="sub"></span></div>
+  <div class="row"><button class="dbtn" id="nxt" hidden></button><button class="dbtn" id="allc" hidden>📋 Барлығын көшіру (өзіңізге)</button><span id="am" class="sub" role="status"></span></div>
+  <label style="font-weight:700;font-size:14px">Барлық хабарламаға қосылатын сөз (міндетті емес)<input id="note" maxlength="300" placeholder="Мысалы: Сенбіде сағат 11:00-де жиналыс болады."></label>
+  <p id="lk" hidden><label style="display:inline-block;padding:10px 0"><input type="checkbox" id="link"> Баланың толық бетіне жеке сілтеме қосу</label> <span id="lm" class="sub"></span></p>
+  <div id="out"></div>
+</main>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
+<script src="hw-status.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="class-data.js"></script>
+<script src="parent-week.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const today = new Date().toISOString().slice(0, 10), W = window.SZParentWeek, TITLE = {}, EDIT = {}; // EDIT: texts the teacher has changed, kept while the page is open
+let KIDS = [], TOK = null, NAMED = false; // NAMED: the names of skills are here (a big file). The list is shown before that, the messages after: a message without the names must not be sent
+const sent = () => get("sanzhol.pmsg", {}), isSent = (k) => W.wasSent(sent()[k], today);
+async function init() {
+  const names = SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; }).catch(() => {}).then(() => { NAMED = true; });
+  await SZClass.ready(); const by = {}; for (const r of SZClass.practice()) (by[r.key] ||= []).push(r);
+  const A = SZClass.assign(), daily = SZClass.cloud();
+  KIDS = [...Object.values(by).map((h) => ({ h, x: h.reduce((a, b) => (b.date >= a.date ? b : a)) })), ...SZClass.silent().map((x) => ({ h: [], x }))]
+    .map(({ h, x }) => ({ key: x.key, name: x.name, noname: !!x.noname, group: x.group || "", mk: () => W.facts(h, { hw: A.filter((a) => (a.g || "") === (x.group || "")), today, title: (id) => TITLE[id] || "", daily, silent: x.silent, claimed: x.claimed !== false }) })).map((k) => ({ ...k, f: k.mk() })).sort((a, b) => a.name.localeCompare(b.name, "kk", { numeric: true }));
+  if (!KIDS.length) { $("out").innerHTML = SZClass.empty(); return; }
+  const gs = [...new Set(KIDS.map((k) => k.group))].sort(), q = new URLSearchParams(location.search).get("g");
+  $("g").innerHTML = gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); if (gs.includes(q)) $("g").value = q;
+  $("lk").hidden = !daily; $("note").value = get("sanzhol.pmsg.note", "");
+  $("g").onchange = $("f").onchange = render; $("note").oninput = () => { put("sanzhol.pmsg.note", $("note").value); render(); }; $("link").onchange = links; render(); if (!NAMED) names.then(() => { for (const k of KIDS) k.f = k.mk(); render(); });
+}
+async function links() {
+  if ($("link").checked && !TOK) { $("lm").textContent = "Жүктелуде…"; try { TOK = Object.fromEntries((await AuthAPI.rpc("acct_parent_links")).map((s) => [s.id, s])); $("lm").textContent = ""; } catch (e) { $("link").checked = false; $("lm").textContent = /not allowed/.test(e.message) ? "Сілтемені топтың мұғалімі ғана қоса алады." : AuthAPI.why(e); } }
+  render();
+}
+const linkOf = (k) => { const s = $("link").checked && TOK && TOK[k.key]; return s && s.token ? new URL("parent.html", location.href).href.split("#")[0] + "#t=" + s.token + "&n=" + encodeURIComponent(k.name) + "&g=" + encodeURIComponent(k.group) + "&w=45" : ""; };
+const auto = (k) => W.text(k.f, k.noname ? "" : k.name, { today, note: $("note").value, link: linkOf(k) }), msg = (k) => EDIT[k.key] ?? auto(k);
+const CH = { ok: ["", (f) => (f.days ? f.days + " күн жаттықты" : "жаттықты")], none: ["q", () => "осы аптада жоқ"], never: ["q", () => "есебі жоқ"], nologin: ["q", () => "әлі кірмеген"] };
+const fit = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 6 + "px"; }; // the whole text is visible
+addEventListener("resize", () => document.querySelectorAll(".pc textarea").forEach(fit));
+function render() {
+  const G = KIDS.filter((k) => k.group === $("g").value), L = G.filter((k) => ($("f").value === "todo" ? !isSent(k.key) : $("f").value === "quiet" ? k.f.st !== "ok" : true)), un = G.filter((k) => k.noname).length;
+  $("cnt").textContent = `Жіберілді: ${G.filter((k) => isSent(k.key)).length} / ${G.length}`;
+  const wait = L.filter((k) => !isSent(k.key)); $("nxt").hidden = $("allc").hidden = !L.length; $("nxt").disabled = !wait.length; $("nxt").textContent = wait.length ? `📲 Келесісіне өту (${wait.length} қалды)` : "✅ Бәрі жіберілді"; $("allc").disabled = !NAMED;
+  $("nxt").onclick = () => { const c = document.querySelector(".pc:not(.sent)"); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); const b = c.querySelector('[data-a="wa"]'); if (b) b.focus({ preventScroll: true }); } };
+  $("allc").onclick = async () => { const t = L.map((k) => `👤 ${k.name}\n${msg(k)}`).join("\n\n———\n\n"); try { await navigator.clipboard.writeText(t); } catch (e) { prompt("Көшіріңіз:", t); } $("am").textContent = `Көшірілді: ${L.length} хабарлама. Ортақ чатқа қоймаңыз: әр мәтін бір ата-анаға арналған.`; };
+  $("out").innerHTML = (un ? `<div class="note2">${un} оқушының аты бұл браузерде жоқ: хабарламада «Балаңыз» деп жазылады. Аттарын <a href="account.html">Кабинетте</a> енгізуге болады.</div>` : "") +
+    (L.length ? L.map((k) => { const s = isSent(k.key), c = CH[k.f.st], m = NAMED ? msg(k) : "Жүктелуде…", off = NAMED ? "" : " disabled"; return `<div class="pc${s ? " sent" : ""}" data-k="${esc(k.key)}"><h3>${esc(k.name || "—")} <span class="chip ${c[0]}">${c[1](k.f)}</span>${s ? '<span class="chip s">✓ жіберілді</span>' : ""}</h3><textarea aria-label="Хабарлама: ${esc(k.name)}"${NAMED ? "" : " readonly"}>${esc(m)}</textarea>
+      <div class="bt"><button class="dbtn wa" data-a="wa"${off}>WhatsApp</button><button class="dbtn" data-a="cp"${off}>Көшіру</button>${s ? '<button class="dbtn" data-a="un">Белгіні алу</button>' : ""}${EDIT[k.key] !== undefined ? '<button class="dbtn" data-a="re">Бастапқы мәтін</button>' : ""}</div></div>`; }).join("") : '<div class="note2">Бұл сүзгіде оқушы жоқ.</div>');
+  document.querySelectorAll(".pc textarea").forEach(fit);
+}
+$("out").addEventListener("input", (e) => { const c = e.target.closest("[data-k]"); if (c) { EDIT[c.dataset.k] = e.target.value; fit(e.target); } });
+$("out").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return; const c = b.closest("[data-k]"), key = c.dataset.k, t = c.querySelector("textarea").value, S = sent();
+  if (b.dataset.a === "re") { delete EDIT[key]; return render(); }
+  if (b.dataset.a === "un") { delete S[key]; put("sanzhol.pmsg", S); return render(); }
+  if (b.dataset.a === "wa") window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
+  else { try { await navigator.clipboard.writeText(t); } catch (er) { c.querySelector("textarea").select(); prompt("Көшіріңіз:", t); } }
+  for (const k in S) if (!W.wasSent(S[k], today)) delete S[k]; S[key] = today; put("sanzhol.pmsg", S);
+  if (b.dataset.a === "cp") { b.textContent = "Көшірілді ✓"; setTimeout(render, 900); } else render();
+});
+init();
+</script>
+<script src="teachernav.js"></script>
+</body>
+</html>

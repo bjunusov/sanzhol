@@ -26,11 +26,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Collect only the files the website needs
         run: |
+          # Same addresses as the repository: /sanzhol/practice/... (students' links and homework links depend on this)
           mkdir _site
-          cp -r practice/. _site/
+          cp -r practice old-prototype index.html studio.html _site/
           touch _site/.nojekyll
-          # Stamp every file URL with this commit id so browsers never reuse an old copy.
-          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/index.html _site/studio.html _site/diag.html _site/results.html _site/test.html _site/worksheet.html _site/homework.html
+          # Stamp every file URL with this commit id: browsers never reuse an old copy, and the saved copy of this version opens at once (practice/sw.js).
+          grep -rl "__V__" _site/practice --include=*.html | xargs sed -i "s/__V__/${GITHUB_SHA::7}/g"
+          test -f _site/practice/index.html
+          ! grep -rq "__V__" _site/practice --include=*.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

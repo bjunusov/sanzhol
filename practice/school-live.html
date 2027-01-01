@@ -9,14 +9,14 @@
   main{max-width:1000px;margin:0 auto;padding:16px}
   .top2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.live{font-size:13px;color:#5b6b7c}.live b{color:#1d8a4a}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-  .kpi{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 0 #e1e9f3}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}
+  .kpi{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 0 #e1e9f3}.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;color:#5b6b7c}
   .kpi.g{border-color:#9bd3ac}.kpi.y{border-color:#f0c36d}.kpi.r{border-color:#e9a3a0}
-  .box{background:#fff;border:2px solid #dde5ee;border-radius:16px;padding:14px 16px;margin:14px 0}.box h2{margin:0 0 8px;font-size:18px}
-  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dde5ee;padding:6px 8px;text-align:center}table.t td.n{text-align:left;font-weight:700}
+  .box{background:#fff;border:1px solid #dfe6ee;border-radius:16px;padding:14px 16px;margin:14px 0}.box h2{margin:0 0 8px;font-size:18px}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border:1px solid #dfe6ee;padding:6px 8px;text-align:center}table.t td.n{text-align:left;font-weight:700}
   .hb{background:#eef2f7;border-radius:6px;height:14px;min-width:70px;overflow:hidden}.hb i{display:block;height:100%;background:linear-gradient(90deg,#2f7de1,#5aa0f0)}
-  .up{color:#1d8a4a;font-weight:700}.dn{color:#c0392b;font-weight:700}
+  .up{color:#1d8a4a;font-weight:700}.dn{color:#b3261e;font-weight:700}
   .att{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #edf1f6;font-size:14px}.att small{color:#8a3a33}
-  .srow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6;font-size:14px}.srow b{color:#c0392b}
+  .srow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6;font-size:14px}.srow b{color:#b3261e}
   svg.ch{width:100%;height:auto;display:block}
   .dbtn{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#2f7de1;color:#fff;cursor:pointer}
   .msg{background:#fff9ea;border:2px solid #f0c36d;border-radius:14px;padding:14px 18px}
@@ -29,10 +29,11 @@
 <main>
   <div class="top2"><h1 style="margin:0">🏫 Мектеп тақтасы</h1><span class="live noprint" id="live"></span></div>
   <p class="sub noprint">Бұлттағы деректер бойынша: барлық топтар мен оқушылар бір бетте, әр минут сайын жаңарады. Оқушы аттары тек сіздің браузеріңізде.</p>
-  <div class="noprint" style="margin-bottom:8px"><label><input type="checkbox" id="hide"> Оқушы аттарын көрсетпеу</label> &nbsp; <button class="dbtn" onclick="window.print()">Басып шығару / PDF</button> <button class="dbtn" id="ref" style="background:#fff;color:#1f5fb8">↻ Жаңарту</button></div>
+  <div class="noprint" style="margin-bottom:8px"><label><input type="checkbox" id="hide"> Оқушы аттарын көрсетпеу</label> &nbsp; <button class="dbtn" onclick="prn(this)">Басып шығару / PDF</button> <button class="dbtn" id="ref" style="background:#fff;color:#1f5fb8">↻ Жаңарту</button></div>
   <div id="out"></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -40,15 +41,20 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const today = new Date().toISOString().slice(0, 10), dd = (a, b) => Math.floor((new Date(a) - new Date(b)) / 864e5);
 const TITLE = {}, code = (id) => id.toUpperCase().replace(/-/g, "."), NK = () => { try { return JSON.parse(localStorage.getItem("sanzhol.acct.names")) || {}; } catch (e) { return {}; } };
-let DATA = null;
+let DATA = null, turn = 0;
+// The big skill list (content/index.json, 2 MB): the numbers do not wait for it, the names of skills are written into the page when it arrives.
+const skn = (id, or) => `<data value="${esc(id)}">${esc(TITLE[id] || or || "")}</data>`;
+let asked = null; const getNames = () => (asked ||= SZ.all("index.json").then((ix) => { for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; document.querySelectorAll("data[value]").forEach((e) => { if (TITLE[e.value]) e.textContent = TITLE[e.value]; }); }).catch(() => { asked = null; }));
+const prn = async (b) => { b.disabled = true; await getNames(); b.disabled = false; window.print(); }; // paper cannot be filled in later: printing waits for the names
 async function load() {
-  try { const ix = await SZ.all("index.json", "?v=" + (window.SANZHOL_V || "")); for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TITLE[s.id] = s.title; } catch (e) {}
+  const my = ++turn;
   if (!AuthAPI.ok || !AuthAPI.signedIn()) { $("out").innerHTML = '<div class="msg">Алдымен <a href="account.html">Кабинетке</a> кіріңіз (мұғалім немесе әкімші ретінде).</div>'; return; }
+  getNames();
   try {
-    const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]);
+    const [ov, rows] = await Promise.all([AuthAPI.rpc("acct_overview"), AuthAPI.rpc("acct_reports")]); if (my !== turn) return;
     if (!ov) { $("out").innerHTML = '<div class="msg">Бұл аккаунт мектепке байланбаған. Кабинетте мектепті құрыңыз.</div>'; return; }
     DATA = { ov, rows, at: new Date() }; render();
-  } catch (e) { $("out").innerHTML = '<div class="msg">Қате: ' + esc(e.message) + '</div>'; }
+  } catch (e) { if (my === turn) $("out").innerHTML = '<div class="msg">Қате: ' + esc(e.message) + '</div>'; }
 }
 function render() {
   const { ov, rows } = DATA, hide = $("hide").checked, N = NK(), latest = {}, byDay = {};
@@ -66,7 +72,7 @@ function render() {
   // attention: activated students idle > 7 days or never practised
   const att = []; for (const x of groups) for (const s of x.g.students) { if (!s.claimed) continue; const r = latest[s.id]; const idle = r ? idleOf(r) : null; if (idle === null || idle > 7) att.push({ s, g: x.g.name, idle }); }
   att.sort((a, b) => (b.idle ?? 99) - (a.idle ?? 99));
-  const hard = {}; for (const x of all) for (const y of x.r.p.s || []) if (!y[2] && y[1] < 60) hard[y[0]] = (hard[y[0]] || 0) + 1;
+  const hard = {}; for (const x of all) for (const y of x.r.p.s || []) if (SZWeak.is(y)) hard[y[0]] = (hard[y[0]] || 0) + 1;
   const hardest = Object.entries(hard).sort((a, b) => b[1] - a[1]).slice(0, 6);
   // activity chart: students who reported per day, last 14 days
   const days = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10)), cnt = days.map((d) => (byDay[d] ? byDay[d].size : 0)), mx = Math.max(1, ...cnt);
@@ -76,7 +82,7 @@ function render() {
   <div class="box"><h2>👥 Топтар</h2><div style="overflow:auto"><table class="t"><tr><th>Топ</th><th>Оқушы</th><th>Кірген</th><th>Белсенді 7 күн</th><th>Игерілген (орта)</th><th>Өсім / апта</th><th>Дәлдік</th></tr>${groups.map((x) => `<tr><td class="n">${esc(x.g.name)}</td><td>${x.n}</td><td><div class="hb"><i style="width:${pc(x.act, x.n)}%"></i></div>${x.act}</td><td><div class="hb"><i style="width:${pc(x.a7, x.act)}%"></i></div>${x.a7}/${x.act}</td><td>${x.L.length ? x.m.toFixed(1) : "—"}</td><td>${x.d === null ? "—" : `<span class="${x.d > 0 ? "up" : x.d < 0 ? "dn" : ""}">${x.d > 0 ? "▲ +" : x.d < 0 ? "▼ " : ""}${x.d}</span>`}</td><td>${x.acc === null ? "—" : x.acc + "%"}</td></tr>`).join("") || '<tr><td colspan="7">Топтар әзірге жоқ.</td></tr>'}</table></div></div>
   <div class="two"><div class="box"><h2>📅 Соңғы 14 күн: жаттыққан оқушылар</h2>${chart}</div>
   <div class="box"><h2>⚠️ Назар аудару (${att.length})</h2>${att.length ? att.slice(0, 10).map((a) => `<div class="att"><span>${esc(nm(a.s))} · ${esc(a.g)}</span><small>${a.idle === null ? "әлі жаттықпаған" : a.idle + " күн жаттықпаған"}</small></div>`).join("") + (att.length > 10 ? `<p class="sub">…және тағы ${att.length - 10}. Толық тізім: «Назар аудару» беті.</p>` : "") : '<p class="sub">🎉 Кірген оқушылардың бәрі жақында жаттыққан.</p>'}</div></div>
-  <div class="box"><h2>🎯 Мектептегі ең қиын дағдылар</h2>${hardest.length ? hardest.map(([id, n]) => `<div class="srow"><span>${code(id)} ${esc(TITLE[id] || "")}</span><b>${n} оқушы</b></div>`).join("") : '<p class="sub">Әзірге қиын дағды жоқ немесе деректер аз.</p>'}</div>`;
+  <div class="box"><h2>🎯 Мектептегі ең қиын дағдылар</h2>${hardest.length ? hardest.map(([id, n]) => `<div class="srow"><span>${code(id)} ${skn(id)}</span><b>${n} оқушы</b></div>`).join("") : '<p class="sub">Әзірге қиын дағды жоқ немесе деректер аз.</p>'}</div>`;
   $("live").innerHTML = `<b>●</b> Жаңартылды: ${DATA.at.toLocaleTimeString("kk-KZ", { hour: "2-digit", minute: "2-digit" })}`;
 }
 $("hide").onchange = () => DATA && render(); $("ref").onclick = load; load(); setInterval(() => { if (document.visibilityState === "visible") load(); }, 60000);

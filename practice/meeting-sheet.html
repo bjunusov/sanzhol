@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="style.css">
 <style>
   html,body{overflow-x:hidden}main{max-width:900px;margin:0 auto;padding:16px}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #dfe6ee;border-radius:10px;max-width:100%}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer}.dbtn.solid{background:#2f7de1;color:#fff}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
-  .stu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid #dde5ee;border-radius:12px;padding:6px 12px;margin:5px 0;font-size:15px}.stu small{color:#5b6b7c}
+  .stu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #dfe6ee;border-radius:12px;padding:6px 12px;margin:5px 0;font-size:15px}.stu small{color:#5b6b7c}
   /* the sheet: on screen it flows; in print it is exactly one A4 page */
   .ms{width:100%;max-width:190mm;margin:14px auto;background:#fff;border:1px solid #cfd8e3;padding:6mm 7mm;color:#1d2733;font-size:13px;line-height:1.35;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
   .ms h2{margin:0;font-size:22px}.ms .meta{color:#4a5a6a;font-size:13px;margin:2px 0 8px}
@@ -19,7 +19,7 @@
   .ms h3{margin:8px 0 3px;font-size:14px;border-left:4px solid #2f7de1;padding-left:6px}.ms h3.w{border-left-color:#e08a1e}.ms h3.g{border-left-color:#2fa35b}
   .ms ul{margin:2px 0 0 16px;padding:0}.ms li{margin:1px 0}
   .ms .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .ms .up{color:#1b7a3d;font-weight:700}.ms .dn{color:#b3261e;font-weight:700}.ms .low{color:#5b6b7c;font-style:italic}
+  .ms .up{color:#1d6b3a;font-weight:700}.ms .dn{color:#b3261e;font-weight:700}.ms .low{color:#5b6b7c;font-style:italic}
   .ms .notes{flex:1;min-height:30mm;margin-top:6px;display:flex;flex-direction:column}.ms .notes .lines{flex:1;min-height:25mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent 8mm,#9aa7b5 8mm,#9aa7b5 calc(8mm + 1px))}
   .ms .ft{font-size:10px;color:#7a8794;margin-top:4px}
   @media(max-width:700px){.ms .kp{grid-template-columns:1fr 1fr}.ms .two{grid-template-columns:1fr}}
@@ -42,11 +42,12 @@
     <div class="row"><div><label>Дерек көзі</label><select id="src"><option value="local">Осы браузердегі есептер</option><option value="cloud">Бұлт (мектептің барлық оқушысы)</option></select></div><div><label>Топ</label><select id="grp"></select></div></div>
     <div id="stu"><p class="sub">Жүктелуде…</p></div>
     <div class="row"><button class="dbtn solid" id="make">Парақтарды жасау</button><button class="dbtn" id="prt" style="display:none">🖨 Басып шығару</button><span id="count" class="sub"></span></div>
-    <p id="msg" class="sub" style="color:#c0392b"></p>
+    <p id="msg" class="sub" style="color:#b3261e"></p>
   </section>
   <section id="sheets"></section>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script>
@@ -72,7 +73,7 @@ function summary(L) {
 }
 // mean score per chapter (only chapters with >= MIN_CH skills), sk2ch: skill id -> chapter id
 function chapterStats(s, sk2ch) {
-  const by = {}; for (const y of s || []) { const c = sk2ch[y[0]]; if (c) (by[c] ||= []).push(y[1]); }
+  const by = {}; for (const y of s || []) { const c = sk2ch[y[0]]; if (c && !SZWeak.early(y)) (by[c] ||= []).push(y[1]); } // a skill just started without trouble says nothing about the chapter
   return Object.keys(by).filter((c) => by[c].length >= MIN_CH).map((c) => ({ ch: c, n: by[c].length, avg: Math.round(mean(by[c])) }));
 }
 // up to 3 strongest (avg >= 60) and 3 weakest (avg < 80) chapters, never the same chapter twice
@@ -85,7 +86,7 @@ function pickChapters(st) {
 // the 3 weakest skills (needs >= MIN_SK skills); skills already mastered or scoring 80+ are not "weak"
 function weakSkills(s) {
   if (!s || s.length < MIN_SK) return [];
-  return s.filter((y) => !y[2] && y[1] < 80).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map((y) => ({ id: y[0], score: Math.round(y[1]) }));
+  return s.filter((y) => !y[2] && y[1] < 80 && !SZWeak.early(y)).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map((y) => ({ id: y[0], score: Math.round(y[1]) }));
 }
 // 3 short recommendations; chTitle(id) gives a chapter title. Fixed order of rules, first three that apply
 function advice(sm, picks, chTitle) {
@@ -103,25 +104,23 @@ function advice(sm, picks, chTitle) {
 }
 // ---- pure end
 const fmtDate = (d) => (d ? d.split("-").reverse().join(".") : "—");
-let TT = {}, CHN = {}, SK2CH = {}, STU = [], ALL = [];
+let TT = {}, CHN = {}, SK2CH = {}, STU = [], ALL = [], turn = 0, made = 0, LISTS = null; // LISTS: chapters and names of skills (big files): the list of students does not wait for them, the sheets do
 async function records() {
   if ($("src").value === "local") return get("sanzhol.practice", []).map((x) => ({ id: x.key, name: x.name || "", group: x.group || "", d: x.date, p: x }));
   if (!AuthAPI.ok || !AuthAPI.signedIn()) throw new Error("Алдымен Кабинетке кіріңіз.");
   const N = get("sanzhol.acct.names", {}); return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, name: r.name || N[r.id] || "Оқушы №" + r.num, group: r.group || "", d: r.d, p: r.p }));
 }
 async function init() {
-  const v = "?v=" + (window.SANZHOL_V || "");
-  try {
-    const ix = await SZ.all("index.json", v), cur = await SZ.all("curriculum.json", v), map = (await SZ.all("curriculum-map.json", v)).map;
+  LISTS = Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => SZ.all(f))).then(([ix, cur, { map }]) => {
     for (const g of ix.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
     const sec2ch = {};
     for (const g of cur.grades) for (const c of g.chapters) { CHN[c.id] = g.grade + " · " + c.title; for (const x of c.sections) { sec2ch[x[0]] = c.id; if (x[2]) x[2].forEach((id) => (SK2CH[id] = c.id)); } }
     for (const id in map) if (!SK2CH[id] && sec2ch[map[id][0]]) SK2CH[id] = sec2ch[map[id][0]];
-  } catch (e) { $("msg").textContent = "Тараулар тізімі жүктелмеді."; }
+  }).catch(() => { LISTS = "off"; $("msg").textContent = "Тараулар тізімі жүктелмеді."; });
   $("src").onchange = load; $("grp").onchange = list; load();
 }
 async function load() {
-  let recs; try { recs = await records(); } catch (e) { $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
+  const my = ++turn; let recs; try { recs = await records(); if (my !== turn) return; } catch (e) { if (my === turn) $("stu").innerHTML = `<div class="note">${esc(e.message)}</div>`; return; }
   ALL = {}; for (const r of recs) (ALL[r.id] ||= []).push(r);
   STU = Object.values(ALL).map((L) => { L.sort((a, b) => (a.d < b.d ? -1 : 1)); const l = L[L.length - 1]; return { id: l.id, name: l.name, group: l.group, L }; }).sort((a, b) => (a.group + a.name).localeCompare(b.group + b.name));
   const gs = [...new Set(STU.map((s) => s.group))]; $("grp").innerHTML = '<option value="*">Барлық топ</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g || "(топсыз)")}</option>`).join(""); list();
@@ -148,9 +147,10 @@ function sheet(s) {
   <h3>Кеңестер</h3><ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
   <div class="notes"><h3>Мұғалімнің жазбасы</h3><div class="lines"></div></div><div class="ft">Санжол · өзгеріс — екі есепте де бар дағдылар бойынша.</div></article>`;
 }
-$("make").onclick = () => {
+$("make").onclick = async () => {
   const S = picked(); if (!S.length) { $("msg").textContent = "Оқушыны таңдаңыз."; return; }
-  $("msg").textContent = ""; $("sheets").innerHTML = S.map(sheet).join(""); $("prt").style.display = ""; $("sheets").scrollIntoView();
+  const my = ++made; if (LISTS !== "off") { $("msg").textContent = "Жүктелуде…"; await LISTS; if (my !== made) return; }
+  if (LISTS !== "off") $("msg").textContent = ""; $("sheets").innerHTML = S.map(sheet).join(""); $("prt").style.display = ""; $("sheets").scrollIntoView();
 };
 $("prt").onclick = () => window.print();
 init();

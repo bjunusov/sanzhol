@@ -8,13 +8,13 @@
 <style>
   html,body{overflow-x:hidden}main{max-width:900px;margin:0 auto;padding:16px}
   .row>div{min-width:0;max-width:100%}#nc{width:100%}.row>div.wide{flex:1 1 100%}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select,.row input{font:inherit;font-size:15px;padding:8px 10px;border:2px solid #dde5ee;border-radius:10px;max-width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.row label{font-weight:700;font-size:14px;display:block}.row select,.row input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #dfe6ee;border-radius:10px;max-width:100%}
   .dbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #2f7de1;background:#fff;color:#2f7de1;cursor:pointer;text-decoration:none;display:inline-block}.dbtn.solid{background:#2f7de1;color:#fff}.dbtn.sm{font-size:13px;padding:4px 10px}
-  .card{background:#fff;border:2px solid #dde5ee;border-radius:14px;padding:12px 14px;margin:10px 0}
+  .card{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px 14px;margin:10px 0}
   .note{background:#f4f8fd;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
   .sk{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px}.sk small{color:#5b6b7c}
   .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.kp div{background:#f4f8fd;border-radius:10px;padding:8px;text-align:center}.kp b{display:block;font-size:22px}.kp span{font-size:12px;color:#5b6b7c}
-  .v{font-weight:800;font-size:16px;margin:8px 0}.v.ok{color:#1b7a3d}.v.mid{color:#9a6a00}.v.no{color:#b3261e}
+  .v{font-weight:800;font-size:16px;margin:8px 0}.v.ok{color:#1d6b3a}.v.mid{color:#9a6a00}.v.no{color:#b3261e}
   .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#eef3f9;color:#4a5b6c}
   @media(max-width:600px){.kp{grid-template-columns:1fr 1fr}}
   .card>b:first-child,.card summary b{display:inline}
@@ -30,7 +30,8 @@
   <h2 id="newh">➕ Жаңа жоспар</h2>
   <div class="card" id="newbox"><p class="sub">Жүктелуде…</p></div>
 </main>
-<script src="subjects.js"></script>
+<script src="subjects.js?v=__V__"></script>
+<script src="weak.js"></script>
 <script src="cloud-config.js"></script>
 <script src="auth-api.js"></script>
 <script src="plans.js"></script>
@@ -41,15 +42,15 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const code = (id) => id.replace("-", ".").toUpperCase();
 const DAY = 864e5, dnum = (d) => Math.floor(new Date(d + "T00:00:00Z").getTime() / DAY), today = () => new Date().toISOString().slice(0, 10);
 const addDays = (d, n) => new Date((dnum(d) + n) * DAY).toISOString().slice(0, 10);
-const V = Math.floor(Date.now() / 3600000), loadJSON = async (p) => (await fetch(p + "?t=" + V)).json();
-let TT = {}, CH = [], RECS = [];
+const loadJSON = async (p) => (await fetch(p + "?v=" + (window.SANZHOL_V || ""))).json();
+let TT = {}, CH = [], RECS = [], CHST = "", GROUPS = null, turn = 0; // CHST: "" = the chapters are still on their way (big files; the plans do not wait for them), "ok" or an error; GROUPS: groups for the new plan
 let CLOUD = [], OV = null, CANW = true, CNOTE = ""; // cloud plans, acct_overview, may this account write?, message about the cloud
 // ---- pure. recs: [{id, group, d, p:{s:[[skill,score,mastered,last]]}}]
 const latest = (recs, group) => { const m = {}; for (const r of recs) if (r.group === group && (!m[r.id] || r.d >= m[r.id].d)) m[r.id] = r; return m; };
 // the weakest skills of a group inside a list of skill ids: lowest group average first, only skills somebody has practised
 function weakest(recs, group, ids, n) {
   const L = latest(recs, group), set = new Set(ids), a = {};
-  for (const r of Object.values(L)) for (const [s, sc] of r.p.s || []) if (set.has(s)) (a[s] ||= []).push(sc);
+  for (const r of Object.values(L)) for (const y of r.p.s || []) { const [s, sc] = y; if (set.has(s) && !SZWeak.early(y)) (a[s] ||= []).push(sc); }
   return Object.entries(a).map(([id, v]) => ({ id, n: v.length, avg: v.reduce((x, y) => x + y, 0) / v.length })).sort((x, y) => x.avg - y.avg || (x.id < y.id ? -1 : 1)).slice(0, n);
 }
 // per student: mean score over the target skills (missing = 0), and how many of them are mastered
@@ -74,29 +75,38 @@ async function records() {
   return (await AuthAPI.rpc("acct_reports")).map((r) => ({ id: r.id, group: r.group || "", d: r.d, p: r.p }));
 }
 async function init() {
-  const index = await loadJSON(SZ.p("index.json") + ""), cur = await loadJSON(SZ.p("curriculum.json") + ""), map = (await loadJSON(SZ.p("curriculum-map.json") + "")).map;
+  Promise.all(["index.json", "curriculum.json", "curriculum-map.json"].map((f) => loadJSON(SZ.p(f)))).then(([index, cur, { map }]) => {
   for (const g of index.grades) for (const t of g.topics) for (const s of t.skills) TT[s.id] = s;
   const by = {}; for (const id in map) (by[map[id][0]] ||= []).push(id);
   for (const g of cur.grades) for (const c of g.chapters) { const ids = c.sections.flatMap(([sid, , x]) => (x || by[sid] || [])).filter((i) => TT[i]); if (ids.length) CH.push({ id: c.id, grade: g.grade, title: c.title, ids }); }
+  CHST = "ok"; }).catch((e) => { CHST = "Тараулар тізімі жүктелмеді: " + e.message; }).then(drawNew);
   const saved = localStorage.getItem("sanzhol.plans.src"), signed = AuthAPI.ok && AuthAPI.signedIn(); // signed in and nothing in this browser: start with the cloud
   $("src").value = signed && (saved === "cloud" || (!saved && !get("sanzhol.practice", []).length)) ? "cloud" : "local";
   $("src").onchange = () => { localStorage.setItem("sanzhol.plans.src", $("src").value); reload(); }; reload();
 }
 const isCloud = () => $("src").value === "cloud";
-async function loadCloud() {
-  CLOUD = []; OV = null; CANW = true; CNOTE = ""; if (!isCloud()) return;
-  OV = await AuthAPI.rpc("acct_overview"); CANW = !!OV && ["admin", "teacher"].includes(OV.me.role);
-  try { CLOUD = (await AuthAPI.rpc("acct_plan_list")).map((r) => SZPlans.fromCloud(r, RECS, snapshot)); }
+async function getCloud() { // asked for at the same time as the reports -> [overview, plans, error of the plans]
+  if (!isCloud() || !AuthAPI.ok || !AuthAPI.signedIn()) return null;
+  const list = AuthAPI.rpc("acct_plan_list").then((L) => [L, null], (e) => [[], e]); return [await AuthAPI.rpc("acct_overview"), ...(await list)];
+}
+function useCloud(c) {
+  CLOUD = []; OV = null; CANW = true; CNOTE = ""; if (!c) return;
+  OV = c[0]; CANW = !!OV && ["admin", "teacher"].includes(OV.me.role);
+  try { if (c[2]) throw c[2]; CLOUD = c[1].map((r) => SZPlans.fromCloud(r, RECS, snapshot)); }
   catch (e) { CNOTE = SZPlans.notInstalled(e) ? "Жоспарды бұлтта сақтау әлі қосылмаған: жоспарлар әзірге осы браузерде ғана сақталады." : "Бұлттағы жоспарлар жүктелмеді: " + e.message; }
 }
-async function reload() { try { RECS = await records(); await loadCloud(); } catch (e) { $("newbox").innerHTML = `<div class="note">${esc(e.message)}</div>`; $("plans").innerHTML = ""; return; } draw(); }
+async function reload() { const my = ++turn; try { const [r, c] = await Promise.all([records(), getCloud()]); if (my !== turn) return; RECS = r; useCloud(c); } catch (e) { if (my !== turn) return; GROUPS = null; $("newbox").innerHTML = `<div class="note">${esc(e.message)}</div>`; $("plans").innerHTML = ""; return; } draw(); }
+function drawNew() { // the form of a new plan: needs the groups and the chapters, whichever arrives last draws it
+  const groups = GROUPS; if (!groups) return;
+  $("newbox").innerHTML = !groups.length ? '<div class="note">Топтар жоқ: оқушылардың есептері түскен соң пайда болады.</div>' : !CHST ? '<p class="sub">Жүктелуде…</p>' : CHST !== "ok" ? `<div class="note">${esc(CHST)}</div>` : `<div class="row"><div><label>Топ</label><select id="ng">${groups.map((g) => `<option value="${esc(g.v)}">${esc(g.t)}</option>`).join("")}</select></div><div class="wide"><label>Тарау</label><select id="nc">${CH.map((c, i) => `<option value="${i}">${c.grade} · ${esc(c.title)}</option>`).join("")}</select></div><div><label>Мерзім (апта)</label><select id="nw"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div><button class="dbtn" id="pick">Әлсіз дағдыларды көрсету</button></div><div id="pickout"></div>`;
+  if ($("pick")) $("pick").onclick = showPick;
+}
 function draw() {
   const seen = new Set(RECS.map((r) => r.group)), cg = OV ? OV.groups.filter((g) => seen.has(g.name)) : null;
   const twice = (n) => cg.filter((g) => g.name === n).length > 1;
-  const groups = cg ? cg.map((g) => ({ v: g.id, t: g.name + (twice(g.name) ? " · " + (g.teacher || "") : "") })) : [...seen].filter((g) => g).map((g) => ({ v: g, t: g }));
+  GROUPS = cg ? cg.map((g) => ({ v: g.id, t: g.name + (twice(g.name) ? " · " + (g.teacher || "") : "") })) : [...seen].filter((g) => g).map((g) => ({ v: g, t: g }));
   $("newh").style.display = $("newbox").style.display = CANW ? "" : "none";
-  $("newbox").innerHTML = groups.length ? `<div class="row"><div><label>Топ</label><select id="ng">${groups.map((g) => `<option value="${esc(g.v)}">${esc(g.t)}</option>`).join("")}</select></div><div class="wide"><label>Тарау</label><select id="nc">${CH.map((c, i) => `<option value="${i}">${c.grade} · ${esc(c.title)}</option>`).join("")}</select></div><div><label>Мерзім (апта)</label><select id="nw"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div><button class="dbtn" id="pick">Әлсіз дағдыларды көрсету</button></div><div id="pickout"></div>` : '<div class="note">Топтар жоқ: оқушылардың есептері түскен соң пайда болады.</div>';
-  if (groups.length) $("pick").onclick = showPick;
+  drawNew();
   const all = plans(), P = all.map((p, i) => [p, i]).filter(([p]) => SZPlans.localOnly([p]).length && (CANW || p.src !== "cloud")), open = CLOUD.filter((p) => !p.closed), closed = CLOUD.filter((p) => p.closed).reverse();
   $("plans").innerHTML = (CNOTE ? `<div class="note">${esc(CNOTE)}</div>` : "") + (!CANW ? '<div class="note">👁 Бұл аккаунт жоспарларды тек көреді.</div>' : "")
     + (isCloud() && !CNOTE ? `<h2>☁ ${CANW ? "Бұлттағы жоспарлар" : "Мұғалімдердің жоспарлары"}</h2>${open.map((p) => planHtml(p, p.id)).join("") || '<p class="sub">Ашық жоспар жоқ.</p>'}` : "")
@@ -118,7 +128,7 @@ function closedHtml(p) {
 }
 function showPick() {
   const gv = $("ng").value, g = OV ? OV.groups.find((x) => x.id === gv).name : gv, c = CH[+$("nc").value], w = weakest(RECS, g, c.ids, 8);
-  if (!w.length) { $("pickout").innerHTML = '<div class="note">Бұл топта бұл тараудан жаттыққан оқушы әзірге жоқ. Басқа тарауды таңдаңыз.</div>'; return; }
+  if (!w.length) { $("pickout").innerHTML = '<div class="note">Бұл топта бұл тараудан қиналған дағды әзірге байқалмады (немесе ешкім жаттықпаған). Басқа тарауды таңдаңыз.</div>'; return; }
   $("pickout").innerHTML = `<p class="sub">Ең әлсіз дағдылар (топтың орташасы бойынша). Керегін қалдырыңыз:</p>${w.map((x) => `<label class="sk"><input type="checkbox" checked data-sid="${x.id}"> <b>${code(x.id)}</b> ${esc(TT[x.id].title)} <small>орташа ${rnd(x.avg)}% · ${x.n} оқушы</small></label>`).join("")}<div class="row"><div><label>Мақсат (топтың орташа ұпайы, %)</label><input type="number" id="goal" min="10" max="100" value="70" style="width:90px"></div><button class="dbtn solid" id="mk">Жоспарды жасау</button></div>`;
   $("mk").onclick = async () => {
     const targets = [...document.querySelectorAll("#pickout input[data-sid]:checked")].map((i) => i.dataset.sid);
