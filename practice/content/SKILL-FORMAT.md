@@ -114,3 +114,7 @@ Draw the true proportions when you can (`"a"`, `"b"` as coordinates); if the num
   noun, store the right form in the `pick` object (`job.acc`, `job.verb`).
 - Run `node practice/tools/check-skills.js` after every change. It must print `All skills OK`.
 - Skills made by an agent are **drafts** until a teacher has read a sample of questions.
+
+## How a slash is drawn (`mathtext.js`)
+- `(3/4)`, `2(1/3)`, `√3/2` and `((x + 1)/2)` are stacked. `(x + π/6)` with spaces round + or − stays a bracket with a sum inside.
+- To get one fraction from a sum, give the sum its own brackets: `((x + 1)/2)`, never `(x + 1/2)`.
