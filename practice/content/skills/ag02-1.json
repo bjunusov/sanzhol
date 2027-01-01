@@ -1,0 +1,1048 @@
+{
+ "id": "ag02-1",
+ "title": "Дөңгелек диаграммадағы бөлікті оқу",
+ "source": "AG02.1 (Дөңгелек диаграммадағы бөлікті оқу)",
+ "params": {
+  "c": {
+   "pick": [
+    {
+     "t": "оқушылардың сабақтан кейін немен айналысатыны",
+     "n": [
+      "Спорт",
+      "Кітап",
+      "Музыка",
+      "Ойын"
+     ],
+     "u": "оқушы"
+    },
+    {
+     "t": "оқушылардың сүйікті жемістері",
+     "n": [
+      "Алма",
+      "Өрік",
+      "Банан",
+      "Жүзім"
+     ],
+     "u": "оқушы"
+    },
+    {
+     "t": "оқушылардың мектепке қалай келетіні",
+     "n": [
+      "Жаяу",
+      "Такси",
+      "Метро",
+      "Трамвай"
+     ],
+     "u": "оқушы"
+    },
+    {
+     "t": "кітапханадағы кітаптардың түрлері",
+     "n": [
+      "Ертегі",
+      "Роман",
+      "Өлең",
+      "Ғылым"
+     ],
+     "u": "кітап"
+    },
+    {
+     "t": "бақтағы ағаштардың түрлері",
+     "n": [
+      "Алма",
+      "Шие",
+      "Өрік",
+      "Алмұрт"
+     ],
+     "u": "ағаш"
+    }
+   ]
+  },
+  "n": {
+   "pick": [
+    8,
+    10,
+    12
+   ]
+  },
+  "p1": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "p2": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "p3": {
+   "int": [
+    1,
+    6
+   ]
+  },
+  "i": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "j": {
+   "int": [
+    0,
+    3
+   ]
+  },
+  "z": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "u": {
+   "pick": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    15,
+    20
+   ]
+  }
+ },
+ "where": [
+  "n-p1-p2-p3>=1",
+  "i!=j",
+  "[p1,p2,p3,n-p1-p2-p3][i]!=[p1,p2,p3,n-p1-p2-p3][j]",
+  "[p1,p2,p3,n-p1-p2-p3][i]>1",
+  "[p1,p2,p3,n-p1-p2-p3][j]>1"
+ ],
+ "derive": {
+  "q": "[p1,p2,p3,n-p1-p2-p3]",
+  "a": "q[i]",
+  "b": "q[j]",
+  "A": "c.n[i]",
+  "B": "c.n[j]",
+  "X": "a*u",
+  "Y": "b*u",
+  "N": "n*u",
+  "cum": "[0,p1,p1+p2,p1+p2+p3,n]",
+  "hi": "Math.max(a,b)",
+  "lo": "Math.min(a,b)",
+  "H": "a>b?A:B",
+  "L": "a>b?B:A",
+  "HX": "hi*u",
+  "fb": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(b,n)",
+  "ex2": "(()=>{let a=b,c2=n;while(c2){const t=a%c2;a=c2;c2=t}return a>1?'('+b+'/'+n+') = '+fb:fb})()",
+  "df": "(hi-lo)*u",
+  "fw1": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(n-b,n)",
+  "fw2": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(z&&2*b<n?b:b-1,z&&2*b<n?n-b:n)",
+  "hz": "z&&2*b<n?'Бөлімінде қалған бөліктер саны тұр, ал бөлім — барлық тең бөліктер саны.':'Бір кіші бөлік кем саналған: сұралған бөлікті қайта санау керек.'",
+  "fw3": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(a,n)"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Диаграммада {c.t} көрсетілген, ол {n} тең бөлікке бөлінген. «{A}» бөлігіне {X} {c.u} сәйкес келеді. «{B}» бөлігіне неше {c.u} сәйкес келеді?",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[1]/n",
+      "to": "90-360*cum[0]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[2]/n",
+      "to": "90-360*cum[1]/n",
+      "fill": false
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[3]/n",
+      "to": "90-360*cum[2]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[4]/n",
+      "to": "90-360*cum[3]/n",
+      "fill": false
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(0,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(1,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(2,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(3,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(4,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(5,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(6,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(7,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(8,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(9,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(10,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(11,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[0].length*4.4)*Math.cos((90-180*(cum[0]+cum[1])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[0]+cum[1])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[1].length*4.4)*Math.cos((90-180*(cum[1]+cum[2])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[1]+cum[2])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[2].length*4.4)*Math.cos((90-180*(cum[2]+cum[3])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[2]+cum[3])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[3].length*4.4)*Math.cos((90-180*(cum[3]+cum[4])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[3]+cum[4])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.3}"
+     }
+    ],
+    "alt": "Тең бөліктерге бөлінген диаграмма"
+   },
+   "answer": "Y",
+   "distractors": [
+    "(b+1)*u",
+    "(b-1)*u",
+    "X",
+    "N-X",
+    "u"
+   ],
+   "unit": "{c.u}",
+   "explain": "«{A}» — {a} кіші бөлік, сондықтан бір кіші бөлік: {X} : {a} = {u}. «{B}» — {b} кіші бөлік: {b} · {u} = {Y}.",
+   "hints": [
+    "Кіші бөліктер бір артық саналған: сұралған бөліктегі тең бөліктерді қайта санау керек.",
+    "Кіші бөліктер бір кем саналған: сұралған бөліктегі тең бөліктерді қайта санау керек.",
+    "Екі бөлікке бірдей сан алынған: «{A}» мен «{B}» бөліктеріндегі кіші бөліктерді салыстыру керек.",
+    "Бұл — «{A}» бөлігінен басқа барлық {c.u} саны, ал сұралғаны тек «{B}» бөлігі.",
+    "Бұл — бір ғана кіші бөліктегі сан: оны «{B}» бөлігіндегі кіші бөліктер санына көбейту керек."
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Диаграммада {c.t} көрсетілген, ол {n} тең бөлікке бөлінген. «{H}» бөлігіне {HX} {c.u} сәйкес келеді. «{L}» бөлігіндегі {c.u} саны одан нешеге аз?",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[1]/n",
+      "to": "90-360*cum[0]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[2]/n",
+      "to": "90-360*cum[1]/n",
+      "fill": false
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[3]/n",
+      "to": "90-360*cum[2]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[4]/n",
+      "to": "90-360*cum[3]/n",
+      "fill": false
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(0,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(1,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(2,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(3,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(4,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(5,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(6,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(7,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(8,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(9,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(10,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(11,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[0].length*4.4)*Math.cos((90-180*(cum[0]+cum[1])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[0]+cum[1])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[1].length*4.4)*Math.cos((90-180*(cum[1]+cum[2])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[1]+cum[2])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[2].length*4.4)*Math.cos((90-180*(cum[2]+cum[3])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[2]+cum[3])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[3].length*4.4)*Math.cos((90-180*(cum[3]+cum[4])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[3]+cum[4])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.3}"
+     }
+    ],
+    "alt": "Тең бөліктерге бөлінген диаграмма"
+   },
+   "fields": [
+    {
+     "unit": "{c.u}",
+     "answer": "(hi-lo)*u"
+    }
+   ],
+   "explain": "Бір кіші бөлік: {HX} : {hi} = {u}. «{H}» — {hi} бөлік, «{L}» — {lo} бөлік. Айырмасы: ({hi} − {lo}) · {u} = {df}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "lo*u==(hi-lo)*u?-1:lo*u",
+     "msg": "Бұл — «{L}» бөлігіндегі сан. Ал сұрақта екі бөліктің айырмасын табу керек."
+    },
+    {
+     "field": 0,
+     "answer": "u==1?-1:hi-lo==(hi-lo)*u?-1:hi-lo",
+     "msg": "Бұл — кіші бөліктер санының айырмасы: оны бір кіші бөлікке келетін санға көбейту керек."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Диаграммада {c.t} көрсетілген, ол {n} тең бөлікке бөлінген. «{B}» бөлігі барлық {c.u} санының қандай бөлігін құрайды?",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[1]/n",
+      "to": "90-360*cum[0]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[2]/n",
+      "to": "90-360*cum[1]/n",
+      "fill": false
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[3]/n",
+      "to": "90-360*cum[2]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[4]/n",
+      "to": "90-360*cum[3]/n",
+      "fill": false
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(0,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(1,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(2,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(3,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(4,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(5,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(6,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(7,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(8,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(9,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(10,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(11,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[0].length*4.4)*Math.cos((90-180*(cum[0]+cum[1])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[0]+cum[1])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[1].length*4.4)*Math.cos((90-180*(cum[1]+cum[2])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[1]+cum[2])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[2].length*4.4)*Math.cos((90-180*(cum[2]+cum[3])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[2]+cum[3])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[3].length*4.4)*Math.cos((90-180*(cum[3]+cum[4])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[3]+cum[4])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.3}"
+     }
+    ],
+    "alt": "Тең бөліктерге бөлінген диаграмма"
+   },
+   "options": [
+    "{fb}",
+    "{fw1}",
+    "{fw2}",
+    "{fw3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Барлығы {n} тең бөлік, оның {b} бөлігі — «{B}»: {ex2}.",
+   "hints": [
+    "",
+    "Бұл — «{B}» бөлігінен басқа қалған бөлік.",
+    "{hz}",
+    "Бұл — «{A}» бөлігінің үлесі: диаграммадағы атауларды қайта қарау керек."
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Диаграммада {c.t} көрсетілген, ол {n} тең бөлікке бөлінген. «{A}» бөлігіне {X} {c.u} сәйкес келеді. Барлығы неше {c.u} бар?",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[1]/n",
+      "to": "90-360*cum[0]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[2]/n",
+      "to": "90-360*cum[1]/n",
+      "fill": false
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[3]/n",
+      "to": "90-360*cum[2]/n",
+      "fill": true
+     },
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 100,
+      "from": "90-360*cum[4]/n",
+      "to": "90-360*cum[3]/n",
+      "fill": false
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(0,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(1,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(2,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(3,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(4,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(5,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(6,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(7,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(8,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(9,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(10,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "90-360*Math.min(11,n)/n",
+      "length": 100,
+      "dashed": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[0].length*4.4)*Math.cos((90-180*(cum[0]+cum[1])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[0]+cum[1])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[1].length*4.4)*Math.cos((90-180*(cum[1]+cum[2])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[1]+cum[2])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[2].length*4.4)*Math.cos((90-180*(cum[2]+cum[3])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[2]+cum[3])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(113+c.n[3].length*4.4)*Math.cos((90-180*(cum[3]+cum[4])/n)*Math.PI/180)",
+       "114*Math.sin((90-180*(cum[3]+cum[4])/n)*Math.PI/180)"
+      ],
+      "text": "{c.n.3}"
+     }
+    ],
+    "alt": "Тең бөліктерге бөлінген диаграмма"
+   },
+   "fields": [
+    {
+     "unit": "{c.u}",
+     "answer": "N"
+    }
+   ],
+   "explain": "«{A}» — {a} кіші бөлік. Бір кіші бөлік: {X} : {a} = {u}. Барлығы: {n} · {u} = {N}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "X*n",
+     "msg": "Берілген сан {a} кіші бөлікке тең: алдымен оны {a} санына бөлу керек."
+    },
+    {
+     "field": 0,
+     "answer": "N-X",
+     "msg": "«{A}» бөлігінің өзі қосылмай қалған."
+    },
+    {
+     "field": 0,
+     "answer": "X*4==N?-1:X*4",
+     "msg": "Төрт атаудың бөліктері бірдей емес: кіші тең бөліктерді санау керек."
+    }
+   ]
+  }
+ ]
+}

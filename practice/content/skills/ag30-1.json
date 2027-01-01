@@ -1,0 +1,981 @@
+{
+ "id": "ag30-1",
+ "title": "Модульді теңсіздіктің шешімін сан түзуінде кескіндеу",
+ "source": "AG30.1 (Модульді теңсіздіктің шешімін сан түзуінде кескіндеу)",
+ "params": {
+  "a10": {
+   "int": [
+    5,
+    95
+   ]
+  },
+  "op30": {
+   "pick": [
+    "<",
+    ">"
+   ]
+  },
+  "pm": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "sc": {
+   "pick": [
+    {
+     "t": 1,
+     "l": 2
+    },
+    {
+     "t": 0.5,
+     "l": 1
+    },
+    {
+     "t": 2,
+     "l": 4
+    },
+    {
+     "t": 0.2,
+     "l": 1
+    },
+    {
+     "t": 0.1,
+     "l": 0.5
+    },
+    {
+     "t": 5,
+     "l": 10
+    },
+    {
+     "t": 10,
+     "l": 20
+    },
+    {
+     "t": 0.5,
+     "l": 2
+    },
+    {
+     "t": 3,
+     "l": 6
+    },
+    {
+     "t": 4,
+     "l": 8
+    }
+   ]
+  },
+  "n": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "st": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "a10%10!==0||a10%20===0",
+  "Math.round(sc.l/sc.t)!==n"
+ ],
+ "derive": {
+  "H": "(()=>{const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';const X=k=>k===1?'x':k===-1?'−x':S(k)+'x';const perm=i=>{const a=[0,1,2,3],o=[];for(const d of [6,2,1,1]){const j=Math.floor(i/d)%a.length;o.push(a.splice(j,1)[0])}return o};const FL={'<':'>','>':'<','≤':'≥','≥':'≤'},ST={'<':'≤','>':'≥','≤':'<','≥':'>'};const M=(c,s,r)=>'|x'+J(-c)+'| '+s+' '+S(r);return {S,J,X,perm,FL,ST,M}})()",
+  "a": "a10/10",
+  "opc": "H.ST[op30]",
+  "opx": "st?op30:opc",
+  "wd": "op30==='<'?'кіші':'үлкен'",
+  "wdc": "wd+' немесе оған тең'",
+  "wdx": "st?wd:wdc",
+  "wh": "op30==='<'?'екі нүктенің арасы':'екі нүктенің сырты'",
+  "A": "((H,B)=>{const R=4.5,c=121,p=c-52,n=c+52,L=4,E=216,lt=op30==='<';const T={in:[[p,n,0,0]],out:[[L,p,1,0],[n,E,0,1]],lt:[[L,n,1,0]],pos:[[c,n,0,0]],gt:[[n,E,0,1]],gtm:[[p,E,0,1]]};const K=lt?['in','out','lt','pos']:['out','in','gt','gtm'];const o=H.perm(pm);return o.map((k,i)=>{const t=K[k],y=187-57*i;const one={lt:n,gt:n,gtm:p}[t],e=t==='pos'?[c,n]:one?[one,one]:[p,n];\n return {y,poly:B(y,T[t],R),a:e[0],b:e[1],ra:R||0.01,rb:R||0.01,ga:R,gb:R,na:t==='lt'||t==='gt'||t==='pos'?'':H.S(-a),nb:t==='gtm'?'':H.S(a),w:[c-5,y-5]}})})(H,((y,segs,R)=>{const up=[],q=R*0.72,arc=c=>[[c-R,y],[c-q,y-q],[c,y-R],[c+q,y-q],[c+R,y]];for(const [l,r,li,ri] of segs){if(up.length)up.push(...arc(segs[0][1]),...arc(l));if(li)up.push([l,y],[l+14,y+11]);else up.push([l+R,y],[l+q,y+q],[l,y+R],[l,y+11]);if(ri)up.push([r-14,y+11],[r,y]);else up.push([r,y+11],[r,y+R],[r-q,y+q],[r-R,y])}if(segs.length>1)up.push(...arc(segs[1][0]).reverse(),...arc(segs[0][1]).reverse());return up}))",
+  "B": "((H,B)=>{const R=0,c=121,p=c-52,n=c+52,L=4,E=216,lt=op30==='<';const T={in:[[p,n,0,0]],out:[[L,p,1,0],[n,E,0,1]],lt:[[L,n,1,0]],pos:[[c,n,0,0]],gt:[[n,E,0,1]],gtm:[[p,E,0,1]]};const K=lt?['in','out','lt','pos']:['out','in','gt','gtm'];const o=H.perm(pm);return o.map((k,i)=>{const t=K[k],y=187-57*i;const one={lt:n,gt:n,gtm:p}[t],e=t==='pos'?[c,n]:one?[one,one]:[p,n];\n return {y,poly:B(y,T[t],R),a:e[0],b:e[1],ra:R||0.01,rb:R||0.01,ga:R,gb:R,na:t==='lt'||t==='gt'||t==='pos'?'':H.S(-a),nb:t==='gtm'?'':H.S(a),w:[c-5,y-5]}})})(H,((y,segs,R)=>{const up=[],q=R*0.72,arc=c=>[[c-R,y],[c-q,y-q],[c,y-R],[c+q,y-q],[c+R,y]];for(const [l,r,li,ri] of segs){if(up.length)up.push(...arc(segs[0][1]),...arc(l));if(li)up.push([l,y],[l+14,y+11]);else up.push([l+R,y],[l+q,y+q],[l,y+R],[l,y+11]);if(ri)up.push([r-14,y+11],[r,y]);else up.push([r,y+11],[r,y+R],[r-q,y+q],[r-R,y])}if(segs.length>1)up.push(...arc(segs[1][0]).reverse(),...arc(segs[0][1]).reverse());return up}))",
+  "h": "(()=>{const lt=op30==='<';const m=lt?['','Бұл нөлден алыс сандар: модулі кіші сандар нөлге жақын орналасады.','Теріс сандарды да тексеріңіз: сол жақтағы алыс сандардың модулі үлкен.','Теріс сандарды ұмыттыңыз: олардың ішінде де модулі кішілері бар.']:['','Бұл нөлге жақын сандар: модулі үлкен сандар нөлден алыс орналасады.','Теріс сандарды ұмыттыңыз: сол жақтағы алыс сандардың модулі де үлкен.','Нөлді тексеріңіз: ол боялған бөлікте тұр, ал модулі 0-ге тең.'];return H.perm(pm).map(k=>m[k])})()",
+  "m": "Math.round(sc.t*n*100)/100",
+  "m2": "Math.round(2*sc.t*n*100)/100",
+  "tk": "sc.t",
+  "vi": "(op30==='<'?0:2)+(st?0:1)",
+  "hv": "[0,1,2,3].map(i=>{const io=i<2,ok=op30==='<';return io!==ok?(ok?'Модулі кіші сандар нөлге жақын орналасады: қай бөлікті бояу керегін тексеріңіз.':'Модулі үлкен сандар нөлден алыс орналасады: қай бөлікті бояу керегін тексеріңіз.'):(st?'Теңсіздік қатаң: шеткі сандардың өзі шешімге кірмейді.':'Теңсіздік қатаң емес: шеткі сандардың өзі де шешімге кіреді.')})",
+  "dt": "st?'теңсіздік қатаң, сондықтан нүктелер бос дөңгелекпен':'теңсіздік қатаң емес, сондықтан нүктелер боялған дөңгелекпен'",
+  "na": "H.S(-a)",
+  "inop": "st?'<':'≤'",
+  "outop": "st?'>':'≥'",
+  "np": "Math.round(sc.l/sc.t)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Қай суретте |x| {op30} {a} теңсіздігінің шешімі кескінделген?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answerIndex": "H.perm(pm).indexOf(0)",
+   "shuffle": false,
+   "hints": [
+    "{h.0}",
+    "{h.1}",
+    "{h.2}",
+    "{h.3}"
+   ],
+   "explain": "|x| — x санынан нөлге дейінгі қашықтық. Ол {a} санынан {wd} болуы керек, сондықтан {wh} боялады.",
+   "figure": {
+    "type": "shape",
+    "alt": "A, B, C, D төрт сан түзуі",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "A[0].y"
+      ],
+      "to": [
+       "A[0].a-A[0].ga",
+       "A[0].y"
+      ],
+      "ends": [
+       "A"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "A[0].a+A[0].ga",
+       "A[0].y"
+      ],
+      "to": [
+       "Math.max(A[0].a+A[0].ga,A[0].b-A[0].gb)",
+       "A[0].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "A[0].b+A[0].gb",
+       "A[0].y"
+      ],
+      "angle": 0,
+      "length": "240-A[0].b-A[0].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "A[0].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[0].a",
+       "A[0].y"
+      ],
+      "r": "A[0].ra"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[0].b",
+       "A[0].y"
+      ],
+      "r": "A[0].rb"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "A[0].y-(A[0].a===121?4.5:4)"
+      ],
+      "to": [
+       121,
+       "A[0].y+(A[0].a===121?-4.5:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "A[0].y-16"
+      ],
+      "text": "{A.0.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "A[0].y-16"
+      ],
+      "text": "{A.0.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "A[0].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "A[1].y"
+      ],
+      "to": [
+       "A[1].a-A[1].ga",
+       "A[1].y"
+      ],
+      "ends": [
+       "B"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "A[1].a+A[1].ga",
+       "A[1].y"
+      ],
+      "to": [
+       "Math.max(A[1].a+A[1].ga,A[1].b-A[1].gb)",
+       "A[1].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "A[1].b+A[1].gb",
+       "A[1].y"
+      ],
+      "angle": 0,
+      "length": "240-A[1].b-A[1].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "A[1].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[1].a",
+       "A[1].y"
+      ],
+      "r": "A[1].ra"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[1].b",
+       "A[1].y"
+      ],
+      "r": "A[1].rb"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "A[1].y-(A[1].a===121?4.5:4)"
+      ],
+      "to": [
+       121,
+       "A[1].y+(A[1].a===121?-4.5:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "A[1].y-16"
+      ],
+      "text": "{A.1.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "A[1].y-16"
+      ],
+      "text": "{A.1.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "A[1].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "A[2].y"
+      ],
+      "to": [
+       "A[2].a-A[2].ga",
+       "A[2].y"
+      ],
+      "ends": [
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "A[2].a+A[2].ga",
+       "A[2].y"
+      ],
+      "to": [
+       "Math.max(A[2].a+A[2].ga,A[2].b-A[2].gb)",
+       "A[2].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "A[2].b+A[2].gb",
+       "A[2].y"
+      ],
+      "angle": 0,
+      "length": "240-A[2].b-A[2].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "A[2].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[2].a",
+       "A[2].y"
+      ],
+      "r": "A[2].ra"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[2].b",
+       "A[2].y"
+      ],
+      "r": "A[2].rb"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "A[2].y-(A[2].a===121?4.5:4)"
+      ],
+      "to": [
+       121,
+       "A[2].y+(A[2].a===121?-4.5:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "A[2].y-16"
+      ],
+      "text": "{A.2.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "A[2].y-16"
+      ],
+      "text": "{A.2.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "A[2].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "A[3].y"
+      ],
+      "to": [
+       "A[3].a-A[3].ga",
+       "A[3].y"
+      ],
+      "ends": [
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "A[3].a+A[3].ga",
+       "A[3].y"
+      ],
+      "to": [
+       "Math.max(A[3].a+A[3].ga,A[3].b-A[3].gb)",
+       "A[3].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "A[3].b+A[3].gb",
+       "A[3].y"
+      ],
+      "angle": 0,
+      "length": "240-A[3].b-A[3].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "A[3].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[3].a",
+       "A[3].y"
+      ],
+      "r": "A[3].ra"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "A[3].b",
+       "A[3].y"
+      ],
+      "r": "A[3].rb"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "A[3].y-(A[3].a===121?4.5:4)"
+      ],
+      "to": [
+       121,
+       "A[3].y+(A[3].a===121?-4.5:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "A[3].y-16"
+      ],
+      "text": "{A.3.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "A[3].y-16"
+      ],
+      "text": "{A.3.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "A[3].y-16"
+      ],
+      "text": "0"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Қай суретте |x| {opc} {a} теңсіздігінің шешімі кескінделген?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answerIndex": "H.perm(pm).indexOf(0)",
+   "shuffle": false,
+   "hints": [
+    "{h.0}",
+    "{h.1}",
+    "{h.2}",
+    "{h.3}"
+   ],
+   "explain": "|x| — x санынан нөлге дейінгі қашықтық. Ол {a} санынан {wdc} болуы керек, сондықтан {wh} боялады.",
+   "figure": {
+    "type": "shape",
+    "alt": "A, B, C, D төрт сан түзуі",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "B[0].y"
+      ],
+      "to": [
+       "B[0].a-B[0].ga",
+       "B[0].y"
+      ],
+      "ends": [
+       "A"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "B[0].a+B[0].ga",
+       "B[0].y"
+      ],
+      "to": [
+       "Math.max(B[0].a+B[0].ga,B[0].b-B[0].gb)",
+       "B[0].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "B[0].b+B[0].gb",
+       "B[0].y"
+      ],
+      "angle": 0,
+      "length": "240-B[0].b-B[0].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "B[0].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[0].a",
+       "B[0].y"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[0].b",
+       "B[0].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "B[0].y-(B[0].a===121?0:4)"
+      ],
+      "to": [
+       121,
+       "B[0].y+(B[0].a===121?-0:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "B[0].y-16"
+      ],
+      "text": "{B.0.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "B[0].y-16"
+      ],
+      "text": "{B.0.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "B[0].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "B[1].y"
+      ],
+      "to": [
+       "B[1].a-B[1].ga",
+       "B[1].y"
+      ],
+      "ends": [
+       "B"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "B[1].a+B[1].ga",
+       "B[1].y"
+      ],
+      "to": [
+       "Math.max(B[1].a+B[1].ga,B[1].b-B[1].gb)",
+       "B[1].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "B[1].b+B[1].gb",
+       "B[1].y"
+      ],
+      "angle": 0,
+      "length": "240-B[1].b-B[1].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "B[1].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[1].a",
+       "B[1].y"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[1].b",
+       "B[1].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "B[1].y-(B[1].a===121?0:4)"
+      ],
+      "to": [
+       121,
+       "B[1].y+(B[1].a===121?-0:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "B[1].y-16"
+      ],
+      "text": "{B.1.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "B[1].y-16"
+      ],
+      "text": "{B.1.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "B[1].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "B[2].y"
+      ],
+      "to": [
+       "B[2].a-B[2].ga",
+       "B[2].y"
+      ],
+      "ends": [
+       "C"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "B[2].a+B[2].ga",
+       "B[2].y"
+      ],
+      "to": [
+       "Math.max(B[2].a+B[2].ga,B[2].b-B[2].gb)",
+       "B[2].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "B[2].b+B[2].gb",
+       "B[2].y"
+      ],
+      "angle": 0,
+      "length": "240-B[2].b-B[2].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "B[2].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[2].a",
+       "B[2].y"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[2].b",
+       "B[2].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "B[2].y-(B[2].a===121?0:4)"
+      ],
+      "to": [
+       121,
+       "B[2].y+(B[2].a===121?-0:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "B[2].y-16"
+      ],
+      "text": "{B.2.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "B[2].y-16"
+      ],
+      "text": "{B.2.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "B[2].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "B[3].y"
+      ],
+      "to": [
+       "B[3].a-B[3].ga",
+       "B[3].y"
+      ],
+      "ends": [
+       "D"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "B[3].a+B[3].ga",
+       "B[3].y"
+      ],
+      "to": [
+       "Math.max(B[3].a+B[3].ga,B[3].b-B[3].gb)",
+       "B[3].y"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "B[3].b+B[3].gb",
+       "B[3].y"
+      ],
+      "angle": 0,
+      "length": "240-B[3].b-B[3].gb"
+     },
+     {
+      "kind": "polygon",
+      "points": "B[3].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[3].a",
+       "B[3].y"
+      ]
+     },
+     {
+      "kind": "point",
+      "at": [
+       "B[3].b",
+       "B[3].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "B[3].y-(B[3].a===121?0:4)"
+      ],
+      "to": [
+       121,
+       "B[3].y+(B[3].a===121?-0:4)"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       69,
+       "B[3].y-16"
+      ],
+      "text": "{B.3.na}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       173,
+       "B[3].y-16"
+      ],
+      "text": "{B.3.nb}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "B[3].y-16"
+      ],
+      "text": "0"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "|x| {opx} {a} теңсіздігінің шешімін кескіндеу керек. Суреттегі {na} және {a} нүктелеріне қатысты қай бөлік боялады және нүктелер қалай белгіленеді?",
+   "options": [
+    "Екі нүктенің арасы, нүктелер — бос дөңгелек",
+    "Екі нүктенің арасы, нүктелер — боялған дөңгелек",
+    "Екі нүктенің сырты, нүктелер — бос дөңгелек",
+    "Екі нүктенің сырты, нүктелер — боялған дөңгелек"
+   ],
+   "answerIndex": "vi",
+   "hints": [
+    "{hv.0}",
+    "{hv.1}",
+    "{hv.2}",
+    "{hv.3}"
+   ],
+   "explain": "Нөлден қашықтығы {a} санынан {wdx} сандар керек: {wh} боялады. Ал {dt} белгіленеді.",
+   "figure": {
+    "type": "numberline",
+    "from": "-2*a",
+    "to": "2*a",
+    "step": "a",
+    "numbers": [
+     "-a",
+     0,
+     "a"
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте |x| {inop} m теңсіздігінің шешімі кескінделген. m санын табыңыз.",
+   "fields": [
+    {
+     "label": "m =",
+     "answer": "m"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "Math.abs(m2-n)<1e-9?-1:m2",
+     "msg": "Бүкіл кесіндінің ұзындығын таптыңыз: m — нөлден шеткі нүктеге дейінгі қашықтық."
+    },
+    {
+     "answer": "n",
+     "msg": "Бөліктерді санадыңыз, бірақ бір бөліктің неге тең екенін ескермедіңіз."
+    }
+   ],
+   "explain": "0 мен {sc.l} арасында {np} бөлік бар, сондықтан бір бөлік: {sc.l} : {np} = {tk}. Нөлден шеткі нүктеге дейін {n} бөлік бар: {n} · {tk} = {m}.",
+   "figure": {
+    "type": "numberline",
+    "from": "-11*sc.t",
+    "to": "11*sc.t",
+    "step": "sc.t",
+    "numbers": [
+     0,
+     "sc.l"
+    ],
+    "intervals": [
+     {
+      "from": "-m",
+      "to": "m",
+      "fromOpen": "st",
+      "toOpen": "st"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "Суретте |x| {outop} m теңсіздігінің шешімі кескінделген. m санын табыңыз.",
+   "fields": [
+    {
+     "label": "m =",
+     "answer": "m"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "Math.abs(m2-n)<1e-9?-1:m2",
+     "msg": "Екі шеткі нүктенің арасын таптыңыз: m — нөлден бір шеткі нүктеге дейінгі қашықтық."
+    },
+    {
+     "answer": "n",
+     "msg": "Бөліктерді санадыңыз, бірақ бір бөліктің неге тең екенін ескермедіңіз."
+    }
+   ],
+   "explain": "0 мен {sc.l} арасында {np} бөлік бар, сондықтан бір бөлік: {sc.l} : {np} = {tk}. Нөлден шеткі нүктеге дейін {n} бөлік бар: {n} · {tk} = {m}.",
+   "figure": {
+    "type": "numberline",
+    "from": "-11*sc.t",
+    "to": "11*sc.t",
+    "step": "sc.t",
+    "numbers": [
+     0,
+     "sc.l"
+    ],
+    "intervals": [
+     {
+      "to": "-m",
+      "toOpen": "st"
+     },
+     {
+      "from": "m",
+      "fromOpen": "st"
+     }
+    ]
+   }
+  }
+ ]
+}

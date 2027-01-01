@@ -1,0 +1,785 @@
+{
+ "id": "ag38-1",
+ "title": "Сызықтық теңсіздікті шешу",
+ "source": "AG38.1 (Сызықтық теңсіздікті шешу)",
+ "params": {
+  "p10": {
+   "int": [
+    2,
+    99
+   ]
+  },
+  "k": {
+   "int": [
+    2,
+    5
+   ]
+  },
+  "m": {
+   "int": [
+    1,
+    4
+   ]
+  },
+  "n": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "s": {
+   "int": [
+    2,
+    15
+   ]
+  },
+  "v10": {
+   "int": [
+    -45,
+    45
+   ]
+  },
+  "dir": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "pm": {
+   "int": [
+    0,
+    23
+   ]
+  },
+  "st": {
+   "int": [
+    0,
+    1
+   ]
+  },
+  "vi": {
+   "int": [
+    -8,
+    8
+   ]
+  },
+  "a1": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "a2": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "a3": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "a4": {
+   "int": [
+    2,
+    6
+   ]
+  },
+  "b1": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "b2": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "b3": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "b4": {
+   "int": [
+    1,
+    12
+   ]
+  },
+  "g": {
+   "int": [
+    0,
+    15
+   ]
+  }
+ },
+ "where": [
+  "v10!==0",
+  "s!==k*m",
+  "Math.abs(s-k*m)<=7",
+  "vi!==0",
+  "Math.abs(vi)>1",
+  "new Set([a1,a2,a3,a4]).size>2"
+ ],
+ "derive": {
+  "H": "(()=>{const S=x=>{const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};const J=v=>v>0?' + '+S(v):v<0?' − '+S(-v):'';const X=k=>k===1?'x':k===-1?'−x':S(k)+'x';const perm=i=>{const a=[0,1,2,3],o=[];for(const d of [6,2,1,1]){const j=Math.floor(i/d)%a.length;o.push(a.splice(j,1)[0])}return o};const FL={'<':'>','>':'<','≤':'≥','≥':'≤'},ST={'<':'≤','>':'≥','≤':'<','≥':'>'};const M=(c,s,r)=>'|x'+J(-c)+'| '+s+' '+S(r);return {S,J,X,perm,FL,ST,M}})()",
+  "v": "v10/10",
+  "D": "s-k*m",
+  "P": "((H,B)=>{const R=4.5,c=121,L=4,E=216;return H.perm(pm).map((k,i)=>{const val=k%2?-v:v,left=(dir<0)!==(k>1),x=c+(val>0?50:-50),y=187-57*i;return {y,x,n:H.S(val),poly:B(y,left?[[L,x,1,0]]:[[x,E,0,1]],R)}})})(H,((y,segs,R)=>{const up=[],q=R*0.72,arc=c=>[[c-R,y],[c-q,y-q],[c,y-R],[c+q,y-q],[c+R,y]];for(const [l,r,li,ri] of segs){if(up.length)up.push(...arc(segs[0][1]),...arc(l));if(li)up.push([l,y],[l+14,y+11]);else up.push([l+R,y],[l+q,y+q],[l,y+R],[l,y+11]);if(ri)up.push([r-14,y+11],[r,y]);else up.push([r,y+11],[r,y+R],[r-q,y+q],[r-R,y])}if(segs.length>1)up.push(...arc(segs[1][0]).reverse(),...arc(segs[0][1]).reverse());return up}))",
+  "C": "((H,B)=>{const R=0,c=121,L=4,E=216;return H.perm(pm).map((k,i)=>{const val=k%2?-v:v,left=(dir<0)!==(k>1),x=c+(val>0?50:-50),y=187-57*i;return {y,x,n:H.S(val),poly:B(y,left?[[L,x,1,0]]:[[x,E,0,1]],R)}})})(H,((y,segs,R)=>{const up=[],q=R*0.72,arc=c=>[[c-R,y],[c-q,y-q],[c,y-R],[c+q,y-q],[c+R,y]];for(const [l,r,li,ri] of segs){if(up.length)up.push(...arc(segs[0][1]),...arc(l));if(li)up.push([l,y],[l+14,y+11]);else up.push([l+R,y],[l+q,y+q],[l,y+R],[l,y+11]);if(ri)up.push([r-14,y+11],[r,y]);else up.push([r,y+11],[r,y+R],[r-q,y+q],[r-R,y])}if(segs.length>1)up.push(...arc(segs[1][0]).reverse(),...arc(segs[0][1]).reverse());return up}))",
+  "QS": "((val,strict,d)=>{const D=s-k*m,up=(d>0)===(D>0),o=up?(strict?'>':'≥'):(strict?'<':'≤'),p=p10/10,q=Math.round((p-k*n+D*val)*100)/100,c=Math.round(D*val*100)/100;const so=d>0?(strict?'>':'≥'):(strict?'<':'≤');const rhs=q===0?H.X(-s):H.S(q)+' − '+H.X(s);return {t:H.S(p)+' − '+k+'('+H.X(m)+' + '+n+') '+o+' '+rhs,e:'Жақшаны ашамыз: '+H.S(p)+' − '+H.X(k*m)+' − '+(k*n)+' '+o+' '+rhs+'. Ықшамдаймыз: '+(D===1?'':H.X(D)+' '+o+' '+H.S(c)+'. '+(D<0?'Теріс санға бөлгенде теңсіздік белгісі ауысады: ':'Оң санға бөлгенде теңсіздік белгісі өзгермейді: '))+'x '+so+' '+H.S(val)+'.'}})(v,1,dir)",
+  "QN": "((val,strict,d)=>{const D=s-k*m,up=(d>0)===(D>0),o=up?(strict?'>':'≥'):(strict?'<':'≤'),p=p10/10,q=Math.round((p-k*n+D*val)*100)/100,c=Math.round(D*val*100)/100;const so=d>0?(strict?'>':'≥'):(strict?'<':'≤');const rhs=q===0?H.X(-s):H.S(q)+' − '+H.X(s);return {t:H.S(p)+' − '+k+'('+H.X(m)+' + '+n+') '+o+' '+rhs,e:'Жақшаны ашамыз: '+H.S(p)+' − '+H.X(k*m)+' − '+(k*n)+' '+o+' '+rhs+'. Ықшамдаймыз: '+(D===1?'':H.X(D)+' '+o+' '+H.S(c)+'. '+(D<0?'Теріс санға бөлгенде теңсіздік белгісі ауысады: ':'Оң санға бөлгенде теңсіздік белгісі өзгермейді: '))+'x '+so+' '+H.S(val)+'.'}})(v,0,dir)",
+  "h": "H.perm(pm).map(k=>['','Санның таңбасын тексеріңіз: мүшелерді тасымалдағанда және жақшаны ашқанда таңбалар өзгереді.',D<0?'Екі жағын теріс санға бөлгенде теңсіздік белгісі ауысады.':D===1?'Теріс санға бөлу жоқ, сондықтан теңсіздік белгісі ауыспайды.':'Екі жағын оң санға бөлгенде теңсіздік белгісі ауыспайды.','Жақшаның алдында минус тұр: ашқандағы таңбаларды да, теңсіздік белгісін де тексеріңіз.'][k])",
+  "va": "Math.abs(v)+1",
+  "QI": "((val,strict,d)=>{const D=s-k*m,up=(d>0)===(D>0),o=up?(strict?'>':'≥'):(strict?'<':'≤'),p=p10/10,q=Math.round((p-k*n+D*val)*100)/100,c=Math.round(D*val*100)/100;const so=d>0?(strict?'>':'≥'):(strict?'<':'≤');const rhs=q===0?H.X(-s):H.S(q)+' − '+H.X(s);return {t:H.S(p)+' − '+k+'('+H.X(m)+' + '+n+') '+o+' '+rhs,e:'Жақшаны ашамыз: '+H.S(p)+' − '+H.X(k*m)+' − '+(k*n)+' '+o+' '+rhs+'. Ықшамдаймыз: '+(D===1?'':H.X(D)+' '+o+' '+H.S(c)+'. '+(D<0?'Теріс санға бөлгенде теңсіздік белгісі ауысады: ':'Оң санға бөлгенде теңсіздік белгісі өзгермейді: '))+'x '+so+' '+H.S(val)+'.'}})(va,st,dir)",
+  "ans": "dir<0?(st?Math.ceil(va-1e-9)-1:Math.floor(va+1e-9)):(st?Math.floor(va+1e-9)+1:Math.ceil(va-1e-9))",
+  "wr": "dir<0?ans+1:ans-1",
+  "wm": "dir<0?'ең үлкен':'ең кіші'",
+  "sva": "H.S(va)",
+  "mw": "'Бұл сан шешімге кірмейді: оны теңсіздікке қойып тексеріңіз.'",
+  "oR": "(dir=>[[a1,b1,0,0],[a2,b2,0,1],[a3,b3,1,0],[a4,b4,1,1]].map(([a,b,neg,fl],i)=>{const A=(g>>i)&1?-a:a,val=neg?-vi:vi,d=fl?-dir:dir,up=(d>0)===(A>0),op=up?(st?'>':'≥'):(st?'<':'≤');return {t:(A>0?H.X(A)+' + '+b:b+' − '+H.X(-A))+' '+op+' '+H.S(A*val+b),e:(A>0?H.X(A)+' + '+b:b+' − '+H.X(-A))+' '+op+' '+H.S(A*val+b)+'. Екі жағынан '+b+' санын шегереміз: '+H.X(A)+' '+op+' '+H.S(A*val)+'. '+(A<0?'Теріс санға бөлгенде теңсіздік белгісі ауысады: ':'Оң санға бөлгенде теңсіздік белгісі өзгермейді: ')+'x '+(d>0?(st?'>':'≥'):(st?'<':'≤'))+' '+H.S(val)+'.',h:!i?'':!neg?(A<0?'Мұнда теріс санға бөлесіз, сондықтан теңсіздік белгісі ауысады: шешімінің бағыты суретке сай емес.':'Мұнда оң санға бөлесіз, сондықтан теңсіздік белгісі ауыспайды: шешімінің бағыты суретке сай емес.'):'Бұл теңсіздікті шешіп көріңіз: шеткі сан суреттегі санмен бірдей емес.'}}))(1)",
+  "sR": "(dir=>'x '+(dir>0?(st?'>':'≥'):(st?'<':'≤'))+' '+H.S(vi))(1)",
+  "oL": "(dir=>[[a1,b1,0,0],[a2,b2,0,1],[a3,b3,1,0],[a4,b4,1,1]].map(([a,b,neg,fl],i)=>{const A=(g>>i)&1?-a:a,val=neg?-vi:vi,d=fl?-dir:dir,up=(d>0)===(A>0),op=up?(st?'>':'≥'):(st?'<':'≤');return {t:(A>0?H.X(A)+' + '+b:b+' − '+H.X(-A))+' '+op+' '+H.S(A*val+b),e:(A>0?H.X(A)+' + '+b:b+' − '+H.X(-A))+' '+op+' '+H.S(A*val+b)+'. Екі жағынан '+b+' санын шегереміз: '+H.X(A)+' '+op+' '+H.S(A*val)+'. '+(A<0?'Теріс санға бөлгенде теңсіздік белгісі ауысады: ':'Оң санға бөлгенде теңсіздік белгісі өзгермейді: ')+'x '+(d>0?(st?'>':'≥'):(st?'<':'≤'))+' '+H.S(val)+'.',h:!i?'':!neg?(A<0?'Мұнда теріс санға бөлесіз, сондықтан теңсіздік белгісі ауысады: шешімінің бағыты суретке сай емес.':'Мұнда оң санға бөлесіз, сондықтан теңсіздік белгісі ауыспайды: шешімінің бағыты суретке сай емес.'):'Бұл теңсіздікті шешіп көріңіз: шеткі сан суреттегі санмен бірдей емес.'}}))(-1)",
+  "sL": "(dir=>'x '+(dir>0?(st?'>':'≥'):(st?'<':'≤'))+' '+H.S(vi))(-1)"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңіз:\n{QS.t}\nОның шешімі қай суретте кескінделген?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answerIndex": "H.perm(pm).indexOf(0)",
+   "shuffle": false,
+   "hints": [
+    "{h.0}",
+    "{h.1}",
+    "{h.2}",
+    "{h.3}"
+   ],
+   "explain": "{QS.e}",
+   "figure": {
+    "type": "shape",
+    "alt": "A, B, C, D төрт сан түзуі",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "P[0].y"
+      ],
+      "to": [
+       "P[0].x-4.5",
+       "P[0].y"
+      ],
+      "ends": [
+       "A"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "P[0].x+4.5",
+       "P[0].y"
+      ],
+      "angle": 0,
+      "length": "240-P[0].x-4.5"
+     },
+     {
+      "kind": "polygon",
+      "points": "P[0].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "P[0].x",
+       "P[0].y"
+      ],
+      "r": 4.5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "P[0].y-4"
+      ],
+      "to": [
+       121,
+       "P[0].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "P[0].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "P[0].x",
+       "P[0].y-16"
+      ],
+      "text": "{P.0.n}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "P[1].y"
+      ],
+      "to": [
+       "P[1].x-4.5",
+       "P[1].y"
+      ],
+      "ends": [
+       "B"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "P[1].x+4.5",
+       "P[1].y"
+      ],
+      "angle": 0,
+      "length": "240-P[1].x-4.5"
+     },
+     {
+      "kind": "polygon",
+      "points": "P[1].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "P[1].x",
+       "P[1].y"
+      ],
+      "r": 4.5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "P[1].y-4"
+      ],
+      "to": [
+       121,
+       "P[1].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "P[1].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "P[1].x",
+       "P[1].y-16"
+      ],
+      "text": "{P.1.n}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "P[2].y"
+      ],
+      "to": [
+       "P[2].x-4.5",
+       "P[2].y"
+      ],
+      "ends": [
+       "C"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "P[2].x+4.5",
+       "P[2].y"
+      ],
+      "angle": 0,
+      "length": "240-P[2].x-4.5"
+     },
+     {
+      "kind": "polygon",
+      "points": "P[2].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "P[2].x",
+       "P[2].y"
+      ],
+      "r": 4.5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "P[2].y-4"
+      ],
+      "to": [
+       121,
+       "P[2].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "P[2].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "P[2].x",
+       "P[2].y-16"
+      ],
+      "text": "{P.2.n}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "P[3].y"
+      ],
+      "to": [
+       "P[3].x-4.5",
+       "P[3].y"
+      ],
+      "ends": [
+       "D"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "P[3].x+4.5",
+       "P[3].y"
+      ],
+      "angle": 0,
+      "length": "240-P[3].x-4.5"
+     },
+     {
+      "kind": "polygon",
+      "points": "P[3].poly",
+      "fill": true
+     },
+     {
+      "kind": "circle",
+      "center": [
+       "P[3].x",
+       "P[3].y"
+      ],
+      "r": 4.5
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "P[3].y-4"
+      ],
+      "to": [
+       121,
+       "P[3].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "P[3].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "P[3].x",
+       "P[3].y-16"
+      ],
+      "text": "{P.3.n}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Теңсіздікті шешіңіз:\n{QN.t}\nОның шешімі қай суретте кескінделген?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answerIndex": "H.perm(pm).indexOf(0)",
+   "shuffle": false,
+   "hints": [
+    "{h.0}",
+    "{h.1}",
+    "{h.2}",
+    "{h.3}"
+   ],
+   "explain": "{QN.e}",
+   "figure": {
+    "type": "shape",
+    "alt": "A, B, C, D төрт сан түзуі",
+    "items": [
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "C[0].y"
+      ],
+      "to": [
+       "C[0].x-0",
+       "C[0].y"
+      ],
+      "ends": [
+       "A"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "C[0].x+0",
+       "C[0].y"
+      ],
+      "angle": 0,
+      "length": "240-C[0].x-0"
+     },
+     {
+      "kind": "polygon",
+      "points": "C[0].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "C[0].x",
+       "C[0].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "C[0].y-4"
+      ],
+      "to": [
+       121,
+       "C[0].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "C[0].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "C[0].x",
+       "C[0].y-16"
+      ],
+      "text": "{C.0.n}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "C[1].y"
+      ],
+      "to": [
+       "C[1].x-0",
+       "C[1].y"
+      ],
+      "ends": [
+       "B"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "C[1].x+0",
+       "C[1].y"
+      ],
+      "angle": 0,
+      "length": "240-C[1].x-0"
+     },
+     {
+      "kind": "polygon",
+      "points": "C[1].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "C[1].x",
+       "C[1].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "C[1].y-4"
+      ],
+      "to": [
+       121,
+       "C[1].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "C[1].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "C[1].x",
+       "C[1].y-16"
+      ],
+      "text": "{C.1.n}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "C[2].y"
+      ],
+      "to": [
+       "C[2].x-0",
+       "C[2].y"
+      ],
+      "ends": [
+       "C"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "C[2].x+0",
+       "C[2].y"
+      ],
+      "angle": 0,
+      "length": "240-C[2].x-0"
+     },
+     {
+      "kind": "polygon",
+      "points": "C[2].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "C[2].x",
+       "C[2].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "C[2].y-4"
+      ],
+      "to": [
+       121,
+       "C[2].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "C[2].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "C[2].x",
+       "C[2].y-16"
+      ],
+      "text": "{C.2.n}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "C[3].y"
+      ],
+      "to": [
+       "C[3].x-0",
+       "C[3].y"
+      ],
+      "ends": [
+       "D"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       "C[3].x+0",
+       "C[3].y"
+      ],
+      "angle": 0,
+      "length": "240-C[3].x-0"
+     },
+     {
+      "kind": "polygon",
+      "points": "C[3].poly",
+      "fill": true
+     },
+     {
+      "kind": "point",
+      "at": [
+       "C[3].x",
+       "C[3].y"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       121,
+       "C[3].y-4"
+      ],
+      "to": [
+       121,
+       "C[3].y+4"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       121,
+       "C[3].y-16"
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "C[3].x",
+       "C[3].y-16"
+      ],
+      "text": "{C.3.n}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Сан түзуінде қай теңсіздіктің шешімі кескінделген?",
+   "options": [
+    "{oR.0.t}",
+    "{oR.1.t}",
+    "{oR.2.t}",
+    "{oR.3.t}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{oR.0.h}",
+    "{oR.1.h}",
+    "{oR.2.h}",
+    "{oR.3.h}"
+   ],
+   "explain": "Суретте {sR}. {oR.0.e}",
+   "figure": {
+    "type": "numberline",
+    "from": -10,
+    "to": 10,
+    "numbers": [
+     0,
+     "vi"
+    ],
+    "intervals": [
+     {
+      "from": "vi",
+      "fromOpen": "st"
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Сан түзуінде қай теңсіздіктің шешімі кескінделген?",
+   "options": [
+    "{oL.0.t}",
+    "{oL.1.t}",
+    "{oL.2.t}",
+    "{oL.3.t}"
+   ],
+   "answerIndex": "0",
+   "hints": [
+    "{oL.0.h}",
+    "{oL.1.h}",
+    "{oL.2.h}",
+    "{oL.3.h}"
+   ],
+   "explain": "Суретте {sL}. {oL.0.e}",
+   "figure": {
+    "type": "numberline",
+    "from": -10,
+    "to": 10,
+    "numbers": [
+     0,
+     "vi"
+    ],
+    "intervals": [
+     {
+      "to": "vi",
+      "toOpen": "st"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "text": "{QI.t} теңсіздігінің {wm} бүтін шешімін табыңыз.",
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "ans"
+    }
+   ],
+   "mistakes": [
+    {
+     "answer": "wr",
+     "msg": "{mw}"
+    }
+   ],
+   "explain": "{QI.e} Сондықтан {wm} бүтін шешімі — {ans}."
+  }
+ ]
+}
