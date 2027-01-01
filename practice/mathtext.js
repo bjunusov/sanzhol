@@ -5,6 +5,17 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 // Fractions: "3/4", "(3/4)", "2(1/3)" and "2 1/3" are drawn with the numerator above the denominator.
 const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 // Staircase fractions: "(6/(1+(3/x)))" is drawn level by level. Plain "(3/4)" is left to the rules below.
+// "(x + π/6)", "(1 + 50/100)", "(−1/2; 3)": brackets round a sum or a pair, not one fraction. A whole fraction is written without spaces, "(3+x/2)", or with its own brackets, "((3 + x)/2)".
+function isSum(s) {
+  let depth = 0, bar = false;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "(") depth++;
+    else if (s[i] === ")") depth--;
+    else if (s[i] === "|") bar = !bar;
+    else if (!depth && (/[;→≤≥<>=]/.test(s[i]) || (!bar && i && /[+−–-]/.test(s[i]) && s[i - 1] === " " && s[i + 1] === " "))) return true;
+  }
+  return false;
+}
 function stair(s) {
   let out = "", i = 0;
   while (i < s.length) {
@@ -18,7 +29,7 @@ function stair(s) {
     if (j >= s.length) return out + s.slice(i);
     const inner = s.slice(i + 1, j);
     const plain = /^\d+\/\d+$/.test(inner) || /[а-яәіңғүұқөһё]|[a-z]{2}/i.test(inner);
-    if (slash.length === 1 && !plain) out += frac(stair(unwrap(s.slice(i + 1, slash[0]))), stair(unwrap(s.slice(slash[0] + 1, j))));
+    if (slash.length === 1 && !plain && !isSum(inner)) out += frac(stair(unwrap(s.slice(i + 1, slash[0]))), stair(unwrap(s.slice(slash[0] + 1, j))));
     else out += "(" + stair(inner) + ")";
     i = j + 1;
   }
@@ -40,6 +51,8 @@ const plain = (t) => stair(esc(t)
   .replace(/\S{20,}/g, (s) => s.replace(/(?<=[\p{L}\d)²³])([+−=])/gu, "$1\u200B")))
   // a short |x + 4| stays on one line
   .replace(/\|[^|<>=]{1,12}\|/g, (s) => s.replace(/ /g, "\u00a0"))
+  // "√3/2" is (√3)/2: the root stays on the numerator
+  .replace(/√(\d+)\/(\d+)(?![\d\/])/g, (m, n, d) => frac("√" + n, d))
   .replace(/(\d+) ?\((\d+)\/(\d+)\)/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
   .replace(/\((\d+)\/(\d+)\)/g, (m, n, d) => frac(n, d))
   .replace(/(?<![\d\/])(\d+) (\d+)\/(\d+)(?![\d\/])/g, (m, w, n, d) => `<span style="white-space:nowrap"><span class="mx">${w}</span>${frac(n, d)}</span>`)
