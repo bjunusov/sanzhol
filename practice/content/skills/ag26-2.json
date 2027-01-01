@@ -1,0 +1,1351 @@
+{
+ "id": "ag26-2",
+ "title": "Диаграммадағы деңгейді бөлшекпен жазу",
+ "source": "AG26.2 (Диаграммадағы деңгейді бөлшекпен жазу)",
+ "params": {
+  "o": {
+   "pick": [
+    {
+     "t": "көлік багындағы жанармайдың",
+     "s": "Бактың"
+    },
+    {
+     "t": "ыдыстағы сұйықтықтың",
+     "s": "Ыдыстың"
+    },
+    {
+     "t": "қыздырғыш багындағы судың",
+     "s": "Бактың"
+    },
+    {
+     "t": "газ баллонындағы газдың",
+     "s": "Баллонның"
+    }
+   ]
+  },
+  "n": {
+   "pick": [
+    8,
+    10,
+    12,
+    16
+   ]
+  },
+  "k": {
+   "int": [
+    1,
+    15
+   ]
+  },
+  "z": {
+   "pick": [
+    -1,
+    1
+   ]
+  },
+  "B0": {
+   "int": [
+    0,
+    6
+   ]
+  },
+  "e": {
+   "pick": [
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  "w": {
+   "int": [
+    1,
+    3
+   ]
+  },
+  "r": {
+   "int": [
+    1,
+    7
+   ]
+  },
+  "M": {
+   "pick": [
+    20,
+    30,
+    40,
+    50,
+    60,
+    100
+   ]
+  },
+  "v": {
+   "pick": [
+    2,
+    3,
+    4
+   ]
+  },
+  "mj": {
+   "pick": [
+    4,
+    5,
+    6
+   ]
+  },
+  "L": {
+   "int": [
+    1,
+    23
+   ]
+  },
+  "pp": {
+   "int": [
+    2,
+    14
+   ]
+  },
+  "st": {
+   "pick": [
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2
+   ]
+  },
+  "kk": {
+   "int": [
+    1,
+    15
+   ]
+  }
+ },
+ "where": [
+  "k<n",
+  "k*4%n!=0",
+  "k+z>0 && k+z<n",
+  "k*2!=n",
+  "w<e[0]",
+  "r<e[1] && r*2!=e[1]",
+  "L<v*mj && L%v!=0 && L*2!=v*mj",
+  "M%v==0",
+  "pp<n && kk<n && pp!=kk && kk>1",
+  "pp*2!=kk && pp!=2*kk",
+  "Math.abs(pp-kk)>1",
+  "!Number.isInteger(Math.round(kk*st*1000)/1000)"
+ ],
+ "derive": {
+  "fb": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(k,n)",
+  "f1": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(n-k,n)",
+  "f2": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(k+z,n)",
+  "f3": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(z>0?k+1:k,z>0?n+1:n-1)",
+  "h2": "z>0?'Бір бөлік артық саналған: «Бос» белгісінен бастап аралықтарды санау керек.':'Бір бөлік кем саналған: «Бос» белгісінен бастап аралықтарды санау керек.'",
+  "h3": "z>0?'Сызықшалар саналған: бөлшек үшін сызықшаларды емес, олардың арасындағы тең бөліктерді санау керек.':'Бөлімі бір кем: барлық тең бөліктерді, соның ішінде соңғысын да санау керек.'",
+  "E": "e[0]",
+  "s": "e[1]",
+  "ng": "e[0]*e[1]",
+  "kg": "(w+B0)*e[1]+r",
+  "wb": "w+B0",
+  "m0": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(kg,s)",
+  "m1": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})((w+B0+1)*s-r,s)",
+  "m2": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(kg+(r+1<s&&z>0||r==1?1:-1),s)",
+  "m3": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(kg+s,s)",
+  "nt": "v*mj",
+  "C": "M*mj",
+  "V": "M*L/v",
+  "gl": "(function(a,b){while(b){const t=a%b;a=b;b=t}return a})(L,nt)",
+  "ln": "L/gl",
+  "ld": "nt/gl",
+  "d1": "M/v",
+  "lab": "Math.round(pp*st*1000)/1000",
+  "A": "Math.round(kk*st*1000)/1000",
+  "L1": "1>e[0]?'':B0+1",
+  "L2": "2>e[0]?'':B0+2",
+  "L3": "3>e[0]?'':B0+3",
+  "L4": "4>e[0]?'':B0+4",
+  "q1": "1>mj?'':M*1",
+  "q2": "2>mj?'':M*2",
+  "q3": "3>mj?'':M*3",
+  "q4": "4>mj?'':M*4",
+  "q5": "5>mj?'':M*5",
+  "q6": "6>mj?'':M*6"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "Шкалада {o.t} деңгейі көрсетілген. {o.s} қандай бөлігі толы?",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 10,
+      "from": 0,
+      "to": 180,
+      "fill": false
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(1,n)))*Math.cos((180-180*Math.min(1,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(1,n)))*Math.sin((180-180*Math.min(1,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(1,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(1,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(2,n)))*Math.cos((180-180*Math.min(2,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(2,n)))*Math.sin((180-180*Math.min(2,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(2,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(2,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(3,n)))*Math.cos((180-180*Math.min(3,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(3,n)))*Math.sin((180-180*Math.min(3,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(3,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(3,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(4,n)))*Math.cos((180-180*Math.min(4,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(4,n)))*Math.sin((180-180*Math.min(4,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(4,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(4,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(5,n)))*Math.cos((180-180*Math.min(5,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(5,n)))*Math.sin((180-180*Math.min(5,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(5,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(5,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(6,n)))*Math.cos((180-180*Math.min(6,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(6,n)))*Math.sin((180-180*Math.min(6,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(6,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(6,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(7,n)))*Math.cos((180-180*Math.min(7,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(7,n)))*Math.sin((180-180*Math.min(7,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(7,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(7,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(8,n)))*Math.cos((180-180*Math.min(8,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(8,n)))*Math.sin((180-180*Math.min(8,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(8,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(8,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(9,n)))*Math.cos((180-180*Math.min(9,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(9,n)))*Math.sin((180-180*Math.min(9,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(9,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(9,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(10,n)))*Math.cos((180-180*Math.min(10,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(10,n)))*Math.sin((180-180*Math.min(10,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(10,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(10,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(11,n)))*Math.cos((180-180*Math.min(11,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(11,n)))*Math.sin((180-180*Math.min(11,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(11,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(11,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(12,n)))*Math.cos((180-180*Math.min(12,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(12,n)))*Math.sin((180-180*Math.min(12,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(12,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(12,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(13,n)))*Math.cos((180-180*Math.min(13,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(13,n)))*Math.sin((180-180*Math.min(13,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(13,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(13,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(14,n)))*Math.cos((180-180*Math.min(14,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(14,n)))*Math.sin((180-180*Math.min(14,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(14,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(14,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(15,n)))*Math.cos((180-180*Math.min(15,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i*4%n==0?8.1:9})(Math.min(15,n)))*Math.sin((180-180*Math.min(15,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(15,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(15,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-180*k/n",
+      "length": 7.4
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -10,
+       -1.3
+      ],
+      "text": "Бос"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10,
+       -1.3
+      ],
+      "text": "Толы"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       11.9
+      ],
+      "text": "(1/2)"
+     }
+    ],
+    "alt": "Тілі бар жартылай дөңгелек шкала"
+   },
+   "options": [
+    "{fb}",
+    "{f1}",
+    "{f2}",
+    "{f3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Шкала {n} тең бөлікке бөлінген, тіл {k}-бөліктің соңын көрсетіп тұр: {fb}.",
+   "hints": [
+    "",
+    "Бұл — бос қалған бөлік: санауды «Бос» белгісінен бастау керек.",
+    "{h2}",
+    "{h3}"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Аспаптың тілі көрсетіп тұрған мәнді аралас санмен жазыңыз.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 10,
+      "from": 0,
+      "to": 180,
+      "fill": false
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(1,(e[0]*e[1]))))*Math.cos((180-180*Math.min(1,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(1,(e[0]*e[1]))))*Math.sin((180-180*Math.min(1,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(1,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(1,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(2,(e[0]*e[1]))))*Math.cos((180-180*Math.min(2,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(2,(e[0]*e[1]))))*Math.sin((180-180*Math.min(2,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(2,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(2,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(3,(e[0]*e[1]))))*Math.cos((180-180*Math.min(3,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(3,(e[0]*e[1]))))*Math.sin((180-180*Math.min(3,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(3,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(3,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(4,(e[0]*e[1]))))*Math.cos((180-180*Math.min(4,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(4,(e[0]*e[1]))))*Math.sin((180-180*Math.min(4,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(4,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(4,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(5,(e[0]*e[1]))))*Math.cos((180-180*Math.min(5,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(5,(e[0]*e[1]))))*Math.sin((180-180*Math.min(5,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(5,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(5,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(6,(e[0]*e[1]))))*Math.cos((180-180*Math.min(6,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(6,(e[0]*e[1]))))*Math.sin((180-180*Math.min(6,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(6,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(6,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(7,(e[0]*e[1]))))*Math.cos((180-180*Math.min(7,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(7,(e[0]*e[1]))))*Math.sin((180-180*Math.min(7,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(7,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(7,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(8,(e[0]*e[1]))))*Math.cos((180-180*Math.min(8,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(8,(e[0]*e[1]))))*Math.sin((180-180*Math.min(8,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(8,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(8,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(9,(e[0]*e[1]))))*Math.cos((180-180*Math.min(9,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(9,(e[0]*e[1]))))*Math.sin((180-180*Math.min(9,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(9,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(9,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(10,(e[0]*e[1]))))*Math.cos((180-180*Math.min(10,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(10,(e[0]*e[1]))))*Math.sin((180-180*Math.min(10,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(10,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(10,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(11,(e[0]*e[1]))))*Math.cos((180-180*Math.min(11,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(11,(e[0]*e[1]))))*Math.sin((180-180*Math.min(11,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(11,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(11,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(12,(e[0]*e[1]))))*Math.cos((180-180*Math.min(12,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(12,(e[0]*e[1]))))*Math.sin((180-180*Math.min(12,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(12,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(12,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(13,(e[0]*e[1]))))*Math.cos((180-180*Math.min(13,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(13,(e[0]*e[1]))))*Math.sin((180-180*Math.min(13,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(13,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(13,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(14,(e[0]*e[1]))))*Math.cos((180-180*Math.min(14,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(14,(e[0]*e[1]))))*Math.sin((180-180*Math.min(14,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(14,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(14,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(15,(e[0]*e[1]))))*Math.cos((180-180*Math.min(15,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "((function(i){return i==(e[0]*e[1])?9.95:i%e[1]==0?8.1:9})(Math.min(15,(e[0]*e[1]))))*Math.sin((180-180*Math.min(15,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(15,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(15,(e[0]*e[1]))/(e[0]*e[1]))*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-180*(w*e[1]+r)/(e[0]*e[1])",
+      "length": 7.4
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -11,
+       0.3
+      ],
+      "text": "{B0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(11.3)*Math.cos((180-180*Math.min(1,e[0])/e[0])*Math.PI/180)",
+       "(11.3)*Math.sin((180-180*Math.min(1,e[0])/e[0])*Math.PI/180)"
+      ],
+      "text": "{L1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(11.3)*Math.cos((180-180*Math.min(2,e[0])/e[0])*Math.PI/180)",
+       "(11.3)*Math.sin((180-180*Math.min(2,e[0])/e[0])*Math.PI/180)"
+      ],
+      "text": "{L2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(11.3)*Math.cos((180-180*Math.min(3,e[0])/e[0])*Math.PI/180)",
+       "(11.3)*Math.sin((180-180*Math.min(3,e[0])/e[0])*Math.PI/180)"
+      ],
+      "text": "{L3}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(11.3)*Math.cos((180-180*Math.min(4,e[0])/e[0])*Math.PI/180)",
+       "(11.3)*Math.sin((180-180*Math.min(4,e[0])/e[0])*Math.PI/180)"
+      ],
+      "text": "{L4}"
+     }
+    ],
+    "alt": "Тілі бар жартылай дөңгелек шкала"
+   },
+   "options": [
+    "{m0}",
+    "{m1}",
+    "{m2}",
+    "{m3}"
+   ],
+   "answerIndex": "0",
+   "explain": "Көрші екі бүтін санның арасы {s} тең бөлікке бөлінген. Тіл {wb} санынан кейін тағы {r} бөлік өткен: {m0}.",
+   "hints": [
+    "",
+    "Бөліктер оң жақтағы бүтін саннан бастап саналған: оларды сол жақтағы саннан бастап санау керек.",
+    "Бөліктер саны бірге қателескен: бүтін саннан кейінгі аралықтарды қайта санау керек.",
+    "Бүтін бөлігі қате алынған: тілдің сол жағындағы ең жақын бүтін санды алу керек."
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Ыдыс {C} мл белгісіне дейін толтырылса, толы деп саналады. Қазір ыдыстың қандай бөлігі толы? Жауабын қысқармайтын бөлшекпен жазыңыз.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        8,
+        0
+       ],
+       [
+        8,
+        "20*L/nt"
+       ],
+       [
+        0,
+        "20*L/nt"
+       ]
+      ],
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        8,
+        0
+       ],
+       [
+        8,
+        21.5
+       ],
+       [
+        0,
+        21.5
+       ]
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(1,mj)/mj"
+      ],
+      "to": [
+       2.4,
+       "20*Math.min(1,mj)/mj"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2.2,
+       "20*Math.min(1,mj)/mj"
+      ],
+      "text": "{q1}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(2,mj)/mj"
+      ],
+      "to": [
+       2.4,
+       "20*Math.min(2,mj)/mj"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2.2,
+       "20*Math.min(2,mj)/mj"
+      ],
+      "text": "{q2}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(3,mj)/mj"
+      ],
+      "to": [
+       2.4,
+       "20*Math.min(3,mj)/mj"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2.2,
+       "20*Math.min(3,mj)/mj"
+      ],
+      "text": "{q3}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(4,mj)/mj"
+      ],
+      "to": [
+       2.4,
+       "20*Math.min(4,mj)/mj"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2.2,
+       "20*Math.min(4,mj)/mj"
+      ],
+      "text": "{q4}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(5,mj)/mj"
+      ],
+      "to": [
+       2.4,
+       "20*Math.min(5,mj)/mj"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2.2,
+       "20*Math.min(5,mj)/mj"
+      ],
+      "text": "{q5}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(6,mj)/mj"
+      ],
+      "to": [
+       2.4,
+       "20*Math.min(6,mj)/mj"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -2.2,
+       "20*Math.min(6,mj)/mj"
+      ],
+      "text": "{q6}"
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(0+Math.min(1,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(0+Math.min(1,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(0+Math.min(2,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(0+Math.min(2,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(0+Math.min(3,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(0+Math.min(3,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(1+Math.min(1,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(1+Math.min(1,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(1+Math.min(2,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(1+Math.min(2,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(1+Math.min(3,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(1+Math.min(3,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(2+Math.min(1,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(2+Math.min(1,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(2+Math.min(2,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(2+Math.min(2,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(2+Math.min(3,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(2+Math.min(3,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(3+Math.min(1,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(3+Math.min(1,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(3+Math.min(2,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(3+Math.min(2,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(3+Math.min(3,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(3+Math.min(3,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(4+Math.min(1,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(4+Math.min(1,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(4+Math.min(2,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(4+Math.min(2,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(4+Math.min(3,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(4+Math.min(3,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(5+Math.min(1,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(5+Math.min(1,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(5+Math.min(2,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(5+Math.min(2,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       "20*Math.min(5+Math.min(3,v)/v,mj)/mj"
+      ],
+      "to": [
+       1.3,
+       "20*Math.min(5+Math.min(3,v)/v,mj)/mj"
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       4,
+       -1.6
+      ],
+      "text": "мл"
+     }
+    ],
+    "alt": "Өлшеу шкаласы бар ыдыс"
+   },
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "ln"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "ld"
+    }
+   ],
+   "explain": "Ең кіші бөліктің көлемі: {M} : {v} = {d1} мл. Ыдыста {V} мл бар, толық көлемі {C} мл. Қысқартсақ: алымы {ln}, бөлімі {ld}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "ld-ln",
+     "msg": "Бұл — бос бөліктің алымы. Сұралғаны — толы бөлік."
+    },
+    {
+     "field": 0,
+     "answer": "V==ln?-1:V",
+     "msg": "Бөлшекті әлі қысқарту керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Шкала 0-ден басталады және тең бөліктерге бөлінген. Онда бір ғана белгінің мәні жазылған. Аспаптың тілі қандай санды көрсетіп тұр? Жауабын ондық бөлшекпен жазыңыз.",
+   "figure": {
+    "type": "shape",
+    "items": [
+     {
+      "kind": "sector",
+      "center": [
+       0,
+       0
+      ],
+      "r": 10,
+      "from": 0,
+      "to": 180,
+      "fill": false
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(1,n)))*Math.cos((180-180*Math.min(1,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(1,n)))*Math.sin((180-180*Math.min(1,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(1,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(1,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(2,n)))*Math.cos((180-180*Math.min(2,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(2,n)))*Math.sin((180-180*Math.min(2,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(2,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(2,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(3,n)))*Math.cos((180-180*Math.min(3,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(3,n)))*Math.sin((180-180*Math.min(3,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(3,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(3,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(4,n)))*Math.cos((180-180*Math.min(4,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(4,n)))*Math.sin((180-180*Math.min(4,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(4,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(4,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(5,n)))*Math.cos((180-180*Math.min(5,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(5,n)))*Math.sin((180-180*Math.min(5,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(5,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(5,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(6,n)))*Math.cos((180-180*Math.min(6,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(6,n)))*Math.sin((180-180*Math.min(6,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(6,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(6,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(7,n)))*Math.cos((180-180*Math.min(7,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(7,n)))*Math.sin((180-180*Math.min(7,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(7,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(7,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(8,n)))*Math.cos((180-180*Math.min(8,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(8,n)))*Math.sin((180-180*Math.min(8,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(8,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(8,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(9,n)))*Math.cos((180-180*Math.min(9,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(9,n)))*Math.sin((180-180*Math.min(9,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(9,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(9,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(10,n)))*Math.cos((180-180*Math.min(10,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(10,n)))*Math.sin((180-180*Math.min(10,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(10,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(10,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(11,n)))*Math.cos((180-180*Math.min(11,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(11,n)))*Math.sin((180-180*Math.min(11,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(11,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(11,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(12,n)))*Math.cos((180-180*Math.min(12,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(12,n)))*Math.sin((180-180*Math.min(12,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(12,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(12,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(13,n)))*Math.cos((180-180*Math.min(13,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(13,n)))*Math.sin((180-180*Math.min(13,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(13,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(13,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(14,n)))*Math.cos((180-180*Math.min(14,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(14,n)))*Math.sin((180-180*Math.min(14,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(14,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(14,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(15,n)))*Math.cos((180-180*Math.min(15,n)/n)*Math.PI/180)",
+       "((function(i){return i==n?9.95:i==pp?8.1:9})(Math.min(15,n)))*Math.sin((180-180*Math.min(15,n)/n)*Math.PI/180)"
+      ],
+      "to": [
+       "(10)*Math.cos((180-180*Math.min(15,n)/n)*Math.PI/180)",
+       "(10)*Math.sin((180-180*Math.min(15,n)/n)*Math.PI/180)"
+      ]
+     },
+     {
+      "kind": "ray",
+      "from": [
+       0,
+       0
+      ],
+      "angle": "180-180*kk/n",
+      "length": 7.4
+     },
+     {
+      "kind": "point",
+      "at": [
+       0,
+       0
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -11,
+       0.3
+      ],
+      "text": "0"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "(lab>=1||lab*10%1==0?11.9:12.3)*Math.cos((180-180*pp/n)*Math.PI/180)",
+       "(lab>=1||lab*10%1==0?11.9:12.3)*Math.sin((180-180*pp/n)*Math.PI/180)"
+      ],
+      "text": "{lab}"
+     }
+    ],
+    "alt": "Тілі бар жартылай дөңгелек шкала"
+   },
+   "fields": [
+    {
+     "label": "Мәні",
+     "answer": "A"
+    }
+   ],
+   "explain": "{lab} белгісіне дейін {pp} бөлік бар, бір бөліктің мәні: {lab} : {pp} = {st}. Тіл {kk}-бөліктің соңында: {kk} · {st} = {A}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "kk",
+     "msg": "Бұл — бөліктер саны. Оны бір бөліктің мәніне көбейту керек."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((kk+1)*st*1000)/1000",
+     "msg": "Бір бөлік артық саналған."
+    },
+    {
+     "field": 0,
+     "answer": "Math.round((kk-1)*st*1000)/1000",
+     "msg": "Бір бөлік кем саналған."
+    },
+    {
+     "field": 0,
+     "answer": "2*kk==n?-1:Math.round((n-kk)*st*1000)/1000",
+     "msg": "Бөліктер оң жақтан саналған: санауды 0-ден бастау керек."
+    }
+   ]
+  }
+ ]
+}

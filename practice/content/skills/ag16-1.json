@@ -1,0 +1,158 @@
+{
+ "id": "ag16-1",
+ "title": "Бірлескен жұмыста орындалмай қалған бөлікті табу",
+ "source": "AG16.1 (Бірлескен жұмыста орындалмай қалған бөлікті табу)",
+ "params": {
+  "j": {
+   "pick": [
+    {
+     "t": "Бақтағы алманы",
+     "w": "бағбан",
+     "v": "жинайды",
+     "r": "жиналмай"
+    },
+    {
+     "t": "Дуалды",
+     "w": "шебер",
+     "v": "сырлайды",
+     "r": "сырланбай"
+    },
+    {
+     "t": "Қоймадағы жүкті",
+     "w": "жүкші",
+     "v": "түсіреді",
+     "r": "түсірілмей"
+    },
+    {
+     "t": "Бөлмелерді",
+     "w": "жұмысшы",
+     "v": "жөндейді",
+     "r": "жөнделмей"
+    },
+    {
+     "t": "Мәтінді",
+     "w": "оператор",
+     "v": "тереді",
+     "r": "терілмей"
+    }
+   ]
+  },
+  "a": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "b": {
+   "int": [
+    3,
+    15
+   ]
+  },
+  "h": {
+   "int": [
+    1,
+    5
+   ]
+  },
+  "q": {
+   "int": [
+    2,
+    9
+   ]
+  },
+  "z": {
+   "int": [
+    0,
+    1
+   ]
+  }
+ },
+ "where": [
+  "a!=b",
+  "(a*b-h*(a+b))>0",
+  "a*b/(function(a,b){while(b){const t=a%b;a=b;b=t}return a})((a*b-h*(a+b)),a*b)<=30",
+  "a*b/(function(a,b){while(b){const t=a%b;a=b;b=t}return a})(a+b,a*b)<=60",
+  "h*(a+b)*2!=a*b",
+  "b>h && a>h"
+ ],
+ "derive": {
+  "D": "a*b",
+  "R": "(a*b-h*(a+b))",
+  "g": "(function(a,b){while(b){const t=a%b;a=b;b=t}return a})(R,D)",
+  "rn": "R/g",
+  "rd": "D/g",
+  "fa": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(h*(a+b),D)",
+  "fr": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(R,D)",
+  "wsum": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(z?a+b-h:h,a+b)",
+  "w1": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(h==1?D-b:D-a-b,D)",
+  "w2": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(b-h,b)",
+  "o3": "h==1?w2:w1",
+  "h3": "h==1?'Тек екінші '+j.w+' ескерілген: бірінші '+j.w+' істеген бөлікті де шегеру керек.':'Бұл — 1 сағаттан кейінгі қалдық: бірге істелген уақытқа көбейту керек.'",
+  "f1": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(1,a)",
+  "f2": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(1,b)",
+  "fs": "(function(n,d){let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;const w=Math.floor(n/d),r=n-w*d;return r?(w?w:'')+'('+r+'/'+d+')':String(w)})(a+b,D)",
+  "W": "rd*q",
+  "Z": "rn*q"
+ },
+ "variants": [
+  {
+   "type": "text",
+   "text": "{j.t} бір {j.w} {a} сағатта, ал екіншісі {b} сағатта {j.v}. Екеуі {h} сағат бірге жұмыс істеді. Жұмыстың қандай бөлігі {j.r} қалды?",
+   "options": [
+    "{fr}",
+    "{fa}",
+    "{wsum}",
+    "{o3}"
+   ],
+   "answerIndex": "0",
+   "explain": "1 сағатта бірге: {f1} + {f2} = {fs}. {h} сағатта істелгені: {fa}. Қалғаны: 1 − {fa} = {fr}.",
+   "hints": [
+    "",
+    "Бұл — орындалған бөлік. Қалғанын табу үшін оны 1-ден шегеру керек.",
+    "Уақыттар қосылған: сағаттарды емес, 1 сағатта істелетін бөліктерді қосу керек.",
+    "{h3}"
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{j.t} бір {j.w} {a} сағатта, ал екіншісі {b} сағатта {j.v}. Екеуі {h} сағат бірге жұмыс істеді. Жұмыстың қандай бөлігі {j.r} қалды? Жауабын қысқармайтын бөлшекпен жазыңыз.",
+   "fields": [
+    {
+     "label": "Алымы",
+     "answer": "rn"
+    },
+    {
+     "label": "Бөлімі",
+     "answer": "rd"
+    }
+   ],
+   "explain": "1 сағатта бірге: {f1} + {f2} = {fs}. {h} сағатта істелгені: {fa}. Қалғаны: 1 − {fa} = {fr}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "rd-rn",
+     "msg": "Бұл — орындалған бөліктің алымы. Қалған бөлікті табу үшін 1-ден шегеру керек."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "{W} тетік жасау тапсырысын бірінші станок {a} сағатта, ал екінші станок {b} сағатта орындайды. Екі станок {h} сағат бірге жұмыс істеді. Неше тетік жасалмай қалды?",
+   "fields": [
+    {
+     "unit": "тетік",
+     "answer": "Z"
+    }
+   ],
+   "explain": "1 сағатта бірге: {f1} + {f2} = {fs}. {h} сағатта істелгені: {fa}. Қалғаны: 1 − {fa} = {fr}. Қалған тетік саны: {W} · {fr} = {Z}.",
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "W-Z",
+     "msg": "Бұл — жасалған тетіктер саны. Сұралғаны — қалған тетіктер."
+    }
+   ]
+  }
+ ]
+}
