@@ -1,0 +1,167 @@
+{
+ "id": "ad052-5",
+ "title": "Сан шарттары бойынша ізделінді санды іріктеу",
+ "source": "ad052",
+ "params": {
+  "sd": {
+   "int": [
+    1000,
+    99999
+   ]
+  },
+  "T": {
+   "pick": [
+    50,
+    60,
+    70,
+    75,
+    85,
+    90,
+    100,
+    120,
+    125,
+    150
+   ]
+  },
+  "ob": {
+   "pick": [
+    "Мектеп",
+    "Кітапхана",
+    "Театр",
+    "Мұражай"
+   ]
+  },
+  "now": {
+   "int": [
+    2001,
+    2030
+   ]
+  },
+  "ca": {
+   "int": [
+    3,
+    9
+   ]
+  },
+  "cm": {
+   "int": [
+    2,
+    7
+   ]
+  }
+ },
+ "derive": {
+  "y": "(()=>{const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},dg=n=>[...String(n)].map(Number),S=n=>dg(n).reduce((a,b)=>a+b,0),M=n=>dg(n).reduce((a,b)=>a*b,1),sq=n=>Number.isInteger(Math.sqrt(n)),low=n=>{for(let i=2;i<=n;i++)if(n%i===0)return i};let s=sd;const R=n=>(s=s*48271%2147483647)%n,P=a=>a[R(a.length)];const ok=n=>pr(n)&&!dg(n).includes(0)&&sq(M(n)),L=[];for(let n=1111;n<2100;n++)if(ok(n))L.push(n);const y=P(L.filter(n=>n<1990));let a=y-5-R(45),b=y+5+R(45);a-=a%5;b+=(5-b%5)%5;while(L.some(n=>n!==y&&n>=a&&n<y))a+=5;while(L.some(n=>n!==y&&n<=b&&n>y))b-=5;if(a>=y)a=y-1;if(b<=y)b=y+1; const C=[];for(let n=a;n<=b;n++)if(n!==y&&pr(n)&&!dg(n).includes(0))C.push(n);const o=[];for(let n=a;n<=b;n++)if(!pr(n)&&!dg(n).includes(0)&&sq(M(n)))o.push(n); return {y,a,b,r:Math.sqrt(M(y)),m:M(y),ds:dg(y).join(\" · \"),c:C.length?C.slice(0,6).map(n=>n+\" (\"+dg(n).join(\" · \")+\" = \"+M(n)+\")\").join(\", \"):\"\",w:C.length?C[0]:-1,o:o.length?o[0]:-1,t:C.length?\"Осы аралықтағы 0 цифры жоқ басқа жай сандардың цифрлар көбейтіндісі квадрат емес, мысалы: \"+C.slice(0,3).map(n=>n+\" (\"+M(n)+\")\").join(\", \")+\". \":\"Бұл аралықта 0 цифры жоқ басқа жай сан жоқ. \"}})()",
+  "b": "(()=>{const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},dg=n=>[...String(n)].map(Number),S=n=>dg(n).reduce((a,b)=>a+b,0),M=n=>dg(n).reduce((a,b)=>a*b,1),sq=n=>Number.isInteger(Math.sqrt(n)),low=n=>{for(let i=2;i<=n;i++)if(n%i===0)return i};let s=sd+5;const R=n=>(s=s*48271%2147483647)%n,P=a=>a[R(a.length)];for(;;){const y=1881+R(110),a=y-4-R(15),e=y+4+R(15),q=P([3,4,6,7,8,11,12,13].filter(d=>y%d===0).concat(0));if(!q||e>1999)continue;const s=S(y),L=[],W=[];for(let n=a;n<=e;n++){if(n%q===0)W.push(n);if(n%q===0&&S(n)===s)L.push(n)}if(L.length!==1||W.length<2)continue;return {y,a,e,q,s,w:W.map(n=>n+\" (\"+S(n)+\")\").join(\", \"),x:W.find(n=>n!==y)}}})()",
+  "n": "(()=>{const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},dg=n=>[...String(n)].map(Number),S=n=>dg(n).reduce((a,b)=>a+b,0),M=n=>dg(n).reduce((a,b)=>a*b,1),sq=n=>Number.isInteger(Math.sqrt(n)),low=n=>{for(let i=2;i<=n;i++)if(n%i===0)return i};let s=sd+9;const R=n=>(s=s*48271%2147483647)%n,P=a=>a[R(a.length)];const want=R(4);for(let t=0;t<20000;t++){const a=10*(1+R(60)),b=a+10*(3+R(5)),x=a+R(b-a);if(!pr(x)||x<12)continue;const s=S(x),I=[];for(let n=a+1;n<b;n++)I.push(n);if(I.filter(n=>pr(n)&&S(n)===s).length!==1)continue; const A=I.filter(n=>!pr(n)&&S(n)===s),B=I.filter(n=>pr(n)&&S(n)!==s); if(A.length<2||!B.length)continue;const w=[P(A),P(B),P(R(2)?A:B)];if(new Set(w).size<3||w.filter(v=>v<x).length!==want)continue; return {x,a,b,s,w,h1:w[0]+\" саны \"+low(w[0])+\" санына бөлінеді, яғни жай сан емес.\",h2:w[1]+\" санының цифрларының қосындысын қайта есептеңіз.\",h3:pr(w[2])?w[2]+\" санының цифрларының қосындысын қайта есептеңіз.\":w[2]+\" саны \"+low(w[2])+\" санына бөлінеді, яғни жай сан емес.\",all:I.filter(n=>S(n)===s).map(n=>pr(n)?n+\" — жай сан\":n+\" = \"+low(n)+\" · \"+n/low(n)).join(\"; \")}}})()",
+  "r": "(()=>{const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},dg=n=>[...String(n)].map(Number),S=n=>dg(n).reduce((a,b)=>a+b,0),M=n=>dg(n).reduce((a,b)=>a*b,1),sq=n=>Number.isInteger(Math.sqrt(n)),low=n=>{for(let i=2;i<=n;i++)if(n%i===0)return i};let s=sd+13;const R=n=>(s=s*48271%2147483647)%n,P=a=>a[R(a.length)];for(let t=0;t<9000;t++){const p=P([5,7,8,9,11]),q=P([3,4,5,7,9]),u=1+R(p-1),od=R(2),a=10*(1+R(20)),b=a+30+10*R(6);if(p===q)continue;const ok=n=>n%p===u&&n%q===0&&n%2===od,L=[],W=[];for(let n=a+1;n<b;n++){if(n%p===u&&n%q===0)W.push(n);if(ok(n))L.push(n)}if(L.length!==1||W.length<2||ok(a)||ok(b))continue; const U=[];for(let n=a+1;n<b;n++)if(n%p===u)U.push(n);return {x:L[0],a,b,p,q,u,od:od?\"тақ\":\"жұп\",W:W.join(\", \"),U:U.join(\", \"),w:W.find(n=>n!==L[0])}}})()",
+  "k": "(()=>{const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},dg=n=>[...String(n)].map(Number),S=n=>dg(n).reduce((a,b)=>a+b,0),M=n=>dg(n).reduce((a,b)=>a*b,1),sq=n=>Number.isInteger(Math.sqrt(n)),low=n=>{for(let i=2;i<=n;i++)if(n%i===0)return i};const L=[],Q=[];for(let n=10;n<100;n++)if(n%ca===0){Q.push(n);if(S(n)%cm===0)L.push(n)}return {n:L.length,l:L.map(n=>n+\" (\"+dg(n).join(\" + \")+\" = \"+S(n)+\")\").join(\", \"),q:Q.length,Q:Q.slice(0,4).join(\", \")+\", ..., \"+Q[Q.length-1]}})()",
+  "ty": "y.y+T",
+  "age": "now-b.y"
+ },
+ "where": [
+  "(()=>{let n=0,q=0;for(let i=10;i<100;i++)if(i%ca===0){q++;if((Math.floor(i/10)+i%10)%cm===0)n++}return n>1&&n<10&&n<q})()"
+ ],
+ "variants": [
+  {
+   "type": "number",
+   "text": "Қаланың негізі {y.a}–{y.b} жылдар аралығында қаланған. Сол жылдың саны — жай сан, жазуында 0 цифры жоқ, ал цифрларының көбейтіндісі натурал санның квадратына тең. Қаланың {T} жылдығы қай жылы тойланады?",
+   "fields": [
+    {
+     "answer": "y.y+T"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "y.y",
+     "msg": "Бұл — қаланың негізі қаланған жыл. Оған {T} жылды қосыңыз."
+    },
+    {
+     "field": 0,
+     "answer": "y.o<0?-1:y.o+T",
+     "msg": "Таңдаған жылыңыз жай сан ба? Бөлгіштерін тексеріңіз."
+    },
+    {
+     "field": 0,
+     "answer": "y.w<0?-1:y.w+T",
+     "msg": "Таңдаған жылыңыздың цифрлар көбейтіндісі квадрат сан ба? Тексеріңіз."
+    }
+   ],
+   "explain": "{y.y} — жай сан, 0 цифры жоқ, {y.ds} = {y.m} = {y.r} · {y.r}. {y.t}Демек, қаланың негізі {y.y} жылы қаланған: {y.y} + {T} = {ty}."
+  },
+  {
+   "type": "number",
+   "text": "{ob} {b.a}–{b.e} жылдар аралығында ашылған. Ашылған жылының саны {b.q} санына қалдықсыз бөлінеді, ал цифрларының қосындысы {b.s} болады. {now} жылы оған неше жыл толады?",
+   "fields": [
+    {
+     "unit": "жыл",
+     "answer": "now-b.y"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "b.y",
+     "msg": "Бұл — ашылған жылы. Оған неше жыл толғанын есептеңіз."
+    },
+    {
+     "field": 0,
+     "answer": "now-b.x",
+     "msg": "Таңдаған жылыңыздың цифрларының қосындысын тексеріңіз."
+    }
+   ],
+   "explain": "Аралықта {b.q} санына бөлінетін жылдар (жақшада цифрларының қосындысы): {b.w}. Қосындысы {b.s} болатыны — {b.y}. {now} − {b.y} = {age} жыл."
+  },
+  {
+   "type": "choice",
+   "text": "Сан {n.a} мен {n.b} аралығында жатыр, ол — жай сан және цифрларының қосындысы {n.s} болады. Бұл қай сан?",
+   "answer": "n.x",
+   "distractors": [
+    "n.w[0]",
+    "n.w[1]",
+    "n.w[2]"
+   ],
+   "hints": [
+    "{n.h1}",
+    "{n.h2}",
+    "{n.h3}"
+   ],
+   "explain": "Аралықтағы цифрларының қосындысы {n.s} болатын сандар: {n.all}. Шарттың бәріне сай сан — {n.x}."
+  },
+  {
+   "type": "number",
+   "text": "Бір {r.od} сан {r.a} мен {r.b} аралығында жатыр. Оны {r.p} санына бөлгенде қалдық {r.u} болады, ал {r.q} санына ол қалдықсыз бөлінеді. Бұл қандай сан?",
+   "fields": [
+    {
+     "answer": "r.x"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "r.w",
+     "msg": "Санның жұп немесе тақ болуы туралы шартты тексеріңіз."
+    }
+   ],
+   "explain": "{r.p} санына бөлгенде қалдығы {r.u} болатын сандар: {r.U}. Олардың ішінде {r.q} санына бөлінетіндері: {r.W}. Солардың ішіндегі {r.od} сан — {r.x}."
+  },
+  {
+   "type": "number",
+   "text": "Екі таңбалы сандардың ішінде {ca} санына бөлінетін және цифрларының қосындысы {cm} санына бөлінетін неше сан бар?",
+   "fields": [
+    {
+     "answer": "k.n"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "k.q",
+     "msg": "Бұл — {ca} санына бөлінетін барлық сандар. Цифрларының қосындысы туралы шартты да тексеріңіз."
+    }
+   ],
+   "explain": "{ca} санына бөлінетін екі таңбалы сандарды тексереміз: {k.Q}. Цифрларының қосындысы {cm} санына бөлінетіндері: {k.l}. Барлығы {k.n}."
+  }
+ ]
+}

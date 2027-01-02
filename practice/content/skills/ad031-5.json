@@ -1,0 +1,961 @@
+{
+ "id": "ad031-5",
+ "title": "Сурет бойынша заңдылықты табу",
+ "source": "ad031",
+ "params": {
+  "sd": {
+   "int": [
+    1000,
+    99999
+   ]
+  },
+  "tk": {
+   "int": [
+    0,
+    4
+   ]
+  },
+  "tn": {
+   "int": [
+    6,
+    20
+   ]
+  },
+  "cs": {
+   "pick": [
+    3,
+    4,
+    6
+   ]
+  },
+  "cn": {
+   "int": [
+    7,
+    30
+   ]
+  }
+ },
+ "derive": {
+  "t": "(()=>{let s=sd;const R=n=>(s=s*48271%2147483647)%n,P=a=>a[R(a.length)];const Q=[(T,L,R)=>T*R/L,(T,L,R)=>T*L/R,(T,L,R)=>L*R/T,(T,L,R)=>T+R-L,(T,L,R)=>T+L-R,(T,L,R)=>L+R-T,(T,L,R)=>T*L-R,(T,L,R)=>T*R-L,(T,L,R)=>L*R-T,(T,L,R)=>L*R+T,(T,L,R)=>T*L+R,(T,L,R)=>T*R+L,(T,L,R)=>T+L+R]; const U=[0,3,5,8,9,12],E=[(T,L,R,C)=>T+\" · \"+R+\" : \"+L+\" = \"+C,0,0,(T,L,R,C)=>T+\" + \"+R+\" − \"+L+\" = \"+C,0,(T,L,R,C)=>L+\" + \"+R+\" − \"+T+\" = \"+C,0,0,(T,L,R,C)=>L+\" · \"+R+\" − \"+T+\" = \"+C,(T,L,R,C)=>L+\" · \"+R+\" + \"+T+\" = \"+C,0,0,(T,L,R,C)=>T+\" + \"+L+\" + \"+R+\" = \"+C]; const r=P(U); for(let t=0;t<4000;t++){const g=()=>{if(r===0){const a=2+R(6),b=2+R(6),g=2+R(4),m=1+R(4);return [g*a,g*m,m*b]}return [2+R(11),2+R(9),2+R(9)]}; const e=[g(),g(),g()].map(z=>[...z,Q[r](...z)]);if(new Set(e.flat()).size<8||e.some(z=>z[3]<2||z[3]>90||z[3]%1||new Set(z).size<4))continue; if(Q.filter(f=>f(e[0][0],e[0][1],e[0][2])===e[0][3]&&f(e[1][0],e[1][1],e[1][2])===e[1][3]).length!==1)continue; const fit=f=>[0,1].every(i=>Math.abs(f(e[i][0],e[i][1],e[i][2])-e[i][3])<1e-9);let li=0;for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)for(let c=-2;c<3;c++)if(fit((T,L,R)=>a*T+b*L+c*R))li++;if(li!==([3,5,12].includes(r)?1:0)||[(T,L,R)=>(T+L)*R,(T,L,R)=>(T+R)*L,(T,L,R)=>(L+R)*T,(T,L,R)=>Math.abs(T-L)*R,(T,L,R)=>Math.abs(T-R)*L,(T,L,R)=>Math.abs(L-R)*T,(T,L,R)=>(T+L)/R,(T,L,R)=>(T+R)/L,(T,L,R)=>(L+R)/T,(T,L,R)=>T*L*R].some(fit))continue; const m=R(2)?3:2,s=e.map(z=>[...z]);const x=e[2][m];s[2][m]=\"x\";const w=[...new Set(Q.filter((f,i)=>i!==r).map(f=>{if(m===3)return f(e[2][0],e[2][1],e[2][2]);for(let v=1;v<100;v++)if(Math.abs(f(e[2][0],e[2][1],v)-e[2][3])<1e-9)return v;return -1}).filter(v=>v>0&&v%1===0&&v<100&&v!==x))]; if(w.length<3)continue;const lo=w.filter(v=>v<x),hi=w.filter(v=>v>x);const d=R(2)?[...lo.slice(0,2),...hi,...lo.slice(2)]:[...hi.slice(0,2),...lo,...hi.slice(2)]; return {s,x,d,x1:E[r](...e[0]),x2:E[r](...e[1]),x3:E[r](...s[2])}}})()",
+  "p": "(()=>{const reg=(n,x,y,r)=>Array.from({length:n},(_,i)=>{const a=Math.PI*(0.5+(n%2?0:1/n)+2*i/n);return [x+r*Math.cos(a),y+r*Math.sin(a)]});let s=sd+7;const R=n=>(s=s*48271%2147483647)%n,P=a=>a[R(a.length)];const add=R(3)===0,V=(k,n)=>add?k+n:k*n,S=add?\"+\":\"·\";for(let t=0;t<2000;t++){const K=[[0,0],[0,0],[0,0,0]].map(z=>z.map(()=>P([3,4,5,6]))),N=K.map(z=>z.map(()=>2+R(8))); if(K.some(z=>new Set(z).size<z.length)||new Set(K[0].concat(K[1])).size<3||!K[2].every(k=>K[0].concat(K[1]).includes(k)))continue; const v=K.map((z,i)=>z.map((k,j)=>V(k,N[i][j]))),a=v[0][0]+v[0][1],b=v[1][0]-v[1][1],c=v[2][0]+v[2][1]-v[2][2];const U=(f)=>f(K[0][0],N[0][0])+f(K[0][1],N[0][1])===a&&f(K[1][0],N[1][0])-f(K[1][1],N[1][1])===b; if(b<1||c<1||U((k,n)=>n)||U((k,n)=>add?k*n:k+n)||U((k,n)=>k-n))continue; let al=0;for(let x=-3;x<4;x++)for(let y=-3;y<4;y++){if(!(add&&x===1&&y===1)&&U((k,n)=>x*k+y*n))al=1;if((add||x||y)&&U((k,n)=>(k+x)*(n+y)))al=1}if(al||c===N[2][0]+N[2][1]-N[2][2]||c===[0,1,2].reduce((q,j)=>q+(j===2?-1:1)*(add?K[2][j]*N[2][j]:K[2][j]+N[2][j]),0))continue; const T=(i,j)=>\"(\"+K[i][j]+\" \"+S+\" \"+N[i][j]+\")\"; return {n:N,v:[a,b],c,raw:N[2][0]+N[2][1]-N[2][2],oth:[0,1,2].reduce((q,j)=>q+(j===2?-1:1)*(add?K[2][j]*N[2][j]:K[2][j]+N[2][j]),0),g:K.map((z,i)=>z.map((k,j)=>reg(k,j*3,-i*2.7,1.1))),rule:add?\"қабырға саны мен ішіндегі санның қосындысын\":\"қабырға саны мен ішіндегі санның көбейтіндісін\",e1:T(0,0)+\" + \"+T(0,1)+\" = \"+a,e2:T(1,0)+\" − \"+T(1,1)+\" = \"+b,e3:T(2,0)+\" + \"+T(2,1)+\" − \"+T(2,2)+\" = \"+c}}})()",
+  "c": "(()=>{let s=sd+31;const R=n=>(s=s*48271%2147483647)%n,P=a=>a[R(a.length)];const Q=[(a,b,c,d)=>a*c===b*d,(a,b,c,d)=>a+c===b+d,(a,b,c,d)=>a*b===c*d,(a,b,c,d)=>a*d===b*c,(a,b,c,d)=>a+b===c+d,(a,b,c,d)=>a+d===b+c]; const r=R(3);for(let t=0;t<4000;t++){const K=20+R(25),g=()=>{if(r===0){const p=1+R(6),q=2+R(5),u=2+R(5),v=1+R(6);return [p*q,p*u,u*v,q*v]}const a=2+R(15),b=2+R(15),c=2+R(15);return [a,b,c,r===1?a+c-b:K-a-b-c]}; const e=[g(),g(),g()];if(e.some(z=>z[3]<1||z[3]>40||new Set(z).size<4))continue;const su=z=>z.reduce((a,b)=>a+b),pd=z=>z.reduce((a,b)=>a*b),n=Q.filter(f=>f(...e[0])&&f(...e[1])).length+(su(e[0])===su(e[1])?1:0)+(pd(e[0])===pd(e[1])?1:0);if(n!==1||[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].some(([i,j])=>[(x,y)=>x+y,(x,y)=>x-y,(x,y)=>x*y,(x,y)=>x/y].some(f=>f(e[0][i],e[0][j])===f(e[1][i],e[1][j]))))continue; const m=R(4),s=e.map(z=>[...z]),x=e[2][m];s[2][m]=\"x\";const z=e[2],o=z[(m+2)%4],n1=z[(m+1)%4],n2=z[(m+3)%4]; const E=(z)=>r===0?z[0]+\" · \"+z[2]+\" = \"+z[1]+\" · \"+z[3]:r===1?z[0]+\" + \"+z[2]+\" = \"+z[1]+\" + \"+z[3]:z.join(\" + \")+\" = \"+K; return {s,x,e1:E(s[0]),e2:E(s[1]),e3:E(s[2]),w1:r===0?n1+n2-o:r===1?n1*n2/o:n1+n2-o,rule:[\"қарама-қарсы тұрған сандардың көбейтінділері тең\",\"қарама-қарсы тұрған сандардың қосындылары тең\",\"төрт санның қосындысы барлық дөңгелекте бірдей\"][r],rh:[\"қарама-қарсы тұрған сандардың көбейтінділерін салыстырыңыз\",\"қарама-қарсы тұрған сандардың қосындыларын салыстырыңыз\",\"әр дөңгелектегі төрт санның қосындысын салыстырыңыз\"][r]}}})()",
+  "tl": "(()=>{const G=[k=>{const a=[[k,k]];for(let i=1;i<=k;i++)a.push([k-i,k],[k+i,k],[k,k-i],[k,k+i]);return a},k=>{const a=[[0,0]];for(let i=1;i<=k;i++)a.push([i,0],[0,i]);return a},k=>{const a=[];for(let i=0;i<k;i++)for(let j=0;j+i<k;j++)a.push([i,j]);return a},k=>{const a=[[k,k]];for(let i=1;i<=k;i++)a.push([k-i,k],[k+i,k],[k,k-i]);return a},k=>{const a=[],n=k+1;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)if(!i||!j||i===n||j===n)a.push([i,j]);return a}]; let x=0;const q=[],c=[],N=[];for(let k=1;k<=3;k++){const a=G[tk](k),w=Math.max(...a.map(z=>z[0]))+1,pad=Math.max(0,(3.6-w)/2);a.forEach(([i,j])=>q.push([[x+pad+i,j],[x+pad+i+1,j],[x+pad+i+1,j+1],[x+pad+i,j+1]]));N.push(a.length);c.push(x+pad+w/2);x+=w+2*pad+0.8} while(q.length<36)q.push([0,1,2].map(()=>q[0][0]));const n=tn,d=N[1]-N[0],A=G[tk](n).length; return {q,c,N,A,d,pr:tk===2?n*(n-1)/2:A-d,li:tk===2?N[2]+3*(n-3):N[0]+n*d,why:tk===2?\"1-суретте 1 шаршы бар, әрі қарай 2, 3, 4, ... шаршы қосылады. \"+n+\" нөмірлі суретте 1 + 2 + ... + \"+n+\" = \"+n+\" · \"+(n+1)+\" : 2 = \"+A+\" шаршы.\":\"Әр келесі суретте \"+d+\" шаршы қосылады: \"+N.join(\", \")+\", ... 1-суреттен кейін \"+(n-1)+\" рет қосылады: \"+N[0]+\" + \"+d+\" · \"+(n-1)+\" = \"+A+\".\"}})()",
+  "ch": "(()=>{const reg=(n,x,y,r)=>Array.from({length:n},(_,i)=>{const a=Math.PI*(0.5+(n%2?0:1/n)+2*i/n);return [x+r*Math.cos(a),y+r*Math.sin(a)]});const q=[],c=[];let x=0;const h=Math.sqrt(3);for(let k=1;k<=3;k++){let w;if(cs===4){for(let i=0;i<k;i++)q.push([[x+i,0],[x+i+1,0],[x+i+1,1],[x+i,1]]);w=k}else if(cs===3){for(let i=0;i<k;i++)q.push(i%2?[[x+i/2,h/2],[x+i/2+1,h/2],[x+i/2+0.5,0]]:[[x+i/2,0],[x+i/2+1,0],[x+i/2+0.5,h/2]]);w=(k+1)/2}else{for(let i=0;i<k;i++)q.push([0,1,2,3,4,5].map(t=>{const a=Math.PI*(0.5+t/3);return [x+0.5+i+Math.cos(a)/h,0.6+Math.sin(a)/h]}));w=k} const p=Math.max(0,(1.9-w)/2);q.slice(-k).forEach((z,i)=>{q[q.length-k+i]=z.map(u=>[u[0]+p,u[1]])});c.push(x+p+w/2);x+=w+2*p+0.5} return {q,c,nm:{3:\"үшбұрыш\",4:\"шаршы\",6:\"алтыбұрыш\"}[cs],T:(cs-1)*cn+1,a1:cs,a2:2*cs-1,a3:3*cs-2}})()"
+ },
+ "variants": [
+  {
+   "type": "choice",
+   "text": "Үш суретте сандар бірдей заңдылықпен орналасқан. x-тің мәнін табыңыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Төрт бөлікті үш үшбұрыш, ішінде сандар",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        0,
+        4.3
+       ],
+       [
+        4,
+        4.3
+       ],
+       [
+        2,
+        7.9
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        2,
+        4.3
+       ],
+       [
+        3,
+        6.1
+       ],
+       [
+        1,
+        6.1
+       ]
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       6.65
+      ],
+      "text": "{t.s.0.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1,
+       4.9
+      ],
+      "text": "{t.s.0.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       4.9
+      ],
+      "text": "{t.s.0.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       2,
+       5.5
+      ],
+      "text": "{t.s.0.3}"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        4.8,
+        4.3
+       ],
+       [
+        8.8,
+        4.3
+       ],
+       [
+        6.8,
+        7.9
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        6.8,
+        4.3
+       ],
+       [
+        7.8,
+        6.1
+       ],
+       [
+        5.8,
+        6.1
+       ]
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.8,
+       6.65
+      ],
+      "text": "{t.s.1.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5.8,
+       4.9
+      ],
+      "text": "{t.s.1.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       7.8,
+       4.9
+      ],
+      "text": "{t.s.1.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6.8,
+       5.5
+      ],
+      "text": "{t.s.1.3}"
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        2.4,
+        0
+       ],
+       [
+        6.4,
+        0
+       ],
+       [
+        4.4,
+        3.6
+       ]
+      ]
+     },
+     {
+      "kind": "polygon",
+      "points": [
+       [
+        4.4,
+        0
+       ],
+       [
+        5.4,
+        1.8
+       ],
+       [
+        3.4,
+        1.8
+       ]
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       4.4,
+       2.35
+      ],
+      "text": "{t.s.2.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.4,
+       0.6
+      ],
+      "text": "{t.s.2.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5.4,
+       0.6
+      ],
+      "text": "{t.s.2.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4.4,
+       1.2
+      ],
+      "text": "{t.s.2.3}"
+     }
+    ]
+   },
+   "answer": "t.x",
+   "distractors": [
+    "t.d[0]",
+    "t.d[1]",
+    "t.d[2]"
+   ],
+   "hints": [
+    "Бұл ереже алғашқы екі суреттің біріне сай келмейді: ортадағы санды қалған үшеуінен қалай алуға болатынын екі суретте де тексеріңіз.",
+    "Бұл ереже алғашқы екі суреттің біріне сай келмейді: ортадағы санды қалған үшеуінен қалай алуға болатынын екі суретте де тексеріңіз.",
+    "Бұл ереже алғашқы екі суреттің біріне сай келмейді: ортадағы санды қалған үшеуінен қалай алуға болатынын екі суретте де тексеріңіз."
+   ],
+   "explain": "Ортадағы сан қалған үш саннан бір ережемен алынады. 1-сурет: {t.x1}. 2-сурет: {t.x2}. 3-суретте: {t.x3}, бұдан x = {t.x}."
+  },
+  {
+   "type": "number",
+   "text": "Суреттегі теңдіктер бір заңдылыққа бағынады: фигураның түрі де маңызды. Сұрақ белгісінің орнына қандай сан жазылады?",
+   "figure": {
+    "type": "shape",
+    "alt": "Ішінде саны бар фигуралы үш теңдік",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "p.g[0][0]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       0
+      ],
+      "text": "{p.n.0.0}"
+     },
+     {
+      "kind": "polygon",
+      "points": "p.g[0][1]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       0
+      ],
+      "text": "{p.n.0.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.5,
+       0
+      ],
+      "text": "+"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4.8,
+       0
+      ],
+      "text": "= {p.v.0}"
+     },
+     {
+      "kind": "polygon",
+      "points": "p.g[1][0]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       -2.7
+      ],
+      "text": "{p.n.1.0}"
+     },
+     {
+      "kind": "polygon",
+      "points": "p.g[1][1]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       -2.7
+      ],
+      "text": "{p.n.1.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.5,
+       -2.7
+      ],
+      "text": "−"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4.8,
+       -2.7
+      ],
+      "text": "= {p.v.1}"
+     },
+     {
+      "kind": "polygon",
+      "points": "p.g[2][0]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0,
+       -5.4
+      ],
+      "text": "{p.n.2.0}"
+     },
+     {
+      "kind": "polygon",
+      "points": "p.g[2][1]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3,
+       -5.4
+      ],
+      "text": "{p.n.2.1}"
+     },
+     {
+      "kind": "polygon",
+      "points": "p.g[2][2]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       6,
+       -5.4
+      ],
+      "text": "{p.n.2.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       1.5,
+       -5.4
+      ],
+      "text": "+"
+     },
+     {
+      "kind": "text",
+      "at": [
+       4.5,
+       -5.4
+      ],
+      "text": "−"
+     },
+     {
+      "kind": "text",
+      "at": [
+       7.8,
+       -5.4
+      ],
+      "text": "= ?"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "answer": "p.c"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "p.raw",
+     "msg": "Фигураның ішіндегі санмен қатар оның қабырға санын да ескеріңіз."
+    },
+    {
+     "field": 0,
+     "answer": "p.oth",
+     "msg": "Қабырға саны мен ішіндегі санға қандай амал қолданылатынын алғашқы екі теңдікте тексеріңіз."
+    }
+   ],
+   "explain": "Әр фигура {p.rule} білдіреді. Тексереміз: {p.e1}; {p.e2}. Үшінші теңдік: {p.e3}."
+  },
+  {
+   "type": "number",
+   "text": "Үш дөңгелектегі сандар бірдей заңдылықпен жазылған. x-тің мәнін табыңыз.",
+   "figure": {
+    "type": "shape",
+    "alt": "Төрт бөлікті үш дөңгелек, ішінде сандар",
+    "items": [
+     {
+      "kind": "circle",
+      "center": [
+       0,
+       0
+      ],
+      "r": 2
+     },
+     {
+      "kind": "segment",
+      "from": [
+       -2,
+       0
+      ],
+      "to": [
+       2,
+       0
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       0,
+       -2
+      ],
+      "to": [
+       0,
+       2
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.85,
+       0.8
+      ],
+      "text": "{c.s.0.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.85,
+       0.8
+      ],
+      "text": "{c.s.0.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       0.85,
+       -0.8
+      ],
+      "text": "{c.s.0.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       -0.85,
+       -0.8
+      ],
+      "text": "{c.s.0.3}"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       4.6,
+       0
+      ],
+      "r": 2
+     },
+     {
+      "kind": "segment",
+      "from": [
+       2.5999999999999996,
+       0
+      ],
+      "to": [
+       6.6,
+       0
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       4.6,
+       -2
+      ],
+      "to": [
+       4.6,
+       2
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.7499999999999996,
+       0.8
+      ],
+      "text": "{c.s.1.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5.449999999999999,
+       0.8
+      ],
+      "text": "{c.s.1.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       5.449999999999999,
+       -0.8
+      ],
+      "text": "{c.s.1.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       3.7499999999999996,
+       -0.8
+      ],
+      "text": "{c.s.1.3}"
+     },
+     {
+      "kind": "circle",
+      "center": [
+       9.2,
+       0
+      ],
+      "r": 2
+     },
+     {
+      "kind": "segment",
+      "from": [
+       7.199999999999999,
+       0
+      ],
+      "to": [
+       11.2,
+       0
+      ]
+     },
+     {
+      "kind": "segment",
+      "from": [
+       9.2,
+       -2
+      ],
+      "to": [
+       9.2,
+       2
+      ]
+     },
+     {
+      "kind": "text",
+      "at": [
+       8.35,
+       0.8
+      ],
+      "text": "{c.s.2.0}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10.049999999999999,
+       0.8
+      ],
+      "text": "{c.s.2.1}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       10.049999999999999,
+       -0.8
+      ],
+      "text": "{c.s.2.2}"
+     },
+     {
+      "kind": "text",
+      "at": [
+       8.35,
+       -0.8
+      ],
+      "text": "{c.s.2.3}"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "label": "x =",
+     "answer": "c.x"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "c.w1",
+     "msg": "Таңдаған ережеңізді алғашқы екі дөңгелекте тексеріңіз: {c.rh}."
+    }
+   ],
+   "explain": "Заңдылық: {c.rule}. 1-дөңгелек: {c.e1}. 2-дөңгелек: {c.e2}. 3-дөңгелек: {c.e3}, бұдан x = {c.x}."
+  },
+  {
+   "type": "number",
+   "text": "Суреттер шаршылардан белгілі бір заңдылықпен құралады. {tn} нөмірлі суретте неше шаршы болады?",
+   "figure": {
+    "type": "shape",
+    "alt": "Шаршылардан құралған үш сурет",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "tl.q[0]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[1]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[2]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[3]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[4]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[5]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[6]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[7]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[8]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[9]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[10]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[11]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[12]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[13]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[14]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[15]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[16]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[17]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[18]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[19]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[20]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[21]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[22]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[23]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[24]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[25]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[26]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[27]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[28]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[29]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[30]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[31]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[32]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[33]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[34]",
+      "fill": true
+     },
+     {
+      "kind": "polygon",
+      "points": "tl.q[35]",
+      "fill": true
+     },
+     {
+      "kind": "text",
+      "at": [
+       "tl.c[0]",
+       -1
+      ],
+      "text": "1-сурет"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "tl.c[1]",
+       -1
+      ],
+      "text": "2-сурет"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "tl.c[2]",
+       -1
+      ],
+      "text": "3-сурет"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "answer": "tl.A"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "tl.pr",
+     "msg": "Бұл — алдыңғы суреттегі шаршылар саны. Сурет нөмірін тексеріңіз."
+    },
+    {
+     "field": 0,
+     "answer": "tl.N[2]*tn",
+     "msg": "Бір суреттегі санды нөмірге көбейтуге болмайды: алдымен неше шаршы қосылып отырғанын табыңыз."
+    },
+    {
+     "field": 0,
+     "answer": "tk===2?tl.li:tl.A+tl.d",
+     "msg": "Неше рет қосылатынын және әр қадамда нешеу қосылатынын қайта тексеріңіз."
+    }
+   ],
+   "explain": "{tl.why}"
+  },
+  {
+   "type": "number",
+   "text": "Таяқшалардан {ch.nm} тізбегі құралады: көршілес фигуралардың ортақ қабырғасы — бір таяқша. {ch.T} таяқша толық жұмсалса, тізбекте неше {ch.nm} болады?",
+   "figure": {
+    "type": "shape",
+    "alt": "Таяқшалардан құралған үш сурет",
+    "items": [
+     {
+      "kind": "polygon",
+      "points": "ch.q[0]"
+     },
+     {
+      "kind": "polygon",
+      "points": "ch.q[1]"
+     },
+     {
+      "kind": "polygon",
+      "points": "ch.q[2]"
+     },
+     {
+      "kind": "polygon",
+      "points": "ch.q[3]"
+     },
+     {
+      "kind": "polygon",
+      "points": "ch.q[4]"
+     },
+     {
+      "kind": "polygon",
+      "points": "ch.q[5]"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "ch.c[0]",
+       -0.95
+      ],
+      "text": "1-сурет"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "ch.c[1]",
+       -0.95
+      ],
+      "text": "2-сурет"
+     },
+     {
+      "kind": "text",
+      "at": [
+       "ch.c[2]",
+       -0.95
+      ],
+      "text": "3-сурет"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "answer": "cn"
+    }
+   ],
+   "mistakes": [
+    {
+     "field": 0,
+     "answer": "cn+1",
+     "msg": "Бірінші фигураға бір таяқша артық кететінін ескеріңіз."
+    },
+    {
+     "field": 0,
+     "answer": "Math.floor(ch.T/cs)",
+     "msg": "Ортақ қабырғаны екі рет санамаңыз: екінші фигурадан бастап таяқша аз керек."
+    }
+   ],
+   "explain": "Суреттердегі таяқшалар саны: {ch.a1}, {ch.a2}, {ch.a3}, ... Бірінші фигураға {cs} таяқша, әр келесісіне {cs} − 1 таяқша керек. Сонда ({ch.T} − 1) : ({cs} − 1) = {cn}."
+  }
+ ],
+ "where": [
+  "!(tk===2&&tn===11)"
+ ]
+}
